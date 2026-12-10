@@ -1,0 +1,20 @@
+name = "paclib"
+version = "0.0.1"
+defaultTargets = ["Paclib"]
+
+[leanOptions]
+autoImplicit = false
+
+# Pinned to the Mathlib release tag that matches the toolchain in `lean-toolchain`.
+# Bump both together (see SPEC §5.9 and §5.7.1).
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Paclib"
+
+[[lean_exe]]
+name = "paclib"
+root = "Main"
