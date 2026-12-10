@@ -20,6 +20,12 @@ are kept as tactic steps) is done: every learned lemma and every rewritten proof
 the slice shrinks by 0.77% with 7 learned lemmas (`Paclib/Learned/Slice.lean`), all of them `simp`
 boilerplate rather than mathematics. See [docs/M1b.md](docs/M1b.md).
 
+Milestone M1c (compression of tactic scripts over 3,832 written theorems from 123 Mathlib order and
+ordered-algebra files) is done: 4 learned tactic macros (`Paclib/Learned/Tactics.lean`), −0.41%,
+every rewritten proof compiles; the recurring structure is within-file copy-paste between sibling
+lemmas, plus boilerplate. The recommendation is **no-go for M2 as specified**. See
+[docs/M1c.md](docs/M1c.md).
+
 ```sh
 lake build
 lake exe paclib extract ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared

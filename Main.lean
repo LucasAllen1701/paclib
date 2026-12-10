@@ -258,8 +258,48 @@ unsafe def compressMain (args : List String) : IO UInt32 := do
     source size {before} → {after} in proofs + {libSize} library = {after + libSize}"
   return 0
 
+def tacticsUsage : String :=
+  "usage: lake exe paclib tactics [--out DIR] MODULE...\n\
+   \n\
+   M1c: re-elaborates each module and writes DIR/MODULE.tactics.jsonl, one record per theorem\n\
+   written in the file: the proof's source range, its tokens (identifiers with the constant they\n\
+   resolve to), its tactic sequences, and the lemmas each simp call used (as simp? reports them)."
+
+/-- M1c extraction of tactic scripts; one module per process. -/
+unsafe def tacticsMain (args : List String) : IO UInt32 := do
+  let mut out : System.FilePath := "data"
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: d :: tl => out := d; rest := tl
+    | m :: tl => mods := mods.push m.toName; rest := tl
+    | [] => break
+  if mods.isEmpty then IO.eprintln tacticsUsage; return 1
+  IO.FS.createDirAll out
+  if h : mods.size = 1 then
+    let mod := mods[0]
+    let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    let t0 ← IO.monoMsNow
+    let h ← IO.FS.Handle.mk (out / s!"{mod}.tactics.jsonl") .write
+    let n ← IO.mkRef 0
+    let errs ← Tactics.extractFile path mod fun r => do
+      h.putStrLn (r.toJson mod).compress; n.modify (· + 1)
+    h.flush
+    IO.println s!"{mod}: {← n.get} theorems, {errs} elaboration errors, {((← IO.monoMsNow) - t0) / 1000} s"
+    return if errs == 0 then 0 else 3
+  let self ← IO.appPath
+  let mut code : UInt32 := 0
+  for mod in mods do
+    let c ← (← IO.Process.spawn { cmd := self.toString, args := #["tactics", "--out", out.toString, toString mod] }).wait
+    if c != 0 then IO.eprintln s!"tactics: {mod} exited with code {c}"; code := c
+  return code
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
   | "compress" :: rest => compressMain rest
+  | "tactics" :: rest => tacticsMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

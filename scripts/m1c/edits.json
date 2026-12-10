@@ -1,0 +1,290 @@
+[
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.Icc_mul_Ico_subset'",
+"start": 2432,
+"stop": 2523,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.Ico_mul_Icc_subset'",
+"start": 2779,
+"stop": 2870,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.Ioc_mul_Ico_subset'",
+"start": 3126,
+"stop": 3217,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.Ico_mul_Ioc_subset'",
+"start": 3484,
+"stop": 3575,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Ici",
+"start": 13771,
+"stop": 13897,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Iic",
+"start": 14007,
+"stop": 14133,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Ioi",
+"start": 14243,
+"stop": 14369,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Iio",
+"start": 14479,
+"stop": 14605,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Icc",
+"start": 14725,
+"stop": 14851,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Ico",
+"start": 14971,
+"stop": 15097,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Ioc",
+"start": 15217,
+"stop": 15343,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+"theorem": "Set.image_const_div_Ioo",
+"start": 15463,
+"stop": 15589,
+"before": "have := image_comp (fun x => a * x) fun x => x⁻¹; dsimp [Function.comp_def] at this\n  simp [div_eq_mul_inv, this, mul_comm]",
+"call": "pac_have_image_comp x a this",
+"abstraction": "pac_have_image_comp"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.Basic",
+"theorem": "mul_le_mul_iff_of_ge",
+"start": 8419,
+"stop": 8510,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.Basic",
+"theorem": "mul_eq_mul_iff_eq_and_eq",
+"start": 8931,
+"stop": 9022,
+"before": "have := mulLeftMono_of_mulLeftStrictMono α\n  have := mulRightMono_of_mulRightStrictMono α",
+"call": "pac_have_mulLeftMono_of α",
+"abstraction": "pac_have_mulLeftMono_of"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.add_eq_top",
+"start": 3189,
+"stop": 3231,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.add_ne_top",
+"start": 3300,
+"stop": 3342,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.le_of_add_le_add_left",
+"start": 6134,
+"stop": 6176,
+"before": "cases y <;> cases z <;> simp [← coe_add]",
+"call": "pac_cases_coe_add y z",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.le_of_add_le_add_right",
+"start": 6365,
+"stop": 6407,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.add_lt_add_left",
+"start": 6586,
+"stop": 6628,
+"before": "cases y <;> cases z <;> simp [← coe_add]",
+"call": "pac_cases_coe_add y z",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithTop.add_lt_add_right",
+"start": 6806,
+"stop": 6848,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_eq_bot",
+"start": 18671,
+"stop": 18713,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_ne_bot",
+"start": 18782,
+"stop": 18824,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_right_inj",
+"start": 20209,
+"stop": 20251,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_left_inj",
+"start": 20494,
+"stop": 20536,
+"before": "cases y <;> cases z <;> simp [← coe_add]",
+"call": "pac_cases_coe_add y z",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.le_of_add_le_add_left",
+"start": 21629,
+"stop": 21671,
+"before": "cases y <;> cases z <;> simp [← coe_add]",
+"call": "pac_cases_coe_add y z",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.le_of_add_le_add_right",
+"start": 21860,
+"stop": 21902,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_lt_add_left",
+"start": 22081,
+"stop": 22123,
+"before": "cases y <;> cases z <;> simp [← coe_add]",
+"call": "pac_cases_coe_add y z",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Algebra.Order.Monoid.Unbundled.WithTop",
+"theorem": "WithBot.add_lt_add_right",
+"start": 22301,
+"stop": 22343,
+"before": "cases x <;> cases y <;> simp [← coe_add]",
+"call": "pac_cases_coe_add x y",
+"abstraction": "pac_cases_coe_add"
+},
+{
+"module": "Mathlib.Order.CompleteLattice.Basic",
+"theorem": "biSup_lt_eq_iSup",
+"start": 18041,
+"stop": 18122,
+"before": "apply le_antisymm\n  · exact iSup_le fun _ ↦ iSup₂_le fun _ _ ↦ le_iSup _ _",
+"call": "pac_apply_le_antisymm2",
+"abstraction": "pac_apply_le_antisymm2"
+},
+{
+"module": "Mathlib.Order.CompleteLattice.Basic",
+"theorem": "biSup_le_eq_iSup",
+"start": 18404,
+"stop": 18485,
+"before": "apply le_antisymm\n  · exact iSup_le fun _ ↦ iSup₂_le fun _ _ ↦ le_iSup _ _",
+"call": "pac_apply_le_antisymm2",
+"abstraction": "pac_apply_le_antisymm2"
+},
+{
+"module": "Mathlib.Order.CompleteLattice.Basic",
+"theorem": "biSup_gt_eq_iSup",
+"start": 18725,
+"stop": 18806,
+"before": "apply le_antisymm\n  · exact iSup_le fun _ ↦ iSup₂_le fun _ _ ↦ le_iSup _ _",
+"call": "pac_apply_le_antisymm2",
+"abstraction": "pac_apply_le_antisymm2"
+},
+{
+"module": "Mathlib.Order.CompleteLattice.Basic",
+"theorem": "biSup_ge_eq_iSup",
+"start": 19084,
+"stop": 19165,
+"before": "apply le_antisymm\n  · exact iSup_le fun _ ↦ iSup₂_le fun _ _ ↦ le_iSup _ _",
+"call": "pac_apply_le_antisymm2",
+"abstraction": "pac_apply_le_antisymm2"
+}
+]

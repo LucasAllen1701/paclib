@@ -7,3 +7,4 @@ import Paclib.NormalForm
 import Paclib.Sexp
 import Paclib.Extract
 import Paclib.Compress
+import Paclib.Tactics

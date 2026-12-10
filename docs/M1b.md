@@ -305,6 +305,8 @@ Natural next steps: compress at the level of the printed tactic/term syntax (so 
 `simp` lemma sets can be abstracted as tactic macros, using the recorded lemma sets), treat generated
 declarations separately (or recover their `simp` calls from the source declaration they were
 generated from), and use a larger slice where the same argument is actually repeated.
+[M1c.md](M1c.md) does the first and the last of these: tactic-level compression over 3,832 written
+theorems saves 0.41%.
 
 ## Limitations
 
