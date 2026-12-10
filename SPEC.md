@@ -338,6 +338,12 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 
 ### M4. File level
 - **M4a.** Statement anti-unification → generalized theorems.
+  - **Pass/fail bar for M4a** (fixed 2026-12-11, before the first run; measured on the M1c corpus, `scripts/m1c/corpus.txt`, with the M1c metric: characters of proof text after `:=`, comments removed, whitespace collapsed, plus the size of the new library):
+    - *Gate:* 100% of kept general theorems and rewritten proofs compile, also in CI.
+    - *Stage A stop rule:* if fewer than 5% of written theorems are in statement families of size 3 or more, stop after the census and report M4a as a fail.
+    - *PASS* if all hold: (1) net saving of at least 2%; (2) at least 10 kept general theorems, each used by 3 or more members; (3) at least 3 of them used in 2 or more files; (4) in an honest review of the top 10, at least 5 are real mathematics rather than Lean plumbing (whether or not Mathlib already has them, which is reported separately).
+    - *FAIL* if the net saving is under 1%, or fewer than 5 general theorems are kept, or the Stage A stop rule triggers.
+    - *INCONCLUSIVE* otherwise; then the Stage A census is run on a less curated corpus next.
 - **M4b.** Constructions: parent structures, classes, parameterized definitions, with downstream re-check.
 - **Exit:** compression gains on the Mathlib slice with zero downstream breakage.
 
