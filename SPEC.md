@@ -61,7 +61,7 @@ View A is the main driver of the proof milestones (M1 to M3). View B is the main
 
 ### Goals
 
-1. **G1. Proof normal form.** Rewrite any proof into the form
+1. **G1. Proof shape (target).** The shape that abstraction aims for, not a rule the normal form enforces (see §5.3):
 
    ```lean
    theorem foo (args) : Goal := by
@@ -71,7 +71,7 @@ View A is the main driver of the proof milestones (M1 to M3). View B is the main
      show Goal from Pₙ hᵢ hⱼ …
    ```
 
-   where each `have` is proved by a single (possibly learned) pattern applied to abstractions (lemmas, hypotheses, earlier `have`s). Sub-proofs used more than once become a single `have`.
+   where each `have` is proved by a single (possibly learned) pattern applied to abstractions (lemmas, hypotheses, earlier `have`s). The normal form (§5.3) only guarantees that sub-proofs used more than once become a single `have`; the one-pattern-per-step shape is expected to emerge as abstractions are learned, because each nested sub-proof gets replaced by a lemma application.
 2. **G2. Shorter proofs.** Minimize the total description length of the project: the size of the library plus the size of every proof written against it (MDL, §5.1).
 3. **G3. Discovery.** Use wake search and dreaming to find proofs that are shorter than any refactoring of the original proof, and so discover patterns and abstractions not visible in the corpus.
 4. **G4. Correctness by construction.** Every output is checked by the Lean kernel. Nothing unchecked is ever written back.
@@ -161,8 +161,11 @@ Given an IR proof, normal form is computed by:
 
 1. **Hoist** every subterm whose type is a `Prop` and that does not depend on locally bound variables of a smaller scope than its use site.
 2. **Share** syntactically equal (up to α-equivalence) hoisted subterms; this is CSE, and the MDL score decides whether a shared subterm becomes a `have` (it does when `uses × size > size + cost(have)`).
-3. **Flatten** so that each `have` body is one pattern applied to abstractions; deeper nesting is split into further `have`s only if that does not increase source size.
-4. **Order** `have`s topologically; the final step becomes `show Goal from …`.
+3. **Order** `have`s topologically; the final step becomes `show Goal from …`.
+
+**Default: CSE only.** A `have` is introduced only for a sub-proof used more than once, when `uses × size > size + cost(have)`. Output stays close to the original and as small as possible, which keeps the size-based compression search in M1b unbiased.
+
+**Optional: `--flatten`.** Every nested proof argument that isn't a hypothesis, lemma instance, projection or tactic leaf becomes its own `have`, giving the full G1 shape directly. This is a presentation choice only; it doesn't change the terms abstraction runs on. M1a reports round-trip rate and total source size for both modes.
 
 This step alone, with no learned library, is Milestone 1a and is a useful tool on its own.
 
@@ -320,7 +323,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 - **Exit:** ≥ 95% round-trip on the toy corpus and ≥ 90% on the Mathlib slice.
 
 ### M1. Proof level: compression only
-- **M1a.** `have`/`show` normal form via hoisting and CSE within a single proof (§5.3). No library learning yet.
+- **M1a.** `have`/`show` normal form via hoisting and CSE within a single proof (§5.3), with `--flatten` as an option; results reported for both modes. No library learning yet.
 - **M1b.** Abstraction sleep with Stitch across the corpus (§5.4): learned abstractions and learned patterns emitted as Lean theorems; proofs rewritten to use them.
 - **Exit:** measurable source-size reduction on both corpora, 100% of output kernel-checked, and a readable sample of learned entries.
 
