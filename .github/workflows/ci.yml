@@ -53,3 +53,7 @@ jobs:
         run: |
           python3 scripts/m4a/check.py
           python3 scripts/m4a/check.py scripts/m4a/edits-unkept.json .lake/m4a-check-unkept
+      - name: Euclid-Euler case study builds, cleaned-up statements match, M1c rewrites compile
+        run: |
+          lake build CaseStudies
+          python3 scripts/m1c/check.py docs/case-studies/euclid-euler/edits.json .lake/ee-check CaseStudies.EuclidEuler.Learned

@@ -33,6 +33,11 @@ theorems), but only 30 general theorems can be proved and none saves more than i
 costs: 0 kept, 0.00% saved. The proved ones compile in place and are listed in
 `Paclib/Learned/Statements.lean`. See [docs/M4a.md](docs/M4a.md).
 
+Case study: [Euclid–Euler](docs/case-studies/euclid-euler/README.md) runs the pipeline on a
+hand-written proof and on Mathlib's Archive proof. M1c finds the block the hand-written proof
+repeats, but as a macro; stating it as a lemma by hand shortens the proof by 42% and makes it
+readable.
+
 ```sh
 lake build
 lake exe paclib extract ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
