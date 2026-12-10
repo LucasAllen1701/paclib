@@ -388,13 +388,20 @@ partial def binderNames (e : Expr) (acc : Std.HashSet Name := {}) : Std.HashSet 
 
 end NF
 
-/-- Run `x` with the tactic-leaf marker declared as an axiom `Paclib.tacLeaf : (α : Prop) → Nat → α`,
+/-- Run `x` with the tactic-leaf markers declared as axiom
+`Paclib.tacLeaf : (α : Prop) → Nat → α` and `Paclib.tacStep : (α : Prop) → Nat → (β : Prop) → β → α`,
 so that terms containing leaves can be type-inferred. The environment change is local to `x`. -/
 def withLeafAxiom {α : Type} (x : MetaM α) : MetaM α := do
   let env ← getEnv
+  let prop := mkSort .zero
+  let nat := mkConst ``Nat
   if !env.contains tacLeafName then
-    let type := mkForall `α .default (mkSort .zero) (mkForall `i .default (mkConst ``Nat) (.bvar 1))
+    let type := mkForall `α .default prop (mkForall `i .default nat (.bvar 1))
     addDecl (.axiomDecl { name := tacLeafName, levelParams := [], type, isUnsafe := false })
+  if !env.contains tacStepName then
+    let type := mkForall `α .default prop (mkForall `i .default nat
+      (mkForall `β .default prop (mkForall `r .default (.bvar 0) (.bvar 3))))
+    addDecl (.axiomDecl { name := tacStepName, levelParams := [], type, isUnsafe := false })
   try x finally setEnv env
 
 open NF in

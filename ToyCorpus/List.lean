@@ -81,4 +81,12 @@ theorem sum_replicate' (n k : Nat) : (List.replicate n k).sum = n * k := by
   | zero => simp
   | succ n ih => simp [List.replicate_succ, ih, Nat.succ_mul]; omega
 
+theorem length_of_append_nil (xs : List α) (h : (xs ++ []).length = 3) : xs.length = 3 := by
+  simp at h
+  exact h
+theorem pos_of_length_append (xs ys : List α) (h : 0 < (xs ++ ys).length) :
+    0 < xs.length + ys.length := by
+  simp only [List.length_append] at h
+  exact h
+
 end Toy.List
