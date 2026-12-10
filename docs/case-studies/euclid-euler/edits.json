@@ -1,0 +1,20 @@
+[
+{
+"module": "CaseStudies.EuclidEuler.Original",
+"theorem": "Euclid",
+"start": 2273,
+"stop": 2430,
+"before": "rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]\n            · simp only [Nat.add_one_sub_one, Nat.div_one]\n            · simp only [Std.le_refl]",
+"call": "pac_rw_sigma_one_appl",
+"abstraction": "pac_rw_sigma_one_appl"
+},
+{
+"module": "CaseStudies.EuclidEuler.Original",
+"theorem": "Euler",
+"start": 5114,
+"stop": 5263,
+"before": "rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]\n        · simp only [Nat.add_one_sub_one, Nat.div_one]\n        · simp only [Std.le_refl]",
+"call": "pac_rw_sigma_one_appl",
+"abstraction": "pac_rw_sigma_one_appl"
+}
+]

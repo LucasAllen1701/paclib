@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """M1c check (used by CI): apply the committed rewrites (`scripts/m1c/edits.json`) to the pinned
-Mathlib sources, add `import Paclib.Learned.Tactics`, and compile every rewritten file with
+Mathlib sources, add `import Paclib.Learned.Tactics` (or the module given as the third argument),
+and compile every rewritten file with
 `lean`. Fails if a rewrite no longer matches the source or if any rewritten file has an error.
 
 Needs the Mathlib build cache (`lake exe cache get`) and `lake build LearnedTactics`.
@@ -16,6 +17,7 @@ from compress import IMPORT_LINE  # noqa: E402
 def main():
     edits_path = sys.argv[1] if len(sys.argv) > 1 else "scripts/m1c/edits.json"
     work = sys.argv[2] if len(sys.argv) > 2 else ".lake/m1c-check"
+    learned = sys.argv[3] if len(sys.argv) > 3 else "Paclib.Learned.Tactics"
     jobs = int(os.environ.get("M1C_JOBS", "2"))
     edits = json.load(open(edits_path, encoding="utf-8"))
     by_mod = collections.defaultdict(list)
@@ -28,7 +30,7 @@ def main():
         for m in IMPORT_LINE.finditer(src):
             if src[:m.start()].count(b"\n/-!") == 0:
                 header_end = max(header_end, src.find(b"\n", m.start()) + 1)
-        out = bytearray(src[:header_end] + b"import Paclib.Learned.Tactics\n")
+        out = bytearray(src[:header_end] + f"import {learned}\n".encode())
         pos = header_end
         for e in sorted(es, key=lambda e: e["start"]):
             if src[e["start"]:e["stop"]].decode("utf-8") != e["before"]:

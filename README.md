@@ -26,6 +26,11 @@ every rewritten proof compiles; the recurring structure is within-file copy-past
 lemmas, plus boilerplate. The recommendation is **no-go for M2 as specified**. See
 [docs/M1c.md](docs/M1c.md).
 
+Case study: [Euclid–Euler](docs/case-studies/euclid-euler/README.md) runs the pipeline on a
+hand-written proof and on Mathlib's Archive proof. M1c finds the block the hand-written proof
+repeats, but as a macro; stating it as a lemma by hand shortens the proof by 42% and makes it
+readable.
+
 ```sh
 lake build
 lake exe paclib extract ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
