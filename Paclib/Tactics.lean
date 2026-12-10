@@ -50,6 +50,20 @@ structure ThmRec where
   simpUsed : Array (Nat × Array String)
   /-- Start offset of each `rw`-like call ↦ the constants its rules resolved to. -/
   rwUsed : Array (Nat × Array String)
+  /-- M4a: start of the declaration (its `declId`), and of the signature. -/
+  declStart : Nat := 0
+  sigStart : Nat := 0
+  /-- M4a: start of the whole command (attributes and doc comment included), and its scope. -/
+  cmdStart : Nat := 0
+  scope : Json := Json.null
+  /-- M4a: the elaborated statement as IR (implicit and instance arguments erased), and the kind
+  of every constant in it: `type` (a type, e.g. `Nat`), `typeFormer` (e.g. `WithTop`, `Set`),
+  `prop` (a predicate or relation, e.g. `LE.le`), `term` (anything else). -/
+  typeIR : Json := Json.null
+  constKinds : Array (Name × String) := #[]
+  /-- M4a: the locals in scope at the proof body (binders before the colon, section variables,
+  auto-bound implicits), in order; `""` for an inaccessible name. `none` if not found. -/
+  scopeLocals : Option (Array String) := none
 
 def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
   Json.mkObj [("name", toString r.name), ("module", toString module),
@@ -59,7 +73,10 @@ def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
     ("seqs", Json.arr (r.seqs.map fun s =>
       Json.arr (s.map fun t => Json.arr #[t.start, t.stop, toString t.kind]))),
     ("simpUsed", Json.arr (r.simpUsed.map fun (p, ls) => Json.arr #[p, Lean.toJson ls])),
-    ("rwUsed", Json.arr (r.rwUsed.map fun (p, ls) => Json.arr #[p, Lean.toJson ls]))]
+    ("rwUsed", Json.arr (r.rwUsed.map fun (p, ls) => Json.arr #[p, Lean.toJson ls])),
+    ("declStart", r.declStart), ("cmdStart", r.cmdStart), ("scope", r.scope), ("sigStart", r.sigStart), ("typeIR", r.typeIR),
+    ("scopeLocals", match r.scopeLocals with | some a => Lean.toJson a | none => Json.null),
+    ("constKinds", Json.mkObj (r.constKinds.toList.map fun (n, k) => (toString n, Json.str k)))]
 
 private def range? (stx : Syntax) : Option (Nat × Nat) := do
   let s ← stx.getPos? (canonicalOnly := true)
@@ -124,6 +141,41 @@ private def rwAtoms : List String :=
 private def leadingAtom (stx : Syntax) : Option String :=
   (tokens stx)[0]?.bind fun t => if t.ident then none else some t.text
 
+/-- Kind of a constant, from its type: see `ThmRec.constKinds`. -/
+def constKind (env : Environment) (c : Name) : MetaM String := do
+  let some ci := env.find? c | return "term"
+  forallTelescopeReducing ci.type fun xs body => do
+    let body ← whnf body
+    if body.isProp then return "prop"
+    if body.isSort then
+      -- a type former takes explicit (type) arguments; a plain type takes none
+      let explicit ← xs.filterM fun x => return (← x.fvarId!.getBinderInfo).isExplicit
+      return if explicit.isEmpty then "type" else "typeFormer"
+    if ← isProp body then return "term"
+    try
+      let t ← inferType body
+      if (← whnf t).isProp then return "prop"
+    catch _ => pure ()
+    return "term"
+
+/-- Statement IR and constant kinds of `name`, for M4a. -/
+def statementInfo (env : Environment) (scope : Command.Scope) (name : Name) :
+    IO (Json × Array (Name × String)) := do
+  let some ci := env.find? name | return (Json.null, #[])
+  let coreCtx : Core.Context := {
+    fileName := "", fileMap := default, options := scope.opts,
+    currNamespace := scope.currNamespace, openDecls := scope.openDecls,
+    maxHeartbeats := 200000 * 1000 }
+  try
+    let x : MetaM (IR × Array (Name × String)) := do
+      let ir ← exprToIR ci.type
+      let cs := ci.type.getUsedConstants.qsort (·.lt ·)
+      let kinds ← cs.mapM fun c => return (c, ← constKind env c)
+      return (ir, kinds)
+    let ((ir, kinds), _) ← (x.run' {} {}).toIO coreCtx { env }
+    return (ir.toJson, kinds)
+  catch _ => return (Json.null, #[])
+
 /-- Process the info trees of one command: theorems written in it. -/
 def processCommand (cmd : Syntax) (scope : Command.Scope) (env : Environment)
     (nodes : Array (ContextInfo × Info)) : IO (Array ThmRec) := do
@@ -160,8 +212,29 @@ def processCommand (cmd : Syntax) (scope : Command.Scope) (env : Environment)
       if (leadingAtom tac.stx).any rwAtoms.contains && !(rwUsed.any (·.1 == ts)) then
         let cs := toks.filter (fun t => t.ident && ts ≤ t.start && t.stop ≤ te) |>.filterMap (·.const)
         rwUsed := rwUsed.push (ts, cs.map toString)
+    let (typeIR, constKinds) ← statementInfo env scope name
+    -- the local context at the body: the outermost term or tactic node that starts there
+    let mut best : Option (Nat × LocalContext) := none
+    for (ctx, info) in nodes do
+      let some (s, e) := range? info.stx | continue
+      unless s == bs && e ≤ be do continue
+      if best.any (·.1 ≥ e) then continue
+      match info with
+      | .ofTermInfo ti => best := some (e, ti.lctx)
+      | .ofTacticInfo ti =>
+        if let some g := ti.goalsBefore.head? then
+          if let some d := ctx.mctx.findDecl? g then best := some (e, d.lctx)
+      | _ => pure ()
+    let scopeLocals := best.map fun (_, lctx) =>
+      lctx.foldl (init := #[]) fun acc d =>
+        if d.isImplementationDetail then acc
+        else acc.push (if d.userName.hasMacroScopes then "" else toString d.userName)
+    let declStart := (range? declId).map (·.1) |>.getD 0
+    let sigStart := (range? (if thm.getKind == ``Lean.Parser.Command.theorem then thm[2] else thm[1][2])).map (·.1) |>.getD 0
     out := out.push { name, start := bs, stop := be, isBy, toks, seqs := tacticSeqs body,
-                      simpUsed, rwUsed }
+                      simpUsed, rwUsed, declStart, sigStart, typeIR, constKinds, scopeLocals,
+                      cmdStart := (range? cmd).map (·.1) |>.getD declStart,
+                      scope := scopeToJson scope.currNamespace scope.openDecls }
   return out
 
 private def collectNodes (trees : PersistentArray InfoTree) : IO (Array (ContextInfo × Info)) := do

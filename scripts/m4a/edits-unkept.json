@@ -1,0 +1,1055 @@
+[
+ {
+  "module": "Mathlib.Algebra.Order.Group.Indicator",
+  "start": 1510,
+  "stop": 1510,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0388_add]\ntheorem _root_.PacGen.g0388 {ι : Sort*} {α : Type*} {M : Type*} [One M] [ConditionallyCompleteLattice M] [Nonempty ι] (T₁ : (ι → M) → M) (H₁ : ∀ {a : M}, (T₁ fun x => a) = a) (f : ι → α → M) :\n    (mulSupport fun x => T₁ fun i => f i x) ⊆ ⋃ i, mulSupport (f i) :=\n  by\n  simp only [mulSupport_subset_iff', mem_iUnion, not_exists, notMem_mulSupport]\n  intro x hx\n  simp only [hx, H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   388,
+   0
+  ],
+  "anchor": "@[to_additive]\nlemma mulSupport_iSup [Co"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Indicator",
+  "start": 1689,
+  "stop": 1814,
+  "before": "by\n  simp only [mulSupport_subset_iff', mem_iUnion, not_exists, notMem_mulSupport]\n  intro x hx\n  simp only [hx, ciSup_const]",
+  "after": "PacGen.g0388 _ ciSup_const f",
+  "kind": "member",
+  "family": [
+   388,
+   0
+  ],
+  "theorem": "Function.mulSupport_iSup"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Indicator",
+  "start": 1995,
+  "stop": 2027,
+  "before": "mulSupport_iSup (M := Mᵒᵈ) f",
+  "after": "PacGen.g0388 _ ciInf_const f",
+  "kind": "member",
+  "family": [
+   388,
+   0
+  ],
+  "theorem": "Function.mulSupport_iInf"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.MinMax",
+  "start": 2031,
+  "stop": 2031,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0433_add]\ntheorem _root_.PacGen.g0433 {α : Type*} [CommGroup α] [LinearOrder α] [IsOrderedMonoid α] (T₁ : α → α → α) (T₂ : α → α → α) (H₁ : ∀ (a b c : α), T₁ (a * b) (a * c) = a * T₁ b c) (H₂ : ∀ (a b : α), T₁ a⁻¹ b⁻¹ = (T₂ a b)⁻¹) (a : α) (b : α) (c : α) :\n    T₁ (a / b) (a / c) = a / T₂ b c :=\n  by\n  simp only [div_eq_mul_inv, H₁, H₂]\n\n",
+  "kind": "decl",
+  "family": [
+   433,
+   0
+  ],
+  "anchor": "@[to_additive min_sub_sub_left]\ntheorem "
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.MinMax",
+  "start": 2141,
+  "stop": 2204,
+  "before": "by\n  simp only [div_eq_mul_inv, min_mul_mul_left, min_inv_inv']",
+  "after": "PacGen.g0433 _ _ min_mul_mul_left min_inv_inv' a b c",
+  "kind": "member",
+  "family": [
+   433,
+   0
+  ],
+  "theorem": "min_div_div_left'"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.MinMax",
+  "start": 2316,
+  "stop": 2379,
+  "before": "by\n  simp only [div_eq_mul_inv, max_mul_mul_left, max_inv_inv']",
+  "after": "PacGen.g0433 _ _ max_mul_mul_left max_inv_inv' a b c",
+  "kind": "member",
+  "family": [
+   433,
+   0
+  ],
+  "theorem": "max_div_div_left'"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Bounds",
+  "start": 1004,
+  "stop": 1004,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0092_1_add]\ntheorem _root_.PacGen.g0092_1 {M : Type*} [Mul M] [Preorder M] [MulLeftMono M] [MulRightMono M] (T₁ : Set M → Set M) (H₁ : ∀ {s : Set M} {a : M} {t : Set M} {b : M}, a ∈ T₁ s → b ∈ T₁ t → a * b ∈ T₁ (s * t)) (s : Set M) (t : Set M) :\n    T₁ s * T₁ t ⊆ T₁ (s * t) :=\n  image2_subset_iff.2 fun _ hx _ hy => H₁ hx hy\n\n",
+  "kind": "decl",
+  "family": [
+   92,
+   1
+  ],
+  "anchor": "@[to_additive]\nlemma subset_upperBounds_"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Bounds",
+  "start": 1123,
+  "stop": 1189,
+  "before": "image2_subset_iff.2 fun _ hx _ hy => mul_mem_upperBounds_mul hx hy",
+  "after": "PacGen.g0092_1 _ mul_mem_upperBounds_mul s t",
+  "kind": "member",
+  "family": [
+   92,
+   1
+  ],
+  "theorem": "subset_upperBounds_mul"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Bounds",
+  "start": 1494,
+  "stop": 1535,
+  "before": "subset_upperBounds_mul (M := Mᵒᵈ) _ _",
+  "after": "PacGen.g0092_1 _ mul_mem_lowerBounds_mul s t",
+  "kind": "member",
+  "family": [
+   92,
+   1
+  ],
+  "theorem": "subset_lowerBounds_mul"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 855,
+  "stop": 855,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0047_1_add]\ntheorem _root_.PacGen.g0047_1 {M : Type*} [ConditionallyCompleteLattice M] [One M] (T₁ : Set M → M) (H₁ : ∀ (a : M), T₁ {a} = a) :\n    T₁ 1 = 1 :=\n  H₁ _\n\n",
+  "kind": "decl",
+  "family": [
+   47,
+   1
+  ],
+  "anchor": "@[to_additive (attr := simp)] lemma csSu"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 927,
+  "stop": 944,
+  "before": "csSup_singleton _",
+  "after": "PacGen.g0047_1 _ csSup_singleton",
+  "kind": "member",
+  "family": [
+   47,
+   1
+  ],
+  "theorem": "csSup_one"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 1017,
+  "stop": 1034,
+  "before": "csInf_singleton _",
+  "after": "PacGen.g0047_1 _ csInf_singleton",
+  "kind": "member",
+  "family": [
+   47,
+   1
+  ],
+  "theorem": "csInf_one"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 2816,
+  "stop": 2816,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0047_2_add]\ntheorem _root_.PacGen.g0047_2 {M : Type*} [CompleteLattice M] [One M] (T₁ : Set M → M) (H₁ : ∀ {a : M}, T₁ {a} = a) :\n    T₁ 1 = 1 :=\n  H₁\n\n",
+  "kind": "decl",
+  "family": [
+   47,
+   2
+  ],
+  "anchor": "@[to_additive] lemma sSup_one : sSup (1 "
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 2872,
+  "stop": 2886,
+  "before": "sSup_singleton",
+  "after": "PacGen.g0047_2 _ sSup_singleton",
+  "kind": "member",
+  "family": [
+   47,
+   2
+  ],
+  "theorem": "sSup_one"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice",
+  "start": 2943,
+  "stop": 2957,
+  "before": "sInf_singleton",
+  "after": "PacGen.g0047_2 _ sInf_singleton",
+  "kind": "member",
+  "family": [
+   47,
+   2
+  ],
+  "theorem": "sInf_one"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+  "start": 16733,
+  "stop": 16733,
+  "before": "",
+  "after": "@[to_additive _root_.PacGen.g0416_add]\ntheorem _root_.PacGen.g0416 {α : Type*} [CommGroup α] [PartialOrder α] [IsOrderedMonoid α] (T₁ : α → Set α) (H₁ : ∀ (a b : α), (fun x => x * a) '' T₁ b = T₁ (b * a)) (a : α) (b : α) :\n    BijOn (fun x => x * a) (T₁ b) (T₁ (b * a)) :=\n  H₁ a b ▸ (mul_left_injective _).injOn.bijOn_image\n\n",
+  "kind": "decl",
+  "family": [
+   416,
+   0
+  ],
+  "anchor": "@[to_additive]\ntheorem Iic_mul_bij : Bij"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+  "start": 16812,
+  "stop": 16880,
+  "before": "image_mul_const_Iic a b ▸ (mul_left_injective _).injOn.bijOn_image",
+  "after": "PacGen.g0416 _ image_mul_const_Iic a b",
+  "kind": "member",
+  "family": [
+   416,
+   0
+  ],
+  "theorem": "Set.Iic_mul_bij"
+ },
+ {
+  "module": "Mathlib.Algebra.Order.Group.Pointwise.Interval",
+  "start": 16961,
+  "stop": 17029,
+  "before": "image_mul_const_Iio a b ▸ (mul_left_injective _).injOn.bijOn_image",
+  "after": "PacGen.g0416 _ image_mul_const_Iio a b",
+  "kind": "member",
+  "family": [
+   416,
+   0
+  ],
+  "theorem": "Set.Iio_mul_bij"
+ },
+ {
+  "module": "Mathlib.Order.Basic",
+  "start": 42132,
+  "stop": 42132,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0258_dual]\ntheorem _root_.PacGen.g0258 (T₁ : PUnit.{u_1 + 1} → PUnit.{u_1 + 1} → PUnit.{u_1 + 1}) (a : PUnit.{u_1 + 1}) (b : PUnit.{u_1 + 1}) :\n    T₁ a b = unit :=\n  rfl\n\n",
+  "kind": "decl",
+  "family": [
+   258,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem max_eq : max a b = un"
+ },
+ {
+  "module": "Mathlib.Order.Basic",
+  "start": 42180,
+  "stop": 42183,
+  "before": "rfl",
+  "after": "PacGen.g0258 _ a b",
+  "kind": "member",
+  "family": [
+   258,
+   0
+  ],
+  "theorem": "PUnit.max_eq"
+ },
+ {
+  "module": "Mathlib.Order.BooleanAlgebra.Defs",
+  "start": 5654,
+  "stop": 5654,
+  "before": "",
+  "after": "theorem _root_.PacGen.g0817 (T₁ : Bool → Bool → Bool) :\n    (fun x1 x2 => T₁ x1 x2) = T₁ :=\n  by dsimp\n\n",
+  "kind": "decl",
+  "family": [
+   817,
+   0
+  ],
+  "anchor": "theorem Bool.sup_eq_bor : (· ⊔ ·) = or :"
+ },
+ {
+  "module": "Mathlib.Order.BooleanAlgebra.Defs",
+  "start": 5700,
+  "stop": 5708,
+  "before": "by dsimp",
+  "after": "PacGen.g0817 _",
+  "kind": "member",
+  "family": [
+   817,
+   0
+  ],
+  "theorem": "Bool.sup_eq_bor"
+ },
+ {
+  "module": "Mathlib.Order.BooleanAlgebra.Defs",
+  "start": 5758,
+  "stop": 5766,
+  "before": "by dsimp",
+  "after": "PacGen.g0817 _",
+  "kind": "member",
+  "family": [
+   817,
+   0
+  ],
+  "theorem": "Bool.inf_eq_band"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 20588,
+  "stop": 20588,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0721_dual]\ntheorem _root_.PacGen.g0721 {α : Type*} [Preorder α] {a : α} {b : α} (T₁ : α → α → Prop) (T₂ : α → α → Set α) (H₁ : ∀ {a b : α}, T₁ a b → IsGreatest (T₂ a b) b) (h : T₁ a b) :\n    IsLUB (T₂ a b) b :=\n  (H₁ h).isLUB\n\n",
+  "kind": "decl",
+  "family": [
+   721,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem isLUB_Icc (h : a ≤ b)"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 20656,
+  "stop": 20680,
+  "before": "(isGreatest_Icc h).isLUB",
+  "after": "PacGen.g0721 _ _ isGreatest_Icc h",
+  "kind": "member",
+  "family": [
+   721,
+   0
+  ],
+  "theorem": "isLUB_Icc"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 20682,
+  "stop": 20682,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0681_dual]\ntheorem _root_.PacGen.g0681 {α : Type*} [Preorder α] {a : α} {b : α} (T₁ : α → α → Prop) (T₂ : α → α → Set α) (H₁ : ∀ {a b : α}, T₁ a b → IsLUB (T₂ a b) b) (h : T₁ a b) :\n    upperBounds (T₂ a b) = Ici b :=\n  (H₁ h).upperBounds_eq\n\n",
+  "kind": "decl",
+  "family": [
+   681,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem upperBounds_Icc (h : "
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 20768,
+  "stop": 20796,
+  "before": "(isLUB_Icc h).upperBounds_eq",
+  "after": "PacGen.g0681 _ _ isLUB_Icc h",
+  "kind": "member",
+  "family": [
+   681,
+   0
+  ],
+  "theorem": "upperBounds_Icc"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 20985,
+  "stop": 21009,
+  "before": "(isGreatest_Ioc h).isLUB",
+  "after": "PacGen.g0721 _ _ isGreatest_Ioc h",
+  "kind": "member",
+  "family": [
+   721,
+   0
+  ],
+  "theorem": "isLUB_Ioc"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 21095,
+  "stop": 21123,
+  "before": "(isLUB_Ioc h).upperBounds_eq",
+  "after": "PacGen.g0681 _ _ isLUB_Ioc h",
+  "kind": "member",
+  "family": [
+   681,
+   0
+  ],
+  "theorem": "upperBounds_Ioc"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 21651,
+  "stop": 21651,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0669_dual]\ntheorem _root_.PacGen.g0669 {γ : Type*} [SemilatticeSup γ] [DenselyOrdered γ] {a : γ} {b : γ} (T₁ : γ → γ → Set γ) (H₁ : ∀ {a b : γ}, a < b → IsGLB (T₁ a b) a) (hab : a < b) :\n    lowerBounds (T₁ a b) = Iic a :=\n  (H₁ hab).lowerBounds_eq\n\n",
+  "kind": "decl",
+  "family": [
+   669,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem lowerBounds_Ioo {a b "
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 21748,
+  "stop": 21778,
+  "before": "(isGLB_Ioo hab).lowerBounds_eq",
+  "after": "PacGen.g0669 _ isGLB_Ioo hab",
+  "kind": "member",
+  "family": [
+   669,
+   0
+  ],
+  "theorem": "lowerBounds_Ioo"
+ },
+ {
+  "module": "Mathlib.Order.Bounds.Basic",
+  "start": 22054,
+  "stop": 22084,
+  "before": "(isGLB_Ioc hab).lowerBounds_eq",
+  "after": "PacGen.g0669 _ isGLB_Ioc hab",
+  "kind": "member",
+  "family": [
+   669,
+   0
+  ],
+  "theorem": "lowerBounds_Ioc"
+ },
+ {
+  "module": "Mathlib.Order.CompleteLattice.Finset",
+  "start": 6570,
+  "stop": 6570,
+  "before": "",
+  "after": "theorem _root_.PacGen.g0144_1 {α : Type*} {β : Type*} (T₁ : (α → Set β) → Set β) (T₂ : (s : Finset α) → (x : α) → (x ∈ ↑s → Set β) → Set β) (s : Finset α) (t : α → Set β) :\n    (T₁ fun x => T₂ s x fun h => t x) = T₁ fun x => T₂ s x fun h => t x :=\n  rfl\n\n",
+  "kind": "decl",
+  "family": [
+   144,
+   1
+  ],
+  "anchor": "theorem set_biUnion_coe (s : Finset α) ("
+ },
+ {
+  "module": "Mathlib.Order.CompleteLattice.Finset",
+  "start": 6687,
+  "stop": 6690,
+  "before": "rfl",
+  "after": "PacGen.g0144_1 Set.iUnion (fun s x => Set.iUnion) s t",
+  "kind": "member",
+  "family": [
+   144,
+   1
+  ],
+  "theorem": "Finset.set_biUnion_coe"
+ },
+ {
+  "module": "Mathlib.Order.CompleteLattice.Finset",
+  "start": 6809,
+  "stop": 6812,
+  "before": "rfl",
+  "after": "PacGen.g0144_1 Set.iInter (fun s x => Set.iInter) s t",
+  "kind": "member",
+  "family": [
+   144,
+   1
+  ],
+  "theorem": "Finset.set_biInter_coe"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 2587,
+  "stop": 2587,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0138_1_dual]\ntheorem _root_.PacGen.g0138_1 {α : Type*} [Preorder α] {a : α} {b : α} (T₁ : α → α → Set α) (T₂ : α → α → Prop) (H₁ : ∀ {a b x : α}, x ∈ T₁ a b ↔ a < x ∧ T₂ x b) :\n    a ∉ T₁ a b :=\n  by simp_all\n\n",
+  "kind": "decl",
+  "family": [
+   138,
+   1
+  ],
+  "anchor": "@[to_dual right_notMem_Ioo]\ntheorem left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 2658,
+  "stop": 2665,
+  "before": "by simp",
+  "after": "PacGen.g0138_1 _ _ mem_Ioo",
+  "kind": "member",
+  "family": [
+   138,
+   1
+  ],
+  "theorem": "Set.left_notMem_Ioo"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 2738,
+  "stop": 2745,
+  "before": "by simp",
+  "after": "PacGen.g0138_1 _ _ mem_Ioc",
+  "kind": "member",
+  "family": [
+   138,
+   1
+  ],
+  "theorem": "Set.left_notMem_Ioc"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 5257,
+  "stop": 5257,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0563_dual]\ntheorem _root_.PacGen.g0563 {α : Type*} [Preorder α] {a : α} {b : α} (T₁ : α → α → Set α) (T₂ : α → α → Prop) (H₁ : ∀ {a b : α}, (T₁ a b).Nonempty ↔ T₂ a b) (h : T₂ a b) :\n    Nonempty ↑(T₁ a b) :=\n  Nonempty.to_subtype (H₁.mpr h)\n\n",
+  "kind": "decl",
+  "family": [
+   563,
+   0
+  ],
+  "anchor": "@[to_dual self]\ntheorem nonempty_Icc_sub"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 5342,
+  "stop": 5382,
+  "before": "Nonempty.to_subtype (nonempty_Icc.mpr h)",
+  "after": "PacGen.g0563 _ _ nonempty_Icc h",
+  "kind": "member",
+  "family": [
+   563,
+   0
+  ],
+  "theorem": "Set.nonempty_Icc_subtype"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 5462,
+  "stop": 5502,
+  "before": "Nonempty.to_subtype (nonempty_Ioc.mpr h)",
+  "after": "PacGen.g0563 _ _ nonempty_Ioc h",
+  "kind": "member",
+  "family": [
+   563,
+   0
+  ],
+  "theorem": "Set.nonempty_Ioc_subtype"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 6972,
+  "stop": 6972,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0063_1_dual]\ntheorem _root_.PacGen.g0063_1 {α : Type*} [Preorder α] (T₁ : α → α → Set α) (H₁ : ∀ {a b : α}, ¬a < b → T₁ a b = ∅) (a : α) :\n    T₁ a a = ∅ :=\n  H₁ <| lt_irrefl _\n\n",
+  "kind": "decl",
+  "family": [
+   63,
+   1
+  ],
+  "anchor": "@[to_dual]\ntheorem Ico_self (a : α) : Ic"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 7030,
+  "stop": 7057,
+  "before": "Ico_eq_empty <| lt_irrefl _",
+  "after": "PacGen.g0063_1 _ Ico_eq_empty a",
+  "kind": "member",
+  "family": [
+   63,
+   1
+  ],
+  "theorem": "Set.Ico_self"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 7106,
+  "stop": 7133,
+  "before": "Ioo_eq_empty <| lt_irrefl _",
+  "after": "PacGen.g0063_1 _ Ioo_eq_empty a",
+  "kind": "member",
+  "family": [
+   63,
+   1
+  ],
+  "theorem": "Set.Ioo_self"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 9694,
+  "stop": 9694,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0060_1_dual]\ntheorem _root_.PacGen.g0060_1 {α : Type*} [Preorder α] {a₁ : α} {a₂ : α} {b : α} (T₁ : α → α → Set α) (H₁ : ∀ {a₂ a₁ b₁ b₂ : α}, a₂ ≤ a₁ → b₁ ≤ b₂ → T₁ a₁ b₁ ⊆ T₁ a₂ b₂) (h : a₁ ≤ a₂) :\n    T₁ a₂ b ⊆ T₁ a₁ b :=\n  H₁ h le_rfl\n\n",
+  "kind": "decl",
+  "family": [
+   60,
+   1
+  ],
+  "anchor": "@[to_dual]\ntheorem Ioo_subset_Ioo_left ("
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 9786,
+  "stop": 9809,
+  "before": "Ioo_subset_Ioo h le_rfl",
+  "after": "PacGen.g0060_1 _ Ioo_subset_Ioo h",
+  "kind": "member",
+  "family": [
+   60,
+   1
+  ],
+  "theorem": "Set.Ioo_subset_Ioo_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 10105,
+  "stop": 10128,
+  "before": "Ico_subset_Ico h le_rfl",
+  "after": "PacGen.g0060_1 _ Ico_subset_Ico h",
+  "kind": "member",
+  "family": [
+   60,
+   1
+  ],
+  "theorem": "Set.Ico_subset_Ico_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 10222,
+  "stop": 10245,
+  "before": "Ioc_subset_Ioc h le_rfl",
+  "after": "PacGen.g0060_1 _ Ioc_subset_Ioc h",
+  "kind": "member",
+  "family": [
+   60,
+   1
+  ],
+  "theorem": "Set.Ioc_subset_Ioc_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 10577,
+  "stop": 10600,
+  "before": "Icc_subset_Icc h le_rfl",
+  "after": "PacGen.g0060_1 _ Icc_subset_Icc h",
+  "kind": "member",
+  "family": [
+   60,
+   1
+  ],
+  "theorem": "Set.Icc_subset_Icc_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 20994,
+  "stop": 20994,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0310_dual]\ntheorem _root_.PacGen.g0310 {α : Type*} [PartialOrder α] {a : α} {b : α} (T₁ : α → α → Set α) (T₂ : α → α → Set α) (T₃ : α → α → Prop) (H₁ : ∀ {a b : α}, T₁ a b \\ {a} = T₂ a b) (H₂ : ∀ {a b : α}, a ∈ T₁ a b ↔ T₃ a b) (hab : T₃ a b) :\n    T₂ a b ∪ {a} = T₁ a b :=\n  by\n  rw [← H₁, sdiff_union_self,\n    union_eq_self_of_subset_right (singleton_subset_iff.2 <| H₂.2 hab)]\n\n",
+  "kind": "decl",
+  "family": [
+   310,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem Ioo_union_left (hab :"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 21073,
+  "stop": 21201,
+  "before": "by\n  rw [← Ico_sdiff_left, sdiff_union_self,\n    union_eq_self_of_subset_right (singleton_subset_iff.2 <| left_mem_Ico.2 hab)]",
+  "after": "PacGen.g0310 _ _ _ Ico_sdiff_left left_mem_Ico hab",
+  "kind": "member",
+  "family": [
+   310,
+   0
+  ],
+  "theorem": "Set.Ioo_union_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 21566,
+  "stop": 21694,
+  "before": "by\n  rw [← Icc_sdiff_left, sdiff_union_self,\n    union_eq_self_of_subset_right (singleton_subset_iff.2 <| left_mem_Icc.2 hab)]",
+  "after": "PacGen.g0310 _ _ _ Icc_sdiff_left left_mem_Icc hab",
+  "kind": "member",
+  "family": [
+   310,
+   0
+  ],
+  "theorem": "Set.Ioc_union_left"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 25877,
+  "stop": 25877,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0707_dual]\ntheorem _root_.PacGen.g0707 {α : Type*} [Preorder α] [OrderTop α] {a : α} (T₁ : α → Set α) (T₂ : α → α → Set α) (H₁ : ∀ {a b : α}, T₁ a ∩ Iic b = T₂ a b) :\n    T₂ a ⊤ = T₁ a :=\n  by simp [← H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   707,
+   0
+  ],
+  "anchor": "@[to_dual (attr := simp)]\ntheorem Icc_to"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 25942,
+  "stop": 25969,
+  "before": "by simp [← Ici_inter_Iic]",
+  "after": "PacGen.g0707 _ _ Ici_inter_Iic",
+  "kind": "member",
+  "family": [
+   707,
+   0
+  ],
+  "theorem": "Set.Icc_top"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Basic",
+  "start": 26036,
+  "stop": 26063,
+  "before": "by simp [← Ioi_inter_Iic]",
+  "after": "PacGen.g0707 _ _ Ioi_inter_Iic",
+  "kind": "member",
+  "family": [
+   707,
+   0
+  ],
+  "theorem": "Set.Ioc_top"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 701,
+  "stop": 701,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0129_1_dual]\ntheorem _root_.PacGen.g0129_1 {α : Type*} [Preorder α] [LocallyFiniteOrder α] (T₁ : α → α → Finset α) (T₂ : α → α → Set α) (H₁ : ∀ (a b : α), ↑(T₁ a b) = T₂ a b) (a : α) (b : α) :\n    (T₂ a b).encard = ↑(#(T₁ a b)) :=\n  by\n  simp [← H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   129,
+   1
+  ],
+  "anchor": "@[to_dual self]\ntheorem Set.encard_Icc ("
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 797,
+  "stop": 827,
+  "before": "by\n  simp [← Finset.coe_Icc]",
+  "after": "PacGen.g0129_1 _ _ coe_Icc a b",
+  "kind": "member",
+  "family": [
+   129,
+   1
+  ],
+  "theorem": "Set.encard_Icc"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 829,
+  "stop": 829,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0130_1_dual]\ntheorem _root_.PacGen.g0130_1 {α : Type*} [Preorder α] [LocallyFiniteOrder α] (T₁ : α → α → Finset α) (T₂ : α → α → Set α) (H₁ : ∀ (a b : α), ↑(T₁ a b) = T₂ a b) (a : α) (b : α) :\n    (T₂ a b).ncard = #(T₁ a b) :=\n  by\n  simp [← H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   130,
+   1
+  ],
+  "anchor": "@[to_dual self]\ntheorem Set.ncard_Icc (a"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 923,
+  "stop": 953,
+  "before": "by\n  simp [← Finset.coe_Icc]",
+  "after": "PacGen.g0130_1 _ _ coe_Icc a b",
+  "kind": "member",
+  "family": [
+   130,
+   1
+  ],
+  "theorem": "Set.ncard_Icc"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 1191,
+  "stop": 1221,
+  "before": "by\n  simp [← Finset.coe_Ico]",
+  "after": "PacGen.g0129_1 _ _ coe_Ico a b",
+  "kind": "member",
+  "family": [
+   129,
+   1
+  ],
+  "theorem": "Set.encard_Ico"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 1329,
+  "stop": 1359,
+  "before": "by\n  simp [← Finset.coe_Ico]",
+  "after": "PacGen.g0130_1 _ _ coe_Ico a b",
+  "kind": "member",
+  "family": [
+   130,
+   1
+  ],
+  "theorem": "Set.ncard_Ico"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 1573,
+  "stop": 1603,
+  "before": "by\n  simp [← Finset.coe_Ioo]",
+  "after": "PacGen.g0129_1 _ _ coe_Ioo a b",
+  "kind": "member",
+  "family": [
+   129,
+   1
+  ],
+  "theorem": "Set.encard_Ioo"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 1699,
+  "stop": 1729,
+  "before": "by\n  simp [← Finset.coe_Ioo]",
+  "after": "PacGen.g0130_1 _ _ coe_Ioo a b",
+  "kind": "member",
+  "family": [
+   130,
+   1
+  ],
+  "theorem": "Set.ncard_Ioo"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 1928,
+  "stop": 1928,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0695_dual]\ntheorem _root_.PacGen.g0695 {α : Type*} [Preorder α] [LocallyFiniteOrderTop α] (T₁ : α → Finset α) (T₂ : α → Set α) (H₁ : ∀ (a : α), ↑(T₁ a) = T₂ a) (a : α) :\n    (T₂ a).encard = ↑(#(T₁ a)) :=\n  by\n  simp [← H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   695,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem Set.encard_Ici (a : α"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 2013,
+  "stop": 2043,
+  "before": "by\n  simp [← Finset.coe_Ici]",
+  "after": "PacGen.g0695 _ _ coe_Ici a",
+  "kind": "member",
+  "family": [
+   695,
+   0
+  ],
+  "theorem": "Set.encard_Ici"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 2045,
+  "stop": 2045,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0696_dual]\ntheorem _root_.PacGen.g0696 {α : Type*} [Preorder α] [LocallyFiniteOrderTop α] (T₁ : α → Finset α) (T₂ : α → Set α) (H₁ : ∀ (a : α), ↑(T₁ a) = T₂ a) (a : α) :\n    (T₂ a).ncard = #(T₁ a) :=\n  by\n  simp [← H₁]\n\n",
+  "kind": "decl",
+  "family": [
+   696,
+   0
+  ],
+  "anchor": "@[to_dual]\ntheorem Set.ncard_Ici (a : α)"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 2128,
+  "stop": 2158,
+  "before": "by\n  simp [← Finset.coe_Ici]",
+  "after": "PacGen.g0696 _ _ coe_Ici a",
+  "kind": "member",
+  "family": [
+   696,
+   0
+  ],
+  "theorem": "Set.ncard_Ici"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 2350,
+  "stop": 2380,
+  "before": "by\n  simp [← Finset.coe_Ioi]",
+  "after": "PacGen.g0695 _ _ coe_Ioi a",
+  "kind": "member",
+  "family": [
+   695,
+   0
+  ],
+  "theorem": "Set.encard_Ioi"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Card",
+  "start": 2465,
+  "stop": 2495,
+  "before": "by\n  simp [← Finset.coe_Ioi]",
+  "after": "PacGen.g0696 _ _ coe_Ioi a",
+  "kind": "member",
+  "family": [
+   696,
+   0
+  ],
+  "theorem": "Set.ncard_Ioi"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 2783,
+  "stop": 2783,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0401_dual]\ntheorem _root_.PacGen.g0401 {α : Type*} [Preorder α] (T₁ : α → Set α) (T₂ : α → α → Set α) (H₁ : ∀ {a b : α}, T₁ a ∩ Iic b = T₂ a b) (a : α) :\n    ⋃ b, T₂ a b = T₁ a :=\n  by\n  simp only [← H₁, ← inter_iUnion, iUnion_Iic, inter_univ]\n\n",
+  "kind": "decl",
+  "family": [
+   401,
+   0
+  ],
+  "anchor": "@[to_dual (attr := simp)]\ntheorem iUnion"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 2871,
+  "stop": 2947,
+  "before": "by\n  simp only [← Ici_inter_Iic, ← inter_iUnion, iUnion_Iic, inter_univ]",
+  "after": "PacGen.g0401 _ _ Ici_inter_Iic a",
+  "kind": "member",
+  "family": [
+   401,
+   0
+  ],
+  "theorem": "Set.iUnion_Icc_right"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3037,
+  "stop": 3113,
+  "before": "by\n  simp only [← Ioi_inter_Iic, ← inter_iUnion, iUnion_Iic, inter_univ]",
+  "after": "PacGen.g0401 _ _ Ioi_inter_Iic a",
+  "kind": "member",
+  "family": [
+   401,
+   0
+  ],
+  "theorem": "Set.iUnion_Ioc_right"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3240,
+  "stop": 3240,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0400_dual]\ntheorem _root_.PacGen.g0400 {α : Type*} [Preorder α] [NoMaxOrder α] (T₁ : α → Set α) (T₂ : α → α → Set α) (H₁ : ∀ {a b : α}, T₁ a ∩ Iio b = T₂ a b) (a : α) :\n    ⋃ b, T₂ a b = T₁ a :=\n  by\n  simp only [← H₁, ← inter_iUnion, iUnion_Iio, inter_univ]\n\n",
+  "kind": "decl",
+  "family": [
+   400,
+   0
+  ],
+  "anchor": "@[to_dual (attr := simp)]\ntheorem iUnion"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3344,
+  "stop": 3420,
+  "before": "by\n  simp only [← Ici_inter_Iio, ← inter_iUnion, iUnion_Iio, inter_univ]",
+  "after": "PacGen.g0400 _ _ Ici_inter_Iio a",
+  "kind": "member",
+  "family": [
+   400,
+   0
+  ],
+  "theorem": "Set.iUnion_Ico_right"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3526,
+  "stop": 3602,
+  "before": "by\n  simp only [← Ioi_inter_Iio, ← inter_iUnion, iUnion_Iio, inter_univ]",
+  "after": "PacGen.g0400 _ _ Ioi_inter_Iio a",
+  "kind": "member",
+  "family": [
+   400,
+   0
+  ],
+  "theorem": "Set.iUnion_Ioo_right"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3693,
+  "stop": 3693,
+  "before": "",
+  "after": "theorem _root_.PacGen.g0322 {α : Type*} [LinearOrder α] {a₁ : α} {a₂ : α} {b₁ : α} {b₂ : α} (T₁ : α → α → Set α) (H₁ : ∀ {a₁ b₁ a₂ b₂ : α}, T₁ a₁ b₁ ∩ T₁ a₂ b₂ = T₁ (max a₁ a₂) (min b₁ b₂)) (H₂ : ∀ {a b : α}, T₁ a b = ∅ ↔ ¬a < b) :\n    Disjoint (T₁ a₁ a₂) (T₁ b₁ b₂) ↔ min a₂ b₂ ≤ max a₁ b₁ :=\n  by\n  simp_rw [Set.disjoint_iff_inter_eq_empty, H₁, H₂, not_lt]\n\n",
+  "kind": "decl",
+  "family": [
+   322,
+   0
+  ],
+  "anchor": "@[simp]\ntheorem Ico_disjoint_Ico : Disjo"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 3808,
+  "stop": 3895,
+  "before": "by\n  simp_rw [Set.disjoint_iff_inter_eq_empty, Ico_inter_Ico, Ico_eq_empty_iff, not_lt]",
+  "after": "PacGen.g0322 _ Ico_inter_Ico Ico_eq_empty_iff",
+  "kind": "member",
+  "family": [
+   322,
+   0
+  ],
+  "theorem": "Set.Ico_disjoint_Ico"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.Disjoint",
+  "start": 4012,
+  "stop": 4154,
+  "before": "by\n  have h : _ ↔ min (toDual a₁) (toDual b₁) ≤ max (toDual a₂) (toDual b₂) := Ico_disjoint_Ico\n  simpa only [Ico_toDual] using! h",
+  "after": "PacGen.g0322 _ Ioc_inter_Ioc Ioc_eq_empty_iff",
+  "kind": "member",
+  "family": [
+   322,
+   0
+  ],
+  "theorem": "Set.Ioc_disjoint_Ioc"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.LinearOrder",
+  "start": 5227,
+  "stop": 5227,
+  "before": "",
+  "after": "@[to_dual _root_.PacGen.g0694_dual]\ntheorem _root_.PacGen.g0694 {α : Type*} [LinearOrder α] {a : α} (T₁ : α → Set α) (H₁ : ∀ {a b : α}, a ≤ b → Iic b ∪ T₁ a = univ) :\n    Iic a ∪ T₁ a = univ :=\n  H₁ le_rfl\n\n",
+  "kind": "decl",
+  "family": [
+   694,
+   0
+  ],
+  "anchor": "@[to_dual (attr := simp)]\ntheorem Iic_un"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.LinearOrder",
+  "start": 5305,
+  "stop": 5331,
+  "before": "Iic_union_Ici_of_le le_rfl",
+  "after": "PacGen.g0694 _ Iic_union_Ici_of_le",
+  "kind": "member",
+  "family": [
+   694,
+   0
+  ],
+  "theorem": "Set.Iic_union_Ici"
+ },
+ {
+  "module": "Mathlib.Order.Interval.Set.LinearOrder",
+  "start": 5517,
+  "stop": 5543,
+  "before": "Iic_union_Ioi_of_le le_rfl",
+  "after": "PacGen.g0694 _ Iic_union_Ioi_of_le",
+  "kind": "member",
+  "family": [
+   694,
+   0
+  ],
+  "theorem": "Set.Iic_union_Ioi"
+ }
+]

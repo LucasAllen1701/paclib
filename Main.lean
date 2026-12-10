@@ -297,9 +297,47 @@ unsafe def tacticsMain (args : List String) : IO UInt32 := do
     if c != 0 then IO.eprintln s!"tactics: {mod} exited with code {c}"; code := c
   return code
 
+/-- M4a: generalize statement families. `--job FILE` lists the families (written by
+`scripts/m4a/generalize.py`); the members' modules are imported; one JSON line per family. -/
+unsafe def generalizeMain (args : List String) : IO UInt32 := do
+  let mut job : Option System.FilePath := none
+  let mut out : Option System.FilePath := none
+  let mut hb : Nat := 400000
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--job" :: f :: tl => job := some f; rest := tl
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--heartbeats" :: n :: tl => hb := n.toNat?.getD hb; rest := tl
+    | _ :: tl => rest := tl
+    | [] => break
+  let (some jobF, some outF) := (job, out)
+    | IO.eprintln "usage: lake exe paclib generalize --job FILE --out FILE [--heartbeats N]"; return 1
+  let j ← IO.ofExcept (Json.parse (← IO.FS.readFile jobF))
+  let imports ← IO.ofExcept (j.getObjValAs? (Array String) "imports")
+  let fams ← IO.ofExcept ((← IO.ofExcept (j.getObjValAs? (Array Json) "families")).mapM Generalize.Family.ofJson)
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let env ← importModules (imports.map fun m => { module := m.toName }) {} (loadExts := true)
+  let h ← IO.FS.Handle.mk outF .write
+  for fam in fams do
+    let t0 ← IO.monoMsNow
+    let rs ← try
+        let (rs, _) ← runTermIn env .anonymous [] (Generalize.generalizeAll fam hb)
+        pure rs
+      catch ex => pure #[{ id := fam.id, ok := false, reason := s!"crash: {ex}", stage := "crash" }]
+    let secs := Float.ofNat ((← IO.monoMsNow) - t0) / 1000
+    for r in rs do
+      let j := r.toJson.setObjVal! "seconds" (Lean.toJson secs)
+      h.putStrLn j.compress
+      IO.println s!"family {fam.id}/{r.sub}: {if r.ok then "ok" else r.stage ++ ": " ++ (r.reason.take 120).toString}"
+    h.flush
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
   | "compress" :: rest => compressMain rest
   | "tactics" :: rest => tacticsMain rest
+  | "generalize" :: rest => generalizeMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

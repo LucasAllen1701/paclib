@@ -26,6 +26,13 @@ every rewritten proof compiles; the recurring structure is within-file copy-past
 lemmas, plus boilerplate. The recommendation is **no-go for M2 as specified**. See
 [docs/M1c.md](docs/M1c.md).
 
+Milestone M4a (statement-level generalization: anti-unify the statements of sibling theorems into
+general theorems, rewrite the members as one-line uses) is done, with a **FAIL** against the bar
+fixed in SPEC §8 before the run. Statement families are common (865 families, 62.6% of the written
+theorems), but only 30 general theorems can be proved and none saves more than its declaration
+costs: 0 kept, 0.00% saved. The proved ones compile in place and are listed in
+`Paclib/Learned/Statements.lean`. See [docs/M4a.md](docs/M4a.md).
+
 ```sh
 lake build
 lake exe paclib extract ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
