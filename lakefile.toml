@@ -40,3 +40,8 @@ supportInterpreter = true
 [[lean_lib]]
 name = "LearnedTactics"
 roots = ["Paclib.Learned.Tactics"]
+
+# Case studies (not default targets; they import Mathlib). See docs/case-studies/.
+[[lean_lib]]
+name = "CaseStudies"
+globs = ["CaseStudies.+"]
