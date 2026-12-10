@@ -27,8 +27,27 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available()); \
 Expected: `True`, `NVIDIA GeForce MX130`, `(5, 0)` and a number. A recent NVIDIA driver is needed;
 the R580 driver branch is the last one that supports Maxwell.
 
+## Result on the laptop (2026-12-10): passed
+
+```
+2.14.1+cu126 True
+NVIDIA GeForce MX130 (5, 0)
+-27790.482421875
+```
+
+torch 2.14.1 built for CUDA 12.6 sees the MX130 (compute capability 5.0, Maxwell) and runs a
+1024×1024 matrix multiply on it. The environment is a venv at `~/.venvs/paclib-gpu` on the
+laptop. Install `numpy` there before using it for anything beyond this check.
+
 ## Consequence
 
-The plan stays CPU-first (SPEC §5.9). The recognition model must train on CPU; the MX130
-(2 GB VRAM on most units) is an optional accelerator, pinned to torch 2.14 + cu126. Do not
-upgrade torch past 2.14 in the laptop's GPU environment.
+The plan stays CPU-first (SPEC §5.9), and the MX130 is now a confirmed optional accelerator:
+
+* **Recognition model (M3):** develop and train on CPU; use the MX130 on the laptop for training
+  runs when it helps. Keep models small enough for its VRAM (2 GB on most units) and keep
+  CPU training working, since the desktop has no usable GPU.
+* **Pinning:** the laptop's GPU environment stays on torch 2.14 with CUDA 12.6 wheels
+  (`~/.venvs/paclib-gpu`). Do not upgrade torch past 2.14 there. Any Python package that pulls
+  in a newer torch must be installed in a separate environment.
+* **Everything else** (Lean extraction, round trip, Stitch, wake search) is CPU work and runs on
+  either machine.
