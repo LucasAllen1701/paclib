@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build
-lake exe paclib extract --out data/toy --min-rate 95 \
-  ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List
-lake exe paclib extract --out data/slice --min-rate 90 \
+lake exe paclib extract --no-nf --out data/toy --min-rate 95 \
+  ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
+lake exe paclib extract --no-nf --out data/slice --min-rate 90 \
   Mathlib.Order.Lattice Mathlib.Logic.Relation Mathlib.Algebra.Group.Basic

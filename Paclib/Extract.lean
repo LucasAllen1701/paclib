@@ -1,4 +1,5 @@
 import Paclib.FromExpr
+import Paclib.NormalForm
 import Paclib.RoundTrip
 
 /-!
@@ -37,6 +38,31 @@ private def leadingAtom (stx : Syntax) : Option String :=
     | _ => none
   | _ => none
 
+/-- The normal-form result for one theorem (M1a). -/
+structure NFRecord where
+  ok : Bool
+  /-- First step of the normal-form printing ladder that round-trips (see `nfLadder`). -/
+  step : Nat
+  /-- Whether that step restores notation. -/
+  usesNotation : Bool
+  haves : Nat
+  shared : Nat
+  irSize : Nat
+  /-- Source size of the printed proof body (after the parameters). -/
+  size : Nat
+  /-- The proof as a declaration: `theorem name binders : goal :=` and the body. -/
+  decl : String
+  /-- The printed term that was round-tripped (with the parameters as `fun` binders). -/
+  printed : String
+  rt : RTResult
+  ladderErrors : Array String := #[]
+  deriving Inhabited
+
+def NFRecord.toJson (r : NFRecord) : Json :=
+  Json.mkObj [("ok", r.ok), ("step", r.step), ("notation", r.usesNotation), ("haves", r.haves),
+    ("shared", r.shared), ("irSize", r.irSize), ("size", r.size), ("decl", r.decl),
+    ("printed", r.printed), ("roundTrip", r.rt.toJson), ("ladderErrors", Lean.toJson r.ladderErrors)]
+
 structure TheoremRecord where
   name : Name
   module : Name
@@ -56,6 +82,12 @@ structure TheoremRecord where
   error : String := ""
   /-- Text round-trip error at each ladder step that was tried and failed. -/
   ladderErrors : Array String := #[]
+  /-- M1a: the `have`/`show` normal form. -/
+  nf : Option NFRecord := none
+  /-- Source size (characters, whitespace collapsed) of the proof as written in the file. -/
+  srcSize : Option Nat := none
+  /-- Source size of the M0 printing of the proof body (after the parameters). -/
+  m0Size : Option Nat := none
   deriving Inhabited
 
 def TheoremRecord.toJson (r : TheoremRecord) : Json :=
@@ -65,7 +97,9 @@ def TheoremRecord.toJson (r : TheoremRecord) : Json :=
     ("expandedAutomation", r.expandedAutomation),
     ("roundTripSyntax", r.rtSyntax.toJson), ("roundTripText", r.rtText.toJson),
     ("printed", r.printed), ("error", r.error), ("ladderErrors", Lean.toJson r.ladderErrors),
-    ("ir", r.ir.toJson), ("typeIR", r.typeIR.toJson)]
+    ("ir", r.ir.toJson), ("typeIR", r.typeIR.toJson),
+    ("srcSize", Lean.toJson r.srcSize), ("m0Size", Lean.toJson r.m0Size),
+    ("nf", match r.nf with | some n => n.toJson | none => Json.null)]
 
 /-- Info nodes of a command, in pre-order, with their context. -/
 private def collectNodes (trees : PersistentArray InfoTree) : IO (Array (ContextInfo × Info)) := do
@@ -92,6 +126,8 @@ structure Body where
   lctx : LocalContext
   expr : Expr
   usedOnly : Bool
+  /-- The source syntax of the body. -/
+  stx : Syntax
 
 private def bodyCandidate (ctx : ContextInfo) : Info → Option (ContextInfo × LocalContext × Expr)
   | .ofTermInfo ti => some (ctx, ti.lctx, ti.expr)
@@ -125,12 +161,57 @@ private def findBody (env : Environment) (nodes : Array (ContextInfo × Info)) (
             if (← mkLambdaFVars params v (usedOnly := usedOnly)) == value then return some usedOnly
           return none
       catch _ => pure none
-    if let some usedOnly := r then return some { ctx, lctx, expr := e, usedOnly }
+    if let some usedOnly := r then return some { ctx, lctx, expr := e, usedOnly, stx := info.stx }
   return none
 
-/-- Process one theorem: extract IR (with tactic leaves when possible) and round-trip it. -/
+/-- The printing ladder for the normal form, most readable first: (erasure level, options). -/
+def nfLadder : List (Nat × PrintOptions) := [
+  (0, { useNotation := true, binderTypes := false, rflSugar := true, namedMotive := true, rwBare := true }),
+  (0, { useNotation := true, binderTypes := false, rflSugar := true, namedMotive := true }),
+  (0, { useNotation := true, rflSugar := true, namedMotive := true }),
+  (0, { useNotation := true }),
+  (0, { useNotation := true, ascribeLeaves := true, guardLambdas := true }),
+  (0, {}),
+  (0, { ascribeLeaves := true, guardLambdas := true }),
+  (1, { ascribeLeaves := true, guardLambdas := true }),
+  (2, { ascribeLeaves := true, guardLambdas := true })]
+
+private def lamCount : Expr → Nat
+  | .lam _ _ b _ => lamCount b + 1
+  | .mdata _ b => lamCount b
+  | _ => 0
+
+private def piCount : Expr → Nat
+  | .forallE _ _ b _ => piCount b + 1
+  | .mdata _ b => piCount b
+  | _ => 0
+
+/-- Run `k` on the closed proof of `ti` and its number of parameter binders. The proof is the
+body found in the info tree with tactic leaves replaced by markers, or else the environment
+value. The flag says whether the info-tree body was used. -/
+def withProof {α : Type} (env : Environment) (coreCtx : Core.Context) (ti : TheoremVal)
+    (body? : Option Body) (leafGoals : Array (MVarId × String)) (k : Expr → Nat → MetaM α)
+    (fallback : Bool := true) : IO (α × Bool) := do
+  if let some body := body? then
+    let r ← try
+        body.ctx.runMetaM body.lctx do
+          for h : i in [0:leafGoals.size] do
+            let g := leafGoals[i].1
+            let goalTy ← instantiateMVars (← g.getType)
+            g.assign (mkTacLeafMarker goalTy i)
+          let v ← instantiateMVars body.expr
+          let full ← mkLambdaFVars (paramFVars body.lctx) v (usedOnly := body.usedOnly)
+          return some (← k full (lamCount full - lamCount v))
+      catch ex => if fallback then pure none else throw ex
+    if let some a := r then return (a, true)
+  let (a, _) ← ((k ti.value (min (lamCount ti.value) (piCount ti.type))).run' {} {}).toIO coreCtx { env }
+  return (a, false)
+
+/-- Process one theorem: extract IR (with tactic leaves when possible) and round-trip it; then
+compute its normal form (M1a) and round-trip that. -/
 def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextInfo × Info))
-    (scope : Command.Scope) (fileName : String) (n : Name) : IO TheoremRecord := do
+    (scope : Command.Scope) (fileName : String) (n : Name) (nfOn : Bool := true)
+    (cfg : NFConfig := {}) : IO TheoremRecord := do
   let some (.thmInfo ti) := env.find? n | throw (IO.userError s!"{n} is not a theorem")
   let value := ti.value
   -- automation tactic nodes for this declaration, outermost first
@@ -156,48 +237,86 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
     fileName, fileMap := default, options := scope.opts,
     currNamespace := scope.currNamespace, openDecls := scope.openDecls,
     maxHeartbeats := 400000 * 1000 }
-  -- IR of the proof at a given erasure level
-  let mkIR (level : Nat) : IO (IR × Array String × Bool) := do
-    match body? with
-    | some body =>
-      let r ← try
-          body.ctx.runMetaM body.lctx do
-            for h : i in [0:leafGoals.size] do
-              let g := leafGoals[i].1
-              let goalTy ← instantiateMVars (← g.getType)
-              g.assign (mkTacLeafMarker goalTy i)
-            let v ← instantiateMVars body.expr
-            let full ← mkLambdaFVars (paramFVars body.lctx) v (usedOnly := body.usedOnly)
-            return some (← exprToIR full (leafGoals.map (·.2)) level)
-        catch _ => pure none
-      match r with
-      | some ir => pure (ir, leafGoals.map (·.2), true)
-      | none =>
-        let (ir, _) ← (exprToIR value (level := level) |>.run' {} {}).toIO coreCtx { env }
-        pure (ir, #[], true)
-    | none =>
-      let (ir, _) ← (exprToIR value (level := level) |>.run' {} {}).toIO coreCtx { env }
-      pure (ir, #[], false)
+  let leaves := leafGoals.map (·.2)
+  let runMeta {α : Type} (x : MetaM α) : IO α := do
+    let (a, _) ← (x.run' {} {}).toIO coreCtx { env }
+    return a
+  -- IR of the proof at a given erasure level, with the number of parameter binders
+  let mkIR (level : Nat) : IO (IR × Nat) := do
+    let (r, _) ← withProof env coreCtx ti body? leafGoals fun full np => do
+      return (← exprToIR full leaves level, np)
+    return r
   let (typeIR, _) ← (exprToIR ti.type |>.run' {} {}).toIO coreCtx { env }
   let mut best : Option TheoremRecord := none
   let mut errs : Array String := #[]
+  let mut m0Opts : PrintOptions := {}
+  let mut nParams := 0
   -- the ladder: (erasure level, guard printing) from most to least compact
   let ladder : List (Nat × Bool) := [(0, false), (0, true), (1, true), (2, true)]
   for (step, (level, guarded)) in ladder.zipIdx.map (fun (x, i) => (i, x)) do
-    let (ir, leaves, bodyFound) ← mkIR level
+    let (ir, np) ← mkIR level
+    nParams := np
     let opts : PrintOptions := { ascribeLeaves := guarded, guardLambdas := guarded }
     let ((rSyn, rTxt, printed), _) ←
       ((roundTrip ir ti.type ti.levelParams value opts).run' {} {} |>.run' {} {}).toIO coreCtx { env }
     let rec_ : TheoremRecord := {
-      name := n, module, bodyFound, erasureLevel := if rTxt.ok then step else ladder.length, ir, typeIR,
+      name := n, module, bodyFound := body?.isSome,
+      erasureLevel := if rTxt.ok then step else ladder.length, ir, typeIR,
       leaves := if ir.countTac > 0 then leaves else #[],
       expandedAutomation := expanded, rtSyntax := rSyn, rtText := rTxt, printed }
     -- keep the step-0 record (with its error) unless a later step succeeds
     errs := errs.push s!"{rTxt.stage}: {rTxt.error}"
-    if best.isNone || rTxt.ok then best := some rec_
+    if best.isNone || rTxt.ok then best := some rec_; m0Opts := opts
     if rTxt.ok then break
   let r := best.get!
-  return { r with ladderErrors := if r.rtText.ok then errs.pop else errs }
+  let r := { r with ladderErrors := if r.rtText.ok then errs.pop else errs }
+  -- source sizes: as written, and as printed by M0
+  let srcSize := body?.bind fun b =>
+    (b.stx.getSubstring? (withLeading := false) (withTrailing := false)).map (sourceSize ·.toString)
+  let m0Size ← if r.rtText.ok then
+      try pure (some (sourceSize (← runMeta (r.ir.toDeclText typeIR n nParams m0Opts)).2))
+      catch _ => pure none
+    else pure none
+  let r := { r with srcSize, m0Size }
+  if !nfOn then return r
+  -- M1a: the `have`/`show` normal form, printed with the first ladder step that round-trips
+  let mut irAt : Std.HashMap Nat (Except String (IR × NFStats × Nat)) := {}
+  let mut nfBest : Option NFRecord := none
+  let mut nfErrs : Array String := #[]
+  for (step, (level, opts)) in nfLadder.zipIdx.map (fun (x, i) => (i, x)) do
+    if !irAt.contains level then
+      let res ← try
+          let (x, _) ← withProof env coreCtx ti body? leafGoals (fallback := false) fun full np => do
+            let (e, st) ← withLeafAxiom (normalForm full ti.type np cfg)
+            return (← exprToIR e leaves level, st, np)
+          pure (.ok x)
+        catch ex => pure (.error (toString ex))
+      irAt := irAt.insert level res
+    match irAt[level]! with
+    | .error msg =>
+      nfErrs := nfErrs.push s!"normalize: {msg}"
+      let rt : RTResult := { ok := false, stage := "normalize", error := msg }
+      let failed : NFRecord := {
+        ok := false, step := nfLadder.length, usesNotation := false, haves := 0, shared := 0,
+        irSize := 0, size := 0, decl := "", printed := "", rt }
+      if nfBest.isNone then nfBest := some failed
+    | .ok (ir, st, np) =>
+      let ((_, rTxt, printed), _) ←
+        ((roundTrip ir ti.type ti.levelParams value opts).run' {} {} |>.run' {} {}).toIO coreCtx { env }
+      nfErrs := nfErrs.push s!"{rTxt.stage}: {rTxt.error}"
+      let (decl, size) ← if rTxt.ok then
+          try
+            let (hdr, body) ← runMeta (ir.toDeclText typeIR n np opts)
+            pure (hdr ++ "\n" ++ "\n".intercalate ((body.splitOn "\n").map ("  " ++ ·)), sourceSize body)
+          catch _ => pure ("", 0)
+        else pure ("", 0)
+      let rec_ : NFRecord := {
+        ok := rTxt.ok, step := if rTxt.ok then step else nfLadder.length, usesNotation := opts.useNotation,
+        haves := st.haves, shared := st.shared, irSize := ir.size, size, decl, printed, rt := rTxt }
+      if nfBest.isNone || rTxt.ok then nfBest := some rec_
+      if rTxt.ok then break
+  let nf := nfBest.map fun x => { x with ladderErrors := if x.ok then nfErrs.pop else nfErrs }
+  return { r with nf }
 
 structure FileSummary where
   module : Name
@@ -211,6 +330,25 @@ structure FileSummary where
   byLevel : Array Nat := #[0, 0, 0, 0, 0]
   irSize : Nat := 0
   failuresByStage : Std.HashMap String Nat := {}
+  /-- M1a: normal form round-trips (overall, and among theorems with a source proof). -/
+  nfOk : Nat := 0
+  nfOkSource : Nat := 0
+  /-- Normal forms that round-trip with notation restored. -/
+  nfNotation : Nat := 0
+  /-- Normal forms with at least one `have`; total `have`s; `have`s for shared sub-proofs. -/
+  nfWithHaves : Nat := 0
+  nfHaves : Nat := 0
+  nfShared : Nat := 0
+  nfFailuresByStage : Std.HashMap String Nat := {}
+  /-- Source sizes summed over the theorems with a source proof whose M0 printing and normal form
+  both round-trip: as written, as printed by M0, in normal form. -/
+  cmpTheorems : Nat := 0
+  srcSize : Nat := 0
+  m0Size : Nat := 0
+  nfSize : Nat := 0
+  /-- IR sizes over the same theorems: M0 and normal form. -/
+  m0IRSize : Nat := 0
+  nfIRSize : Nat := 0
   elabErrors : Nat := 0
   seconds : Float := 0
 
@@ -226,11 +364,17 @@ def FileSummary.toJson (s : FileSummary) : Json :=
     ("roundTripRateTextSourceBodies", pct s.rtTextOkSource s.bodyFound),
     ("identical", s.identical), ("okByErasureLevel", Lean.toJson s.byLevel), ("withTacticLeaves", s.withLeaves), ("totalIRSize", s.irSize),
     ("textFailuresByStage", Json.mkObj (s.failuresByStage.toList.map fun (k, v) => (k, Lean.toJson v))),
+    ("nfOk", s.nfOk), ("nfOkSourceBodies", s.nfOkSource), ("nfRate", pct s.nfOk s.theorems),
+    ("nfRateSourceBodies", pct s.nfOkSource s.bodyFound), ("nfWithNotation", s.nfNotation),
+    ("nfWithHaves", s.nfWithHaves), ("nfHaves", s.nfHaves), ("nfSharedHaves", s.nfShared),
+    ("nfFailuresByStage", Json.mkObj (s.nfFailuresByStage.toList.map fun (k, v) => (k, Lean.toJson v))),
+    ("sizeTheorems", s.cmpTheorems), ("srcSize", s.srcSize), ("m0Size", s.m0Size), ("nfSize", s.nfSize),
+    ("m0IRSize", s.m0IRSize), ("nfIRSize", s.nfIRSize),
     ("fileElabErrors", s.elabErrors), ("seconds", Lean.toJson s.seconds)]
 
 /-- Extract and round-trip every theorem in `path`, calling `emit` on each record. -/
-def extractFile (path : System.FilePath) (module : Name) (emit : TheoremRecord → IO Unit) :
-    IO FileSummary := do
+def extractFile (path : System.FilePath) (module : Name) (emit : TheoremRecord → IO Unit)
+    (nfOn : Bool := true) (cfg : NFConfig := {}) : IO FileSummary := do
   let t0 ← IO.monoMsNow
   let input ← IO.FS.readFile path
   let opts := Options.empty |>.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat)
@@ -256,7 +400,7 @@ def extractFile (path : System.FilePath) (module : Name) (emit : TheoremRecord �
       let nodes ← collectNodes st.commandState.infoState.trees
       let scope := st.commandState.scopes.head!
       for n in newThms.qsort (·.lt ·) do
-        let r ← try processTheorem envAfter module nodes scope path.toString n
+        let r ← try processTheorem envAfter module nodes scope path.toString n nfOn cfg
           catch ex =>
             let r : RTResult := { ok := false, stage := "extract", error := toString ex }
             pure { name := n, module, bodyFound := false, ir := .hole "extract", typeIR := .hole "extract",
@@ -275,6 +419,22 @@ def extractFile (path : System.FilePath) (module : Name) (emit : TheoremRecord �
           irSize := summary.irSize + r.ir.size
           failuresByStage := if r.rtText.ok then summary.failuresByStage else
             summary.failuresByStage.alter r.rtText.stage (fun v => some (v.getD 0 + 1)) }
+        if let some nf := r.nf then
+          summary := { summary with
+            nfOk := summary.nfOk + (if nf.ok then 1 else 0)
+            nfOkSource := summary.nfOkSource + (if nf.ok && r.bodyFound then 1 else 0)
+            nfNotation := summary.nfNotation + (if nf.ok && nf.usesNotation then 1 else 0)
+            nfWithHaves := summary.nfWithHaves + (if nf.ok && nf.haves > 0 then 1 else 0)
+            nfHaves := summary.nfHaves + (if nf.ok then nf.haves else 0)
+            nfShared := summary.nfShared + (if nf.ok then nf.shared else 0)
+            nfFailuresByStage := if nf.ok then summary.nfFailuresByStage else
+              summary.nfFailuresByStage.alter nf.rt.stage (fun v => some (v.getD 0 + 1)) }
+          if let (some src, some m0, true) := (r.srcSize, r.m0Size, nf.ok) then
+            summary := { summary with
+              cmpTheorems := summary.cmpTheorems + 1
+              srcSize := summary.srcSize + src, m0Size := summary.m0Size + m0
+              nfSize := summary.nfSize + nf.size
+              m0IRSize := summary.m0IRSize + r.ir.size, nfIRSize := summary.nfIRSize + nf.irSize }
     st := { st with commandState := { st.commandState with infoState := { enabled := true } } }
     if done then break
   summary := { summary with

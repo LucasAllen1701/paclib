@@ -81,7 +81,7 @@ def roundTrip (ir : IR) (type : Expr) (levelParams : List Name) (original : Expr
     catch ex =>
       return (rSyn, { ok := false, stage := "print", error := truncate (← ex.toMessageData.toString) }, "")
   let rTxt ← match Parser.runParserCategory (← getEnv) `term text with
-    | .error e => pure { ok := false, stage := "parse", error := truncate e }
+    | .error e => pure { ok := false, stage := "parse", error := truncate s!"{e}\n{text}" }
     | .ok stx2 => checkSyntax ⟨stx2⟩ type levelParams original
   return (rSyn, rTxt, text)
 
