@@ -159,8 +159,11 @@ partial def rwChain : IR → Array (Bool × IR) × IR
     | none => (#[], e)
   | e => (#[], e)
 
+/-- Proofs that `rw` finds by itself: it ends with `rfl`, which tries `Eq.refl`, `Iff.refl`,
+`HEq.refl` and `@[refl]` lemmas. -/
 private def isRflProof : IR → Bool
-  | .const ``rfl _ | .app (.const ``Eq.refl _) _ _ _ | .app (.const ``rfl _) _ _ _ => true
+  | .const n _ | .app (.const n _) _ _ _ =>
+    [``rfl, ``Eq.refl, ``Iff.refl, ``Iff.rfl, ``HEq.refl, ``HEq.rfl, `le_refl, `le_rfl].contains n
   | _ => false
 
 mutual
@@ -294,9 +297,11 @@ partial def rwToSyntax (ctx : Array Name) (steps : Array (Bool × IR)) (fin : IR
   if let .tac text _ := fin then
     if let .ok t := Parser.runParserCategory (← getEnv) `tactic text then
       let t : TSyntax `tactic := ⟨t⟩
-      return ← `(by rw [$rules,*]; $t)
+      return ← `(($(⟨← `(by rw [$rules,*]; $t)⟩)))
+  -- parenthesized: if the printer breaks the line, the tactic block must not swallow what follows
+  -- or end before `exact`
   let e ← irToSyntax ctx fin
-  `(by rw [$rules,*]; exact $e)
+  `((by rw [$rules,*]; exact $e))
 end
 
 /-- Print a closed IR term as Lean syntax. -/
@@ -348,7 +353,10 @@ def IR.toDeclText (ir typeIR : IR) (name : Name) (nParams : Nat) (opts : PrintOp
       | .default => s!"({names} : {t})"
     let goalIR := match e with | .showFrom g _ => g | _ => ty
     let goal ← ppStx (← irToSyntax ctx goalIR) (width - 10)
-    let body ← ppStx (← irToSyntax ctx e) (width - 2)
+    let bodyStx ← irToSyntax ctx e
+    -- nothing follows the body, so a parenthesized `by` block needs no parentheses there
+    let bodyStx : Syntax := if bodyStx.raw.isOfKind ``Parser.Term.paren then bodyStx.raw[1] else bodyStx
+    let body ← ppStx bodyStx (width - 2)
     let header := s!"theorem {name}" ++ (if binders.isEmpty then "" else " " ++ " ".intercalate binders) ++
       s!" : {goal} :="
     return (header, body)

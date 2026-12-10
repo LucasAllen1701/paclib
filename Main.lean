@@ -20,8 +20,8 @@ def usage : String :=
    Re-elaborates each module, extracts every theorem's proof term as paclib IR (with tactic leaves\n\
    for decision procedures), and round-trips it through Lean syntax and the kernel (M0). Then\n\
    computes each proof's have/show normal form (M1a) and round-trips that too, unless --no-nf.\n\
-   --flatten cse (default) adds a have only for shared sub-proofs; --flatten full also flattens\n\
-   every nested proof.\n\
+   --flatten cse (default) adds a have only for shared sub-proofs; --flatten full (or a bare\n\
+   --flatten) also flattens every nested proof.\n\
    Writes DIR/MODULE.jsonl (one record per theorem), DIR/MODULE.summary.json, DIR/summary.json and\n\
    DIR/MODULE.nf.lean (the normal forms as declarations, for review). DIR defaults to data/.\n\
    With --min-rate / --min-nf-rate, exits with code 2 if the overall round-trip rate of the M0\n\
@@ -74,9 +74,11 @@ unsafe def extractMain (args : List String) : IO UInt32 := do
     | "--min-nf-rate" :: r :: tl => flags := { flags with minNFRate := r.toNat?.getD 0 }; rest := tl
     | "--no-nf" :: tl => flags := { flags with nf := false }; rest := tl
     | "--flatten" :: m :: tl =>
-      let some fl := Flatten.ofString? m
-        | IO.eprintln s!"--flatten takes cse or full, not {m}"; return 1
-      flags := { flags with flatten := fl }; rest := tl
+      -- `--flatten cse|full`; a bare `--flatten` (as SPEC §5.3 writes it) means `full`
+      match Flatten.ofString? m with
+      | some fl => flags := { flags with flatten := fl }; rest := tl
+      | none => flags := { flags with flatten := .full }; rest := m :: tl
+    | ["--flatten"] => flags := { flags with flatten := .full }; rest := []
     | m :: tl => mods := mods.push m.toName; rest := tl
     | [] => break
   if mods.isEmpty then IO.eprintln usage; return 1
