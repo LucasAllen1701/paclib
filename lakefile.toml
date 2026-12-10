@@ -1,6 +1,6 @@
 name = "paclib"
 version = "0.0.1"
-defaultTargets = ["Paclib"]
+defaultTargets = ["Paclib", "ToyCorpus", "paclib"]
 
 [leanOptions]
 autoImplicit = false
@@ -15,6 +15,13 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "Paclib"
 
+# Hand-written toy corpus for development (SPEC §6). Core Lean only.
+[[lean_lib]]
+name = "ToyCorpus"
+
 [[lean_exe]]
 name = "paclib"
 root = "Main"
+# The extractor runs tactics (including Mathlib's) through the interpreter.
+supportInterpreter = true
+
