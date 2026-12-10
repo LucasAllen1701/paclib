@@ -1,0 +1,376 @@
+# paclib: Specification (DRAFT v0.5)
+
+> **Patterns - Abstractions - Constructions**
+>
+> Status: draft for review by Lucas. Nothing here is final. Open questions are collected in §10.
+
+---
+
+## 1. Summary
+
+paclib is a tool and a Lean 4 library. The tool reads a Lean 4 project and rewrites it so that recurring structure is factored out. The library is what gets factored out: a curated collection of reusable proof **patterns**, lemma-level **abstractions**, and type-level **constructions**.
+
+The tool works at three levels of a Lean project:
+
+| Level | Unit | What is factored out | Output |
+|---|---|---|---|
+| Proof | one proof term | repeated sub-proofs, common proof skeletons | `have` steps, new lemmas, new patterns |
+| File | definitions, theorems, structures, classes, inductives | common theorem shapes, common type structure | generalized theorems, new definitions and constructions that the old ones are built on |
+| Folder | a set of files | shared abstractions across files | a new shared file, or merged files when that is shorter |
+
+The method is taken from **DreamCoder** (Ellis et al., 2021, arXiv:2006.08381), and we keep its whole loop: **wake** (search for solutions), **abstraction sleep** (compress solutions into a library), and **dream sleep** (train a recognition model on replays and fantasies). Compression alone can only rewrite proofs that already exist. Keeping wake and dreaming lets the system find *new, shorter* proofs using the abstractions it has learned, and so discover patterns, abstractions and constructions that no existing proof states directly.
+
+---
+
+## 2. Vocabulary
+
+These three terms are the slogan, and the rest of the spec uses them precisely.
+
+- **Pattern.** The logical or constructor skeleton of a proof step: *how* a goal is broken up, independent of *which facts* fill it in. Examples: `And.intro _ _`, `fun h => _` (implication / ∀ introduction), `Or.elim _ (fun h => _) (fun h => _)`, `⟨_, _⟩` for `∃`, `Nat.rec _ (fun n ih => _)`, `Eq.trans _ _`, `le_antisymm _ _`, a `calc` chain. A pattern has typed holes.
+  *DreamCoder analogue:* the primitives of the DSL, i.e. the grammar the generative model is built on. Learned patterns are higher-order library entries whose arguments are proofs.
+
+- **Abstraction.** A fact that can be plugged into a hole: an existing lemma, a hypothesis, an earlier `have`, or a *new lemma* extracted by paclib.
+  *DreamCoder analogue:* the learned library. Every abstraction learned by compression is a closed, typed lambda term, which in Lean is exactly a theorem whose statement is its inferred type.
+
+- **Construction.** A new definition, `structure`, `class`, or `inductive` that existing declarations can be rebuilt on (for example a common parent structure, or a class that several theorems are really about).
+  *DreamCoder analogue:* none directly; this is the file-level extension. Constructions are to types what abstractions are to proofs.
+
+Note that the boundary between pattern and abstraction moves as the library grows. A frequently used combination such as `fun x => ⟨f x, g x⟩` is learned once and then used like a single pattern. The library therefore has two kinds of learned entries, **learned patterns** (higher-order, with proof-valued arguments) and **learned abstractions** (first-order lemmas), and both are produced by the same compression step.
+
+---
+
+### 2.1 Two views of abstraction
+
+paclib keeps two complementary views of what gets abstracted at each level. Both are served by the same engine (MDL-scored compression plus Lean typechecking); they differ only in what the engine compresses.
+
+**View A: abstraction over terms (proofs), bottom-up.** Repeated subterms are promoted one level at a time:
+
+| Repeated subterm found in… | …is promoted to | Scope |
+|---|---|---|
+| one proof | a `have` | proof |
+| the `have`s of several proofs in a file | a lemma | file |
+| the lemmas/theorems of several files | a lemma in a new shared file | folder |
+
+Promoting a `have` to a lemma means **lambda-lifting** it: the local hypotheses and variables it depends on become explicit arguments of the new lemma, and its statement becomes a ∀ over them. Promoting a lemma to a new file is then a move plus an import change. This view is the natural reading of DreamCoder's compression step applied at growing scopes.
+
+**View B: abstraction over types (statements and constructions).** Instead of proof bodies, compare the *types*: theorem statements are anti-unified into general theorems, and the shapes of `structure`/`class`/`inductive` declarations are compared to extract new constructions (§5.7). Files and folders are then reorganized around the shared abstractions (§5.8).
+
+View A is the main driver of the proof milestones (M1 to M3). View B is the main driver of the file and folder milestones (M4, M5). Where both apply, the MDL score decides.
+
+## 3. Goals and non-goals
+
+### Goals
+
+1. **G1. Proof normal form.** Rewrite any proof into the form
+
+   ```lean
+   theorem foo (args) : Goal := by
+     have h₁ : T₁ := P₁ a₁₁ a₁₂ …     -- pattern applied to abstractions
+     have h₂ : T₂ := P₂ a₂₁ h₁ …
+     …
+     show Goal from Pₙ hᵢ hⱼ …
+   ```
+
+   where each `have` is proved by a single (possibly learned) pattern applied to abstractions (lemmas, hypotheses, earlier `have`s). Sub-proofs used more than once become a single `have`.
+2. **G2. Shorter proofs.** Minimize the total description length of the project: the size of the library plus the size of every proof written against it (MDL, §5.1).
+3. **G3. Discovery.** Use wake search and dreaming to find proofs that are shorter than any refactoring of the original proof, and so discover patterns and abstractions not visible in the corpus.
+4. **G4. Correctness by construction.** Every output is checked by the Lean kernel. Nothing unchecked is ever written back.
+5. **G5. Readable output.** Readability matters, but in v1 it is judged from real output, not enforced by filters. The working hypothesis is that good abstraction improves readability by itself. Learned entries get sensible names.
+6. **G6. Lift to files and folders.** Generalize theorem statements, extract constructions, and reorganize files, using the same MDL objective.
+7. **G7. Publish paclib.** Ship the most broadly useful patterns, abstractions and constructions as a Lean 4 library.
+
+### Non-goals
+
+- **Not a competitor to existing libraries** such as Mathlib. paclib's purpose is to find and record the common patterns, abstractions and constructions *across* existing libraries, and to use them to build theory.
+- **Not a competitive theorem prover.** Wake search is a means to compression, not an attempt to beat LLM provers on miniF2F or similar benchmarks.
+- **No upstream changes to Mathlib** as part of this project. We read Mathlib; we don't open PRs against it.
+- **No source-formatting fidelity.** Rewritten files are re-printed; comments and layout inside rewritten proofs are not preserved in v1.
+- **No changes to definitional content in the proof milestone.** Proof-level rewrites touch only proofs of `Prop`s. Because of proof irrelevance, any rewrite that typechecks is safe for downstream code. Rewriting definitions (file level) is a separate, more careful milestone.
+- **No Lean 3 / Mathlib 3 support.**
+- **No general tactic-script linting or style advice** beyond what falls out of compression.
+
+---
+
+## 4. Background: the DreamCoder loop, mapped to Lean
+
+DreamCoder learns a library *L* and a recognition model *Q* by alternating three phases over a set of tasks.
+
+| DreamCoder | paclib |
+|---|---|
+| **Task** (input/output examples) | A theorem statement (goal type) from the corpus. |
+| **Program** | A proof term in normal form (§3, G1). |
+| **Task check** (does program fit examples?) | Lean elaboration + kernel check of the proof against the statement. Exact, no likelihood needed. |
+| **DSL / base primitives** | Base patterns (§2), plus the project's existing lemmas and the hypotheses in scope. |
+| **Library *L*** | Base patterns + learned patterns + learned abstractions, each with a weight. Together they form a typed probabilistic grammar over proofs. |
+| **Wake** | Type-directed search for proofs of each goal, most probable first under *Q(goal)*, checked by Lean. |
+| **Abstraction sleep** | Compress the best proofs found so far into new library entries (Stitch-style, §5.4). |
+| **Dream sleep** | Train *Q* on replays (corpus goals with their best proofs) and fantasies (proofs sampled from *L*, whose inferred types become synthetic goals). |
+
+One important difference from DreamCoder: we **start with a solved corpus**. Every theorem already has a proof, so the first abstraction sleep can run before any wake phase, and wake's job is to beat the incumbent proof, not to find any proof at all. Dreaming is unusually cheap and sound here, because any well-typed sampled proof term *is* a valid theorem of its own inferred type.
+
+**Two directions.** The loop both *compacts* and *builds* mathematical theory. Wake and replay compact it: shorter, flatter proofs against the current library. Abstraction sleep and fantasies build it: new abstractions, patterns and constructions. §5.10 makes this precise with a depth measure.
+
+> **Future work (not in current milestones).** Dreaming could eventually do more than train the recognition model: fantasies whose inferred types are general, non-trivial and reusable could be proposed as *new theorems* in their own right, not only abstractions extracted from existing proofs. We'll revisit this once the basic loop works.
+
+---
+
+## 5. Design
+
+### 5.1 Objective
+
+For library *L* and corpus of theorems *T*:
+
+```
+cost(L, T) = Σ_{e ∈ L} size(e) + Σ_{t ∈ T} min_{p proves t} size_L(p)
+```
+
+where `size_L(p)` is the size of proof *p* written with library *L*, and `size(e)` is the size of a library entry (its statement and its proof). Probabilistically this is `−log P(L) − Σ log P(p_t | L)` as in DreamCoder; in practice we start with node counts and switch to grammar log-probabilities once the grammar is fit.
+
+We report two size measures:
+- **IR size:** node count in the paclib IR (§5.2). Used for search and compression.
+- **Source size:** characters / tokens of the pretty-printed Lean output. This is what a human sees, and it is the headline metric.
+
+Readability (G5): **no hard restrictions in v1.** We log arity, statement size and use count for every learned entry, review real output, and only add filters if the output shows they're needed. The one exception is trivial: an abstraction whose only effect is to rename a single existing lemma is dropped, since it never lowers MDL.
+
+### 5.2 Representation: the paclib IR
+
+Fully elaborated `Expr`s are too large to compress usefully (implicit arguments, instances, universe levels, `OfNat` literals, auxiliary `match` and recursor terms). paclib works on a stripped IR:
+
+- Constants by name, de Bruijn-indexed binders, applications, lambdas, `let`/`have`.
+- Implicit and instance-implicit arguments **erased**; universe levels erased.
+- Tactic leaves for proof fragments produced by automation (`simp`, `grind`, `omega`, `decide`, `norm_num`, `ring`, `linarith`, `aesop`). These are recorded as `tac⟨simp [l₁, l₂]⟩` atoms, not expanded into their (huge) generated terms. They are opaque to *term* compression but not to compression in general; see §5.2.1.
+- Each node carries its elaborated type, for type-directed search and for typing abstractions.
+
+**Output style (decided):** term mode, with `by` only for tactic leaves. Prefer proof terms wherever realistic. `simp` and `grind` are allowed case by case; the ideal, if feasible, is to allow `grind` as the only tactic.
+
+**Round trip:** IR → Lean syntax (term mode, with `by tac` for opaque leaves) → elaborate → kernel check. An IR term is only trusted after a successful round trip. The round-trip rate is itself a tracked metric (§6).
+
+**Tactic proofs:** most Mathlib proofs are tactic scripts. v1 extracts the final proof term, and uses the elaboration `InfoTree` to find which subterms came from which tactic, so that decision-procedure calls become opaque leaves and structural tactics (`intro`, `constructor`, `cases`, `induction`, `refine`, `exact`, `rw`) become patterns. `rw` is treated as the pattern `Eq.mpr (congrArg …) _` at IR level but printed back as `rw`.
+
+### 5.2.1 Abstraction over `simp` and `grind`
+
+Automation is handled in stages:
+
+1. **Trace level (in scope, from M1).** Record the lemma set each call actually used (from `simp?` / `simp only` and the `grind` trace) and treat it as a pattern argument: `tac⟨simp, {l₁, …, lₙ}⟩`. Compression then learns recurring *lemma bundles*, which can be emitted as simp sets or as named lemma lists, and shortens `simp only [...]` calls across the corpus.
+2. **Attribute learning (M1b onward).** A learned abstraction may be tagged `@[simp]` and/or `@[grind]`, but only after an empirical check: with the tag added, other proofs must get shorter (e.g. `simp only` lists shrink, or a `simp` call replaces a manual step), with no loops, no measurable slowdown, and no `simpNF` linter failures. For `@[grind]`, the E-matching patterns Lean selects must be sensible (not too general, no matching-loop blowup). This is library learning over tactic configuration, not only over terms, and the MDL score counts the shortened calls.
+3. **Raw generated terms (later experiment).** Compressing the proof terms that `simp`/`grind` actually produce is possible in principle, but they are dominated by `Eq.mpr`, `congrArg` and cast noise. We try it only after M3, with a normalization pass first.
+
+### 5.3 Proof normal form and the `have`/`show` rewrite
+
+Given an IR proof, normal form is computed by:
+
+1. **Hoist** every subterm whose type is a `Prop` and that does not depend on locally bound variables of a smaller scope than its use site.
+2. **Share** syntactically equal (up to α-equivalence) hoisted subterms; this is CSE, and the MDL score decides whether a shared subterm becomes a `have` (it does when `uses × size > size + cost(have)`).
+3. **Flatten** so that each `have` body is one pattern applied to abstractions; deeper nesting is split into further `have`s only if that does not increase source size.
+4. **Order** `have`s topologically; the final step becomes `show Goal from …`.
+
+This step alone, with no learned library, is Milestone 1a and is a useful tool on its own.
+
+### 5.4 Abstraction sleep (compression)
+
+- **Engine:** Stitch (Bowers et al., POPL 2023, "Top-Down Synthesis for Library Learning"), which does DreamCoder's refactoring job orders of magnitude faster. babble (Cao et al., POPL 2023; e-graphs + anti-unification) is the fallback if we need compression modulo equations, e.g. treating `a + b` and `b + a` as the same.
+- **Input:** the current best IR proof of every theorem.
+- **Output candidates:** λ-abstractions `λ x₁ … xₙ. body`. Each candidate is
+  - **typed** by elaborating it in Lean with its argument types generalized by anti-unification over its use sites;
+  - classified as a **learned pattern** if some argument is itself a proof of a non-closed proposition (a hole), else a **learned abstraction** (a plain lemma);
+  - **kept** only if it typechecks, passes the (currently minimal) checks in §5.1, and every rewritten use site round-trips.
+- **Emission:** learned abstractions become `theorem`s; learned patterns become `theorem`s with `Prop`-valued and proof-valued arguments, and optionally a companion tactic macro so they can be used in tactic mode.
+- **Naming:** v1 uses a name built from the head constants of the statement (e.g. `and_of_le_of_lt_aux`). Optional: LLM-suggested names and docstrings, as in LILO's AutoDoc (Grand et al., 2023).
+
+### 5.5 Wake (search)
+
+- **Goal:** for each theorem, find a normal-form proof under the current library that is shorter than the incumbent.
+- **Search space:** sequences of `have hᵢ : Tᵢ := pattern(abstractions…)` ending in `show Goal from …`.
+- **Where `have` types come from.** Inventing intermediate claims is the hard part of proof search. v1 restricts `Tᵢ` to types produced by the search itself: the holes a pattern leaves when applied to the goal (backward), and the types of patterns applied to facts in scope (forward). Free-form conjecture of intermediate claims is out of scope for v1 (see risk R4).
+- **Algorithm:** best-first enumeration in order of decreasing probability under *Q(goal)*, as in DreamCoder, with Lean `MetaM` unification to fill holes and prune ill-typed branches early. Opaque decision-procedure leaves are allowed as a fallback at a fixed (high) cost, so `by simp` remains reachable.
+- **Budget:** a fixed timeout per theorem (start at 10 s), parallel across theorems.
+- **Acceptance:** a found proof replaces the incumbent only if it is kernel-checked and strictly smaller in IR size.
+
+### 5.6 Dream sleep (recognition model)
+
+- **Principle:** use the best tool for each job; there is no obligation to match DreamCoder's own stack. The design below is a starting point.
+- **Model *Q*:** maps a goal (plus local context) to a distribution over library entries. One option is DreamCoder's design: a "bigram" grammar (probability of each entry given its parent and argument position), conditioned on goal features.
+- **Goal encoder:** v1 uses hand-built features (head symbols, constants occurring in the goal, type class instances present). v2 replaces them with a small learned encoder over the goal's IR tree. Embeddings from an existing premise-selection model are an option, not a dependency.
+- **Training data:**
+  - *Replays:* (goal, best proof) pairs from the corpus.
+  - *Fantasies:* sample a proof term from the library grammar, elaborate it, and use its inferred type as the goal. Discard terms that fail to elaborate or whose type is trivial.
+- **Use:** *Q* orders wake search (§5.5), which is where it saves time; it never affects correctness.
+
+### 5.7 File level: generalized theorems and constructions
+
+- **Theorem statements:** anti-unify statements across a file to find families (e.g. the same statement for `Nat`, `Int`, `ℚ`). A family becomes one general theorem, possibly over a new class assumption, and the instances become one-line corollaries or are deleted in favour of the general one.
+- **Constructions: structures and classes.** Fields that recur across several structures (or operations plus laws that recur across several classes) are factored into a common parent, and the originals are linked to it with `extends`. Repeated field blocks *inside* one structure can become a sub-structure.
+- **Constructions: inductives.** We do **not** restructure multi-constructor inductive types: Lean has no inheritance for them, and embedding constructors such as `| base : Base → T` change the type in unnatural ways. Instead we abstract the code *around* inductives: functions and theorems that follow the same recursion scheme over different inductives become one shared eliminator or recursion combinator, and inductives that differ only in a type (`ListNat`, `ListInt`) become one inductive parameterized by that type, when the MDL score favours it.
+- **Design decision: classes vs inductives (Mathlib's rule).** Classes are for *interfaces*: bundles of operations plus laws that many types can satisfy. Inductives and structures are for *concrete data*. paclib extracts a `class` only when it finds a shared interface, and an `inductive`/`structure` only when it finds shared concrete data. It never turns a concrete inductive into a class.
+- **Diamonds.** Abstraction cannot repair an existing diamond whose two paths are not definitionally equal; that is a data-design problem. It must not *create* one: when two parents would both provide the same field, the shared field is factored into a single common ancestor, and every candidate hierarchy is checked with a defeq test (`with_reducible_and_instances rfl`) between the two paths to each shared field. Candidates that fail are rejected.
+
+### 5.7.1 Downstream safety and versioning
+
+Unlike proofs, definitions are not irrelevant: changing how a definition unfolds can break `rfl`, `simp` and instance search in code that imports it. paclib therefore never removes or redefines anything in place.
+
+1. **File level is additive.** New abstractions and constructions are added next to the originals.
+   - *Theorems* may be re-proved from the new abstractions right away (proof irrelevance makes this safe).
+   - *Definitions and constructions* stay exactly as written. paclib adds the abstraction plus a bridging lemma (e.g. `orig_eq : orig = abstr args`) or an equivalence, so new code can use either form.
+2. **Replacement happens only at folder level**, where the whole dependency cone is visible. An original is redefined as a thin wrapper over its abstraction, marked `@[deprecated abstr (since := "<date>")]` as Mathlib does, and deleted only after a deprecation window.
+3. **Hard filter:** every refactor is accepted only if every downstream file still builds, with no change in which instances are found.
+4. **Versioning for paclib itself:** semantic versioning with tight version control. Removing or redefining a published declaration is a major version bump; adding one is a minor bump. Releases pin a Lean toolchain and Mathlib commit, so anyone building on paclib sees no shifting definitions within a major version.
+
+### 5.8 Folder level
+
+- Build a bipartite graph between files and the abstractions/constructions they use.
+- Cluster files by shared abstractions. For each cluster, compare two options by MDL: (a) a new shared file holding the common abstractions, imported by the members; (b) merging the member files. Pick the cheaper one, subject to not creating import cycles.
+
+### 5.9 Implementation stack
+
+| Component | Language / tool | Notes |
+|---|---|---|
+| Extraction, IR, round trip, kernel check | Lean 4 metaprogramming (`lake exe paclib …`) | Runs as a Lake package against a pinned Mathlib. |
+| Compression | Stitch (Rust) | Called via its CLI/JSON interface on IR programs. |
+| Wake search | Lean 4 (`MetaM`) | Needs unification, so it lives in Lean. |
+| Recognition model | Python (PyTorch) | Communicates with Lean over JSON. |
+| Orchestration, metrics | Python | Runs the loop, stores all artifacts per iteration. |
+
+Exact versions get pinned in M0: the **latest stable Lean release** and the **matching Mathlib commit**, plus a Stitch release.
+
+**Licence:** Apache 2.0, matching Mathlib.
+
+**Compute (CPU-first; both machines have Claude Code set up):**
+
+| Machine | Specs | Role |
+|---|---|---|
+| Desktop (2011) | Intel i7-3xxx, 32 GB DDR3, 2 TB storage, Nvidia GTX 670 (2 GB, Kepler) | Main box: Mathlib (via `lake exe cache get`, not a full build), extraction and re-elaboration, kernel checks, artifact storage. |
+| Laptop (2019, HP) | 8 GB RAM, Nvidia MX130 (about 2–4 GB, Maxwell), about 1.55× faster than the desktop | Development, Stitch runs, toy corpus, recognition-model training. 8 GB is too little to elaborate Mathlib files comfortably. |
+
+**GPUs:** current PyTorch/CUDA builds very likely no longer support Kepler (GTX 670), and Maxwell (MX130) support is marginal and being phased out. The plan is therefore CPU-first; M0 checks whether the MX130 works with a current PyTorch, and if so it is an optional accelerator for the recognition model.
+
+Consequences for the design: corpora stay slice-sized (a few Mathlib directories, not all of Mathlib); the recognition model stays small and CPU-trainable, as DreamCoder's was; wake budgets are tuned to these machines. Cloud compute remains an option later if a milestone needs it.
+
+### 5.10 Bennett's abstracted logical depth
+
+*Bennett's abstracted logical depth* (BALD) is technically a different measure from Bennett's logical depth, but closely related: it measures depth relative to a library of abstractions instead of from scratch. **Its whole point is to avoid the exponential blowup** of fully unfolding every lemma a proof depends on: each lemma's depth is computed once and reused, so the measure stays tractable on a corpus the size of Mathlib. Lucas's proposal: a theorem is *deep* if its proof does a lot of computation when fully normalized, i.e. how much β-reduction (more precisely, cut elimination) is needed to normalize its proof term with every lemma it uses unfolded. This is a computable proxy for Bennett's logical depth: a short description (the proof with lemmas) that takes a long time to "run" (the cut-free proof).
+
+- **Definition (proxy).** `depth(t) = local(t) ⊕ combine({depth(l) | l used in t})`, where `local(t)` counts reduction steps in *t*'s own proof term with used lemmas treated as opaque constants, and `combine` aggregates the depth of the lemmas it uses (sum weighted by number of uses, or max; to be decided by experiment).
+- **No exponential blowup.** Depth is memoized per declaration and computed in dependency order, treating lemmas as opaque, as Lean's kernel already does. Each declaration is normalized once. Abstraction is exactly what makes this possible.
+- **Caveats.** It is an approximation, not the exact depth: substituting a lemma's body can create new redexes the compositional sum misses, and axioms (`propext`, `Quot.sound`, `Classical.choice`) and well-founded recursion block reduction entirely, so they count as opaque leaves.
+- **Relation to MDL.** It is the mirror image of MDL: MDL rewards short descriptions, and depth rewards descriptions that are short but do a lot of work. A good abstraction is short to state and deep to prove.
+- **Compacting vs building theory.** The phases of the loop pull in two directions, and paclib wants both. **Wake and replay compact the theory**: they find proofs that use the library more directly, so the local depth of each proof goes down and the theory is "flattened". **Abstraction and fantasy build the theory**: they add new lemmas, patterns and (later) theorems that carry depth on behalf of the proofs that use them. BALD lets us measure both directions.
+- **Uses in paclib.** (a) A tie-breaker and ranking signal for abstraction candidates in sleep, preferring deep ones over shallow abbreviations; (b) later, a score for theorems proposed by dreaming (§4, future work); (c) a reported metric in evaluation.
+
+### 5.11 Output artifacts
+
+For each run: the rewritten source files, the learned library as a Lean file (`Paclib/Learned/*.lean`), a JSON report with all metrics (§6), and a diff per theorem showing before/after.
+
+---
+
+## 6. Evaluation
+
+### Corpora
+1. **Toy corpus:** a hand-written set of ~100 basic `Nat`/`List`/logic lemmas with deliberately repetitive proofs. Used for development and sanity checks.
+2. **Candidate source corpora** (licensing and format to be checked for each): Mathlib; Tau Ceti; and the Lean code recently released by frontier AI labs. The first real runs use a Mathlib slice.
+3. **Mathlib slice:** a few self-contained directories, for example `Mathlib/Logic/Basic`, `Mathlib/Order/Lattice`, `Mathlib/Algebra/Group/Basic`. Split by **file** into train and held-out sets.
+
+### Metrics
+| Metric | What it shows |
+|---|---|
+| **Round-trip rate** | Fraction of proofs that survive extraction → IR → re-elaboration unchanged. Gate for everything else. Target ≥ 95%. |
+| **Re-typecheck rate** | Fraction of rewritten proofs that kernel-check. Must be 100% in output (failures are dropped), but the pre-filter rate shows how good candidate generation is. |
+| **Compression** | Total source size and IR size of (library + proofs), before vs after, overall and per theorem. |
+| **Library quality** | Number of learned entries, uses per entry, arity, statement size. |
+| **Held-out reuse** | Fraction of held-out theorems whose proofs use at least one abstraction learned on train files. DreamCoder's key generalization measure. |
+| **Wake improvement** | Fraction of theorems for which wake found a proof shorter than the best refactoring of the original. This is the direct test of G3. |
+| **Solve rate vs budget** | On held-out goals with their proofs hidden, fraction solved within the time budget, across iterations of the loop. This is the DreamCoder learning curve. |
+| **Readability** | Blind human rating of a sample of before/after pairs (Lucas plus anyone willing). |
+| **Depth** | Distribution of Bennett's abstracted logical depth (§5.10) for learned abstractions vs original lemmas. |
+| **Cost** | Wall-clock time per phase per iteration. |
+
+### Ablations
+- Compression only (no wake, no dreaming).
+- Wake + compression, no recognition model.
+- Full loop without fantasies (replays only).
+- Stitch vs babble for compression.
+
+---
+
+## 7. Risks
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R1 | **Expr size.** Elaborated terms are large, and stripped IR may not re-elaborate. | Erase only what the elaborator can reinsert; track round-trip rate from M0; keep opaque leaves. |
+| R2 | **Tactic proofs.** Terms generated by `simp`/`grind` etc. swamp any compression. | Compress at the trace level (lemma sets), not raw terms (§5.2.1); use InfoTree to map terms to tactics. |
+| R2b | **Learned `@[simp]`/`@[grind]` tags** cause loops, slowdowns or brittle proofs. | Tag only after an empirical check, including the `simpNF` linter and timing (§5.2.1). |
+| R3 | **Typecheck cost.** Every candidate needs Lean elaboration, which is slow. | Cheap filters first (Stitch utility, arity, uses); cache elaboration results; parallelize per file. |
+| R4 | **Search explosion.** Inventing intermediate `have` types is open-ended. | v1 only uses types produced by patterns (§5.5); recognition model to prioritize; strict budgets. |
+| R5 | **Unreadable abstractions.** MDL happily invents opaque helper lemmas. | Review real output first (no filters in v1); add filters only if needed; naming step. |
+| R6 | **Dependent types break anti-unification.** Generalizing one subterm can make others ill-typed. | Generalize only what elaborates; fall back to first-order anti-unification; reject otherwise. |
+| R7 | **Construction rewrites change downstream behaviour** (defeq, instance resolution, new diamonds). | File level is additive only; replacement only at folder level behind deprecation; full downstream build; defeq check on diamond paths (§5.7.1). |
+| R8 | **Mathlib is already well factored**, so gains may be small. | Measure on the toy corpus and on less-curated code too (e.g. a student project or competition solutions). A small gain on Mathlib is still a result. |
+| R9 | **Tooling drift** across Lean and Mathlib versions. | Pin versions; keep the Lean-side API surface small. |
+
+---
+
+## 8. Milestones
+
+Each milestone has an exit criterion. Proof level comes first, then files, then folders, as agreed.
+
+### M0. Infrastructure
+- Lake package `paclib` with a pinned toolchain and Mathlib.
+- Extract every theorem's proof term and InfoTree from a set of files.
+- Define the IR; implement IR ↔ Lean syntax and the round-trip check.
+- Build the toy corpus.
+- **Exit:** ≥ 95% round-trip on the toy corpus and ≥ 90% on the Mathlib slice.
+
+### M1. Proof level: compression only
+- **M1a.** `have`/`show` normal form via hoisting and CSE within a single proof (§5.3). No library learning yet.
+- **M1b.** Abstraction sleep with Stitch across the corpus (§5.4): learned abstractions and learned patterns emitted as Lean theorems; proofs rewritten to use them.
+- **Exit:** measurable source-size reduction on both corpora, 100% of output kernel-checked, and a readable sample of learned entries.
+
+### M2. Proof level: wake
+- Library as a typed grammar; best-first type-directed search (§5.5) without a recognition model.
+- Run the wake → sleep loop for several iterations.
+- **Exit:** wake finds strictly shorter proofs than M1 for a nonzero fraction of theorems, and the held-out solve rate rises across iterations.
+
+### M3. Proof level: dreaming
+- Recognition model, replays and fantasies (§5.6).
+- **Exit:** with the same budget, the full loop solves more held-out goals and/or finds shorter proofs than M2. Ablations in §6 are run and reported.
+
+### M4. File level
+- **M4a.** Statement anti-unification → generalized theorems.
+- **M4b.** Constructions: parent structures, classes, parameterized definitions, with downstream re-check.
+- **Exit:** compression gains on the Mathlib slice with zero downstream breakage.
+
+### M5. Folder level
+- File clustering, new shared files vs merges, import-graph checks.
+- **Exit:** a reorganized slice that builds, with lower total size than M4.
+
+### M6. paclib library
+- Select the most reused patterns, abstractions and constructions across all runs; name, document and test them; publish as a Lean 4 package.
+- Semantic versioning with a deprecation policy (§5.7.1).
+- **Exit:** a tagged release that builds against a current Mathlib.
+
+---
+
+## 9. References
+
+- Ellis et al. *DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep Bayesian program learning.* PLDI 2021. arXiv:2006.08381.
+- Bowers et al. *Top-Down Synthesis for Library Learning* (Stitch). POPL 2023.
+- Cao et al. *babble: Learning Better Abstractions with E-Graphs and Anti-Unification.* POPL 2023.
+- Grand et al. *LILO: Learning Interpretable Libraries by Compressing and Documenting Code.* 2023.
+- Lean 4 metaprogramming book; Mathlib4.
+
+---
+
+## 10. Open questions for review
+
+1. ~~Target corpus~~ **Answered:** Mathlib, Tau Ceti and recent lab-released Lean code are the candidates (§6); start with a Mathlib slice. Licensing and format still need checking.
+2. ~~Tactic vs term output~~ **Answered:** term mode with `by` only for tactic leaves; prefer proof terms; `simp`/`grind` case by case, ideally `grind` only (§5.2).
+3. ~~Decision procedures~~ **Answered:** staged plan in §5.2.1 (trace-level abstraction and learned `@[simp]`/`@[grind]` tags first, raw terms later).
+4. ~~Readability thresholds~~ **Answered:** no restrictions for now; judge from real output (§5.1).
+5. ~~Recognition model ambition~~ **Answered:** best tool for the job, not bound to DreamCoder's design (§5.6).
+6. ~~Inductive types as type classes~~ **Decided: no.** Follow Mathlib's rule (see §5.7).
+7. ~~Where the code lives~~ **Answered:** Lucas creates the GitHub repository; this spec moves into it.
+
+### Setup decisions
+
+8. ~~Pinned versions~~ **Decided:** latest stable Lean and matching Mathlib (§5.9).
+9. ~~Compute budget~~ **Decided:** CPU-first on two machines, MX130 GPU optional if it works (§5.9); cloud later if needed.
+10. ~~Licence~~ **Decided:** Apache 2.0. Licences of the candidate corpora (§6) still need checking.
