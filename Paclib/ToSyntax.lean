@@ -182,8 +182,8 @@ partial def irToSyntax (ctx : Array Name) : IR → PrintM Term
     let opts ← read
     -- `rw` chains
     if opts.useNotation then
-      let (steps, fin) := rwChain e
-      if !steps.isEmpty then return ← rwToSyntax ctx steps fin
+      let (steps, _) := rwChain e
+      if !steps.isEmpty then return ← tacBlock ctx e
     let argsStx ← args.mapM fun a => do
       let aStx ← irToSyntax ctx a
       if opts.guardLambdas then
@@ -227,12 +227,12 @@ partial def irToSyntax (ctx : Array Name) : IR → PrintM Term
     while true do
       match e with
       | .lam n bi ty body =>
-        let tyStx ← irToSyntax ctx ty
         let x ← binderName ctx n body
-        if bi == .default && !(← read).binderTypes then
+        -- a dropped type (M1b: an argument of a learned lemma, `fun x => …`) is never printed
+        if bi == .default && (!(← read).binderTypes || ty matches .hole "dropped") then
           binders := binders.push ⟨mkIdent x⟩
         else
-          binders := binders.push (← mkBinderStx (mkIdent x) bi tyStx)
+          binders := binders.push (← mkBinderStx (mkIdent x) bi (← irToSyntax ctx ty))
         ctx := ctx.push x
         e := body
       | _ => break
@@ -271,7 +271,7 @@ partial def irToSyntax (ctx : Array Name) : IR → PrintM Term
   | .sort .any => `(Sort _)
   | .tac text goal => do
     let t ← parseTacLeaf text
-    if (← read).ascribeLeaves then
+    if (← read).ascribeLeaves && !(goal matches .hole "dropped") then
       let g ← irToSyntax ctx goal
       `(($t : $g))
     else return t
@@ -279,29 +279,46 @@ partial def irToSyntax (ctx : Array Name) : IR → PrintM Term
     let tStx ← irToSyntax ctx ty
     let bStx ← irToSyntax ctx body
     `(show $tStx from $bStx)
+  | e@(.tacStep ..) => tacBlock ctx e
   | .hole r => throwError "paclib: IR contains a hole ({r})"
 
-/-- `by rw [steps,*]` followed by `exact fin`, by `fin`'s own tactic when it is a one-tactic leaf,
-or by nothing when `fin` is `rfl` (which `rw` tries itself). -/
-partial def rwToSyntax (ctx : Array Name) (steps : Array (Bool × IR)) (fin : IR) : PrintM Term := do
-  let bare := (← read).rwBare
-  let rules ← steps.mapM fun (rev, h) => do
-    let h := match h with
-      | .app (.const n false) args false _ =>
-        if bare then IR.const n false else h
-      | h => h
-    let t ← irToSyntax ctx h
-    if rev then `(Parser.Tactic.rwRule| ← $t) else `(Parser.Tactic.rwRule| $t:term)
-  if isRflProof fin then
-    return ← `(by rw [$rules,*])
-  if let .tac text _ := fin then
-    if let .ok t := Parser.runParserCategory (← getEnv) `tactic text then
-      let t : TSyntax `tactic := ⟨t⟩
-      return ← `(($(⟨← `(by rw [$rules,*]; $t)⟩)))
-  -- parenthesized: if the printer breaks the line, the tactic block must not swallow what follows
-  -- or end before `exact`
-  let e ← irToSyntax ctx fin
-  `((by rw [$rules,*]; exact $e))
+/-- The tactics that prove `e`, for the inside of a `by` block: `rw` chains (with notation on)
+become `rw [...]`, step leaves their own tactic, a one-tactic leaf its tactic, and anything else
+`exact e`. A trailing `rfl` after `rw` is left out, since `rw` tries it itself. -/
+partial def tacticsFor (ctx : Array Name) (e : IR) : PrintM (Array (TSyntax `tactic)) := do
+  let parseTac (text : String) : PrintM (Option (TSyntax `tactic)) := do
+    match Parser.runParserCategory (← getEnv) `tactic text with
+    | .ok t => return some ⟨t⟩
+    | .error _ => return none
+  match e with
+  | .tac text _ =>
+    if let some t ← parseTac text then return #[t]
+  | .tacStep text _ names body =>
+    let some t ← parseTac text | throwError "paclib: cannot parse step leaf `{text}`"
+    return #[t] ++ (← tacticsFor (ctx ++ names) body)
+  | _ => pure ()
+  if (← read).useNotation then
+    let (steps, fin) := rwChain e
+    if !steps.isEmpty then
+      let bare := (← read).rwBare
+      let rules ← steps.mapM fun (rev, h) => do
+        let h := match h with
+          | .app (.const n false) _ false _ => if bare then IR.const n false else h
+          | h => h
+        let t ← irToSyntax ctx h
+        if rev then `(Parser.Tactic.rwRule| ← $t) else `(Parser.Tactic.rwRule| $t:term)
+      let rw ← `(tactic| rw [$rules,*])
+      if isRflProof fin then return #[rw]
+      return #[rw] ++ (← tacticsFor ctx fin)
+  let t ← irToSyntax ctx e
+  return #[← `(tactic| exact $t)]
+
+/-- `(by tac₁; tac₂; …)` for `e` (see `tacticsFor`). Parenthesized: if the printer breaks the line,
+the tactic block must not swallow what follows or end before its last tactic. -/
+partial def tacBlock (ctx : Array Name) (e : IR) : PrintM Term := do
+  let tacs ← tacticsFor ctx e
+  let blk ← `(by $tacs;*)
+  `(($blk))
 end
 
 /-- Print a closed IR term as Lean syntax. -/

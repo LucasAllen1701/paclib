@@ -1,6 +1,7 @@
 import Paclib.FromExpr
 import Paclib.NormalForm
 import Paclib.RoundTrip
+import Paclib.Sexp
 
 /-!
 # Extraction
@@ -56,12 +57,66 @@ structure NFRecord where
   printed : String
   rt : RTResult
   ladderErrors : Array String := #[]
+  /-- The normal-form IR, losslessly as a Stitch s-expression (M1b input), and its number of
+  parameter binders. -/
+  sexp : String := ""
+  nParams : Nat := 0
   deriving Inhabited
 
 def NFRecord.toJson (r : NFRecord) : Json :=
   Json.mkObj [("ok", r.ok), ("step", r.step), ("notation", r.usesNotation), ("haves", r.haves),
     ("shared", r.shared), ("irSize", r.irSize), ("size", r.size), ("decl", r.decl),
-    ("printed", r.printed), ("roundTrip", r.rt.toJson), ("ladderErrors", Lean.toJson r.ladderErrors)]
+    ("printed", r.printed), ("roundTrip", r.rt.toJson), ("ladderErrors", Lean.toJson r.ladderErrors),
+    ("sexp", r.sexp), ("nParams", r.nParams)]
+
+/-- The namespace and `open`s a theorem was elaborated in, so it can be printed and parsed again
+outside the file (M1b). -/
+def scopeToJson (ns : Name) (opens : List OpenDecl) : Json :=
+  Json.mkObj [("namespace", toString ns), ("open", Json.arr (opens.toArray.map fun
+    | .simple n ex => Json.arr #[Json.str "simple", toString n, Lean.toJson (ex.toArray.map toString)]
+    | .explicit id d => Json.arr #[Json.str "explicit", toString id, toString d]))]
+
+def scopeOfJson (j : Json) : Name × List OpenDecl := Id.run do
+  let ns := ((j.getObjValAs? String "namespace").toOption.getD "").toName
+  let mut opens : Array OpenDecl := #[]
+  if let .ok (.arr os) := j.getObjVal? "open" then
+    for o in os do
+      match o with
+      | .arr #[.str "simple", .str n, ex] =>
+        let ex := ((Lean.fromJson? ex : Except String (Array String)).toOption.getD #[]).map (·.toName)
+        opens := opens.push (.simple n.toName ex.toList)
+      | .arr #[.str "explicit", .str i, .str d] => opens := opens.push (.explicit i.toName d.toName)
+      | _ => pure ()
+  return (ns, opens.toList)
+
+/-- Trace level (SPEC §5.2.1): the lemmas a `simp` call actually used, in the order simp used them,
+as `simp?` computes them. Re-runs the call on its goal; `none` for other tactics or on failure. -/
+def simpLemmasUsed (ctx : ContextInfo) (tac : TacticInfo) (g : MVarId) : IO (Option (Array String)) := do
+  unless tac.stx.getKind == ``Lean.Parser.Tactic.simp do return none
+  let some d := tac.mctxBefore.findDecl? g | return none
+  try
+    let ctx' : ContextInfo := { ctx with mctx := tac.mctxBefore }
+    ctx'.runMetaM d.lctx do
+      let x : Elab.Term.TermElabM (Array String) := do
+        let out ← IO.mkRef #[]
+        discard <| Elab.Tactic.run g do
+          let { ctx := sctx, simprocs, dischargeWrapper, .. } ←
+            Elab.Tactic.mkSimpContext tac.stx (eraseLocal := false)
+          let stats ← dischargeWrapper.with fun d? =>
+            Elab.Tactic.simpLocation sctx simprocs d? (Elab.Tactic.expandOptLocation tac.stx[5])
+          let used := stats.usedTheorems.map.toList.toArray.qsort (·.2 < ·.2)
+          let names ← used.filterMapM fun (o, _) => do
+            match o with
+            | .decl n _ inv => return some ((if inv then "← " else "") ++ toString n)
+            | .fvar fv =>
+              let some ld := (← getLCtx).find? fv | return some "(local)"
+              return some (toString ld.userName)
+            | .stx _ ref => return some ref.prettyPrint.pretty
+            | .other n => return some (toString n)
+          out.set names
+        out.get
+      return some (← x.run' {})
+  catch _ => return none
 
 structure TheoremRecord where
   name : Name
@@ -76,6 +131,12 @@ structure TheoremRecord where
   typeIR : IR
   leaves : Array String
   expandedAutomation : Nat
+  /-- Automation calls kept as step leaves (they leave one goal; M1b). -/
+  stepLeaves : Nat := 0
+  /-- Namespace and `open`s at the theorem (see `scopeToJson`). -/
+  scope : Json := Json.null
+  /-- For each leaf (as in `leaves`): the lemmas a `simp` call used (trace level, SPEC §5.2.1). -/
+  leafLemmas : Array (Option (Array String)) := #[]
   rtSyntax : RTResult
   rtText : RTResult
   printed : String
@@ -94,7 +155,8 @@ def TheoremRecord.toJson (r : TheoremRecord) : Json :=
   Json.mkObj [
     ("name", toString r.name), ("module", toString r.module), ("bodyFound", r.bodyFound), ("erasureLevel", r.erasureLevel),
     ("irSize", r.ir.size), ("typeIRSize", r.typeIR.size), ("leaves", Lean.toJson r.leaves),
-    ("expandedAutomation", r.expandedAutomation),
+    ("expandedAutomation", r.expandedAutomation), ("stepLeaves", r.stepLeaves),
+    ("leafLemmas", Lean.toJson r.leafLemmas), ("scope", r.scope),
     ("roundTripSyntax", r.rtSyntax.toJson), ("roundTripText", r.rtText.toJson),
     ("printed", r.printed), ("error", r.error), ("ladderErrors", Lean.toJson r.ladderErrors),
     ("ir", r.ir.toJson), ("typeIR", r.typeIR.toJson),
@@ -186,19 +248,40 @@ private def piCount : Expr → Nat
   | .mdata _ b => piCount b
   | _ => 0
 
+/-- A tactic leaf: an automation call written in the source. A *closing* leaf proves its goal; a
+*step* leaf (M1b) leaves exactly one new goal, with these new hypotheses. -/
+structure LeafGoal where
+  goal : MVarId
+  text : String
+  step? : Option (MVarId × Array FVarId) := none
+  /-- The lemmas a `simp` call used (trace level). -/
+  lemmas? : Option (Array String) := none
+  deriving Inhabited
+
 /-- Run `k` on the closed proof of `ti` and its number of parameter binders. The proof is the
 body found in the info tree with tactic leaves replaced by markers, or else the environment
 value. The flag says whether the info-tree body was used. -/
 def withProof {α : Type} (env : Environment) (coreCtx : Core.Context) (ti : TheoremVal)
-    (body? : Option Body) (leafGoals : Array (MVarId × String)) (k : Expr → Nat → MetaM α)
+    (body? : Option Body) (leafGoals : Array LeafGoal) (k : Expr → Nat → MetaM α)
     (fallback : Bool := true) : IO (α × Bool) := do
   if let some body := body? then
     let r ← try
-        body.ctx.runMetaM body.lctx do
-          for h : i in [0:leafGoals.size] do
-            let g := leafGoals[i].1
+        body.ctx.runMetaM body.lctx <| withLeafAxiom do
+          -- innermost first (the leaves are in pre-order), so that a step leaf's continuation
+          -- already contains the markers of the leaves inside it
+          for i in (List.range leafGoals.size).reverse do
+            let lg := leafGoals[i]!
+            let g := lg.goal
             let goalTy ← instantiateMVars (← g.getType)
-            g.assign (mkTacLeafMarker goalTy i)
+            match lg.step? with
+            | none => g.assign (mkTacLeafMarker goalTy i)
+            | some (g', xs) =>
+              let some d' := (← getMCtx).findDecl? g' | throwError "paclib: lost step goal"
+              let (rTy, r) ← withLCtx d'.lctx d'.localInstances do
+                let p ← instantiateMVars (mkMVar g')
+                let r ← mkLambdaFVars (xs.map mkFVar) p
+                return (← instantiateMVars (← inferType r), r)
+              g.assign (mkTacStepMarker goalTy i rTy r)
           let v ← instantiateMVars body.expr
           let full ← mkLambdaFVars (paramFVars body.lctx) v (usedOnly := body.usedOnly)
           return some (← k full (lamCount full - lamCount v))
@@ -209,13 +292,13 @@ def withProof {α : Type} (env : Environment) (coreCtx : Core.Context) (ti : The
 
 /-- Process one theorem: extract IR (with tactic leaves when possible) and round-trip it; then
 compute its normal form (M1a) and round-trip that. -/
-def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextInfo × Info))
+partial def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextInfo × Info))
     (scope : Command.Scope) (fileName : String) (n : Name) (nfOn : Bool := true)
-    (cfg : NFConfig := {}) : IO TheoremRecord := do
+    (cfg : NFConfig := {}) (useSteps : Bool := true) : IO TheoremRecord := do
   let some (.thmInfo ti) := env.find? n | throw (IO.userError s!"{n} is not a theorem")
   let value := ti.value
   -- automation tactic nodes for this declaration, outermost first
-  let mut leafGoals : Array (MVarId × String) := #[]
+  let mut leafGoals : Array LeafGoal := #[]
   let mut expanded := 0
   for (ctx, info) in nodes do
     unless ctx.parentDecl? == some n do continue
@@ -227,24 +310,46 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
     -- inside `simp_rw`) has no source text of its own
     unless tac.stx.getHeadInfo matches .original .. do expanded := expanded + 1; continue
     let closes := !tac.goalsAfter.contains g && tac.goalsAfter.all (tac.goalsBefore.contains ·)
-    if !closes then expanded := expanded + 1; continue
-    if leafGoals.any (·.1 == g) then continue
+    if leafGoals.any (·.goal == g) then continue
     let text := (tac.stx.getSubstring? (withLeading := false) (withTrailing := false)).map
       (·.toString) |>.getD kw
-    leafGoals := leafGoals.push (g, text)
+    let lemmas? ← simpLemmasUsed ctx tac g
+    if closes then
+      leafGoals := leafGoals.push { goal := g, text, lemmas? }
+      continue
+    -- a step leaf: the tactic leaves exactly one new goal, whose new hypotheses have names that
+    -- can be written in source
+    let newGoals := tac.goalsAfter.filter (!tac.goalsBefore.contains ·)
+    let step? : Option (MVarId × Array FVarId) := Id.run do
+      if !useSteps || newGoals.length != 1 || tac.goalsAfter.contains g then return none
+      let g' := newGoals.head!
+      let some d := tac.mctxBefore.findDecl? g | return none
+      let some d' := tac.mctxAfter.findDecl? g' | return none
+      let fresh := d'.lctx.foldl (init := #[]) fun acc ld =>
+        if ld.isImplementationDetail || d.lctx.contains ld.fvarId then acc else acc.push ld
+      let names := fresh.map (·.userName)
+      if names.any (fun nm => nm.hasMacroScopes || nm.isInaccessibleUserName || !nm.isAtomic) then
+        return none
+      if names.toList.eraseDups.length != names.size then return none
+      return some (g', fresh.map (·.fvarId))
+    match step? with
+    | some st => leafGoals := leafGoals.push { goal := g, text, step? := some st, lemmas? }
+    | none => expanded := expanded + 1
   let body? ← findBody env nodes n value
   let coreCtx : Core.Context := {
     fileName, fileMap := default, options := scope.opts,
     currNamespace := scope.currNamespace, openDecls := scope.openDecls,
     maxHeartbeats := 400000 * 1000 }
-  let leaves := leafGoals.map (·.2)
+  let leaves := leafGoals.map (·.text)
+  let stepArity := leafGoals.map fun lg => (lg.step?.map (·.2.size)).getD 0
+  let numSteps := (leafGoals.filter (·.step?.isSome)).size
   let runMeta {α : Type} (x : MetaM α) : IO α := do
     let (a, _) ← (x.run' {} {}).toIO coreCtx { env }
     return a
   -- IR of the proof at a given erasure level, with the number of parameter binders
   let mkIR (level : Nat) : IO (IR × Nat) := do
     let (r, _) ← withProof env coreCtx ti body? leafGoals fun full np => do
-      return (← exprToIR full leaves level, np)
+      return (← exprToIR full leaves level stepArity, np)
     return r
   let (typeIR, _) ← (exprToIR ti.type |>.run' {} {}).toIO coreCtx { env }
   let mut best : Option TheoremRecord := none
@@ -263,7 +368,8 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
       name := n, module, bodyFound := body?.isSome,
       erasureLevel := if rTxt.ok then step else ladder.length, ir, typeIR,
       leaves := if ir.countTac > 0 then leaves else #[],
-      expandedAutomation := expanded, rtSyntax := rSyn, rtText := rTxt, printed }
+      leafLemmas := if ir.countTac > 0 then leafGoals.map (·.lemmas?) else #[],
+      expandedAutomation := expanded, stepLeaves := numSteps, rtSyntax := rSyn, rtText := rTxt, printed }
     -- keep the step-0 record (with its error) unless a later step succeeds
     errs := errs.push s!"{rTxt.stage}: {rTxt.error}"
     if best.isNone || rTxt.ok then best := some rec_; m0Opts := opts
@@ -277,7 +383,7 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
       try pure (some (sourceSize (← runMeta (r.ir.toDeclText typeIR n nParams m0Opts)).2))
       catch _ => pure none
     else pure none
-  let r := { r with srcSize, m0Size }
+  let r := { r with srcSize, m0Size, scope := scopeToJson scope.currNamespace scope.openDecls }
   if !nfOn then return r
   -- M1a: the `have`/`show` normal form, printed with the first ladder step that round-trips
   let mut irAt : Std.HashMap Nat (Except String (IR × NFStats × Nat)) := {}
@@ -288,7 +394,7 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
       let res ← try
           let (x, _) ← withProof env coreCtx ti body? leafGoals (fallback := false) fun full np => do
             let (e, st) ← withLeafAxiom (normalForm full ti.type np cfg)
-            return (← exprToIR e leaves level, st, np)
+            return (← exprToIR e leaves level stepArity, st, np)
           pure (.ok x)
         catch ex => pure (.error (toString ex))
       irAt := irAt.insert level res
@@ -312,11 +418,19 @@ def processTheorem (env : Environment) (module : Name) (nodes : Array (ContextIn
         else pure ("", 0)
       let rec_ : NFRecord := {
         ok := rTxt.ok, step := if rTxt.ok then step else nfLadder.length, usesNotation := opts.useNotation,
-        haves := st.haves, shared := st.shared, irSize := ir.size, size, decl, printed, rt := rTxt }
+        haves := st.haves, shared := st.shared, irSize := ir.size, size, decl, printed, rt := rTxt,
+        sexp := if rTxt.ok then toString (Sx.ofIR {} ir) else "", nParams := np }
       if nfBest.isNone || rTxt.ok then nfBest := some rec_
       if rTxt.ok then break
   let nf := nfBest.map fun x => { x with ladderErrors := if x.ok then nfErrs.pop else nfErrs }
-  return { r with nf }
+  let r := { r with nf }
+  -- step leaves are an optimization: if the proof does not round-trip with them, expand them
+  if numSteps > 0 && !(r.rtText.ok && (nf.map (·.ok)).getD false) then
+    let r' ← processTheorem env module nodes scope fileName n nfOn cfg (useSteps := false)
+    let score (x : TheoremRecord) : Nat :=
+      (if x.rtText.ok then 1 else 0) + (if (x.nf.map (·.ok)).getD false then 1 else 0)
+    if score r' > score r then return r'
+  return r
 
 structure FileSummary where
   module : Name

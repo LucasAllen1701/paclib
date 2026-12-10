@@ -26,6 +26,14 @@ def showMarkerName : Name := `Paclib.showMarker
 /-- `Paclib.showMarker type body` stands for `show type from body`. -/
 def mkShowMarker (type body : Expr) : Expr := mkApp2 (mkConst showMarkerName) type body
 
+/-- Name of the marker constant for step leaves: `Paclib.tacStep goal i restType rest` stands for
+step leaf `i` (a tactic that turns `goal` into one new goal), where `rest : restType` is
+`fun newHyps => proof of the new goal`. Never added to an environment except temporarily. -/
+def tacStepName : Name := `Paclib.tacStep
+
+def mkTacStepMarker (goal : Expr) (i : Nat) (restType rest : Expr) : Expr :=
+  mkApp4 (mkConst tacStepName) goal (mkRawNatLit i) restType rest
+
 /-- Heads whose arguments cannot be erased safely: eliminators need their motive. -/
 def keepAllArgs (env : Environment) (n : Name) : Bool := Id.run do
   if isRecCore env n || isAuxRecursor env n || isCasesOnRecursor env n || isMatcherCore env n then
@@ -43,6 +51,8 @@ structure FromExprCtx where
   depth : Nat := 0
   /-- Text of each tactic leaf, by marker index. -/
   leaves : Array String := #[]
+  /-- Number of new hypotheses of each step leaf, by marker index. -/
+  stepArity : Array Nat := #[]
   /-- Compute printing hints (field notation, anonymous constructors) at erasure level 0. -/
   hints : Bool := true
   /-- Erasure level: 0 erases implicit and instance arguments, 1 erases only instance arguments
@@ -114,6 +124,17 @@ partial def toIRApp (f : Expr) (args : Array Expr) : FromExprM IR := do
   if f.isConstOf tacLeafName then
     if let some (Expr.lit (.natVal i)) := args[1]? then
       return .tac ((← read).leaves[i]?.getD "sorry") (← toIR args[0]!)
+  if f.isConstOf tacStepName && args.size == 4 then
+    if let some (Expr.lit (.natVal i)) := args[1]? then
+      let ctx ← read
+      let k := ctx.stepArity[i]?.getD 0
+      let mut b ← toIR args[3]!
+      let mut names : Array Name := #[]
+      for _ in [0:k] do
+        match b with
+        | .lam n _ _ body => names := names.push n; b := body
+        | _ => return .hole "tacStep"
+      return .tacStep (ctx.leaves[i]?.getD "sorry") (← toIR args[0]!) names b
   if f.isConstOf showMarkerName && args.size == 2 then
     return .showFrom (← toIR args[0]!) (← toIR args[1]!)
   -- `OfNat.ofNat _ n _` → numeral
@@ -200,7 +221,8 @@ partial def proofFieldCandidate? (c : Name) (args : Array Expr) : MetaM (Option 
 end
 
 /-- Convert a closed term (e.g. a theorem's value) to IR. -/
-def exprToIR (e : Expr) (leaves : Array String := #[]) (level : Nat := 0) : MetaM IR :=
-  (toIR e).run { leaves, level }
+def exprToIR (e : Expr) (leaves : Array String := #[]) (level : Nat := 0)
+    (stepArity : Array Nat := #[]) : MetaM IR :=
+  (toIR e).run { leaves, level, stepArity }
 
 end Paclib
