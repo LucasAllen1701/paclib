@@ -45,3 +45,7 @@ jobs:
         run: lake exe cache get
       - name: Kernel-check the learned library of the Mathlib slice (M1b)
         run: lake build LearnedSlice
+      - name: Build the learned tactic library (M1c)
+        run: lake build LearnedTactics
+      - name: Every proof rewritten with the learned tactics still compiles (M1c)
+        run: python3 scripts/m1c/check.py
