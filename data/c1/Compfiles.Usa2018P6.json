@@ -28,7 +28,8 @@
    ],
    "chars": 1979,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: left and right versions are the same induction with the pair swapped; the right one could be derived from the left via Equiv.swap_comm, but that is not a new lemma every member uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -57,7 +58,8 @@
    ],
    "chars": 1591,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: three different flip identities, the later ones using the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -81,7 +83,8 @@
    ],
    "chars": 1068,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: two different evaluations of the flipped involution",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -110,7 +113,8 @@
    ],
    "chars": 934,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: two members share an involutivity argument (pairs swapped, rest fixed), but flip1_involutive is a three-line composition that would not use it",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -144,7 +148,8 @@
    ],
    "chars": 866,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: four one-call proofs differing in the left/right lemma and in reps_four_distinct versus reps_four_distinct'; a helper for the sort-membership plumbing would save about 200 characters and cost about 230 (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -178,7 +183,8 @@
    ],
    "chars": 798,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: four rho evaluations with different swap facts",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -202,7 +208,8 @@
    ],
    "chars": 568,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: the primed version is for the new switch, with different distinctness facts",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -244,7 +251,8 @@
    ],
    "chars": 503,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -268,7 +276,8 @@
    ],
    "chars": 483,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -292,7 +301,8 @@
    ],
    "chars": 470,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -319,7 +329,8 @@
     "rw [Fintype.card_congr e, Fintype.card_perm, Fintype.card_fin, Nat.factorial_zero]"
    ],
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -362,7 +373,8 @@
    ],
    "chars": 288,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -386,7 +398,8 @@
    ],
    "chars": 271,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -420,7 +433,8 @@
    ],
    "chars": 264,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -453,7 +467,8 @@
    ],
    "chars": 256,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -477,7 +492,8 @@
    ],
    "chars": 220,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -501,7 +517,8 @@
    ],
    "chars": 217,
    "id": 17,
-   "status": "not attempted"
+   "status": "failed: short members with different proofs, or mirror images",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -533,7 +550,8 @@
    ],
    "chars": 188,
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -565,7 +583,8 @@
    ],
    "chars": 180,
    "id": 19,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -598,7 +617,8 @@
    ],
    "chars": 179,
    "id": 20,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -630,8 +650,21 @@
    ],
    "chars": 164,
    "id": 21,
-   "status": "not attempted"
+   "status": "failed: two- or three-line blocks over local hypotheses in different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T20:20:36",
+ "finishedAt": "2026-12-12T20:21:39",
+ "minutes": 1,
+ "result": {
+  "before": 53064,
+  "afterProofs": 53064,
+  "lemmaChars": {},
+  "after": 53064,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

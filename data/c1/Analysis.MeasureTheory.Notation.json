@@ -28,8 +28,21 @@
    ],
    "chars": 1416,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the primed member is already a two-line corollary of the unprimed one; no fact is shared that is not already a lemma",
+   "attempts": 1
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T19:16:31",
+ "finishedAt": "2026-12-12T19:17:04",
+ "minutes": 1,
+ "result": {
+  "before": 4292,
+  "afterProofs": 4292,
+  "lemmaChars": {},
+  "after": 4292,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

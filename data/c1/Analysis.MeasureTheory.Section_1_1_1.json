@@ -38,7 +38,8 @@
    ],
    "chars": 1661,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: four different Boolean-closure arguments (union by Finset union, intersection by products, difference by induction); symmDiff already reuses the others; no common fact",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -62,7 +63,8 @@
    ],
    "chars": 1274,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: intersection and translation of boxes share only the ext/constructor skeleton, with different per-coordinate facts",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -96,7 +98,11 @@
    ],
    "chars": 1146,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "endpoints_eq_of_eq",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "compare two intervals through their closures; also serves group 4"
   },
   {
    "kind": "family",
@@ -120,7 +126,11 @@
    ],
    "chars": 548,
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "endpoints_eq_of_eq",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "same lemma as group 3"
   },
   {
    "kind": "sequence",
@@ -152,7 +162,8 @@
    ],
    "chars": 222,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: the copies are the two directions of one membership proof, a case split over the endpoint flags closed by grind; a lemma would restate the membership characterisation and cost more",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -184,7 +195,8 @@
    ],
    "chars": 181,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -216,7 +228,8 @@
    ],
    "chars": 181,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -248,7 +261,8 @@
    ],
    "chars": 181,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -280,7 +294,8 @@
    ],
    "chars": 171,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -312,7 +327,8 @@
    ],
    "chars": 171,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -344,7 +360,8 @@
    ],
    "chars": 171,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -378,7 +395,8 @@
    ],
    "chars": 168,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: four one-line rfl/simp field lemmas",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -402,7 +420,8 @@
    ],
    "chars": 104,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: two one-line proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -436,8 +455,50 @@
    ],
    "chars": 24,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: four one-word proofs",
+   "attempts": 1
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T18:53:24",
+ "finishedAt": "2026-12-12T18:58:16",
+ "minutes": 5,
+ "result": {
+  "before": 31066,
+  "afterProofs": 30796,
+  "lemmaChars": {
+   "BoundedInterval.endpoints_eq_of_eq": 234
+  },
+  "after": 31030,
+  "shrink": 0.0012,
+  "changed": {
+   "BoundedInterval.Ioo_ne_Icc": [
+    323,
+    277
+   ],
+   "BoundedInterval.Ioo_ne_Ioc": [
+    275,
+    231
+   ],
+   "BoundedInterval.Ioo_ne_Ico": [
+    275,
+    231
+   ],
+   "BoundedInterval.Ioc_ne_Ico": [
+    273,
+    229
+   ],
+   "BoundedInterval.Icc_ne_Ioc": [
+    274,
+    228
+   ],
+   "BoundedInterval.Icc_ne_Ico": [
+    274,
+    228
+   ]
+  },
+  "newLemmas": {
+   "BoundedInterval.endpoints_eq_of_eq": "/-- Equal sets whose closures are closed intervals have the same endpoints. -/\nlemma endpoints_eq_of_eq {s t : Set ℝ} {a₁ b₁ a₂ b₂ : ℝ} (h : s = t) (hs : closure s = Set.Icc a₁ b₁)\n    (ht : closure t = Set.Icc a₂ b₂) (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂) : a₁ = a₂ ∧ b₁ = b₂ :=\n  Icc_eq_endpoints (by rw [← hs, ← ht, h]) h₁ h₂"
+  }
+ }
 }

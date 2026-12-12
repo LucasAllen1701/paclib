@@ -28,7 +28,11 @@
    ],
    "chars": 4832,
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "triangle_or_blueStar_of_red_set",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "the pigeonhole step: six red apex-neighbours, one adjacent to the rest, give a red triangle or a blue 5-star; both block proofs become instances"
   },
   {
    "kind": "family",
@@ -68,7 +72,8 @@
     "congr; ext; simp [-iff_false] simp_rw [←Equiv.eq_symm_apply VEquiv] simp [VEquiv, G, GAdj]"
    ],
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: degree_eq_sum (degree counted over the five vertex classes) compiles, but evaluating its classically-decidable filter counts in the members still failed after 3 attempts",
+   "attempts": 3
   },
   {
    "kind": "family",
@@ -92,7 +97,11 @@
    ],
    "chars": 1362,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "nonempty_of_card_split",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "omega on a cardinality split"
   },
   {
    "kind": "family",
@@ -116,7 +125,11 @@
    ],
    "chars": 1249,
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "filter_eq_union_of_iff",
+   "attempts": 3,
+   "verdict": "plumbing",
+   "note": "filter by a two-case predicate is the union of filters (Finset.filter_or relative to s)"
   },
   {
    "kind": "family",
@@ -140,7 +153,11 @@
    ],
    "chars": 938,
    "id": 5,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_filter_eq_add_of_iff",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "cardinality of a filter by two exclusive cases"
   },
   {
    "kind": "family",
@@ -164,7 +181,11 @@
    ],
    "chars": 480,
    "id": 6,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mem_redNeighbors_of_red",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "unfolds redNeighbors membership"
   },
   {
    "kind": "family",
@@ -188,7 +209,11 @@
    ],
    "chars": 380,
    "id": 7,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "disjoint_filter_of_not_and",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "Finset.disjoint_filter with exclusive predicates"
   },
   {
    "kind": "family",
@@ -212,7 +237,11 @@
    ],
    "chars": 366,
    "id": 8,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "filter_subset_image_of",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "a filter contained in an image"
   },
   {
    "kind": "family",
@@ -236,7 +265,11 @@
    ],
    "chars": 324,
    "id": 9,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_image_fin_le",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "Finset.card_image_le specialised to Fin n"
   },
   {
    "kind": "family",
@@ -260,7 +293,8 @@
    ],
    "chars": 152,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -284,7 +318,8 @@
    ],
    "chars": 84,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -318,7 +353,8 @@
    ],
    "chars": 68,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -342,7 +378,8 @@
    ],
    "chars": 64,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -366,7 +403,8 @@
    ],
    "chars": 58,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -390,7 +428,8 @@
    ],
    "chars": 34,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -414,7 +453,8 @@
    ],
    "chars": 34,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -438,8 +478,104 @@
    ],
    "chars": 34,
    "id": 17,
-   "status": "not attempted"
+   "status": "failed: every member is already a one-line proof (a term or simp [G, GAdj]); no lemma is shorter than its uses",
+   "attempts": 1
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T18:44:00",
+ "finishedAt": "2026-12-12T18:53:20",
+ "minutes": 9,
+ "result": {
+  "before": 19414,
+  "afterProofs": 12555,
+  "lemmaChars": {
+   "PikhurkoN5.filter_eq_union_of_iff": 454,
+   "PikhurkoN5.disjoint_filter_of_not_and": 224,
+   "PikhurkoN5.card_filter_eq_add_of_iff": 369,
+   "PikhurkoN5.filter_subset_image_of": 284,
+   "PikhurkoN5.card_image_fin_le": 147,
+   "PikhurkoN5.nonempty_of_card_split": 139,
+   "PikhurkoN5.mem_redNeighbors_of_red": 186,
+   "PikhurkoN5.triangle_or_blueStar_of_red_set": 1055
+  },
+  "after": 15413,
+  "shrink": 0.2061,
+  "changed": {
+   "PikhurkoN5.redBlock1_eq_union": [
+    584,
+    50
+   ],
+   "PikhurkoN5.redBlock2_eq_union": [
+    665,
+    97
+   ],
+   "PikhurkoN5.redA1_redB1_disjoint": [
+    190,
+    46
+   ],
+   "PikhurkoN5.redA2_redB2_disjoint": [
+    190,
+    46
+   ],
+   "PikhurkoN5.redBlock1_card_eq_sum": [
+    466,
+    73
+   ],
+   "PikhurkoN5.redBlock2_card_eq_sum": [
+    472,
+    120
+   ],
+   "PikhurkoN5.redBlock1B1_subset_B1Set": [
+    183,
+    85
+   ],
+   "PikhurkoN5.redBlock2B2_subset_B2Set": [
+    183,
+    85
+   ],
+   "PikhurkoN5.card_B1Set_le_5": [
+    162,
+    19
+   ],
+   "PikhurkoN5.card_B2Set_le_5": [
+    162,
+    19
+   ],
+   "PikhurkoN5.exists_red_A1_of_block1_ge6": [
+    681,
+    468
+   ],
+   "PikhurkoN5.exists_red_A2_of_block2_ge6": [
+    681,
+    468
+   ],
+   "PikhurkoN5.A1_mem_redBlock1_of_red": [
+    251,
+    90
+   ],
+   "PikhurkoN5.A2_mem_redBlock2_of_red": [
+    229,
+    90
+   ],
+   "PikhurkoN5.triangle_or_blueStar_from_block1": [
+    2427,
+    650
+   ],
+   "PikhurkoN5.triangle_or_blueStar_from_block2": [
+    2405,
+    666
+   ]
+  },
+  "newLemmas": {
+   "PikhurkoN5.filter_eq_union_of_iff": "/-- Filtering by a predicate that splits into two cases is the union of the two filters. -/\nlemma filter_eq_union_of_iff (s : Finset V) {p q r : V → Prop} [DecidablePred p] [DecidablePred q]\n    [DecidablePred r] (h : ∀ v ∈ s, p v ↔ q v ∨ r v) : s.filter p = s.filter q ∪ s.filter r := by\n  ext v; simp only [Finset.mem_union, Finset.mem_filter]; constructor\n  · rintro ⟨hs, hp⟩; rcases (h v hs).1 hp with hq | hr\n    exacts [Or.inl ⟨hs, hq⟩, Or.inr ⟨hs, hr⟩]\n  · rintro (⟨hs, hq⟩ | ⟨hs, hr⟩)\n    exacts [⟨hs, (h v hs).2 (Or.inl hq)⟩, ⟨hs, (h v hs).2 (Or.inr hr)⟩]",
+   "PikhurkoN5.disjoint_filter_of_not_and": "/-- Filters by two exclusive predicates are disjoint. -/\nlemma disjoint_filter_of_not_and (s : Finset V) {q r : V → Prop} [DecidablePred q] [DecidablePred r]\n    (hqr : ∀ v, ¬ (q v ∧ r v)) : Disjoint (s.filter q) (s.filter r) :=\n  Finset.disjoint_filter.2 fun v _ hq hr => hqr v ⟨hq, hr⟩",
+   "PikhurkoN5.card_filter_eq_add_of_iff": "/-- Filtering by a predicate that splits into two exclusive cases adds the two counts. -/\nlemma card_filter_eq_add_of_iff (s : Finset V) {p q r : V → Prop} [DecidablePred p]\n    [DecidablePred q] [DecidablePred r] (h : ∀ v ∈ s, p v ↔ q v ∨ r v) (hqr : ∀ v, ¬ (q v ∧ r v)) :\n    (s.filter p).card = (s.filter q).card + (s.filter r).card := by\n  rw [filter_eq_union_of_iff s h, Finset.card_union_of_disjoint]\n  exact Finset.disjoint_filter.2 fun v _ hq hr => hqr v ⟨hq, hr⟩",
+   "PikhurkoN5.filter_subset_image_of": "/-- A filter whose members are all values of `f` lies in the image of `f`. -/\nlemma filter_subset_image_of (s : Finset V) {P : V → Prop} [DecidablePred P] {n : ℕ} (f : Fin n → V)\n    (h : ∀ v, P v → ∃ j, f j = v) : s.filter P ⊆ Finset.univ.image f := fun v hv => by\n  obtain ⟨j, hj⟩ := h v (Finset.mem_filter.1 hv).2\n  exact Finset.mem_image.2 ⟨j, Finset.mem_univ _, hj⟩",
+   "PikhurkoN5.card_image_fin_le": "/-- The image of `Fin n` has at most `n` elements. -/\nlemma card_image_fin_le {n : ℕ} (f : Fin n → V) : (Finset.univ.image f).card ≤ n := by\n  simpa using Finset.card_image_le (s := Finset.univ) (f := f)",
+   "PikhurkoN5.nonempty_of_card_split": "/-- If a set of at least 6 splits into two parts and the second has at most 5, the first is\nnonempty. -/\nlemma nonempty_of_card_split {s t u : Finset V} (h : s.card = t.card + u.card) (hu : u.card ≤ 5)\n    (hs : 6 ≤ s.card) : 0 < t.card := by omega",
+   "PikhurkoN5.mem_redNeighbors_of_red": "/-- A vertex other than the apex whose apex edge is red is a red neighbour of the apex. -/\nlemma mem_redNeighbors_of_red (color : Sym2 V → Fin 2) (v : V) (hv : v ≠ apex)\n    (hRed : color (s(apex, v)) = 1) : v ∈ redNeighbors color :=\n  Finset.mem_filter.mpr ⟨by simpa using hv, hRed⟩",
+   "PikhurkoN5.triangle_or_blueStar_of_red_set": "/-- Six red apex-neighbours, one of which is adjacent to all the others, give a red triangle\nor a blue `K_{1,5}` centred at that one. -/\nlemma triangle_or_blueStar_of_red_set (color : Sym2 V → Fin 2) (S : Finset V) (x : V)\n    (h6 : 6 ≤ S.card) (hx : x ∈ S) (hAdjx : G.Adj apex x) (hRedx : color (s(apex, x)) = 1)\n    (hS : ∀ y ∈ S, G.Adj apex y ∧ color (s(apex, y)) = 1)\n    (hAdj : ∀ y ∈ S, y ≠ x → G.Adj x y) :\n    hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by\n  classical\n  have h5 : 5 ≤ (S.erase x).card := by\n    have := Finset.card_erase_add_one hx; omega\n  obtain ⟨T, hTsub, hTcard⟩ := Finset.exists_subset_card_eq (S.erase x) h5\n  by_cases hTri : ∃ y ∈ T, color (s(x, y)) = 1\n  · rcases hTri with ⟨y, hyT, hxy⟩\n    obtain ⟨hy_ne, hy_in⟩ := Finset.mem_erase.mp (hTsub hyT)\n    obtain ⟨hyAdj, hyRed⟩ := hS y hy_in\n    exact Or.inl ⟨apex, x, y, hAdjx, hAdj y hy_in hy_ne, hyAdj, hRedx, hxy, hyRed⟩\n  · refine Or.inr ⟨x, T, hTcard, fun hx' => by simpa using hTsub hx', fun y hy => ?_⟩\n    obtain ⟨hy_ne, hy_in⟩ := Finset.mem_erase.mp (hTsub hy)\n    refine ⟨hAdj y hy_in hy_ne, ?_⟩\n    have h1 : color (s(x, y)) ≠ 1 := fun c => hTri ⟨y, hy, c⟩\n    have : color (s(x, y)) = 0 ∨ color (s(x, y)) = 1 := by grind\n    exact this.resolve_right h1"
+  }
+ }
 }

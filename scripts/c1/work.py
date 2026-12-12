@@ -179,6 +179,49 @@ def measure(mod, src_root, groups, quiet=False):
     return analyse(mod, osrc, psrc, O, P, groups)
 
 
+def _orig_rec(mod, name):
+    O = original(mod)
+    r = [x for x in O if x["name"] == name or x["name"].endswith("." + name)]
+    if len(r) != 1:
+        sys.exit(f"{name}: {len(r)} matches")
+    return r[0], open(orig_path(mod), "rb").read()
+
+
+def reprove(mod, name, new):
+    """Replace theorem NAME's original proof text (after `:=`) in the working copy by NEW."""
+    r, osrc = _orig_rec(mod, name)
+    old = osrc[r["start"]:r["stop"]]
+    head = osrc[r["cmdStart"]:r["start"]]
+    w = work_path(mod)
+    src = open(w, "rb").read()
+    i = src.find(head)
+    if i < 0 or src.find(head, i + 1) >= 0:
+        sys.exit(f"{name}: header not found exactly once")
+    j = i + len(head)
+    if src[j:j + len(old)] != old:
+        sys.exit(f"{name}: proof already changed")
+    open(w, "wb").write(src[:j] + new.encode() + src[j + len(old):])
+
+
+def insert_before(mod, name, text):
+    """Insert TEXT (a new declaration) before theorem NAME's command in the working copy."""
+    r, osrc = _orig_rec(mod, name)
+    head = osrc[r["cmdStart"]:r["start"]]
+    w = work_path(mod)
+    src = open(w, "rb").read()
+    i = src.find(head)
+    if i < 0 or src.find(head, i + 1) >= 0:
+        sys.exit(f"{name}: header not found exactly once")
+    open(w, "wb").write(src[:i] + text.rstrip().encode() + b"\n\n" + src[i:])
+
+
+def show(mod, names):
+    for n in names:
+        r, osrc = _orig_rec(mod, n)
+        print(osrc[r["cmdStart"]:r["stop"]].decode())
+        print()
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -209,7 +252,18 @@ def main():
                            capture_output=True, text=True)
         out = (p.stdout + p.stderr).strip()
         errs = [l for l in out.splitlines() if ": error" in l]
-        print(out[-6000:] if errs else "ok" + (f" ({len(out.splitlines())} lines of warnings)" if out else ""))
+        if errs:
+            # print each error with the lines that follow it, up to the next message
+            lines, show = out.splitlines(), []
+            for i, l in enumerate(lines):
+                if ": error" in l:
+                    k = i + 1
+                    while k < len(lines) and not re.match(r"^\S+\.lean:\d+:\d+: ", lines[k]) and k < i + 25:
+                        k += 1
+                    show += lines[i:k]
+            print("\n".join(show)[:8000])
+        else:
+            print("ok")
         sys.exit(1 if errs or p.returncode else 0)
     elif a.cmd == "measure":
         r = load_record(a.module)

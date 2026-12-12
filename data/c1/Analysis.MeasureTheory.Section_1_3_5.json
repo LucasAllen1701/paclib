@@ -55,7 +55,11 @@
    ],
    "chars": 356,
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "sum_subtype_extend",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; serves groups 1 and 2 (the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
   },
   {
    "kind": "sequence",
@@ -106,7 +110,11 @@
    ],
    "chars": 340,
    "id": 2,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "sum_subtype_extend",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "same lemma as group 1"
   },
   {
    "kind": "sequence",
@@ -139,7 +147,11 @@
    ],
    "chars": 302,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: the repeated lines are the final assembly of the real and complex add proofs (ext, simp, rw [hf_eq, hg_eq]); they are glue between hypotheses local to each proof, not a statement",
+   "lemma": "sum_subtype_extend",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; one lemma for groups 1-4 (all inside the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
   },
   {
    "kind": "sequence",
@@ -172,7 +184,11 @@
    ],
    "chars": 242,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: same as group 3 (the last two lines of the assembly)",
+   "lemma": "sum_subtype_extend",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; one lemma for groups 1-4 (all inside the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
   },
   {
    "kind": "sequence",
@@ -205,8 +221,47 @@
    ],
    "chars": 226,
    "id": 5,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "smul_sum_smul",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "Finset.smul_sum + smul_smul; attempt 1 placed after a member"
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T19:13:09",
+ "finishedAt": "2026-12-12T19:16:31",
+ "minutes": 3,
+ "result": {
+  "before": 9436,
+  "afterProofs": 6332,
+  "lemmaChars": {
+   "smul_sum_smul": 195,
+   "sum_subtype_extend": 956
+  },
+  "after": 7483,
+  "shrink": 0.207,
+  "changed": {
+   "RealStepFunction.smul'": [
+    187,
+    87
+   ],
+   "RealStepFunction.add'": [
+    2894,
+    1448
+   ],
+   "ComplexStepFunction.add": [
+    2972,
+    1514
+   ],
+   "ComplexStepFunction.smul": [
+    187,
+    87
+   ]
+  },
+  "newLemmas": {
+   "smul_sum_smul": "/-- Scaling a linear combination scales its coefficients. -/\nlemma smul_sum_smul {R ι X : Type*} [CommSemiring R] (s : Finset ι) (a : R) (c : ι → R) (g : ι → X → R) :\n    a • ∑ i ∈ s, c i • g i = ∑ i ∈ s, (a * c i) • g i := by\n  simp [Finset.smul_sum, smul_smul]",
+   "sum_subtype_extend": "/-- A sum over a sub-`Finset` equals the sum over the larger one with the coefficients extended by zero. -/\nlemma sum_subtype_extend {R α : Type*} [CommSemiring R] [DecidableEq α] {T U : Finset α} (hTU : T ⊆ U) (c : T → R) (g : α → R) :\n    ∑ B : ↥T, c B * g B = ∑ B : ↥U, (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B := by\n  classical\n  set ι : ↥T → ↥U := fun B => ⟨B.val, hTU B.prop⟩\n  have hι_inj : Function.Injective ι := fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)\n  have h_zero : ∀ B : ↥U, B ∉ Set.range ι → (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B = 0 := by\n    intro ⟨B, hB⟩ hni\n    have : B ∉ T := fun hB₁ => hni ⟨⟨B, hB₁⟩, Subtype.ext rfl⟩\n    simp [this]\n  rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]\n  have hfilter : Finset.univ.filter (fun B : ↥U => B ∈ Set.range ι) = Finset.univ.image ι := by\n    ext ⟨B, hB⟩\n    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]\n  rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]\n  apply Finset.sum_congr rfl\n  intro ⟨B, hB⟩ _\n  simp only [ι, hB, dite_true]"
+  }
+ }
 }

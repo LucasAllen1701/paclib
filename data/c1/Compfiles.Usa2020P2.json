@@ -33,7 +33,11 @@
    ],
    "chars": 6641,
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mul_le_card_of_fiber",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "fibre counting: every fibre of a layer map has ≥ m elements ⇒ n·m ≤ card; replaces the counting tail of each member (the per-direction case analysis stays); also serves group 4"
   },
   {
    "kind": "family",
@@ -62,7 +66,8 @@
    ],
    "chars": 3159,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: three mirrored step lemmas, each a case analysis on the Supp disjunctions with its own fill lemmas; a common version would have to abstract the axis choice (estimated, would not pay)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -91,7 +96,11 @@
    ],
    "chars": 3132,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "le_card_filter_of_injective",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "n distinct elements of S satisfying P give n ≤ card (S.filter P); 6 uses"
   },
   {
    "kind": "family",
@@ -123,7 +132,11 @@
     "have h2 : (∑ _k : Fin n, n) = n * n := by simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] rw [← h2]"
    ],
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mul_le_card_of_fiber",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "same lemma as group 1"
   },
   {
    "kind": "family",
@@ -155,7 +168,11 @@
     "rw [← Finset.card_union_of_disjoint disj] congr 1 rw [← Finset.filter_or] apply Finset.filter_congr intro b _"
    ],
    "id": 5,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_filter_ne",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "beams not in direction d are those in the two other directions; attempt 1 needed a type ascription and a case split instead of decide"
   },
   {
    "kind": "family",
@@ -179,7 +196,8 @@
    ],
    "chars": 752,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: the two fill lemmas use different projections of Supp (h3/h4 versus h1/h2); no shared statement",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -203,7 +221,8 @@
    ],
    "chars": 750,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: same as group 6",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -232,7 +251,8 @@
    ],
    "chars": 628,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: three short card computations with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -285,7 +305,11 @@
    ],
    "chars": 496,
    "id": 9,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_filter_ne",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "the shared disjointness proof is gone: card_eq_sum_dirs now follows from card_filter_ne and card_filter_add_card_filter_not; attempt 1 used a wrong Mathlib name"
   },
   {
    "kind": "sequence",
@@ -317,7 +341,8 @@
    ],
    "chars": 422,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof halfBeams_supp with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -349,7 +374,8 @@
    ],
    "chars": 404,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof halfBeams_supp with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -382,7 +408,8 @@
    ],
    "chars": 300,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: case analysis over the three parts of halfBeams; which branch survives differs per member",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -414,7 +441,8 @@
    ],
    "chars": 244,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof halfBeams_supp with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -446,7 +474,8 @@
    ],
    "chars": 220,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof halfBeams_supp with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -479,7 +508,11 @@
    ],
    "chars": 204,
    "id": 15,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mul_le_card_of_fiber",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "the repeated card_eq_sum_card_fiberwise rewrite now sits in the group-1 lemma"
   },
   {
    "kind": "sequence",
@@ -512,7 +545,11 @@
    ],
    "chars": 204,
    "id": 16,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mul_le_card_of_fiber",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "the repeated card_eq_sum_card_fiberwise rewrite now sits in the group-1 lemma"
   },
   {
    "kind": "sequence",
@@ -545,7 +582,11 @@
    ],
    "chars": 204,
    "id": 17,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "mul_le_card_of_fiber",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "the repeated card_eq_sum_card_fiberwise rewrite now sits in the group-1 lemma"
   },
   {
    "kind": "family",
@@ -569,7 +610,8 @@
    ],
    "chars": 177,
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -593,7 +635,8 @@
    ],
    "chars": 176,
    "id": 19,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -617,8 +660,82 @@
    ],
    "chars": 149,
    "id": 20,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T19:48:39",
+ "finishedAt": "2026-12-12T19:52:10",
+ "minutes": 4,
+ "result": {
+  "before": 29748,
+  "afterProofs": 24146,
+  "lemmaChars": {
+   "Usa2020P2.le_card_filter_of_injective": 464,
+   "Usa2020P2.mul_le_card_of_fiber": 330,
+   "Usa2020P2.card_filter_ne": 434
+  },
+  "after": 25374,
+  "shrink": 0.147,
+  "changed": {
+   "Usa2020P2.card_zLayer": [
+    1044,
+    400
+   ],
+   "Usa2020P2.card_xLayer": [
+    1044,
+    400
+   ],
+   "Usa2020P2.card_yLayer": [
+    1044,
+    400
+   ],
+   "Usa2020P2.card_ge_sq_of_no_zBeam": [
+    355,
+    135
+   ],
+   "Usa2020P2.card_ge_sq_of_no_xBeam": [
+    355,
+    135
+   ],
+   "Usa2020P2.card_ge_sq_of_no_yBeam": [
+    355,
+    135
+   ],
+   "Usa2020P2.card_filter_ne_z": [
+    351,
+    57
+   ],
+   "Usa2020P2.card_filter_ne_x": [
+    351,
+    57
+   ],
+   "Usa2020P2.card_filter_ne_y": [
+    351,
+    57
+   ],
+   "Usa2020P2.n_le_of_mem_nonZ": [
+    2213,
+    1808
+   ],
+   "Usa2020P2.n_le_of_mem_nonX": [
+    2215,
+    1810
+   ],
+   "Usa2020P2.n_le_of_mem_nonY": [
+    2213,
+    1808
+   ],
+   "Usa2020P2.card_eq_sum_dirs": [
+    1136,
+    223
+   ]
+  },
+  "newLemmas": {
+   "Usa2020P2.le_card_filter_of_injective": "/-- `n` distinct beams of `S` satisfying `P` give at least `n` elements of `S.filter P`. -/\ntheorem le_card_filter_of_injective {S : Finset (Beam n)} {P : Beam n → Prop} [DecidablePred P]\n    {f : Fin n → Beam n} (hf : f.Injective) (hS : ∀ j, f j ∈ S) (hP : ∀ j, P (f j)) :\n    n ≤ (S.filter P).card :=\n  calc n = (Finset.univ.image f).card := by\n        rw [Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin]\n    _ ≤ (S.filter P).card := Finset.card_le_card fun b hb => by\n        obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hb\n        exact Finset.mem_filter.2 ⟨hS j, hP j⟩",
+   "Usa2020P2.mul_le_card_of_fiber": "/-- If every fibre of `f : Beam n → Fin n` over `T` has at least `m` elements, `n * m ≤ T.card`. -/\ntheorem mul_le_card_of_fiber {T : Finset (Beam n)} (f : Beam n → Fin n) {m : ℕ}\n    (h : ∀ k, m ≤ (T.filter fun b => f b = k).card) : n * m ≤ T.card := by\n  rw [Finset.card_eq_sum_card_fiberwise (f := f) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]\n  calc n * m = ∑ _k : Fin n, m := by simp\n    _ ≤ _ := Finset.sum_le_sum fun k _ => h k",
+   "Usa2020P2.card_filter_ne": "/-- Beams not in direction `d` are those in the two other directions. -/\ntheorem card_filter_ne {n : ℕ} (S : Finset (Beam n)) {d d₁ d₂ : Dir} (h₁₂ : d₁ ≠ d₂)\n    (hd : ∀ b : Dir, b ≠ d ↔ b = d₁ ∨ b = d₂) :\n    (S.filter fun b => b.dir ≠ d).card =\n      (S.filter fun b => b.dir = d₁).card + (S.filter fun b => b.dir = d₂).card := by\n  rw [← Finset.card_union_of_disjoint (Finset.disjoint_filter.2 fun b _ (h1 : b.dir = d₁) h2 => h₁₂ (h1 ▸ h2)),\n    ← Finset.filter_or]\n  exact congrArg _ (Finset.filter_congr fun b _ => hd b.dir)"
+  }
+ }
 }

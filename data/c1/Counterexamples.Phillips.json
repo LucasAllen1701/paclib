@@ -28,7 +28,8 @@
    ],
    "chars": 2652,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the second member already applies the first to f and -f",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -52,7 +53,8 @@
    ],
    "chars": 144,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: two short members; the second already uses the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -76,8 +78,21 @@
    ],
    "chars": 71,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:24:35",
+ "finishedAt": "2026-12-12T19:25:26",
+ "minutes": 1,
+ "result": {
+  "before": 7273,
+  "afterProofs": 7273,
+  "lemmaChars": {},
+  "after": 7273,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

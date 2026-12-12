@@ -28,7 +28,8 @@
    ],
    "chars": 3121,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: diagonal-sum and diagonal-difference balance use different bijections and counts",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -52,7 +53,11 @@
    ],
    "chars": 2121,
    "id": 2,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_filter_range_mul_of_block",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "same lemma as group 8"
   },
   {
    "kind": "family",
@@ -76,7 +81,8 @@
    ],
    "chars": 1646,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: row and column versions are mirror images (product order swapped); a common lemma would need a swap argument (estimated, would not pay)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -100,7 +106,8 @@
    ],
    "chars": 1510,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: the second member uses the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -124,7 +131,8 @@
    ],
    "chars": 1488,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: both members already use balanced_of_fibers; the fibre arguments differ (sum versus difference keys)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -151,7 +159,8 @@
     "· intro p hp simp only [diagDiff, Finset.mem_filter, Finset.mem_univ, true_and] at hp simp only [Finset.mem_range] omega"
    ],
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: the neg case is the transpose of the nonneg one with the coordinates swapped; a lemma would need the swap bijection and cost about as much (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -185,7 +194,8 @@
    ],
    "chars": 907,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: four card computations for different cell sets",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -228,7 +238,11 @@
    ],
    "chars": 750,
    "id": 8,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "card_filter_range_mul_of_block",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "count a filter on range (m*k) block by block; replaces the induction scaffolding of the four *_periodic_count lemmas, the block proofs stay"
   },
   {
    "kind": "family",
@@ -252,7 +266,8 @@
    ],
    "chars": 748,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: both members already use balanced_of_fibers; the remainders differ by coordinate",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -305,7 +320,8 @@
    ],
    "chars": 516,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -368,7 +384,8 @@
    ],
    "chars": 490,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -411,7 +428,8 @@
    ],
    "chars": 396,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -464,7 +482,8 @@
    ],
    "chars": 360,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -497,7 +516,8 @@
    ],
    "chars": 348,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -524,7 +544,8 @@
     "interval_cases h : a % 3 <;> fin_cases c <;> norm_num [Fin.ofNat, Nat.add_mod, h, Fin.ext_iff] <;> decide"
    ],
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: two block counts already proved by interval_cases; nothing shared beyond the tactic call",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -557,7 +578,8 @@
    ],
    "chars": 270,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -589,7 +611,8 @@
    ],
    "chars": 198,
    "id": 17,
-   "status": "not attempted"
+   "status": "failed: two lines inside one proof",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -622,7 +645,8 @@
    ],
    "chars": 164,
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: a short ext/simp/constructor block repeated in different proofs over different predicates; golfing, not a stateable fact (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -646,8 +670,42 @@
    ],
    "chars": 98,
    "id": 19,
-   "status": "not attempted"
+   "status": "failed: two short members",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T20:17:31",
+ "finishedAt": "2026-12-12T20:20:36",
+ "minutes": 3,
+ "result": {
+  "before": 26178,
+  "afterProofs": 24649,
+  "lemmaChars": {
+   "Imo2016P2.card_filter_range_mul_of_block": 579
+  },
+  "after": 25228,
+  "shrink": 0.0363,
+  "changed": {
+   "Imo2016P2.row_periodic_count": [
+    1002,
+    624
+   ],
+   "Imo2016P2.add_periodic_count": [
+    918,
+    554
+   ],
+   "Imo2016P2.desc_periodic_count": [
+    1329,
+    914
+   ],
+   "Imo2016P2.asc_periodic_count": [
+    1119,
+    747
+   ]
+  },
+  "newLemmas": {
+   "Imo2016P2.card_filter_range_mul_of_block": "/-- Counting by blocks: if each of the first `k` blocks of length `m` has `r` elements satisfying `P`, then `range (m * k)` has `r * k`. -/\nlemma card_filter_range_mul_of_block {P : ℕ → Prop} [DecidablePred P] {m r k : ℕ}\n    (hblock : ∀ i < k, (((Finset.range m).map (addLeftEmbedding (m * i))).filter P).card = r) :\n    ((Finset.range (m * k)).filter P).card = r * k := by\n  induction k with\n  | zero => simp\n  | succ k ih =>\n    rw [show m * (k + 1) = m * k + m by ring, Finset.range_add_eq_union, Finset.filter_union,\n      Finset.card_union_of_disjoint ((Finset.disjoint_range_addLeftEmbedding (m * k)\n        (Finset.range m)).mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)),\n      ih fun i hi => hblock i (by lia), hblock k (by lia)]\n    ring"
+  }
+ }
 }

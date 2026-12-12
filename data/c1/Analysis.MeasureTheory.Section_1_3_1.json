@@ -28,7 +28,11 @@
    ],
    "chars": 1226,
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "atomIndexOf_testBit",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "bit b of the atom index: the E-part below k, the E'-part above"
   },
   {
    "kind": "family",
@@ -52,7 +56,11 @@
    ],
    "chars": 1195,
    "id": 2,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "eq_biUnion_atoms_of_testBit",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "a set read off one bit of the atom index is the union of the atoms with that bit"
   },
   {
    "kind": "family",
@@ -76,7 +84,11 @@
    ],
    "chars": 570,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "comp_addHom",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "an additive, real-scalar-compatible map of a complex simple function is real simple; re and im are instances"
   },
   {
    "kind": "sequence",
@@ -109,7 +121,8 @@
    ],
    "chars": 244,
    "id": 4,
-   "status": "not attempted"
+   "status": "compiles, does not pay: smul_sum_smul (245 vs 244); reverted",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -141,7 +154,8 @@
    ],
    "chars": 235,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: two consecutive rewrites inside one proof with different bounds; a lemma (testBit of a number below 2^k at j ≥ k is false) would be a wrapper of Nat.testBit_lt_two_pow and cost more than the two uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -165,7 +179,8 @@
    ],
    "chars": 195,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: two one-line simp lemmas",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -198,8 +213,54 @@
    ],
    "chars": 168,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: the shared part (ext; simp; Fin.sum_univ_one) is the tail of two different goals (real and complex indicator); a lemma would cost more (estimated, not compiled)",
+   "attempts": 1
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T19:09:06",
+ "finishedAt": "2026-12-12T19:11:58",
+ "minutes": 3,
+ "result": {
+  "before": 14210,
+  "afterProofs": 11854,
+  "lemmaChars": {
+   "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit": 692,
+   "UnsignedSimpleFunction.IntegralWellDef.eq_biUnion_atoms_of_testBit": 766,
+   "ComplexSimpleFunction.comp_addHom": 401
+  },
+  "after": 13713,
+  "shrink": 0.035,
+  "changed": {
+   "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E": [
+    553,
+    128
+   ],
+   "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E'": [
+    673,
+    157
+   ],
+   "UnsignedSimpleFunction.IntegralWellDef.set_eq_biUnion_atoms": [
+    597,
+    113
+   ],
+   "UnsignedSimpleFunction.IntegralWellDef.set_eq_biUnion_atoms'": [
+    598,
+    121
+   ],
+   "ComplexSimpleFunction.re": [
+    285,
+    58
+   ],
+   "ComplexSimpleFunction.im": [
+    285,
+    58
+   ]
+  },
+  "newLemmas": {
+   "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit": "/-- Bit `b` of the atom index comes from the `E`-part below `k` and from the `E'`-part above. -/\nlemma atomIndexOf_testBit {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (x : X) (b : ℕ) :\n    (atomIndexOf E E' x).testBit b = if b < k then\n      ((Finset.univ.filter fun i : Fin k => x ∈ E i).sum (fun i => (2:ℕ)^i.val)).testBit b else\n      ((Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)).testBit (b - k) := by\n  unfold atomIndexOf\n  have hrw : (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^(k + j'.val)) =\n             2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) := by\n    rw [Finset.mul_sum]; congr 1; ext j'; rw [pow_add]\n  rw [hrw, add_comm, Nat.testBit_two_pow_mul_add _ sum_pow_two_fin_lt]",
+   "UnsignedSimpleFunction.IntegralWellDef.eq_biUnion_atoms_of_testBit": "/-- A set whose membership is read off bit `b` of the atom index is the union of the atoms with that bit set. -/\nlemma eq_biUnion_atoms_of_testBit {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X)\n    (S : Set X) (b : ℕ) (hS : ∀ x, (atomIndexOf E E' x).testBit b ↔ x ∈ S)\n    (hatom : ∀ n x, x ∈ atom E E' n → (atomMembership k k' n b ↔ x ∈ S)) :\n    S = ⋃ n ∈ {n : Fin (2^(k+k')) | atomMembership k k' n b}, atom E E' n := by\n  ext x\n  simp only [Set.mem_iUnion, Set.mem_ofPred_eq]\n  constructor\n  · intro hx\n    refine ⟨⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩, by rw [atomMembership_eq_testBit]; exact (hS x).2 hx, ?_⟩\n    simp only [atom, Set.mem_ofPred_eq]\n    refine ⟨fun j => ?_, fun j => ?_⟩\n    · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]\n    · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j]\n  · rintro ⟨n, hn, hx⟩\n    exact (hatom n x hx).1 hn",
+   "ComplexSimpleFunction.comp_addHom": "/-- Composing a complex simple function with an additive map `ℂ → ℝ` that commutes with real scalars gives a real simple function. -/\nlemma ComplexSimpleFunction.comp_addHom {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) (g : ℂ →+ ℝ)\n    (hg : ∀ (c : ℂ) (r : ℝ), g (c * r) = g c * r) : RealSimpleFunction (fun x => g (f x)) := by\n  obtain ⟨k, c, E, hmes, heq⟩ := hf\n  refine ⟨k, fun i => g (c i), E, hmes, ?_⟩\n  ext x\n  simp only [heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, Complex.indicator, Real.complex_fun, hg]"
+  }
+ }
 }

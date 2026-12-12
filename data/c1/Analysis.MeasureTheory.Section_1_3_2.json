@@ -46,7 +46,11 @@
    ],
    "chars": 984,
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "tsum_two_mul_third_pow_tail",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "∑ 2·3^-(k+2+j) = 3^-(k+1), the tail of the all-2 ternary expansion"
   },
   {
    "kind": "sequence",
@@ -118,7 +122,11 @@
    ],
    "chars": 612,
    "id": 2,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "summable_third_pow",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "instance of summable_geometric_of_lt_one"
   },
   {
    "kind": "sequence",
@@ -168,7 +176,11 @@
    ],
    "chars": 528,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "tsum_split_at",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "split a convergent series at k into head, k-th term and tail; also serves group 17"
   },
   {
    "kind": "sequence",
@@ -210,7 +222,11 @@
    ],
    "chars": 432,
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "digit_mul_le_two_mul",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "case split on a {0,2} digit; first attempt placed after a member"
   },
   {
    "kind": "family",
@@ -234,7 +250,8 @@
    ],
    "chars": 416,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: add and sub use different constructions (sub goes through smul (-1)); the shared obtain/refine skeleton is not a fact",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -258,7 +275,8 @@
    ],
    "chars": 416,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: same as group 5 for the complex version",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -300,7 +318,11 @@
    ],
    "chars": 297,
    "id": 7,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "two_mul_floor_le",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "2⌊z⌋ ≤ ⌊2z⌋"
   },
   {
    "kind": "sequence",
@@ -333,7 +355,11 @@
    ],
    "chars": 291,
    "id": 8,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "tendsto_half_pow",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "instance of tendsto_pow_atTop_nhds_zero_of_lt_one"
   },
   {
    "kind": "sequence",
@@ -366,7 +392,8 @@
    ],
    "chars": 268,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: the repeated block is the proof of binaryDigit_partial_sum_le itself; a new lemma would duplicate that theorem, and reusing it is golfing outside the protocol",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -398,7 +425,11 @@
    ],
    "chars": 234,
    "id": 10,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "ereal_coe_div_natCast",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "coercion bookkeeping"
   },
   {
    "kind": "sequence",
@@ -431,7 +462,9 @@
    ],
    "chars": 208,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: one- or two-line have repeated twice; the lemma declaration would cost more than it saves (estimated, not compiled)",
+   "attempts": 1,
+   "postRunCheck": "two_pow_succ_pos_nonneg: compiles, does not pay (255 vs 238); checked after the tally, status left as recorded"
   },
   {
    "kind": "sequence",
@@ -464,7 +497,11 @@
    ],
    "chars": 198,
    "id": 12,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "tsum_third_pow",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "instance of tsum_geometric_of_lt_one"
   },
   {
    "kind": "sequence",
@@ -497,7 +534,8 @@
    ],
    "chars": 198,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: one- or two-line have repeated twice; the lemma declaration would cost more than it saves (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -529,7 +567,8 @@
    ],
    "chars": 196,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: single-theorem convert pattern with different shapes",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -562,7 +601,9 @@
    ],
    "chars": 180,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: one- or two-line have repeated twice; the lemma declaration would cost more than it saves (estimated, not compiled)",
+   "attempts": 1,
+   "postRunCheck": "floor_two_mul_div_add_mod: compiles, does not pay (224 vs 200); checked after the tally, status left as recorded"
   },
   {
    "kind": "sequence",
@@ -595,7 +636,8 @@
    ],
    "chars": 172,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: one- or two-line have repeated twice; the lemma declaration would cost more than it saves (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -627,8 +669,91 @@
    ],
    "chars": 164,
    "id": 17,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "tsum_split_at",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "same lemma as group 3"
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T18:58:19",
+ "finishedAt": "2026-12-12T19:09:06",
+ "minutes": 11,
+ "result": {
+  "before": 46218,
+  "afterProofs": 42799,
+  "lemmaChars": {
+   "UnsignedMeasurable.TFAE_helpers.tendsto_half_pow": 157,
+   "UnsignedMeasurable.TFAE_helpers.ereal_coe_div_natCast": 129,
+   "summable_third_pow": 120,
+   "tsum_third_pow": 112,
+   "two_mul_floor_le": 130,
+   "Remark_1_3_10.tsum_two_mul_third_pow_tail": 513,
+   "Remark_1_3_10.tsum_split_at": 224,
+   "Remark_1_3_10.digit_mul_le_two_mul": 150
+  },
+  "after": 44334,
+  "shrink": 0.0408,
+  "changed": {
+   "floor_approx_iSup_eq": [
+    1586,
+    1471
+   ],
+   "ereal_div_pow2_eq_imp_eq": [
+    632,
+    482
+   ],
+   "tsum_two_thirds_geometric": [
+    316,
+    242
+   ],
+   "tsum_tail_bound": [
+    427,
+    353
+   ],
+   "floor_two_mul_odd_ge": [
+    381,
+    298
+   ],
+   "floor_two_mul_eq_of_mod_eq": [
+    1313,
+    1147
+   ],
+   "Remark_1_3_10.binaryToTernary_summable": [
+    585,
+    511
+   ],
+   "Remark_1_3_10.binaryToTernary_lt_of_digit_lt": [
+    2876,
+    2248
+   ],
+   "Remark_1_3_10.ternary_02_expansion_unique": [
+    4965,
+    3303
+   ],
+   "Remark_1_3_10.non_dyadic_eq_binary_sum": [
+    2106,
+    2023
+   ],
+   "Remark_1_3_10.mem_CantorSet_of_ternary_02": [
+    2090,
+    1854
+   ],
+   "Remark_1_3_10.binaryToTernary_exists": [
+    7741,
+    7667
+   ]
+  },
+  "newLemmas": {
+   "UnsignedMeasurable.TFAE_helpers.tendsto_half_pow": "/-- `(1/2)^n → 0`. -/\nlemma tendsto_half_pow : Filter.Tendsto (fun n : ℕ => ((1:ℝ)/2)^n) Filter.atTop (nhds 0) :=\n  tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)",
+   "UnsignedMeasurable.TFAE_helpers.ereal_coe_div_natCast": "/-- Division of natural numbers commutes with the coercion `ℝ → EReal`. -/\nlemma ereal_coe_div_natCast (j m : ℕ) :\n    ((j : ℝ) : EReal) / ((m : ℕ) : EReal) = (((j : ℝ) / (m : ℝ) : ℝ) : EReal) := by norm_cast",
+   "summable_third_pow": "/-- The geometric series of ratio 1/3 converges ... -/\nlemma summable_third_pow : Summable (fun j : ℕ => (1/3:ℝ)^j) :=\n  summable_geometric_of_lt_one (by norm_num) (by norm_num)",
+   "tsum_third_pow": "/-- ... to `(1 - 1/3)⁻¹`. -/\nlemma tsum_third_pow : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ :=\n  tsum_geometric_of_lt_one (by norm_num) (by norm_num)",
+   "two_mul_floor_le": "/-- `2⌊z⌋ ≤ ⌊2z⌋` for `z ≥ 0`. -/\nlemma two_mul_floor_le {z : ℝ} (hz : 0 ≤ z) : (2 * ⌊z⌋₊ : ℕ) ≤ ⌊2 * z⌋₊ :=\n  Nat.le_floor (by push_cast; linarith [Nat.floor_le hz])",
+   "Remark_1_3_10.tsum_two_mul_third_pow_tail": "/-- The tail `∑ 2·3^{-(k+2+j)}` of a ternary expansion with all digits 2 equals `3^{-(k+1)}`. -/\nlemma tsum_two_mul_third_pow_tail (k : ℕ) : ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1) = (1/3:ℝ)^(k + 1) := by\n  have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)\n  calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)\n      = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by\n        congr 1; ext j; rw [← pow_add]; ring_nf\n    _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by\n        rw [← tsum_mul_left]; congr 1; ext j; ring\n    _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1]\n    _ = (1/3:ℝ)^(k + 1) := by field_simp; ring",
+   "Remark_1_3_10.tsum_split_at": "/-- Split a convergent series at index `k`: the first `k` terms, the `k`-th, and the tail. -/\nlemma tsum_split_at {f : ℕ → ℝ} (hf : Summable f) (k : ℕ) :\n    ∑' j, f j = ∑ j ∈ Finset.range k, f j + f k + ∑' j, f (k + 1 + j) := by\n  rw [← hf.sum_add_tsum_nat_add (k + 1), Finset.sum_range_succ]\n  simp only [add_comm _ (k + 1)]",
+   "Remark_1_3_10.digit_mul_le_two_mul": "/-- A ternary digit in `{0, 2}` contributes at most `2` times its weight. -/\nlemma digit_mul_le_two_mul {d : ℕ} (hd : d ∈ ({0, 2} : Set ℕ)) (r : ℝ) (hr : 0 ≤ r) :\n    (d : ℝ) * r ≤ 2 * r := by\n  rcases hd with rfl | rfl <;> simp [hr]"
+  }
+ }
 }

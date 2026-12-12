@@ -51,7 +51,11 @@
     "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨19, 1, by norm_num, by decide, by decide⟩)"
    ],
    "id": 1,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "bw_pp'",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "B wins from a prime power given as numerals: a wrapper of bw_pp with auto-param proofs; 42 uses in the three members"
   },
   {
    "kind": "family",
@@ -90,7 +94,8 @@
    ],
    "chars": 1503,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: five A-move lemmas share a four-step skeleton (AWins.move, the bound, not_bmove_one, the response list), but each needs its own bResponses lemma, bounds and closing case split; a lemma would need all of these as arguments (estimated, would not pay)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -122,7 +127,8 @@
    ],
    "chars": 230,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: three lines repeated inside the one proof aw_big over local hypotheses",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -149,8 +155,38 @@
     "intro h obtain ⟨h1, h2⟩ := h 30 ⟨by decide, by decide⟩ exact not_bwins_trap h2 (by decide)"
    ],
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: two short decide-style members",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T20:21:39",
+ "finishedAt": "2026-12-12T20:22:54",
+ "minutes": 1,
+ "result": {
+  "before": 24695,
+  "afterProofs": 21923,
+  "lemmaChars": {
+   "Imo1990P5.bw_pp'": 183
+  },
+  "after": 22106,
+  "shrink": 0.1048,
+  "changed": {
+   "Imo1990P5.bw_le_11": [
+    1734,
+    810
+   ],
+   "Imo1990P5.bw_le_19": [
+    2877,
+    2085
+   ],
+   "Imo1990P5.bw_le_29": [
+    5061,
+    4005
+   ]
+  },
+  "newLemmas": {
+   "Imo1990P5.bw_pp'": "/-- `B` wins from a prime power `p ^ k`, given as numerals. -/\ntheorem bw_pp' {m : ℕ} (p k : ℕ) (hp : p.Prime := by norm_num) (hk : 0 < k := by decide)\n    (h : p ^ k = m := by decide) : BWins m :=\n  bw_pp ((isPrimePow_nat_iff _).mpr ⟨p, k, hp, hk, h⟩)"
+  }
+ }
 }

@@ -28,7 +28,8 @@
    ],
    "chars": 863,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the first member is a one-term corollary of another lemma; the second is a pigeonhole argument; nothing shared",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -57,7 +58,8 @@
    ],
    "chars": 588,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: a chain (N'_le from N'aux_le; sub_one from add_one); each member already uses the previous",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -81,7 +83,8 @@
    ],
    "chars": 472,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: the second member already uses the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -105,7 +108,11 @@
    ],
    "chars": 457,
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "nth_le_N'aux_of_small_of_le",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "generalises the two members to any index ≤ k ⊔ (N+1)"
   },
   {
    "kind": "sequence",
@@ -148,7 +155,8 @@
    ],
    "chars": 365,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: the shared block turns card ≤ 1 into two distinct witnesses; each member then closes it with different witnesses and side goals; a lemma (injectivity on the window) would need the three tails rewritten and cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -177,7 +185,8 @@
    ],
    "chars": 349,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: a chain of one-line corollaries",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -206,7 +215,8 @@
    ],
    "chars": 331,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: three unrelated inequalities",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -235,7 +245,8 @@
    ],
    "chars": 308,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: members are already one call of lt_card_filter_eq_of_small_nth_lt or a corollary",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -259,7 +270,8 @@
    ],
    "chars": 302,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -291,7 +303,8 @@
    ],
    "chars": 258,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: two adjacent two-line steps in one proof with different indices; a lemma would cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -315,7 +328,8 @@
    ],
    "chars": 218,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -339,7 +353,8 @@
    ],
    "chars": 200,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -363,7 +378,8 @@
    ],
    "chars": 183,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -395,7 +411,8 @@
    ],
    "chars": 168,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: one three-line contradiction repeated in one proof; a lemma would need the local hypotheses as arguments and cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -419,7 +436,8 @@
    ],
    "chars": 149,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -443,7 +461,8 @@
    ],
    "chars": 92,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -467,7 +486,8 @@
    ],
    "chars": 63,
    "id": 17,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -491,8 +511,34 @@
    ],
    "chars": 62,
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:22:09",
+ "finishedAt": "2026-12-12T19:23:54",
+ "minutes": 2,
+ "result": {
+  "before": 27514,
+  "afterProofs": 27146,
+  "lemmaChars": {
+   "Imo2024Q3.Condition.nth_le_N'aux_of_small_of_le": 341
+  },
+  "after": 27487,
+  "shrink": 0.001,
+  "changed": {
+   "Imo2024Q3.Condition.nth_sup_k_le_N'aux_of_small": [
+    228,
+    44
+   ],
+   "Imo2024Q3.Condition.nth_sup_N_add_one_le_N'aux_of_small": [
+    229,
+    45
+   ]
+  },
+  "newLemmas": {
+   "Imo2024Q3.Condition.nth_le_N'aux_of_small_of_le": "/-- Any index up to `k ⊔ (N + 1)` of a small value occurs by `N'aux`. -/\nlemma nth_le_N'aux_of_small_of_le {j n : ℕ} (h : Small a j) (hn : n ≤ k a ⊔ (N + 1)) :\n    Nat.nth (a · = j) n ≤ N'aux a N :=\n  match j with\n  | 0 => by simp only [hc.nth_apply_eq_zero, zero_le]\n  | j + 1 => ((Nat.nth_le_nth\n      ((hc.infinite_setOfPred_apply_eq_iff_small (Nat.zero_lt_succ j)).mpr h)).2\n      hn).trans (nth_sup_k_N_add_one_le_N'aux_of_small h)"
+  }
+ }
 }

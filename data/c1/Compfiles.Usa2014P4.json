@@ -35,7 +35,8 @@
     "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, Finset.mem_insert_self _ _⟩))"
    ],
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the y-endgame is already derived from the x-endgame by mirroring",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -59,7 +60,8 @@
    ],
    "chars": 1000,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: rot needs a case split over the three directions, mirror uses winning_of_neg directly; no common statement shorter than the members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -83,7 +85,11 @@
    ],
    "chars": 913,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "adj_map",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "adjacency is preserved by a map whose differences transform by an injective map fixing the offsets; rot and mirror are instances"
   },
   {
    "kind": "family",
@@ -110,7 +116,8 @@
     "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h0) · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)"
    ],
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: lemma win_of_23 (fill (2,0) and (3,0) to win) would not pay (297 vs 284 by the size metric; not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -196,7 +203,8 @@
    ],
    "chars": 776,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -275,7 +283,8 @@
    ],
    "chars": 672,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: membership bullets in insert chains (Finset.mem_insert_self/of_mem) with different positions; golfing, not a lemma",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -325,7 +334,8 @@
    ],
    "chars": 572,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -386,7 +396,8 @@
    ],
    "chars": 426,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: two-line case splits on finite sets over local hypotheses",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -437,7 +448,8 @@
    ],
    "chars": 356,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: same as group 8",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -478,7 +490,8 @@
    ],
    "chars": 354,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -519,7 +532,8 @@
    ],
    "chars": 354,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -551,7 +565,8 @@
    ],
    "chars": 258,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -583,7 +598,8 @@
    ],
    "chars": 216,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: a two-line case split inside one proof",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -615,7 +631,8 @@
    ],
    "chars": 212,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -647,7 +664,8 @@
    ],
    "chars": 212,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -679,7 +697,8 @@
    ],
    "chars": 200,
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: repeated lines inside the single proof of midphase over its local hypotheses and decide facts; a lemma would need those as arguments (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -711,7 +730,8 @@
    ],
    "chars": 164,
    "id": 17,
-   "status": "not attempted"
+   "status": "failed: one line repeated inside one proof",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -735,8 +755,34 @@
    ],
    "chars": 161,
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: both members are already one call of AForce_image",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T19:44:23",
+ "finishedAt": "2026-12-12T19:48:39",
+ "minutes": 4,
+ "result": {
+  "before": 43972,
+  "afterProofs": 43372,
+  "lemmaChars": {
+   "Usa2014P4.adj_map": 408
+  },
+  "after": 43780,
+  "shrink": 0.0044,
+  "changed": {
+   "Usa2014P4.adj_rot": [
+    401,
+    103
+   ],
+   "Usa2014P4.adj_mirror": [
+    512,
+    210
+   ]
+  },
+  "newLemmas": {
+   "Usa2014P4.adj_map": "/-- Adjacency is preserved by a map whose differences transform by an injective `g` fixing `offsets`. -/\nlemma adj_map {f g : Cell → Cell} (hg : g.Injective) (hset : offsets.image g = offsets)\n    (hlin : ∀ c d : Cell, ((f d).1 - (f c).1, (f d).2 - (f c).2) = g (d.1 - c.1, d.2 - c.2))\n    {c d : Cell} : Adj (f c) (f d) ↔ Adj c d := by\n  unfold Adj\n  rw [hlin]\n  constructor\n  · intro h\n    rw [← hset] at h\n    obtain ⟨w, hw, hwv⟩ := Finset.mem_image.mp h\n    rwa [hg hwv] at hw\n  · intro h\n    rw [← hset]\n    exact Finset.mem_image.mpr ⟨_, h, rfl⟩"
+  }
+ }
 }

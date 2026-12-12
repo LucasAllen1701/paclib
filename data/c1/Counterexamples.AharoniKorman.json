@@ -28,7 +28,8 @@
    ],
    "chars": 1153,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the two cases have different proofs (a maximal-pair argument versus filter_upwards with x0, y0); the shared statement is already square_subset_S",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -52,7 +53,8 @@
    ],
    "chars": 269,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: the second member is the case split over the group-1 lemmas",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -76,7 +78,8 @@
    ],
    "chars": 258,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: lemma infinite_of_square_subset (eventually square ⊆ T → T infinite) would save about 180 characters in the members and cost about 200 (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -108,7 +111,8 @@
    ],
    "chars": 174,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: one line repeated in one proof with local hypotheses",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -140,7 +144,8 @@
    ],
    "chars": 164,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: two simp lines in one proof",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -164,7 +169,8 @@
    ],
    "chars": 105,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -188,7 +194,8 @@
    ],
    "chars": 57,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -212,8 +219,21 @@
    ],
    "chars": 48,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:25:37",
+ "finishedAt": "2026-12-12T19:32:49",
+ "minutes": 7,
+ "result": {
+  "before": 23107,
+  "afterProofs": 23107,
+  "lemmaChars": {},
+  "after": 23107,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

@@ -31,7 +31,8 @@
     "change p0 ((Equiv.swap secondLast lastFull) secondLast) = lastFull rw [Equiv.swap_apply_left]"
    ],
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the second member is a two-line corollary of the first (card = n-1 gives card ≤ n-1); the flagged text is the whole induction proof of aux1",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -64,8 +65,21 @@
    ],
    "chars": 252,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: two four-line blocks showing z is in the image of embedFinLE; a lemma would cost about as much as the two uses together (estimated, not compiled)",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T19:43:31",
+ "finishedAt": "2026-12-12T19:44:23",
+ "minutes": 1,
+ "result": {
+  "before": 27460,
+  "afterProofs": 27460,
+  "lemmaChars": {},
+  "after": 27460,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

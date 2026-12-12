@@ -76,3 +76,21 @@ jobs:
           M1C_JOBS: 3
           M4A_JOBS: 3
           JOBS: 3
+
+  c1-lemmas:
+    # C1 lemma-suggester test: the committed patches (scripts/c1/edits) are applied to the corpora
+    # at their pinned commits (never committed); every patched file must compile with every
+    # original statement unchanged. Uses the Mathlib build cache only.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+      - name: Every C1 patch compiles with the original statements unchanged
+        run: scripts/c1/check.sh
+        env:
+          JOBS: 3

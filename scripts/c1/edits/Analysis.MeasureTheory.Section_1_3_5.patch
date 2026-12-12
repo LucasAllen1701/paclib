@@ -1,0 +1,159 @@
+--- a/Analysis/MeasureTheory/Section_1_3_5.lean
++++ b/Analysis/MeasureTheory/Section_1_3_5.lean
+@@ -420,16 +420,36 @@
+     exact hx (Set.mem_iUnion₂.mpr ⟨B, hB_mem, hx_mem⟩)
+ 
+ -- Helper: step functions are closed under scalar multiplication
++/-- Scaling a linear combination scales its coefficients. -/
++lemma smul_sum_smul {R ι X : Type*} [CommSemiring R] (s : Finset ι) (a : R) (c : ι → R) (g : ι → X → R) :
++    a • ∑ i ∈ s, c i • g i = ∑ i ∈ s, (a * c i) • g i := by
++  simp [Finset.smul_sum, smul_smul]
++
+ private lemma RealStepFunction.smul' {d:ℕ} {f : EuclideanSpace' d → ℝ}
+     (hf : RealStepFunction f) (a : ℝ) : RealStepFunction (a • f) := by
+   obtain ⟨S, c, hf_eq⟩ := hf
+-  exact ⟨S, fun B => a * c B, by
+-    rw [hf_eq]; ext x
+-    simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
+-    rw [Finset.mul_sum]
+-    congr 1; ext B; rw [mul_assoc]⟩
++  exact ⟨S, fun B => a * c B, by rw [hf_eq, smul_sum_smul]⟩
+ 
+ -- Helper: step functions are closed under addition
++/-- A sum over a sub-`Finset` equals the sum over the larger one with the coefficients extended by zero. -/
++lemma sum_subtype_extend {R α : Type*} [CommSemiring R] [DecidableEq α] {T U : Finset α} (hTU : T ⊆ U) (c : T → R) (g : α → R) :
++    ∑ B : ↥T, c B * g B = ∑ B : ↥U, (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B := by
++  classical
++  set ι : ↥T → ↥U := fun B => ⟨B.val, hTU B.prop⟩
++  have hι_inj : Function.Injective ι := fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)
++  have h_zero : ∀ B : ↥U, B ∉ Set.range ι → (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B = 0 := by
++    intro ⟨B, hB⟩ hni
++    have : B ∉ T := fun hB₁ => hni ⟨⟨B, hB₁⟩, Subtype.ext rfl⟩
++    simp [this]
++  rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]
++  have hfilter : Finset.univ.filter (fun B : ↥U => B ∈ Set.range ι) = Finset.univ.image ι := by
++    ext ⟨B, hB⟩
++    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]
++  rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]
++  apply Finset.sum_congr rfl
++  intro ⟨B, hB⟩ _
++  simp only [ι, hB, dite_true]
++
+ private lemma RealStepFunction.add' {d:ℕ} {f g : EuclideanSpace' d → ℝ}
+     (hf : RealStepFunction f) (hg : RealStepFunction g) : RealStepFunction (f + g) := by
+   obtain ⟨S₁, c₁, hf_eq⟩ := hf
+@@ -443,54 +463,13 @@
+         (B.val.toSet).indicator') x := by
+     intro x
+     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    -- Embed S₁ into S₁ ∪ S₂
+-    set ι : ↥S₁ → ↥(S₁ ∪ S₂) :=
+-      fun B => ⟨B.val, Finset.mem_union_left S₂ B.prop⟩
+-    have hι_inj : Function.Injective ι :=
+-      fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)
+-    -- The sum over S₁ ∪ S₂ restricts to S₁
+-    have h_zero : ∀ B : ↥(S₁ ∪ S₂), B ∉ Set.range ι →
+-        (if h : B.val ∈ S₁ then c₁ ⟨B.val, h⟩ else 0) * (B.val.toSet).indicator' x = 0 := by
+-      intro ⟨B, hB⟩ hni
+-      have : B ∉ S₁ := by
+-        intro hB₁
+-        exact hni ⟨⟨B, hB₁⟩, Subtype.ext rfl⟩
+-      simp [this]
+-    rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]
+-    -- Show the filter equals the image of univ under ι
+-    have hfilter : Finset.univ.filter (fun B : ↥(S₁ ∪ S₂) => B ∈ Set.range ι) =
+-        Finset.univ.image ι := by
+-      ext ⟨B, hB⟩
+-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]
+-    rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]
+-    apply Finset.sum_congr rfl
+-    intro ⟨B, hB⟩ _
+-    simp only [ι, hB, dite_true]
++    exact sum_subtype_extend Finset.subset_union_left c₁ (fun B => (B.toSet).indicator' x)
+   have hg_union : ∀ x, (∑ B : ↥S₂, c₂ B • (B.val.toSet).indicator') x =
+       (∑ B : ↥(S₁ ∪ S₂), (if h : B.val ∈ S₂ then c₂ ⟨B.val, h⟩ else 0) •
+         (B.val.toSet).indicator') x := by
+     intro x
+     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    set ι : ↥S₂ → ↥(S₁ ∪ S₂) :=
+-      fun B => ⟨B.val, Finset.mem_union_right S₁ B.prop⟩
+-    have hι_inj : Function.Injective ι :=
+-      fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)
+-    have h_zero : ∀ B : ↥(S₁ ∪ S₂), B ∉ Set.range ι →
+-        (if h : B.val ∈ S₂ then c₂ ⟨B.val, h⟩ else 0) * (B.val.toSet).indicator' x = 0 := by
+-      intro ⟨B, hB⟩ hni
+-      have : B ∉ S₂ := by
+-        intro hB₂
+-        exact hni ⟨⟨B, hB₂⟩, Subtype.ext rfl⟩
+-      simp [this]
+-    rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]
+-    have hfilter : Finset.univ.filter (fun B : ↥(S₁ ∪ S₂) => B ∈ Set.range ι) =
+-        Finset.univ.image ι := by
+-      ext ⟨B, hB⟩
+-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]
+-    rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]
+-    apply Finset.sum_congr rfl
+-    intro ⟨B, hB⟩ _
+-    simp only [ι, hB, dite_true]
++    exact sum_subtype_extend Finset.subset_union_right c₂ (fun B => (B.toSet).indicator' x)
+   ext x
+   simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+   rw [hf_eq, hg_eq]
+@@ -531,42 +510,14 @@
+         Complex.indicator (B.val.toSet)) x := by
+     intro x
+     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    set ι : ↥S₁ → ↥(S₁ ∪ S₂) := fun B => ⟨B.val, Finset.mem_union_left S₂ B.prop⟩
+-    have hι_inj : Function.Injective ι :=
+-      fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)
+-    have h_zero : ∀ B : ↥(S₁ ∪ S₂), B ∉ Set.range ι →
+-        (if h : B.val ∈ S₁ then c₁ ⟨B.val, h⟩ else 0) * Complex.indicator (B.val.toSet) x = 0 := by
+-      intro ⟨B, hB⟩ hni
+-      have : B ∉ S₁ := by intro hB₁; exact hni ⟨⟨B, hB₁⟩, Subtype.ext rfl⟩
+-      simp [this]
+-    rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]
+-    have hfilter : Finset.univ.filter (fun B : ↥(S₁ ∪ S₂) => B ∈ Set.range ι) =
+-        Finset.univ.image ι := by
+-      ext ⟨B, hB⟩; simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+-        Finset.mem_image, Set.mem_range]
+-    rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]
+-    apply Finset.sum_congr rfl; intro ⟨B, hB⟩ _; simp only [ι, hB, dite_true]
++    exact sum_subtype_extend Finset.subset_union_left c₁ (fun B => Complex.indicator B.toSet x)
+   -- Extend g-sum from S₂ to S₁ ∪ S₂
+   have hg_union : ∀ x, (∑ B : ↥S₂, c₂ B • Complex.indicator (B.val.toSet)) x =
+       (∑ B : ↥(S₁ ∪ S₂), (if h : B.val ∈ S₂ then c₂ ⟨B.val, h⟩ else 0) •
+         Complex.indicator (B.val.toSet)) x := by
+     intro x
+     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    set ι : ↥S₂ → ↥(S₁ ∪ S₂) := fun B => ⟨B.val, Finset.mem_union_right S₁ B.prop⟩
+-    have hι_inj : Function.Injective ι :=
+-      fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)
+-    have h_zero : ∀ B : ↥(S₁ ∪ S₂), B ∉ Set.range ι →
+-        (if h : B.val ∈ S₂ then c₂ ⟨B.val, h⟩ else 0) * Complex.indicator (B.val.toSet) x = 0 := by
+-      intro ⟨B, hB⟩ hni
+-      have : B ∉ S₂ := by intro hB₂; exact hni ⟨⟨B, hB₂⟩, Subtype.ext rfl⟩
+-      simp [this]
+-    rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]
+-    have hfilter : Finset.univ.filter (fun B : ↥(S₁ ∪ S₂) => B ∈ Set.range ι) =
+-        Finset.univ.image ι := by
+-      ext ⟨B, hB⟩; simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+-        Finset.mem_image, Set.mem_range]
+-    rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]
+-    apply Finset.sum_congr rfl; intro ⟨B, hB⟩ _; simp only [ι, hB, dite_true]
++    exact sum_subtype_extend Finset.subset_union_right c₂ (fun B => Complex.indicator B.toSet x)
+   ext x
+   simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+   rw [hf_eq, hg_eq]
+@@ -584,11 +535,7 @@
+ private lemma ComplexStepFunction.smul {d:ℕ} {f : EuclideanSpace' d → ℂ}
+     (hf : ComplexStepFunction f) (a : ℂ) : ComplexStepFunction (a • f) := by
+   obtain ⟨S, c, hf_eq⟩ := hf
+-  exact ⟨S, fun B => a * c B, by
+-    rw [hf_eq]; ext x
+-    simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
+-    rw [Finset.mul_sum]
+-    congr 1; ext B; rw [mul_assoc]⟩
++  exact ⟨S, fun B => a * c B, by rw [hf_eq, smul_sum_smul]⟩
+ 
+ -- Helper: the zero function is real absolutely integrable
+ private lemma RealAbsolutelyIntegrable.zero_fun {d:ℕ} :

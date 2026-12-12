@@ -38,7 +38,8 @@
    ],
    "chars": 428,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: each member pairs a different join_* lemma with an α_length simp; the length computation depends on the interval kinds, so there is no common statement shorter than the members",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -62,7 +63,8 @@
    ],
    "chars": 320,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: mirror images (sInf/Ioi/tendsto_nhdsGT versus sSup/Iio/tendsto_nhdsLT); a common lemma would need order duality and cost more",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -94,7 +96,11 @@
    ],
    "chars": 250,
    "id": 3,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "lims_of_continuousOn",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "a function continuous on (a,b) has both one-sided limits equal to its value at an interior point; also serves group 4"
   },
   {
    "kind": "sequence",
@@ -126,7 +132,11 @@
    ],
    "chars": 248,
    "id": 4,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "lims_of_continuousOn",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "same lemma as group 3"
   },
   {
    "kind": "family",
@@ -150,7 +160,8 @@
    ],
    "chars": 214,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: same as group 1",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -174,7 +185,8 @@
    ],
    "chars": 214,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: same as group 1",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -201,7 +213,8 @@
     "show Filter.lim _ = L apply lim_eq; rwa [Convergesto.iff, Filter.Tendsto.eq_1] at h"
    ],
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: two one-line proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -225,8 +238,30 @@
    ],
    "chars": 84,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: two one-line proofs",
+   "attempts": 1
   }
  ],
- "corpus": "analysis"
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T19:12:02",
+ "finishedAt": "2026-12-12T19:13:06",
+ "minutes": 1,
+ "result": {
+  "before": 4704,
+  "afterProofs": 4166,
+  "lemmaChars": {
+   "Chapter11.lims_of_continuousOn": 418
+  },
+  "after": 4584,
+  "shrink": 0.0255,
+  "changed": {
+   "Chapter11.α_length_of_cts": [
+    866,
+    328
+   ]
+  },
+  "newLemmas": {
+   "Chapter11.lims_of_continuousOn": "/-- A function continuous on `(a, b)` has both one-sided limits equal to its value inside. -/\ntheorem lims_of_continuousOn {α:ℝ → ℝ} {a b x: ℝ} (hax: a < x) (hxb: x < b) (hα: ContinuousOn α (Ioo a b)) :\n    left_lim α x = α x ∧ right_lim α x = α x := by\n  constructor\n  · apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))\n    exact ⟨ x - a, by grind, by intro _; simp; grind ⟩\n  · apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))\n    exact ⟨ b - x, by grind, by intro _; simp; grind ⟩"
+  }
+ }
 }

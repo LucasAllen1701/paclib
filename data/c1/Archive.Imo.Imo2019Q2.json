@@ -63,7 +63,8 @@
    ],
    "chars": 3443,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: 12 distinct non-degeneracy facts (≠) with unrelated proofs; no lemma all members could use",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -92,7 +93,8 @@
    ],
    "chars": 1618,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: three steps of one angle chase, each already reusing the previous; no common statement",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -116,7 +118,8 @@
    ],
    "chars": 668,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: both members start with collinear_iff_of_two_zsmul_oangle_eq, then differ (cospherical versus not_collinear_ABC)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -165,7 +168,8 @@
    ],
    "chars": 623,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: seven ≠ facts; only three share a proof shape (affineIndependent_ABC.injective.ne), the rest are unrelated",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -189,7 +193,8 @@
    ],
    "chars": 605,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: the second member already uses the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -218,7 +223,8 @@
    ],
    "chars": 466,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: a chain (each member rewrites with the previous)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -252,7 +258,8 @@
    ],
    "chars": 399,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: members use cfg.symm or unrelated constructions; the file already exploits the symmetry",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -276,7 +283,8 @@
    ],
    "chars": 369,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: both are one call of cospherical_of_two_zsmul_oangle_eq_of_not_collinear; a lemma would be a wrapper",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -310,7 +318,8 @@
    ],
    "chars": 290,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: one-line terms or symmetric corollaries",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -343,7 +352,8 @@
    ],
    "chars": 287,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: lemma not_collinear_of_two_zsmul_oangle_eq_CBA would not pay (438 vs 349 by the size metric; not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -382,7 +392,8 @@
    ],
    "chars": 204,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: one-line terms",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -406,7 +417,8 @@
    ],
    "chars": 120,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: one-line terms; the second is the symmetric corollary of the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -430,8 +442,21 @@
    ],
    "chars": 84,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: two short unrelated proofs",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:17:04",
+ "finishedAt": "2026-12-12T19:18:19",
+ "minutes": 1,
+ "result": {
+  "before": 11329,
+  "afterProofs": 11329,
+  "lemmaChars": {},
+  "after": 11329,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

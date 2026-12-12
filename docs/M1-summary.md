@@ -135,3 +135,6 @@ with it.
 What the evidence does leave open is the Euclid–Euler kind of gain: noticing that two pieces of a
 proof establish the same fact, and stating that fact as a lemma. Milestone C1
 ([C1.md](C1.md)) tests whether that can be done systematically.
+Its answer is FAIL by its pre-registered bar. On 24 files, about a fifth of the flagged groups
+got a compiling lemma, and only 4 files shrank by 10% or more. When a stated lemma did pay,
+though, it was usually real mathematics or a proof technique (57%), unlike the learned macros.

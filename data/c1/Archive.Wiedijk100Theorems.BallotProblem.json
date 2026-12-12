@@ -28,7 +28,8 @@
    ],
    "chars": 2071,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the second member is derived from the first (toReal transfer)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -52,7 +53,8 @@
    ],
    "chars": 1829,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: the second member is derived from the first by complement",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -76,7 +78,8 @@
    ],
    "chars": 537,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: two different base cases (empty set versus the singleton sequence)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -108,7 +111,8 @@
    ],
    "chars": 240,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: four one-line rewrites, all instances of List.count_tail; a lemma would be a wrapper of it and cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -140,7 +144,8 @@
    ],
    "chars": 210,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: same as group 4",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -164,8 +169,21 @@
    ],
    "chars": 70,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: two one-line proofs",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:23:58",
+ "finishedAt": "2026-12-12T19:24:34",
+ "minutes": 1,
+ "result": {
+  "before": 9508,
+  "afterProofs": 9508,
+  "lemmaChars": {},
+  "after": 9508,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

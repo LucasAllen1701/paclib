@@ -53,7 +53,8 @@
    ],
    "chars": 679,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: seven ≠ facts with different proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -77,7 +78,8 @@
    ],
    "chars": 530,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: two different inequalities on x",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -101,7 +103,8 @@
    ],
    "chars": 450,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: the shared part is the group-5 prefix; the rest are different angle rewrites",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -140,7 +143,8 @@
    ],
    "chars": 348,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: five angle facts, each a one- or two-line computation from different hypotheses",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -183,7 +187,8 @@
    ],
    "chars": 315,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: lemma eq_div_mul_of_mul_eq (law-of-sines step) would not pay (356 vs 315 by the size metric; not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -207,7 +212,8 @@
    ],
    "chars": 257,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: two different angle computations",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -231,7 +237,8 @@
    ],
    "chars": 154,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: short members, the second uses the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -255,8 +262,21 @@
    ],
    "chars": 62,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: one-line members",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:24:35",
+ "finishedAt": "2026-12-12T19:25:36",
+ "minutes": 1,
+ "result": {
+  "before": 4963,
+  "afterProofs": 4963,
+  "lemmaChars": {},
+  "after": 4963,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

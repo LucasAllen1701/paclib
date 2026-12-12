@@ -33,7 +33,8 @@
    ],
    "chars": 395,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the two eight-members are already one-line rewrites; the four-member is a different computation",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -66,7 +67,8 @@
    ],
    "chars": 338,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: a lemma theta_pow_eq_zero (k ≥ 2) replaces one have line per member but lengthens each of its six uses; does not pay (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -115,7 +117,8 @@
    ],
    "chars": 320,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -139,7 +142,8 @@
    ],
    "chars": 237,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -163,7 +167,8 @@
    ],
    "chars": 235,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -187,7 +192,8 @@
    ],
    "chars": 218,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -221,7 +227,8 @@
    ],
    "chars": 158,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -250,7 +257,8 @@
    ],
    "chars": 137,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -279,7 +287,8 @@
    ],
    "chars": 132,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -308,7 +317,8 @@
    ],
    "chars": 108,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -332,7 +342,8 @@
    ],
    "chars": 70,
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -356,8 +367,21 @@
    ],
    "chars": 28,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: one-line members (decide, Subtype.ext, simp) or corollaries of each other",
+   "attempts": 1
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:25:36",
+ "finishedAt": "2026-12-12T19:31:50",
+ "minutes": 6,
+ "result": {
+  "before": 11552,
+  "afterProofs": 11552,
+  "lemmaChars": {},
+  "after": 11552,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
 }

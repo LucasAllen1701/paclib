@@ -236,7 +236,8 @@
     "rw [cfg.sbtw_AOF.oangle_eq_right] intro h rw [oangle_sign_eq_zero_iff_collinear] at h"
    ],
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: 43 distinct ≠ facts with unrelated proofs; no lemma every member could use",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -280,7 +281,8 @@
    ],
    "chars": 5198,
    "id": 2,
-   "status": "not attempted"
+   "status": "failed: six different metric and angle facts about X and Y (law of cosines, parallels, midpoint); a chain, not a shared argument",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -378,7 +380,8 @@
     "have h := cfg.sphereOrder_BASM.sign_oangle₂₃₄_ne_zero rw [← oangle_rotate_sign] at h"
    ],
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: 16 distinct ≠ facts with unrelated proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -407,7 +410,8 @@
     "rw [← EuclideanGeometry.oangle_sign_eq_zero_iff_collinear] rw [← oangle_rotate_sign]"
    ],
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: two law-of-sines computations with different triangles, non-collinearity proofs and angle rewrites; a lemma would need all of them as arguments",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -451,7 +455,8 @@
    ],
    "chars": 2980,
    "id": 5,
-   "status": "not attempted"
+   "status": "failed: six collinearity facts from different sources (altitude foot, parallel line, sphere)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -505,7 +510,8 @@
    ],
    "chars": 2786,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: eight SphereOrder facts; five now use the group-26 lemma, but three (BASM, BACM, BASE) are derived from others and cannot use it",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -539,7 +545,8 @@
    ],
    "chars": 2784,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: four different SphereOrder angle identities, each already using the previous",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -583,7 +590,8 @@
    ],
    "chars": 2315,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: six different angle facts",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -610,7 +618,8 @@
     "rw [diag_inter_set, Set.mem_inter_iff] at hX rw [Set.insert_comm] apply collinear_insert_of_mem_affineSpan_pair exact hX.left"
    ],
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: the second member is already a one-line corollary of the first",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -634,7 +643,8 @@
    ],
    "chars": 2096,
    "id": 10,
-   "status": "not attempted"
+   "status": "failed: two unrelated membership proofs (diagonal intersection versus tangent line)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -691,7 +701,8 @@
     "rw [SignType.neg_eq_self_iff.ne] exact cfg.sphereOrder_BASC.rotate'.sign_oangle₁₂₃_ne_zero"
    ],
    "id": 11,
-   "status": "not attempted"
+   "status": "failed: eight Sbtw facts from different sources",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -725,7 +736,8 @@
    ],
    "chars": 1802,
    "id": 12,
-   "status": "not attempted"
+   "status": "failed: four angle facts; the unoriented ones are corollaries of the oriented ones",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -779,7 +791,8 @@
    ],
    "chars": 1538,
    "id": 13,
-   "status": "not attempted"
+   "status": "failed: eight Sbtw facts from different sources",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -808,7 +821,8 @@
    ],
    "chars": 1537,
    "id": 14,
-   "status": "not attempted"
+   "status": "failed: two members (not_sbtw_BCH, not_sbtw_CBH) share an argument (an angle sum below π), but the third (not_collinear_EBH) is unrelated, so no lemma serves every member",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -832,7 +846,8 @@
    ],
    "chars": 1499,
    "id": 15,
-   "status": "not attempted"
+   "status": "failed: two different distance comparisons",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -859,7 +874,8 @@
     "apply Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le h) apply eq_of_le_of_ge (Submodule.finrank_mono (AffineSubspace.direction_le h))"
    ],
    "id": 16,
-   "status": "not attempted"
+   "status": "failed: two different affine-span identifications (perpendicular versus parallel)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1010,7 +1026,11 @@
    ],
    "chars": 1164,
    "id": 17,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "not_collinear_of_mem_sphere",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "three distinct points on a sphere are not collinear; 11 uses in members (the 2 other occurrences are the cospherical blocks of group 26); one non-member copy (sphereOrder_of_sbtw_diag_inter) left unchanged"
   },
   {
    "kind": "family",
@@ -1088,7 +1108,8 @@
     "have h := cfg.h_Ω rw [Set.insert_subset_iff, Set.insert_subset_iff] at h exact h.right.left"
    ],
    "id": 18,
-   "status": "not attempted"
+   "status": "failed: twelve membership facts unpacked from different hypotheses (h_Ω, h_P, h_ω)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1146,7 +1167,8 @@
     "apply EuclideanGeometry.angle_lt_pi_div_two_of_angle_eq_pi_div_two cfg.angle_SCM_eq exact cfg.M_ne_C"
    ],
    "id": 19,
-   "status": "not attempted"
+   "status": "failed: three members unpack h_acute_ABC, the others come from Thales; no lemma serves all eight",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1170,7 +1192,8 @@
    ],
    "chars": 911,
    "id": 20,
-   "status": "not attempted"
+   "status": "failed: two different angle equalities (isosceles versus inscribed angles)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1222,7 +1245,8 @@
     "rw [Real.Angle.two_zsmul_eq_pi_iff] rw [← Real.Angle.abs_toReal_eq_pi_div_two_iff] rw [← EuclideanGeometry.angle_eq_abs_oangle_toReal cfg.P_ne_S.symm cfg.P_ne_M.symm] rw [EuclideanGeometry.Sphere.thales_theorem cfg.isDiameter_SM]"
    ],
    "id": 21,
-   "status": "not attempted"
+   "status": "failed: three members are one Thales rewrite, the others use angle_AHx_eq; no common lemma",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1246,7 +1270,11 @@
    ],
    "chars": 779,
    "id": 22,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "collinear_of_wbtw_of_wbtw",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "an endpoint and two points between it and another point are collinear"
   },
   {
    "kind": "sequence",
@@ -1344,7 +1372,8 @@
    ],
    "chars": 754,
    "id": 23,
-   "status": "not attempted"
+   "status": "failed: nine one-line rewrites with angle_eq_abs_oangle_toReal at different arguments; a lemma would be a wrapper",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1371,7 +1400,8 @@
     "rw [Affine.Simplex.faceOpposite_point_eq_point_succAbove, h] norm_num simp [ABC]"
    ],
    "id": 24,
-   "status": "not attempted"
+   "status": "failed: two unrelated facts (a face of the simplex versus a distance)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1425,7 +1455,8 @@
    ],
    "chars": 752,
    "id": 25,
-   "status": "not attempted"
+   "status": "failed: eight SphereOrder non-degeneracy facts, mostly one-liners from each other",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1478,7 +1509,11 @@
    ],
    "chars": 660,
    "id": 26,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "cospherical_of_mem_Ω",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "four points on Ω are cospherical; 7 uses; attempt 1 used dot notation, but V and Pt are explicit"
   },
   {
    "kind": "family",
@@ -1502,7 +1537,8 @@
    ],
    "chars": 618,
    "id": 27,
-   "status": "not attempted"
+   "status": "failed: the unoriented member is a corollary of the oriented one",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1526,7 +1562,8 @@
    ],
    "chars": 578,
    "id": 28,
-   "status": "not attempted"
+   "status": "failed: two different sign arguments",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1550,7 +1587,8 @@
    ],
    "chars": 525,
    "id": 29,
-   "status": "not attempted"
+   "status": "failed: mirror images with different rewrites (the second needs no angle_comm); a lemma would need both angle facts as arguments and cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1603,7 +1641,8 @@
    ],
    "chars": 499,
    "id": 30,
-   "status": "not attempted"
+   "status": "failed: four one-line calls of Collinear.mem_affineSpan_of_mem_of_ne; a lemma would be a wrapper",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1632,7 +1671,8 @@
    ],
    "chars": 497,
    "id": 31,
-   "status": "not attempted"
+   "status": "failed: one member uses the group-26 lemma, the other two are one-line SphereOrder transitivity steps",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1661,7 +1701,8 @@
    ],
    "chars": 479,
    "id": 32,
-   "status": "not attempted"
+   "status": "failed: same as group 31",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1721,7 +1762,8 @@
    ],
    "chars": 448,
    "id": 33,
-   "status": "not attempted"
+   "status": "failed: five one-line rewrites with angle_eq_abs_oangle_toReal; a lemma would be a wrapper",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1745,7 +1787,8 @@
    ],
    "chars": 439,
    "id": 34,
-   "status": "not attempted"
+   "status": "failed: the second member is a one-line corollary of group-4 lemmas; the first is different",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -1769,7 +1812,8 @@
    ],
    "chars": 417,
    "id": 35,
-   "status": "not attempted"
+   "status": "failed: comm and symm reorder different points; set-permutation bookkeeping in each",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1812,7 +1856,11 @@
    ],
    "chars": 378,
    "id": 36,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "cospherical_of_mem_Ω",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "same lemma as group 26"
   },
   {
    "kind": "family",
@@ -1839,7 +1887,8 @@
     "apply Sphere.two_zsmul_oangle_center_add_two_zsmul_oangle_eq_pi · exact cfg.A_in_Ω · exact cfg.B_in_Ω · exact cfg.C_in_Ω"
    ],
    "id": 37,
-   "status": "not attempted"
+   "status": "failed: oriented mirror images of group 29; same reason",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1892,7 +1941,11 @@
    ],
    "chars": 360,
    "id": 38,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "ne_of_mem_sphere_of_dist_ne",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "a point on a sphere differs from any point not at radius distance from the centre; attempt 1 passed V, which the lemma does not take"
   },
   {
    "kind": "sequence",
@@ -1935,7 +1988,8 @@
    ],
    "chars": 344,
    "id": 39,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -1968,7 +2022,8 @@
    ],
    "chars": 334,
    "id": 40,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2011,7 +2066,8 @@
    ],
    "chars": 309,
    "id": 41,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -2035,7 +2091,8 @@
    ],
    "chars": 305,
    "id": 42,
-   "status": "not attempted"
+   "status": "failed: two or three short members with different proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -2062,7 +2119,8 @@
     "rw [angle_eq_abs_oangle_toReal cfg.C_ne_A cfg.O_ne_A] apply Sphere.abs_oangle_center_right_toReal_lt_pi_div_two · exact cfg.A_in_Ω"
    ],
    "id": 43,
-   "status": "not attempted"
+   "status": "failed: two or three short members with different proofs",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2095,7 +2153,8 @@
    ],
    "chars": 254,
    "id": 44,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2128,7 +2187,8 @@
    ],
    "chars": 232,
    "id": 45,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2161,7 +2221,8 @@
    ],
    "chars": 212,
    "id": 46,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2194,7 +2255,8 @@
    ],
    "chars": 211,
    "id": 47,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2227,7 +2289,8 @@
    ],
    "chars": 206,
    "id": 48,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2260,7 +2323,8 @@
    ],
    "chars": 202,
    "id": 49,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2292,7 +2356,8 @@
    ],
    "chars": 200,
    "id": 50,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2325,7 +2390,8 @@
    ],
    "chars": 193,
    "id": 51,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -2349,7 +2415,8 @@
    ],
    "chars": 176,
    "id": 52,
-   "status": "not attempted"
+   "status": "failed: two or three short members with different proofs",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2382,7 +2449,8 @@
    ],
    "chars": 173,
    "id": 53,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2415,7 +2483,8 @@
    ],
    "chars": 172,
    "id": 54,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2448,7 +2517,8 @@
    ],
    "chars": 172,
    "id": 55,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2480,7 +2550,8 @@
    ],
    "chars": 172,
    "id": 56,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2513,7 +2584,8 @@
    ],
    "chars": 170,
    "id": 57,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2546,7 +2618,8 @@
    ],
    "chars": 166,
    "id": 58,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2579,7 +2652,8 @@
    ],
    "chars": 163,
    "id": 59,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -2612,7 +2686,8 @@
    ],
    "chars": 160,
    "id": 60,
-   "status": "not attempted"
+   "status": "failed: a two- to four-line rewrite/apply sequence over local hypotheses, repeated two or three times; a lemma would need the local facts as arguments and would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -2641,7 +2716,8 @@
    ],
    "chars": 141,
    "id": 61,
-   "status": "not attempted"
+   "status": "failed: two or three short members with different proofs",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -2665,8 +2741,120 @@
    ],
    "chars": 109,
    "id": 62,
-   "status": "not attempted"
+   "status": "failed: two or three short members with different proofs",
+   "attempts": 1
   }
  ],
- "corpus": "compfiles"
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T19:32:55",
+ "finishedAt": "2026-12-12T19:43:27",
+ "minutes": 11,
+ "result": {
+  "before": 87684,
+  "afterProofs": 85055,
+  "lemmaChars": {
+   "Imo2023P2.not_collinear_of_mem_sphere": 304,
+   "Imo2023P2.Imo2023q2Cfg.cospherical_of_mem_Ω": 228,
+   "Imo2023P2.Imo2023q2Cfg.ne_of_mem_sphere_of_dist_ne": 178,
+   "Imo2023P2.Imo2023q2Cfg.collinear_of_wbtw_of_wbtw": 257
+  },
+  "after": 86022,
+  "shrink": 0.019,
+  "changed": {
+   "Imo2023P2.SphereOrder.rotate": [
+    831,
+    763
+   ],
+   "Imo2023P2.SphereOrder.trans": [
+    1170,
+    1100
+   ],
+   "Imo2023P2.SphereOrder.diag_inter_ne_P₁": [
+    673,
+    601
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC": [
+    635,
+    424
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM": [
+    685,
+    479
+   ],
+   "Imo2023P2.Imo2023q2Cfg.P_ne_X": [
+    143,
+    80
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACE": [
+    322,
+    179
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_BAME": [
+    462,
+    319
+   ],
+   "Imo2023P2.Imo2023q2Cfg.P_ne_D": [
+    135,
+    70
+   ],
+   "Imo2023P2.Imo2023q2Cfg.L_ne_D": [
+    913,
+    845
+   ],
+   "Imo2023P2.Imo2023q2Cfg.P_ne_S": [
+    252,
+    184
+   ],
+   "Imo2023P2.Imo2023q2Cfg.L_ne_P": [
+    133,
+    64
+   ],
+   "Imo2023P2.Imo2023q2Cfg.L_ne_B": [
+    133,
+    64
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAO_ne_zero": [
+    266,
+    200
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sign_oangle_OAC_ne_zero": [
+    270,
+    204
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACF": [
+    452,
+    309
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM": [
+    332,
+    189
+   ],
+   "Imo2023P2.Imo2023q2Cfg.K'_ne_D": [
+    767,
+    699
+   ],
+   "Imo2023P2.Imo2023q2Cfg.K'_ne_S": [
+    773,
+    705
+   ],
+   "Imo2023P2.Imo2023q2Cfg.sphereOrder_PAFE": [
+    353,
+    210
+   ],
+   "Imo2023P2.Imo2023q2Cfg.collinear_SXD": [
+    386,
+    86
+   ],
+   "Imo2023P2.Imo2023q2Cfg.collinear_SOZ": [
+    393,
+    76
+   ]
+  },
+  "newLemmas": {
+   "Imo2023P2.not_collinear_of_mem_sphere": "omit hd2 [Oriented ℝ V (Fin 2)] in\n/-- Three distinct points on a sphere are not collinear. -/\nlemma not_collinear_of_mem_sphere {A B C : Pt} {Ω : Sphere Pt} (hA : A ∈ Ω) (hB : B ∈ Ω) (hC : C ∈ Ω)\n    (hAB : A ≠ B) (hBC : B ≠ C) (hCA : C ≠ A) : ¬Collinear ℝ {A, B, C} := fun h => by\n  rcases eq_of_mem_sphere_of_collinear V Pt hA hB hC h with h | h | h <;> contradiction",
+   "Imo2023P2.Imo2023q2Cfg.cospherical_of_mem_Ω": "/-- Four points on `Ω` are cospherical. -/\nlemma cospherical_of_mem_Ω {P₁ P₂ P₃ P₄ : Pt} (h₁ : P₁ ∈ cfg.Ω) (h₂ : P₂ ∈ cfg.Ω) (h₃ : P₃ ∈ cfg.Ω)\n    (h₄ : P₄ ∈ cfg.Ω) : Cospherical ({P₁, P₂, P₃, P₄} : Set Pt) :=\n  ⟨cfg.Ω.center, cfg.Ω.radius, by simp_all [Set.insert_subset_iff]⟩",
+   "Imo2023P2.Imo2023q2Cfg.ne_of_mem_sphere_of_dist_ne": "omit hd2 [Oriented ℝ V (Fin 2)] in\n/-- A point of a sphere differs from any point not at the radius distance from the centre. -/\nlemma ne_of_mem_sphere_of_dist_ne {X Y : Pt} {s : Sphere Pt} (hY : Y ∈ s)\n    (h : dist X s.center ≠ s.radius) : X ≠ Y := by\n  rintro rfl; exact h hY",
+   "Imo2023P2.Imo2023q2Cfg.collinear_of_wbtw_of_wbtw": "omit hd2 [Oriented ℝ V (Fin 2)] in\n/-- An endpoint and two points between it and another point are collinear. -/\nlemma collinear_of_wbtw_of_wbtw {P Q X Y : Pt} (hX : Wbtw ℝ P X Q) (hY : Wbtw ℝ P Y Q) :\n    Collinear ℝ {P, X, Y} :=\n  collinear_triple_of_mem_affineSpan_pair (left_mem_affineSpan_pair ℝ P Q) hX.mem_affineSpan\n    hY.mem_affineSpan"
+  }
+ }
 }

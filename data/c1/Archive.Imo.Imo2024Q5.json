@@ -28,7 +28,8 @@
    ],
    "chars": 1667,
    "id": 1,
-   "status": "not attempted"
+   "status": "failed: the edge-N member is already derived from the edge-0 member by reflection",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -52,7 +53,11 @@
    ],
    "chars": 1181,
    "id": 2,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "reflect_row1_eq_zero",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "the row-1 monster in the last column is in column 0 after reflection; used by both members (the shared hc₁r0 block); the rest of the two proofs differ. Attempt 1 dropped the needed set_option"
   },
   {
    "kind": "family",
@@ -76,7 +81,8 @@
    ],
    "chars": 956,
    "id": 3,
-   "status": "not attempted"
+   "status": "failed: the second member is already a two-line corollary of the first",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -109,7 +115,8 @@
    ],
    "chars": 420,
    "id": 4,
-   "status": "not attempted"
+   "status": "failed: the j = 1 case inside an interval_cases with different closing facts (sub_one_lt versus ne_add_one); a lemma would cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -152,7 +159,11 @@
    ],
    "chars": 414,
    "id": 5,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "reflect_row1_eq_zero",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "same lemma as group 2"
   },
   {
    "kind": "sequence",
@@ -185,7 +196,8 @@
    ],
    "chars": 324,
    "id": 6,
-   "status": "not attempted"
+   "status": "failed: a three-line branch closed by lia over local hypotheses; a lemma would cost more (estimated, not compiled)",
+   "attempts": 1
   },
   {
    "kind": "family",
@@ -209,7 +221,8 @@
    ],
    "chars": 314,
    "id": 7,
-   "status": "not attempted"
+   "status": "failed: one-line or short members with different index arithmetic",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -242,7 +255,8 @@
    ],
    "chars": 268,
    "id": 8,
-   "status": "not attempted"
+   "status": "failed: two simp/congr prefixes of different goals (play_one, play_two); the remainders differ",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -274,7 +288,8 @@
    ],
    "chars": 206,
    "id": 9,
-   "status": "not attempted"
+   "status": "failed: the two branches of one iff inside one proof; merging them is golfing, not a lemma",
+   "attempts": 1
   },
   {
    "kind": "sequence",
@@ -307,8 +322,51 @@
    ],
    "chars": 206,
    "id": 10,
-   "status": "not attempted"
+   "status": "kept",
+   "lemma": "firstMonster_eq_none_or",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "if every cell of a path is monster-free or equals c, the first monster is none or c"
   }
  ],
- "corpus": "archive"
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:18:23",
+ "finishedAt": "2026-12-12T19:22:06",
+ "minutes": 4,
+ "result": {
+  "before": 19724,
+  "afterProofs": 18303,
+  "lemmaChars": {
+   "Imo2024Q5.Path.firstMonster_eq_none_or": 580,
+   "Imo2024Q5.MonsterData.reflect_row1_eq_zero": 330
+  },
+  "after": 19213,
+  "shrink": 0.0259,
+  "changed": {
+   "Imo2024Q5.path1_firstMonster_of_not_edge": [
+    1265,
+    761
+   ],
+   "Imo2024Q5.path2_firstMonster_of_not_edge": [
+    1228,
+    722
+   ],
+   "Imo2024Q5.winningStrategy_play_one_of_edge_N": [
+    439,
+    302
+   ],
+   "Imo2024Q5.winningStrategy_play_two_of_edge_N": [
+    742,
+    605
+   ],
+   "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N": [
+    386,
+    249
+   ]
+  },
+  "newLemmas": {
+   "Imo2024Q5.Path.firstMonster_eq_none_or": "/-- If every cell of a path is free of monsters or equal to `c`, the first monster is none or at `c`. -/\nlemma Path.firstMonster_eq_none_or {p : Path N} {m : MonsterData N} {c : Cell N}\n    (h : ∀ x ∈ p.cells, x ∉ m.monsterCells ∨ x = c) :\n    p.firstMonster m = none ∨ p.firstMonster m = some c := by\n  simp only [Path.firstMonster]\n  by_cases hn : List.find? (fun x ↦ decide (x ∈ m.monsterCells)) p.cells = none\n  · exact .inl hn\n  · rw [← ne_eq, Option.ne_none_iff_exists'] at hn\n    rcases hn with ⟨x, hx⟩\n    have hxm := List.find?_some hx\n    have hx' := h _ (List.mem_of_find?_eq_some hx)\n    simp only [decide_eq_true_eq] at hxm\n    simp only [hxm, not_true_eq_false, false_or] at hx'\n    rw [hx'] at hx\n    exact .inr hx",
+   "Imo2024Q5.MonsterData.reflect_row1_eq_zero": "set_option backward.isDefEq.respectTransparency false in\n/-- If the row-1 monster is in the last column, after reflection it is in column 0. -/\nlemma MonsterData.reflect_row1_eq_zero (m : MonsterData N) (hN : 2 ≤ N) (hc₁N : (m (row1 hN) : ℕ) = N) :\n    m.reflect (row1 hN) = 0 := by\n  simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,\n    ← Fin.rev_last, Fin.rev_inj]\n  rw [Fin.ext_iff]\n  exact hc₁N"
+  }
+ }
 }
