@@ -1,0 +1,28 @@
+# C1 sample, fixed by rule (scripts/c1/flag.py; SPEC §8 C1) before any suggestion was made.
+# corpus module flaggedChars proofChars groups
+analysis Analysis.MeasureTheory.Section_1_2_1 16676 92564 35
+analysis Analysis.Misc.erdos_613 14353 19414 17
+analysis Analysis.MeasureTheory.Section_1_1_1 6203 31066 14
+analysis Analysis.MeasureTheory.Section_1_3_2 5794 46218 17
+analysis Analysis.MeasureTheory.Section_1_3_1 3833 14210 7
+analysis Analysis.Section_11_8 1930 4704 8
+analysis Analysis.MeasureTheory.Section_1_3_5 1466 9436 5
+analysis Analysis.MeasureTheory.Notation 1416 4292 1
+archive Archive.Imo.Imo2019Q2 8889 11329 13
+archive Archive.Imo.Imo2024Q5 5408 19724 10
+archive Archive.Imo.Imo2024Q3 5306 27514 18
+archive Archive.Wiedijk100Theorems.BallotProblem 4957 9508 6
+archive Counterexamples.Phillips 2867 7273 3
+archive Archive.Imo.Imo2001Q5 2585 4963 8
+archive Counterexamples.GrothendieckPower 2376 11552 12
+archive Counterexamples.AharoniKorman 2228 23107 8
+compfiles Compfiles.Imo2023P2 56657 87684 62
+compfiles Compfiles.Imo2009P6 23757 27460 2
+compfiles Compfiles.Usa2014P4 21177 43972 18
+compfiles Compfiles.Usa2020P2 19396 29748 20
+compfiles Compfiles.Imo2025P6 18558 90561 44
+compfiles Compfiles.Imo2016P2 15604 26178 19
+compfiles Compfiles.Usa2018P6 11942 53064 21
+compfiles Compfiles.Imo1990P5 11591 24695 4
+# calibration (reported separately, not counted)
+euclid-euler CaseStudies.EuclidEuler.Original 486 5193 2

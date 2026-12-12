@@ -1,0 +1,115 @@
+--- a/Compfiles/Imo2025P6.lean
++++ b/Compfiles/Imo2025P6.lean
+@@ -1592,11 +1592,15 @@
+     · intro q hq h_ord
+       have := hmax q hq; lia
+ 
++/-- A one-element finset has an element equal to all its elements. -/
++lemma exists_mem_forall_eq_of_card_eq_one {α : Type*} {s : Finset α} (h : s.card = 1) :
++    ∃ a ∈ s, ∀ q ∈ s, q = a := by
++  obtain ⟨a, rfl⟩ := card_eq_one.mp h
++  simp
++
+ lemma a_ge_two (ha_pos : 0 < c.a) : 2 ≤ c.a := by
+   by_contra h_lt
+-  obtain ⟨u₀, h_eq⟩ := card_eq_one.mp (show c.u.card = 1 by rw [c.hu]; lia)
+-  have hu₀ : u₀ ∈ c.u := by rw [h_eq]; exact mem_singleton_self u₀
+-  have h_only : ∀ q ∈ c.u, q = u₀ := fun q hq => by rwa [h_eq, mem_singleton] at hq
++  obtain ⟨u₀, hu₀, h_only⟩ := exists_mem_forall_eq_of_card_eq_one (show c.u.card = 1 by rw [c.hu]; lia)
+   have h_lo := c.u_min_mem_v_lower u₀ hu₀ fun q hq => (congrArg px (h_only q hq)).ge
+   have h_up := c.u_max_mem_v_upper u₀ hu₀ fun q hq => (congrArg px (h_only q hq)).le
+   exact disjoint_left.mp c.h_disj hu₀ (c.mem_of_mem_lower_of_mem_upper h_lo h_up)
+@@ -1634,9 +1638,7 @@
+ 
+ lemma b_ge_two (hb_pos : 0 < c.b) : 2 ≤ c.b := by
+   by_contra h_lt
+-  obtain ⟨v₀, h_eq⟩ := card_eq_one.mp (show c.v.card = 1 by rw [c.hv]; lia)
+-  have hv₀ : v₀ ∈ c.v := by rw [h_eq]; exact mem_singleton_self v₀
+-  have h_only : ∀ q ∈ c.v, q = v₀ := fun q hq => by rwa [h_eq, mem_singleton] at hq
++  obtain ⟨v₀, hv₀, h_only⟩ := exists_mem_forall_eq_of_card_eq_one (show c.v.card = 1 by rw [c.hv]; lia)
+   have h_up := c.v_min_mem_u_upper v₀ hv₀ fun q hq => (congrArg px (h_only q hq)).ge
+   have h_lo := c.v_max_mem_u_lower v₀ hv₀ fun q hq => (congrArg px (h_only q hq)).le
+   have h_in_u : v₀ ∈ c.u := by
+@@ -2918,16 +2920,23 @@
+       _ < k^3 + k^2 + k + 1 := by linarith
+       _ = (k+1) * (k^2 + 1) := by ring
+ 
+-lemma M_00_empty (hk : 2 ≤ k) : M_st k 0 0 = ∅ := by
++/-- `M_st k s t` is empty if no white point has quotients `s` and `t`. -/
++lemma M_st_eq_empty {s t : ℤ} (h : ∀ p : Point n, p ∉ all_black_k k →
++    s * mod_base k ≤ val_s k p ∧ val_s k p < s * mod_base k + mod_base k →
++    t * mod_base k ≤ val_t k p ∧ val_t k p < t * mod_base k + mod_base k → False) :
++    M_st k s t = ∅ := by
+   rw [eq_empty_iff_forall_notMem]
+   intro p hp
+-  rw [M_st, mem_filter] at hp
+-  obtain ⟨_, _, hs, ht⟩ := hp
++  simp only [M_st, mem_filter, mem_univ, true_and] at hp
++  obtain ⟨hb, hs, ht⟩ := hp
++  rw [calc_s, Int.ediv_eq_iff_of_pos (mod_base_pos k)] at hs
++  rw [calc_t, Int.ediv_eq_iff_of_pos (mod_base_pos k)] at ht
++  exact h p hb hs ht
++
++lemma M_00_empty (hk : 2 ≤ k) : M_st k 0 0 = ∅ := by
++  refine M_st_eq_empty k fun p hb hs ht => ?_
+   let M := mod_base k
+-  have h_pos : 0 < M := mod_base_pos k
+   have hk_pos : 0 < (k : ℤ) := by lia
+-  rw [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs
+-  rw [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht
+   simp only [Int.zero_mul, Int.zero_add] at hs ht
+   have h_y_lower : (k : ℤ) * p.1 + k ≤ p.2 := by
+     dsimp [val_t, M] at ht
+@@ -2940,18 +2949,12 @@
+       _ ≥ 0 * (1 + k^2) + k^2 + k + 1 := by gcongr; exact Int.natCast_nonneg p.1
+       _ = k^2 + k + 1 := by ring
+       _ > k^2 + k := Int.lt_succ _
+-  dsimp [M] at hs
++  dsimp only [mod_base] at hs
+   linarith [hs.2, h_contra, (by lia : 0 < (k : ℤ))]
+ 
+ lemma M_k0_empty : M_st k k 0 = ∅ := by
+-  rw [eq_empty_iff_forall_notMem]
+-  intro p hp
+-  simp only [M_st, mem_filter, mem_univ, true_and] at hp
+-  obtain ⟨_, hs, ht⟩ := hp
++  refine M_st_eq_empty k fun p hb hs ht => ?_
+   let M := mod_base k
+-  have h_pos : 0 < M := mod_base_pos k
+-  rw [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs
+-  rw [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht
+   simp only [Int.zero_mul, Int.zero_add] at hs ht
+   have h_y_upper : (p.2 : ℤ) < k^2 := by
+     let hp_lt := p.2.isLt
+@@ -2965,14 +2968,8 @@
+   nlinarith [h_y_ge, h_s_bound, h_y_upper]
+ 
+ lemma M_0k_empty (hk : 2 ≤ k) : M_st k 0 k = ∅ := by
+-  rw [eq_empty_iff_forall_notMem]
+-  intro p hp
+-  simp only [M_st, mem_filter, mem_univ, true_and] at hp
+-  obtain ⟨_, hs, ht⟩ := hp
++  refine M_st_eq_empty k fun p hb hs ht => ?_
+   let M := mod_base k
+-  have h_pos : 0 < M := mod_base_pos k
+-  rw [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs
+-  rw [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht
+   simp only [Int.zero_mul, Int.zero_add] at hs
+   have h_s_upper : (p.1 : ℤ) + k * p.2 < k^2 - k := by
+     dsimp [val_s, M] at hs
+@@ -2984,14 +2981,8 @@
+   nlinarith [h_s_upper, h_t_lower, hp_y_nonneg]
+ 
+ lemma M_kk_empty (_ : 2 ≤ k) : M_st k k k = ∅ := by
+-  rw [eq_empty_iff_forall_notMem]
+-  intro p hp
+-  simp only [M_st, mem_filter, mem_univ, true_and] at hp
+-  obtain ⟨_, hs, ht⟩ := hp
++  refine M_st_eq_empty k fun p hb hs ht => ?_
+   let M := mod_base k
+-  have h_pos : 0 < M := mod_base_pos k
+-  rw [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs
+-  rw [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht
+   have h_x_bound : (p.1 : ℤ) ≤  k^2 - 1 := by
+     let hp_lt := p.1.isLt
+     zify at hp_lt; rw [pow_two]; exact Int.le_sub_one_of_lt hp_lt

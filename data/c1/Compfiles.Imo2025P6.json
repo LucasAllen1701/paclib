@@ -1,0 +1,1358 @@
+{
+ "module": "Compfiles.Imo2025P6",
+ "theorems": 173,
+ "proofChars": 90561,
+ "flaggedChars": 18558,
+ "families": 30,
+ "sequences": 14,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 142,
+   "lgg": "((Imo2025P6.incidence_count x1 x2 x3 x4) = 2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.incidence_count_of_u_diff",
+    "Imo2025P6.incidence_count_of_v_diff"
+   ],
+   "spans": [
+    [
+     20654,
+     22674
+    ],
+    [
+     23160,
+     25176
+    ]
+   ],
+   "chars": 3611,
+   "id": 1,
+   "status": "failed: mirror images for u (increasing) and v (decreasing) with swapped roles of lower/upper and region names; a common lemma would need the order reversal abstracted (estimated, would not pay)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 149,
+   "lgg": "((Imo2025P6.M_st x0 ?1 (Nat.cast x0)) = ∅)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.M_0k_empty",
+    "Imo2025P6.M_kk_empty"
+   ],
+   "spans": [
+    [
+     134408,
+     135078
+    ],
+    [
+     135133,
+     137251
+    ]
+   ],
+   "chars": 2497,
+   "id": 2,
+   "status": "kept",
+   "lemma": "M_st_eq_empty",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "both members (M_0k_empty, M_kk_empty) use the group-10 lemma for their shared preamble; the arithmetic after it differs"
+  },
+  {
+   "kind": "family",
+   "family": 167,
+   "lgg": "((Imo2025P6.incidence_count (Imo2025P6.BaseSetup.u (Imo2025P6.DisjointSetup.toBaseSetup x2)) (Imo2025P6.BaseSetup.v (Imo2025P6.DisjointSetup.toBaseSetup x2)) (Imo2025P6.BaseSetup.all_black (Imo2025P6.DisjointSetup.toBaseSetup x2)) x3) = 2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.incidence_count_of_u_disjoint",
+    "Imo2025P6.DisjointSetup.incidence_count_of_v_disjoint"
+   ],
+   "spans": [
+    [
+     87895,
+     88918
+    ],
+    [
+     89042,
+     90056
+    ]
+   ],
+   "chars": 1849,
+   "mergedSequences": [
+    "simp only [incidence_count, mem_targetsW, mem_targetsN, mem_targetsS, mem_targetsE, mem_regionWExtend, mem_regionNExtend, mem_regionEExtend, mem_regionSExtend]"
+   ],
+   "id": 3,
+   "status": "failed: same mirror structure as group 1 for the disjoint setup",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 176,
+   "lgg": "(x2 = x4)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.unique_row_all_black",
+    "Imo2025P6.unique_col_all_black"
+   ],
+   "spans": [
+    [
+     141629,
+     142553
+    ],
+    [
+     142694,
+     143468
+    ]
+   ],
+   "chars": 1564,
+   "mergedSequences": [
+    "simp only [all_black_k, mem_filter, beq_iff_eq] at hp1 hp2 obtain ⟨_, ht1⟩ := hp1"
+   ],
+   "id": 4,
+   "status": "failed: row and column versions cancel different coordinates (val_t versus val_s) with different rearrangements; a common lemma would need both rearrangements as arguments (estimated, would not pay)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 204,
+   "lgg": "(x3 ∈ (?3 (Imo2025P6.BaseSetup.u (Imo2025P6.DisjointSetup.toBaseSetup x2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.v_min_mem_u_upper",
+    "Imo2025P6.DisjointSetup.v_max_mem_u_lower"
+   ],
+   "spans": [
+    [
+     71309,
+     71949
+    ],
+    [
+     72086,
+     72726
+    ]
+   ],
+   "chars": 1128,
+   "id": 5,
+   "status": "failed: min/max mirror images with swapped lower/upper and inequality directions",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 205,
+   "lgg": "(x3 ∈ (?3 (Imo2025P6.BaseSetup.v (Imo2025P6.DisjointSetup.toBaseSetup x2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.u_min_mem_v_lower",
+    "Imo2025P6.DisjointSetup.u_max_mem_v_upper"
+   ],
+   "spans": [
+    [
+     69757,
+     70401
+    ],
+    [
+     70538,
+     71172
+    ]
+   ],
+   "chars": 1126,
+   "id": 6,
+   "status": "failed: same as group 5 for v",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 209,
+   "lgg": "(2 ≤ (?1 (Imo2025P6.DisjointSetup.toBaseSetup x2)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.a_ge_two",
+    "Imo2025P6.DisjointSetup.b_ge_two"
+   ],
+   "spans": [
+    [
+     72777,
+     73305
+    ],
+    [
+     75056,
+     75700
+    ]
+   ],
+   "chars": 1066,
+   "id": 7,
+   "status": "kept",
+   "lemma": "exists_mem_forall_eq_of_card_eq_one",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "unpacks card = 1 into an element equal to all elements (Finset.card_eq_one)"
+  },
+  {
+   "kind": "family",
+   "family": 54,
+   "lgg": "((card (?2 x1 x2 x3)) ≥ ((card (?3 x1 x2 x3)) - 1))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2025P6.targetsWin_inequality",
+    "Imo2025P6.targetsNin_inequality",
+    "Imo2025P6.targetsSin_inequality",
+    "Imo2025P6.targetsEin_inequality"
+   ],
+   "spans": [
+    [
+     14652,
+     14760
+    ],
+    [
+     14954,
+     15063
+    ],
+    [
+     15257,
+     15369
+    ],
+    [
+     15563,
+     15675
+    ]
+   ],
+   "chars": 424,
+   "id": 8,
+   "status": "failed: the members are already one call of the local macro solve_boundary_count",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 300,
+   "lgg": "(x4 = x6)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.chain_u_inj_y",
+    "Imo2025P6.chain_v_inj_y"
+   ],
+   "spans": [
+    [
+     8671,
+     8883
+    ],
+    [
+     9097,
+     9309
+    ]
+   ],
+   "chars": 398,
+   "id": 9,
+   "status": "compiles, does not pay: chain_inj_y_of_ne (870 vs 738); reverted",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs rw [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.M_00_empty",
+     "start": 132915,
+     "stop": 133012
+    },
+    {
+     "theorem": "Imo2025P6.M_k0_empty",
+     "start": 133845,
+     "stop": 133942
+    },
+    {
+     "theorem": "Imo2025P6.M_0k_empty",
+     "start": 134609,
+     "stop": 134706
+    },
+    {
+     "theorem": "Imo2025P6.M_kk_empty",
+     "start": 135334,
+     "stop": 135431
+    }
+   ],
+   "spans": [
+    [
+     132915,
+     133012
+    ],
+    [
+     133845,
+     133942
+    ],
+    [
+     134609,
+     134706
+    ],
+    [
+     135334,
+     135431
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.M_00_empty",
+    "Imo2025P6.M_0k_empty",
+    "Imo2025P6.M_k0_empty",
+    "Imo2025P6.M_kk_empty"
+   ],
+   "chars": 380,
+   "id": 10,
+   "status": "kept",
+   "lemma": "M_st_eq_empty",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "reduces emptiness of M_st k s t to the two quotient inequalities for a white point; used by the four M_*_empty lemmas; attempt 1 left a dsimp [M] that no longer applied"
+  },
+  {
+   "kind": "family",
+   "family": 327,
+   "lgg": "((Imo2025P6.py ?1) ≤ (Imo2025P6.py ?2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.chain_u_mono_le",
+    "Imo2025P6.chain_v_mono_le"
+   ],
+   "spans": [
+    [
+     7894,
+     8060
+    ],
+    [
+     8286,
+     8457
+    ]
+   ],
+   "chars": 317,
+   "id": 11,
+   "status": "failed: the same shape as group 9 (u/v mirror with a short proof); the analogous lemma there did not pay (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [eq_empty_iff_forall_notMem] intro p hp simp only [M_st, mem_filter, mem_univ, true_and] at hp",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.M_k0_empty",
+     "start": 133649,
+     "stop": 133750
+    },
+    {
+     "theorem": "Imo2025P6.M_0k_empty",
+     "start": 134413,
+     "stop": 134514
+    },
+    {
+     "theorem": "Imo2025P6.M_kk_empty",
+     "start": 135138,
+     "stop": 135239
+    }
+   ],
+   "spans": [
+    [
+     133649,
+     133750
+    ],
+    [
+     134413,
+     134514
+    ],
+    [
+     135138,
+     135239
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.M_0k_empty",
+    "Imo2025P6.M_k0_empty",
+    "Imo2025P6.M_kk_empty"
+   ],
+   "chars": 291,
+   "id": 12,
+   "status": "kept",
+   "lemma": "M_st_eq_empty",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "same lemma as group 10"
+  },
+  {
+   "kind": "family",
+   "family": 350,
+   "lgg": "((?1 x3) ≠ (?1 x4))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.px_ne_of_mem_disjoint",
+    "Imo2025P6.DisjointSetup.py_ne_of_mem_disjoint"
+   ],
+   "spans": [
+    [
+     69227,
+     69372
+    ],
+    [
+     69475,
+     69620
+    ]
+   ],
+   "chars": 274,
+   "id": 13,
+   "status": "compiles, does not pay: coord_ne_of_mem_disjoint (579 vs 456); reverted",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Matilda.mem, px_mk_val, py_mk_val] at h_in have hadd := fin_val_add_one_eq hbe_bound simp only [px, py] at hbe_bound hadd ⊢",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.source_on_face_E",
+     "start": 30332,
+     "stop": 30472
+    },
+    {
+     "theorem": "Imo2025P6.source_on_face_S",
+     "start": 31703,
+     "stop": 31843
+    }
+   ],
+   "spans": [
+    [
+     30332,
+     30472
+    ],
+    [
+     31703,
+     31843
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.source_on_face_E",
+    "Imo2025P6.source_on_face_S"
+   ],
+   "chars": 268,
+   "id": 14,
+   "status": "failed: the shared preamble of the E/S face lemmas normalises local hypotheses (simp at h_in, fin_val_add_one_eq); the rest differs by axis (estimated, a lemma would not pay)",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Matilda.mem, px_mk_val, py_mk_val] at h_in have hsub := fin_val_sub_one_eq hbw_pos simp only [px, py] at hbw_pos hsub ⊢",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.source_on_face_W",
+     "start": 29787,
+     "stop": 29923
+    },
+    {
+     "theorem": "Imo2025P6.source_on_face_N",
+     "start": 31076,
+     "stop": 31212
+    }
+   ],
+   "spans": [
+    [
+     29787,
+     29923
+    ],
+    [
+     31076,
+     31212
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.source_on_face_N",
+    "Imo2025P6.source_on_face_W"
+   ],
+   "chars": 260,
+   "id": 15,
+   "status": "failed: same as group 14 for the W/N faces",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 365,
+   "lgg": "((?2 x4) ≤ (?2 (Imo2025P6.DisjointSetup.CrossingPoints.uk x3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.u_y_le_uk_of_x_lt_uk1",
+    "Imo2025P6.DisjointSetup.u_x_le_uk_of_y_lt_uk1"
+   ],
+   "spans": [
+    [
+     94831,
+     94989
+    ],
+    [
+     96593,
+     96716
+    ]
+   ],
+   "chars": 255,
+   "id": 16,
+   "status": "failed: x/y mirror images with different crossing-point hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 371,
+   "lgg": "((?2 x4) ≤ (?2 (?3 x3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.DisjointSetup.v_y_le_vl1_of_x_ge_uk1",
+    "Imo2025P6.DisjointSetup.v_x_le_vl_of_y_ge_uk1"
+   ],
+   "spans": [
+    [
+     95131,
+     95230
+    ],
+    [
+     96984,
+     97143
+    ]
+   ],
+   "chars": 244,
+   "id": 17,
+   "status": "failed: same as group 16 for v",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [disjoint_left] intro x h1 h2 simp only [mem_union, mem_map, Label.emb, Function.Embedding.coeFn_mk] at h1 h2",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.IntersectionSetup.card_validLabels",
+     "start": 63722,
+     "stop": 63842
+    },
+    {
+     "theorem": "Imo2025P6.DisjointSetup.card_validLabels_disjoint",
+     "start": 108308,
+     "stop": 108428
+    }
+   ],
+   "spans": [
+    [
+     63722,
+     63842
+    ],
+    [
+     108308,
+     108428
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.DisjointSetup.card_validLabels_disjoint",
+    "Imo2025P6.IntersectionSetup.card_validLabels"
+   ],
+   "chars": 224,
+   "id": 18,
+   "status": "failed: an all_goals disjointness block over two different label unions; a lemma would need the union structure as an argument",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Int.ediv_eq_iff_of_pos h_pos] constructor · exact le_of_lt h_val_s_strict.1 · linarith [h_val_s_strict.2]",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.rect_subset_M",
+     "start": 130155,
+     "stop": 130284
+    },
+    {
+     "theorem": "Imo2025P6.rect_subset_M",
+     "start": 130310,
+     "stop": 130439
+    }
+   ],
+   "spans": [
+    [
+     130155,
+     130284
+    ],
+    [
+     130310,
+     130439
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.rect_subset_M"
+   ],
+   "chars": 218,
+   "id": 19,
+   "status": "failed: lines repeated inside a single proof over its local hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [validLabels, mem_union, mem_map] at hl rcases hl with h | h · simp at h; lia · simp at h",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.IntersectionSetup.valid_label_pos_not_black",
+     "start": 66428,
+     "stop": 66547
+    },
+    {
+     "theorem": "Imo2025P6.IntersectionSetup.valid_label_pos_not_black",
+     "start": 66676,
+     "stop": 66795
+    }
+   ],
+   "spans": [
+    [
+     66428,
+     66547
+    ],
+    [
+     66676,
+     66795
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.IntersectionSetup.valid_label_pos_not_black"
+   ],
+   "chars": 198,
+   "id": 20,
+   "status": "failed: lines repeated inside a single proof over its local hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra h_not_covered push Not at h_not_covered obtain ⟨h_not_lo, h_not_up⟩ := h_not_covered",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.covering_of_maximal_u",
+     "start": 25493,
+     "stop": 25595
+    },
+    {
+     "theorem": "Imo2025P6.covering_of_maximal_v",
+     "start": 26274,
+     "stop": 26376
+    }
+   ],
+   "spans": [
+    [
+     25493,
+     25595
+    ],
+    [
+     26274,
+     26376
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.covering_of_maximal_u",
+    "Imo2025P6.covering_of_maximal_v"
+   ],
+   "chars": 188,
+   "id": 21,
+   "status": "failed: a two- or three-line opening (by_contra/push Not/obtain or simp only/rw) of two different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [mem_targetsWin, mem_targetsW] at hW simp only [mem_targetsNin, mem_targetsN] at hN",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.matilda_covers_at_most_one_core",
+     "start": 42482,
+     "stop": 42579
+    },
+    {
+     "theorem": "Imo2025P6.matilda_covers_at_most_one_core",
+     "start": 46634,
+     "stop": 46731
+    }
+   ],
+   "spans": [
+    [
+     42482,
+     42579
+    ],
+    [
+     46634,
+     46731
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.matilda_covers_at_most_one_core"
+   ],
+   "chars": 186,
+   "id": 22,
+   "status": "failed: lines repeated inside a single proof over its local hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Prod.ext_iff] at h_same; obtain ⟨rfl, rfl⟩ := h_same convert hq_mem ext <;> solve_grid",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.u_parts_intersection_eq_u",
+     "start": 17212,
+     "stop": 17318
+    },
+    {
+     "theorem": "Imo2025P6.v_parts_intersection_eq_v",
+     "start": 18031,
+     "stop": 18137
+    }
+   ],
+   "spans": [
+    [
+     17212,
+     17318
+    ],
+    [
+     18031,
+     18137
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.u_parts_intersection_eq_u",
+    "Imo2025P6.v_parts_intersection_eq_v"
+   ],
+   "chars": 180,
+   "id": 23,
+   "status": "failed: a two- or three-line opening (by_contra/push Not/obtain or simp only/rw) of two different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp; rw [card_sdiff, c.hu]; congr 1 rw [singleton_inter_of_mem c.pivot_mem_u]; simp",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.IntersectionSetup.total_labels_eq_sum",
+     "start": 59695,
+     "stop": 59791
+    },
+    {
+     "theorem": "Imo2025P6.IntersectionSetup.total_labels_eq_sum",
+     "start": 60448,
+     "stop": 60544
+    }
+   ],
+   "spans": [
+    [
+     59695,
+     59791
+    ],
+    [
+     60448,
+     60544
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.IntersectionSetup.total_labels_eq_sum"
+   ],
+   "chars": 168,
+   "id": 24,
+   "status": "failed: lines repeated inside a single proof over its local hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [all_black_k, mem_filter, mem_univ, true_and] rw [beq_iff_eq, beq_iff_eq]",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.b_st_props",
+     "start": 124815,
+     "stop": 124902
+    },
+    {
+     "theorem": "Imo2025P6.M_kk_empty",
+     "start": 136740,
+     "stop": 136827
+    }
+   ],
+   "spans": [
+    [
+     124815,
+     124902
+    ],
+    [
+     136740,
+     136827
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.M_kk_empty",
+    "Imo2025P6.b_st_props"
+   ],
+   "chars": 166,
+   "id": 25,
+   "status": "failed: a two- or three-line opening (by_contra/push Not/obtain or simp only/rw) of two different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [range_x] at h_x_empty rw [Ico_inter_Ico, Ico_eq_empty_iff] at h_x_empty",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.DisjointSetup.pivot_nonempty",
+     "start": 80192,
+     "stop": 80278
+    },
+    {
+     "theorem": "Imo2025P6.DisjointSetup.pivot_nonempty",
+     "start": 82003,
+     "stop": 82089
+    }
+   ],
+   "spans": [
+    [
+     80192,
+     80278
+    ],
+    [
+     82003,
+     82089
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.DisjointSetup.pivot_nonempty"
+   ],
+   "chars": 164,
+   "id": 26,
+   "status": "failed: lines repeated inside a single proof over its local hypotheses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [px, py] at h_not; push Not at h_not by_contra h_neg; push Not at h_neg",
+   "occurrences": [
+    {
+     "theorem": "Imo2025P6.source_on_face_N",
+     "start": 31250,
+     "stop": 31333
+    },
+    {
+     "theorem": "Imo2025P6.source_on_face_S",
+     "start": 31881,
+     "stop": 31964
+    }
+   ],
+   "spans": [
+    [
+     31250,
+     31333
+    ],
+    [
+     31881,
+     31964
+    ]
+   ],
+   "theorems": [
+    "Imo2025P6.source_on_face_N",
+    "Imo2025P6.source_on_face_S"
+   ],
+   "chars": 162,
+   "id": 27,
+   "status": "failed: a two- or three-line opening (by_contra/push Not/obtain or simp only/rw) of two different proofs; a lemma would not be shorter than its uses (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 116,
+   "lgg": "((?1 (?2 x3)) < (?1 (?3 x3)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2025P6.DisjointSetup.pivot_overlap_x",
+    "Imo2025P6.DisjointSetup.pivot_overlap_y",
+    "Imo2025P6.DisjointSetup.pivot_overlap_y_2"
+   ],
+   "spans": [
+    [
+     94638,
+     94695
+    ],
+    [
+     96795,
+     96846
+    ],
+    [
+     100538,
+     100584
+    ]
+   ],
+   "chars": 142,
+   "id": 28,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 61,
+   "lgg": "((x3 ∈ (?1 x1 x2)) ↔ ((x3 ∈ (?2 x1)) ∧ (x3 ∈ (?3 x2))))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2025P6.mem_regionWExtend",
+    "Imo2025P6.mem_regionNExtend",
+    "Imo2025P6.mem_regionSExtend",
+    "Imo2025P6.mem_regionEExtend"
+   ],
+   "spans": [
+    [
+     10993,
+     11022
+    ],
+    [
+     11142,
+     11171
+    ],
+    [
+     11291,
+     11320
+    ],
+    [
+     11440,
+     11469
+    ]
+   ],
+   "chars": 116,
+   "id": 29,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 465,
+   "lgg": "((Fin.val (?3 x2 1)) = (?3 (Fin.val x2) 1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.fin_val_sub_one_eq",
+    "Imo2025P6.fin_val_add_one_eq"
+   ],
+   "spans": [
+    [
+     29350,
+     29405
+    ],
+    [
+     29497,
+     29552
+    ]
+   ],
+   "chars": 106,
+   "id": 30,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 475,
+   "lgg": "((Imo2025P6.IntersectionSetup.pivot x2) ∈ (?1 (Imo2025P6.IntersectionSetup.toBaseSetup x2)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.IntersectionSetup.pivot_mem_u",
+    "Imo2025P6.IntersectionSetup.pivot_mem_v"
+   ],
+   "spans": [
+    [
+     57062,
+     57109
+    ],
+    [
+     57151,
+     57199
+    ]
+   ],
+   "chars": 95,
+   "id": 31,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 476,
+   "lgg": "(Exists fun (x5 : (Finset (Imo2025P6.Point x0))), ((x2 ≤ x5) ∧ ((x5 ≤ x1) ∧ ((?1 x5) ∧ ∀ (x6 : (Imo2025P6.Point x0)), ¬(x6 ∈ x5) → (x6 ∈ x1) → ¬(?1 (Insert.insert x6 x5))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.exists_maximal_chain",
+    "Imo2025P6.exists_maximal_antichain"
+   ],
+   "spans": [
+    [
+     113472,
+     113515
+    ],
+    [
+     113767,
+     113818
+    ]
+   ],
+   "chars": 94,
+   "id": 32,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 482,
+   "lgg": "(1 ≤ (?1 (Imo2025P6.IntersectionSetup.toBaseSetup x2)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.IntersectionSetup.a_pos",
+    "Imo2025P6.IntersectionSetup.b_pos"
+   ],
+   "spans": [
+    [
+     57230,
+     57280
+    ],
+    [
+     57310,
+     57360
+    ]
+   ],
+   "chars": 88,
+   "id": 33,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 491,
+   "lgg": "(Nonempty (?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.incSubsets_nonempty",
+    "Imo2025P6.decSubsets_nonempty"
+   ],
+   "spans": [
+    [
+     114485,
+     114530
+    ],
+    [
+     114609,
+     114654
+    ]
+   ],
+   "chars": 82,
+   "id": 34,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 64,
+   "lgg": "((x4 ∈ (?1 x1 x2 x3)) ↔ ((x4 ∈ x3) ∧ (x4 ∈ (?2 x1 x2))))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2025P6.mem_targetsW",
+    "Imo2025P6.mem_targetsN",
+    "Imo2025P6.mem_targetsS",
+    "Imo2025P6.mem_targetsE"
+   ],
+   "spans": [
+    [
+     12095,
+     12115
+    ],
+    [
+     12243,
+     12263
+    ],
+    [
+     12391,
+     12411
+    ],
+    [
+     12539,
+     12559
+    ]
+   ],
+   "chars": 72,
+   "id": 35,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 496,
+   "lgg": "((Imo2025P6.py ?2) ≤ (Imo2025P6.py ?3))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.BaseSetup.u_mono_le",
+    "Imo2025P6.BaseSetup.v_mono_le"
+   ],
+   "spans": [
+    [
+     39998,
+     40034
+    ],
+    [
+     40120,
+     40156
+    ]
+   ],
+   "chars": 72,
+   "id": 36,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 498,
+   "lgg": "(x3 = x5)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.BaseSetup.u_inj_y",
+    "Imo2025P6.BaseSetup.v_inj_y"
+   ],
+   "spans": [
+    [
+     40230,
+     40264
+    ],
+    [
+     40338,
+     40372
+    ]
+   ],
+   "chars": 68,
+   "id": 37,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 508,
+   "lgg": "((x2 ∈ (?1 x1)) ↔ (Exists fun (x3 : (Imo2025P6.Point x0)), ((x3 ∈ x1) ∧ (((Imo2025P6.px ?2) ≤ (Imo2025P6.px ?3)) ∧ ((Imo2025P6.py ?3) ≤ (Imo2025P6.py ?2))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.mem_u_lower",
+    "Imo2025P6.mem_u_upper"
+   ],
+   "spans": [
+    [
+     9931,
+     9960
+    ],
+    [
+     10075,
+     10104
+    ]
+   ],
+   "chars": 54,
+   "id": 38,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 509,
+   "lgg": "((x2 ∈ (?1 x1)) ↔ (Exists fun (x3 : (Imo2025P6.Point x0)), ((x3 ∈ x1) ∧ (((Imo2025P6.px ?2) ≤ (Imo2025P6.px ?3)) ∧ ((Imo2025P6.py ?2) ≤ (Imo2025P6.py ?3))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.mem_v_lower",
+    "Imo2025P6.mem_v_upper"
+   ],
+   "spans": [
+    [
+     10219,
+     10248
+    ],
+    [
+     10363,
+     10392
+    ]
+   ],
+   "chars": 54,
+   "id": 39,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 515,
+   "lgg": "(Disjoint (Singleton.singleton (Imo2025P6.IntersectionSetup.pivot x2)) ((?1 (Imo2025P6.IntersectionSetup.toBaseSetup x2)) \\ (Singleton.singleton (Imo2025P6.IntersectionSetup.pivot x2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.IntersectionSetup.disj_piv_u",
+    "Imo2025P6.IntersectionSetup.disj_piv_v"
+   ],
+   "spans": [
+    [
+     57421,
+     57446
+    ],
+    [
+     57506,
+     57531
+    ]
+   ],
+   "chars": 50,
+   "id": 40,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 523,
+   "lgg": "((x4 ∈ (?1 x1 x2 x3)) ↔ ((x4 ∈ (?2 x1 x2 x3)) ∧ (0 < (?3 x4))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.mem_targetsWin",
+    "Imo2025P6.mem_targetsNin"
+   ],
+   "spans": [
+    [
+     13055,
+     13075
+    ],
+    [
+     13205,
+     13225
+    ]
+   ],
+   "chars": 40,
+   "id": 41,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 524,
+   "lgg": "((x4 ∈ (?1 x1 x2 x3)) ↔ ((x4 ∈ (?2 x1 x2 x3)) ∧ ((?3 x4) < (x0 - 1))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.mem_targetsSin",
+    "Imo2025P6.mem_targetsEin"
+   ],
+   "spans": [
+    [
+     13359,
+     13379
+    ],
+    [
+     13513,
+     13533
+    ]
+   ],
+   "chars": 40,
+   "id": 42,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 526,
+   "lgg": "((x2 ∈ (?1 x1)) ↔ (?2 x1 (SetLike.coe x2)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.mem_incSubsets",
+    "Imo2025P6.mem_decSubsets"
+   ],
+   "spans": [
+    [
+     114224,
+     114246
+    ],
+    [
+     114384,
+     114406
+    ]
+   ],
+   "chars": 40,
+   "id": 43,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 560,
+   "lgg": "((?1 (Prod.mk x1 x2)) = (Fin.val ?2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2025P6.px_mk_val",
+    "Imo2025P6.py_mk_val"
+   ],
+   "spans": [
+    [
+     29132,
+     29135
+    ],
+    [
+     29197,
+     29200
+    ]
+   ],
+   "chars": 6,
+   "id": 44,
+   "status": "failed: one- or two-line members (mirror images or simp lemmas)",
+   "attempts": 1
+  }
+ ],
+ "corpus": "compfiles",
+ "startedAt": "2026-12-12T19:52:10",
+ "finishedAt": "2026-12-12T20:17:31",
+ "minutes": 25,
+ "result": {
+  "before": 90561,
+  "afterProofs": 89511,
+  "lemmaChars": {
+   "Imo2025P6.DisjointSetup.exists_mem_forall_eq_of_card_eq_one": 158,
+   "Imo2025P6.M_st_eq_empty": 502
+  },
+  "after": 90171,
+  "shrink": 0.0043,
+  "changed": {
+   "Imo2025P6.DisjointSetup.a_ge_two": [
+    484,
+    365
+   ],
+   "Imo2025P6.DisjointSetup.b_ge_two": [
+    582,
+    463
+   ],
+   "Imo2025P6.M_00_empty": [
+    811,
+    635
+   ],
+   "Imo2025P6.M_k0_empty": [
+    644,
+    432
+   ],
+   "Imo2025P6.M_0k_empty": [
+    614,
+    402
+   ],
+   "Imo2025P6.M_kk_empty": [
+    1883,
+    1671
+   ]
+  },
+  "newLemmas": {
+   "Imo2025P6.DisjointSetup.exists_mem_forall_eq_of_card_eq_one": "/-- A one-element finset has an element equal to all its elements. -/\nlemma exists_mem_forall_eq_of_card_eq_one {α : Type*} {s : Finset α} (h : s.card = 1) :\n    ∃ a ∈ s, ∀ q ∈ s, q = a := by\n  obtain ⟨a, rfl⟩ := card_eq_one.mp h\n  simp",
+   "Imo2025P6.M_st_eq_empty": "/-- `M_st k s t` is empty if no white point has quotients `s` and `t`. -/\nlemma M_st_eq_empty {s t : ℤ} (h : ∀ p : Point n, p ∉ all_black_k k →\n    s * mod_base k ≤ val_s k p ∧ val_s k p < s * mod_base k + mod_base k →\n    t * mod_base k ≤ val_t k p ∧ val_t k p < t * mod_base k + mod_base k → False) :\n    M_st k s t = ∅ := by\n  rw [eq_empty_iff_forall_notMem]\n  intro p hp\n  simp only [M_st, mem_filter, mem_univ, true_and] at hp\n  obtain ⟨hb, hs, ht⟩ := hp\n  rw [calc_s, Int.ediv_eq_iff_of_pos (mod_base_pos k)] at hs\n  rw [calc_t, Int.ediv_eq_iff_of_pos (mod_base_pos k)] at ht\n  exact h p hb hs ht"
+  }
+ }
+}

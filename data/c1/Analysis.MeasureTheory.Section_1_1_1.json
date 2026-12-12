@@ -1,0 +1,504 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_1_1",
+ "theorems": 80,
+ "proofChars": 31066,
+ "flaggedChars": 6203,
+ "families": 7,
+ "sequences": 7,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 5,
+   "lgg": "(IsElementary (?1 x1 x2))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "IsElementary.union",
+    "IsElementary.inter",
+    "IsElementary.sdiff",
+    "IsElementary.symmDiff"
+   ],
+   "spans": [
+    [
+     31928,
+     32059
+    ],
+    [
+     33711,
+     34307
+    ],
+    [
+     39294,
+     40485
+    ],
+    [
+     40737,
+     40821
+    ]
+   ],
+   "chars": 1661,
+   "id": 1,
+   "status": "failed: four different Boolean-closure arguments (union by Finset union, intersection by products, difference by induction); symmDiff already reuses the others; no common fact",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 37,
+   "lgg": "(Exists fun (x3 : (Box x0)), ((Box.toSet x3) = (?2 (Box.toSet x1) (?3 x2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Box.inter",
+    "Box.translate"
+   ],
+   "spans": [
+    [
+     32947,
+     33475
+    ],
+    [
+     41758,
+     42743
+    ]
+   ],
+   "chars": 1274,
+   "id": 2,
+   "status": "failed: intersection and translation of boxes share only the ext/constructor skeleton, with different per-coordinate facts",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 6,
+   "lgg": "((?2 x0 x1) ≠ (?3 x2 x3))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "BoundedInterval.Ioo_ne_Ioc",
+    "BoundedInterval.Ioo_ne_Icc",
+    "BoundedInterval.Ioo_ne_Ico",
+    "BoundedInterval.Ioc_ne_Ico"
+   ],
+   "spans": [
+    [
+     4279,
+     4610
+    ],
+    [
+     3678,
+     4055
+    ],
+    [
+     4834,
+     5165
+    ],
+    [
+     5389,
+     5716
+    ]
+   ],
+   "chars": 1146,
+   "id": 3,
+   "status": "kept",
+   "lemma": "endpoints_eq_of_eq",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "compare two intervals through their closures; also serves group 4"
+  },
+  {
+   "kind": "family",
+   "family": 50,
+   "lgg": "((Icc x0 x1) ≠ (?1 x2 x3))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.Icc_ne_Ioc",
+    "BoundedInterval.Icc_ne_Ico"
+   ],
+   "spans": [
+    [
+     5942,
+     6260
+    ],
+    [
+     6486,
+     6804
+    ]
+   ],
+   "chars": 548,
+   "id": 4,
+   "status": "kept",
+   "lemma": "endpoints_eq_of_eq",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "same lemma as group 3"
+  },
+  {
+   "kind": "sequence",
+   "text": "revert hy cases I.lclosed <;> cases I.uclosed <;> simp only [ite_true, ite_false, Bool.false_eq_true] <;> grind",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.translate",
+     "start": 41288,
+     "stop": 41409
+    },
+    {
+     "theorem": "BoundedInterval.translate",
+     "start": 41443,
+     "stop": 41564
+    }
+   ],
+   "spans": [
+    [
+     41288,
+     41409
+    ],
+    [
+     41443,
+     41564
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.translate"
+   ],
+   "chars": 222,
+   "id": 5,
+   "status": "failed: the copies are the two directions of one membership proof, a case split over the endpoint flags closed by grind; a lemma would restate the membership characterisation and cost more",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Ioo_ne_Ioc (nonempty_Ioo_strictness hI) (nonempty_Ioc_strictness hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 9650,
+     "stop": 9738
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 10580,
+     "stop": 10673
+    }
+   ],
+   "spans": [
+    [
+     9650,
+     9738
+    ],
+    [
+     10580,
+     10673
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 181,
+   "id": 6,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Ioo_ne_Ico (nonempty_Ioo_strictness hI) (nonempty_Ico_strictness hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 9768,
+     "stop": 9856
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 11510,
+     "stop": 11603
+    }
+   ],
+   "spans": [
+    [
+     9768,
+     9856
+    ],
+    [
+     11510,
+     11603
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 181,
+   "id": 7,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Ioc_ne_Ico (nonempty_Ioc_strictness hI) (nonempty_Ico_strictness hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 11354,
+     "stop": 11442
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 11751,
+     "stop": 11844
+    }
+   ],
+   "spans": [
+    [
+     11354,
+     11442
+    ],
+    [
+     11751,
+     11844
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 181,
+   "id": 8,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Ioo_ne_Icc (nonempty_Ioo_strictness hI) (nonempty_Icc_order hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 9537,
+     "stop": 9620
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 9924,
+     "stop": 10012
+    }
+   ],
+   "spans": [
+    [
+     9537,
+     9620
+    ],
+    [
+     9924,
+     10012
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 171,
+   "id": 9,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Icc_ne_Ioc (nonempty_Icc_order hI) (nonempty_Ioc_strictness hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 10316,
+     "stop": 10399
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 10703,
+     "stop": 10791
+    }
+   ],
+   "spans": [
+    [
+     10316,
+     10399
+    ],
+    [
+     10703,
+     10791
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 171,
+   "id": 10,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "exact absurd h_eq (Icc_ne_Ico (nonempty_Icc_order hI) (nonempty_Ico_strictness hJ))",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 10429,
+     "stop": 10512
+    },
+    {
+     "theorem": "BoundedInterval.toSet_injective_of_nonempty",
+     "start": 11633,
+     "stop": 11721
+    }
+   ],
+   "spans": [
+    [
+     10429,
+     10512
+    ],
+    [
+     11633,
+     11721
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.toSet_injective_of_nonempty"
+   ],
+   "chars": 171,
+   "id": 11,
+   "status": "failed: each copy is already one line applying an existing *_ne_* lemma; nothing to factor",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 10,
+   "lgg": "((?1 (BoundedInterval.mk' x0 x1 x2 x3)) = ?2)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "BoundedInterval.mk'_a",
+    "BoundedInterval.mk'_b",
+    "BoundedInterval.mk'_lclosed",
+    "BoundedInterval.mk'_uclosed"
+   ],
+   "spans": [
+    [
+     35142,
+     35184
+    ],
+    [
+     35302,
+     35344
+    ],
+    [
+     35480,
+     35522
+    ],
+    [
+     35658,
+     35700
+    ]
+   ],
+   "chars": 168,
+   "id": 12,
+   "status": "failed: four one-line rfl/simp field lemmas",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 91,
+   "lgg": "(x1 ∈ (?1 (?2 x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "witness_lowerBound_upperBounds",
+    "witness_upperBound_lowerBounds"
+   ],
+   "spans": [
+    [
+     12566,
+     12620
+    ],
+    [
+     12788,
+     12842
+    ]
+   ],
+   "chars": 104,
+   "id": 13,
+   "status": "failed: two one-line proofs",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 0,
+   "lgg": "((?1 (?2 x0 x1)) = (?3 x0 x1))",
+   "crossFile": true,
+   "familySize": 8,
+   "members": [
+    "BoundedInterval.set_Ioo",
+    "BoundedInterval.set_Icc",
+    "BoundedInterval.set_Ioc",
+    "BoundedInterval.set_Ico"
+   ],
+   "spans": [
+    [
+     1855,
+     1861
+    ],
+    [
+     1949,
+     1955
+    ],
+    [
+     2043,
+     2049
+    ],
+    [
+     2137,
+     2143
+    ]
+   ],
+   "chars": 24,
+   "id": 14,
+   "status": "failed: four one-word proofs",
+   "attempts": 1
+  }
+ ],
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T18:53:24",
+ "finishedAt": "2026-12-12T18:58:16",
+ "minutes": 5,
+ "result": {
+  "before": 31066,
+  "afterProofs": 30796,
+  "lemmaChars": {
+   "BoundedInterval.endpoints_eq_of_eq": 234
+  },
+  "after": 31030,
+  "shrink": 0.0012,
+  "changed": {
+   "BoundedInterval.Ioo_ne_Icc": [
+    323,
+    277
+   ],
+   "BoundedInterval.Ioo_ne_Ioc": [
+    275,
+    231
+   ],
+   "BoundedInterval.Ioo_ne_Ico": [
+    275,
+    231
+   ],
+   "BoundedInterval.Ioc_ne_Ico": [
+    273,
+    229
+   ],
+   "BoundedInterval.Icc_ne_Ioc": [
+    274,
+    228
+   ],
+   "BoundedInterval.Icc_ne_Ico": [
+    274,
+    228
+   ]
+  },
+  "newLemmas": {
+   "BoundedInterval.endpoints_eq_of_eq": "/-- Equal sets whose closures are closed intervals have the same endpoints. -/\nlemma endpoints_eq_of_eq {s t : Set ℝ} {a₁ b₁ a₂ b₂ : ℝ} (h : s = t) (hs : closure s = Set.Icc a₁ b₁)\n    (ht : closure t = Set.Icc a₂ b₂) (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂) : a₁ = a₂ ∧ b₁ = b₂ :=\n  Icc_eq_endpoints (by rw [← hs, ← ht, h]) h₁ h₂"
+  }
+ }
+}

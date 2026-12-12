@@ -67,6 +67,9 @@ structure ThmRec where
   /-- M1d: whether the theorem's axioms include `sorryAx`, through its own proof or any
   declaration it depends on. `none` if the constant was not found. -/
   sorry_ : Option Bool := none
+  /-- C1: the elaborated statement, printed exactly (`Expr.dbgToString`), to check that a rewritten
+  file keeps every theorem's statement. `""` if the constant was not found. -/
+  type : String := ""
 
 def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
   Json.mkObj [("name", toString r.name), ("module", toString module),
@@ -80,6 +83,7 @@ def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
     ("declStart", r.declStart), ("cmdStart", r.cmdStart), ("scope", r.scope), ("sigStart", r.sigStart), ("typeIR", r.typeIR),
     ("scopeLocals", match r.scopeLocals with | some a => Lean.toJson a | none => Json.null),
     ("sorry", match r.sorry_ with | some b => Json.bool b | none => Json.null),
+    ("type", r.type),
     ("constKinds", Json.mkObj (r.constKinds.toList.map fun (n, k) => (toString n, Json.str k)))]
 
 private def range? (stx : Syntax) : Option (Nat × Nat) := do
@@ -187,6 +191,12 @@ def statementInfo (env : Environment) (scope : Command.Scope) (name : Name) :
     return (ir.toJson, kinds)
   catch _ => return (Json.null, #[])
 
+/-- C1: the exact elaborated statement of the theorem `n` (possibly `private`). -/
+def statementString (env : Environment) (ns : List Name) : String :=
+  match (ns ++ ns.map (mkPrivateName env)).findSome? env.find? with
+  | some ci => toString ci.type
+  | none => ""
+
 /-- M1d: whether the theorem `n` (written in the current file, possibly `private`) depends on
 `sorryAx`. -/
 def dependsOnSorry (env : Environment) (ns : List Name) : IO (Option Bool) := do
@@ -255,6 +265,7 @@ def processCommand (cmd : Syntax) (scope : Command.Scope) (env : Environment)
     out := out.push { name, start := bs, stop := be, isBy, toks, seqs := tacticSeqs body,
                       simpUsed, rwUsed, declStart, sigStart, typeIR, constKinds, scopeLocals,
                       sorry_ := ← dependsOnSorry env [name, scope.currNamespace ++ raw, raw],
+                      type := statementString env [name, scope.currNamespace ++ raw, raw],
                       cmdStart := (range? cmd).map (·.1) |>.getD declStart,
                       scope := scopeToJson scope.currNamespace scope.openDecls }
   return out

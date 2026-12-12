@@ -1,0 +1,1483 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_2_1",
+ "theorems": 101,
+ "proofChars": 92564,
+ "flaggedChars": 16676,
+ "families": 10,
+ "sequences": 25,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 33,
+   "lgg": "(?1 ≤ (closure (?2 x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Remark_1_2_8.U_real_closure_contains_unit_interval",
+    "Remark_1_2_8.U_closure_contains_unit_box"
+   ],
+   "spans": [
+    [
+     171342,
+     173348
+    ],
+    [
+     174447,
+     175548
+    ]
+   ],
+   "chars": 2178,
+   "mergedSequences": [
+    "· have : 0 < ε / 2^(n+1) := div_pos hε (pow_pos (by norm_num : (0:ℝ) < 2) (n+1)) linarith"
+   ],
+   "id": 1,
+   "status": "failed: no common lemma; the second member already derives from the first through the equivalence ℝ ≃ EuclideanSpace' 1",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 34,
+   "lgg": "(0 ≤ (?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Box.diameter_nonneg",
+    "Box.volume_nonneg"
+   ],
+   "spans": [
+    [
+     16921,
+     20114
+    ],
+    [
+     77572,
+     77686
+    ]
+   ],
+   "chars": 1884,
+   "id": 2,
+   "status": "failed: the members share only the shape 0 ≤ f B; no fact both proofs need",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i simp [BoundedInterval.length] left rw [abs_sub_le_iff] constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]",
+   "occurrences": [
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 17916,
+     "stop": 18126
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18160,
+     "stop": 18370
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18404,
+     "stop": 18614
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18648,
+     "stop": 18858
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21316,
+     "stop": 21518
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21548,
+     "stop": 21750
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21780,
+     "stop": 21982
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 22012,
+     "stop": 22214
+    }
+   ],
+   "spans": [
+    [
+     17916,
+     18126
+    ],
+    [
+     18160,
+     18370
+    ],
+    [
+     18404,
+     18614
+    ],
+    [
+     18648,
+     18858
+    ],
+    [
+     21316,
+     21518
+    ],
+    [
+     21548,
+     21750
+    ],
+    [
+     21780,
+     21982
+    ],
+    [
+     22012,
+     22214
+    ]
+   ],
+   "theorems": [
+    "Box.diameter_nonneg",
+    "Box.dist_le_diameter"
+   ],
+   "chars": 1296,
+   "id": 3,
+   "status": "kept",
+   "lemma": "diameter_set_bddAbove",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "the set of pairwise distances in a box is bounded by the sum of side lengths"
+  },
+  {
+   "kind": "family",
+   "family": 40,
+   "lgg": "((x1 ∈ (BoundedInterval.toSet (?1 (BoundedInterval.bisect x0)))) ↔ (?2 x1 (BoundedInterval.midpoint x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.mem_bisect_snd_iff",
+    "BoundedInterval.mem_bisect_fst_iff"
+   ],
+   "spans": [
+    [
+     12772,
+     13519
+    ],
+    [
+     13733,
+     14480
+    ]
+   ],
+   "chars": 1230,
+   "mergedSequences": [
+    "simp only [Set.mem_Icc] constructor · intro ⟨h1, _⟩; exact h1 · intro h; exact ⟨h, by linarith⟩",
+    "simp only [Set.mem_Icc] constructor · intro ⟨_, h2⟩; exact h2 · intro h; exact ⟨by linarith, h⟩"
+   ],
+   "id": 4,
+   "status": "kept",
+   "lemma": "mem_bisect_iff",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "membership in the halves of a bisected interval (case split over the four interval kinds)"
+  },
+  {
+   "kind": "family",
+   "family": 43,
+   "lgg": "((BoundedInterval.length (?1 (BoundedInterval.bisect x0))) = ((BoundedInterval.length x0) / 2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_length",
+    "BoundedInterval.bisect_snd_length"
+   ],
+   "spans": [
+    [
+     8079,
+     8779
+    ],
+    [
+     8933,
+     9633
+    ]
+   ],
+   "chars": 1166,
+   "mergedSequences": [
+    "simp only [BoundedInterval.a, BoundedInterval.b] have h : (a + b) / 2 - a = (b - a) / 2 := by ring rw [h, max_div_two]",
+    "simp only [BoundedInterval.a, BoundedInterval.b] have h : b - (a + b) / 2 = (b - a) / 2 := by ring rw [h, max_div_two]"
+   ],
+   "id": 5,
+   "status": "kept",
+   "lemma": "bisect_length_half",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "both halves of a bisection have half the length"
+  },
+  {
+   "kind": "family",
+   "family": 45,
+   "lgg": "((BoundedInterval.midpoint x0) ∈ (BoundedInterval.toSet (?1 (BoundedInterval.bisect x0))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.midpoint_mem_bisect_fst",
+    "BoundedInterval.midpoint_mem_bisect_snd"
+   ],
+   "spans": [
+    [
+     11222,
+     11771
+    ],
+    [
+     12002,
+     12551
+    ]
+   ],
+   "chars": 966,
+   "mergedSequences": [
+    "simp only [Set.mem_Ioo] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Icc] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Ioc] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Ico] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩"
+   ],
+   "id": 6,
+   "status": "kept",
+   "lemma": "midpoint_mem_bisect",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "midpoint lies in both halves"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hab : a = b := by linarith simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab] ring_nf; simp",
+   "occurrences": [
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 44788,
+     "stop": 45020
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 45248,
+     "stop": 45480
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 45708,
+     "stop": 45940
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 46168,
+     "stop": 46400
+    }
+   ],
+   "spans": [
+    [
+     44788,
+     45020
+    ],
+    [
+     45248,
+     45480
+    ],
+    [
+     45708,
+     45940
+    ],
+    [
+     46168,
+     46400
+    ]
+   ],
+   "theorems": [
+    "Box.volume_subdivide"
+   ],
+   "chars": 800,
+   "id": 7,
+   "status": "kept",
+   "lemma": "bisect_fst_eq_snd_length",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "a degenerate bisection has length zero; replaces a 4-way case split in one proof"
+  },
+  {
+   "kind": "family",
+   "family": 15,
+   "lgg": "((tsum fun (x2 : Nat), (?1 / (2 ^ (x2 + ?2))) (SummationFilter.unconditional Nat)) = ?3)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "tsum_geometric_eps",
+    "tsum_geometric_inflate",
+    "tsum_interval_lengths"
+   ],
+   "spans": [
+    [
+     162596,
+     162857
+    ],
+    [
+     108375,
+     108814
+    ],
+    [
+     163002,
+     163154
+    ]
+   ],
+   "chars": 705,
+   "id": 8,
+   "status": "kept",
+   "lemma": "tsum_div_two_pow_add",
+   "attempts": 2,
+   "verdict": "mathematics",
+   "note": "∑ c/2^(n+k) = 2c/2^k; first attempt placed after a member (ordering)"
+  },
+  {
+   "kind": "family",
+   "family": 47,
+   "lgg": "(((BoundedInterval.a x0) = (BoundedInterval.a x1)) ∧ ((BoundedInterval.b x0) = (BoundedInterval.b x1)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_eq_endpoints",
+    "BoundedInterval.bisect_snd_eq_endpoints"
+   ],
+   "spans": [
+    [
+     14701,
+     15159
+    ],
+    [
+     15380,
+     15966
+    ]
+   ],
+   "chars": 692,
+   "id": 9,
+   "status": "kept",
+   "lemma": "bisect_endpoints",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "restates the definition of bisect: endpoints of the halves; also serves groups 11 and 35"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty unfold BoundedInterval.length at h2len simp only [max_eq_right_iff] at h2len linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 61404,
+     "stop": 61595
+    },
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 65483,
+     "stop": 65674
+    },
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 65834,
+     "stop": 66025
+    }
+   ],
+   "spans": [
+    [
+     61404,
+     61595
+    ],
+    [
+     65483,
+     65674
+    ],
+    [
+     65834,
+     66025
+    ]
+   ],
+   "theorems": [
+    "Box.volume_subdivide_iter"
+   ],
+   "chars": 465,
+   "id": 10,
+   "status": "kept",
+   "lemma": "side_b_eq_a_of_length_zero",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "a zero-length side of a nonempty box is a point; 4 copies in one proof"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢ simp [max_eq_left (sub_nonneg.mpr h)]; ring",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10510,
+     "stop": 10615
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10635,
+     "stop": 10740
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10760,
+     "stop": 10865
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10885,
+     "stop": 10990
+    }
+   ],
+   "spans": [
+    [
+     10510,
+     10615
+    ],
+    [
+     10635,
+     10740
+    ],
+    [
+     10760,
+     10865
+    ],
+    [
+     10885,
+     10990
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.midpoint_eq_a_add_half_length"
+   ],
+   "chars": 396,
+   "id": 11,
+   "status": "kept",
+   "lemma": "bisect_endpoints",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "uses group 9's lemma (midpoint formula)"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra h; push Not at h have : max (b - a) 0 = 0 := max_eq_right (by linarith) linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 23905,
+     "stop": 24007
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 24487,
+     "stop": 24589
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 25411,
+     "stop": 25513
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 26306,
+     "stop": 26408
+    }
+   ],
+   "spans": [
+    [
+     23905,
+     24007
+    ],
+    [
+     24487,
+     24589
+    ],
+    [
+     25411,
+     25513
+    ],
+    [
+     26306,
+     26408
+    ]
+   ],
+   "theorems": [
+    "Box.BoundedInterval.exists_points_with_diff"
+   ],
+   "chars": 360,
+   "id": 12,
+   "status": "kept",
+   "lemma": "lt_sub_of_lt_max_sub",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "unpacks the max (b - a) 0 form of interval length; 4 copies in one proof"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2 := div_le_div_of_nonneg_right h1 (le_of_lt h2n_pos) simp only [mul_div_cancel_right₀ _ (ne_of_gt h2n_pos)] at h2",
+   "occurrences": [
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 240889,
+     "stop": 241017
+    },
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 241956,
+     "stop": 242086
+    },
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 242319,
+     "stop": 242449
+    }
+   ],
+   "spans": [
+    [
+     240889,
+     241017
+    ],
+    [
+     241956,
+     242086
+    ],
+    [
+     242319,
+     242449
+    ]
+   ],
+   "theorems": [
+    "IsOpen.exists_dyadic_cube_subset"
+   ],
+   "chars": 360,
+   "id": 13,
+   "status": "compiles, does not pay",
+   "lemma": "div_two_pow_le_of_le_mul",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "saves 192, lemma costs 259"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and] intro ha hb",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.almost_disjoint_same_scale",
+     "start": 225434,
+     "stop": 225549
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 229122,
+     "stop": 229245
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 235096,
+     "stop": 235219
+    }
+   ],
+   "spans": [
+    [
+     225434,
+     225549
+    ],
+    [
+     229122,
+     229245
+    ],
+    [
+     235096,
+     235219
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.almost_disjoint_same_scale",
+    "DyadicCube.nesting"
+   ],
+   "chars": 333,
+   "id": 14,
+   "status": "compiles, does not pay",
+   "lemma": "inter_eq_empty_of_forall",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "saves 186, lemma costs 198"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply tsum_nonneg intro n exact EReal.coe_nonneg.mpr (by unfold Box.volume apply Finset.prod_nonneg intro i _ unfold BoundedInterval.length exact le_max_right _ _)",
+   "occurrences": [
+    {
+     "theorem": "Lebesgue_outer_measure.exists_cover_close",
+     "start": 91559,
+     "stop": 91788
+    },
+    {
+     "theorem": "Lebesgue_outer_measure.exists_cover_close",
+     "start": 93959,
+     "stop": 94188
+    }
+   ],
+   "spans": [
+    [
+     91559,
+     91788
+    ],
+    [
+     93959,
+     94188
+    ]
+   ],
+   "theorems": [
+    "Lebesgue_outer_measure.exists_cover_close"
+   ],
+   "chars": 326,
+   "id": 15,
+   "status": "kept",
+   "lemma": "tsum_volume_toEReal_nonneg",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "nonnegativity of a series of box volumes, from Box.volume_nonneg"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB' obtain ⟨c, rfl⟩ := hB'",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 50566,
+     "stop": 50668
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_length",
+     "start": 52445,
+     "stop": 52557
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 54722,
+     "stop": 54834
+    }
+   ],
+   "spans": [
+    [
+     50566,
+     50668
+    ],
+    [
+     52445,
+     52557
+    ],
+    [
+     54722,
+     54834
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_iter_side_grid",
+    "Box.subdivide_iter_side_length",
+    "Box.subdivide_side_is_Icc"
+   ],
+   "chars": 304,
+   "id": 16,
+   "status": "kept",
+   "lemma": "mem_subdivide",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "unfolds the definition of subdivide; pays only together with group 23 (saves 188 + 146 against 271)"
+  },
+  {
+   "kind": "sequence",
+   "text": "show p.snd.val.volume.toEReal = ((ENNReal.ofReal p.snd.val.volume : ENNReal) : EReal) rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]",
+   "occurrences": [
+    {
+     "theorem": "Lebesgue_outer_measure.le_of_finset_cover",
+     "start": 87513,
+     "stop": 87679
+    },
+    {
+     "theorem": "Lebesgue_outer_measure.le_of_finset_cover",
+     "start": 88882,
+     "stop": 89042
+    }
+   ],
+   "spans": [
+    [
+     87513,
+     87679
+    ],
+    [
+     88882,
+     89042
+    ]
+   ],
+   "theorems": [
+    "Lebesgue_outer_measure.le_of_finset_cover"
+   ],
+   "chars": 292,
+   "id": 17,
+   "status": "kept",
+   "lemma": "Box.volume_toEReal_eq_ofReal",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "coercion bookkeeping EReal / ENNReal"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := by ring rw [h2k] have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity field_simp [h2k_ne] push_cast; ring",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 55434,
+     "stop": 55623
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 56454,
+     "stop": 56635
+    }
+   ],
+   "spans": [
+    [
+     55434,
+     55623
+    ],
+    [
+     56454,
+     56635
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_iter_side_grid"
+   ],
+   "chars": 286,
+   "id": 18,
+   "status": "kept",
+   "lemma": "div_two_pow_eq_two_mul",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "L/2^k = 2·(L/2^(k+1)), arithmetic bookkeeping"
+  },
+  {
+   "kind": "sequence",
+   "text": "exact (isClosed_set_pi (fun i _ => by simp only [B', BoundedInterval.toSet]; exact isClosed_Icc)).preimage (PiLp.continuous_ofLp 2 _)",
+   "occurrences": [
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 122899,
+     "stop": 123040
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 126874,
+     "stop": 127015
+    }
+   ],
+   "spans": [
+    [
+     122899,
+     123040
+    ],
+    [
+     126874,
+     127015
+    ]
+   ],
+   "theorems": [
+    "Box.shrink_to_closed"
+   ],
+   "chars": 266,
+   "id": 19,
+   "status": "failed: the file already has the lemma (Box.isClosed_toSet_of_Icc); the fix is to call it, not a new lemma",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 68,
+   "lgg": "((?1 (Box.toSet x1)) = (preimage (DFunLike.coe (PiLp.homeomorph 2 fun (x2 : (Fin x0)), Real)) (pi univ fun (x2 : (Fin x0)), (?1 (BoundedInterval.toSet (Box.side x1 x2))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Box.interior_toSet",
+    "Box.closure_toSet"
+   ],
+   "spans": [
+    [
+     992,
+     1135
+    ],
+    [
+     1379,
+     1504
+    ]
+   ],
+   "chars": 240,
+   "id": 20,
+   "status": "failed: both members are already two-step applications of Mathlib (preimage_interior / preimage_closure); no shared lemma is shorter than its uses",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "· have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num) n apply le_of_lt apply div_lt_div_of_pos_right _ h2n_pos linarith",
+   "occurrences": [
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248064,
+     "stop": 248205
+    },
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248559,
+     "stop": 248700
+    }
+   ],
+   "spans": [
+    [
+     248064,
+     248205
+    ],
+    [
+     248559,
+     248700
+    ]
+   ],
+   "theorems": [
+    "dyadicCubeLargerNotInSmaller"
+   ],
+   "chars": 240,
+   "id": 21,
+   "status": "kept",
+   "lemma": "div_two_zpow_le_of_lt",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "divide an inequality by 2^n; saves 150, costs 144"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold BoundedInterval.bisect BoundedInterval.endpoints BoundedInterval.midpoint cases B.side i <;> exact ⟨_, _, rfl⟩",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 50935,
+     "stop": 51060
+    },
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 51112,
+     "stop": 51237
+    }
+   ],
+   "spans": [
+    [
+     50935,
+     51060
+    ],
+    [
+     51112,
+     51237
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_side_is_Icc"
+   ],
+   "chars": 234,
+   "id": 22,
+   "status": "compiles, does not pay",
+   "attempts": 1,
+   "note": "both bisection halves are Icc; saves 154, lemma costs 192"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold subdivide at hB' simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB' obtain ⟨choice, rfl⟩ := hB'",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_diameter_bound",
+     "start": 47620,
+     "stop": 47742
+    },
+    {
+     "theorem": "Box.subdivide_one_step_nonempty",
+     "start": 52911,
+     "stop": 53033
+    }
+   ],
+   "spans": [
+    [
+     47620,
+     47742
+    ],
+    [
+     52911,
+     53033
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_diameter_bound",
+    "Box.subdivide_one_step_nonempty"
+   ],
+   "chars": 228,
+   "id": 23,
+   "status": "kept",
+   "lemma": "mem_subdivide",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "same lemma as group 16"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_add, Int.cast_one] congr 1 rw [hp, zpow_natCast]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 233804,
+     "stop": 233940
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 239365,
+     "stop": 239501
+    }
+   ],
+   "spans": [
+    [
+     233804,
+     233940
+    ],
+    [
+     239365,
+     239501
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 224,
+   "id": 24,
+   "status": "kept",
+   "lemma": "int_mul_two_zpow_eq_int",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "an integer times 2^e (e > 0) is an integer; also serves group 31"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hf_cont_at : ContinuousAt f 0 := hf_cont.continuousAt rw [Metric.continuousAt_iff] at hf_cont_at",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 114446,
+     "stop": 114549
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 119761,
+     "stop": 119866
+    }
+   ],
+   "spans": [
+    [
+     114446,
+     114549
+    ],
+    [
+     119761,
+     119866
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 202,
+   "id": 25,
+   "status": "failed: the copies only unpack Continuous.continuousAt with Metric.continuousAt_iff; a wrapper lemma saves about 100 and costs more",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "left push Not at h_subset obtain ⟨i, hi⟩ := h_subset simp only [AlmostDisjoint, DyadicCube.interior]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 228993,
+     "stop": 229115
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 234967,
+     "stop": 235089
+    }
+   ],
+   "spans": [
+    [
+     228993,
+     229115
+    ],
+    [
+     234967,
+     235089
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 200,
+   "id": 26,
+   "status": "failed: the repeated text navigates the proof state (left / push Not / obtain / unfold); it states no fact",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "intro j simp only [x_left, DyadicCube, BoundedInterval.toSet, Set.mem_Icc] constructor",
+   "occurrences": [
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 247942,
+     "stop": 248036
+    },
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248459,
+     "stop": 248554
+    }
+   ],
+   "spans": [
+    [
+     247942,
+     248036
+    ],
+    [
+     248459,
+     248554
+    ]
+   ],
+   "theorems": [
+    "dyadicCubeLargerNotInSmaller"
+   ],
+   "chars": 173,
+   "id": 27,
+   "status": "failed: intro / simp only / constructor at the start of two membership goals; it states no fact",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x; simp only [Box.mem_toSet, Set.mem_univ, iff_true]; intro i; exact Fin.elim0 i",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 113700,
+     "stop": 113784
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 118528,
+     "stop": 118612
+    }
+   ],
+   "spans": [
+    [
+     113700,
+     113784
+    ],
+    [
+     118528,
+     118612
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 168,
+   "id": 28,
+   "status": "compiles, does not pay",
+   "attempts": 1,
+   "note": "boxes in dimension 0 are the whole space; saves 122, lemma costs 155"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Real.dist_eq, hf_zero] at h_dist have h_abs := abs_sub_lt_iff.mp h_dist linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 117887,
+     "stop": 117993
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 124559,
+     "stop": 124655
+    }
+   ],
+   "spans": [
+    [
+     117887,
+     117993
+    ],
+    [
+     124559,
+     124655
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 168,
+   "id": 29,
+   "status": "failed: the copies close different goals with linarith from local hypotheses; no statement shorter than the copies",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [DyadicCube, BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.isCube",
+     "start": 222652,
+     "stop": 222736
+    },
+    {
+     "theorem": "DyadicCube.sidelength",
+     "start": 223837,
+     "stop": 223921
+    }
+   ],
+   "spans": [
+    [
+     222652,
+     222736
+    ],
+    [
+     223837,
+     223921
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.isCube",
+    "DyadicCube.sidelength"
+   ],
+   "chars": 168,
+   "id": 30,
+   "status": "failed: a single simp only unfolding the definition; a lemma would restate the definition at greater length",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat] congr 1 rw [hp, zpow_natCast]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 231695,
+     "stop": 231803
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 237256,
+     "stop": 237364
+    }
+   ],
+   "spans": [
+    [
+     231695,
+     231803
+    ],
+    [
+     237256,
+     237364
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 168,
+   "id": 31,
+   "status": "kept",
+   "lemma": "int_mul_two_zpow_eq_int",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "same lemma as group 24"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc] at hx ⊢ have hxi := hx i",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 228763,
+     "stop": 228854
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 234737,
+     "stop": 234828
+    }
+   ],
+   "spans": [
+    [
+     228763,
+     228854
+    ],
+    [
+     234737,
+     234828
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 166,
+   "id": 32,
+   "status": "failed: simp only at hx ⊢ followed by specialising hx; it states no fact",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "obtain ⟨x, hx⟩ := h use 0 constructor · exact ⟨x, hx, x, hx, by simp⟩ · linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.diameter_eq_sqrt_sum_sq",
+     "start": 29829,
+     "stop": 29943
+    },
+    {
+     "theorem": "Box.diameter_eq_sqrt_sum_sq",
+     "start": 36815,
+     "stop": 36937
+    }
+   ],
+   "spans": [
+    [
+     29829,
+     29943
+    ],
+    [
+     36815,
+     36937
+    ]
+   ],
+   "theorems": [
+    "Box.diameter_eq_sqrt_sum_sq"
+   ],
+   "chars": 160,
+   "id": 33,
+   "status": "failed: a witness construction (use 0, the pair (x, x)) for two different set-membership goals; a lemma would need the goal's whole set as its statement and costs more than the two copies",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 85,
+   "lgg": "(IsOpen (?1 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Remark_1_2_8.U_real_isOpen",
+    "Remark_1_2_8.U_isOpen"
+   ],
+   "spans": [
+    [
+     168207,
+     168260
+    ],
+    [
+     168353,
+     168457
+    ]
+   ],
+   "chars": 144,
+   "id": 34,
+   "status": "failed: U_isOpen is already the preimage of U_real_isOpen; no common lemma",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 87,
+   "lgg": "((BoundedInterval.a (?1 (BoundedInterval.bisect x0))) = (?2 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_a",
+    "BoundedInterval.bisect_snd_a"
+   ],
+   "spans": [
+    [
+     9959,
+     10026
+    ],
+    [
+     10165,
+     10242
+    ]
+   ],
+   "chars": 136,
+   "id": 35,
+   "status": "kept",
+   "lemma": "bisect_endpoints",
+   "attempts": 1,
+   "verdict": "plumbing",
+   "note": "same lemma as group 9"
+  }
+ ],
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T18:17:15",
+ "finishedAt": "2026-12-12T18:43:56",
+ "minutes": 27,
+ "result": {
+  "before": 92564,
+  "afterProofs": 79907,
+  "lemmaChars": {
+   "BoundedInterval.bisect_endpoints": 284,
+   "BoundedInterval.bisect_length_half": 273,
+   "BoundedInterval.midpoint_mem_bisect": 362,
+   "BoundedInterval.mem_bisect_iff": 391,
+   "BoundedInterval.bisect_fst_eq_snd_length": 337,
+   "Box.diameter_set_bddAbove": 1733,
+   "Box.lt_sub_of_lt_max_sub": 167,
+   "Box.mem_subdivide": 271,
+   "Box.div_two_pow_eq_two_mul": 100,
+   "Box.side_b_eq_a_of_length_zero": 355,
+   "Lebesgue_outer_measure.Box.volume_toEReal_eq_ofReal": 192,
+   "Lebesgue_outer_measure.tsum_volume_toEReal_nonneg": 156,
+   "tsum_div_two_pow_add": 254,
+   "DyadicCube.int_mul_two_zpow_eq_int": 167,
+   "div_two_zpow_le_of_lt": 144
+  },
+  "after": 85093,
+  "shrink": 0.0807,
+  "changed": {
+   "BoundedInterval.bisect_fst_length": [
+    583,
+    24
+   ],
+   "BoundedInterval.bisect_snd_length": [
+    583,
+    24
+   ],
+   "BoundedInterval.bisect_fst_a": [
+    63,
+    22
+   ],
+   "BoundedInterval.bisect_snd_a": [
+    73,
+    26
+   ],
+   "BoundedInterval.midpoint_eq_a_add_half_length": [
+    500,
+    94
+   ],
+   "BoundedInterval.midpoint_mem_bisect_fst": [
+    483,
+    27
+   ],
+   "BoundedInterval.midpoint_mem_bisect_snd": [
+    483,
+    27
+   ],
+   "BoundedInterval.mem_bisect_snd_iff": [
+    615,
+    25
+   ],
+   "BoundedInterval.mem_bisect_fst_iff": [
+    615,
+    25
+   ],
+   "BoundedInterval.bisect_fst_eq_endpoints": [
+    362,
+    263
+   ],
+   "BoundedInterval.bisect_snd_eq_endpoints": [
+    330,
+    263
+   ],
+   "Box.diameter_nonneg": [
+    1780,
+    202
+   ],
+   "Box.dist_le_diameter": [
+    1671,
+    93
+   ],
+   "Box.BoundedInterval.exists_points_with_diff": [
+    2779,
+    2083
+   ],
+   "Box.volume_subdivide": [
+    4940,
+    3332
+   ],
+   "Box.subdivide_diameter_bound": [
+    1423,
+    1350
+   ],
+   "Box.subdivide_side_is_Icc": [
+    367,
+    307
+   ],
+   "Box.subdivide_iter_side_length": [
+    479,
+    415
+   ],
+   "Box.subdivide_one_step_nonempty": [
+    452,
+    379
+   ],
+   "Box.subdivide_iter_side_grid": [
+    1427,
+    1173
+   ],
+   "Box.volume_subdivide_iter": [
+    6968,
+    6248
+   ],
+   "Lebesgue_outer_measure.le_of_finset_cover": [
+    5008,
+    4788
+   ],
+   "Lebesgue_outer_measure.exists_cover_close": [
+    2313,
+    2055
+   ],
+   "tsum_geometric_inflate": [
+    332,
+    34
+   ],
+   "tsum_geometric_eps": [
+    233,
+    34
+   ],
+   "tsum_interval_lengths": [
+    140,
+    34
+   ],
+   "DyadicCube.nesting": [
+    7003,
+    6151
+   ],
+   "dyadicCubeLargerNotInSmaller": [
+    1502,
+    1352
+   ]
+  },
+  "newLemmas": {
+   "BoundedInterval.bisect_endpoints": "/-- The endpoints of the two halves of a bisection. -/\nlemma bisect_endpoints (I : BoundedInterval) :\n    (I.bisect.fst).a = I.a ∧ (I.bisect.fst).b = I.midpoint ∧ (I.bisect.snd).a = I.midpoint ∧\n      (I.bisect.snd).b = I.b ∧ I.midpoint = (I.a + I.b) / 2 := by\n  unfold bisect midpoint endpoints\n  cases I <;> simp [BoundedInterval.a, BoundedInterval.b]",
+   "BoundedInterval.bisect_length_half": "/-- Both halves of a bisection have half the original length. -/\nlemma bisect_length_half (I : BoundedInterval) :\n    |(I.bisect.fst)|ₗ = |I|ₗ / 2 ∧ |(I.bisect.snd)|ₗ = |I|ₗ / 2 := by\n  unfold bisect midpoint endpoints length\n  cases I <;> simp only [BoundedInterval.a, BoundedInterval.b] <;> constructor <;>\n    rw [max_div_two] <;> congr 1 <;> ring",
+   "BoundedInterval.midpoint_mem_bisect": "/-- The midpoint of a nonempty interval lies in both halves of its bisection. -/\nlemma midpoint_mem_bisect (I : BoundedInterval) (h : I.toSet.Nonempty) :\n    I.midpoint ∈ (I.bisect.fst).toSet ∧ I.midpoint ∈ (I.bisect.snd).toSet := by\n  obtain ⟨x, hx⟩ := h\n  unfold bisect midpoint endpoints toSet at *\n  cases I <;> simp only [Set.mem_Ioo, Set.mem_Icc, Set.mem_Ioc, Set.mem_Ico] at hx ⊢ <;>\n    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩",
+   "BoundedInterval.mem_bisect_iff": "/-- A point of an interval is in the left half of its bisection iff it is at most the\nmidpoint, and in the right half iff it is at least the midpoint. -/\nlemma mem_bisect_iff (I : BoundedInterval) (x : ℝ) (hx : x ∈ I.toSet) :\n    (x ∈ (I.bisect.fst).toSet ↔ x ≤ I.midpoint) ∧ (x ∈ (I.bisect.snd).toSet ↔ x ≥ I.midpoint) := by\n  unfold bisect midpoint endpoints toSet at *\n  cases I <;> simp only [Set.mem_Ioo, Set.mem_Icc, Set.mem_Ioc, Set.mem_Ico] at hx ⊢ <;>\n    exact ⟨⟨fun h => h.2, fun h => ⟨by linarith, h⟩⟩, ⟨fun h => h.1, fun h => ⟨h, by linarith⟩⟩⟩",
+   "BoundedInterval.bisect_fst_eq_snd_length": "/-- If the two halves of a bisection coincide, they have length zero. -/\nlemma bisect_fst_eq_snd_length (I : BoundedInterval) (h : I.bisect.fst = I.bisect.snd) :\n    |I.bisect.snd|ₗ = 0 := by\n  have h1 := congrArg BoundedInterval.a h\n  have h2 := congrArg BoundedInterval.b h\n  obtain ⟨e1, e2, e3, e4, -⟩ := bisect_endpoints I\n  unfold BoundedInterval.length\n  rw [show I.bisect.snd.b - I.bisect.snd.a = 0 by linarith]; simp",
+   "Box.diameter_set_bddAbove": "/-- The set of distances between points of a box is bounded above (by the sum of the side lengths). -/\nlemma diameter_set_bddAbove {d:ℕ} (B: Box d) :\n    BddAbove { r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x i - y i)^2) } := by\n  use (∑ i : Fin d, |B.side i|ₗ)\n  intro r ⟨z, hz, w, hw, hr⟩\n  -- dist z w is bounded by sum of side lengths\n  rw [hr]\n  -- z, w ∈ B.toSet means ∀ i, z i ∈ B.side i and w i ∈ B.side i\n  have hz_coord : ∀ i, z i ∈ (B.side i).toSet := by\n    intro i; exact hz i\n  have hw_coord : ∀ i, w i ∈ (B.side i).toSet := by\n    intro i; exact hw i\n  -- For each coordinate, the difference is bounded by the side length\n  have coord_bound : ∀ i, |(z - w) i| ≤ |B.side i|ₗ := by\n    intro i\n    have hz_i := hz_coord i\n    have hw_i := hw_coord i\n    -- All interval types have the same bound: |z i - w i| ≤ max (b - a) 0\n    cases h_side : B.side i with\n    | Ioo a b =>\n        simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n        simp [BoundedInterval.length]\n        left\n        rw [abs_sub_le_iff]\n        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]\n    | Icc a b =>\n        simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n        simp [BoundedInterval.length]\n        left\n        rw [abs_sub_le_iff]\n        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]\n    | Ioc a b =>\n        simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n        simp [BoundedInterval.length]\n        left\n        rw [abs_sub_le_iff]\n        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]\n    | Ico a b =>\n        simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n        simp [BoundedInterval.length]\n        left\n        rw [abs_sub_le_iff]\n        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]\n  -- Now prove that √(∑ (z i - w i)²) ≤ ∑ |B.side i|ₗ\n  have sqrt_sum_le : (∑ i, (z i - w i) ^ 2).sqrt ≤ ∑ i, |(z i - w i)| := by\n    -- ℓ² ≤ ℓ¹ norm: √(∑ xᵢ²) ≤ ∑ |xᵢ|\n    calc (∑ i, (z i - w i) ^ 2).sqrt\n        = (∑ i, |(z i - w i)| ^ 2).sqrt := by\n            congr 1; congr 1; ext i; rw [sq_abs]\n      _ ≤ ∑ i, (|(z i - w i)| ^ 2).sqrt := by\n            apply Real.sqrt_sum_le_sum_sqrt\n            intro i; exact sq_nonneg _\n      _ = ∑ i, |(z i - w i)| := by\n            congr 1; ext i\n            rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]\n  calc √(∑ i, (z i - w i) ^ 2)\n      ≤ ∑ i, |(z i - w i)| := sqrt_sum_le\n    _ = ∑ i, |(z - w) i| := by rfl\n    _ ≤ ∑ i, |B.side i|ₗ := by\n        apply Finset.sum_le_sum\n        intro i _\n        exact coord_bound i",
+   "Box.lt_sub_of_lt_max_sub": "/-- A nonnegative number below `max (b - a) 0` is below `b - a`, and then `a < b`. -/\nlemma lt_sub_of_lt_max_sub {a b t : ℝ} (ht0 : 0 ≤ t) (ht : t < max (b - a) 0) :\n    a < b ∧ t < b - a := by\n  rcases lt_max_iff.mp ht with h | h <;> constructor <;> linarith",
+   "Box.mem_subdivide": "/-- A box of a subdivision takes, in each coordinate, one half of the bisected side. -/\nlemma mem_subdivide {d : ℕ} {B B' : Box d} (h : B' ∈ B.subdivide) :\n    ∃ c : Fin d → Bool,\n      ({ side := fun i => if c i then (B.side i).bisect.snd else (B.side i).bisect.fst } : Box d) = B' := by\n  simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at h; exact h",
+   "Box.div_two_pow_eq_two_mul": "/-- `L / 2^k` is twice `L / 2^(k+1)`. -/\nlemma div_two_pow_eq_two_mul (L : ℝ) (k : ℕ) : L / 2^k = 2 * (L / 2^(k+1)) := by\n  rw [pow_succ]; ring",
+   "Box.side_b_eq_a_of_length_zero": "/-- A side of length zero of a nonempty box is a single point. -/\nlemma side_b_eq_a_of_length_zero {d : ℕ} (B : Box d) (hB : B.toSet.Nonempty) (i : Fin d)\n    (h : |B.side i|ₗ = 0) : (B.side i).b = (B.side i).a := by\n  have h_side_nonempty := Box.side_nonempty_of_nonempty B hB i\n  have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty\n  unfold BoundedInterval.length at h\n  simp only [max_eq_right_iff] at h\n  linarith",
+   "Lebesgue_outer_measure.Box.volume_toEReal_eq_ofReal": "/-- The volume of a box, as an extended real, is the coercion of its `ENNReal` volume. -/\nlemma Box.volume_toEReal_eq_ofReal {d : ℕ} (B : Box d) :\n    B.volume.toEReal = ((ENNReal.ofReal B.volume : ENNReal) : EReal) := by\n  rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]",
+   "Lebesgue_outer_measure.tsum_volume_toEReal_nonneg": "/-- A series of box volumes is nonnegative. -/\nlemma tsum_volume_toEReal_nonneg {d : ℕ} (S : ℕ → Box d) : 0 ≤ ∑' n, (S n).volume.toEReal :=\n  tsum_nonneg fun n => EReal.coe_nonneg.mpr (Box.volume_nonneg _)",
+   "tsum_div_two_pow_add": "/-- Geometric series: ∑ c/2^{n+k} = 2c/2^k -/\nlemma tsum_div_two_pow_add (c : ℝ) (k : ℕ) : ∑' n : ℕ, c / 2^(n+k) = 2 * c / 2^k := by\n  have h : (fun n : ℕ => c / 2^(n+k)) = fun n => c / 2^k * (1/2 : ℝ)^n := by\n    ext n; rw [pow_add, one_div_pow]; field_simp\n  rw [h, tsum_mul_left, tsum_geometric_two]; ring",
+   "DyadicCube.int_mul_two_zpow_eq_int": "/-- An integer times a positive integer power of two is an integer. -/\nlemma int_mul_two_zpow_eq_int (z : ℤ) {e : ℤ} (he : 0 < e) : ∃ k : ℤ, (z : ℝ) * 2^e = k := by\n  obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le he.le\n  exact ⟨z * 2^p, by simp⟩",
+   "div_two_zpow_le_of_lt": "/-- Dividing a strict inequality by a power of two. -/\nlemma div_two_zpow_le_of_lt {x y : ℝ} (n : ℤ) (h : x < y) : x / 2^n ≤ y / 2^n :=\n  le_of_lt (div_lt_div_of_pos_right h (zpow_pos (by norm_num) n))"
+  }
+ }
+}

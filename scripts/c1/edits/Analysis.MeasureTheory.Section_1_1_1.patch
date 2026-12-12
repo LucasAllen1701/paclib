@@ -1,0 +1,77 @@
+--- a/Analysis/MeasureTheory/Section_1_1_1.lean
++++ b/Analysis/MeasureTheory/Section_1_1_1.lean
+@@ -91,13 +91,16 @@
+     rw [← h] at h₂; simp [Set.mem_Icc] at h₂
+     linarith
+ 
++/-- Equal sets whose closures are closed intervals have the same endpoints. -/
++lemma endpoints_eq_of_eq {s t : Set ℝ} {a₁ b₁ a₂ b₂ : ℝ} (h : s = t) (hs : closure s = Set.Icc a₁ b₁)
++    (ht : closure t = Set.Icc a₂ b₂) (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂) : a₁ = a₂ ∧ b₁ = b₂ :=
++  Icc_eq_endpoints (by rw [← hs, ← ht, h]) h₁ h₂
++
+ /-- {name}`BoundedInterval.Ioo` cannot equal {name}`BoundedInterval.Icc` -/
+ lemma Ioo_ne_Icc {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ < b₁) (ha₂b₂ : a₂ ≤ b₂) :
+     Set.Ioo a₁ b₁ ≠ Set.Icc a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [closure_Ioo ha₁b₁.ne, isClosed_Icc.closure_eq] at h_cl
+-  obtain ⟨ha, hb⟩ := Icc_eq_endpoints h_cl (le_of_lt ha₁b₁) ha₂b₂
++  obtain ⟨ha, hb⟩ := endpoints_eq_of_eq h (closure_Ioo ha₁b₁.ne) isClosed_Icc.closure_eq (le_of_lt ha₁b₁) ha₂b₂
+   have : a₂ ∉ Set.Ioo a₁ b₁ := by simp [Set.mem_Ioo]; intro; linarith
+   have : a₂ ∈ Set.Icc a₂ b₂ := by simp [Set.mem_Icc, ha₂b₂]
+   rw [← h] at this
+@@ -107,9 +110,7 @@
+ lemma Ioo_ne_Ioc {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ < b₁) (ha₂b₂ : a₂ < b₂) :
+     Set.Ioo a₁ b₁ ≠ Set.Ioc a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [closure_Ioo ha₁b₁.ne, closure_Ioc ha₂b₂.ne] at h_cl
+-  obtain ⟨_, hb⟩ := Icc_eq_endpoints h_cl (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
++  obtain ⟨_, hb⟩ := endpoints_eq_of_eq h (closure_Ioo ha₁b₁.ne) (closure_Ioc ha₂b₂.ne) (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
+   have : b₂ ∈ Set.Ioc a₂ b₂ := ⟨ha₂b₂, le_refl b₂⟩
+   rw [← h] at this
+   simp [Set.mem_Ioo] at this
+@@ -119,9 +120,7 @@
+ lemma Ioo_ne_Ico {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ < b₁) (ha₂b₂ : a₂ < b₂) :
+     Set.Ioo a₁ b₁ ≠ Set.Ico a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [closure_Ioo ha₁b₁.ne, closure_Ico ha₂b₂.ne] at h_cl
+-  obtain ⟨ha, _⟩ := Icc_eq_endpoints h_cl (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
++  obtain ⟨ha, _⟩ := endpoints_eq_of_eq h (closure_Ioo ha₁b₁.ne) (closure_Ico ha₂b₂.ne) (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
+   have : a₂ ∈ Set.Ico a₂ b₂ := ⟨le_refl a₂, ha₂b₂⟩
+   rw [← h] at this
+   simp [Set.mem_Ioo] at this
+@@ -131,9 +130,7 @@
+ lemma Ioc_ne_Ico {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ < b₁) (ha₂b₂ : a₂ < b₂) :
+     Set.Ioc a₁ b₁ ≠ Set.Ico a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [closure_Ioc ha₁b₁.ne, closure_Ico ha₂b₂.ne] at h_cl
+-  obtain ⟨_, hb⟩ := Icc_eq_endpoints h_cl (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
++  obtain ⟨_, hb⟩ := endpoints_eq_of_eq h (closure_Ioc ha₁b₁.ne) (closure_Ico ha₂b₂.ne) (le_of_lt ha₁b₁) (le_of_lt ha₂b₂)
+   have : b₁ ∈ Set.Ioc a₁ b₁ := ⟨ha₁b₁, le_refl b₁⟩
+   rw [h] at this
+   simp [Set.mem_Ico] at this
+@@ -143,9 +140,7 @@
+ lemma Icc_ne_Ioc {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ ≤ b₁) (ha₂b₂ : a₂ < b₂) :
+     Set.Icc a₁ b₁ ≠ Set.Ioc a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [isClosed_Icc.closure_eq, closure_Ioc ha₂b₂.ne] at h_cl
+-  obtain ⟨ha, _⟩ := Icc_eq_endpoints h_cl ha₁b₁ (le_of_lt ha₂b₂)
++  obtain ⟨ha, _⟩ := endpoints_eq_of_eq h isClosed_Icc.closure_eq (closure_Ioc ha₂b₂.ne) ha₁b₁ (le_of_lt ha₂b₂)
+   have : a₁ ∈ Set.Icc a₁ b₁ := by simp [Set.mem_Icc, ha₁b₁]
+   rw [h] at this
+   simp [Set.mem_Ioc] at this
+@@ -155,9 +150,7 @@
+ lemma Icc_ne_Ico {a₁ b₁ a₂ b₂ : ℝ} (ha₁b₁ : a₁ ≤ b₁) (ha₂b₂ : a₂ < b₂) :
+     Set.Icc a₁ b₁ ≠ Set.Ico a₂ b₂ := by
+   intro h
+-  have h_cl := congr_arg closure h
+-  rw [isClosed_Icc.closure_eq, closure_Ico ha₂b₂.ne] at h_cl
+-  obtain ⟨_, hb⟩ := Icc_eq_endpoints h_cl ha₁b₁ (le_of_lt ha₂b₂)
++  obtain ⟨_, hb⟩ := endpoints_eq_of_eq h isClosed_Icc.closure_eq (closure_Ico ha₂b₂.ne) ha₁b₁ (le_of_lt ha₂b₂)
+   have : b₁ ∈ Set.Icc a₁ b₁ := by simp [Set.mem_Icc, ha₁b₁]
+   rw [h] at this
+   simp [Set.mem_Ico] at this
