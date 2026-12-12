@@ -325,6 +325,13 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 ### M1. Proof level: compression only
 - **M1a.** `have`/`show` normal form via hoisting and CSE within a single proof (§5.3), with `--flatten` as an option; results reported for both modes. No library learning yet.
 - **M1b.** Abstraction sleep with Stitch across the corpus (§5.4): learned abstractions and learned patterns emitted as Lean theorems; proofs rewritten to use them.
+- **M1d. Corpus study** (risk R8): rerun M1c (tactic-level compression with the compile check, and its optimistic bound) and the M4a Stage A census, unchanged, on less curated corpora: Tao's *Analysis I* companion (`teorth/analysis`), Mathlib's `Archive/` and `Counterexamples/`, optionally `compfiles`, and the Euclid–Euler original proof (reported separately, not counted). Each corpus is pinned by repository URL and commit and fetched by the scripts; only our edits and results are committed. Theorems whose proof contains `sorry` or depends on a sorried declaration are excluded. Same metric as M1c.
+  - **Decision bar for M1d** (fixed 2026-12-12, before the first run):
+    - *Gate:* every kept abstraction and every rewritten proof compiles, also in CI.
+    - *CORPUS IS THE LIMIT (pass)* if, on at least one non-Mathlib corpus with 500 or more proved theorems: (1) M1c net saving of at least 3%; (2) at least 5 kept abstractions used in 2 or more files; (3) at least 5 of the top 10 judged real mathematics or a real proof technique rather than plumbing.
+    - *METHOD IS THE LIMIT (fail)* if every corpus's M1c net saving is under 1%.
+    - *INCONCLUSIVE* otherwise. A corpus with fewer than 500 proved theorems is reported but is too small to decide on its own.
+    - M4a Stage B runs on a corpus only if the median proof length of its family members is at least 100 characters.
 - **Exit:** measurable source-size reduction on both corpora, 100% of output kernel-checked, and a readable sample of learned entries.
 
 ### M2. Proof level: wake
