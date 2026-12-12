@@ -335,6 +335,17 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     - M4a Stage B runs on a corpus only if the median proof length of its family members is at least 100 characters.
 - **Exit:** measurable source-size reduction on both corpora, 100% of output kernel-checked, and a readable sample of learned entries.
 
+### C1. Lemma-suggester test (clean-up assistant)
+- **What it tests.** Whether the Euclid–Euler clean-up (42%: two parts of a proof compute the same fact, so state that fact as a lemma) can be done systematically. A script (`scripts/c1/flag.py`, reusing existing code only) **flags** groups of repeated proof structure: (a) M4a Stage A census families; (b) M1c sequence candidates with 2 or more occurrences in one file, including two in one proof, each at least 80 characters of tactic text. Files are scored by the proof characters (M1c metric) in their flagged groups. Claude Code then **suggests**, by a fixed protocol, one lemma per group, states and proves it, and re-proves the group's members from it; Lean checks everything. Building an automatic tool is not part of C1; C1 decides whether it is worth building.
+- **Sample** (fixed by rule before any suggestion, committed as `scripts/c1/files.txt`): the 8 highest-scoring files of each of *Analysis I*, Archive + Counterexamples and compfiles (24 files; M1d's pinned commits), skipping files whose flagged text is under 500 characters. Plus `CaseStudies/EuclidEuler/Original.lean` as a calibration file, reported separately and not counted.
+- **Protocol per file.** Work only on flagged groups; one lemma (statement + proof) per group; every member re-proved actually uses it. Every original theorem keeps its name and exact statement (checked with a Check file: `example : <old statement> := New.name`), and the file compiles. No other golfing; no stronger automation (`grind`, `aesop`, `nlinarith` hint lists) except inside the new lemma's own proof. At most 3 attempts per group and 45 minutes per file; a failed group is reverted and recorded with its reason. Only patches against the pinned commits are committed.
+- **Metric** (SPEC §5.1): per file, proof characters of all its theorems before, and after including the new lemmas' full declarations (statement and proof). Shrink = (before − after) / before. Also groups flagged, groups with a compiling suggestion, and a verdict per new lemma: mathematics / proof technique / plumbing.
+- **Decision bar for C1** (fixed 2026-12-12, before the run):
+  - *Gate:* every changed file compiles with all original statements unchanged, also in CI.
+  - *PASS* (worth building the tool) if: at least 8 of the 24 files shrink by 10% or more; at least half of all flagged groups get a compiling suggestion; and at least half of the kept lemmas are judged mathematics or a proof technique.
+  - *FAIL* (stop paclib) if fewer than 4 of the 24 files shrink by 5% or more, or fewer than a quarter of the groups get a compiling suggestion.
+  - *INCONCLUSIVE* otherwise.
+
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.
 - Library as a typed grammar; best-first type-directed search (§5.5) without a recognition model.
