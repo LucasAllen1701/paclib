@@ -72,3 +72,7 @@ jobs:
         run: lake exe cache get
       - name: Every proof rewritten with a corpus's learned tactics still compiles (M1d)
         run: scripts/m1d/check.sh
+        env:
+          M1C_JOBS: 3
+          M4A_JOBS: 3
+          JOBS: 3

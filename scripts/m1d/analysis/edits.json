@@ -1,0 +1,2468 @@
+[
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Box.sdiff",
+"start": 37868,
+"stop": 37986,
+"before": "simp only [Set.mem_sdiff, Box.mem_toSet, Set.mem_iUnion, Finset.mem_image, Finset.mem_univ,\n    true_and, exists_prop]",
+"call": "pac_simp_mem_image [Set.mem_sdiff, Box.mem_toSet, Set.mem_iUnion, exists_prop]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Box.sdiff",
+"start": 38101,
+"stop": 38134,
+"before": "by_contra hc\n      push Not at hc",
+"call": "pac_by_contr_Not hc",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Box.translate",
+"start": 42514,
+"stop": 42553,
+"before": "rw [Set.mem_singleton_iff.mp hb] at hab",
+"call": "pac_rw_mp hb hab",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "IsElementary.translate",
+"start": 43260,
+"stop": 43299,
+"before": "rw [Set.mem_singleton_iff.mp hw] at hzw",
+"call": "pac_rw_mp hw hzw",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "IsElementary.translate",
+"start": 43642,
+"stop": 43681,
+"before": "rw [Set.mem_singleton_iff.mp hw] at hzw",
+"call": "pac_rw_mp hw hzw",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Box.volume_of_translate",
+"start": 80965,
+"stop": 81004,
+"before": "rw [Set.mem_singleton_iff.mp hb] at hab",
+"call": "pac_rw_mp hb hab",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Set.translate_inj",
+"start": 81752,
+"stop": 81791,
+"before": "rw [Set.mem_singleton_iff.mp hb] at hab",
+"call": "pac_rw_mp hb hab",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_1",
+"theorem": "Set.translate_inj",
+"start": 82026,
+"stop": 82065,
+"before": "rw [Set.mem_singleton_iff.mp hb] at hab",
+"call": "pac_rw_mp hb hab",
+"abstraction": "pac_rw_mp"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_2",
+"theorem": "EuclideanSpace'.norm_prod_equiv_symm",
+"start": 67859,
+"stop": 67885,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_2",
+"theorem": "EuclideanSpace'.norm_prod_equiv_symm",
+"start": 68102,
+"stop": 68128,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_3",
+"theorem": "RiemannIntegrable.bounded",
+"start": 29887,
+"stop": 29932,
+"before": "by_contra h_not_lt\n      push Not at h_not_lt",
+"call": "pac_by_contr_Not h_not_lt",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_3",
+"theorem": "RiemannIntegrable.bounded",
+"start": 30354,
+"stop": 30401,
+"before": "by_contra h_not_pos\n      push Not at h_not_pos",
+"call": "pac_by_contr_Not h_not_pos",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_1_3",
+"theorem": "RiemannIntegrable.bounded",
+"start": 31224,
+"stop": 31273,
+"before": "by_contra h_unbounded\n    push Not at h_unbounded",
+"call": "pac_by_contr_Not h_unbounded",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_0",
+"theorem": "hasSum_indicator_top_of_infinite",
+"start": 42409,
+"stop": 42435,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_0",
+"theorem": "tsum_volume_finset_eq",
+"start": 54888,
+"stop": 54917,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_0",
+"theorem": "Countable.Lebesgue_measure",
+"start": 70741,
+"stop": 70956,
+"before": "apply tsum_nonneg\n      intro n\n      exact EReal.coe_nonneg.mpr (by\n        unfold Box.volume\n        apply Finset.prod_nonneg\n        intro i _\n        unfold BoundedInterval.length\n        exact le_max_right _ _)",
+"call": "pac_apply_tsum_nonneg n i",
+"abstraction": "pac_apply_tsum_nonneg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_0",
+"theorem": "Countable.Lebesgue_measure",
+"start": 72159,
+"stop": 72374,
+"before": "apply tsum_nonneg\n      intro n\n      exact EReal.coe_nonneg.mpr (by\n        unfold Box.volume\n        apply Finset.prod_nonneg\n        intro i _\n        unfold BoundedInterval.length\n        exact le_max_right _ _)",
+"call": "pac_apply_tsum_nonneg n i",
+"abstraction": "pac_apply_tsum_nonneg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_length",
+"start": 8158,
+"stop": 8206,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_length",
+"start": 8361,
+"stop": 8409,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_length",
+"start": 8507,
+"stop": 8555,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_length",
+"start": 8653,
+"stop": 8701,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_snd_length",
+"start": 9012,
+"stop": 9060,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_snd_length",
+"start": 9215,
+"stop": 9263,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_snd_length",
+"start": 9361,
+"stop": 9409,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_snd_length",
+"start": 9507,
+"stop": 9555,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+"start": 10510,
+"stop": 10567,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢",
+"call": "pac_simp_a at h ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+"start": 10635,
+"stop": 10692,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢",
+"call": "pac_simp_a at h ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+"start": 10760,
+"stop": 10817,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢",
+"call": "pac_simp_a at h ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+"start": 10885,
+"stop": 10942,
+"before": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢",
+"call": "pac_simp_a at h ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_mem_bisect_fst",
+"start": 11253,
+"stop": 11296,
+"before": "unfold bisect midpoint endpoints toSet at *",
+"call": "pac_unfold_bisect",
+"abstraction": "pac_unfold_bisect"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.midpoint_mem_bisect_snd",
+"start": 12033,
+"stop": 12076,
+"before": "unfold bisect midpoint endpoints toSet at *",
+"call": "pac_unfold_bisect",
+"abstraction": "pac_unfold_bisect"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_snd_iff",
+"start": 12777,
+"stop": 12820,
+"before": "unfold bisect midpoint endpoints toSet at *",
+"call": "pac_unfold_bisect",
+"abstraction": "pac_unfold_bisect"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_snd_iff",
+"start": 12889,
+"stop": 12928,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_snd_iff",
+"start": 13060,
+"stop": 13099,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_snd_iff",
+"start": 13231,
+"stop": 13270,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_snd_iff",
+"start": 13402,
+"stop": 13441,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_fst_iff",
+"start": 13738,
+"stop": 13781,
+"before": "unfold bisect midpoint endpoints toSet at *",
+"call": "pac_unfold_bisect",
+"abstraction": "pac_unfold_bisect"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_fst_iff",
+"start": 13850,
+"stop": 13889,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_fst_iff",
+"start": 14021,
+"stop": 14060,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_fst_iff",
+"start": 14192,
+"stop": 14231,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.mem_bisect_fst_iff",
+"start": 14363,
+"stop": 14402,
+"before": "simp only [Set.mem_Icc]\n    constructor",
+"call": "pac_simp_mem_Icc3",
+"abstraction": "pac_simp_mem_Icc3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_eq_endpoints",
+"start": 14920,
+"stop": 15008,
+"before": "simp only [bisect, endpoints, midpoint, BoundedInterval.a, BoundedInterval.b] at ha' hm'",
+"call": "pac_simp_a [bisect, endpoints, midpoint] at ha' hm'",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_snd_eq_endpoints",
+"start": 15766,
+"stop": 15858,
+"before": "simp only [bisect, endpoints, midpoint, BoundedInterval.a, BoundedInterval.b] at hm' hb' ⊢",
+"call": "pac_simp_a [bisect, endpoints, midpoint] at hm' hb' ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "BoundedInterval.bisect_fst_eq_snd_shift",
+"start": 16441,
+"stop": 16529,
+"before": "simp only [bisect, endpoints, midpoint, BoundedInterval.a, BoundedInterval.b] at ha' ⊢",
+"call": "pac_simp_a [bisect, endpoints, midpoint] at ha' ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 17916,
+"stop": 18056,
+"before": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i\n            simp [BoundedInterval.length]\n            left\n            rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hy_i hz_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 18160,
+"stop": 18300,
+"before": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i\n            simp [BoundedInterval.length]\n            left\n            rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hy_i hz_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 18404,
+"stop": 18544,
+"before": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i\n            simp [BoundedInterval.length]\n            left\n            rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hy_i hz_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 18648,
+"stop": 18788,
+"before": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i\n            simp [BoundedInterval.length]\n            left\n            rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hy_i hz_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 19288,
+"stop": 19302,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_nonneg",
+"start": 19568,
+"stop": 19582,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 21316,
+"stop": 21450,
+"before": "simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n          simp [BoundedInterval.length]\n          left\n          rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hz_i hw_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 21548,
+"stop": 21682,
+"before": "simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n          simp [BoundedInterval.length]\n          left\n          rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hz_i hw_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 21780,
+"stop": 21914,
+"before": "simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n          simp [BoundedInterval.length]\n          left\n          rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hz_i hw_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 22012,
+"stop": 22146,
+"before": "simp [BoundedInterval.toSet, h_side] at hz_i hw_i\n          simp [BoundedInterval.length]\n          left\n          rw [abs_sub_le_iff]",
+"call": "pac_simp_toSet h_side hz_i hw_i",
+"abstraction": "pac_simp_toSet"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 22542,
+"stop": 22556,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.dist_le_diameter",
+"start": 22762,
+"stop": 22776,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.BoundedInterval.exists_points_with_diff",
+"start": 23798,
+"stop": 23870,
+"before": "simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos",
+"call": "pac_simp_a [length] at ht h_len_pos",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.BoundedInterval.exists_points_with_diff",
+"start": 24380,
+"stop": 24452,
+"before": "simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos",
+"call": "pac_simp_a [length] at ht h_len_pos",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.BoundedInterval.exists_points_with_diff",
+"start": 25304,
+"stop": 25376,
+"before": "simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos",
+"call": "pac_simp_a [length] at ht h_len_pos",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.BoundedInterval.exists_points_with_diff",
+"start": 26199,
+"stop": 26271,
+"before": "simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos",
+"call": "pac_simp_a [length] at ht h_len_pos",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 32064,
+"stop": 32093,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 32527,
+"stop": 32556,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 34856,
+"stop": 34870,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 35312,
+"stop": 35341,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 35833,
+"stop": 35862,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 36296,
+"stop": 36325,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_eq_sqrt_sum_sq",
+"start": 36564,
+"stop": 36593,
+"before": "simp [BoundedInterval.length]",
+"call": "pac_simp_length",
+"abstraction": "pac_simp_length"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide",
+"start": 44830,
+"stop": 44996,
+"before": "simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,\n            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]",
+"call": "pac_simp_a [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, hab]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide",
+"start": 45290,
+"stop": 45456,
+"before": "simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,\n            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]",
+"call": "pac_simp_a [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, hab]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide",
+"start": 45750,
+"stop": 45916,
+"before": "simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,\n            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]",
+"call": "pac_simp_a [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, hab]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide",
+"start": 46210,
+"stop": 46376,
+"before": "simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,\n            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]",
+"call": "pac_simp_a [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, hab]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_diameter_bound",
+"start": 47646,
+"stop": 47708,
+"before": "simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB'",
+"call": "pac_simp_mem_image at hB'",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_side_is_Icc",
+"start": 50566,
+"stop": 50639,
+"before": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'",
+"call": "pac_simp_mem_image [subdivide] at hB'",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_side_is_Icc",
+"start": 51749,
+"stop": 51807,
+"before": "simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'",
+"call": "pac_simp_subdivide_iter hB'",
+"abstraction": "pac_simp_subdivide_iter"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_side_length",
+"start": 52312,
+"stop": 52370,
+"before": "simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'",
+"call": "pac_simp_subdivide_iter hB'",
+"abstraction": "pac_simp_subdivide_iter"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_side_length",
+"start": 52445,
+"stop": 52522,
+"before": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'_sub",
+"call": "pac_simp_mem_image [subdivide] at hB'_sub",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_one_step_nonempty",
+"start": 52937,
+"stop": 52999,
+"before": "simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB'",
+"call": "pac_simp_mem_image at hB'",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_nonempty",
+"start": 53806,
+"stop": 53864,
+"before": "simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'",
+"call": "pac_simp_subdivide_iter hB'",
+"abstraction": "pac_simp_subdivide_iter"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_side_grid",
+"start": 54559,
+"stop": 54617,
+"before": "simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'",
+"call": "pac_simp_subdivide_iter hB'",
+"abstraction": "pac_simp_subdivide_iter"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_side_grid",
+"start": 54722,
+"stop": 54799,
+"before": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'_sub",
+"call": "pac_simp_mem_image [subdivide] at hB'_sub",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 57190,
+"stop": 57216,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 57587,
+"stop": 57668,
+"before": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hs₁ hs₂",
+"call": "pac_simp_mem_image [subdivide] at hs₁ hs₂",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 59685,
+"stop": 59768,
+"before": "simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at ha hb ⊢",
+"call": "pac_simp_a [h_side₁, h_side₂] at ha hb ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 61674,
+"stop": 61767,
+"before": "simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢",
+"call": "pac_simp_a [h_side₁, h_side₂] at h1a h2a h1b h2b ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 66036,
+"stop": 66129,
+"before": "simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢",
+"call": "pac_simp_a [h_side₁, h_side₂] at h1a h2a h1b h2b ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.volume_subdivide_iter",
+"start": 68920,
+"stop": 69003,
+"before": "simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at ha hb ⊢",
+"call": "pac_simp_a [h_side₁, h_side₂] at ha hb ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.diameter_subdivide_iter",
+"start": 69478,
+"stop": 69536,
+"before": "simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'",
+"call": "pac_simp_subdivide_iter hB'",
+"abstraction": "pac_simp_subdivide_iter"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.subdivide_iter_covers",
+"start": 76687,
+"stop": 76753,
+"before": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and]",
+"call": "pac_simp_mem_image [subdivide]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Lebesgue_outer_measure.le_of_finset_cover",
+"start": 88785,
+"stop": 88811,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Lebesgue_outer_measure.exists_cover_close",
+"start": 91559,
+"stop": 91788,
+"before": "apply tsum_nonneg\n        intro n\n        exact EReal.coe_nonneg.mpr (by\n          unfold Box.volume\n          apply Finset.prod_nonneg\n          intro i _\n          unfold BoundedInterval.length\n          exact le_max_right _ _)",
+"call": "pac_apply_tsum_nonneg n i",
+"abstraction": "pac_apply_tsum_nonneg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Lebesgue_outer_measure.exists_cover_close",
+"start": 93006,
+"stop": 93057,
+"before": "by_contra h_not_exists\n    push Not at h_not_exists",
+"call": "pac_by_contr_Not h_not_exists",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Lebesgue_outer_measure.exists_cover_close",
+"start": 93959,
+"stop": 94188,
+"before": "apply tsum_nonneg\n        intro n\n        exact EReal.coe_nonneg.mpr (by\n          unfold Box.volume\n          apply Finset.prod_nonneg\n          intro i _\n          unfold BoundedInterval.length\n          exact le_max_right _ _)",
+"call": "pac_apply_tsum_nonneg n i",
+"abstraction": "pac_apply_tsum_nonneg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.inflate",
+"start": 115498,
+"stop": 115586,
+"before": "simp only [B', BoundedInterval.toSet, Set.mem_Ioo, BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a [B', BoundedInterval.toSet, Set.mem_Ioo]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.inflate",
+"start": 115882,
+"stop": 115946,
+"before": "simp only [BoundedInterval.toSet, hside, Set.mem_Icc] at hxi ⊢",
+"call": "pac_simp_mem_Icc [hside] at hxi ⊢",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.inflate",
+"start": 116710,
+"stop": 116782,
+"before": "simp only [BoundedInterval.length, BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a [BoundedInterval.length]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 119626,
+"stop": 119640,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 120320,
+"stop": 120392,
+"before": "simp only [lengths, Finset.mem_image, Finset.mem_univ, true_and] at this",
+"call": "pac_simp_mem_image [lengths] at this",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 121322,
+"stop": 121378,
+"before": "simp only [B', BoundedInterval.toSet, Set.mem_Icc] at hx",
+"call": "pac_simp_mem_Icc [B'] at hx",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 122103,
+"stop": 122204,
+"before": "simp only [BoundedInterval.toSet, Set.mem_Ioo, hside, BoundedInterval.a, BoundedInterval.b] at hx ⊢",
+"call": "pac_simp_a [BoundedInterval.toSet, Set.mem_Ioo, hside] at hx ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 122291,
+"stop": 122392,
+"before": "simp only [BoundedInterval.toSet, Set.mem_Icc, hside, BoundedInterval.a, BoundedInterval.b] at hx ⊢",
+"call": "pac_simp_a [BoundedInterval.toSet, Set.mem_Icc, hside] at hx ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 122479,
+"stop": 122580,
+"before": "simp only [BoundedInterval.toSet, Set.mem_Ioc, hside, BoundedInterval.a, BoundedInterval.b] at hx ⊢",
+"call": "pac_simp_a [BoundedInterval.toSet, Set.mem_Ioc, hside] at hx ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 122667,
+"stop": 122768,
+"before": "simp only [BoundedInterval.toSet, Set.mem_Ico, hside, BoundedInterval.a, BoundedInterval.b] at hx ⊢",
+"call": "pac_simp_a [BoundedInterval.toSet, Set.mem_Ico, hside] at hx ⊢",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 123145,
+"stop": 123159,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 123168,
+"stop": 123240,
+"before": "simp only [BoundedInterval.length, BoundedInterval.a, BoundedInterval.b]",
+"call": "pac_simp_a [BoundedInterval.length]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 126696,
+"stop": 126752,
+"before": "simp only [B', BoundedInterval.toSet, Set.mem_Icc] at hy",
+"call": "pac_simp_mem_Icc [B'] at hy",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 127215,
+"stop": 127297,
+"before": "simp only [BoundedInterval.length, BoundedInterval.a, BoundedInterval.b, sub_self]",
+"call": "pac_simp_a [BoundedInterval.length, sub_self]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "Box.shrink_to_closed",
+"start": 127523,
+"stop": 127592,
+"before": "simp only [B', BoundedInterval.toSet, Set.mem_Icc, le_refl, and_self]",
+"call": "pac_simp_mem_Icc [B', le_refl, and_self]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "IsElementary.iUnion_boxes",
+"start": 128453,
+"stop": 128517,
+"before": "simp only [S, Finset.mem_image, Finset.mem_univ, true_and] at hE",
+"call": "pac_simp_mem_image [S] at hE",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "IsElementary.iUnion_boxes",
+"start": 128651,
+"stop": 128725,
+"before": "simp only [S, Set.mem_iUnion, Finset.mem_image, Finset.mem_univ, true_and]",
+"call": "pac_simp_mem_image [S, Set.mem_iUnion]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "EReal.tsum_le_of_sum_range_le",
+"start": 207510,
+"stop": 207566,
+"before": "let g : ℕ → ENNReal := fun n => ENNReal.ofReal (f n)",
+"call": "pac_let_ENNReal g n f",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.isCube",
+"start": 222652,
+"stop": 222736,
+"before": "simp only [DyadicCube, BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]",
+"call": "pac_simp_a [DyadicCube, BoundedInterval.length]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.isCube",
+"start": 222873,
+"stop": 222945,
+"before": "simp only [zpow_neg, ← sub_div]; norm_cast; simp [add_sub_cancel_left]",
+"call": "pac_simp_zpow_neg",
+"abstraction": "pac_simp_zpow_neg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.sidelength",
+"start": 223837,
+"stop": 223921,
+"before": "simp only [DyadicCube, BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]",
+"call": "pac_simp_a [DyadicCube, BoundedInterval.length]",
+"abstraction": "pac_simp_a"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.sidelength",
+"start": 224014,
+"stop": 224086,
+"before": "simp only [zpow_neg, ← sub_div]; norm_cast; simp [add_sub_cancel_left]",
+"call": "pac_simp_zpow_neg",
+"abstraction": "pac_simp_zpow_neg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.almost_disjoint_same_scale",
+"start": 225442,
+"stop": 225535,
+"before": "simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]",
+"call": "pac_simp_mem_inter_iff5",
+"abstraction": "pac_simp_mem_inter_iff5"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.cover_univ",
+"start": 226854,
+"stop": 226912,
+"before": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc]",
+"call": "pac_simp_mem_Icc [DyadicCube]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.nesting",
+"start": 228763,
+"stop": 228831,
+"before": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc] at hx ⊢",
+"call": "pac_simp_mem_Icc [DyadicCube] at hx ⊢",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.nesting",
+"start": 229134,
+"stop": 229227,
+"before": "simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]",
+"call": "pac_simp_mem_inter_iff5",
+"abstraction": "pac_simp_mem_inter_iff5"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.nesting",
+"start": 234737,
+"stop": 234805,
+"before": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc] at hx ⊢",
+"call": "pac_simp_mem_Icc [DyadicCube] at hx ⊢",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "DyadicCube.nesting",
+"start": 235108,
+"stop": 235201,
+"before": "simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]",
+"call": "pac_simp_mem_inter_iff5",
+"abstraction": "pac_simp_mem_inter_iff5"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "IsOpen.exists_dyadic_cube_subset",
+"start": 240735,
+"stop": 240793,
+"before": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc]",
+"call": "pac_simp_mem_Icc [DyadicCube]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "IsOpen.exists_dyadic_cube_subset",
+"start": 241670,
+"stop": 241747,
+"before": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc, h_zpow] at hyi_mem",
+"call": "pac_simp_mem_Icc [DyadicCube, h_zpow] at hyi_mem",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeContaining_mem",
+"start": 244635,
+"stop": 244715,
+"before": "simp only [dyadicCubeContaining, DyadicCube, BoundedInterval.toSet, Set.mem_Icc]",
+"call": "pac_simp_mem_Icc [dyadicCubeContaining, DyadicCube]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeLargerNotInSmaller",
+"start": 247954,
+"stop": 248020,
+"before": "simp only [x_left, DyadicCube, BoundedInterval.toSet, Set.mem_Icc]",
+"call": "pac_simp_mem_Icc [x_left, DyadicCube]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeLargerNotInSmaller",
+"start": 248471,
+"stop": 248538,
+"before": "simp only [x_right, DyadicCube, BoundedInterval.toSet, Set.mem_Icc]",
+"call": "pac_simp_mem_Icc [x_right, DyadicCube]",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeLargerNotInSmaller",
+"start": 248851,
+"stop": 248950,
+"before": "simp only [x_left, x_right, DyadicCube, BoundedInterval.toSet, Set.mem_Icc] at h_left_in h_right_in",
+"call": "pac_simp_mem_Icc [x_left, x_right, DyadicCube] at h_left_in h_right_in",
+"abstraction": "pac_simp_mem_Icc"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeLargerNotInSmaller",
+"start": 249396,
+"stop": 249468,
+"before": "simp only [zpow_neg, ← sub_div]; norm_cast; simp [add_sub_cancel_left]",
+"call": "pac_simp_zpow_neg",
+"abstraction": "pac_simp_zpow_neg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "dyadicCubeLargerNotInSmaller",
+"start": 249609,
+"stop": 249681,
+"before": "simp only [zpow_neg, ← sub_div]; norm_cast; simp [add_sub_cancel_left]",
+"call": "pac_simp_zpow_neg",
+"abstraction": "pac_simp_zpow_neg"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_2_1",
+"theorem": "IsOpen.eq_union_boxes",
+"start": 255109,
+"stop": 255148,
+"before": "by_contra hlt\n          push Not at hlt",
+"call": "pac_by_contr_Not hlt",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "EReal.indicator_nonneg'",
+"start": 4130,
+"stop": 4252,
+"before": "simp only [EReal.indicator, Real.EReal_fun]\n  exact EReal.coe_nonneg.mpr (Set.indicator_nonneg (fun _ _ => zero_le_one) x)",
+"call": "pac_simp_indicator x",
+"abstraction": "pac_simp_indicator"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.smul",
+"start": 4615,
+"stop": 4671,
+"before": "simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "RealSimpleFunction.smul",
+"start": 6503,
+"stop": 6559,
+"before": "simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.smul",
+"start": 6927,
+"stop": 6983,
+"before": "simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.conj",
+"start": 7587,
+"stop": 7661,
+"before": "simp only [Complex.conj_fun, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Complex.conj_fun]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.IntegralWellDef.atom_pairwiseDisjoint",
+"start": 9872,
+"stop": 9901,
+"before": "by_contra h\n    push Not at h",
+"call": "pac_by_contr_Not h",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_lt",
+"start": 14043,
+"stop": 14058,
+"before": "congr 1; ext j'",
+"call": "pac_congr j'",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E",
+"start": 16342,
+"stop": 16357,
+"before": "congr 1; ext j'",
+"call": "pac_congr j'",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E'",
+"start": 17345,
+"stop": 17360,
+"before": "congr 1; ext j'",
+"call": "pac_congr j'",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "UnsignedSimpleFunction.indicator",
+"start": 52634,
+"stop": 52711,
+"before": "simp only [Function.comp_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Function.comp_apply]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "RealSimpleFunction.DisjointRepr.sum_indicator_eq_atomValue",
+"start": 55150,
+"stop": 55176,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "RealSimpleFunction.DisjointRepr.eq_sum_atomValue_indicator",
+"start": 55991,
+"stop": 56047,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.re",
+"start": 61317,
+"stop": 61394,
+"before": "simp only [Complex.re_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Complex.re_fun, heq]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.re",
+"start": 61519,
+"stop": 61533,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.im",
+"start": 62060,
+"stop": 62137,
+"before": "simp only [Complex.im_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Complex.im_fun, heq]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.im",
+"start": 62262,
+"stop": 62276,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "RealSimpleFunction.indicator",
+"start": 66448,
+"stop": 66504,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_1",
+"theorem": "ComplexSimpleFunction.indicator",
+"start": 66790,
+"stop": 66846,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "UnsignedSimpleFunction.unsigned",
+"start": 88245,
+"stop": 88301,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "UnsignedSimpleFunction.unsigned",
+"start": 88426,
+"stop": 88550,
+"before": "simp only [EReal.indicator, Real.EReal_fun]\n    exact EReal.coe_nonneg.mpr (Set.indicator_nonneg (fun _ _ => zero_le_one) x)",
+"call": "pac_simp_indicator x",
+"abstraction": "pac_simp_indicator"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "tsum_two_thirds_geometric",
+"start": 98214,
+"stop": 98228,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "tsum_tail_bound",
+"start": 98791,
+"stop": 98805,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "tsum_tail_bound",
+"start": 98933,
+"stop": 98947,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "floor_two_mul_odd_ge",
+"start": 99530,
+"stop": 99632,
+"before": "have hfloor := Nat.floor_le hz\n      apply Nat.le_floor\n      simp only [Nat.cast_mul, Nat.cast_ofNat]",
+"call": "pac_have_floor_le hfloor hz",
+"abstraction": "pac_have_floor_le"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "floor_two_mul_eq_of_mod_eq",
+"start": 102142,
+"stop": 102248,
+"before": "have hfloor := Nat.floor_le hx\n        apply Nat.le_floor\n        simp only [Nat.cast_mul, Nat.cast_ofNat]",
+"call": "pac_have_floor_le hfloor hx",
+"abstraction": "pac_have_floor_le"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "floor_two_mul_eq_of_mod_eq",
+"start": 102410,
+"stop": 102516,
+"before": "have hfloor := Nat.floor_le hy\n        apply Nat.le_floor\n        simp only [Nat.cast_mul, Nat.cast_ofNat]",
+"call": "pac_have_floor_le hfloor hy",
+"abstraction": "pac_have_floor_le"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryDigit_first_diff",
+"start": 112140,
+"stop": 112183,
+"before": "by_contra h_all_eq\n    push Not at h_all_eq",
+"call": "pac_by_contr_Not h_all_eq",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+"start": 114896,
+"stop": 114922,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+"start": 116632,
+"stop": 116646,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+"start": 116786,
+"stop": 116800,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+"start": 117281,
+"stop": 117369,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_x, Finset.sum_range_succ]\n    congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_x",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+"start": 117521,
+"stop": 117609,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_y, Finset.sum_range_succ]\n    congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_y",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 118277,
+"stop": 118310,
+"before": "by_contra h_ne\n  push Not at h_ne",
+"call": "pac_by_contr_Not h_ne",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 118894,
+"stop": 118920,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 119225,
+"stop": 119315,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ]\n      congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_d",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 119615,
+"stop": 119705,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_e, Finset.sum_range_succ]\n      congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_e",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 121034,
+"stop": 121048,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 121192,
+"stop": 121206,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 121727,
+"stop": 121753,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 122058,
+"stop": 122148,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ]\n      congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_d",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 122448,
+"stop": 122538,
+"before": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_e, Finset.sum_range_succ]\n      congr 1",
+"call": "pac_rw_sum_add_tsum_n k hsum_e",
+"abstraction": "pac_rw_sum_add_tsum_n"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 123867,
+"stop": 123881,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+"start": 124025,
+"stop": 124039,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+"start": 131636,
+"stop": 131662,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+"start": 133003,
+"stop": 133017,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+"start": 133157,
+"stop": 133171,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_exists",
+"start": 136787,
+"stop": 136840,
+"before": "by_contra h_all_one\n            push Not at h_all_one",
+"call": "pac_by_contr_Not h_all_one",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_2",
+"theorem": "Remark_1_3_10.binaryToTernary_exists",
+"start": 138348,
+"stop": 138362,
+"before": "congr 1; ext j",
+"call": "pac_congr j",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "UnsignedSimpleFunction.toRealSimple",
+"start": 3848,
+"stop": 3917,
+"before": "simp only [hh_def, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [hh_def, heq]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "UnsignedSimpleFunction.toRealSimple",
+"start": 4405,
+"stop": 4419,
+"before": "congr 1; ext i",
+"call": "pac_congr i",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "UnsignedSimpleFunction.toRealSimple",
+"start": 4962,
+"stop": 5018,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "elementary_indicator_is_step",
+"start": 22330,
+"stop": 22395,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, one_mul]",
+"call": "pac_simp_smul_apply3 [one_mul]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.smul'",
+"start": 23609,
+"stop": 23665,
+"before": "simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.smul'",
+"start": 23694,
+"stop": 23708,
+"before": "congr 1; ext B",
+"call": "pac_congr B",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 24504,
+"stop": 24560,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 25199,
+"stop": 25272,
+"before": "rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]",
+"call": "pac_rw_sum_filter_of B h_zero",
+"abstraction": "pac_rw_sum_filter_of"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 25484,
+"stop": 25573,
+"before": "simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]",
+"call": "pac_simp_mem_image [Finset.mem_filter, Set.mem_range]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 25642,
+"stop": 25668,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 25964,
+"stop": 26020,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 26571,
+"stop": 26644,
+"before": "rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]",
+"call": "pac_rw_sum_filter_of B h_zero",
+"abstraction": "pac_rw_sum_filter_of"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 26799,
+"stop": 26888,
+"before": "simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]",
+"call": "pac_simp_mem_image [Finset.mem_filter, Set.mem_range]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 26957,
+"stop": 26983,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 27052,
+"stop": 27122,
+"before": "simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Pi.add_apply]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 27145,
+"stop": 27201,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 27347,
+"stop": 27403,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 27550,
+"stop": 27606,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.add'",
+"start": 27640,
+"stop": 27737,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← add_mul, ← Finset.sum_add_distrib]",
+"call": "pac_simp_smul_apply3 [← add_mul, ← Finset.sum_add_distrib]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.toComplexStep",
+"start": 28107,
+"stop": 28163,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "RealStepFunction.toComplexStep",
+"start": 28192,
+"stop": 28206,
+"before": "congr 1; ext B",
+"call": "pac_congr B",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 29051,
+"stop": 29107,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 29643,
+"stop": 29716,
+"before": "rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]",
+"call": "pac_rw_sum_filter_of B h_zero",
+"abstraction": "pac_rw_sum_filter_of"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 29866,
+"stop": 29963,
+"before": "simp only [Finset.mem_filter, Finset.mem_univ, true_and,\n        Finset.mem_image, Set.mem_range]",
+"call": "pac_simp_mem_image [Finset.mem_filter, Set.mem_range]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 30032,
+"stop": 30058,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 30407,
+"stop": 30463,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31000,
+"stop": 31073,
+"before": "rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]",
+"call": "pac_rw_sum_filter_of B h_zero",
+"abstraction": "pac_rw_sum_filter_of"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31223,
+"stop": 31320,
+"before": "simp only [Finset.mem_filter, Finset.mem_univ, true_and,\n        Finset.mem_image, Set.mem_range]",
+"call": "pac_simp_mem_image [Finset.mem_filter, Set.mem_range]",
+"abstraction": "pac_simp_mem_image"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31389,
+"stop": 31415,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31478,
+"stop": 31548,
+"before": "simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3 [Pi.add_apply]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31571,
+"stop": 31627,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 31787,
+"stop": 31843,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 32004,
+"stop": 32060,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.add",
+"start": 32094,
+"stop": 32191,
+"before": "simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← add_mul, ← Finset.sum_add_distrib]",
+"call": "pac_simp_smul_apply3 [← add_mul, ← Finset.sum_add_distrib]",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.smul",
+"start": 32520,
+"stop": 32576,
+"before": "simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]",
+"call": "pac_simp_smul_apply3",
+"abstraction": "pac_simp_smul_apply3"
+},
+{
+"module": "Analysis.MeasureTheory.Section_1_3_5",
+"theorem": "ComplexStepFunction.smul",
+"start": 32605,
+"stop": 32619,
+"before": "congr 1; ext B",
+"call": "pac_congr B",
+"abstraction": "pac_congr"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.le_of_forall_pos_le_add'",
+"start": 3644,
+"stop": 3681,
+"before": "by_contra ha_gt\n    push Not at ha_gt",
+"call": "pac_by_contr_Not ha_gt",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.finset_sum_le_tsum",
+"start": 10551,
+"stop": 10607,
+"before": "let g : ℕ → ENNReal := fun n => ENNReal.ofReal (f n)",
+"call": "pac_let_ENNReal g n f",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.tsum_add_le_of_nonneg_pointwise",
+"start": 13174,
+"stop": 13230,
+"before": "let a : ℕ → ENNReal := fun n => ENNReal.ofReal (f n)",
+"call": "pac_let_ENNReal a n f",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.tsum_add_le_of_nonneg_pointwise",
+"start": 13233,
+"stop": 13289,
+"before": "let b : ℕ → ENNReal := fun n => ENNReal.ofReal (g n)",
+"call": "pac_let_ENNReal b n g",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.tsum_add_le_of_nonneg_pointwise",
+"start": 13292,
+"stop": 13348,
+"before": "let c : ℕ → ENNReal := fun n => ENNReal.ofReal (h n)",
+"call": "pac_let_ENNReal c n h",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.tsum_le_coe_tsum_of_forall_le",
+"start": 14977,
+"stop": 15034,
+"before": "let g' : ℕ → ENNReal := fun n => ENNReal.ofReal (g n)",
+"call": "pac_let_ENNReal g' n g",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.Real-EReal-ENNReal",
+"theorem": "EReal.coe_tsum_of_nonneg",
+"start": 17251,
+"stop": 17308,
+"before": "let g' : ℕ → ENNReal := fun n => ENNReal.ofReal (g n)",
+"call": "pac_let_ENNReal g' n g",
+"abstraction": "pac_let_ENNReal"
+},
+{
+"module": "Analysis.Misc.UnitsSystem",
+"theorem": "UnitsSystem.Scalar.toFormal_smul",
+"start": 10534,
+"stop": 10585,
+"before": "simp [toFormal, AddMonoidAlgebra.single_mul_single]",
+"call": "pac_simp_toFormal",
+"abstraction": "pac_simp_toFormal"
+},
+{
+"module": "Analysis.Misc.UnitsSystem",
+"theorem": "UnitsSystem.Scalar.toFormal_hMul",
+"start": 12850,
+"stop": 12901,
+"before": "simp [toFormal, AddMonoidAlgebra.single_mul_single]",
+"call": "pac_simp_toFormal",
+"abstraction": "pac_simp_toFormal"
+},
+{
+"module": "Analysis.Misc.UnitsSystem",
+"theorem": "UnitsSystem.Scalar.toFormal_hDiv",
+"start": 15890,
+"stop": 15941,
+"before": "simp [toFormal, AddMonoidAlgebra.single_mul_single]",
+"call": "pac_simp_toFormal",
+"abstraction": "pac_simp_toFormal"
+},
+{
+"module": "Analysis.Misc.UnitsSystem",
+"theorem": "UnitsSystem.Scalar.toFormal_hDiv'",
+"start": 16808,
+"stop": 16859,
+"before": "simp [toFormal, AddMonoidAlgebra.single_mul_single]",
+"call": "pac_simp_toFormal",
+"abstraction": "pac_simp_toFormal"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 7319,
+"stop": 7463,
+"before": "rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]\n  simp_rw [←Finset.card_toLeft_add_card_toRight]",
+"call": "pac_rw_card_neighborF",
+"abstraction": "pac_rw_card_neighborF"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 7582,
+"stop": 7672,
+"before": "congr; ext; simp\n          simp_rw [←Equiv.eq_symm_apply VEquiv]\n          simp [VEquiv]",
+"call": "pac_congr_eq_symm_apply",
+"abstraction": "pac_congr_eq_symm_apply"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 7826,
+"stop": 7916,
+"before": "congr; ext; simp\n          simp_rw [←Equiv.eq_symm_apply VEquiv]\n          simp [VEquiv]",
+"call": "pac_congr_eq_symm_apply",
+"abstraction": "pac_congr_eq_symm_apply"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 8037,
+"stop": 8116,
+"before": "congr; ext; simp [-iff_false]\n          simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 8257,
+"stop": 8336,
+"before": "congr; ext; simp [-iff_false]\n          simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A1",
+"start": 8392,
+"stop": 8580,
+"before": "calc\n        _ = Finset.card (Finset.univ : Finset Unit) := by\n          congr; ext; simp\n          simp_rw [←Equiv.eq_symm_apply VEquiv]\n          simp [VEquiv]\n        _ = 1 := by simp",
+"call": "pac_calc_card2",
+"abstraction": "pac_calc_card2"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 8730,
+"stop": 8874,
+"before": "rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]\n  simp_rw [←Finset.card_toLeft_add_card_toRight]",
+"call": "pac_rw_card_neighborF",
+"abstraction": "pac_rw_card_neighborF"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 9014,
+"stop": 9108,
+"before": "congr; ext; simp\n            simp_rw [←Equiv.eq_symm_apply VEquiv]\n            simp [VEquiv]",
+"call": "pac_congr_eq_symm_apply",
+"abstraction": "pac_congr_eq_symm_apply"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 9215,
+"stop": 9296,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 9429,
+"stop": 9510,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 9643,
+"stop": 9724,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B1",
+"start": 9784,
+"stop": 9972,
+"before": "calc\n        _ = Finset.card (Finset.univ : Finset Unit) := by\n          congr; ext; simp\n          simp_rw [←Equiv.eq_symm_apply VEquiv]\n          simp [VEquiv]\n        _ = 1 := by simp",
+"call": "pac_calc_card2",
+"abstraction": "pac_calc_card2"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 10151,
+"stop": 10295,
+"before": "rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]\n  simp_rw [←Finset.card_toLeft_add_card_toRight]",
+"call": "pac_rw_card_neighborF",
+"abstraction": "pac_rw_card_neighborF"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 10427,
+"stop": 10508,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 10641,
+"stop": 10722,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 10847,
+"stop": 10928,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 11189,
+"stop": 11283,
+"before": "congr; ext; simp\n            simp_rw [←Equiv.eq_symm_apply VEquiv]\n            simp [VEquiv]",
+"call": "pac_congr_eq_symm_apply",
+"abstraction": "pac_congr_eq_symm_apply"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_A2",
+"start": 11317,
+"stop": 11505,
+"before": "calc\n        _ = Finset.card (Finset.univ : Finset Unit) := by\n          congr; ext; simp\n          simp_rw [←Equiv.eq_symm_apply VEquiv]\n          simp [VEquiv]\n        _ = 1 := by simp",
+"call": "pac_calc_card2",
+"abstraction": "pac_calc_card2"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B2",
+"start": 11658,
+"stop": 11802,
+"before": "rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]\n  simp_rw [←Finset.card_toLeft_add_card_toRight]",
+"call": "pac_rw_card_neighborF",
+"abstraction": "pac_rw_card_neighborF"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B2",
+"start": 11934,
+"stop": 12015,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B2",
+"start": 12157,
+"stop": 12238,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B2",
+"start": 12389,
+"stop": 12470,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.degree_B2",
+"start": 12612,
+"stop": 12693,
+"before": "congr; ext; simp [-iff_false]\n            simp_rw [←Equiv.eq_symm_apply VEquiv]",
+"call": "pac_congr_iff_false",
+"abstraction": "pac_congr_iff_false"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.exists_block_receives_at_least_6_red",
+"start": 20969,
+"stop": 20996,
+"before": "by_contra h\n  push Not at h",
+"call": "pac_by_contr_Not h",
+"abstraction": "pac_by_contr_Not"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.redBlock1_eq_union",
+"start": 23988,
+"stop": 24036,
+"before": "rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩",
+"call": "pac_rcases_mem_filter hv hRN hB",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.redBlock2_eq_union",
+"start": 24874,
+"stop": 24922,
+"before": "rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩",
+"call": "pac_rcases_mem_filter hv hRN hB",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.exists_red_A1_of_block1_ge6",
+"start": 30972,
+"stop": 31021,
+"before": "rcases Finset.mem_filter.1 hv with ⟨hRN, hA1⟩",
+"call": "pac_rcases_mem_filter hv hRN hA1",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.exists_red_A1_of_block1_ge6",
+"start": 31024,
+"stop": 31076,
+"before": "rcases Finset.mem_filter.1 hRN with ⟨hNei, hRed⟩",
+"call": "pac_rcases_mem_filter hRN hNei hRed",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.exists_red_A2_of_block2_ge6",
+"start": 32058,
+"stop": 32107,
+"before": "rcases Finset.mem_filter.1 hv with ⟨hRN, hA2⟩",
+"call": "pac_rcases_mem_filter hv hRN hA2",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.exists_red_A2_of_block2_ge6",
+"start": 32110,
+"stop": 32162,
+"before": "rcases Finset.mem_filter.1 hRN with ⟨hNei, hRed⟩",
+"call": "pac_rcases_mem_filter hRN hNei hRed",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.triangle_or_blueStar_from_block1",
+"start": 36088,
+"stop": 36148,
+"before": "rcases Finset.mem_filter.1 hy_in with ⟨hy_RN, hy_block1⟩",
+"call": "pac_rcases_mem_filter hy_in hy_RN hy_block1",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.triangle_or_blueStar_from_block1",
+"start": 36153,
+"stop": 36218,
+"before": "rcases Finset.mem_filter.1 hy_RN with ⟨hyAdjApex, hyRedApexY⟩",
+"call": "pac_rcases_mem_filter hy_RN hyAdjApex hyRedApexY",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.triangle_or_blueStar_from_block2",
+"start": 39995,
+"stop": 40055,
+"before": "rcases Finset.mem_filter.1 hy_in with ⟨hy_RN, hy_block2⟩",
+"call": "pac_rcases_mem_filter hy_in hy_RN hy_block2",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Misc.erdos_613",
+"theorem": "PikhurkoN5.triangle_or_blueStar_from_block2",
+"start": 40060,
+"stop": 40125,
+"before": "rcases Finset.mem_filter.1 hy_RN with ⟨hyAdjApex, hyRedApexY⟩",
+"call": "pac_rcases_mem_filter hy_RN hyAdjApex hyRedApexY",
+"abstraction": "pac_rcases_mem_filter"
+},
+{
+"module": "Analysis.Section_11_2",
+"theorem": "Chapter11.PiecewiseConstantWith.integ_congr",
+"start": 7572,
+"stop": 7598,
+"before": "apply Finset.sum_congr rfl",
+"call": "pac_apply_sum_congr",
+"abstraction": "pac_apply_sum_congr"
+},
+{
+"module": "Analysis.Section_11_8",
+"theorem": "Chapter11.BoundedInterval.join_Icc_Ioc'",
+"start": 10238,
+"stop": 10323,
+"before": "simp [α_length, show a ≤ b by grind, show b ≤ c by grind, show a ≤ c by grind]",
+"call": "pac_simp_length3 a b c",
+"abstraction": "pac_simp_length3"
+},
+{
+"module": "Analysis.Section_11_8",
+"theorem": "Chapter11.BoundedInterval.join_Ioc_Ioc'",
+"start": 10723,
+"stop": 10808,
+"before": "simp [α_length, show a ≤ b by grind, show b ≤ c by grind, show a ≤ c by grind]",
+"call": "pac_simp_length3 a b c",
+"abstraction": "pac_simp_length3"
+},
+{
+"module": "Analysis.Section_11_8",
+"theorem": "Chapter11.BoundedInterval.join_Ico_Icc'",
+"start": 11205,
+"stop": 11290,
+"before": "simp [α_length, show a ≤ b by grind, show b ≤ c by grind, show a ≤ c by grind]",
+"call": "pac_simp_length3 a b c",
+"abstraction": "pac_simp_length3"
+},
+{
+"module": "Analysis.Section_11_8",
+"theorem": "Chapter11.BoundedInterval.join_Ico_Ico'",
+"start": 11449,
+"stop": 11534,
+"before": "simp [α_length, show a ≤ b by grind, show b ≤ c by grind, show a ≤ c by grind]",
+"call": "pac_simp_length3 a b c",
+"abstraction": "pac_simp_length3"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.add_coe",
+"start": 14608,
+"stop": 14652,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.mul_coe",
+"start": 15455,
+"stop": 15499,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.sub_coe",
+"start": 17138,
+"stop": 17182,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.inv_coe",
+"start": 17956,
+"stop": 18000,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.div_coe",
+"start": 18819,
+"stop": 18863,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.max_coe",
+"start": 19730,
+"stop": 19774,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_6_1",
+"theorem": "Chapter6.Sequence.min_coe",
+"start": 20621,
+"stop": 20665,
+"before": "ext n; rfl\n  by_cases h:n ≥ 0 <;> simp [h]",
+"call": "pac_ext n h",
+"abstraction": "pac_ext"
+},
+{
+"module": "Analysis.Section_8_4",
+"theorem": "Chapter8.exist_tendsTo_sup",
+"start": 4944,
+"stop": 5086,
+"before": ". convert tendsto_const_nhds.sub (a := sSup E) (b := 0) _; simp\n    exact tendsto_one_div_add_atTop_nhds_zero_nat\n  . exact tendsto_const_nhds",
+"call": "pac__sub a E b",
+"abstraction": "pac__sub"
+},
+{
+"module": "Analysis.Section_8_4",
+"theorem": "Chapter8.exist_tendsTo_sup_of_closed",
+"start": 6257,
+"stop": 6399,
+"before": ". convert tendsto_const_nhds.sub (a := sSup E) (b := 0) _; simp\n    exact tendsto_one_div_add_atTop_nhds_zero_nat\n  . exact tendsto_const_nhds",
+"call": "pac__sub a E b",
+"abstraction": "pac__sub"
+},
+{
+"module": "Analysis.Section_9_8",
+"theorem": "Chapter9.MonotoneOn.iff",
+"start": 772,
+"stop": 897,
+"before": ". intros; solve_by_elim [le_of_lt]\n  intro _ _ _ _ _ hxy; obtain hxy | rfl := le_iff_lt_or_eq.mp hxy\n  . solve_by_elim\n  simp",
+"call": "pac__le_of_lt hxy rfl",
+"abstraction": "pac__le_of_lt"
+},
+{
+"module": "Analysis.Section_9_8",
+"theorem": "Chapter9.AntitoneOn.iff",
+"start": 1217,
+"stop": 1342,
+"before": ". intros; solve_by_elim [le_of_lt]\n  intro _ _ _ _ _ hxy; obtain hxy | rfl := le_iff_lt_or_eq.mp hxy\n  . solve_by_elim\n  simp",
+"call": "pac__le_of_lt hxy rfl",
+"abstraction": "pac__le_of_lt"
+}
+]

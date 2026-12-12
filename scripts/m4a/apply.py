@@ -134,7 +134,8 @@ def compile_all(files_src, work, jobs):
 
     def one(x):
         mod, p = x
-        r = subprocess.run(["lake", "env", "lean", p], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(["lake", "env", "lean", *m1c.LEAN_ARGS, p], cwd=ROOT,
+                           capture_output=True, text=True)
         out = r.stdout + r.stderr
         lines = sorted({int(m.group(2)) for m in map(ERR.match, out.splitlines()) if m})
         return mod, r.returncode, lines, out
@@ -199,6 +200,11 @@ def main():
                     help="ignore the keep rule: place and compile every proved general theorem "
                          "used by at least one member (writes edits-unkept.json and "
                          "selected-all.json; a validation of the pipeline, not the result)")
+    ap.add_argument("--edits", default=None,
+                    help="where to write the edits (default: scripts/m4a/edits.json, or "
+                         "edits-unkept.json with --all)")
+    ap.add_argument("--no-listing", action="store_true",
+                    help="do not write the listing Paclib/Learned/Statements.lean (M1d)")
     args = ap.parse_args()
     if args.all:
         args.work += "-all"
@@ -291,7 +297,8 @@ def main():
                               "before": t.text, "after": p, "kind": "member", "family": list(f.key),
                               "theorem": t.name})
     edits_out.sort(key=lambda e: (e["module"], e["start"], e["kind"] != "decl"))
-    json.dump(edits_out, open(os.path.join(HERE, "edits-unkept.json" if args.all else "edits.json"), "w"),
+    edits_path = args.edits or os.path.join(HERE, "edits-unkept.json" if args.all else "edits.json")
+    json.dump(edits_out, open(edits_path, "w"),
               indent=1, ensure_ascii=False)
 
     sel = {"rounds": rounds, "skipped": dict(skipped),
@@ -312,7 +319,8 @@ def main():
     sel["reverted"] = sorted(reverted)
     json.dump(sel, open(os.path.join(args.data, "selected-all.json" if args.all else "selected.json"), "w"),
               indent=1, ensure_ascii=False)
-    write_listing(args.data)
+    if not args.no_listing:
+        write_listing(args.data)
 
     corpus_chars = sum(t.src_size for t in thms)
     saved = sum(d["saving"] for d in sel["families"])

@@ -58,7 +58,7 @@ def main():
                        kept2=sum(1 for a in r["abstractions"] if a["files"] >= 2), lib=r["library"])
         if b:
             n, tot, two = bound_numbers(b)
-            row.update(boundKept=n, bound=-tot, bound2=-two)
+            row.update(boundKept=n, bound=tot, bound2=two)
         if cen:
             row["census"] = cen
             row["memberMedian"] = member_median(d, f"scripts/m1d/{name}.txt", cen)
@@ -149,14 +149,15 @@ def main():
             p(f"-- {i}{'' if kept else ' (not kept)'}")
             p(a["decl"])
         p("```\n")
-        for a in r["abstractions"]:
+        for a in r["abstractions"][:20]:
             p(f"* `{a['name']}`: {', '.join(code(t) for t in a['theorems'][:8])}"
               + (" …" if len(a["theorems"]) > 8 else ""))
             for e in a["examples"][:1]:
                 p(f"  * {e['module']}, `{e['theorem']}`: {code(e['before'][:160])} ⇒ {code(e['after'])}")
         fails = r.get("compileFailures", [])
-        p(f"\nRounds: {r['rounds']}. Rewritten proofs that failed to compile and were reverted: "
-          f"{len(fails)}.\n")
+        rounds = "; ".join(f"round {x['round']}: {x['candidates']} macros, {x['compiledFiles']} files "
+                           f"compiled, {x['failedProofs']} rewritten proofs failed" for x in r["rounds"])
+        p(f"\nCompile loop: {rounds}. Reverted in all: {len(fails)}.\n")
         for y in fails[:10]:
             p(f"- round {y['round']}, `{y['theorem']}`, {', '.join(y['macros'])}: {code(y['error'][:140])}")
         p("")

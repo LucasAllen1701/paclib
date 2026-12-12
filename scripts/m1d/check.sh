@@ -13,7 +13,15 @@ for c in analysis:Analysis archive:Archive compfiles:Compfiles euclid-euler:Eucl
   name=${c%%:*}; learned=${c##*:}; edits=scripts/m1d/$name/edits.json
   [ -f "$edits" ] || continue
   mods=$(python3 -c 'import json,sys; print(" ".join(sorted({e["module"] for e in json.load(open(sys.argv[1]))})))' "$edits")
-  [ -n "$mods" ] && python3 scripts/m1d/build.py --deps-only $mods
+  [ -n "$mods" ] && LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) python3 scripts/m1d/build.py --deps-only $mods
   LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) \
     python3 scripts/m1c/check.py "$edits" ".lake/m1d-check/$name" "Paclib.Learned.M1d.$learned"
+  # M4a Stage B (only where it ran): the kept general theorems and their members compile in place
+  m4a=scripts/m1d/$name/m4a-edits.json
+  if [ -f "$m4a" ]; then
+    mods=$(python3 -c 'import json,sys; print(" ".join(sorted({e["module"] for e in json.load(open(sys.argv[1]))})))' "$m4a")
+    [ -n "$mods" ] && LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) python3 scripts/m1d/build.py --deps-only $mods
+    LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) \
+      python3 scripts/m4a/check.py "$m4a" ".lake/m1d-m4a-check/$name"
+  fi
 done

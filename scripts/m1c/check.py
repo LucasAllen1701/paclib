@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 import imports as impgraph  # noqa: E402
-from compress import IMPORT_LINE, LEAN_ARGS  # noqa: E402
+from compress import LEAN_ARGS, header_end_of  # noqa: E402
 
 
 def main():
@@ -27,10 +27,7 @@ def main():
     paths = []
     for mod, es in sorted(by_mod.items()):
         src = open(impgraph.source(mod), "rb").read()
-        header_end = 0
-        for m in IMPORT_LINE.finditer(src):
-            if src[:m.start()].count(b"\n/-!") == 0:
-                header_end = max(header_end, src.find(b"\n", m.start()) + 1)
+        header_end = header_end_of(src)
         out = bytearray(src[:header_end] + f"import {learned}\n".encode())
         pos = header_end
         for e in sorted(es, key=lambda e: e["start"]):

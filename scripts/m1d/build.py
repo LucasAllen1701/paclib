@@ -6,16 +6,16 @@ Lake has no job limit, and a Lean job needs about 1 GB, so on the 8 GB laptop a 
 of a corpus library can run out of memory. This script compiles each module with
 `lake env lean -o`, writing into paclib's own build directory (`.lake/build/lib/lean`), which
 `lake env` already puts on LEAN_PATH. Mathlib comes from its build cache (`lake exe cache get`);
-only modules whose source is under `.lake/corpora/` and that do not use the module system are
-compiled (Mathlib's Archive and compfiles' ProblemExtraction do; build those few with
+only modules whose source is under `.lake/corpora/` are compiled (Mathlib's Archive is built with
 `lake build MODULE`). A module whose .olean is newer than its source and its imports is skipped.
+The corpus's lakefile options can be given in LEAN_ARGS (as `-Dname=value`).
 
 usage: build.py [--jobs N] [--deps-only] MODULE...   (or @FILE: a corpus list, one module per line)
 
 With --deps-only, only the corpus modules that the given modules import are compiled (enough to
 extract and compile the given modules themselves).
 """
-import argparse, os, re, subprocess, sys, threading, time
+import argparse, os, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "m1c"))
@@ -23,13 +23,12 @@ import imports as impgraph  # noqa: E402
 
 OUT = ".lake/build/lib/lean"
 OWN = ".lake/corpora/"
-MODULE_HEADER = re.compile(r"^module\s*$", re.M)
+LEAN_ARGS = os.environ.get("LEAN_ARGS", "").split()
 
 
 def own(mod):
     p = impgraph.source(mod)
-    return (p is not None and p.startswith(OWN)
-            and not MODULE_HEADER.search(open(p, encoding="utf-8").read().split("\n/-!", 1)[0]))
+    return p is not None and p.startswith(OWN)
 
 
 def olean(mod):
@@ -77,7 +76,7 @@ def main():
             o = olean(m)
             os.makedirs(os.path.dirname(o), exist_ok=True)
             t0 = time.time()
-            r = subprocess.run(["lake", "env", "lean", "-o", o, "-i", o[:-6] + ".ilean",
+            r = subprocess.run(["lake", "env", "lean", *LEAN_ARGS, "-o", o, "-i", o[:-6] + ".ilean",
                                 impgraph.source(m)], capture_output=True, text=True)
             errs = [l for l in (r.stdout + r.stderr).splitlines() if ": error" in l]
             ok = r.returncode == 0 and not errs

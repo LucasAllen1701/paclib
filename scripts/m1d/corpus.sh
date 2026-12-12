@@ -32,3 +32,18 @@ python3 scripts/m1c/compress.py --dry --name-len 3 --generic --max-arity 6 --max
   --data "$D" --corpus "$LIST" --out "$D/bound.json" | tee "$D/bound.log"
 # 6. M4a Stage A census
 python3 scripts/m4a/census.py --data "$D" --corpus "$LIST" --out "$D/census.json" | tee "$D/census.log"
+# 7. M4a Stage B, only if the median proof of the family members is at least 100 characters
+#    (decided before the run: a one-line use costs about 30). The generalizer imports the member
+#    files, so they are compiled first.
+MED=$(python3 scripts/m1d/members.py "$D" "$LIST")
+echo "median proof length of family members: $MED" | tee "$D/members.log"
+if python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) >= 100 else 1)" "$MED"; then
+  python3 -c 'import json,sys; print("\n".join(sorted({m for f in json.load(open(sys.argv[1]))["families"] for m in f["modules"]})))' \
+    "$D/census.json" > "$D/hosts.txt"
+  python3 scripts/m1d/build.py --jobs "$JOBS" "@$D/hosts.txt"
+  python3 scripts/m4a/generalize.py --jobs "$JOBS" --data "$D" --corpus "$LIST" | tee "$D/generalize.log"
+  python3 scripts/m4a/apply.py --jobs "$JOBS" --data "$D" --corpus "$LIST" --no-listing \
+    --edits "scripts/m1d/$NAME/m4a-edits.json" --work ".lake/m1d-m4a/$NAME" | tee "$D/apply.log"
+  M4A_JOBS=$JOBS python3 scripts/m4a/check.py "scripts/m1d/$NAME/m4a-edits.json" \
+    ".lake/m1d-m4a-check/$NAME" | tee "$D/m4a-check.log"
+fi
