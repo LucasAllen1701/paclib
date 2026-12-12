@@ -20,6 +20,9 @@ Mathlib numbers.
   in 2 or more files. What they capture is **plumbing**: `simp only [Finset.mem_insert,
   Finset.mem_singleton]`, `apply Finset.sum_congr rfl; intro x _`, `by_contra h; push Not at h`.
   Of the top 10 in each corpus, at most 3 are mathematics or a proof technique (§7).
+* Statement families are rarer than in Mathlib: 23–34% of theorems are in a family (Mathlib
+  63%). M4a Stage B ran on compfiles, the only corpus whose family members have long enough
+  proofs. It proved 5 general theorems and kept none (0.00%), as on Mathlib (§5).
 * Every kept macro and every rewritten proof compiles: 16, 7 and 352 rewritten files, 4,734
   rewrites in all. CI re-checks them.
 
@@ -29,13 +32,14 @@ optimistic bounds are near 3–5% and consist of plumbing.
 
 Reproduce with `scripts/m1d.sh` (needs `lake exe cache get`; Mathlib is never built from source).
 It fetches the corpora at their pinned commits, builds what they import, and runs everything
-below. It takes about 6 hours on the 8 GB laptop with 3 Lean jobs, most of it for compfiles.
+below. It takes about 8 hours on the 8 GB laptop with 3 Lean jobs, most of it for compfiles
+(M1c about 2.5 hours, M4a Stage B about 3, dominated by importing each host file).
 
 ## 0. The bar, fixed before the run
 
 The decision bar was written into SPEC.md §8 as milestone M1d **before anything was run**, in
-commit `4bd3a03` (2026-12-12 11:06, before the first corpus was built) ("SPEC §8: fix the M1d (corpus study) decision bar before the run"). This document
-applies it unchanged:
+commit `4bd3a03` ("SPEC §8: fix the M1d (corpus study) decision bar before the run", 2026-12-12
+11:06, before the first corpus was fetched or built). This document applies it unchanged:
 
 * **Gate:** every kept abstraction and every rewritten proof compiles, also in CI.
 * **CORPUS IS THE LIMIT (pass)** if, on at least one non-Mathlib corpus with 500 or more proved
@@ -341,11 +345,28 @@ types; these are copies of one fact over different points of a configuration.
 
 ### Stage B on compfiles
 
-Only compfiles qualifies (median family-member proof 103 characters; *Analysis I* 44, Archive
-80.5, Euclid–Euler has no families). Stage B ran unchanged (`scripts/m4a/generalize.py`,
-`apply.py`), with the general theorems placed in the host file and the M4a keep rule.
+Only compfiles qualifies: the median proof of its family members is 103 characters (*Analysis I*
+44, Archive 80.5; Euclid–Euler has no families). Stage B ran unchanged
+(`scripts/m4a/generalize.py`, `apply.py`, heartbeat budget 400,000), with each general theorem
+placed in its host file and the M4a keep rule. The generalizer imports the member files, so the
+209 host modules were compiled first.
 
-<<STAGEB>>
+| outcome (563 families, regrouped into 622 families and subfamilies) | count |
+|---|---:|
+| no proof of the general statement (even with up to 3 hypotheses) | 533 |
+| statement does not anti-unify on `Expr`s (class contexts, hole types) | 56 |
+| same statement up to renaming (alias case) | 19 |
+| budget exceeded (heartbeats, recursion depth) | 9 |
+| **general theorem proved** | **5** |
+| kept (saves more than its declaration) | **0** |
+
+**Net saving 0.00%**, as on Mathlib (M4a: 30 proved, 0 kept). The five proved general theorems
+each have 2 or 3 sibling members in one file. Examples: `1 < f n m ^ 2 + m ^ 2` from `1 < m`
+(by `nlinarith`), a winning-position predicate invariant under a graph automorphism, and
+`Disjoint {p} (S \ {p})`. Each saves less than its own statement costs. The biggest families
+(43 `X_ne_Y` facts about one IMO 2023 configuration, 27 about IMO 2001 P5) are exactly where no
+general proof exists: every member is a different geometric fact with a matching statement shape.
+`scripts/m1d/compfiles/m4a-edits.json` is empty, and CI checks it (trivially).
 
 ## 6. Top abstractions
 
