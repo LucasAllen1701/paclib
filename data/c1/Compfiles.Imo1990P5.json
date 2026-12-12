@@ -1,0 +1,156 @@
+{
+ "module": "Compfiles.Imo1990P5",
+ "theorems": 37,
+ "proofChars": 24695,
+ "flaggedChars": 11591,
+ "families": 3,
+ "sequences": 1,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 68,
+   "lgg": "(Imo1990P5.BWins x0)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo1990P5.bw_le_11",
+    "Imo1990P5.bw_le_19",
+    "Imo1990P5.bw_le_29"
+   ],
+   "spans": [
+    [
+     22262,
+     24250
+    ],
+    [
+     24327,
+     27680
+    ],
+    [
+     27757,
+     33712
+    ]
+   ],
+   "chars": 9672,
+   "mergedSequences": [
+    "interval_cases m · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩) · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩) · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)",
+    "have hb : m'' ≤ 4 := le_trans h₂ (by decide) interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨7, 1, by norm_num, by decide, by decide⟩) · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 3, by norm_num, by decide, by decide⟩) · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 2, by norm_num, by decide, by decide⟩)",
+    "have hb : m'' ≤ 9 := le_trans h₂ (by decide) interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 4, by norm_num, by decide, by decide⟩) · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨17, 1, by norm_num, by decide, by decide⟩)",
+    "apply BWins.move (m := 10) (m' := 2) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 10 2) (by decide)",
+    "apply BWins.move (m := 6) (m' := 2) (⟨3, 1, by norm_num, by decide, by decide⟩ : BMove 6 2) (by decide)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨11, 1, by norm_num, by decide, by decide⟩)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨5, 1, by norm_num, by decide, by decide⟩)",
+    "have hb : m'' ≤ 16 := le_trans h₂ (by decide) interval_cases m'' <;> exact bw_le_19 (by decide) (by decide)",
+    "apply BWins.move (m := 12) (m' := 3) (⟨2, 2, by norm_num, by decide, by decide⟩ : BMove 12 3) (by decide)",
+    "apply BWins.move (m := 14) (m' := 2) (⟨7, 1, by norm_num, by decide, by decide⟩ : BMove 14 2) (by decide)",
+    "apply BWins.move (m := 15) (m' := 3) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 15 3) (by decide)",
+    "apply BWins.move (m := 18) (m' := 2) (⟨3, 2, by norm_num, by decide, by decide⟩ : BMove 18 2) (by decide)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨13, 1, by norm_num, by decide, by decide⟩)",
+    "· exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨19, 1, by norm_num, by decide, by decide⟩)"
+   ],
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 28,
+   "lgg": "(Imo1990P5.AWins x0)",
+   "crossFile": false,
+   "familySize": 5,
+   "members": [
+    "Imo1990P5.aw_45_1990",
+    "Imo1990P5.aw_23_44",
+    "Imo1990P5.aw_17_22",
+    "Imo1990P5.aw_12_16",
+    "Imo1990P5.aw_8_11"
+   ],
+   "spans": [
+    [
+     6851,
+     6911
+    ],
+    [
+     6989,
+     7326
+    ],
+    [
+     7404,
+     7802
+    ],
+    [
+     7880,
+     8325
+    ],
+    [
+     8401,
+     8840
+    ]
+   ],
+   "chars": 1503,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [h0] at h simp only [mul_zero, zero_mul] at h exact absurd h (ne_of_gt (by positivity : 0 < 11 ^ (r + 1) * 181))",
+   "occurrences": [
+    {
+     "theorem": "Imo1990P5.aw_big",
+     "start": 12629,
+     "stop": 12760
+    },
+    {
+     "theorem": "Imo1990P5.aw_big",
+     "start": 14157,
+     "stop": 14288
+    }
+   ],
+   "spans": [
+    [
+     12629,
+     12760
+    ],
+    [
+     14157,
+     14288
+    ]
+   ],
+   "theorems": [
+    "Imo1990P5.aw_big"
+   ],
+   "chars": 230,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 412,
+   "lgg": "¬(Imo1990P5.BWinsStart ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo1990P5.not_bwinsstart_6",
+    "Imo1990P5.not_bwinsstart_7"
+   ],
+   "spans": [
+    [
+     34986,
+     35093
+    ],
+    [
+     35141,
+     35248
+    ]
+   ],
+   "chars": 186,
+   "mergedSequences": [
+    "intro h obtain ⟨h1, h2⟩ := h 30 ⟨by decide, by decide⟩ exact not_bwins_trap h2 (by decide)"
+   ],
+   "id": 4,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

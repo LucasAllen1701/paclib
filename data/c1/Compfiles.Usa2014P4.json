@@ -1,0 +1,742 @@
+{
+ "module": "Compfiles.Usa2014P4",
+ "theorems": 35,
+ "proofChars": 43972,
+ "flaggedChars": 21177,
+ "families": 5,
+ "sequences": 13,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 132,
+   "lgg": "(Usa2014P4.AForce 5 x2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2014P4.endgame_x_Bturn",
+    "Usa2014P4.endgame_y_Bturn"
+   ],
+   "spans": [
+    [
+     20238,
+     37817
+    ],
+    [
+     38057,
+     39313
+    ]
+   ],
+   "chars": 14485,
+   "mergedSequences": [
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, hx₀⟩))",
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, h11⟩))⟩))",
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨h2, Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, h20⟩))⟩))",
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hne _ (by decide), h00⟩))",
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, Finset.mem_insert_self _ _⟩))"
+   ],
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 213,
+   "lgg": "(Usa2014P4.Winning x0 (image ?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2014P4.winning_rot",
+    "Usa2014P4.winning_mirror"
+   ],
+   "spans": [
+    [
+     12633,
+     13390
+    ],
+    [
+     16194,
+     16542
+    ]
+   ],
+   "chars": 1000,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 217,
+   "lgg": "((Usa2014P4.Adj (?1 x0) (?1 x1)) ↔ (Usa2014P4.Adj x0 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2014P4.adj_rot",
+    "Usa2014P4.adj_mirror"
+   ],
+   "spans": [
+    [
+     11919,
+     12382
+    ],
+    [
+     15491,
+     16089
+    ]
+   ],
+   "chars": 913,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 221,
+   "lgg": "(Usa2014P4.AForce 5 x0)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2014P4.win_now0",
+    "Usa2014P4.win_now1"
+   ],
+   "spans": [
+    [
+     18795,
+     19263
+    ],
+    [
+     19490,
+     19958
+    ]
+   ],
+   "chars": 862,
+   "mergedSequences": [
+    "· exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h0) · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)"
+   ],
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· exact fun h => h2B (Finset.mem_of_mem_erase h) · exact fun h => h3B (Finset.mem_of_mem_erase h)",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 47957,
+     "stop": 48070
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 48476,
+     "stop": 48589
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 48968,
+     "stop": 49079
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 49589,
+     "stop": 49700
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 58929,
+     "stop": 59042
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 59448,
+     "stop": 59561
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 59940,
+     "stop": 60051
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 60561,
+     "stop": 60672
+    }
+   ],
+   "spans": [
+    [
+     47957,
+     48070
+    ],
+    [
+     48476,
+     48589
+    ],
+    [
+     48968,
+     49079
+    ],
+    [
+     49589,
+     49700
+    ],
+    [
+     58929,
+     59042
+    ],
+    [
+     59448,
+     59561
+    ],
+    [
+     59940,
+     60051
+    ],
+    [
+     60561,
+     60672
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 776,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· exact Finset.mem_insert_self _ _ · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.win_now0",
+     "start": 19093,
+     "stop": 19195
+    },
+    {
+     "theorem": "Usa2014P4.win_now1",
+     "start": 19720,
+     "stop": 19822
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 26912,
+     "stop": 27016
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 29513,
+     "stop": 29619
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 34278,
+     "stop": 34386
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 36664,
+     "stop": 36774
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 37713,
+     "stop": 37817
+    }
+   ],
+   "spans": [
+    [
+     19093,
+     19195
+    ],
+    [
+     19720,
+     19822
+    ],
+    [
+     26912,
+     27016
+    ],
+    [
+     29513,
+     29619
+    ],
+    [
+     34278,
+     34386
+    ],
+    [
+     36664,
+     36774
+    ],
+    [
+     37713,
+     37817
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.endgame_x_Bturn",
+    "Usa2014P4.win_now0",
+    "Usa2014P4.win_now1"
+   ],
+   "chars": 672,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· exact Finset.mem_erase.mpr ⟨by decide, inBx₀⟩ · exact Finset.mem_erase.mpr ⟨by decide, inBy₀⟩ · exact Finset.mem_erase.mpr ⟨by decide, inB50⟩",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 48085,
+     "stop": 48275
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 48604,
+     "stop": 48794
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 59057,
+     "stop": 59247
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 59576,
+     "stop": 59766
+    }
+   ],
+   "spans": [
+    [
+     48085,
+     48275
+    ],
+    [
+     48604,
+     48794
+    ],
+    [
+     59057,
+     59247
+    ],
+    [
+     59576,
+     59766
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 572,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Finset.mem_insert, Finset.mem_singleton] at hb rcases hb with rfl | rfl",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 22016,
+     "stop": 22102
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 34445,
+     "stop": 34537
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 47654,
+     "stop": 47756
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 58626,
+     "stop": 58728
+    },
+    {
+     "theorem": "Usa2014P4.ACanWin_five",
+     "start": 65767,
+     "stop": 65853
+    }
+   ],
+   "spans": [
+    [
+     22016,
+     22102
+    ],
+    [
+     34445,
+     34537
+    ],
+    [
+     47654,
+     47756
+    ],
+    [
+     58626,
+     58728
+    ],
+    [
+     65767,
+     65853
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.ACanWin_five",
+    "Usa2014P4.endgame_x_Bturn",
+    "Usa2014P4.midphase"
+   ],
+   "chars": 426,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Finset.mem_insert, Finset.mem_singleton] at hce rcases hce with rfl | rfl | rfl",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 26240,
+     "stop": 26334
+    },
+    {
+     "theorem": "Usa2014P4.endgame_x_Bturn",
+     "start": 35355,
+     "stop": 35455
+    },
+    {
+     "theorem": "Usa2014P4.ACanWin_five",
+     "start": 66264,
+     "stop": 66360
+    },
+    {
+     "theorem": "Usa2014P4.ACanWin_five",
+     "start": 67344,
+     "stop": 67440
+    }
+   ],
+   "spans": [
+    [
+     26240,
+     26334
+    ],
+    [
+     35355,
+     35455
+    ],
+    [
+     66264,
+     66360
+    ],
+    [
+     67344,
+     67440
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.ACanWin_five",
+    "Usa2014P4.endgame_x_Bturn"
+   ],
+   "chars": 356,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have e1a : (3, 0) ≠ (0, 0) := by decide have e1b : (3, 0) ≠ (5, 0) := by decide have e2 : (3, 0) ∉ xSlots := by decide",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 41155,
+     "stop": 41299
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 45071,
+     "stop": 45215
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 56043,
+     "stop": 56187
+    }
+   ],
+   "spans": [
+    [
+     41155,
+     41299
+    ],
+    [
+     45071,
+     45215
+    ],
+    [
+     56043,
+     56187
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 354,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have e1a : (2, 0) ≠ (0, 0) := by decide have e1b : (2, 0) ≠ (5, 0) := by decide have e2 : (2, 0) ∉ xSlots := by decide",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 44403,
+     "stop": 44547
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 52127,
+     "stop": 52271
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 55375,
+     "stop": 55519
+    }
+   ],
+   "spans": [
+    [
+     44403,
+     44547
+    ],
+    [
+     52127,
+     52271
+    ],
+    [
+     55375,
+     55519
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 354,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.erase_insert (by simp only [Finset.mem_insert, not_or] exact ⟨hsyne.symm, hymem⟩)] simp only [Finset.insert_eq] ac_rfl",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 46601,
+     "stop": 46786
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 57573,
+     "stop": 57758
+    }
+   ],
+   "spans": [
+    [
+     46601,
+     46786
+    ],
+    [
+     57573,
+     57758
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 258,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.mem_insert, Finset.mem_insert] at hmi rcases hmi with h | h | h · exact Or.inl h · exact Or.inr h",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.not_ACanWin_six",
+     "start": 6460,
+     "stop": 6588
+    },
+    {
+     "theorem": "Usa2014P4.not_ACanWin_six",
+     "start": 6689,
+     "stop": 6817
+    }
+   ],
+   "spans": [
+    [
+     6460,
+     6588
+    ],
+    [
+     6689,
+     6817
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.not_ACanWin_six"
+   ],
+   "chars": 216,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have e1a : y₀ ≠ (0, 0) := by decide have e1b : y₀ ≠ (5, 0) := by decide have e2 : y₀ ∉ xSlots := by decide",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 40699,
+     "stop": 40837
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 43354,
+     "stop": 43492
+    }
+   ],
+   "spans": [
+    [
+     40699,
+     40837
+    ],
+    [
+     43354,
+     43492
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 212,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have e1a : x₀ ≠ (0, 0) := by decide have e1b : x₀ ≠ (5, 0) := by decide have e2 : x₀ ∉ xSlots := by decide",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 51671,
+     "stop": 51809
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 54326,
+     "stop": 54464
+    }
+   ],
+   "spans": [
+    [
+     51671,
+     51809
+    ],
+    [
+     54326,
+     54464
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 212,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply win_now0 (fun h => h2B (Finset.mem_of_mem_erase h)) (fun h => h3B (Finset.mem_of_mem_erase h))",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 47123,
+     "stop": 47235
+    },
+    {
+     "theorem": "Usa2014P4.midphase",
+     "start": 58095,
+     "stop": 58207
+    }
+   ],
+   "spans": [
+    [
+     47123,
+     47235
+    ],
+    [
+     58095,
+     58207
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.midphase"
+   ],
+   "chars": 200,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia",
+   "occurrences": [
+    {
+     "theorem": "Usa2014P4.two_shaded_of_line",
+     "start": 5509,
+     "stop": 5601
+    },
+    {
+     "theorem": "Usa2014P4.two_shaded_of_line",
+     "start": 5604,
+     "stop": 5696
+    }
+   ],
+   "spans": [
+    [
+     5509,
+     5601
+    ],
+    [
+     5604,
+     5696
+    ]
+   ],
+   "theorems": [
+    "Usa2014P4.two_shaded_of_line"
+   ],
+   "chars": 164,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 430,
+   "lgg": "(Usa2014P4.AForce x0 (image ?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2014P4.AForce_image_rot",
+    "Usa2014P4.AForce_image_mirror"
+   ],
+   "spans": [
+    [
+     13494,
+     13570
+    ],
+    [
+     16652,
+     16737
+    ]
+   ],
+   "chars": 161,
+   "id": 18,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

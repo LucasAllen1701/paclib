@@ -1,0 +1,205 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_3_1",
+ "theorems": 37,
+ "proofChars": 14210,
+ "flaggedChars": 3833,
+ "families": 4,
+ "sequences": 3,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 41,
+   "lgg": "(((Nat.testBit (UnsignedSimpleFunction.IntegralWellDef.atomIndexOf x4 x5 x6) ?2) = Bool.true) ↔ (x6 ∈ (?3 x7)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E",
+    "UnsignedSimpleFunction.IntegralWellDef.atomIndexOf_testBit_E'"
+   ],
+   "spans": [
+    [
+     16016,
+     16825
+    ],
+    [
+     17084,
+     17949
+    ]
+   ],
+   "chars": 1226,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 42,
+   "lgg": "((?2 x5) = (iUnion fun (x6 : (Fin (2 ^ (x1 + x2)))), (iUnion fun (x7 : (x6 ∈ (ofPred fun (x7 : (Fin (2 ^ (x1 + x2)))), ((UnsignedSimpleFunction.IntegralWellDef.atomMembership x1 x2 (Fin.val x7) ?3) = Bool.true)))), (UnsignedSimpleFunction.IntegralWellDef.atom x3 x4 x6))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "UnsignedSimpleFunction.IntegralWellDef.set_eq_biUnion_atoms",
+    "UnsignedSimpleFunction.IntegralWellDef.set_eq_biUnion_atoms'"
+   ],
+   "spans": [
+    [
+     18210,
+     19038
+    ],
+    [
+     19313,
+     20005
+    ]
+   ],
+   "chars": 1195,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 49,
+   "lgg": "(RealSimpleFunction (?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "ComplexSimpleFunction.re",
+    "ComplexSimpleFunction.im"
+   ],
+   "spans": [
+    [
+     61100,
+     61698
+    ],
+    [
+     61843,
+     62441
+    ]
+   ],
+   "chars": 570,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· rw [heq] ext x simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul] rw [Finset.mul_sum] congr 1 ext i rw [mul_assoc]",
+   "occurrences": [
+    {
+     "theorem": "RealSimpleFunction.smul",
+     "start": 6477,
+     "stop": 6624
+    },
+    {
+     "theorem": "ComplexSimpleFunction.smul",
+     "start": 6901,
+     "stop": 7048
+    }
+   ],
+   "spans": [
+    [
+     6477,
+     6624
+    ],
+    [
+     6901,
+     7048
+    ]
+   ],
+   "theorems": [
+    "ComplexSimpleFunction.smul",
+    "RealSimpleFunction.smul"
+   ],
+   "chars": 244,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hm_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (le_of_not_gt hj)))]",
+   "occurrences": [
+    {
+     "theorem": "UnsignedSimpleFunction.IntegralWellDef.exists_unique_singleAtom",
+     "start": 38724,
+     "stop": 38843
+    },
+    {
+     "theorem": "UnsignedSimpleFunction.IntegralWellDef.exists_unique_singleAtom",
+     "start": 38850,
+     "stop": 38970
+    }
+   ],
+   "spans": [
+    [
+     38724,
+     38843
+    ],
+    [
+     38850,
+     38970
+    ]
+   ],
+   "theorems": [
+    "UnsignedSimpleFunction.IntegralWellDef.exists_unique_singleAtom"
+   ],
+   "chars": 235,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 71,
+   "lgg": "((x2 * (EReal.indicator x1 x3)) = ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "UnsignedSimpleFunction.IntegralWellDef.indicator_mul_mem",
+    "UnsignedSimpleFunction.IntegralWellDef.indicator_mul_not_mem"
+   ],
+   "spans": [
+    [
+     22770,
+     22867
+    ],
+    [
+     23078,
+     23180
+    ]
+   ],
+   "chars": 195,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] rw [Fin.sum_univ_one]",
+   "occurrences": [
+    {
+     "theorem": "RealSimpleFunction.indicator",
+     "start": 66438,
+     "stop": 66530
+    },
+    {
+     "theorem": "ComplexSimpleFunction.indicator",
+     "start": 66780,
+     "stop": 66872
+    }
+   ],
+   "spans": [
+    [
+     66438,
+     66530
+    ],
+    [
+     66780,
+     66872
+    ]
+   ],
+   "theorems": [
+    "ComplexSimpleFunction.indicator",
+    "RealSimpleFunction.indicator"
+   ],
+   "chars": 168,
+   "id": 7,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

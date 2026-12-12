@@ -1,0 +1,171 @@
+{
+ "module": "Archive.Wiedijk100Theorems.BallotProblem",
+ "theorems": 31,
+ "proofChars": 9508,
+ "flaggedChars": 4957,
+ "families": 4,
+ "sequences": 2,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 30,
+   "lgg": "(?1 = (((Nat.cast x1) - (Nat.cast x0)) / ((Nat.cast x1) + (Nat.cast x0))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Ballot.ballot_problem'",
+    "Ballot.ballot_problem"
+   ],
+   "spans": [
+    [
+     14301,
+     15795
+    ],
+    [
+     15941,
+     16824
+    ]
+   ],
+   "chars": 2071,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 32,
+   "lgg": "((DFunLike.coe (ProbabilityTheory.uniformOn (Ballot.countedSequence x0 x1)) (?1 ?2)) = ((Nat.cast ?3) / ((Nat.cast x0) + (Nat.cast x1))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Ballot.first_vote_pos",
+    "Ballot.first_vote_neg"
+   ],
+   "spans": [
+    [
+     8221,
+     9889
+    ],
+    [
+     10187,
+     10601
+    ]
+   ],
+   "chars": 1829,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 47,
+   "lgg": "((DFunLike.coe (ProbabilityTheory.uniformOn (Ballot.countedSequence (x0 + 1) ?1)) Ballot.staysPositive) = ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Ballot.ballot_same",
+    "Ballot.ballot_edge"
+   ],
+   "spans": [
+    [
+     10700,
+     11026
+    ],
+    [
+     11119,
+     11372
+    ]
+   ],
+   "chars": 537,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· rw [List.count_tail, hl₀, List.head?_eq_some_head hlnil, hlast, beq_self_eq_true, ite_eq_left rfl, Nat.add_sub_cancel]",
+   "occurrences": [
+    {
+     "theorem": "Ballot.counted_succ_succ",
+     "start": 4790,
+     "stop": 4923
+    },
+    {
+     "theorem": "Ballot.counted_succ_succ",
+     "start": 5342,
+     "stop": 5475
+    }
+   ],
+   "spans": [
+    [
+     4790,
+     4923
+    ],
+    [
+     5342,
+     5475
+    ]
+   ],
+   "theorems": [
+    "Ballot.counted_succ_succ"
+   ],
+   "chars": 240,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· rw [List.count_tail, hl₁, List.head?_eq_some_head hlnil, hlast, ite_eq_right (by decide), Nat.sub_zero]",
+   "occurrences": [
+    {
+     "theorem": "Ballot.counted_succ_succ",
+     "start": 4930,
+     "stop": 5048
+    },
+    {
+     "theorem": "Ballot.counted_succ_succ",
+     "start": 5217,
+     "stop": 5335
+    }
+   ],
+   "spans": [
+    [
+     4930,
+     5048
+    ],
+    [
+     5217,
+     5335
+    ]
+   ],
+   "theorems": [
+    "Ballot.counted_succ_succ"
+   ],
+   "chars": 210,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 108,
+   "lgg": "(x3 ≠ List.nil)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Ballot.counted_ne_nil_left",
+    "Ballot.counted_ne_nil_right"
+   ],
+   "spans": [
+    [
+     4084,
+     4119
+    ],
+    [
+     4243,
+     4278
+    ]
+   ],
+   "chars": 70,
+   "id": 6,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}

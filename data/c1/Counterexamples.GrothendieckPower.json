@@ -1,0 +1,363 @@
+{
+ "module": "Counterexamples.GrothendieckPower",
+ "theorems": 93,
+ "proofChars": 11552,
+ "flaggedChars": 2376,
+ "families": 11,
+ "sequences": 1,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 19,
+   "lgg": "((DFunLike.coe (Counterexample.GrothendieckPower.powerMap ?1) ?2) = 0)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Counterexample.GrothendieckPower.powerMap_four_V",
+    "Counterexample.GrothendieckPower.powerMap_eight_U",
+    "Counterexample.GrothendieckPower.powerMap_eight_V"
+   ],
+   "spans": [
+    [
+     32300,
+     32633
+    ],
+    [
+     33133,
+     33179
+    ],
+    [
+     33228,
+     33274
+    ]
+   ],
+   "chars": 395,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have ht (k : ℕ) (hk : 2 ≤ k) : theta ^ k = 0 := pow_eq_zero_of_le hk theta_sq simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, lambda_eq_one_add_theta]",
+   "occurrences": [
+    {
+     "theorem": "Counterexample.GrothendieckPower.geom_sum_four",
+     "start": 31538,
+     "stop": 31713
+    },
+    {
+     "theorem": "Counterexample.GrothendieckPower.geom_sum_eight",
+     "start": 32709,
+     "stop": 32884
+    }
+   ],
+   "spans": [
+    [
+     31538,
+     31713
+    ],
+    [
+     32709,
+     32884
+    ]
+   ],
+   "theorems": [
+    "Counterexample.GrothendieckPower.geom_sum_eight",
+    "Counterexample.GrothendieckPower.geom_sum_four"
+   ],
+   "chars": 338,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 2,
+   "lgg": "((?1 ^ ?2) = 0)",
+   "crossFile": false,
+   "familySize": 7,
+   "members": [
+    "Counterexample.GrothendieckPower.aEnd_cube",
+    "Counterexample.GrothendieckPower.bEnd_cube",
+    "Counterexample.GrothendieckPower.aw_cube",
+    "Counterexample.GrothendieckPower.bw_cube",
+    "Counterexample.GrothendieckPower.a_cube",
+    "Counterexample.GrothendieckPower.b_cube",
+    "Counterexample.GrothendieckPower.theta_sq"
+   ],
+   "spans": [
+    [
+     8666,
+     8683
+    ],
+    [
+     8721,
+     8738
+    ],
+    [
+     9884,
+     9905
+    ],
+    [
+     9947,
+     9968
+    ],
+    [
+     11041,
+     11104
+    ],
+    [
+     11146,
+     11209
+    ],
+    [
+     28337,
+     28463
+    ]
+   ],
+   "chars": 320,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 74,
+   "lgg": "((?1 ^ ?2) = 1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.GrothendieckPower.lambda_pow_four",
+    "Counterexample.GrothendieckPower.universalPoint_pow_eight"
+   ],
+   "spans": [
+    [
+     30547,
+     30771
+    ],
+    [
+     33492,
+     33519
+    ]
+   ],
+   "chars": 237,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 75,
+   "lgg": "((DFunLike.coe (Counterexample.GrothendieckPower.mkAlgHom x3 x4 x5 x6) ?1) = ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.GrothendieckPower.mkAlgHom_U",
+    "Counterexample.GrothendieckPower.mkAlgHom_V"
+   ],
+   "spans": [
+    [
+     16710,
+     16805
+    ],
+    [
+     16987,
+     17139
+    ]
+   ],
+   "chars": 235,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 76,
+   "lgg": "((?1 ^ 2) = ((DFunLike.coe (Algebra.algebraMap Counterexample.GrothendieckPower.R ?2) (Counterexample.GrothendieckPower.a ^ 2)) * ?1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.GrothendieckPower.VB_relation",
+    "Counterexample.GrothendieckPower.V_relation"
+   ],
+   "spans": [
+    [
+     12792,
+     12859
+    ],
+    [
+     13829,
+     13988
+    ]
+   ],
+   "chars": 218,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 9,
+   "lgg": "((DFunLike.coe Counterexample.GrothendieckPower.comul ?1) = ?2)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Counterexample.GrothendieckPower.comul_U",
+    "Counterexample.GrothendieckPower.comul_V",
+    "Counterexample.GrothendieckPower.comul_aA",
+    "Counterexample.GrothendieckPower.comul_bA"
+   ],
+   "spans": [
+    [
+     23228,
+     23242
+    ],
+    [
+     23282,
+     23296
+    ],
+    [
+     23336,
+     23407
+    ],
+    [
+     23447,
+     23518
+    ]
+   ],
+   "chars": 158,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 24,
+   "lgg": "((2 * ?1) ≠ 0)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Counterexample.GrothendieckPower.two_mul_bEnd_ne_zero",
+    "Counterexample.GrothendieckPower.two_bw_ne_zero",
+    "Counterexample.GrothendieckPower.two_b_ne_zero"
+   ],
+   "spans": [
+    [
+     8862,
+     8879
+    ],
+    [
+     10117,
+     10165
+    ],
+    [
+     12082,
+     12164
+    ]
+   ],
+   "chars": 137,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 25,
+   "lgg": "((DFunLike.coe ?1 Counterexample.GrothendieckPower.lambda) = ?2)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Counterexample.GrothendieckPower.counit_lambda",
+    "Counterexample.GrothendieckPower.left_lambda",
+    "Counterexample.GrothendieckPower.right_lambda"
+   ],
+   "spans": [
+    [
+     25869,
+     25887
+    ],
+    [
+     23564,
+     23614
+    ],
+    [
+     23662,
+     23732
+    ]
+   ],
+   "chars": 132,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 26,
+   "lgg": "((((?1 ^ 2) * ?2) + 2) = 0)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Counterexample.GrothendieckPower.aEnd_sq_mul_bEnd",
+    "Counterexample.GrothendieckPower.witness_relation",
+    "Counterexample.GrothendieckPower.base_relation"
+   ],
+   "spans": [
+    [
+     8794,
+     8811
+    ],
+    [
+     10030,
+     10058
+    ],
+    [
+     11266,
+     11329
+    ]
+   ],
+   "chars": 108,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 106,
+   "lgg": "((Module.finrank ?1 ?2) = 2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.GrothendieckPower.finrank_B",
+    "Counterexample.GrothendieckPower.finrank_A_over_B"
+   ],
+   "spans": [
+    [
+     14157,
+     14192
+    ],
+    [
+     14249,
+     14284
+    ]
+   ],
+   "chars": 70,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 121,
+   "lgg": "((DFunLike.coe Counterexample.GrothendieckPower.counit ?1) = 0)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.GrothendieckPower.counit_U",
+    "Counterexample.GrothendieckPower.counit_V"
+   ],
+   "spans": [
+    [
+     25800,
+     25814
+    ],
+    [
+     25741,
+     25755
+    ]
+   ],
+   "chars": 28,
+   "id": 12,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}

@@ -1,0 +1,1226 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_2_1",
+ "theorems": 101,
+ "proofChars": 92564,
+ "flaggedChars": 16676,
+ "families": 10,
+ "sequences": 25,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 33,
+   "lgg": "(?1 ≤ (closure (?2 x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Remark_1_2_8.U_real_closure_contains_unit_interval",
+    "Remark_1_2_8.U_closure_contains_unit_box"
+   ],
+   "spans": [
+    [
+     171342,
+     173348
+    ],
+    [
+     174447,
+     175548
+    ]
+   ],
+   "chars": 2178,
+   "mergedSequences": [
+    "· have : 0 < ε / 2^(n+1) := div_pos hε (pow_pos (by norm_num : (0:ℝ) < 2) (n+1)) linarith"
+   ],
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 34,
+   "lgg": "(0 ≤ (?1 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Box.diameter_nonneg",
+    "Box.volume_nonneg"
+   ],
+   "spans": [
+    [
+     16921,
+     20114
+    ],
+    [
+     77572,
+     77686
+    ]
+   ],
+   "chars": 1884,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp [BoundedInterval.toSet, h_side] at hy_i hz_i simp [BoundedInterval.length] left rw [abs_sub_le_iff] constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]",
+   "occurrences": [
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 17916,
+     "stop": 18126
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18160,
+     "stop": 18370
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18404,
+     "stop": 18614
+    },
+    {
+     "theorem": "Box.diameter_nonneg",
+     "start": 18648,
+     "stop": 18858
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21316,
+     "stop": 21518
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21548,
+     "stop": 21750
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 21780,
+     "stop": 21982
+    },
+    {
+     "theorem": "Box.dist_le_diameter",
+     "start": 22012,
+     "stop": 22214
+    }
+   ],
+   "spans": [
+    [
+     17916,
+     18126
+    ],
+    [
+     18160,
+     18370
+    ],
+    [
+     18404,
+     18614
+    ],
+    [
+     18648,
+     18858
+    ],
+    [
+     21316,
+     21518
+    ],
+    [
+     21548,
+     21750
+    ],
+    [
+     21780,
+     21982
+    ],
+    [
+     22012,
+     22214
+    ]
+   ],
+   "theorems": [
+    "Box.diameter_nonneg",
+    "Box.dist_le_diameter"
+   ],
+   "chars": 1296,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 40,
+   "lgg": "((x1 ∈ (BoundedInterval.toSet (?1 (BoundedInterval.bisect x0)))) ↔ (?2 x1 (BoundedInterval.midpoint x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.mem_bisect_snd_iff",
+    "BoundedInterval.mem_bisect_fst_iff"
+   ],
+   "spans": [
+    [
+     12772,
+     13519
+    ],
+    [
+     13733,
+     14480
+    ]
+   ],
+   "chars": 1230,
+   "mergedSequences": [
+    "simp only [Set.mem_Icc] constructor · intro ⟨h1, _⟩; exact h1 · intro h; exact ⟨h, by linarith⟩",
+    "simp only [Set.mem_Icc] constructor · intro ⟨_, h2⟩; exact h2 · intro h; exact ⟨by linarith, h⟩"
+   ],
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 43,
+   "lgg": "((BoundedInterval.length (?1 (BoundedInterval.bisect x0))) = ((BoundedInterval.length x0) / 2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_length",
+    "BoundedInterval.bisect_snd_length"
+   ],
+   "spans": [
+    [
+     8079,
+     8779
+    ],
+    [
+     8933,
+     9633
+    ]
+   ],
+   "chars": 1166,
+   "mergedSequences": [
+    "simp only [BoundedInterval.a, BoundedInterval.b] have h : (a + b) / 2 - a = (b - a) / 2 := by ring rw [h, max_div_two]",
+    "simp only [BoundedInterval.a, BoundedInterval.b] have h : b - (a + b) / 2 = (b - a) / 2 := by ring rw [h, max_div_two]"
+   ],
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 45,
+   "lgg": "((BoundedInterval.midpoint x0) ∈ (BoundedInterval.toSet (?1 (BoundedInterval.bisect x0))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.midpoint_mem_bisect_fst",
+    "BoundedInterval.midpoint_mem_bisect_snd"
+   ],
+   "spans": [
+    [
+     11222,
+     11771
+    ],
+    [
+     12002,
+     12551
+    ]
+   ],
+   "chars": 966,
+   "mergedSequences": [
+    "simp only [Set.mem_Ioo] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Icc] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Ioc] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩",
+    "simp only [Set.mem_Ico] at hx simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩"
+   ],
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hab : a = b := by linarith simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint, BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab] ring_nf; simp",
+   "occurrences": [
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 44788,
+     "stop": 45020
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 45248,
+     "stop": 45480
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 45708,
+     "stop": 45940
+    },
+    {
+     "theorem": "Box.volume_subdivide",
+     "start": 46168,
+     "stop": 46400
+    }
+   ],
+   "spans": [
+    [
+     44788,
+     45020
+    ],
+    [
+     45248,
+     45480
+    ],
+    [
+     45708,
+     45940
+    ],
+    [
+     46168,
+     46400
+    ]
+   ],
+   "theorems": [
+    "Box.volume_subdivide"
+   ],
+   "chars": 800,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 15,
+   "lgg": "((tsum fun (x2 : Nat), (?1 / (2 ^ (x2 + ?2))) (SummationFilter.unconditional Nat)) = ?3)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "tsum_geometric_eps",
+    "tsum_geometric_inflate",
+    "tsum_interval_lengths"
+   ],
+   "spans": [
+    [
+     162596,
+     162857
+    ],
+    [
+     108375,
+     108814
+    ],
+    [
+     163002,
+     163154
+    ]
+   ],
+   "chars": 705,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 47,
+   "lgg": "(((BoundedInterval.a x0) = (BoundedInterval.a x1)) ∧ ((BoundedInterval.b x0) = (BoundedInterval.b x1)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_eq_endpoints",
+    "BoundedInterval.bisect_snd_eq_endpoints"
+   ],
+   "spans": [
+    [
+     14701,
+     15159
+    ],
+    [
+     15380,
+     15966
+    ]
+   ],
+   "chars": 692,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty unfold BoundedInterval.length at h2len simp only [max_eq_right_iff] at h2len linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 61404,
+     "stop": 61595
+    },
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 65483,
+     "stop": 65674
+    },
+    {
+     "theorem": "Box.volume_subdivide_iter",
+     "start": 65834,
+     "stop": 66025
+    }
+   ],
+   "spans": [
+    [
+     61404,
+     61595
+    ],
+    [
+     65483,
+     65674
+    ],
+    [
+     65834,
+     66025
+    ]
+   ],
+   "theorems": [
+    "Box.volume_subdivide_iter"
+   ],
+   "chars": 465,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢ simp [max_eq_left (sub_nonneg.mpr h)]; ring",
+   "occurrences": [
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10510,
+     "stop": 10615
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10635,
+     "stop": 10740
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10760,
+     "stop": 10865
+    },
+    {
+     "theorem": "BoundedInterval.midpoint_eq_a_add_half_length",
+     "start": 10885,
+     "stop": 10990
+    }
+   ],
+   "spans": [
+    [
+     10510,
+     10615
+    ],
+    [
+     10635,
+     10740
+    ],
+    [
+     10760,
+     10865
+    ],
+    [
+     10885,
+     10990
+    ]
+   ],
+   "theorems": [
+    "BoundedInterval.midpoint_eq_a_add_half_length"
+   ],
+   "chars": 396,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra h; push Not at h have : max (b - a) 0 = 0 := max_eq_right (by linarith) linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 23905,
+     "stop": 24007
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 24487,
+     "stop": 24589
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 25411,
+     "stop": 25513
+    },
+    {
+     "theorem": "Box.BoundedInterval.exists_points_with_diff",
+     "start": 26306,
+     "stop": 26408
+    }
+   ],
+   "spans": [
+    [
+     23905,
+     24007
+    ],
+    [
+     24487,
+     24589
+    ],
+    [
+     25411,
+     25513
+    ],
+    [
+     26306,
+     26408
+    ]
+   ],
+   "theorems": [
+    "Box.BoundedInterval.exists_points_with_diff"
+   ],
+   "chars": 360,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2 := div_le_div_of_nonneg_right h1 (le_of_lt h2n_pos) simp only [mul_div_cancel_right₀ _ (ne_of_gt h2n_pos)] at h2",
+   "occurrences": [
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 240889,
+     "stop": 241017
+    },
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 241956,
+     "stop": 242086
+    },
+    {
+     "theorem": "IsOpen.exists_dyadic_cube_subset",
+     "start": 242319,
+     "stop": 242449
+    }
+   ],
+   "spans": [
+    [
+     240889,
+     241017
+    ],
+    [
+     241956,
+     242086
+    ],
+    [
+     242319,
+     242449
+    ]
+   ],
+   "theorems": [
+    "IsOpen.exists_dyadic_cube_subset"
+   ],
+   "chars": 360,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and] intro ha hb",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.almost_disjoint_same_scale",
+     "start": 225434,
+     "stop": 225549
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 229122,
+     "stop": 229245
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 235096,
+     "stop": 235219
+    }
+   ],
+   "spans": [
+    [
+     225434,
+     225549
+    ],
+    [
+     229122,
+     229245
+    ],
+    [
+     235096,
+     235219
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.almost_disjoint_same_scale",
+    "DyadicCube.nesting"
+   ],
+   "chars": 333,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply tsum_nonneg intro n exact EReal.coe_nonneg.mpr (by unfold Box.volume apply Finset.prod_nonneg intro i _ unfold BoundedInterval.length exact le_max_right _ _)",
+   "occurrences": [
+    {
+     "theorem": "Lebesgue_outer_measure.exists_cover_close",
+     "start": 91559,
+     "stop": 91788
+    },
+    {
+     "theorem": "Lebesgue_outer_measure.exists_cover_close",
+     "start": 93959,
+     "stop": 94188
+    }
+   ],
+   "spans": [
+    [
+     91559,
+     91788
+    ],
+    [
+     93959,
+     94188
+    ]
+   ],
+   "theorems": [
+    "Lebesgue_outer_measure.exists_cover_close"
+   ],
+   "chars": 326,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB' obtain ⟨c, rfl⟩ := hB'",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 50566,
+     "stop": 50668
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_length",
+     "start": 52445,
+     "stop": 52557
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 54722,
+     "stop": 54834
+    }
+   ],
+   "spans": [
+    [
+     50566,
+     50668
+    ],
+    [
+     52445,
+     52557
+    ],
+    [
+     54722,
+     54834
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_iter_side_grid",
+    "Box.subdivide_iter_side_length",
+    "Box.subdivide_side_is_Icc"
+   ],
+   "chars": 304,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "show p.snd.val.volume.toEReal = ((ENNReal.ofReal p.snd.val.volume : ENNReal) : EReal) rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]",
+   "occurrences": [
+    {
+     "theorem": "Lebesgue_outer_measure.le_of_finset_cover",
+     "start": 87513,
+     "stop": 87679
+    },
+    {
+     "theorem": "Lebesgue_outer_measure.le_of_finset_cover",
+     "start": 88882,
+     "stop": 89042
+    }
+   ],
+   "spans": [
+    [
+     87513,
+     87679
+    ],
+    [
+     88882,
+     89042
+    ]
+   ],
+   "theorems": [
+    "Lebesgue_outer_measure.le_of_finset_cover"
+   ],
+   "chars": 292,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := by ring rw [h2k] have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity field_simp [h2k_ne] push_cast; ring",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 55434,
+     "stop": 55623
+    },
+    {
+     "theorem": "Box.subdivide_iter_side_grid",
+     "start": 56454,
+     "stop": 56635
+    }
+   ],
+   "spans": [
+    [
+     55434,
+     55623
+    ],
+    [
+     56454,
+     56635
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_iter_side_grid"
+   ],
+   "chars": 286,
+   "id": 18,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "exact (isClosed_set_pi (fun i _ => by simp only [B', BoundedInterval.toSet]; exact isClosed_Icc)).preimage (PiLp.continuous_ofLp 2 _)",
+   "occurrences": [
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 122899,
+     "stop": 123040
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 126874,
+     "stop": 127015
+    }
+   ],
+   "spans": [
+    [
+     122899,
+     123040
+    ],
+    [
+     126874,
+     127015
+    ]
+   ],
+   "theorems": [
+    "Box.shrink_to_closed"
+   ],
+   "chars": 266,
+   "id": 19,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 68,
+   "lgg": "((?1 (Box.toSet x1)) = (preimage (DFunLike.coe (PiLp.homeomorph 2 fun (x2 : (Fin x0)), Real)) (pi univ fun (x2 : (Fin x0)), (?1 (BoundedInterval.toSet (Box.side x1 x2))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Box.interior_toSet",
+    "Box.closure_toSet"
+   ],
+   "spans": [
+    [
+     992,
+     1135
+    ],
+    [
+     1379,
+     1504
+    ]
+   ],
+   "chars": 240,
+   "id": 20,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num) n apply le_of_lt apply div_lt_div_of_pos_right _ h2n_pos linarith",
+   "occurrences": [
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248064,
+     "stop": 248205
+    },
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248559,
+     "stop": 248700
+    }
+   ],
+   "spans": [
+    [
+     248064,
+     248205
+    ],
+    [
+     248559,
+     248700
+    ]
+   ],
+   "theorems": [
+    "dyadicCubeLargerNotInSmaller"
+   ],
+   "chars": 240,
+   "id": 21,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold BoundedInterval.bisect BoundedInterval.endpoints BoundedInterval.midpoint cases B.side i <;> exact ⟨_, _, rfl⟩",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 50935,
+     "stop": 51060
+    },
+    {
+     "theorem": "Box.subdivide_side_is_Icc",
+     "start": 51112,
+     "stop": 51237
+    }
+   ],
+   "spans": [
+    [
+     50935,
+     51060
+    ],
+    [
+     51112,
+     51237
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_side_is_Icc"
+   ],
+   "chars": 234,
+   "id": 22,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold subdivide at hB' simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB' obtain ⟨choice, rfl⟩ := hB'",
+   "occurrences": [
+    {
+     "theorem": "Box.subdivide_diameter_bound",
+     "start": 47620,
+     "stop": 47742
+    },
+    {
+     "theorem": "Box.subdivide_one_step_nonempty",
+     "start": 52911,
+     "stop": 53033
+    }
+   ],
+   "spans": [
+    [
+     47620,
+     47742
+    ],
+    [
+     52911,
+     53033
+    ]
+   ],
+   "theorems": [
+    "Box.subdivide_diameter_bound",
+    "Box.subdivide_one_step_nonempty"
+   ],
+   "chars": 228,
+   "id": 23,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_add, Int.cast_one] congr 1 rw [hp, zpow_natCast]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 233804,
+     "stop": 233940
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 239365,
+     "stop": 239501
+    }
+   ],
+   "spans": [
+    [
+     233804,
+     233940
+    ],
+    [
+     239365,
+     239501
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 224,
+   "id": 24,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hf_cont_at : ContinuousAt f 0 := hf_cont.continuousAt rw [Metric.continuousAt_iff] at hf_cont_at",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 114446,
+     "stop": 114549
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 119761,
+     "stop": 119866
+    }
+   ],
+   "spans": [
+    [
+     114446,
+     114549
+    ],
+    [
+     119761,
+     119866
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 202,
+   "id": 25,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "left push Not at h_subset obtain ⟨i, hi⟩ := h_subset simp only [AlmostDisjoint, DyadicCube.interior]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 228993,
+     "stop": 229115
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 234967,
+     "stop": 235089
+    }
+   ],
+   "spans": [
+    [
+     228993,
+     229115
+    ],
+    [
+     234967,
+     235089
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 200,
+   "id": 26,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "intro j simp only [x_left, DyadicCube, BoundedInterval.toSet, Set.mem_Icc] constructor",
+   "occurrences": [
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 247942,
+     "stop": 248036
+    },
+    {
+     "theorem": "dyadicCubeLargerNotInSmaller",
+     "start": 248459,
+     "stop": 248554
+    }
+   ],
+   "spans": [
+    [
+     247942,
+     248036
+    ],
+    [
+     248459,
+     248554
+    ]
+   ],
+   "theorems": [
+    "dyadicCubeLargerNotInSmaller"
+   ],
+   "chars": 173,
+   "id": 27,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x; simp only [Box.mem_toSet, Set.mem_univ, iff_true]; intro i; exact Fin.elim0 i",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 113700,
+     "stop": 113784
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 118528,
+     "stop": 118612
+    }
+   ],
+   "spans": [
+    [
+     113700,
+     113784
+    ],
+    [
+     118528,
+     118612
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 168,
+   "id": 28,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Real.dist_eq, hf_zero] at h_dist have h_abs := abs_sub_lt_iff.mp h_dist linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.inflate",
+     "start": 117887,
+     "stop": 117993
+    },
+    {
+     "theorem": "Box.shrink_to_closed",
+     "start": 124559,
+     "stop": 124655
+    }
+   ],
+   "spans": [
+    [
+     117887,
+     117993
+    ],
+    [
+     124559,
+     124655
+    ]
+   ],
+   "theorems": [
+    "Box.inflate",
+    "Box.shrink_to_closed"
+   ],
+   "chars": 168,
+   "id": 29,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [DyadicCube, BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.isCube",
+     "start": 222652,
+     "stop": 222736
+    },
+    {
+     "theorem": "DyadicCube.sidelength",
+     "start": 223837,
+     "stop": 223921
+    }
+   ],
+   "spans": [
+    [
+     222652,
+     222736
+    ],
+    [
+     223837,
+     223921
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.isCube",
+    "DyadicCube.sidelength"
+   ],
+   "chars": 168,
+   "id": 30,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat] congr 1 rw [hp, zpow_natCast]",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 231695,
+     "stop": 231803
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 237256,
+     "stop": 237364
+    }
+   ],
+   "spans": [
+    [
+     231695,
+     231803
+    ],
+    [
+     237256,
+     237364
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 168,
+   "id": 31,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [DyadicCube, BoundedInterval.toSet, Set.mem_Icc] at hx ⊢ have hxi := hx i",
+   "occurrences": [
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 228763,
+     "stop": 228854
+    },
+    {
+     "theorem": "DyadicCube.nesting",
+     "start": 234737,
+     "stop": 234828
+    }
+   ],
+   "spans": [
+    [
+     228763,
+     228854
+    ],
+    [
+     234737,
+     234828
+    ]
+   ],
+   "theorems": [
+    "DyadicCube.nesting"
+   ],
+   "chars": 166,
+   "id": 32,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "obtain ⟨x, hx⟩ := h use 0 constructor · exact ⟨x, hx, x, hx, by simp⟩ · linarith",
+   "occurrences": [
+    {
+     "theorem": "Box.diameter_eq_sqrt_sum_sq",
+     "start": 29829,
+     "stop": 29943
+    },
+    {
+     "theorem": "Box.diameter_eq_sqrt_sum_sq",
+     "start": 36815,
+     "stop": 36937
+    }
+   ],
+   "spans": [
+    [
+     29829,
+     29943
+    ],
+    [
+     36815,
+     36937
+    ]
+   ],
+   "theorems": [
+    "Box.diameter_eq_sqrt_sum_sq"
+   ],
+   "chars": 160,
+   "id": 33,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 85,
+   "lgg": "(IsOpen (?1 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Remark_1_2_8.U_real_isOpen",
+    "Remark_1_2_8.U_isOpen"
+   ],
+   "spans": [
+    [
+     168207,
+     168260
+    ],
+    [
+     168353,
+     168457
+    ]
+   ],
+   "chars": 144,
+   "id": 34,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 87,
+   "lgg": "((BoundedInterval.a (?1 (BoundedInterval.bisect x0))) = (?2 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "BoundedInterval.bisect_fst_a",
+    "BoundedInterval.bisect_snd_a"
+   ],
+   "spans": [
+    [
+     9959,
+     10026
+    ],
+    [
+     10165,
+     10242
+    ]
+   ],
+   "chars": 136,
+   "id": 35,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

@@ -1,0 +1,2672 @@
+{
+ "module": "Compfiles.Imo2023P2",
+ "theorems": 259,
+ "proofChars": 87684,
+ "flaggedChars": 56657,
+ "families": 36,
+ "sequences": 26,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 0,
+   "lgg": "(?1 ≠ ?2)",
+   "crossFile": false,
+   "familySize": 43,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.B_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.C_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.B_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.S_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.S_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.S_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.O_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.E_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.E_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.E_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.D_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.D_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.D_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.E_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_E",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_P",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.Ω_radius_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.S_ne_M",
+    "Imo2023P2.Imo2023q2Cfg.M_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.M_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.M_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.ω_radius_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.H_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.H_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.H_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.E_ne_H",
+    "Imo2023P2.Imo2023q2Cfg.H_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_O",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAO_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_OAC_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_E",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_F",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_M"
+   ],
+   "spans": [
+    [
+     39094,
+     39159
+    ],
+    [
+     39195,
+     39260
+    ],
+    [
+     39296,
+     39361
+    ],
+    [
+     39397,
+     39516
+    ],
+    [
+     39552,
+     39687
+    ],
+    [
+     39723,
+     39838
+    ],
+    [
+     45405,
+     45551
+    ],
+    [
+     64277,
+     64326
+    ],
+    [
+     64362,
+     64411
+    ],
+    [
+     64447,
+     64496
+    ],
+    [
+     64798,
+     64878
+    ],
+    [
+     65167,
+     65198
+    ],
+    [
+     65234,
+     65266
+    ],
+    [
+     65302,
+     65339
+    ],
+    [
+     65534,
+     65685
+    ],
+    [
+     65721,
+     66708
+    ],
+    [
+     67538,
+     67818
+    ],
+    [
+     68095,
+     68711
+    ],
+    [
+     75574,
+     75721
+    ],
+    [
+     75757,
+     75904
+    ],
+    [
+     94529,
+     94573
+    ],
+    [
+     45071,
+     45249
+    ],
+    [
+     45587,
+     45713
+    ],
+    [
+     46456,
+     46599
+    ],
+    [
+     46635,
+     46771
+    ],
+    [
+     49265,
+     49314
+    ],
+    [
+     54646,
+     54826
+    ],
+    [
+     58794,
+     58904
+    ],
+    [
+     58940,
+     59038
+    ],
+    [
+     60974,
+     61005
+    ],
+    [
+     64532,
+     64569
+    ],
+    [
+     68747,
+     68994
+    ],
+    [
+     77547,
+     77589
+    ],
+    [
+     77633,
+     77670
+    ],
+    [
+     77706,
+     77923
+    ],
+    [
+     77959,
+     78200
+    ],
+    [
+     80794,
+     81086
+    ],
+    [
+     81166,
+     81462
+    ],
+    [
+     82938,
+     82987
+    ],
+    [
+     83606,
+     83650
+    ],
+    [
+     92110,
+     92533
+    ],
+    [
+     93999,
+     94036
+    ],
+    [
+     94752,
+     94796
+    ]
+   ],
+   "chars": 5838,
+   "mergedSequences": [
+    "rw [cfg.sbtw_AOF.oangle_eq_right] intro h rw [oangle_sign_eq_zero_iff_collinear] at h"
+   ],
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 19,
+   "lgg": "(?2 = ?3)",
+   "crossFile": false,
+   "familySize": 6,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.AX_eq_AY_div_two",
+    "Imo2023P2.Imo2023q2Cfg.angle_OXS_eq_angle_ZDS",
+    "Imo2023P2.Imo2023q2Cfg.oangle_OXS_eq_oangle_ZDS",
+    "Imo2023P2.Imo2023q2Cfg.oangle_AXO_eq_oangle_AYF",
+    "Imo2023P2.Imo2023q2Cfg.oangle_XOA_eq_oangle_YFA",
+    "Imo2023P2.Imo2023q2Cfg.X_eq_midpoint_AY"
+   ],
+   "spans": [
+    [
+     118550,
+     119825
+    ],
+    [
+     109987,
+     111828
+    ],
+    [
+     111980,
+     112260
+    ],
+    [
+     116209,
+     117384
+    ],
+    [
+     117536,
+     118420
+    ],
+    [
+     121123,
+     121341
+    ]
+   ],
+   "chars": 5198,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 2,
+   "lgg": "(?2 ≠ ?3)",
+   "crossFile": false,
+   "familySize": 16,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.X_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.X_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.X_ne_O",
+    "Imo2023P2.Imo2023q2Cfg.K'_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.K'_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.K'_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.Z_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.Z_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.Z_ne_O",
+    "Imo2023P2.Imo2023q2Cfg.X_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.Y_ne_P",
+    "Imo2023P2.Imo2023q2Cfg.Y_ne_A",
+    "Imo2023P2.Imo2023q2Cfg.X_ne_M",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_X",
+    "Imo2023P2.Imo2023q2Cfg.Z_ne_F",
+    "Imo2023P2.Imo2023q2Cfg.Y_ne_F"
+   ],
+   "spans": [
+    [
+     49557,
+     49664
+    ],
+    [
+     49736,
+     49864
+    ],
+    [
+     50401,
+     50663
+    ],
+    [
+     85575,
+     86408
+    ],
+    [
+     87887,
+     88031
+    ],
+    [
+     88103,
+     88942
+    ],
+    [
+     95560,
+     95601
+    ],
+    [
+     95667,
+     95925
+    ],
+    [
+     95999,
+     96266
+    ],
+    [
+     96338,
+     96586
+    ],
+    [
+     113772,
+     113830
+    ],
+    [
+     113894,
+     114001
+    ],
+    [
+     49936,
+     50048
+    ],
+    [
+     54892,
+     55051
+    ],
+    [
+     95317,
+     95359
+    ],
+    [
+     114065,
+     114193
+    ]
+   ],
+   "chars": 3453,
+   "mergedSequences": [
+    "have h := cfg.sphereOrder_BASM.symm.sign_oangle₁₂₃_ne_zero rw [oangle_rotate_sign] at h rw [← cfg.sbtw_BDS.symm.oangle_eq_left] at h",
+    "have h := cfg.sphereOrder_BASM.sign_oangle₂₃₄_ne_zero rw [← oangle_rotate_sign] at h"
+   ],
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 143,
+   "lgg": "(((Dist.dist ?2 ?3) / (Dist.dist ?3 (Imo2023P2.Imo2023q2Cfg.S x8))) = ((Dist.dist (Imo2023P2.Imo2023q2Cfg.D x8) (Imo2023P2.Imo2023q2Cfg.A x8)) / (Dist.dist (Imo2023P2.Imo2023q2Cfg.M x0 x1 x8) (Imo2023P2.Imo2023q2Cfg.S x8))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.DX_to_XS_eq_DA_to_MS",
+    "Imo2023P2.Imo2023q2Cfg.ZO_to_OS_eq_DA_to_MS"
+   ],
+   "spans": [
+    [
+     101819,
+     103589
+    ],
+    [
+     105872,
+     107579
+    ]
+   ],
+   "chars": 3186,
+   "mergedSequences": [
+    "rw [← oangle_swap₁₃_sign, SignType.neg_eq_zero_iff] exact cfg.sphereOrder_ASME.sign_oangle₃₄₁_ne_zero",
+    "rw [EuclideanGeometry.dist_eq_dist_mul_sin_angle_div_sin_angle h₁] rw [EuclideanGeometry.dist_eq_dist_mul_sin_angle_div_sin_angle h₂]",
+    "rw [← EuclideanGeometry.oangle_sign_eq_zero_iff_collinear] rw [← oangle_rotate_sign]"
+   ],
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 20,
+   "lgg": "(Collinear Real (Insert.insert ?1 (Insert.insert ?2 (Singleton.singleton ?3))))",
+   "crossFile": false,
+   "familySize": 6,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.collinear_HBC",
+    "Imo2023P2.Imo2023q2Cfg.collinear_BLE",
+    "Imo2023P2.Imo2023q2Cfg.collinear_LPS",
+    "Imo2023P2.Imo2023q2Cfg.collinear_AHE",
+    "Imo2023P2.Imo2023q2Cfg.collinear_EHD",
+    "Imo2023P2.Imo2023q2Cfg.collinear_PDF"
+   ],
+   "spans": [
+    [
+     56273,
+     56397
+    ],
+    [
+     67881,
+     68059
+    ],
+    [
+     75967,
+     77132
+    ],
+    [
+     60436,
+     60580
+    ],
+    [
+     69056,
+     69464
+    ],
+    [
+     92596,
+     93766
+    ]
+   ],
+   "chars": 2980,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 10,
+   "lgg": "(Imo2023P2.SphereOrder x0 x1 (Imo2023P2.Imo2023q2Cfg.B x8) (?1 x8) ?2 ?3)",
+   "crossFile": false,
+   "familySize": 8,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACF",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACE",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASE",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BAME"
+   ],
+   "spans": [
+    [
+     48142,
+     48929
+    ],
+    [
+     49000,
+     49079
+    ],
+    [
+     49150,
+     49229
+    ],
+    [
+     82237,
+     82761
+    ],
+    [
+     44010,
+     44743
+    ],
+    [
+     61076,
+     61433
+    ],
+    [
+     64022,
+     64100
+    ],
+    [
+     63415,
+     63951
+    ]
+   ],
+   "chars": 2786,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 39,
+   "lgg": "(?1 = ?2)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2023P2.SphereOrder.sign_oangle₁₂₃_eq_sign_oangle₂₃₄",
+    "Imo2023P2.SphereOrder.oangle₁₂₃_add_oangle₃₄₁_eq_pi",
+    "Imo2023P2.SphereOrder.oangle₂₃₄_add_oangle₄₁₂_eq_pi",
+    "Imo2023P2.SphereOrder.angle₁₂₄_add_angle₄₂₃_eq_angle₁₂₃"
+   ],
+   "spans": [
+    [
+     27094,
+     27846
+    ],
+    [
+     22482,
+     22875
+    ],
+    [
+     23023,
+     23685
+    ],
+    [
+     25422,
+     26939
+    ]
+   ],
+   "chars": 2784,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 21,
+   "lgg": "(?2 = ?3)",
+   "crossFile": false,
+   "familySize": 6,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.two_zsmul_oangle_ADK'",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BAX_eq_oangle_XAC",
+    "Imo2023P2.Imo2023q2Cfg.angle_BAX_eq_angle_XAC",
+    "Imo2023P2.Imo2023q2Cfg.angle_BAM_eq_angle_BAX",
+    "Imo2023P2.Imo2023q2Cfg.angle_APY_eq",
+    "Imo2023P2.Imo2023q2Cfg.oangle_XPA_eq_oangle_PAX"
+   ],
+   "spans": [
+    [
+     86524,
+     87815
+    ],
+    [
+     52214,
+     52561
+    ],
+    [
+     52675,
+     52814
+    ],
+    [
+     53194,
+     53348
+    ],
+    [
+     114554,
+     115028
+    ],
+    [
+     121961,
+     122040
+    ]
+   ],
+   "chars": 2315,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 154,
+   "lgg": "(Sbtw Real ?1 x13 ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.SphereOrder.diag_inter_sbtw",
+    "Imo2023P2.SphereOrder.diag_inter_sbtw'"
+   ],
+   "spans": [
+    [
+     33167,
+     35643
+    ],
+    [
+     35803,
+     35881
+    ]
+   ],
+   "chars": 2222,
+   "mergedSequences": [
+    "rw [diag_inter_set, Set.mem_inter_iff] at hX rw [Set.insert_comm] apply collinear_insert_of_mem_affineSpan_pair exact hX.left"
+   ],
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 157,
+   "lgg": "(x9 ∈ ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.K'_in_K_set",
+    "Imo2023P2.Imo2023q2Cfg.X_in_tang_P_ω"
+   ],
+   "spans": [
+    [
+     90034,
+     91746
+    ],
+    [
+     124174,
+     124816
+    ]
+   ],
+   "chars": 2096,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 11,
+   "lgg": "(Sbtw Real (?1 x8) ?2 ?3)",
+   "crossFile": false,
+   "familySize": 8,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sbtw_BHC",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_AHE",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_EHD",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_BDS",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_ADE",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SOM",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_AOF",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_PDF"
+   ],
+   "spans": [
+    [
+     59087,
+     59193
+    ],
+    [
+     60783,
+     60938
+    ],
+    [
+     69513,
+     70956
+    ],
+    [
+     64927,
+     65004
+    ],
+    [
+     65053,
+     65131
+    ],
+    [
+     45306,
+     45361
+    ],
+    [
+     77456,
+     77511
+    ],
+    [
+     93815,
+     93963
+    ]
+   ],
+   "chars": 1869,
+   "mergedSequences": [
+    "rw [SignType.neg_eq_self_iff.ne] exact cfg.sphereOrder_BASC.rotate'.sign_oangle₁₂₃_ne_zero"
+   ],
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 41,
+   "lgg": "((?1 (Imo2023P2.Imo2023q2Cfg.B x8) (Imo2023P2.Imo2023q2Cfg.A x8) ?2) = ?3)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_BAM_eq_angle_MAC",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BAM_eq_oangle_MAC",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BAE_eq_oangle_FAC",
+    "Imo2023P2.Imo2023q2Cfg.angle_BAE_eq"
+   ],
+   "spans": [
+    [
+     51989,
+     52098
+    ],
+    [
+     50751,
+     51905
+    ],
+    [
+     83734,
+     84227
+    ],
+    [
+     62356,
+     62595
+    ]
+   ],
+   "chars": 1802,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 12,
+   "lgg": "(Sbtw Real (?2 x8) x9 ?3)",
+   "crossFile": false,
+   "familySize": 8,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sbtw_PZF",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_AXM",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SZM",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_PYF",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_AYM",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_BXS",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_AKC",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SXD"
+   ],
+   "spans": [
+    [
+     95196,
+     95251
+    ],
+    [
+     50129,
+     50185
+    ],
+    [
+     95438,
+     95494
+    ],
+    [
+     114272,
+     114327
+    ],
+    [
+     114406,
+     114462
+    ],
+    [
+     50266,
+     50321
+    ],
+    [
+     91827,
+     91882
+    ],
+    [
+     97168,
+     98491
+    ]
+   ],
+   "chars": 1538,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 77,
+   "lgg": "¬?1",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.not_sbtw_BCH",
+    "Imo2023P2.Imo2023q2Cfg.not_sbtw_CBH",
+    "Imo2023P2.Imo2023q2Cfg.not_collinear_EBH"
+   ],
+   "spans": [
+    [
+     57352,
+     57921
+    ],
+    [
+     57976,
+     58510
+    ],
+    [
+     71025,
+     71675
+    ]
+   ],
+   "chars": 1537,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 179,
+   "lgg": "(?1 < (Dist.dist (Imo2023P2.Imo2023q2Cfg.L x8) (?2 ?3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.LO_gt_Ω_radius",
+    "Imo2023P2.Imo2023q2Cfg.BE_lt_LE"
+   ],
+   "spans": [
+    [
+     75358,
+     75538
+    ],
+    [
+     73715,
+     75131
+    ]
+   ],
+   "chars": 1499,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 180,
+   "lgg": "((?1 x8) = (affineSpan Real (Insert.insert (?2 x8) (Singleton.singleton (?3 x8)))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.perp_A_BC_eq_AE",
+    "Imo2023P2.Imo2023q2Cfg.prll_D_BC_eq_LD"
+   ],
+   "spans": [
+    [
+     55120,
+     56052
+    ],
+    [
+     66777,
+     67502
+    ]
+   ],
+   "chars": 1491,
+   "mergedSequences": [
+    "apply Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le h) apply eq_of_le_of_ge (Submodule.finrank_mono (AffineSubspace.direction_le h))"
+   ],
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "constructorm* _ ∧ _ · exact h.P₂_ne_P₃ · exact h.P₃_ne_P₄ · exact h.P₂_ne_P₄.symm",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.rotate",
+     "start": 24658,
+     "stop": 24768
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.trans",
+     "start": 29069,
+     "stop": 29188
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+     "start": 32904,
+     "stop": 33008
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+     "start": 44176,
+     "stop": 44277
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+     "start": 44503,
+     "stop": 44601
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM",
+     "start": 48336,
+     "stop": 48437
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM",
+     "start": 48655,
+     "stop": 48758
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.L_ne_D",
+     "start": 66616,
+     "stop": 66708
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.P_ne_S",
+     "start": 67719,
+     "stop": 67818
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAO_ne_zero",
+     "start": 80994,
+     "stop": 81086
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sign_oangle_OAC_ne_zero",
+     "start": 81365,
+     "stop": 81462
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM",
+     "start": 83303,
+     "stop": 83398
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.K'_ne_D",
+     "start": 86311,
+     "stop": 86408
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.K'_ne_S",
+     "start": 88845,
+     "stop": 88942
+    }
+   ],
+   "spans": [
+    [
+     24658,
+     24768
+    ],
+    [
+     29069,
+     29188
+    ],
+    [
+     32904,
+     33008
+    ],
+    [
+     44176,
+     44277
+    ],
+    [
+     44503,
+     44601
+    ],
+    [
+     48336,
+     48437
+    ],
+    [
+     48655,
+     48758
+    ],
+    [
+     66616,
+     66708
+    ],
+    [
+     67719,
+     67818
+    ],
+    [
+     80994,
+     81086
+    ],
+    [
+     81365,
+     81462
+    ],
+    [
+     83303,
+     83398
+    ],
+    [
+     86311,
+     86408
+    ],
+    [
+     88845,
+     88942
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.K'_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.K'_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_S",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAO_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_OAC_ne_zero",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM",
+    "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+    "Imo2023P2.SphereOrder.rotate",
+    "Imo2023P2.SphereOrder.trans"
+   ],
+   "chars": 1164,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 5,
+   "lgg": "(?2 ∈ ?1)",
+   "crossFile": false,
+   "familySize": 12,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.A_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.B_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.C_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.P_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.B_in_ω",
+    "Imo2023P2.Imo2023q2Cfg.D_in_ω",
+    "Imo2023P2.Imo2023q2Cfg.L_in_ω",
+    "Imo2023P2.Imo2023q2Cfg.P_in_ω",
+    "Imo2023P2.Imo2023q2Cfg.E_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.M_in_Ω",
+    "Imo2023P2.Imo2023q2Cfg.D_in_diag_inter_BASE",
+    "Imo2023P2.Imo2023q2Cfg.F_in_Ω"
+   ],
+   "spans": [
+    [
+     39876,
+     39948
+    ],
+    [
+     39986,
+     40087
+    ],
+    [
+     40125,
+     40253
+    ],
+    [
+     54007,
+     54075
+    ],
+    [
+     54113,
+     54185
+    ],
+    [
+     54223,
+     54324
+    ],
+    [
+     54362,
+     54490
+    ],
+    [
+     54528,
+     54595
+    ],
+    [
+     56090,
+     56158
+    ],
+    [
+     44839,
+     44901
+    ],
+    [
+     64656,
+     64762
+    ],
+    [
+     77228,
+     77285
+    ]
+   ],
+   "chars": 944,
+   "mergedSequences": [
+    "have h := cfg.h_Ω rw [Set.insert_subset_iff, Set.insert_subset_iff, Set.singleton_subset_iff] at h exact h.right.right",
+    "have h := cfg.h_Ω rw [Set.insert_subset_iff, Set.insert_subset_iff] at h exact h.right.left"
+   ],
+   "id": 18,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 13,
+   "lgg": "(?1 < ?2)",
+   "crossFile": false,
+   "familySize": 8,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_BAC_acute",
+    "Imo2023P2.Imo2023q2Cfg.angle_ACB_acute",
+    "Imo2023P2.Imo2023q2Cfg.angle_CBA_acute",
+    "Imo2023P2.Imo2023q2Cfg.angle_CMS_lt",
+    "Imo2023P2.Imo2023q2Cfg.angle_SMB_lt",
+    "Imo2023P2.Imo2023q2Cfg.angle_BAM_acute",
+    "Imo2023P2.Imo2023q2Cfg.HO_lt_Ω_radius",
+    "Imo2023P2.Imo2023q2Cfg.DO_lt_Ω_radius"
+   ],
+   "spans": [
+    [
+     40938,
+     41073
+    ],
+    [
+     41133,
+     41267
+    ],
+    [
+     41327,
+     41455
+    ],
+    [
+     46833,
+     46940
+    ],
+    [
+     47002,
+     47127
+    ],
+    [
+     52874,
+     53080
+    ],
+    [
+     60652,
+     60734
+    ],
+    [
+     65411,
+     65498
+    ]
+   ],
+   "chars": 926,
+   "mergedSequences": [
+    "have h := cfg.h_acute_ABC rw [Affine.Triangle.acuteAngled_iff_angle_lt] at h simp at h rw [angle_comm] exact h.right.right",
+    "apply EuclideanGeometry.angle_lt_pi_div_two_of_angle_eq_pi_div_two cfg.angle_SCM_eq exact cfg.M_ne_C"
+   ],
+   "id": 19,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 218,
+   "lgg": "((?1 (Imo2023P2.Imo2023q2Cfg.C x8) ?2 (Imo2023P2.Imo2023q2Cfg.S x8)) = (?1 (Imo2023P2.Imo2023q2Cfg.S x8) ?3 (Imo2023P2.Imo2023q2Cfg.B x8)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_CBS_eq_angle_SBC",
+    "Imo2023P2.Imo2023q2Cfg.oangle_CMS_eq_oangle_SMB"
+   ],
+   "spans": [
+    [
+     41820,
+     41945
+    ],
+    [
+     47215,
+     48071
+    ]
+   ],
+   "chars": 911,
+   "id": 20,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 16,
+   "lgg": "(?1 = ?2)",
+   "crossFile": false,
+   "familySize": 7,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_SBM_eq",
+    "Imo2023P2.Imo2023q2Cfg.angle_SCM_eq",
+    "Imo2023P2.Imo2023q2Cfg.angle_ASF_eq",
+    "Imo2023P2.Imo2023q2Cfg.angle_AHC_eq",
+    "Imo2023P2.Imo2023q2Cfg.angle_AHB_eq",
+    "Imo2023P2.Imo2023q2Cfg.two_zsmul_angle_SPM_eq",
+    "Imo2023P2.Imo2023q2Cfg.two_zsmul_angle_APF_eq"
+   ],
+   "spans": [
+    [
+     45775,
+     45862
+    ],
+    [
+     45924,
+     46011
+    ],
+    [
+     78262,
+     78354
+    ],
+    [
+     57175,
+     57205
+    ],
+    [
+     57267,
+     57297
+    ],
+    [
+     122122,
+     122386
+    ],
+    [
+     122468,
+     122732
+    ]
+   ],
+   "chars": 801,
+   "mergedSequences": [
+    "rw [Real.Angle.two_zsmul_eq_pi_iff] rw [← Real.Angle.abs_toReal_eq_pi_div_two_iff] rw [← EuclideanGeometry.angle_eq_abs_oangle_toReal cfg.P_ne_S.symm cfg.P_ne_M.symm] rw [EuclideanGeometry.Sphere.thales_theorem cfg.isDiameter_SM]"
+   ],
+   "id": 21,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 232,
+   "lgg": "(Collinear Real (Insert.insert (Imo2023P2.Imo2023q2Cfg.S x8) (Insert.insert ?2 (Singleton.singleton ?3))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.collinear_SXD",
+    "Imo2023P2.Imo2023q2Cfg.collinear_SOZ"
+   ],
+   "spans": [
+    [
+     96679,
+     97089
+    ],
+    [
+     98672,
+     99090
+    ]
+   ],
+   "chars": 779,
+   "id": 22,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [EuclideanGeometry.angle_eq_abs_oangle_toReal h.P₁_ne_P₂ h.P₂_ne_P₄.symm] at h₂",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.sign_oangle₁₂₃_eq_sign_oangle₂₃₄",
+     "start": 27267,
+     "stop": 27359
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.sign_oangle₁₂₃_eq_sign_oangle₂₃₄",
+     "start": 27362,
+     "stop": 27459
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.sign_oangle₁₂₃_eq_sign_oangle₂₃₄",
+     "start": 27462,
+     "stop": 27554
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sign_oangle_SBA_eq_sign_oangle_CBS",
+     "start": 43712,
+     "stop": 43794
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sign_oangle_SBA_eq_sign_oangle_CBS",
+     "start": 43797,
+     "stop": 43884
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_CMS_eq_oangle_SMB",
+     "start": 47822,
+     "stop": 47904
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_CMS_eq_oangle_SMB",
+     "start": 47907,
+     "stop": 47990
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.BE_lt_LE",
+     "start": 74144,
+     "stop": 74228
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.BE_lt_LE",
+     "start": 74395,
+     "stop": 74484
+    }
+   ],
+   "spans": [
+    [
+     27267,
+     27359
+    ],
+    [
+     27362,
+     27459
+    ],
+    [
+     27462,
+     27554
+    ],
+    [
+     43712,
+     43794
+    ],
+    [
+     43797,
+     43884
+    ],
+    [
+     47822,
+     47904
+    ],
+    [
+     47907,
+     47990
+    ],
+    [
+     74144,
+     74228
+    ],
+    [
+     74395,
+     74484
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.BE_lt_LE",
+    "Imo2023P2.Imo2023q2Cfg.oangle_CMS_eq_oangle_SMB",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_SBA_eq_sign_oangle_CBS",
+    "Imo2023P2.SphereOrder.sign_oangle₁₂₃_eq_sign_oangle₂₃₄"
+   ],
+   "chars": 754,
+   "id": 23,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 237,
+   "lgg": "((?1 (Imo2023P2.Imo2023q2Cfg.B x8) ?2) = ?3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.A_opposite_BC",
+    "Imo2023P2.Imo2023q2Cfg.BM_eq_CM"
+   ],
+   "spans": [
+    [
+     40339,
+     40878
+    ],
+    [
+     46069,
+     46420
+    ]
+   ],
+   "chars": 753,
+   "mergedSequences": [
+    "rw [Affine.Simplex.faceOpposite_point_eq_point_succAbove, h] norm_num simp [ABC]"
+   ],
+   "id": 24,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 14,
+   "lgg": "(?1 ≠ ?2)",
+   "crossFile": false,
+   "familySize": 8,
+   "members": [
+    "Imo2023P2.SphereOrder.P₁_ne_P₂",
+    "Imo2023P2.SphereOrder.P₁_ne_P₃",
+    "Imo2023P2.SphereOrder.P₂_ne_P₃",
+    "Imo2023P2.SphereOrder.sign_oangle₃₄₁_ne_zero",
+    "Imo2023P2.SphereOrder.P₁_ne_P₄",
+    "Imo2023P2.SphereOrder.P₃_ne_P₄",
+    "Imo2023P2.SphereOrder.P₂_ne_P₄",
+    "Imo2023P2.SphereOrder.sign_oangle₂₃₄_ne_zero"
+   ],
+   "spans": [
+    [
+     20990,
+     21080
+    ],
+    [
+     21163,
+     21259
+    ],
+    [
+     21342,
+     21440
+    ],
+    [
+     21557,
+     21656
+    ],
+    [
+     21739,
+     21830
+    ],
+    [
+     21913,
+     22003
+    ],
+    [
+     22086,
+     22334
+    ],
+    [
+     25205,
+     25253
+    ]
+   ],
+   "chars": 752,
+   "id": 25,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [EuclideanGeometry.cospherical_iff_exists_sphere] use cfg.Ω repeat rw [Set.insert_subset_iff] rw [Set.singleton_subset_iff] constructorm* _ ∧ _ · exact cfg.B_in_Ω",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACE",
+     "start": 61184,
+     "stop": 61364
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BAME",
+     "start": 63464,
+     "stop": 63654
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACF",
+     "start": 82286,
+     "stop": 82476
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_PAFE",
+     "start": 94244,
+     "stop": 94424
+    }
+   ],
+   "spans": [
+    [
+     61184,
+     61364
+    ],
+    [
+     63464,
+     63654
+    ],
+    [
+     82286,
+     82476
+    ],
+    [
+     94244,
+     94424
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACE",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BACF",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BAME",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_PAFE"
+   ],
+   "chars": 660,
+   "id": 26,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 250,
+   "lgg": "((?1 (Imo2023P2.Imo2023q2Cfg.B x8) (Imo2023P2.Imo2023q2Cfg.S x8) (Imo2023P2.Imo2023q2Cfg.C x8)) = (?1 (Imo2023P2.Imo2023q2Cfg.B x8) (Imo2023P2.Imo2023q2Cfg.A x8) (Imo2023P2.Imo2023q2Cfg.C x8)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_BSC_eq_angle_BAC",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BSC_eq_oangle_BAC"
+   ],
+   "spans": [
+    [
+     42644,
+     42769
+    ],
+    [
+     42030,
+     42561
+    ]
+   ],
+   "chars": 618,
+   "id": 27,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 255,
+   "lgg": "((Real.Angle.sign (EuclideanGeometry.oangle (?1 x8) (Imo2023P2.Imo2023q2Cfg.A x8) ?2)) = (Real.Angle.sign (EuclideanGeometry.oangle (Imo2023P2.Imo2023q2Cfg.B x8) (Imo2023P2.Imo2023q2Cfg.A x8) ?3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAE_eq_sign_oangle_BAM",
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_EAM_eq_sign_oangle_BAE"
+   ],
+   "spans": [
+    [
+     61543,
+     61807
+    ],
+    [
+     62980,
+     63344
+    ]
+   ],
+   "chars": 578,
+   "id": 28,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 274,
+   "lgg": "(((EuclideanGeometry.angle (?1 x8) (Imo2023P2.Imo2023q2Cfg.A x8) (EuclideanGeometry.Sphere.center (Imo2023P2.Imo2023q2Cfg.Ω x8))) + (EuclideanGeometry.angle (Imo2023P2.Imo2023q2Cfg.A x8) (?2 x8) (?1 x8))) = (Real.pi / 2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_CAO_add_angle_ABC",
+    "Imo2023P2.Imo2023q2Cfg.angle_BAO_add_angle_ACB"
+   ],
+   "spans": [
+    [
+     79019,
+     79327
+    ],
+    [
+     79997,
+     80274
+    ]
+   ],
+   "chars": 525,
+   "id": 29,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· exact Collinear.mem_affineSpan_of_mem_of_ne cfg.collinear_BLE (by simp) (by simp) (by simp : cfg.L ∈ _) cfg.E_ne_B.symm",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_LDE_eq_oangle_BHE",
+     "start": 71997,
+     "stop": 72127
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_ELD_eq_oangle_EBH",
+     "start": 72983,
+     "stop": 73108
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_OZF_eq_oangle_ADF",
+     "start": 104429,
+     "stop": 104569
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_AXO_eq_oangle_AYF",
+     "start": 116461,
+     "stop": 116601
+    }
+   ],
+   "spans": [
+    [
+     71997,
+     72127
+    ],
+    [
+     72983,
+     73108
+    ],
+    [
+     104429,
+     104569
+    ],
+    [
+     116461,
+     116601
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.oangle_AXO_eq_oangle_AYF",
+    "Imo2023P2.Imo2023q2Cfg.oangle_ELD_eq_oangle_EBH",
+    "Imo2023P2.Imo2023q2Cfg.oangle_LDE_eq_oangle_BHE",
+    "Imo2023P2.Imo2023q2Cfg.oangle_OZF_eq_oangle_ADF"
+   ],
+   "chars": 499,
+   "id": 30,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 93,
+   "lgg": "(Imo2023P2.SphereOrder x0 x1 (?1 x8) ?2 (?3 x0 x1 x8) (Imo2023P2.Imo2023q2Cfg.E x8))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_PAFE",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASME",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_AFME"
+   ],
+   "spans": [
+    [
+     94107,
+     94493
+    ],
+    [
+     64171,
+     64241
+    ],
+    [
+     83492,
+     83570
+    ]
+   ],
+   "chars": 497,
+   "id": 31,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 95,
+   "lgg": "(Imo2023P2.SphereOrder x0 x1 (?1 x8) (?2 x8) (Imo2023P2.Imo2023q2Cfg.F x0 x1 x8) (Imo2023P2.Imo2023q2Cfg.M x0 x1 x8))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_PAFM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_PSFM"
+   ],
+   "spans": [
+    [
+     94644,
+     94716
+    ],
+    [
+     83058,
+     83421
+    ],
+    [
+     94867,
+     94946
+    ]
+   ],
+   "chars": 479,
+   "id": 32,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← EuclideanGeometry.angle_eq_abs_oangle_toReal h.P₁_ne_P₂ h.P₂_ne_P₃.symm] at h₁",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.angle₁₂₄_add_angle₄₂₃_eq_angle₁₂₃",
+     "start": 25621,
+     "stop": 25717
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.angle₁₂₄_add_angle₄₂₃_eq_angle₁₂₃",
+     "start": 25814,
+     "stop": 25910
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.angle₁₂₄_add_angle₄₂₃_eq_angle₁₂₃",
+     "start": 25913,
+     "stop": 26014
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.exists_diag_inter",
+     "start": 31032,
+     "stop": 31140
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.exists_diag_inter",
+     "start": 31143,
+     "stop": 31246
+    }
+   ],
+   "spans": [
+    [
+     25621,
+     25717
+    ],
+    [
+     25814,
+     25910
+    ],
+    [
+     25913,
+     26014
+    ],
+    [
+     31032,
+     31140
+    ],
+    [
+     31143,
+     31246
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.SphereOrder.angle₁₂₄_add_angle₄₂₃_eq_angle₁₂₃",
+    "Imo2023P2.SphereOrder.exists_diag_inter"
+   ],
+   "chars": 448,
+   "id": 33,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 294,
+   "lgg": "(((Dist.dist (Imo2023P2.Imo2023q2Cfg.D x8) ?1) / (Dist.dist x9 (Imo2023P2.Imo2023q2Cfg.S x8))) = ((Dist.dist x11 (?2 ?3)) / (Dist.dist (EuclideanGeometry.Sphere.center (Imo2023P2.Imo2023q2Cfg.Ω x8)) (Imo2023P2.Imo2023q2Cfg.S x8))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.DS_to_XS_eq_ZS_to_OS",
+    "Imo2023P2.Imo2023q2Cfg.DX_to_XS_eq_ZO_to_OS"
+   ],
+   "spans": [
+    [
+     108011,
+     108413
+    ],
+    [
+     107759,
+     107835
+    ]
+   ],
+   "chars": 439,
+   "id": 34,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 297,
+   "lgg": "(Imo2023P2.SphereOrder x0 x1 ?1 x11 ?2 x9)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.SphereOrder.comm",
+    "Imo2023P2.SphereOrder.symm"
+   ],
+   "spans": [
+    [
+     20431,
+     20907
+    ],
+    [
+     24928,
+     24954
+    ]
+   ],
+   "chars": 417,
+   "id": 35,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [EuclideanGeometry.cospherical_iff_exists_sphere] use cfg.Ω repeat rw [Set.insert_subset_iff] rw [Set.singleton_subset_iff]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+     "start": 44032,
+     "stop": 44171
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM",
+     "start": 48192,
+     "stop": 48331
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM",
+     "start": 83167,
+     "stop": 83300
+    }
+   ],
+   "spans": [
+    [
+     44032,
+     44171
+    ],
+    [
+     48192,
+     48331
+    ],
+    [
+     83167,
+     83300
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_ASFM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BSCM"
+   ],
+   "chars": 378,
+   "id": 36,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 308,
+   "lgg": "(((2 • (EuclideanGeometry.oangle (?1 x8) (Imo2023P2.Imo2023q2Cfg.A x8) (EuclideanGeometry.Sphere.center (Imo2023P2.Imo2023q2Cfg.Ω x8)))) + (2 • (EuclideanGeometry.oangle (Imo2023P2.Imo2023q2Cfg.A x8) (?2 x8) (?1 x8)))) = (Real.Angle.coe Real.pi))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.oangle_CAO_add_oangle_ABC",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BAO_add_oangle_ACB"
+   ],
+   "spans": [
+    [
+     78469,
+     78677
+    ],
+    [
+     79442,
+     79655
+    ]
+   ],
+   "chars": 375,
+   "mergedSequences": [
+    "apply Sphere.two_zsmul_oangle_center_add_two_zsmul_oangle_eq_pi · exact cfg.A_in_Ω · exact cfg.B_in_Ω · exact cfg.C_in_Ω"
+   ],
+   "id": 37,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "contrapose! h apply le_of_eq have h' := cfg.P_in_Ω rw [EuclideanGeometry.mem_sphere] at h'",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.P_ne_X",
+     "start": 54937,
+     "stop": 55034
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.P_ne_D",
+     "start": 65571,
+     "stop": 65668
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.L_ne_P",
+     "start": 75611,
+     "stop": 75708
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.L_ne_B",
+     "start": 75794,
+     "stop": 75891
+    }
+   ],
+   "spans": [
+    [
+     54937,
+     55034
+    ],
+    [
+     65571,
+     65668
+    ],
+    [
+     75611,
+     75708
+    ],
+    [
+     75794,
+     75891
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.L_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.L_ne_P",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_D",
+    "Imo2023P2.Imo2023q2Cfg.P_ne_X"
+   ],
+   "chars": 360,
+   "id": 38,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [cfg.sphereOrder_BASE.comm.sign_oangle₁₂₃_eq_sign_oangle₃₄₁] rw [cfg.sphereOrder_BASC.comm.symm.sign_oangle₁₂₃_eq_sign_oangle₂₃₄]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_EHD",
+     "start": 70514,
+     "stop": 70674
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_BAE_eq_oangle_FAC",
+     "start": 84046,
+     "stop": 84199
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.ZO_to_OS_eq_DA_to_MS",
+     "start": 107483,
+     "stop": 107572
+    }
+   ],
+   "spans": [
+    [
+     70514,
+     70674
+    ],
+    [
+     84046,
+     84199
+    ],
+    [
+     107483,
+     107572
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.ZO_to_OS_eq_DA_to_MS",
+    "Imo2023P2.Imo2023q2Cfg.oangle_BAE_eq_oangle_FAC",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_EHD"
+   ],
+   "chars": 344,
+   "id": 39,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← Real.Angle.coe_toReal b] at h rw [← Real.Angle.coe_toReal c] at h rw [← sub_eq_zero, ← Real.Angle.coe_add, ← Real.Angle.coe_sub, Real.Angle.coe_eq_zero_iff] at h",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.aux₄",
+     "start": 3166,
+     "stop": 3347
+    },
+    {
+     "theorem": "Imo2023P2.aux₅",
+     "start": 6077,
+     "stop": 6262
+    }
+   ],
+   "spans": [
+    [
+     3166,
+     3347
+    ],
+    [
+     6077,
+     6262
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.aux₄",
+    "Imo2023P2.aux₅"
+   ],
+   "chars": 334,
+   "id": 40,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [EuclideanGeometry.Sphere.angle_eq_pi_div_two_iff_mem_sphere_of_isDiameter h'] exact cfg.C_in_Ω",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.F_ne_B",
+     "start": 77822,
+     "stop": 77923
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.F_ne_C",
+     "start": 78099,
+     "stop": 78200
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.angle_APY_eq",
+     "start": 114912,
+     "stop": 115028
+    }
+   ],
+   "spans": [
+    [
+     77822,
+     77923
+    ],
+    [
+     78099,
+     78200
+    ],
+    [
+     114912,
+     115028
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.F_ne_B",
+    "Imo2023P2.Imo2023q2Cfg.F_ne_C",
+    "Imo2023P2.Imo2023q2Cfg.angle_APY_eq"
+   ],
+   "chars": 309,
+   "id": 41,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 333,
+   "lgg": "((EuclideanGeometry.angle (?1 x8) (?2 x8) (?3 x8)) < (EuclideanGeometry.angle (Imo2023P2.Imo2023q2Cfg.C x8) (Imo2023P2.Imo2023q2Cfg.B x8) (Imo2023P2.Imo2023q2Cfg.A x8)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.angle_ACB_lt_angle_CBA",
+    "Imo2023P2.Imo2023q2Cfg.angle_CBS_lt_angle_CBA"
+   ],
+   "spans": [
+    [
+     41537,
+     41738
+    ],
+    [
+     43353,
+     43473
+    ]
+   ],
+   "chars": 305,
+   "id": 42,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 335,
+   "lgg": "((EuclideanGeometry.angle (?1 x8) (Imo2023P2.Imo2023q2Cfg.A x8) (EuclideanGeometry.Sphere.center (Imo2023P2.Imo2023q2Cfg.Ω x8))) < (Real.pi / 2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.acute_angle_CAO",
+    "Imo2023P2.Imo2023q2Cfg.acute_angle_BAO"
+   ],
+   "spans": [
+    [
+     78750,
+     78914
+    ],
+    [
+     79728,
+     79892
+    ]
+   ],
+   "chars": 304,
+   "mergedSequences": [
+    "rw [angle_eq_abs_oangle_toReal cfg.C_ne_A cfg.O_ne_A] apply Sphere.abs_oangle_center_right_toReal_lt_pi_div_two · exact cfg.A_in_Ω"
+   ],
+   "id": 43,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← EuclideanGeometry.oangle_sign_eq_zero_iff_collinear] rw [Real.Angle.sign_eq_zero_iff, ← Real.Angle.two_zsmul_eq_zero_iff]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.collinear_LPS",
+     "start": 75972,
+     "stop": 76105
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.K'_in_K_set",
+     "start": 90724,
+     "stop": 90861
+    }
+   ],
+   "spans": [
+    [
+     75972,
+     76105
+    ],
+    [
+     90724,
+     90861
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.K'_in_K_set",
+    "Imo2023P2.Imo2023q2Cfg.collinear_LPS"
+   ],
+   "chars": 254,
+   "id": 44,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply hΩ apply Set.mem_insert_of_mem apply Set.mem_insert_of_mem apply Set.mem_insert_of_mem apply Set.mem_singleton",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.rotate",
+     "start": 24420,
+     "stop": 24561
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+     "start": 32679,
+     "stop": 32811
+    }
+   ],
+   "spans": [
+    [
+     24420,
+     24561
+    ],
+    [
+     32679,
+     32811
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+    "Imo2023P2.SphereOrder.rotate"
+   ],
+   "chars": 232,
+   "id": 45,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [SignType.neg_eq_self_iff] at h'' contrapose! h'' exact cfg.sphereOrder_ASFM.rotate'.sign_oangle₁₂₃_ne_zero",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SXD",
+     "start": 97802,
+     "stop": 97926
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+     "start": 100547,
+     "stop": 100663
+    }
+   ],
+   "spans": [
+    [
+     97802,
+     97926
+    ],
+    [
+     100547,
+     100663
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SXD"
+   ],
+   "chars": 212,
+   "id": 46,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [SignType.self_eq_neg_iff] at h'' contrapose! h'' exact cfg.sphereOrder_ASFM.rotate.sign_oangle₃₄₁_ne_zero",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SXD",
+     "start": 98368,
+     "stop": 98491
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+     "start": 99872,
+     "stop": 99988
+    }
+   ],
+   "spans": [
+    [
+     98368,
+     98491
+    ],
+    [
+     99872,
+     99988
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SXD"
+   ],
+   "chars": 211,
+   "id": 47,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← oangle_rotate_sign] at h'' rw [cfg.sphereOrder_ASFM.symm.sign_oangle₁₂₃_eq_sign_oangle₂₃₄] at h''",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SXD",
+     "start": 97676,
+     "stop": 97797
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+     "start": 99647,
+     "stop": 99768
+    }
+   ],
+   "spans": [
+    [
+     97676,
+     97797
+    ],
+    [
+     99647,
+     99768
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SOZ",
+    "Imo2023P2.Imo2023q2Cfg.sbtw_SXD"
+   ],
+   "chars": 206,
+   "id": 48,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h'' := h.cospherical nth_rw 2 [Set.insert_comm] at h'' nth_rw 1 [Set.insert_comm] at h''",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.trans",
+     "start": 28308,
+     "stop": 28413
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.K'_in_K_set",
+     "start": 90301,
+     "stop": 90424
+    }
+   ],
+   "spans": [
+    [
+     28308,
+     28413
+    ],
+    [
+     90301,
+     90424
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.K'_in_K_set",
+    "Imo2023P2.SphereOrder.trans"
+   ],
+   "chars": 202,
+   "id": 49,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← Sphere.eq_or_eq_secondInter_iff_mem_of_mem_affineSpan_pair hA hC''] at hC rcases hC with hC|hC",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.eq_of_mem_sphere_of_collinear",
+     "start": 11713,
+     "stop": 11819
+    },
+    {
+     "theorem": "Imo2023P2.eq_of_mem_sphere_of_collinear",
+     "start": 11908,
+     "stop": 12016
+    }
+   ],
+   "spans": [
+    [
+     11713,
+     11819
+    ],
+    [
+     11908,
+     12016
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.eq_of_mem_sphere_of_collinear"
+   ],
+   "chars": 200,
+   "id": 50,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [EuclideanGeometry.oangle_rotate_sign] rw [cfg.sign_oangle_SBA_eq_sign_oangle_CBS]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC",
+     "start": 44607,
+     "stop": 44696
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAE_eq_sign_oangle_BAM",
+     "start": 61548,
+     "stop": 61670
+    }
+   ],
+   "spans": [
+    [
+     44607,
+     44696
+    ],
+    [
+     61548,
+     61670
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.sign_oangle_BAE_eq_sign_oangle_BAM",
+    "Imo2023P2.Imo2023q2Cfg.sphereOrder_BASC"
+   ],
+   "chars": 193,
+   "id": 51,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 420,
+   "lgg": "((Dist.dist x9 (EuclideanGeometry.Sphere.center (Imo2023P2.Imo2023q2Cfg.Ω x8))) < (EuclideanGeometry.Sphere.radius (Imo2023P2.Imo2023q2Cfg.Ω x8)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.XO_lt_Ω_radius",
+    "Imo2023P2.Imo2023q2Cfg.KO_lt_Ω_radius"
+   ],
+   "spans": [
+    [
+     53877,
+     53969
+    ],
+    [
+     91982,
+     92074
+    ]
+   ],
+   "chars": 176,
+   "id": 52,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h₁ := EuclideanGeometry.angle_add_angle_add_angle_eq_pi cfg.B cfg.S_ne_C.symm",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.angle_CBS_eq",
+     "start": 42960,
+     "stop": 43044
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.angle_BAE_eq",
+     "start": 62436,
+     "stop": 62527
+    }
+   ],
+   "spans": [
+    [
+     42960,
+     43044
+    ],
+    [
+     62436,
+     62527
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.angle_BAE_eq",
+    "Imo2023P2.Imo2023q2Cfg.angle_CBS_eq"
+   ],
+   "chars": 173,
+   "id": 53,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [diag_inter_set] at h constructor · exact h.left · rw [Set.pair_comm] exact h.right",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.mem_diag_inter_set_comm",
+     "start": 19229,
+     "stop": 19327
+    },
+    {
+     "theorem": "Imo2023P2.mem_diag_inter_set_rotate",
+     "start": 19796,
+     "stop": 19894
+    }
+   ],
+   "spans": [
+    [
+     19229,
+     19327
+    ],
+    [
+     19796,
+     19894
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.mem_diag_inter_set_comm",
+    "Imo2023P2.mem_diag_inter_set_rotate"
+   ],
+   "chars": 172,
+   "id": 54,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h'' := h.cospherical rw [EuclideanGeometry.cospherical_iff_exists_sphere] at h''",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.rotate",
+     "start": 23997,
+     "stop": 24086
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+     "start": 32353,
+     "stop": 32442
+    }
+   ],
+   "spans": [
+    [
+     23997,
+     24086
+    ],
+    [
+     32353,
+     32442
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.SphereOrder.diag_inter_ne_P₁",
+    "Imo2023P2.SphereOrder.rotate"
+   ],
+   "chars": 172,
+   "id": 55,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← EuclideanGeometry.oangle_rotate_sign] rw [h'.symm.sign_oangle₁₂₃_eq_sign_oangle₂₃₄]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.trans",
+     "start": 29292,
+     "stop": 29399
+    },
+    {
+     "theorem": "Imo2023P2.SphereOrder.trans",
+     "start": 29404,
+     "stop": 29505
+    }
+   ],
+   "spans": [
+    [
+     29292,
+     29399
+    ],
+    [
+     29404,
+     29505
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.SphereOrder.trans"
+   ],
+   "chars": 172,
+   "id": 56,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply hΩ apply Set.mem_insert_of_mem apply Set.mem_insert_of_mem apply Set.mem_insert",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.rotate",
+     "start": 24274,
+     "stop": 24378
+    },
+    {
+     "theorem": "Imo2023P2.sphereOrder_of_sbtw_diag_inter",
+     "start": 36588,
+     "stop": 36691
+    }
+   ],
+   "spans": [
+    [
+     24274,
+     24378
+    ],
+    [
+     36588,
+     36691
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.SphereOrder.rotate",
+    "Imo2023P2.sphereOrder_of_sbtw_diag_inter"
+   ],
+   "chars": 170,
+   "id": 57,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [affineSpan_pair_eq_of_right_mem_of_ne h cfg.H_ne_B] exact cfg.h_prll_D_BC.right",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_LDE_eq_oangle_BHE",
+     "start": 72372,
+     "stop": 72459
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.oangle_ELD_eq_oangle_EBH",
+     "start": 73570,
+     "stop": 73657
+    }
+   ],
+   "spans": [
+    [
+     72372,
+     72459
+    ],
+    [
+     73570,
+     73657
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.oangle_ELD_eq_oangle_EBH",
+    "Imo2023P2.Imo2023q2Cfg.oangle_LDE_eq_oangle_BHE"
+   ],
+   "chars": 166,
+   "id": 58,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← EuclideanGeometry.oangle_add h.P₁_ne_P₄.symm h.P₁_ne_P₃.symm h.P₁_ne_P₂.symm]",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.SphereOrder.oangle₂₃₄_add_oangle₄₁₂_eq_pi",
+     "start": 23581,
+     "stop": 23678
+    },
+    {
+     "theorem": "Imo2023P2.Imo2023q2Cfg.collinear_LPS",
+     "start": 76108,
+     "stop": 76190
+    }
+   ],
+   "spans": [
+    [
+     23581,
+     23678
+    ],
+    [
+     76108,
+     76190
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.Imo2023q2Cfg.collinear_LPS",
+    "Imo2023P2.SphereOrder.oangle₂₃₄_add_oangle₄₁₂_eq_pi"
+   ],
+   "chars": 163,
+   "id": 59,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h₃ : (-c).sign = -1 := by rw [Real.Angle.sign_neg, neg_eq_iff_eq_neg] tauto",
+   "occurrences": [
+    {
+     "theorem": "Imo2023P2.aux₄",
+     "start": 2883,
+     "stop": 2977
+    },
+    {
+     "theorem": "Imo2023P2.aux₅",
+     "start": 5744,
+     "stop": 5842
+    }
+   ],
+   "spans": [
+    [
+     2883,
+     2977
+    ],
+    [
+     5744,
+     5842
+    ]
+   ],
+   "theorems": [
+    "Imo2023P2.aux₄",
+    "Imo2023P2.aux₅"
+   ],
+   "chars": 160,
+   "id": 60,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 117,
+   "lgg": "(Exists fun (x9 : x1), (x9 ∈ (?1 x0 x1 x8)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.exists_X",
+    "Imo2023P2.Imo2023q2Cfg.exists_Z",
+    "Imo2023P2.Imo2023q2Cfg.exists_Y"
+   ],
+   "spans": [
+    [
+     49436,
+     49485
+    ],
+    [
+     95068,
+     95117
+    ],
+    [
+     113659,
+     113708
+    ]
+   ],
+   "chars": 141,
+   "id": 61,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 463,
+   "lgg": "(EuclideanGeometry.Sphere.IsDiameter (Imo2023P2.Imo2023q2Cfg.Ω x8) (?1 x8) (?2 x0 x1 x8))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2023P2.Imo2023q2Cfg.isDiameter_SM",
+    "Imo2023P2.Imo2023q2Cfg.isDiameter_AF"
+   ],
+   "spans": [
+    [
+     44958,
+     45020
+    ],
+    [
+     77342,
+     77399
+    ]
+   ],
+   "chars": 109,
+   "id": 62,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

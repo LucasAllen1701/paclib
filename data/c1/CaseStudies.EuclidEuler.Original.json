@@ -1,0 +1,78 @@
+{
+ "module": "CaseStudies.EuclidEuler.Original",
+ "theorems": 8,
+ "proofChars": 5193,
+ "flaggedChars": 486,
+ "families": 0,
+ "sequences": 2,
+ "groups": [
+  {
+   "kind": "sequence",
+   "text": "rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq] · simp only [Nat.add_one_sub_one, Nat.div_one] · simp only [Std.le_refl]",
+   "occurrences": [
+    {
+     "theorem": "Euclid",
+     "start": 2273,
+     "stop": 2430
+    },
+    {
+     "theorem": "Euler",
+     "start": 5114,
+     "stop": 5263
+    }
+   ],
+   "spans": [
+    [
+     2273,
+     2430
+    ],
+    [
+     5114,
+     5263
+    ]
+   ],
+   "theorems": [
+    "Euclid",
+    "Euler"
+   ],
+   "chars": 262,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have t : IsMultiplicative (σ 1) := isMultiplicative_sigma simp only [IsMultiplicative, sigma_one, true_and] at t",
+   "occurrences": [
+    {
+     "theorem": "Euclid",
+     "start": 2047,
+     "stop": 2172
+    },
+    {
+     "theorem": "Euler",
+     "start": 4817,
+     "stop": 4938
+    }
+   ],
+   "spans": [
+    [
+     2047,
+     2172
+    ],
+    [
+     4817,
+     4938
+    ]
+   ],
+   "theorems": [
+    "Euclid",
+    "Euler"
+   ],
+   "chars": 224,
+   "id": 2,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "euclid-euler",
+ "startedAt": "2026-12-12T18:15:51"
+}

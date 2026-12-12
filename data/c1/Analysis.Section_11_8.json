@@ -1,0 +1,232 @@
+{
+ "module": "Analysis.Section_11_8",
+ "theorems": 22,
+ "proofChars": 4704,
+ "flaggedChars": 1930,
+ "families": 6,
+ "sequences": 2,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 7,
+   "lgg": "(Chapter11.BoundedInterval.joins' (?1 x0 x2) (?2 x0 x1) (?3 x1 x2))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Chapter11.BoundedInterval.join_Ioc_Ioc'",
+    "Chapter11.BoundedInterval.join_Icc_Ioc'",
+    "Chapter11.BoundedInterval.join_Ico_Icc'",
+    "Chapter11.BoundedInterval.join_Ico_Ico'"
+   ],
+   "spans": [
+    [
+     10692,
+     10812
+    ],
+    [
+     10207,
+     10327
+    ],
+    [
+     11174,
+     11294
+    ],
+    [
+     11418,
+     11538
+    ]
+   ],
+   "chars": 428,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 65,
+   "lgg": "(Chapter9.Convergesto (?1 x1) x0 (?2 (image x0 (?1 x1))) x1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Chapter11.right_lim_of_monotone",
+    "Chapter11.left_lim_of_monotone"
+   ],
+   "spans": [
+    [
+     5495,
+     5667
+    ],
+    [
+     6024,
+     6196
+    ]
+   ],
+   "chars": 320,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind)) exact ⟨ b - I.a, by grind, by intro _; simp; grind ⟩",
+   "occurrences": [
+    {
+     "theorem": "Chapter11.α_length_of_cts",
+     "start": 8838,
+     "stop": 8972
+    },
+    {
+     "theorem": "Chapter11.α_length_of_cts",
+     "start": 9213,
+     "stop": 9347
+    }
+   ],
+   "spans": [
+    [
+     8838,
+     8972
+    ],
+    [
+     9213,
+     9347
+    ]
+   ],
+   "theorems": [
+    "Chapter11.α_length_of_cts"
+   ],
+   "chars": 250,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind)) exact ⟨ I.a - a, by grind, by intro _; simp; grind ⟩",
+   "occurrences": [
+    {
+     "theorem": "Chapter11.α_length_of_cts",
+     "start": 8650,
+     "stop": 8783
+    },
+    {
+     "theorem": "Chapter11.α_length_of_cts",
+     "start": 9025,
+     "stop": 9158
+    }
+   ],
+   "spans": [
+    [
+     8650,
+     8783
+    ],
+    [
+     9025,
+     9158
+    ]
+   ],
+   "theorems": [
+    "Chapter11.α_length_of_cts"
+   ],
+   "chars": 248,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 69,
+   "lgg": "(Chapter11.BoundedInterval.joins' (?1 x0 x2) (Chapter11.BoundedInterval.Ioo x0 x1) (?2 x1 x2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Chapter11.BoundedInterval.join_Ioo_Ico'",
+    "Chapter11.BoundedInterval.join_Ioo_Icc'"
+   ],
+   "spans": [
+    [
+     11900,
+     12016
+    ],
+    [
+     11660,
+     11778
+    ]
+   ],
+   "chars": 214,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 70,
+   "lgg": "(Chapter11.BoundedInterval.joins' (?1 x0 x2) (?2 x0 x1) (Chapter11.BoundedInterval.Ioo x1 x2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Chapter11.BoundedInterval.join_Ioc_Ioo'",
+    "Chapter11.BoundedInterval.join_Icc_Ioo'"
+   ],
+   "spans": [
+    [
+     10934,
+     11050
+    ],
+    [
+     10450,
+     10568
+    ]
+   ],
+   "chars": 214,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 77,
+   "lgg": "((?2 x0 x1) = x2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Chapter11.right_lim_def",
+    "Chapter11.left_lim_def"
+   ],
+   "spans": [
+    [
+     2637,
+     2727
+    ],
+    [
+     2845,
+     2935
+    ]
+   ],
+   "chars": 172,
+   "mergedSequences": [
+    "show Filter.lim _ = L apply lim_eq; rwa [Convergesto.iff, Filter.Tendsto.eq_1] at h"
+   ],
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 102,
+   "lgg": "((?1 x0 x1) = (?2 (image x0 (?3 x1))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Chapter11.right_lim_of_monotone'",
+    "Chapter11.left_lim_of_monotone'"
+   ],
+   "spans": [
+    [
+     5793,
+     5838
+    ],
+    [
+     6320,
+     6363
+    ]
+   ],
+   "chars": 84,
+   "id": 8,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

@@ -1,0 +1,637 @@
+{
+ "module": "Compfiles.Usa2018P6",
+ "theorems": 119,
+ "proofChars": 53064,
+ "flaggedChars": 11942,
+ "families": 14,
+ "sequences": 7,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 162,
+   "lgg": "((DFunLike.coe (List.prod (List.map fun (x11 : x0), (Equiv.swap (x5 x11) (x6 x11)) x4)) (?1 x9)) = (?2 x9))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.list_prod_swap_apply_left",
+    "Usa2018P6.list_prod_swap_apply_right"
+   ],
+   "spans": [
+    [
+     13909,
+     15130
+    ],
+    [
+     15510,
+     16732
+    ]
+   ],
+   "chars": 1979,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 76,
+   "lgg": "((?1 (((Usa2018P6.conjPerm x1 x2) * x1) * (Usa2018P6.conjPerm x1 x2)) (Usa2018P6.newSwitch x1 x2)) = ?2)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2018P6.reps_flip",
+    "Usa2018P6.conjPerm_flip",
+    "Usa2018P6.newSwitch_flip"
+   ],
+   "spans": [
+    [
+     30807,
+     31805
+    ],
+    [
+     32092,
+     32587
+    ],
+    [
+     34762,
+     35124
+    ]
+   ],
+   "chars": 1591,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 208,
+   "lgg": "((DFunLike.coe (((Usa2018P6.conjPerm x1 x2) * x1) * (Usa2018P6.conjPerm x1 x2)) ?1) = (DFunLike.coe ?2 ?3))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.flip1_apply_of_mem_reps",
+    "Usa2018P6.flip1_apply_denom_of_mem_reps"
+   ],
+   "spans": [
+    [
+     26659,
+     27266
+    ],
+    [
+     27606,
+     28275
+    ]
+   ],
+   "chars": 1068,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 82,
+   "lgg": "(Function.Involutive (DFunLike.coe (?1 ?2 ?3)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2018P6.conjPerm_involutive",
+    "Usa2018P6.newSwitch_involutive",
+    "Usa2018P6.flip1_involutive"
+   ],
+   "spans": [
+    [
+     23538,
+     24055
+    ],
+    [
+     24228,
+     24748
+    ],
+    [
+     24994,
+     25104
+    ]
+   ],
+   "chars": 934,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 46,
+   "lgg": "((DFunLike.coe (?1 x1 x2) ?2) = ?3)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Usa2018P6.conjPerm_apply_left",
+    "Usa2018P6.conjPerm_apply_right",
+    "Usa2018P6.newSwitch_apply_left",
+    "Usa2018P6.newSwitch_apply_right"
+   ],
+   "spans": [
+    [
+     21234,
+     21469
+    ],
+    [
+     21673,
+     21909
+    ],
+    [
+     22399,
+     22636
+    ],
+    [
+     22839,
+     23077
+    ]
+   ],
+   "chars": 866,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 47,
+   "lgg": "((DFunLike.coe (Usa2018P6.rho x1 x3 x4) ?1) = ?1)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Usa2018P6.rho_apply_a",
+    "Usa2018P6.rho_apply_σa",
+    "Usa2018P6.rho_apply_b",
+    "Usa2018P6.rho_apply_σb"
+   ],
+   "spans": [
+    [
+     42020,
+     42259
+    ],
+    [
+     42458,
+     42645
+    ],
+    [
+     42834,
+     43020
+    ],
+    [
+     43219,
+     43469
+    ]
+   ],
+   "chars": 798,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 259,
+   "lgg": "((?1 ≠ ?2) ∧ ((?1 ≠ (DFunLike.coe ?3 x6)) ∧ (((DFunLike.coe ?3 x5) ≠ ?2) ∧ ((DFunLike.coe ?3 x5) ≠ (DFunLike.coe ?3 x6)))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.reps_four_distinct",
+    "Usa2018P6.reps_four_distinct'"
+   ],
+   "spans": [
+    [
+     19221,
+     19581
+    ],
+    [
+     19935,
+     20220
+    ]
+   ],
+   "chars": 568,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Finset.mem_filter] at hx simp only [Finset.mem_insert, Finset.mem_singleton] at hcon cases hcon with | inl h1 => exact hx.2.1 h1 | inr h1 => exact hx.2.2 h1",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.isSwitch_rho_of_restrictCompl",
+     "start": 57949,
+     "stop": 58140
+    },
+    {
+     "theorem": "Usa2018P6.isSwitch_mul",
+     "start": 59862,
+     "stop": 60047
+    },
+    {
+     "theorem": "Usa2018P6.isSwitch_mul",
+     "start": 63063,
+     "stop": 63262
+    }
+   ],
+   "spans": [
+    [
+     57949,
+     58140
+    ],
+    [
+     59862,
+     60047
+    ],
+    [
+     63063,
+     63262
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.isSwitch_mul",
+    "Usa2018P6.isSwitch_rho_of_restrictCompl"
+   ],
+   "chars": 503,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 280,
+   "lgg": "((?1 (Usa2018P6.usa2018p6_aux.extendPerm x1 x2) ?2) = ?3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.usa2018p6_aux.extendPerm_apply_self",
+    "Usa2018P6.usa2018p6_aux.restrictPerm_extendPerm"
+   ],
+   "spans": [
+    [
+     89256,
+     89419
+    ],
+    [
+     91552,
+     91913
+    ]
+   ],
+   "chars": 483,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 284,
+   "lgg": "(Function.Involutive (DFunLike.coe (?1 x2 x5)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.restrictAb_involutive",
+    "Usa2018P6.restrictCompl_involutive"
+   ],
+   "spans": [
+    [
+     51490,
+     51725
+    ],
+    [
+     53515,
+     53790
+    ]
+   ],
+   "chars": 470,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 32,
+   "lgg": "((?1 0) = 1)",
+   "crossFile": true,
+   "familySize": 5,
+   "members": [
+    "Usa2018P6.usa2018p6_aux.fcard_zero",
+    "Usa2018P6.usa2018p6_aux.vcard_zero"
+   ],
+   "spans": [
+    [
+     102253,
+     102483
+    ],
+    [
+     102683,
+     102948
+    ]
+   ],
+   "chars": 455,
+   "mergedSequences": [
+    "rw [Fintype.card_congr e, Fintype.card_perm, Fintype.card_fin, Nat.factorial_zero]"
+   ],
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _) (fun h => h2 (Fin.succ_inj.mp h))] at hx",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.usa2018p6_aux.involutive_symm_succ",
+     "start": 78045,
+     "stop": 78149
+    },
+    {
+     "theorem": "Usa2018P6.usa2018p6_aux.fpf_symm_succ",
+     "start": 79695,
+     "stop": 79801
+    },
+    {
+     "theorem": "Usa2018P6.usa2018p6_aux.card_fp_symm_succ",
+     "start": 81864,
+     "stop": 81970
+    }
+   ],
+   "spans": [
+    [
+     78045,
+     78149
+    ],
+    [
+     79695,
+     79801
+    ],
+    [
+     81864,
+     81970
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.usa2018p6_aux.card_fp_symm_succ",
+    "Usa2018P6.usa2018p6_aux.fpf_symm_succ",
+    "Usa2018P6.usa2018p6_aux.involutive_symm_succ"
+   ],
+   "chars": 288,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 352,
+   "lgg": "(x1 = (DFunLike.coe (Equiv.symm Equiv.Perm.decomposeFin) (Prod.mk ?2 (Prod.snd (DFunLike.coe Equiv.Perm.decomposeFin x1)))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.usa2018p6_aux.decomposeFin_eq_symm_partner",
+    "Usa2018P6.usa2018p6_aux.decomposeFin_eq_symm_zero"
+   ],
+   "spans": [
+    [
+     75366,
+     75482
+    ],
+    [
+     75655,
+     75835
+    ]
+   ],
+   "chars": 271,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 59,
+   "lgg": "((DFunLike.coe (?2 x2 x5) x6) = ?3)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Usa2018P6.restrictAb_apply_of_mem",
+    "Usa2018P6.restrictCompl_apply_of_mem",
+    "Usa2018P6.restrictCompl_apply_of_not_mem",
+    "Usa2018P6.restrictAb_apply_of_not_mem"
+   ],
+   "spans": [
+    [
+     50818,
+     50886
+    ],
+    [
+     52822,
+     52893
+    ],
+    [
+     53192,
+     53264
+    ],
+    [
+     51176,
+     51245
+    ]
+   ],
+   "chars": 264,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "apply Finset.mem_filter.2 exact ⟨h1, by simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2 exact ⟨h2.1, h2.2⟩⟩",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.isSwitch_rho_of_restrictCompl",
+     "start": 58539,
+     "stop": 58694
+    },
+    {
+     "theorem": "Usa2018P6.isSwitch_mul",
+     "start": 62687,
+     "stop": 62854
+    }
+   ],
+   "spans": [
+    [
+     58539,
+     58694
+    ],
+    [
+     62687,
+     62854
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.isSwitch_mul",
+    "Usa2018P6.isSwitch_rho_of_restrictCompl"
+   ],
+   "chars": 256,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 389,
+   "lgg": "((?1 ?2 ?3) ↔ ((Fin.val x2) < (Fin.val (DFunLike.coe x1 x2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.one_lt_ratio_iff",
+    "Usa2018P6.mem_nums_iff"
+   ],
+   "spans": [
+    [
+     8597,
+     8833
+    ],
+    [
+     9482,
+     9498
+    ]
+   ],
+   "chars": 220,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 392,
+   "lgg": "((DFunLike.coe (?3 x1 x2) x3) = x3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2018P6.conjPerm_apply_of_not_mem",
+    "Usa2018P6.newSwitch_apply_of_not_mem"
+   ],
+   "spans": [
+    [
+     22083,
+     22199
+    ],
+    [
+     23250,
+     23367
+    ]
+   ],
+   "chars": 217,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold label at hl rw [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at hl ⊢",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.flip2_label",
+     "start": 29842,
+     "stop": 29944
+    },
+    {
+     "theorem": "Usa2018P6.flip2_label",
+     "start": 30232,
+     "stop": 30334
+    }
+   ],
+   "spans": [
+    [
+     29842,
+     29944
+    ],
+    [
+     30232,
+     30334
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.flip2_label"
+   ],
+   "chars": 188,
+   "id": 18,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "unfold label rw [flip1_apply_denom_of_mem_reps hσ hφ hx, flip1_apply_of_mem_reps hσ hφ hx]",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.flip2_label",
+     "start": 29690,
+     "stop": 29790
+    },
+    {
+     "theorem": "Usa2018P6.flip2_label",
+     "start": 30080,
+     "stop": 30180
+    }
+   ],
+   "spans": [
+    [
+     29690,
+     29790
+    ],
+    [
+     30080,
+     30180
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.flip2_label"
+   ],
+   "chars": 180,
+   "id": 19,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext z simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] exact congrArg Fin.val (hπ z)",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.flipPair_involutive_on",
+     "start": 35955,
+     "stop": 36054
+    },
+    {
+     "theorem": "Usa2018P6.Perm_mul_self_eq_one_of_involutive",
+     "start": 38715,
+     "stop": 38808
+    }
+   ],
+   "spans": [
+    [
+     35955,
+     36054
+    ],
+    [
+     38715,
+     38808
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.Perm_mul_self_eq_one_of_involutive",
+    "Usa2018P6.flipPair_involutive_on"
+   ],
+   "chars": 179,
+   "id": 20,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra hcon simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon",
+   "occurrences": [
+    {
+     "theorem": "Usa2018P6.fixed_perm_ab",
+     "start": 48197,
+     "stop": 48283
+    },
+    {
+     "theorem": "Usa2018P6.fixed_perm_ab",
+     "start": 48570,
+     "stop": 48656
+    }
+   ],
+   "spans": [
+    [
+     48197,
+     48283
+    ],
+    [
+     48570,
+     48656
+    ]
+   ],
+   "theorems": [
+    "Usa2018P6.fixed_perm_ab"
+   ],
+   "chars": 164,
+   "id": 21,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

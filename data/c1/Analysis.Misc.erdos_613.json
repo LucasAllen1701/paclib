@@ -1,0 +1,445 @@
+{
+ "module": "Analysis.Misc.erdos_613",
+ "theorems": 53,
+ "proofChars": 19414,
+ "flaggedChars": 14353,
+ "families": 17,
+ "sequences": 0,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 31,
+   "lgg": "((hasMonoTriangle PikhurkoN5.G x0 1) ∨ (hasMonoStar PikhurkoN5.G x0 0 5))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.triangle_or_blueStar_from_block1",
+    "PikhurkoN5.triangle_or_blueStar_from_block2"
+   ],
+   "spans": [
+    [
+     34707,
+     38814
+    ],
+    [
+     39142,
+     41994
+    ]
+   ],
+   "chars": 4832,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 4,
+   "lgg": "((SimpleGraph.degree PikhurkoN5.G (?2 x0)) = ?3)",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "PikhurkoN5.degree_A1",
+    "PikhurkoN5.degree_B1",
+    "PikhurkoN5.degree_A2",
+    "PikhurkoN5.degree_B2"
+   ],
+   "spans": [
+    [
+     7314,
+     8605
+    ],
+    [
+     8725,
+     9997
+    ],
+    [
+     10146,
+     11530
+    ],
+    [
+     11653,
+     12984
+    ]
+   ],
+   "chars": 3894,
+   "mergedSequences": [
+    "congr; ext; simp [-iff_false] simp_rw [←Equiv.eq_symm_apply VEquiv] simp [VEquiv]",
+    "rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective] simp_rw [←Finset.card_toLeft_add_card_toRight]",
+    "calc _ = Finset.card (Finset.univ : Finset Unit) := by congr; ext; simp simp_rw [←Equiv.eq_symm_apply VEquiv] simp [VEquiv] _ = 1 := by simp",
+    "congr; ext; simp [-iff_false] simp_rw [←Equiv.eq_symm_apply VEquiv] simp [VEquiv, G, GAdj]"
+   ],
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 36,
+   "lgg": "(Exists fun (x2 : (Fin ?2)), ((SimpleGraph.Adj PikhurkoN5.G PikhurkoN5.V.apex (?3 x2)) ∧ ((x0 (Sym2.mk PikhurkoN5.V.apex (?3 x2))) = 1)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.exists_red_A1_of_block1_ge6",
+    "PikhurkoN5.exists_red_A2_of_block2_ge6"
+   ],
+   "spans": [
+    [
+     30174,
+     31284
+    ],
+    [
+     31571,
+     32329
+    ]
+   ],
+   "chars": 1362,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 38,
+   "lgg": "((?1 x0) = ((?2 x0) ⊔ (?3 x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.redBlock1_eq_union",
+    "PikhurkoN5.redBlock2_eq_union"
+   ],
+   "spans": [
+    [
+     23946,
+     24614
+    ],
+    [
+     24832,
+     25618
+    ]
+   ],
+   "chars": 1249,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 46,
+   "lgg": "((card (?1 x0)) = ((card (?2 x0)) + (card (?3 x0))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.redBlock1_card_eq_sum",
+    "PikhurkoN5.redBlock2_card_eq_sum"
+   ],
+   "spans": [
+    [
+     26573,
+     27245
+    ],
+    [
+     27390,
+     27920
+    ]
+   ],
+   "chars": 938,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 53,
+   "lgg": "((?2 x1) ∈ (?3 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.A1_mem_redBlock1_of_red",
+    "PikhurkoN5.A2_mem_redBlock2_of_red"
+   ],
+   "spans": [
+    [
+     33338,
+     33763
+    ],
+    [
+     33943,
+     34196
+    ]
+   ],
+   "chars": 480,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 59,
+   "lgg": "(Disjoint (?1 x0) (?2 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.redA1_redB1_disjoint",
+    "PikhurkoN5.redA2_redB2_disjoint"
+   ],
+   "spans": [
+    [
+     25786,
+     26000
+    ],
+    [
+     26168,
+     26382
+    ]
+   ],
+   "chars": 380,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 61,
+   "lgg": "((?1 x0) ≤ ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.redBlock1B1_subset_B1Set",
+    "PikhurkoN5.redBlock2B2_subset_B2Set"
+   ],
+   "spans": [
+    [
+     28338,
+     28670
+    ],
+    [
+     28765,
+     28976
+    ]
+   ],
+   "chars": 366,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 64,
+   "lgg": "((card ?1) ≤ 5)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.card_B1Set_le_5",
+    "PikhurkoN5.card_B2Set_le_5"
+   ],
+   "spans": [
+    [
+     29024,
+     29239
+    ],
+    [
+     29287,
+     29459
+    ]
+   ],
+   "chars": 324,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 82,
+   "lgg": "((card (?1 x0)) ≤ 5)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.redBlock1B1_card_le_5",
+    "PikhurkoN5.redBlock2B2_card_le_5"
+   ],
+   "spans": [
+    [
+     29556,
+     29632
+    ],
+    [
+     29729,
+     29805
+    ]
+   ],
+   "chars": 152,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 103,
+   "lgg": "((?1 x0) ↔ ((?2 x0) ∨ (?3 x0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.inBlock1_iff",
+    "PikhurkoN5.inBlock2_iff"
+   ],
+   "spans": [
+    [
+     22537,
+     22581
+    ],
+    [
+     22658,
+     22702
+    ]
+   ],
+   "chars": 84,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 13,
+   "lgg": "¬(SimpleGraph.Adj PikhurkoN5.G (?2 x0) (?3 x1))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "PikhurkoN5.no_adj_B1B1",
+    "PikhurkoN5.no_adj_B2B2",
+    "PikhurkoN5.no_cross_blocks_A1B2",
+    "PikhurkoN5.no_cross_blocks_A2B1"
+   ],
+   "spans": [
+    [
+     4062,
+     4081
+    ],
+    [
+     4145,
+     4164
+    ],
+    [
+     4235,
+     4254
+    ],
+    [
+     4325,
+     4344
+    ]
+   ],
+   "chars": 68,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 110,
+   "lgg": "¬((?1 x0) ∧ (?2 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.not_isA1_and_isB1",
+    "PikhurkoN5.not_isA2_and_isB2"
+   ],
+   "spans": [
+    [
+     22772,
+     22806
+    ],
+    [
+     22876,
+     22910
+    ]
+   ],
+   "chars": 64,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 112,
+   "lgg": "((SimpleGraph.Adj PikhurkoN5.G ?1 ?2) ↔ (x0 ≠ PikhurkoN5.V.apex))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.adj_apex_left",
+    "PikhurkoN5.adj_apex_right"
+   ],
+   "spans": [
+    [
+     3385,
+     3416
+    ],
+    [
+     3492,
+     3523
+    ]
+   ],
+   "chars": 58,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 125,
+   "lgg": "¬(SimpleGraph.Adj PikhurkoN5.G (PikhurkoN5.V.B1 x1) (?2 x0))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.no_cross_blocks_B1B2",
+    "PikhurkoN5.no_cross_blocks_B1A2"
+   ],
+   "spans": [
+    [
+     4507,
+     4526
+    ],
+    [
+     4416,
+     4435
+    ]
+   ],
+   "chars": 34,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 126,
+   "lgg": "((SimpleGraph.Adj PikhurkoN5.G (?2 x0) (?2 x1)) ↔ (x0 ≠ x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.adj_A1A1",
+    "PikhurkoN5.adj_A2A2"
+   ],
+   "spans": [
+    [
+     3591,
+     3610
+    ],
+    [
+     3678,
+     3697
+    ]
+   ],
+   "chars": 34,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 127,
+   "lgg": "(SimpleGraph.Adj PikhurkoN5.G (?2 x0) (?3 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "PikhurkoN5.adj_A1B1",
+    "PikhurkoN5.adj_A2B2"
+   ],
+   "spans": [
+    [
+     3753,
+     3772
+    ],
+    [
+     3903,
+     3922
+    ]
+   ],
+   "chars": 34,
+   "id": 17,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

@@ -1,0 +1,35 @@
+{
+ "module": "Analysis.MeasureTheory.Notation",
+ "theorems": 9,
+ "proofChars": 4292,
+ "flaggedChars": 1416,
+ "families": 1,
+ "sequences": 0,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 35,
+   "lgg": "((tsum fun (x1 : (Prod Nat Nat)), (x0 (Prod.fst x1) (Prod.snd x1)) (SummationFilter.unconditional (Prod Nat Nat))) = (tsum fun (x1 : Nat), (tsum fun (x2 : Nat), (x0 ?1 ?2) (SummationFilter.unconditional Nat)) (SummationFilter.unconditional Nat)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "ENNReal.tsum_of_tsum",
+    "ENNReal.tsum_of_tsum'"
+   ],
+   "spans": [
+    [
+     8286,
+     9902
+    ],
+    [
+     10042,
+     10194
+    ]
+   ],
+   "chars": 1416,
+   "id": 1,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

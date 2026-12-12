@@ -345,6 +345,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - *PASS* (worth building the tool) if: at least 8 of the 24 files shrink by 10% or more; at least half of all flagged groups get a compiling suggestion; and at least half of the kept lemmas are judged mathematics or a proof technique.
   - *FAIL* (stop paclib) if fewer than 4 of the 24 files shrink by 5% or more, or fewer than a quarter of the groups get a compiling suggestion.
   - *INCONCLUSIVE* otherwise.
+  - *Amendment* (2026-12-12, after flagging and before any suggestion; decided by the project owner): the sample has 372 flagged groups and up to 62 in one file, far more than 45 minutes per file allows. Groups are therefore attempted in a fixed order (largest flagged text first) until the file's time runs out. The two group criteria are computed over the **attempted** groups; the share over all flagged groups is reported alongside. Two protocol details fixed at the same time: a compiling suggestion is *kept* only if it does not make its file longer (otherwise it is reverted and recorded as "compiles, does not pay"); and "groups with a compiling suggestion" counts every group whose lemma and re-proved members compiled, kept or not.
 
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.

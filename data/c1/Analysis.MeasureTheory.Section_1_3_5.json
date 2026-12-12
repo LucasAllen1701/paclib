@@ -1,0 +1,212 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_3_5",
+ "theorems": 7,
+ "proofChars": 9436,
+ "flaggedChars": 1466,
+ "families": 0,
+ "sequences": 5,
+ "groups": [
+  {
+   "kind": "sequence",
+   "text": "simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 25484,
+     "stop": 25573
+    },
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 26799,
+     "stop": 26888
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 29866,
+     "stop": 29963
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31223,
+     "stop": 31320
+    }
+   ],
+   "spans": [
+    [
+     25484,
+     25573
+    ],
+    [
+     26799,
+     26888
+    ],
+    [
+     29866,
+     29963
+    ],
+    [
+     31223,
+     31320
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 356,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)] apply Finset.sum_congr rfl",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 25578,
+     "stop": 25668
+    },
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 26893,
+     "stop": 26983
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 29968,
+     "stop": 30058
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31325,
+     "stop": 31415
+    }
+   ],
+   "spans": [
+    [
+     25578,
+     25668
+    ],
+    [
+     26893,
+     26983
+    ],
+    [
+     29968,
+     30058
+    ],
+    [
+     31325,
+     31415
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 340,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] rw [hf_eq, hg_eq] simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 27044,
+     "stop": 27201
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31470,
+     "stop": 31627
+    }
+   ],
+   "spans": [
+    [
+     27044,
+     27201
+    ],
+    [
+     31470,
+     31627
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 302,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hf_union x, hg_union x] simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← add_mul, ← Finset.sum_add_distrib]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 27610,
+     "stop": 27737
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 32064,
+     "stop": 32191
+    }
+   ],
+   "spans": [
+    [
+     27610,
+     27737
+    ],
+    [
+     32064,
+     32191
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 242,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul] rw [Finset.mul_sum] congr 1; ext B; rw [mul_assoc]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.smul'",
+     "start": 23599,
+     "stop": 23724
+    },
+    {
+     "theorem": "ComplexStepFunction.smul",
+     "start": 32510,
+     "stop": 32635
+    }
+   ],
+   "spans": [
+    [
+     23599,
+     23724
+    ],
+    [
+     32510,
+     32635
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.smul",
+    "RealStepFunction.smul'"
+   ],
+   "chars": 226,
+   "id": 5,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

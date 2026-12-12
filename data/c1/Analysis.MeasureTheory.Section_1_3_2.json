@@ -1,0 +1,634 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_3_2",
+ "theorems": 59,
+ "proofChars": 46218,
+ "flaggedChars": 5794,
+ "families": 2,
+ "sequences": 15,
+ "groups": [
+  {
+   "kind": "sequence",
+   "text": "calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1) = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by congr 1; ext j; rw [← pow_add]; ring_nf _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by rw [← tsum_mul_left]; congr 1; ext j; ring _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1] _ = (1/3:ℝ)^(k + 1) := by field_simp; ring",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+     "start": 116493,
+     "stop": 116938
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 120891,
+     "stop": 121348
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 123724,
+     "stop": 124181
+    }
+   ],
+   "spans": [
+    [
+     116493,
+     116938
+    ],
+    [
+     120891,
+     121348
+    ],
+    [
+     123724,
+     124181
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+    "Remark_1_3_10.ternary_02_expansion_unique"
+   ],
+   "chars": 984,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_summable",
+     "start": 104712,
+     "stop": 104818
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+     "start": 116173,
+     "stop": 116279
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 120569,
+     "stop": 120675
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 123402,
+     "stop": 123508
+    },
+    {
+     "theorem": "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+     "start": 132546,
+     "stop": 132666
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_exists",
+     "start": 134373,
+     "stop": 134491
+    }
+   ],
+   "spans": [
+    [
+     104712,
+     104818
+    ],
+    [
+     116173,
+     116279
+    ],
+    [
+     120569,
+     120675
+    ],
+    [
+     123402,
+     123508
+    ],
+    [
+     132546,
+     132666
+    ],
+    [
+     134373,
+     134491
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryToTernary_exists",
+    "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+    "Remark_1_3_10.binaryToTernary_summable",
+    "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+    "Remark_1_3_10.ternary_02_expansion_unique"
+   ],
+   "chars": 612,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ] congr 1; congr 1 funext j; simp only [add_comm j (k + 1)]",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 119225,
+     "stop": 119371
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 119615,
+     "stop": 119761
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 122058,
+     "stop": 122204
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 122448,
+     "stop": 122594
+    }
+   ],
+   "spans": [
+    [
+     119225,
+     119371
+    ],
+    [
+     119615,
+     119761
+    ],
+    [
+     122058,
+     122204
+    ],
+    [
+     122448,
+     122594
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.ternary_02_expansion_unique"
+   ],
+   "chars": 528,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hdj rcases hdj with hdj0 | hdj2 · simp only [hdj0, Nat.cast_zero, zero_mul]; positivity",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 120249,
+     "stop": 120422
+    },
+    {
+     "theorem": "Remark_1_3_10.ternary_02_expansion_unique",
+     "start": 123082,
+     "stop": 123255
+    },
+    {
+     "theorem": "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+     "start": 132235,
+     "stop": 132404
+    }
+   ],
+   "spans": [
+    [
+     120249,
+     120422
+    ],
+    [
+     123082,
+     123255
+    ],
+    [
+     132235,
+     132404
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.mem_CantorSet_of_ternary_02",
+    "Remark_1_3_10.ternary_02_expansion_unique"
+   ],
+   "chars": 432,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 57,
+   "lgg": "(RealMeasurable (?1 x1 x2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "RealMeasurable.add",
+    "RealMeasurable.sub"
+   ],
+   "spans": [
+    [
+     177790,
+     177960
+    ],
+    [
+     178494,
+     178792
+    ]
+   ],
+   "chars": 416,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 58,
+   "lgg": "(ComplexMeasurable (?1 x1 x2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "ComplexMeasurable.add",
+    "ComplexMeasurable.sub"
+   ],
+   "spans": [
+    [
+     178116,
+     178286
+    ],
+    [
+     178948,
+     179246
+    ]
+   ],
+   "chars": 416,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hfloor := Nat.floor_le hz apply Nat.le_floor simp only [Nat.cast_mul, Nat.cast_ofNat] linarith",
+   "occurrences": [
+    {
+     "theorem": "floor_two_mul_odd_ge",
+     "start": 99530,
+     "stop": 99647
+    },
+    {
+     "theorem": "floor_two_mul_eq_of_mod_eq",
+     "start": 102142,
+     "stop": 102265
+    },
+    {
+     "theorem": "floor_two_mul_eq_of_mod_eq",
+     "start": 102410,
+     "stop": 102533
+    }
+   ],
+   "spans": [
+    [
+     99530,
+     99647
+    ],
+    [
+     102142,
+     102265
+    ],
+    [
+     102410,
+     102533
+    ]
+   ],
+   "theorems": [
+    "floor_two_mul_eq_of_mod_eq",
+    "floor_two_mul_odd_ge"
+   ],
+   "chars": 297,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h_tendsto : Filter.Tendsto (fun n : ℕ => ((1:ℝ)/2)^n) Filter.atTop (nhds 0) := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)",
+   "occurrences": [
+    {
+     "theorem": "floor_approx_iSup_eq",
+     "start": 42827,
+     "stop": 42986
+    },
+    {
+     "theorem": "Remark_1_3_10.non_dyadic_eq_binary_sum",
+     "start": 128986,
+     "stop": 129140
+    }
+   ],
+   "spans": [
+    [
+     42827,
+     42986
+    ],
+    [
+     128986,
+     129140
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.non_dyadic_eq_binary_sum",
+    "floor_approx_iSup_eq"
+   ],
+   "chars": 291,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2n_pos : (0:ℝ) < 2^n := by positivity rw [div_le_iff₀ h2n_pos, mul_comm] exact Nat.floor_le (mul_nonneg hx.1 (le_of_lt h2n_pos))",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryDigit_partial_sum_le",
+     "start": 106873,
+     "stop": 107015
+    },
+    {
+     "theorem": "Remark_1_3_10.non_dyadic_eq_binary_sum",
+     "start": 128263,
+     "stop": 128413
+    }
+   ],
+   "spans": [
+    [
+     106873,
+     107015
+    ],
+    [
+     128263,
+     128413
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryDigit_partial_sum_le",
+    "Remark_1_3_10.non_dyadic_eq_binary_sum"
+   ],
+   "chars": 268,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have hlhs : (((j : ℕ) : ℝ) : EReal) / ((2^n : ℕ) : EReal) = (((j : ℕ) : ℝ) / ((2^n : ℕ) : ℝ) : EReal) := by norm_cast",
+   "occurrences": [
+    {
+     "theorem": "ereal_div_pow2_eq_imp_eq",
+     "start": 46697,
+     "stop": 46844
+    },
+    {
+     "theorem": "ereal_div_pow2_eq_imp_eq",
+     "start": 46849,
+     "stop": 46996
+    }
+   ],
+   "spans": [
+    [
+     46697,
+     46844
+    ],
+    [
+     46849,
+     46996
+    ]
+   ],
+   "theorems": [
+    "ereal_div_pow2_eq_imp_eq"
+   ],
+   "chars": 234,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2k1_pos : (0:ℝ) < 2^(k+1) := by positivity have h2k1_nonneg : (0:ℝ) ≤ 2^(k+1) := le_of_lt h2k1_pos",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryDigit_one_implies_lower_bound",
+     "start": 108129,
+     "stop": 108241
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryDigit_zero_implies_upper_bound",
+     "start": 109346,
+     "stop": 109458
+    }
+   ],
+   "spans": [
+    [
+     108129,
+     108241
+    ],
+    [
+     109346,
+     109458
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryDigit_one_implies_lower_bound",
+    "Remark_1_3_10.binaryDigit_zero_implies_upper_bound"
+   ],
+   "chars": 208,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h1 : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ := tsum_geometric_of_lt_one (by norm_num) (by norm_num)",
+   "occurrences": [
+    {
+     "theorem": "tsum_two_thirds_geometric",
+     "start": 98000,
+     "stop": 98112
+    },
+    {
+     "theorem": "tsum_tail_bound",
+     "start": 98547,
+     "stop": 98659
+    }
+   ],
+   "spans": [
+    [
+     98000,
+     98112
+    ],
+    [
+     98547,
+     98659
+    ]
+   ],
+   "theorems": [
+    "tsum_tail_bound",
+    "tsum_two_thirds_geometric"
+   ],
+   "chars": 198,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "intro j have h1 : (binaryDigit x (j + 1) : ℝ) ≤ 1 := by exact_mod_cast binaryDigit_le_one x (j + 1)",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_summable",
+     "start": 104389,
+     "stop": 104496
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_exists",
+     "start": 134088,
+     "stop": 134213
+    }
+   ],
+   "spans": [
+    [
+     104389,
+     104496
+    ],
+    [
+     134088,
+     134213
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryToTernary_exists",
+    "Remark_1_3_10.binaryToTernary_summable"
+   ],
+   "chars": 198,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "convert binaryToTernary_summable x₁ using 1 funext j; simp only [d₁, Nat.cast_mul, Nat.cast_ofNat]",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_exists",
+     "start": 141884,
+     "stop": 141996
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_exists",
+     "start": 142091,
+     "stop": 142203
+    }
+   ],
+   "spans": [
+    [
+     141884,
+     141996
+    ],
+    [
+     142091,
+     142203
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryToTernary_exists"
+   ],
+   "chars": 196,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := (Nat.div_add_mod _ _).symm",
+   "occurrences": [
+    {
+     "theorem": "floor_two_mul_odd_ge",
+     "start": 99274,
+     "stop": 99382
+    },
+    {
+     "theorem": "floor_two_mul_even_le",
+     "start": 99949,
+     "stop": 100057
+    }
+   ],
+   "spans": [
+    [
+     99274,
+     99382
+    ],
+    [
+     99949,
+     100057
+    ]
+   ],
+   "theorems": [
+    "floor_two_mul_even_le",
+    "floor_two_mul_odd_ge"
+   ],
+   "chars": 180,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "have h2n_pos : (0:ℝ) < 2^n := by positivity have := Nat.lt_floor_add_one ((2:ℝ)^n * x)",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryDigit_partial_sum_lt",
+     "start": 107218,
+     "stop": 107310
+    },
+    {
+     "theorem": "Remark_1_3_10.non_dyadic_eq_binary_sum",
+     "start": 128530,
+     "stop": 128626
+    }
+   ],
+   "spans": [
+    [
+     107218,
+     107310
+    ],
+    [
+     128530,
+     128626
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryDigit_partial_sum_lt",
+    "Remark_1_3_10.non_dyadic_eq_binary_sum"
+   ],
+   "chars": 172,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_x, Finset.sum_range_succ] congr 1",
+   "occurrences": [
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+     "start": 117281,
+     "stop": 117369
+    },
+    {
+     "theorem": "Remark_1_3_10.binaryToTernary_lt_of_digit_lt",
+     "start": 117521,
+     "stop": 117609
+    }
+   ],
+   "spans": [
+    [
+     117281,
+     117369
+    ],
+    [
+     117521,
+     117609
+    ]
+   ],
+   "theorems": [
+    "Remark_1_3_10.binaryToTernary_lt_of_digit_lt"
+   ],
+   "chars": 164,
+   "id": 17,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "analysis"
+}

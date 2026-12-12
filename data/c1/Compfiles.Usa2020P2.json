@@ -1,0 +1,624 @@
+{
+ "module": "Compfiles.Usa2020P2",
+ "theorems": 47,
+ "proofChars": 29748,
+ "flaggedChars": 19396,
+ "families": 11,
+ "sequences": 9,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 69,
+   "lgg": "(x0 ≤ ((card (filter fun (x5 : (Usa2020P2.Beam x0)), ((Usa2020P2.Beam.dir x5) = ?2) x2)) + (card (filter fun (x5 : (Usa2020P2.Beam x0)), ((Usa2020P2.Beam.dir x5) = ?3) x2))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.n_le_of_mem_nonZ",
+    "Usa2020P2.n_le_of_mem_nonX",
+    "Usa2020P2.n_le_of_mem_nonY"
+   ],
+   "spans": [
+    [
+     29640,
+     32345
+    ],
+    [
+     32670,
+     35377
+    ],
+    [
+     35702,
+     38407
+    ]
+   ],
+   "chars": 6641,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 73,
+   "lgg": "((((Fin.val x5) = 0) ∨ (Exists fun (x7 : (Fin x0)), ((((Fin.val x7) + 1) = (Fin.val x5)) ∧ (?2 x2 x7)))) ∧ ((((Fin.val x5) + 1) = x0) ∨ (Exists fun (x7 : (Fin x0)), (((Fin.val x7) = ((Fin.val x5) + 1)) ∧ (?2 x2 x7)))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.zFull_step",
+    "Usa2020P2.xFull_step",
+    "Usa2020P2.yFull_step"
+   ],
+   "spans": [
+    [
+     16228,
+     17475
+    ],
+    [
+     17759,
+     19016
+    ],
+    [
+     19300,
+     20555
+    ]
+   ],
+   "chars": 3159,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 74,
+   "lgg": "(x0 ≤ (card (filter fun (x6 : (Usa2020P2.Beam x0)), ((?3 x6) = x4) x2)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.card_zLayer",
+    "Usa2020P2.card_xLayer",
+    "Usa2020P2.card_yLayer"
+   ],
+   "spans": [
+    [
+     21599,
+     22851
+    ],
+    [
+     23028,
+     24280
+    ],
+    [
+     24457,
+     25709
+    ]
+   ],
+   "chars": 3132,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 80,
+   "lgg": "((x0 * x0) ≤ (card x2))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.card_ge_sq_of_no_zBeam",
+    "Usa2020P2.card_ge_sq_of_no_xBeam",
+    "Usa2020P2.card_ge_sq_of_no_yBeam"
+   ],
+   "spans": [
+    [
+     25955,
+     26334
+    ],
+    [
+     26580,
+     26959
+    ],
+    [
+     27205,
+     27584
+    ]
+   ],
+   "chars": 1065,
+   "mergedSequences": [
+    "have h2 : (∑ _k : Fin n, n) = n * n := by simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] rw [← h2]"
+   ],
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 81,
+   "lgg": "((card (filter fun (x2 : (Usa2020P2.Beam x0)), ((Usa2020P2.Beam.dir x2) ≠ ?1) x1)) = ((card (filter fun (x2 : (Usa2020P2.Beam x0)), ((Usa2020P2.Beam.dir x2) = ?2) x1)) + (card (filter fun (x2 : (Usa2020P2.Beam x0)), ((Usa2020P2.Beam.dir x2) = ?3) x1))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.card_filter_ne_z",
+    "Usa2020P2.card_filter_ne_x",
+    "Usa2020P2.card_filter_ne_y"
+   ],
+   "spans": [
+    [
+     27772,
+     28161
+    ],
+    [
+     28349,
+     28738
+    ],
+    [
+     28926,
+     29315
+    ]
+   ],
+   "chars": 1053,
+   "mergedSequences": [
+    "rw [← Finset.card_union_of_disjoint disj] congr 1 rw [← Finset.filter_or] apply Finset.filter_congr intro b _"
+   ],
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 238,
+   "lgg": "((Usa2020P2.Beam.yBeam ?2 ?3) ∈ x1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2020P2.fill_yBeam_z",
+    "Usa2020P2.fill_yBeam_x"
+   ],
+   "spans": [
+    [
+     11436,
+     11982
+    ],
+    [
+     10630,
+     11176
+    ]
+   ],
+   "chars": 752,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 239,
+   "lgg": "((?1 ?2 ?3) ∈ x1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2020P2.fill_zBeam_x",
+    "Usa2020P2.fill_xBeam_z"
+   ],
+   "spans": [
+    [
+     13041,
+     13587
+    ],
+    [
+     12240,
+     12784
+    ]
+   ],
+   "chars": 750,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 87,
+   "lgg": "((card ?1) = 1010)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Usa2020P2.zPart_card",
+    "Usa2020P2.yPart_card",
+    "Usa2020P2.xPart_card"
+   ],
+   "spans": [
+    [
+     45410,
+     45624
+    ],
+    [
+     45668,
+     45890
+    ],
+    [
+     45934,
+     46156
+    ]
+   ],
+   "chars": 628,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.disjoint_left] intro b hb1 hb2 rw [Finset.mem_filter] at hb1 hb2 rw [hb1.2] at hb2 exact absurd hb2.2 (by decide)",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.card_filter_ne_z",
+     "start": 27870,
+     "stop": 28010
+    },
+    {
+     "theorem": "Usa2020P2.card_filter_ne_x",
+     "start": 28447,
+     "stop": 28587
+    },
+    {
+     "theorem": "Usa2020P2.card_filter_ne_y",
+     "start": 29024,
+     "stop": 29164
+    },
+    {
+     "theorem": "Usa2020P2.card_eq_sum_dirs",
+     "start": 38701,
+     "stop": 38841
+    }
+   ],
+   "spans": [
+    [
+     27870,
+     28010
+    ],
+    [
+     28447,
+     28587
+    ],
+    [
+     29024,
+     29164
+    ],
+    [
+     38701,
+     38841
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.card_eq_sum_dirs",
+    "Usa2020P2.card_filter_ne_x",
+    "Usa2020P2.card_filter_ne_y",
+    "Usa2020P2.card_filter_ne_z"
+   ],
+   "chars": 496,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_cases hbot : t = 0 · subst hbot exact Or.inl (by lia) · exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1) + 1, by lia⟩, by show 2 * (t - 1) + 1 + 1 = k.val; lia, mem_halfBeams_x (t - 1) (by lia)⟩)",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 52982,
+     "stop": 53237
+    },
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 54182,
+     "stop": 54437
+    }
+   ],
+   "spans": [
+    [
+     52982,
+     53237
+    ],
+    [
+     54182,
+     54437
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.halfBeams_supp"
+   ],
+   "chars": 422,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_cases htop : t = 1009 · subst htop exact Or.inl (by lia) · exact Or.inr (Or.inr ⟨⟨2 * (t + 1), by lia⟩, ⟨2 * (t + 1), by lia⟩, by show 2 * (t + 1) = j.val + 1; lia, mem_halfBeams_z (t + 1) (by lia)⟩)",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 51475,
+     "stop": 51721
+    },
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 52657,
+     "stop": 52903
+    }
+   ],
+   "spans": [
+    [
+     51475,
+     51721
+    ],
+    [
+     52657,
+     52903
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.halfBeams_supp"
+   ],
+   "chars": 404,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [halfBeams, Finset.mem_union, Finset.mem_union] at h rcases h with (h | h) | h · rw [zPart, Finset.mem_image] at h obtain ⟨_a, -, ha⟩ := h cases ha",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.of_mem_halfBeams_y",
+     "start": 44254,
+     "stop": 44421
+    },
+    {
+     "theorem": "Usa2020P2.of_mem_halfBeams_x",
+     "start": 44875,
+     "stop": 45042
+    }
+   ],
+   "spans": [
+    [
+     44254,
+     44421
+    ],
+    [
+     44875,
+     45042
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.of_mem_halfBeams_x",
+    "Usa2020P2.of_mem_halfBeams_y"
+   ],
+   "chars": 300,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩, by show 2 * t + 1 = k.val + 1; lia, mem_halfBeams_x t ht⟩)",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 53300,
+     "stop": 53442
+    },
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 54500,
+     "stop": 54642
+    }
+   ],
+   "spans": [
+    [
+     53300,
+     53442
+    ],
+    [
+     54500,
+     54642
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.halfBeams_supp"
+   ],
+   "chars": 244,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "exact Or.inr (Or.inr ⟨⟨2 * t, by lia⟩, ⟨2 * t, by lia⟩, by show 2 * t + 1 = j.val; lia, mem_halfBeams_z t ht⟩)",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 51261,
+     "stop": 51391
+    },
+    {
+     "theorem": "Usa2020P2.halfBeams_supp",
+     "start": 52443,
+     "stop": 52573
+    }
+   ],
+   "spans": [
+    [
+     51261,
+     51391
+    ],
+    [
+     52443,
+     52573
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.halfBeams_supp"
+   ],
+   "chars": 220,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.card_eq_sum_card_fiberwise (f := zLayer) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.card_ge_sq_of_no_zBeam",
+     "start": 26025,
+     "stop": 26131
+    },
+    {
+     "theorem": "Usa2020P2.n_le_of_mem_nonZ",
+     "start": 31954,
+     "stop": 32062
+    }
+   ],
+   "spans": [
+    [
+     26025,
+     26131
+    ],
+    [
+     31954,
+     32062
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.card_ge_sq_of_no_zBeam",
+    "Usa2020P2.n_le_of_mem_nonZ"
+   ],
+   "chars": 204,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.card_eq_sum_card_fiberwise (f := xLayer) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.card_ge_sq_of_no_xBeam",
+     "start": 26650,
+     "stop": 26756
+    },
+    {
+     "theorem": "Usa2020P2.n_le_of_mem_nonX",
+     "start": 34986,
+     "stop": 35094
+    }
+   ],
+   "spans": [
+    [
+     26650,
+     26756
+    ],
+    [
+     34986,
+     35094
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.card_ge_sq_of_no_xBeam",
+    "Usa2020P2.n_le_of_mem_nonX"
+   ],
+   "chars": 204,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [Finset.card_eq_sum_card_fiberwise (f := yLayer) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]",
+   "occurrences": [
+    {
+     "theorem": "Usa2020P2.card_ge_sq_of_no_yBeam",
+     "start": 27275,
+     "stop": 27381
+    },
+    {
+     "theorem": "Usa2020P2.n_le_of_mem_nonY",
+     "start": 38016,
+     "stop": 38124
+    }
+   ],
+   "spans": [
+    [
+     27275,
+     27381
+    ],
+    [
+     38016,
+     38124
+    ]
+   ],
+   "theorems": [
+    "Usa2020P2.card_ge_sq_of_no_yBeam",
+    "Usa2020P2.n_le_of_mem_nonY"
+   ],
+   "chars": 204,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 417,
+   "lgg": "((Usa2020P2.Beam.yBeam (Fin.mk ((2 * x0) + 1) (Usa2020P2.mem_yPart._proof_2 x0 x1)) (Fin.mk (2 * x0) (Usa2020P2.mem_zPart._proof_2 x0 x1))) ∈ ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2020P2.mem_yPart",
+    "Usa2020P2.mem_halfBeams_y"
+   ],
+   "spans": [
+    [
+     42529,
+     42623
+    ],
+    [
+     43184,
+     43287
+    ]
+   ],
+   "chars": 177,
+   "id": 18,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 419,
+   "lgg": "((Usa2020P2.Beam.zBeam (Fin.mk (2 * x0) (Usa2020P2.mem_zPart._proof_2 x0 x1)) (Fin.mk (2 * x0) (Usa2020P2.mem_zPart._proof_2 x0 x1))) ∈ ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2020P2.mem_zPart",
+    "Usa2020P2.mem_halfBeams_z"
+   ],
+   "spans": [
+    [
+     42320,
+     42414
+    ],
+    [
+     42957,
+     43059
+    ]
+   ],
+   "chars": 176,
+   "id": 19,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 440,
+   "lgg": "((Usa2020P2.Beam.xBeam (Fin.mk ((2 * x0) + 1) (Usa2020P2.mem_yPart._proof_2 x0 x1)) (Fin.mk ((2 * x0) + 1) (Usa2020P2.mem_yPart._proof_2 x0 x1))) ∈ ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Usa2020P2.mem_xPart",
+    "Usa2020P2.mem_halfBeams_x"
+   ],
+   "spans": [
+    [
+     42742,
+     42836
+    ],
+    [
+     43416,
+     43489
+    ]
+   ],
+   "chars": 149,
+   "id": 20,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

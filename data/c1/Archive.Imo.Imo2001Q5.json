@@ -1,0 +1,262 @@
+{
+ "module": "Archive.Imo.Imo2001Q5",
+ "theorems": 28,
+ "proofChars": 4963,
+ "flaggedChars": 2585,
+ "families": 7,
+ "sequences": 1,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 0,
+   "lgg": "((?2 x6) ≠ (?3 x6))",
+   "crossFile": true,
+   "familySize": 14,
+   "members": [
+    "Imo2001Q5.Setup.A_ne_B",
+    "Imo2001Q5.Setup.A_ne_C",
+    "Imo2001Q5.Setup.B_ne_C",
+    "Imo2001Q5.Setup.P_ne_B",
+    "Imo2001Q5.Setup.P_ne_C",
+    "Imo2001Q5.Setup.Q_ne_A",
+    "Imo2001Q5.Setup.Q_ne_C"
+   ],
+   "spans": [
+    [
+     1464,
+     1556
+    ],
+    [
+     1588,
+     1681
+    ],
+    [
+     1713,
+     1820
+    ],
+    [
+     2389,
+     2496
+    ],
+    [
+     2528,
+     2635
+    ],
+    [
+     3575,
+     3673
+    ],
+    [
+     3705,
+     3808
+    ]
+   ],
+   "chars": 679,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 48,
+   "lgg": "(?1 < ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2001Q5.Setup.x_pos",
+    "Imo2001Q5.Setup.x_lt_pi_div_three"
+   ],
+   "spans": [
+    [
+     3252,
+     3543
+    ],
+    [
+     4186,
+     4457
+    ]
+   ],
+   "chars": 530,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 54,
+   "lgg": "((Dist.dist (?1 x6) (?2 x6)) = (((Real.sin ?3) / (Real.sin (((2 * Real.pi) / 3) - (Imo2001Q5.Setup.x x6)))) * (Dist.dist (Imo2001Q5.Setup.A x6) (Imo2001Q5.Setup.B x6))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2001Q5.Setup.AQ_by_AB",
+    "Imo2001Q5.Setup.QB_by_AB"
+   ],
+   "spans": [
+    [
+     5636,
+     5864
+    ],
+    [
+     6010,
+     6264
+    ]
+   ],
+   "chars": 450,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 4,
+   "lgg": "((EuclideanGeometry.angle (?1 x6) (?2 x6) (Imo2001Q5.Setup.C x6)) = ?3)",
+   "crossFile": false,
+   "familySize": 5,
+   "members": [
+    "Imo2001Q5.Setup.AQC_eq",
+    "Imo2001Q5.Setup.PAC_eq",
+    "Imo2001Q5.Setup.BPC_eq",
+    "Imo2001Q5.Setup.QBC_eq",
+    "Imo2001Q5.Setup.ABC_eq"
+   ],
+   "spans": [
+    [
+     3927,
+     3973
+    ],
+    [
+     2234,
+     2357
+    ],
+    [
+     2754,
+     2800
+    ],
+    [
+     3034,
+     3071
+    ],
+    [
+     3117,
+     3225
+    ]
+   ],
+   "chars": 348,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [div_mul_eq_mul_div₀]; apply eq_div_of_mul_eq · refine (Real.sin_pos_of_pos_of_lt_pi ?_ ?_).ne' <;> bx",
+   "occurrences": [
+    {
+     "theorem": "Imo2001Q5.Setup.BP_by_AB",
+     "start": 5273,
+     "stop": 5383
+    },
+    {
+     "theorem": "Imo2001Q5.Setup.AQ_by_AB",
+     "start": 5641,
+     "stop": 5751
+    },
+    {
+     "theorem": "Imo2001Q5.Setup.QB_by_AB",
+     "start": 6015,
+     "stop": 6125
+    }
+   ],
+   "spans": [
+    [
+     5273,
+     5383
+    ],
+    [
+     5641,
+     5751
+    ],
+    [
+     6015,
+     6125
+    ]
+   ],
+   "theorems": [
+    "Imo2001Q5.Setup.AQ_by_AB",
+    "Imo2001Q5.Setup.BP_by_AB",
+    "Imo2001Q5.Setup.QB_by_AB"
+   ],
+   "chars": 315,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 69,
+   "lgg": "((EuclideanGeometry.angle (Imo2001Q5.Setup.A x6) (?1 x6) (Imo2001Q5.Setup.B x6)) = (((?2 * Real.pi) / ?3) - (2 * (Imo2001Q5.Setup.x x6))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2001Q5.Setup.ACB_eq",
+    "Imo2001Q5.Setup.APB_eq"
+   ],
+   "spans": [
+    [
+     4032,
+     4142
+    ],
+    [
+     4516,
+     4673
+    ]
+   ],
+   "chars": 257,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 85,
+   "lgg": "((EuclideanGeometry.angle (Imo2001Q5.Setup.A x6) (?1 x6) (?2 x6)) = ?3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2001Q5.Setup.ABQ_eq",
+    "Imo2001Q5.Setup.AQB_eq"
+   ],
+   "spans": [
+    [
+     2989,
+     2992
+    ],
+    [
+     4728,
+     4885
+    ]
+   ],
+   "chars": 154,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 112,
+   "lgg": "(Sbtw Real (?1 x6) (?2 x6) (Imo2001Q5.Setup.C x6))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2001Q5.Setup.sbtw_BPC",
+    "Imo2001Q5.Setup.sbtw_AQC"
+   ],
+   "spans": [
+    [
+     2678,
+     2713
+    ],
+    [
+     3851,
+     3886
+    ]
+   ],
+   "chars": 62,
+   "id": 8,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}

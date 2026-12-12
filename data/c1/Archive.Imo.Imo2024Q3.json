@@ -1,0 +1,498 @@
+{
+ "module": "Archive.Imo.Imo2024Q3",
+ "theorems": 87,
+ "proofChars": 27514,
+ "flaggedChars": 5306,
+ "families": 15,
+ "sequences": 3,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 40,
+   "lgg": "((Imo2024Q3.Condition.p x0 x3) ≤ (?1 ?2 ?3))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.p_apply_le_p_apply_add_two",
+    "Imo2024Q3.Condition.p_le_two_mul_k"
+   ],
+   "spans": [
+    [
+     44692,
+     44808
+    ],
+    [
+     42853,
+     43684
+    ]
+   ],
+   "chars": 863,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 15,
+   "lgg": "(Imo2024Q3.Condition.Big x0 (x0 (?3 x3 1)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.apply_add_one_big_of_apply_small_of_N'aux_le",
+    "Imo2024Q3.Condition.apply_add_one_big_of_apply_small_of_N'_le",
+    "Imo2024Q3.Condition.apply_sub_one_big_of_apply_small_of_N'_lt"
+   ],
+   "spans": [
+    [
+     22923,
+     23204
+    ],
+    [
+     23334,
+     23418
+    ],
+    [
+     26119,
+     26369
+    ]
+   ],
+   "chars": 588,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 51,
+   "lgg": "(Imo2024Q3.Condition.Small x0 (x0 (x3 - ?3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_sub_one_small_of_apply_big_of_N'_le",
+    "Imo2024Q3.Condition.apply_sub_two_small_of_apply_small_of_N'_lt"
+   ],
+   "spans": [
+    [
+     25601,
+     25993
+    ],
+    [
+     26499,
+     26637
+    ]
+   ],
+   "chars": 472,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 52,
+   "lgg": "((Nat.nth fun (x5 : Nat), ((x0 x5) = x3) ?1) ≤ (Imo2024Q3.Condition.N'aux x0 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.nth_sup_k_le_N'aux_of_small",
+    "Imo2024Q3.Condition.nth_sup_N_add_one_le_N'aux_of_small"
+   ],
+   "spans": [
+    [
+     20707,
+     20951
+    ],
+    [
+     21073,
+     21318
+    ]
+   ],
+   "chars": 457,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "revert h1 simp only [imp_false, not_le, Finset.one_lt_card_iff, Finset.mem_filter, Finset.mem_Ico, ne_eq, exists_and_left]",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_p_eq",
+     "start": 42026,
+     "stop": 42154
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.p_le_two_mul_k",
+     "start": 43465,
+     "stop": 43593
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.p_apply_sub_two_le_p_apply",
+     "start": 44344,
+     "stop": 44471
+    }
+   ],
+   "spans": [
+    [
+     42026,
+     42154
+    ],
+    [
+     43465,
+     43593
+    ],
+    [
+     44344,
+     44471
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.apply_add_p_eq",
+    "Imo2024Q3.Condition.p_apply_sub_two_le_p_apply",
+    "Imo2024Q3.Condition.p_le_two_mul_k"
+   ],
+   "chars": 365,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 20,
+   "lgg": "(Imo2024Q3.Condition.Small x0 (x0 (x3 + ?3)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.apply_add_two_small_of_apply_small_of_N'_le",
+    "Imo2024Q3.Condition.apply_add_one_small_of_apply_big_of_N'aux_le",
+    "Imo2024Q3.Condition.apply_add_one_small_of_apply_big_of_N'_le"
+   ],
+   "spans": [
+    [
+     24072,
+     24182
+    ],
+    [
+     23555,
+     23724
+    ],
+    [
+     23854,
+     23938
+    ]
+   ],
+   "chars": 349,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 22,
+   "lgg": "(?1 < ?2)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.k_pos",
+    "Imo2024Q3.Condition.N_lt_N'aux",
+    "Imo2024Q3.Condition.N_lt_N'"
+   ],
+   "spans": [
+    [
+     17048,
+     17194
+    ],
+    [
+     21358,
+     21514
+    ],
+    [
+     21576,
+     21621
+    ]
+   ],
+   "chars": 331,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 23,
+   "lgg": "(?2 < (card (filter fun (x8 : Nat), ((x0 x8) = x4) (range x3))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.k_lt_card_filter_eq_of_small_of_N'aux_le",
+    "Imo2024Q3.Condition.N_add_one_lt_card_filter_eq_of_small_of_N'aux_le",
+    "Imo2024Q3.Condition.N_add_one_lt_card_filter_eq_of_small_of_N'_le"
+   ],
+   "spans": [
+    [
+     22125,
+     22220
+    ],
+    [
+     22397,
+     22504
+    ],
+    [
+     22670,
+     22786
+    ]
+   ],
+   "chars": 308,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 61,
+   "lgg": "(Imo2024Q3.Condition.Small x0 ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.small_one",
+    "Imo2024Q3.Condition.small_apply_N'"
+   ],
+   "spans": [
+    [
+     17227,
+     17310
+    ],
+    [
+     24270,
+     24513
+    ]
+   ],
+   "chars": 302,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hc.apply_eq_card (by lia), show i - 1 - 1 = i - 2 by lia] exact Finset.card_le_card (Finset.filter_subset_filter _ (by simp))",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+     "start": 34385,
+     "stop": 34518
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+     "start": 34767,
+     "stop": 34900
+    }
+   ],
+   "spans": [
+    [
+     34385,
+     34518
+    ],
+    [
+     34767,
+     34900
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq"
+   ],
+   "chars": 258,
+   "id": 10,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 77,
+   "lgg": "((?1 (ofPred fun (x5 : Nat), ((x0 x5) = x3))) ↔ ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_iff_small",
+    "Imo2024Q3.Condition.finite_setOfPred_apply_eq_iff_not_small"
+   ],
+   "spans": [
+    [
+     15137,
+     15301
+    ],
+    [
+     15538,
+     15605
+    ]
+   ],
+   "chars": 218,
+   "id": 11,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 78,
+   "lgg": "((x0 ((Nat.nth fun (x7 : Nat), ((x0 x7) = x3) x4) + 1)) = (x4 + 1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_nth_add_one_eq",
+    "Imo2024Q3.Condition.apply_nth_add_one_eq_of_infinite"
+   ],
+   "spans": [
+    [
+     5136,
+     5294
+    ],
+    [
+     5459,
+     5511
+    ]
+   ],
+   "chars": 200,
+   "id": 12,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 81,
+   "lgg": "(Infinite (ofPred fun (x3 : Nat), ((x0 x3) = ?1)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_k",
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_one"
+   ],
+   "spans": [
+    [
+     14800,
+     14916
+    ],
+    [
+     17380,
+     17451
+    ]
+   ],
+   "chars": 183,
+   "id": 13,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra! h0 simp only [nonpos_iff_eq_zero] at h0 simp [h0, hc.apply_ne_zero] at ht",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq",
+     "start": 31753,
+     "stop": 31849
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq",
+     "start": 31883,
+     "stop": 31979
+    }
+   ],
+   "spans": [
+    [
+     31753,
+     31849
+    ],
+    [
+     31883,
+     31979
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq"
+   ],
+   "chars": 168,
+   "id": 14,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 88,
+   "lgg": "((Imo2024Q3.Condition.Small x0 (x0 x3)) ∨ (Imo2024Q3.Condition.Big x0 (x0 x3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.small_or_big_of_N'aux_lt",
+    "Imo2024Q3.Condition.small_or_big_of_N'_le"
+   ],
+   "spans": [
+    [
+     20057,
+     20136
+    ],
+    [
+     20230,
+     20312
+    ]
+   ],
+   "chars": 149,
+   "id": 15,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 100,
+   "lgg": "(0 < ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.pos",
+    "Imo2024Q3.Condition.p_pos"
+   ],
+   "spans": [
+    [
+     4094,
+     4100
+    ],
+    [
+     40286,
+     40378
+    ]
+   ],
+   "chars": 92,
+   "id": 16,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 110,
+   "lgg": "(?1 < x3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.k_lt_of_big",
+    "Imo2024Q3.Condition.pos_of_big"
+   ],
+   "spans": [
+    [
+     18242,
+     18262
+    ],
+    [
+     18318,
+     18361
+    ]
+   ],
+   "chars": 63,
+   "id": 17,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 111,
+   "lgg": "((x0 ?2) = (card (filter fun (x5 : Nat), ((x0 x5) = (x0 ?3)) (range ?2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_eq_card",
+    "Imo2024Q3.Condition.apply_add_one_eq_card"
+   ],
+   "spans": [
+    [
+     4363,
+     4371
+    ],
+    [
+     4488,
+     4546
+    ]
+   ],
+   "chars": 62,
+   "id": 18,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}

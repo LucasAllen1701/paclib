@@ -1,0 +1,71 @@
+{
+ "module": "Compfiles.Imo2009P6",
+ "theorems": 18,
+ "proofChars": 27460,
+ "flaggedChars": 23757,
+ "families": 1,
+ "sequences": 1,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 131,
+   "lgg": "(Exists fun (x10 : (Equiv.Perm (Fin x0))), ∀ (x11 : (Fin x0)), ¬((sum (filter fun (x12 : (Fin x0)), (x12 ≤ x11) univ) fun (x12 : (Fin x0)), (x2 (DFunLike.coe x10 x12))) ∈ x6))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2009P6.imo2009_p6_aux1",
+    "Imo2009P6.imo2009_p6_aux2"
+   ],
+   "spans": [
+    [
+     9106,
+     40447
+    ],
+    [
+     40908,
+     41002
+    ]
+   ],
+   "chars": 23505,
+   "mergedSequences": [
+    "change p0 ((Equiv.swap secondLast lastFull) secondLast) = lastFull rw [Equiv.swap_apply_left]"
+   ],
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "use ⟨z.val, by omega⟩ simp only [Finset.mem_filter, embedFinLE] dsimp simp only [eq_self, and_true, Finset.mem_univ, true_and]",
+   "occurrences": [
+    {
+     "theorem": "Imo2009P6.embedFinLE_map_Iic",
+     "start": 6506,
+     "stop": 6648
+    },
+    {
+     "theorem": "Imo2009P6.embedFinLE_map_Iio",
+     "start": 7707,
+     "stop": 7849
+    }
+   ],
+   "spans": [
+    [
+     6506,
+     6648
+    ],
+    [
+     7707,
+     7849
+    ]
+   ],
+   "theorems": [
+    "Imo2009P6.embedFinLE_map_Iic",
+    "Imo2009P6.embedFinLE_map_Iio"
+   ],
+   "chars": 252,
+   "id": 2,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "compfiles"
+}

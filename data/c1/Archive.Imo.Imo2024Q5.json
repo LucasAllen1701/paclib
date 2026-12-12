@@ -1,0 +1,314 @@
+{
+ "module": "Archive.Imo.Imo2024Q5",
+ "theorems": 55,
+ "proofChars": 19724,
+ "flaggedChars": 5408,
+ "families": 4,
+ "sequences": 6,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 34,
+   "lgg": "(((Imo2024Q5.Strategy.play (Imo2024Q5.winningStrategy x1) x2 3 (Fin.mk 1 Imo2024Q5.winningStrategy_play_one._proof_1)) = Option.none) ∨ ((Imo2024Q5.Strategy.play (Imo2024Q5.winningStrategy x1) x2 3 (Fin.mk 2 Imo2024Q5.winningStrategy_play_two._proof_1)) = Option.none))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_zero",
+    "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N"
+   ],
+   "spans": [
+    [
+     41622,
+     43161
+    ],
+    [
+     45437,
+     45863
+    ]
+   ],
+   "chars": 1667,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 36,
+   "lgg": "((Imo2024Q5.Strategy.play (Imo2024Q5.winningStrategy x1) x2 3 (Fin.mk ?1 ?2)) = (Option.map Imo2024Q5.Cell.reflect (Imo2024Q5.Strategy.play (Imo2024Q5.winningStrategy x1) (Imo2024Q5.MonsterData.reflect x2) 3 (Fin.mk ?1 ?2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q5.winningStrategy_play_one_of_edge_N",
+    "Imo2024Q5.winningStrategy_play_two_of_edge_N"
+   ],
+   "spans": [
+    [
+     43469,
+     43966
+    ],
+    [
+     44274,
+     45108
+    ]
+   ],
+   "chars": 1181,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 38,
+   "lgg": "(Exists fun (x3 : (Imo2024Q5.Cell x0)), ((x3 ∈ (Imo2024Q5.Path.cells x1)) ∧ (?1 ?2 ?3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q5.Path.exists_mem_fst_eq",
+    "Imo2024Q5.Path.exists_mem_le_fst"
+   ],
+   "spans": [
+    [
+     7568,
+     8550
+    ],
+    [
+     8646,
+     8732
+    ]
+   ],
+   "chars": 956,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Fin.mk_one, Prod.mk.injEq, Fin.ext_iff, Fin.val_one, OfNat.one_ne_ofNat, and_true, or_false] have hN' : 1 ≤ N := by lia rw [m.mk_mem_monsterCells_iff_of_le (le_refl _) hN', ← ne_eq, ← Fin.val_ne_iff]",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.path1_firstMonster_of_not_edge",
+     "start": 36434,
+     "stop": 36670
+    },
+    {
+     "theorem": "Imo2024Q5.path2_firstMonster_of_not_edge",
+     "start": 38279,
+     "stop": 38515
+    }
+   ],
+   "spans": [
+    [
+     36434,
+     36670
+    ],
+    [
+     38279,
+     38515
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.path1_firstMonster_of_not_edge",
+    "Imo2024Q5.path2_firstMonster_of_not_edge"
+   ],
+   "chars": 420,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply, ← Fin.rev_last, Fin.rev_inj] rw [Fin.ext_iff] exact hc₁N",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.winningStrategy_play_one_of_edge_N",
+     "start": 43621,
+     "stop": 43777
+    },
+    {
+     "theorem": "Imo2024Q5.winningStrategy_play_two_of_edge_N",
+     "start": 44426,
+     "stop": 44582
+    },
+    {
+     "theorem": "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N",
+     "start": 45622,
+     "stop": 45778
+    }
+   ],
+   "spans": [
+    [
+     43621,
+     43777
+    ],
+    [
+     44426,
+     44582
+    ],
+    [
+     45622,
+     45778
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N",
+    "Imo2024Q5.winningStrategy_play_one_of_edge_N",
+    "Imo2024Q5.winningStrategy_play_two_of_edge_N"
+   ],
+   "chars": 414,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· refine .inl ?_ simp only [MonsterData.monsterCells, Set.mem_range, Prod.mk.injEq, Fin.ext_iff, EmbeddingLike.apply_eq_iff_eq, exists_eq_right, coe_coe_row1] lia",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.path1_firstMonster_of_not_edge",
+     "start": 36775,
+     "stop": 36952
+    },
+    {
+     "theorem": "Imo2024Q5.path2_firstMonster_of_not_edge",
+     "start": 38569,
+     "stop": 38746
+    }
+   ],
+   "spans": [
+    [
+     36775,
+     36952
+    ],
+    [
+     38569,
+     38746
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.path1_firstMonster_of_not_edge",
+    "Imo2024Q5.path2_firstMonster_of_not_edge"
+   ],
+   "chars": 324,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 59,
+   "lgg": "((Imo2024Q5.Strategy.play x1 x2 x3 (Fin.mk ?1 x4)) = (Imo2024Q5.Path.firstMonster (x1 ?2) x2))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q5.Strategy.play_zero",
+    "Imo2024Q5.Strategy.play_one"
+   ],
+   "spans": [
+    [
+     21222,
+     21305
+    ],
+    [
+     21476,
+     21739
+    ]
+   ],
+   "chars": 314,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [play, Fin.snoc, lt_self_iff_false, ↓reduceDIte, Nat.reduceAdd, cast_eq, Nat.succ_eq_add_one] congr refine funext fun i ↦ ?_",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.Strategy.play_one",
+     "start": 21555,
+     "stop": 21701
+    },
+    {
+     "theorem": "Imo2024Q5.Strategy.play_two",
+     "start": 22054,
+     "stop": 22200
+    }
+   ],
+   "spans": [
+    [
+     21555,
+     21701
+    ],
+    [
+     22054,
+     22200
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.Strategy.play_one",
+    "Imo2024Q5.Strategy.play_two"
+   ],
+   "chars": 268,
+   "id": 8,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "· rcases h with ⟨i, hi⟩ refine ⟨i, ?_⟩ simpa [MonsterData.reflect, Cell.reflect, Prod.ext_iff] using hi",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.Path.firstMonster_reflect",
+     "start": 20152,
+     "stop": 20272
+    },
+    {
+     "theorem": "Imo2024Q5.Path.firstMonster_reflect",
+     "start": 20275,
+     "stop": 20395
+    }
+   ],
+   "spans": [
+    [
+     20152,
+     20272
+    ],
+    [
+     20275,
+     20395
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.Path.firstMonster_reflect"
+   ],
+   "chars": 206,
+   "id": 9,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [decide_eq_true_eq] at hxm simp only [hxm, not_true_eq_false, false_or] at hx' rw [hx'] at hx",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q5.path1_firstMonster_of_not_edge",
+     "start": 35988,
+     "stop": 36103
+    },
+    {
+     "theorem": "Imo2024Q5.path2_firstMonster_of_not_edge",
+     "start": 37833,
+     "stop": 37948
+    }
+   ],
+   "spans": [
+    [
+     35988,
+     36103
+    ],
+    [
+     37833,
+     37948
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q5.path1_firstMonster_of_not_edge",
+    "Imo2024Q5.path2_firstMonster_of_not_edge"
+   ],
+   "chars": 206,
+   "id": 10,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}

@@ -1,0 +1,219 @@
+{
+ "module": "Counterexamples.AharoniKorman",
+ "theorems": 84,
+ "proofChars": 23107,
+ "flaggedChars": 2228,
+ "families": 6,
+ "sequences": 2,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 37,
+   "lgg": "(Filter.Eventually fun (x4 : Nat), ((image (DFunLike.coe (Hollom.embed x1)) (Ici (Prod.mk x4 x4))) ≤ ((Hollom.S x1 x0) \\ (x0 ⊓ (Hollom.level x1)))) Filter.atTop)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.square_subset_S_case_1",
+    "Hollom.square_subset_S_case_2"
+   ],
+   "spans": [
+    [
+     44301,
+     45829
+    ],
+    [
+     46269,
+     46475
+    ]
+   ],
+   "chars": 1153,
+   "id": 1,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 65,
+   "lgg": "(Filter.Eventually fun (x3 : Nat), ((image (DFunLike.coe (Hollom.embed x1)) (Ici (Prod.mk x3 x3))) ≤ ((?1 x1 x0) \\ (x0 ⊓ (Hollom.level x1)))) Filter.atTop)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.square_subset_R",
+    "Hollom.square_subset_S"
+   ],
+   "spans": [
+    [
+     40306,
+     40510
+    ],
+    [
+     46614,
+     46713
+    ]
+   ],
+   "chars": 269,
+   "id": 2,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 68,
+   "lgg": "(Infinite ((?1 x1 x0) \\ (x0 ⊓ (Hollom.level x1))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.R_sdiff_infinite",
+    "Hollom.S_infinite"
+   ],
+   "spans": [
+    [
+     40604,
+     40744
+    ],
+    [
+     46801,
+     46939
+    ]
+   ],
+   "chars": 258,
+   "id": 3,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "exact f.not_lt_of_eq congr(toHollom $h) (embed_strictMono (this.trans_lt (by simp)))",
+   "occurrences": [
+    {
+     "theorem": "Hollom.apply_eq_of_line_eq_step",
+     "start": 34331,
+     "stop": 34415
+    },
+    {
+     "theorem": "Hollom.apply_eq_of_line_eq_step",
+     "start": 34610,
+     "stop": 34700
+    }
+   ],
+   "spans": [
+    [
+     34331,
+     34415
+    ],
+    [
+     34610,
+     34700
+    ]
+   ],
+   "theorems": [
+    "Hollom.apply_eq_of_line_eq_step"
+   ],
+   "chars": 174,
+   "id": 4,
+   "status": "not attempted"
+  },
+  {
+   "kind": "sequence",
+   "text": "simp only [Set.mem_inter_iff, SpinalMap.mem, true_and] at this simp [← hp] at this",
+   "occurrences": [
+    {
+     "theorem": "Hollom.S_mapsTo_previous",
+     "start": 52890,
+     "stop": 52978
+    },
+    {
+     "theorem": "Hollom.S_mapsTo_previous",
+     "start": 53206,
+     "stop": 53294
+    }
+   ],
+   "spans": [
+    [
+     52890,
+     52978
+    ],
+    [
+     53206,
+     53294
+    ]
+   ],
+   "theorems": [
+    "Hollom.S_mapsTo_previous"
+   ],
+   "chars": 164,
+   "id": 5,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 98,
+   "lgg": "¬(?1 ?2 ?3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.SpinalMap.not_le_of_eq",
+    "Hollom.SpinalMap.incomp_of_eq"
+   ],
+   "spans": [
+    [
+     21708,
+     21744
+    ],
+    [
+     22024,
+     22097
+    ]
+   ],
+   "chars": 105,
+   "id": 6,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 113,
+   "lgg": "((?1 x1 x0) ≤ (Hollom.level x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.S_subset_level",
+    "Hollom.R_subset_level"
+   ],
+   "spans": [
+    [
+     43774,
+     43805
+    ],
+    [
+     37909,
+     37935
+    ]
+   ],
+   "chars": 57,
+   "id": 7,
+   "status": "not attempted"
+  },
+  {
+   "kind": "family",
+   "family": 119,
+   "lgg": "¬(?1 < ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Hollom.SpinalMap.not_apply_lt",
+    "Hollom.SpinalMap.not_lt_apply"
+   ],
+   "spans": [
+    [
+     22242,
+     22266
+    ],
+    [
+     22302,
+     22326
+    ]
+   ],
+   "chars": 48,
+   "id": 8,
+   "status": "not attempted"
+  }
+ ],
+ "corpus": "archive"
+}
