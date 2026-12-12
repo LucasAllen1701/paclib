@@ -353,7 +353,8 @@ def seq_decl(c, files_by_mod):
     for k, key in zip(toks, keys):
         if key in holes:
             subst.append((k[0], k[1], holes[key]))
-    for (a, b, i) in sorted(subst, reverse=True):
+    # a token can be recorded twice (e.g. inside `{a, b}` set notation): substitute each span once
+    for (a, b, i) in sorted(set(subst), reverse=True):
         rel_a, rel_b = a - s, b - s
         nxt = text[rel_b:rel_b + 1]
         if c.info.get("form") == "raw":
@@ -560,15 +561,26 @@ def check_library(chosen, path):
 
 
 IMPORT_LINE = re.compile(rb"^(public |meta )*import ", re.M)
+MODULE_LINE = re.compile(rb"^module\s*$", re.M)
+
+
+def header_end_of(src):
+    """Where to insert an import: after the last import of the header, else after `module`."""
+    header_end = 0
+    for m in IMPORT_LINE.finditer(src):
+        if src[:m.start()].count(b"\n/-!") == 0 and src.find(b"\n", m.start()) > header_end:
+            header_end = src.find(b"\n", m.start()) + 1
+    if header_end == 0:
+        m = MODULE_LINE.search(src)
+        if m and src[:m.start()].count(b"\n/-!") == 0:
+            header_end = src.find(b"\n", m.start()) + 1
+    return header_end
 
 
 def rewritten(f, edits, with_import=True):
     """Apply edits (list of Occ) to the file; returns (bytes, {thm idx: (new start, new stop)})."""
     src = f.src
-    header_end = 0
-    for m in IMPORT_LINE.finditer(src):
-        if src[:m.start()].count(b"\n/-!") == 0 and src.find(b"\n", m.start()) > header_end:
-            header_end = src.find(b"\n", m.start()) + 1
+    header_end = header_end_of(src)
     ins = f"import {LEARNED_MOD}\n".encode() if with_import else b""
     edits = sorted(edits, key=lambda o: o.start)
     pieces, pos, delta = [], 0, 0
@@ -600,9 +612,13 @@ def rewritten(f, edits, with_import=True):
     return bytes(out), spans
 
 
+# extra `lean` arguments for compiling corpus files, e.g. a corpus's lakefile options (M1d)
+LEAN_ARGS = os.environ.get("LEAN_ARGS", "").split()
+
+
 def compile_file(path):
     t0 = time.time()
-    code, out = run(["lake", "env", "lean", path], timeout=3600)
+    code, out = run(["lake", "env", "lean", *LEAN_ARGS, path], timeout=3600)
     return code, out, time.time() - t0
 
 # ---------------------------------------------------------------------------------------------

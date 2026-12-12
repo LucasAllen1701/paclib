@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "m1c"))
 import imports as impgraph  # noqa: E402
+from compress import LEAN_ARGS  # noqa: E402  (a corpus's lakefile options, M1d)
 
 
 def main():
@@ -43,7 +44,7 @@ def main():
 
     def compile_one(x):
         mod, p, nd, nm = x
-        r = subprocess.run(["lake", "env", "lean", p], capture_output=True, text=True)
+        r = subprocess.run(["lake", "env", "lean", *LEAN_ARGS, p], capture_output=True, text=True)
         return mod, nd, nm, r.returncode, r.stdout + r.stderr
 
     failed = 0

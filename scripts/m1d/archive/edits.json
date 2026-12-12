@@ -1,0 +1,371 @@
+[
+{
+"module": "Archive.Examples.Kuratowski",
+"theorem": "Topology.ClosureCompl.isClosed_of_mem_theClosedSix",
+"start": 3402,
+"stop": 3441,
+"before": "obtain _ | ⟨_, h⟩ := h; rotate_left",
+"call": "pac_obtain h",
+"abstraction": "pac_obtain"
+},
+{
+"module": "Archive.Examples.Kuratowski",
+"theorem": "Topology.ClosureCompl.nonempty_of_mem_theClosedSix_fourteenSet",
+"start": 9605,
+"stop": 9736,
+"before": "rw [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet,\n    kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h",
+"call": "pac_rw_theClosedSix7 h",
+"abstraction": "pac_rw_theClosedSix7"
+},
+{
+"module": "Archive.Examples.Kuratowski",
+"theorem": "Topology.ClosureCompl.nonempty_of_mem_theClosedSix_fourteenSet",
+"start": 9746,
+"stop": 9785,
+"before": "obtain _ | ⟨_, h⟩ := h; rotate_left",
+"call": "pac_obtain h",
+"abstraction": "pac_obtain"
+},
+{
+"module": "Archive.Examples.Kuratowski",
+"theorem": "Topology.ClosureCompl.not_eq_univ_of_mem_theClosedSix_fourteenSet",
+"start": 10001,
+"stop": 10132,
+"before": "rw [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet,\n    kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h",
+"call": "pac_rw_theClosedSix7 h",
+"abstraction": "pac_rw_theClosedSix7"
+},
+{
+"module": "Archive.Examples.Kuratowski",
+"theorem": "Topology.ClosureCompl.not_eq_univ_of_mem_theClosedSix_fourteenSet",
+"start": 10183,
+"stop": 10222,
+"before": "obtain _ | ⟨_, h⟩ := h; rotate_left",
+"call": "pac_obtain h",
+"abstraction": "pac_obtain"
+},
+{
+"module": "Archive.Imo.Imo2002Q3",
+"theorem": "Imo2002Q3.monic_numerpol",
+"start": 1509,
+"stop": 1611,
+"before": "rw [degree_one, degree_add_eq_left_of_degree_lt]\n    · simp_rw [degree_X_pow, Nat.cast_pos]\n      lia",
+"call": "pac_rw_degree_one",
+"abstraction": "pac_rw_degree_one"
+},
+{
+"module": "Archive.Imo.Imo2002Q3",
+"theorem": "Imo2002Q3.monic_denompol",
+"start": 1972,
+"stop": 2074,
+"before": "rw [degree_one, degree_add_eq_left_of_degree_lt]\n    · simp_rw [degree_X_pow, Nat.cast_pos]\n      lia",
+"call": "pac_rw_degree_one",
+"abstraction": "pac_rw_degree_one"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.apply_add_one_lt_of_apply_eq",
+"start": 6662,
+"stop": 6741,
+"before": "simp only [Finset.mem_filter, Finset.mem_range, lt_add_iff_pos_right, and_true]",
+"call": "pac_simp_mem_filter [lt_add_iff_pos_right, and_true]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.empty_consecutive_apply_ge_M",
+"start": 10350,
+"stop": 10406,
+"before": "simp only [t, Finset.mem_filter, Finset.mem_range] at hj",
+"call": "pac_simp_mem_filter [t] at hj",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq",
+"start": 30221,
+"stop": 30286,
+"before": "simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]",
+"call": "pac_simp_mem_filter [Finset.mem_image]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.apply_eq_card_small_le_card_eq_of_small",
+"start": 32828,
+"stop": 32896,
+"before": "simp only [Finset.mem_filter, Finset.mem_range, and_congr_right_iff]",
+"call": "pac_simp_mem_filter [and_congr_right_iff]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.apply_eq_card_small_le_card_eq_of_small",
+"start": 32955,
+"stop": 33002,
+"before": "simp only [Finset.mem_filter, Finset.mem_range]",
+"call": "pac_simp_mem_filter",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 34314,
+"stop": 34380,
+"before": "simp only [I, Finset.mem_filter, Finset.mem_range, hi2s, true_and]",
+"call": "pac_simp_mem_filter [I, hi2s, true_and]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 34696,
+"stop": 34762,
+"before": "simp only [J, Finset.mem_filter, Finset.mem_range, hj2s, true_and]",
+"call": "pac_simp_mem_filter [J, hj2s, true_and]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 34979,
+"stop": 35090,
+"before": "simp only [Finset.mem_filter, Finset.mem_range, hj2s, true_and, not_le, I,\n      Nat.lt_iff_add_one_le] at hjIf",
+"call": "pac_simp_mem_filter [hj2s, true_and, not_le, I, Nat.lt_iff_add_one_le] at hjIf",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 36909,
+"stop": 37017,
+"before": "simp only [Finset.disjoint_iff_ne, Finset.mem_filter, Finset.mem_range, Finset.mem_Ico,\n            and_imp]",
+"call": "pac_simp_mem_filter [Finset.disjoint_iff_ne, Finset.mem_Ico, and_imp]",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 37296,
+"stop": 37343,
+"before": "simp only [Finset.mem_filter, Finset.mem_range]",
+"call": "pac_simp_mem_filter",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 37930,
+"stop": 38008,
+"before": "simp only [Finset.mem_filter, Finset.mem_range, I, J, Nat.lt_add_one_iff] at *",
+"call": "pac_simp_mem_filter [I, J, Nat.lt_add_one_iff] at *",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+"start": 38803,
+"stop": 38861,
+"before": "simp only [Finset.mem_filter, Finset.mem_range] at htj hti",
+"call": "pac_simp_mem_filter at htj hti",
+"abstraction": "pac_simp_mem_filter"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.apply_add_p_eq",
+"start": 42026,
+"stop": 42154,
+"before": "revert h1\n  simp only [imp_false, not_le, Finset.one_lt_card_iff, Finset.mem_filter, Finset.mem_Ico, ne_eq,\n    exists_and_left]",
+"call": "pac_revert_imp_false h1",
+"abstraction": "pac_revert_imp_false"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.p_le_two_mul_k",
+"start": 43465,
+"stop": 43593,
+"before": "revert hj\n  simp only [imp_false, not_le, Finset.one_lt_card_iff, Finset.mem_filter, Finset.mem_Ico, ne_eq,\n    exists_and_left]",
+"call": "pac_revert_imp_false hj",
+"abstraction": "pac_revert_imp_false"
+},
+{
+"module": "Archive.Imo.Imo2024Q3",
+"theorem": "Imo2024Q3.Condition.p_apply_sub_two_le_p_apply",
+"start": 44344,
+"stop": 44471,
+"before": "revert h\n  simp only [imp_false, not_le, Finset.one_lt_card_iff, Finset.mem_filter, Finset.mem_Ico,\n    ne_eq, exists_and_left]",
+"call": "pac_revert_imp_false h",
+"abstraction": "pac_revert_imp_false"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.Strategy.play_one",
+"start": 21555,
+"stop": 21701,
+"before": "simp only [play, Fin.snoc, lt_self_iff_false, ↓reduceDIte, Nat.reduceAdd, cast_eq,\n    Nat.succ_eq_add_one]\n  congr\n  refine funext fun i ↦ ?_",
+"call": "pac_simp_play i",
+"abstraction": "pac_simp_play"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.Strategy.play_two",
+"start": 22054,
+"stop": 22200,
+"before": "simp only [play, Fin.snoc, lt_self_iff_false, ↓reduceDIte, Nat.reduceAdd, cast_eq,\n    Nat.succ_eq_add_one]\n  congr\n  refine funext fun i ↦ ?_",
+"call": "pac_simp_play i",
+"abstraction": "pac_simp_play"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.path1_firstMonster_of_not_edge",
+"start": 36434,
+"stop": 36670,
+"before": "simp only [Fin.mk_one, Prod.mk.injEq, Fin.ext_iff, Fin.val_one, OfNat.one_ne_ofNat,\n        and_true, or_false]\n      have hN' : 1 ≤ N := by lia\n      rw [m.mk_mem_monsterCells_iff_of_le (le_refl _) hN', ← ne_eq, ← Fin.val_ne_iff]",
+"call": "pac_simp_mk_one hN' N m.mk_mem_monsterCells_iff_of_le",
+"abstraction": "pac_simp_mk_one"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.path1_firstMonster_of_not_edge",
+"start": 36775,
+"stop": 36952,
+"before": "· refine .inl ?_\n    simp only [MonsterData.monsterCells, Set.mem_range, Prod.mk.injEq, Fin.ext_iff,\n      EmbeddingLike.apply_eq_iff_eq, exists_eq_right, coe_coe_row1]\n    lia",
+"call": "pac__monsterCells inl",
+"abstraction": "pac__monsterCells"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.path2_firstMonster_of_not_edge",
+"start": 38279,
+"stop": 38515,
+"before": "simp only [Fin.mk_one, Prod.mk.injEq, Fin.ext_iff, Fin.val_one, OfNat.one_ne_ofNat,\n        and_true, or_false]\n      have hN' : 1 ≤ N := by lia\n      rw [m.mk_mem_monsterCells_iff_of_le (le_refl _) hN', ← ne_eq, ← Fin.val_ne_iff]",
+"call": "pac_simp_mk_one hN' N m.mk_mem_monsterCells_iff_of_le",
+"abstraction": "pac_simp_mk_one"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.path2_firstMonster_of_not_edge",
+"start": 38569,
+"stop": 38746,
+"before": "· refine .inl ?_\n    simp only [MonsterData.monsterCells, Set.mem_range, Prod.mk.injEq, Fin.ext_iff,\n      EmbeddingLike.apply_eq_iff_eq, exists_eq_right, coe_coe_row1]\n    lia",
+"call": "pac__monsterCells inl",
+"abstraction": "pac__monsterCells"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.winningStrategy_play_one_of_edge_N",
+"start": 43621,
+"stop": 43777,
+"before": "simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,\n      ← Fin.rev_last, Fin.rev_inj]\n    rw [Fin.ext_iff]\n    exact hc₁N",
+"call": "pac_simp_reflect hc₁N",
+"abstraction": "pac_simp_reflect"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.winningStrategy_play_two_of_edge_N",
+"start": 44426,
+"stop": 44582,
+"before": "simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,\n      ← Fin.rev_last, Fin.rev_inj]\n    rw [Fin.ext_iff]\n    exact hc₁N",
+"call": "pac_simp_reflect hc₁N",
+"abstraction": "pac_simp_reflect"
+},
+{
+"module": "Archive.Imo.Imo2024Q5",
+"theorem": "Imo2024Q5.winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N",
+"start": 45622,
+"stop": 45778,
+"before": "simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,\n      ← Fin.rev_last, Fin.rev_inj]\n    rw [Fin.ext_iff]\n    exact hc₁N",
+"call": "pac_simp_reflect hc₁N",
+"abstraction": "pac_simp_reflect"
+},
+{
+"module": "Archive.Kuratowski",
+"theorem": "Topology.ClosureCompl.IsObtainable.mem_theFourteen",
+"start": 3674,
+"stop": 3717,
+"before": "obtain _ | ⟨_, mem⟩ := mem; rotate_left",
+"call": "pac_obtain mem",
+"abstraction": "pac_obtain"
+},
+{
+"module": "Counterexamples.Cyclotomic105",
+"theorem": "Counterexample.cyclotomic_3",
+"start": 1259,
+"stop": 1348,
+"before": "simp only [cyclotomic_prime, sum_range_succ, range_one, sum_singleton, pow_zero, pow_one]",
+"call": "pac_simp_cyclotomic_pri27",
+"abstraction": "pac_simp_cyclotomic_pri27"
+},
+{
+"module": "Counterexamples.Cyclotomic105",
+"theorem": "Counterexample.cyclotomic_5",
+"start": 1430,
+"stop": 1519,
+"before": "simp only [cyclotomic_prime, sum_range_succ, range_one, sum_singleton, pow_zero, pow_one]",
+"call": "pac_simp_cyclotomic_pri27",
+"abstraction": "pac_simp_cyclotomic_pri27"
+},
+{
+"module": "Counterexamples.Cyclotomic105",
+"theorem": "Counterexample.cyclotomic_7",
+"start": 1617,
+"stop": 1706,
+"before": "simp only [cyclotomic_prime, sum_range_succ, range_one, sum_singleton, pow_zero, pow_one]",
+"call": "pac_simp_cyclotomic_pri27",
+"abstraction": "pac_simp_cyclotomic_pri27"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "right_aA",
+"start": 20088,
+"stop": 20154,
+"before": "rw [show aA = a • (1 : A) from Algebra.algebraMap_eq_smul_one a]",
+"call": "pac_rw_aA",
+"abstraction": "pac_rw_aA"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "right_bA",
+"start": 20344,
+"stop": 20410,
+"before": "rw [show bA = b • (1 : A) from Algebra.algebraMap_eq_smul_one b]",
+"call": "pac_rw_bA",
+"abstraction": "pac_rw_bA"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "a₁_smul",
+"start": 22518,
+"stop": 22584,
+"before": "rw [show aA = a • (1 : A) from Algebra.algebraMap_eq_smul_one a]",
+"call": "pac_rw_aA",
+"abstraction": "pac_rw_aA"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "b₁_smul",
+"start": 22718,
+"stop": 22784,
+"before": "rw [show bA = b • (1 : A) from Algebra.algebraMap_eq_smul_one b]",
+"call": "pac_rw_bA",
+"abstraction": "pac_rw_bA"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "Counterexample.GrothendieckPower.geom_sum_four",
+"start": 31538,
+"stop": 31713,
+"before": "have ht (k : ℕ) (hk : 2 ≤ k) : theta ^ k = 0 := pow_eq_zero_of_le hk theta_sq\n  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, lambda_eq_one_add_theta]",
+"call": "pac_have_theta ht k hk",
+"abstraction": "pac_have_theta"
+},
+{
+"module": "Counterexamples.GrothendieckPower",
+"theorem": "Counterexample.GrothendieckPower.geom_sum_eight",
+"start": 32709,
+"stop": 32884,
+"before": "have ht (k : ℕ) (hk : 2 ≤ k) : theta ^ k = 0 := pow_eq_zero_of_le hk theta_sq\n  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, lambda_eq_one_add_theta]",
+"call": "pac_have_theta ht k hk",
+"abstraction": "pac_have_theta"
+}
+]

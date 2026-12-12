@@ -4,14 +4,15 @@ Mathlib sources, add `import Paclib.Learned.Tactics` (or the module given as the
 and compile every rewritten file with
 `lean`. Fails if a rewrite no longer matches the source or if any rewritten file has an error.
 
-Needs the Mathlib build cache (`lake exe cache get`) and `lake build LearnedTactics`.
+Extra `lean` arguments (a corpus's lakefile options) can be given in the LEAN_ARGS environment
+variable. Needs the Mathlib build cache (`lake exe cache get`) and `lake build LearnedTactics`.
 """
 import collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 import imports as impgraph  # noqa: E402
-from compress import IMPORT_LINE  # noqa: E402
+from compress import LEAN_ARGS, header_end_of  # noqa: E402
 
 
 def main():
@@ -26,10 +27,7 @@ def main():
     paths = []
     for mod, es in sorted(by_mod.items()):
         src = open(impgraph.source(mod), "rb").read()
-        header_end = 0
-        for m in IMPORT_LINE.finditer(src):
-            if src[:m.start()].count(b"\n/-!") == 0:
-                header_end = max(header_end, src.find(b"\n", m.start()) + 1)
+        header_end = header_end_of(src)
         out = bytearray(src[:header_end] + f"import {learned}\n".encode())
         pos = header_end
         for e in sorted(es, key=lambda e: e["start"]):
@@ -45,7 +43,7 @@ def main():
 
     def compile_one(x):
         mod, p, n = x
-        r = subprocess.run(["lake", "env", "lean", p], capture_output=True, text=True)
+        r = subprocess.run(["lake", "env", "lean", *LEAN_ARGS, p], capture_output=True, text=True)
         return mod, n, r.returncode, r.stdout + r.stderr
 
     failed = 0

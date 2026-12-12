@@ -1,12 +1,14 @@
 """Import graph of Mathlib (from the `import` lines of the sources), used by M1c to choose
 imports for the learned tactic library that are upstream of every corpus module."""
-import os, re, sys
+import glob, os, re, sys
 from functools import lru_cache
 
 ROOTS = [".lake/packages/mathlib", ".lake/packages/batteries", ".lake/packages/aesop",
          ".lake/packages/Qq", ".lake/packages/proofwidgets", ".lake/packages/plausible",
          ".lake/packages/LeanSearchClient", ".lake/packages/importGraph", "."]
-IMPORT = re.compile(r"^\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([\w.']+)", re.M)
+# corpora fetched by the M1d scripts (scripts/m1d/fetch.sh), each a checkout at a pinned commit
+ROOTS += sorted(glob.glob(".lake/corpora/*"))
+IMPORT = re.compile(r"^\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([\w.'«»-]+)", re.M)
 
 def source(mod):
     rel = mod.replace(".", "/") + ".lean"
@@ -22,7 +24,8 @@ def imports(mod):
     if p is None:
         return ()
     head = open(p, encoding="utf-8").read().split("\n/-!", 1)[0]
-    return tuple(IMPORT.findall(head))
+    # `«…»` only escapes a name component (Analysis.Misc.«Real-EReal-ENNReal»); lists use plain names
+    return tuple(m.replace("«", "").replace("»", "") for m in IMPORT.findall(head))
 
 def closure(mods):
     seen, stack = set(), list(mods)
