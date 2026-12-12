@@ -2,13 +2,22 @@ import Paclib
 
 open Lean Paclib
 
+/-- A module name from the command line, split on `.` (unlike `String.toName`, this accepts
+components that are not identifiers, such as `Analysis.Misc.Real-EReal-ENNReal`). -/
+def modName (s : String) : Name :=
+  (s.splitOn ".").foldl (fun n c => Name.str n (c.replace "«" "" |>.replace "»" "")) .anonymous
+
 /-- Find the source file of a module in this package or one of its dependencies. -/
 def findSource (mod : Name) : IO (Option System.FilePath) := do
-  let rel := (mod.components.map toString |> System.mkFilePath).addExtension "lean"
+  let rel := (mod.components.map (·.toString (escape := false)) |> System.mkFilePath).addExtension "lean"
   let mut roots : Array System.FilePath := #["."]
   let pkgs : System.FilePath := ".lake" / "packages"
   if ← pkgs.isDir then
     for d in ← pkgs.readDir do roots := roots.push d.path
+  -- corpora fetched by the M1d scripts (scripts/m1d/fetch.sh), each a checkout at a pinned commit
+  let corpora : System.FilePath := ".lake" / "corpora"
+  if ← corpora.isDir then
+    for d in ← corpora.readDir do roots := roots.push d.path
   for r in roots do
     if ← (r / rel).pathExists then return some (r / rel)
   return none
@@ -259,21 +268,38 @@ unsafe def compressMain (args : List String) : IO UInt32 := do
   return 0
 
 def tacticsUsage : String :=
-  "usage: lake exe paclib tactics [--out DIR] MODULE...\n\
+  "usage: lake exe paclib tactics [--out DIR] [-Dname=value]... MODULE...\n\
    \n\
    M1c: re-elaborates each module and writes DIR/MODULE.tactics.jsonl, one record per theorem\n\
    written in the file: the proof's source range, its tokens (identifiers with the constant they\n\
-   resolve to), its tactic sequences, and the lemmas each simp call used (as simp? reports them)."
+   resolve to), its tactic sequences, and the lemmas each simp call used (as simp? reports them).\n\
+   Options given with -D (as for lean) apply to the elaboration (e.g. a corpus's lakefile options)."
+
+/-- An option given as `-Dname=value` (as for `lean`): a Boolean, a natural number or a string. -/
+def parseOpt (opts : Options) (s : String) : Options :=
+  match (s.drop 2).toString.splitOn "=" with
+  | [n, v] =>
+    let n := modName n
+    if v == "true" then opts.set n true else if v == "false" then opts.set n false
+    else match v.toNat? with
+      | some k => opts.set n k
+      | none => opts.set n v
+  | _ => opts
 
 /-- M1c extraction of tactic scripts; one module per process. -/
 unsafe def tacticsMain (args : List String) : IO UInt32 := do
   let mut out : System.FilePath := "data"
   let mut mods : Array Name := #[]
+  let mut opts : Options := {}
+  let mut optArgs : Array String := #[]
   let mut rest := args
   while !rest.isEmpty do
     match rest with
     | "--out" :: d :: tl => out := d; rest := tl
-    | m :: tl => mods := mods.push m.toName; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then
+        opts := parseOpt opts o; optArgs := optArgs.push o; rest := tl
+      else mods := mods.push (modName o); rest := tl
     | [] => break
   if mods.isEmpty then IO.eprintln tacticsUsage; return 1
   IO.FS.createDirAll out
@@ -283,9 +309,9 @@ unsafe def tacticsMain (args : List String) : IO UInt32 := do
     initSearchPath (← findSysroot)
     enableInitializersExecution
     let t0 ← IO.monoMsNow
-    let h ← IO.FS.Handle.mk (out / s!"{mod}.tactics.jsonl") .write
+    let h ← IO.FS.Handle.mk (out / s!"{mod.toString (escape := false)}.tactics.jsonl") .write
     let n ← IO.mkRef 0
-    let errs ← Tactics.extractFile path mod fun r => do
+    let errs ← Tactics.extractFile path mod (opts := opts) fun r => do
       h.putStrLn (r.toJson mod).compress; n.modify (· + 1)
     h.flush
     IO.println s!"{mod}: {← n.get} theorems, {errs} elaboration errors, {((← IO.monoMsNow) - t0) / 1000} s"
@@ -293,7 +319,7 @@ unsafe def tacticsMain (args : List String) : IO UInt32 := do
   let self ← IO.appPath
   let mut code : UInt32 := 0
   for mod in mods do
-    let c ← (← IO.Process.spawn { cmd := self.toString, args := #["tactics", "--out", out.toString, toString mod] }).wait
+    let c ← (← IO.Process.spawn { cmd := self.toString, args := #["tactics", "--out", out.toString] ++ optArgs ++ #[mod.toString (escape := false)] }).wait
     if c != 0 then IO.eprintln s!"tactics: {mod} exited with code {c}"; code := c
   return code
 

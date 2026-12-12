@@ -4,14 +4,15 @@ Mathlib sources, add `import Paclib.Learned.Tactics` (or the module given as the
 and compile every rewritten file with
 `lean`. Fails if a rewrite no longer matches the source or if any rewritten file has an error.
 
-Needs the Mathlib build cache (`lake exe cache get`) and `lake build LearnedTactics`.
+Extra `lean` arguments (a corpus's lakefile options) can be given in the LEAN_ARGS environment
+variable. Needs the Mathlib build cache (`lake exe cache get`) and `lake build LearnedTactics`.
 """
 import collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 import imports as impgraph  # noqa: E402
-from compress import IMPORT_LINE  # noqa: E402
+from compress import IMPORT_LINE, LEAN_ARGS  # noqa: E402
 
 
 def main():
@@ -45,7 +46,7 @@ def main():
 
     def compile_one(x):
         mod, p, n = x
-        r = subprocess.run(["lake", "env", "lean", p], capture_output=True, text=True)
+        r = subprocess.run(["lake", "env", "lean", *LEAN_ARGS, p], capture_output=True, text=True)
         return mod, n, r.returncode, r.stdout + r.stderr
 
     failed = 0

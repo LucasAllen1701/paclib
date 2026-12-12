@@ -57,3 +57,18 @@ jobs:
         run: |
           lake build CaseStudies
           python3 scripts/m1c/check.py docs/case-studies/euclid-euler/edits.json .lake/ee-check CaseStudies.EuclidEuler.Learned
+
+  m1d-corpora:
+    # M1d corpus study: the corpora are fetched at their pinned commits (never committed), and
+    # every committed rewrite is re-applied and compiled. Uses the Mathlib build cache only.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+      - name: Every proof rewritten with a corpus's learned tactics still compiles (M1d)
+        run: scripts/m1d/check.sh

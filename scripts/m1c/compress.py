@@ -600,9 +600,13 @@ def rewritten(f, edits, with_import=True):
     return bytes(out), spans
 
 
+# extra `lean` arguments for compiling corpus files, e.g. a corpus's lakefile options (M1d)
+LEAN_ARGS = os.environ.get("LEAN_ARGS", "").split()
+
+
 def compile_file(path):
     t0 = time.time()
-    code, out = run(["lake", "env", "lean", path], timeout=3600)
+    code, out = run(["lake", "env", "lean", *LEAN_ARGS, path], timeout=3600)
     return code, out, time.time() - t0
 
 # ---------------------------------------------------------------------------------------------

@@ -64,6 +64,9 @@ structure ThmRec where
   /-- M4a: the locals in scope at the proof body (binders before the colon, section variables,
   auto-bound implicits), in order; `""` for an inaccessible name. `none` if not found. -/
   scopeLocals : Option (Array String) := none
+  /-- M1d: whether the theorem's axioms include `sorryAx`, through its own proof or any
+  declaration it depends on. `none` if the constant was not found. -/
+  sorry_ : Option Bool := none
 
 def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
   Json.mkObj [("name", toString r.name), ("module", toString module),
@@ -76,6 +79,7 @@ def ThmRec.toJson (module : Name) (r : ThmRec) : Json :=
     ("rwUsed", Json.arr (r.rwUsed.map fun (p, ls) => Json.arr #[p, Lean.toJson ls])),
     ("declStart", r.declStart), ("cmdStart", r.cmdStart), ("scope", r.scope), ("sigStart", r.sigStart), ("typeIR", r.typeIR),
     ("scopeLocals", match r.scopeLocals with | some a => Lean.toJson a | none => Json.null),
+    ("sorry", match r.sorry_ with | some b => Json.bool b | none => Json.null),
     ("constKinds", Json.mkObj (r.constKinds.toList.map fun (n, k) => (toString n, Json.str k)))]
 
 private def range? (stx : Syntax) : Option (Nat × Nat) := do
@@ -116,13 +120,19 @@ where
     | .node _ _ args => args.foldl (fun acc a => go a acc) acc
     | _ => acc
 
+/-- compfiles' `problem` command (`declModifiers "problem " declId declSig declVal`), a synonym of
+`theorem` for the statement of a competition problem (M1d). -/
+def isProblem (stx : Syntax) : Bool :=
+  stx.getKind.isStr && stx.getKind.getString! == "problem" && stx.getNumArgs == 5 &&
+    stx[1].isAtom && stx[1].getAtomVal.trimAscii == "problem"
+
 /-- The `theorem`/`lemma` nodes inside a command (also under `open … in`, `variable … in`). -/
 partial def theoremNodes (stx : Syntax) : Array Syntax :=
   go stx #[]
 where
   go (stx : Syntax) (acc : Array Syntax) : Array Syntax :=
     let k := stx.getKind
-    if k == ``Lean.Parser.Command.theorem || k == `lemma then acc.push stx
+    if k == ``Lean.Parser.Command.theorem || k == `lemma || isProblem stx then acc.push stx
     else if k == ``Lean.Parser.Command.declaration || k == ``Lean.Parser.Command.in then
       stx.getArgs.foldl (fun acc a => go a acc) acc
     else acc
@@ -130,6 +140,7 @@ where
 /-- `declId` and the value (`declVal`) of a `theorem` node or of Mathlib's `lemma` node. -/
 private def idAndVal (stx : Syntax) : Option (Syntax × Syntax) :=
   if stx.getKind == ``Lean.Parser.Command.theorem then some (stx[1], stx[3])
+  else if isProblem stx then some (stx[2], stx[4])
   else -- `lemma`: declModifiers group("lemma " declId declSig declVal)
     let g := stx[1]
     if g.getNumArgs ≥ 4 then some (g[1], g[3]) else none
@@ -175,6 +186,15 @@ def statementInfo (env : Environment) (scope : Command.Scope) (name : Name) :
     let ((ir, kinds), _) ← (x.run' {} {}).toIO coreCtx { env }
     return (ir.toJson, kinds)
   catch _ => return (Json.null, #[])
+
+/-- M1d: whether the theorem `n` (written in the current file, possibly `private`) depends on
+`sorryAx`. -/
+def dependsOnSorry (env : Environment) (ns : List Name) : IO (Option Bool) := do
+  let some c := (ns ++ ns.map (mkPrivateName env)).find? env.contains | return none
+  try
+    let (axs, _) ← (collectAxioms c : CoreM _).toIO { fileName := "<paclib>", fileMap := default } { env }
+    return some (axs.contains ``sorryAx)
+  catch _ => return none
 
 /-- Process the info trees of one command: theorems written in it. -/
 def processCommand (cmd : Syntax) (scope : Command.Scope) (env : Environment)
@@ -230,9 +250,11 @@ def processCommand (cmd : Syntax) (scope : Command.Scope) (env : Environment)
         if d.isImplementationDetail then acc
         else acc.push (if d.userName.hasMacroScopes then "" else toString d.userName)
     let declStart := (range? declId).map (·.1) |>.getD 0
-    let sigStart := (range? (if thm.getKind == ``Lean.Parser.Command.theorem then thm[2] else thm[1][2])).map (·.1) |>.getD 0
+    let sigStart := (range? (if thm.getKind == ``Lean.Parser.Command.theorem then thm[2]
+      else if isProblem thm then thm[3] else thm[1][2])).map (·.1) |>.getD 0
     out := out.push { name, start := bs, stop := be, isBy, toks, seqs := tacticSeqs body,
                       simpUsed, rwUsed, declStart, sigStart, typeIR, constKinds, scopeLocals,
+                      sorry_ := ← dependsOnSorry env [name, scope.currNamespace ++ raw, raw],
                       cmdStart := (range? cmd).map (·.1) |>.getD declStart,
                       scope := scopeToJson scope.currNamespace scope.openDecls }
   return out
@@ -245,9 +267,10 @@ private def collectNodes (trees : PersistentArray InfoTree) : IO (Array (Context
 
 /-- Re-elaborate `path` and call `emit` on every theorem written in it. Returns the number of
 elaboration errors in the file (should be 0). -/
-def extractFile (path : System.FilePath) (module : Name) (emit : ThmRec → IO Unit) : IO Nat := do
+def extractFile (path : System.FilePath) (module : Name) (emit : ThmRec → IO Unit)
+    (opts : Options := {}) : IO Nat := do
   let input ← IO.FS.readFile path
-  let opts := Options.empty |>.set `Elab.async false
+  let opts := opts.set `Elab.async false
   let inputCtx := Parser.mkInputContext input path.toString
   let (header, parserState, messages) ← Parser.parseHeader inputCtx
   let (env, messages) ← processHeader header opts messages inputCtx (trustLevel := 1024)
@@ -257,6 +280,7 @@ def extractFile (path : System.FilePath) (module : Name) (emit : ThmRec → IO U
     throw (IO.userError s!"failed to import the header of {path}")
   let cmdState := { Command.mkState env messages opts with infoState := { enabled := true } }
   let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
+  let mut errs := 0
   repeat
     let (done, st') ← (Frontend.processCommand { inputCtx }).run st
     st := st'
@@ -265,8 +289,12 @@ def extractFile (path : System.FilePath) (module : Name) (emit : ThmRec → IO U
       let nodes ← collectNodes st.commandState.infoState.trees
       for r in ← processCommand cmd st.commandState.scopes.head! st.commandState.env nodes do
         emit r
-    st := { st with commandState := { st.commandState with infoState := { enabled := true } } }
+    -- count each command's errors, then clear the log (it does not survive to the end of input)
+    errs := errs + (st.commandState.messages.reportedPlusUnreported.toList.filter
+      (·.severity == .error)).length
+    st := { st with commandState := { st.commandState with infoState := { enabled := true },
+                                                           messages := {} } }
     if done then break
-  return st.commandState.messages.toList.filter (·.severity == .error) |>.length
+  return errs
 
 end Paclib.Tactics
