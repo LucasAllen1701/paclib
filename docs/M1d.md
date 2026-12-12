@@ -34,7 +34,7 @@ below. It takes about 6 hours on the 8 GB laptop with 3 Lean jobs, most of it fo
 ## 0. The bar, fixed before the run
 
 The decision bar was written into SPEC.md §8 as milestone M1d **before anything was run**, in
-commit `72cf485` ("SPEC §8: fix the M1d (corpus study) decision bar before the run"). This document
+commit `4bd3a03` (2026-12-12 11:06, before the first corpus was built) ("SPEC §8: fix the M1d (corpus study) decision bar before the run"). This document
 applies it unchanged:
 
 * **Gate:** every kept abstraction and every rewritten proof compiles, also in CI.
