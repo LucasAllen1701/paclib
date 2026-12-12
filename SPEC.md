@@ -323,6 +323,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 - **Exit:** ≥ 95% round-trip on the toy corpus and ≥ 90% on the Mathlib slice.
 
 ### M1. Proof level: compression only
+- **Status: CLOSED (2026-12-12).** M1b, M1c, M4a and M1d answered the question: learned abstractions save at most 1.5% net on about 13,000 theorems in five corpora, and what recurs across files is plumbing. Learned abstractions as a compression objective are done. See [docs/M1-summary.md](docs/M1-summary.md).
 - **M1a.** `have`/`show` normal form via hoisting and CSE within a single proof (§5.3), with `--flatten` as an option; results reported for both modes. No library learning yet.
 - **M1b.** Abstraction sleep with Stitch across the corpus (§5.4): learned abstractions and learned patterns emitted as Lean theorems; proofs rewritten to use them.
 - **M1d. Corpus study** (risk R8): rerun M1c (tactic-level compression with the compile check, and its optimistic bound) and the M4a Stage A census, unchanged, on less curated corpora: Tao's *Analysis I* companion (`teorth/analysis`), Mathlib's `Archive/` and `Counterexamples/`, optionally `compfiles`, and the Euclid–Euler original proof (reported separately, not counted). Each corpus is pinned by repository URL and commit and fetched by the scripts; only our edits and results are committed. Theorems whose proof contains `sorry` or depends on a sorried declaration are excluded. Same metric as M1c.
@@ -335,6 +336,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 - **Exit:** measurable source-size reduction on both corpora, 100% of output kernel-checked, and a readable sample of learned entries.
 
 ### M2. Proof level: wake
+- **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.
 - Library as a typed grammar; best-first type-directed search (§5.5) without a recognition model.
 - Run the wake → sleep loop for several iterations.
 - **Exit:** wake finds strictly shorter proofs than M1 for a nonzero fraction of theorems, and the held-out solve rate rises across iterations.
