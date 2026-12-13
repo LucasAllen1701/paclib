@@ -38,6 +38,25 @@ hand-written proof and on Mathlib's Archive proof. M1c finds the block the hand-
 repeats, but as a macro; stating it as a lemma by hand shortens the proof by 42% and makes it
 readable.
 
+Milestone M1d (the M1c pipeline and the M4a census rerun on less curated corpora: Tao's *Analysis
+I* companion, Mathlib's Archive and Counterexamples, and compfiles) is done, **INCONCLUSIVE** by
+its bar and in practice "the method is the limit": the best net saving is −1.42%, and what recurs
+across files is plumbing. See [docs/M1d.md](docs/M1d.md).
+
+**M1 is closed and M2 (and M3) dropped**: learned abstractions as a compression objective save at
+most 1.5% net on about 13,000 theorems in five corpora. See
+[docs/M1-summary.md](docs/M1-summary.md), which also covers C1.
+
+Milestone C1 (can the Euclid–Euler move, stating a repeated fact as a lemma, be done
+systematically by flagging repeated structure and suggesting one lemma per group?) is done, with
+a **FAIL** against its bar: 21% of 372 flagged groups got a compiling lemma, and 4 of 24 files
+shrank by 10% or more; 57% of the kept lemmas are real mathematics or a proof technique. The
+lemma-suggester tool is not built, and C1 closes that line only. paclib continues with a new
+direction, automating the `have`/`show` factoring style of the Euclid–Euler clean-up. See
+[docs/C1.md](docs/C1.md).
+
+Independent reviews of each milestone from M1c on are in [docs/reviews/](docs/reviews/).
+
 ```sh
 lake build
 lake exe paclib extract ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared

@@ -1,7 +1,8 @@
 # Learned abstractions do not compress human Lean proofs: a negative result
 
-*Summary of paclib milestones M1b, M1c, M4a and M1d (December 2026). Details are in
-[M1b.md](M1b.md), [M1c.md](M1c.md), [M4a.md](M4a.md) and [M1d.md](M1d.md).*
+*Summary of paclib milestones M1b, M1c, M4a, M1d and C1 (December 2026). Details are in
+[M1b.md](M1b.md), [M1c.md](M1c.md), [M4a.md](M4a.md), [M1d.md](M1d.md) and [C1.md](C1.md).
+Independent reviews of M1c, M4a, M1d and C1 are in [reviews/](reviews/).*
 
 ## Question
 
@@ -133,8 +134,48 @@ library of reusable entries, and no corpus produced one. M3 (dreaming), which bu
 with it.
 
 What the evidence does leave open is the Euclid–Euler kind of gain: noticing that two pieces of a
-proof establish the same fact, and stating that fact as a lemma. Milestone C1
-([C1.md](C1.md)) tests whether that can be done systematically.
-Its answer is FAIL by its pre-registered bar. On 24 files, about a fifth of the flagged groups
-got a compiling lemma, and only 4 files shrank by 10% or more. When a stated lemma did pay,
-though, it was usually real mathematics or a proof technique (57%), unlike the learned macros.
+proof establish the same fact, and stating that fact as a lemma.
+
+## C1: can stating a repeated fact as a lemma be done systematically?
+
+Milestone C1 ([C1.md](C1.md), bar fixed in commit `e08e0dc`) tested the Euclid–Euler move. A
+script flagged groups of repeated proof structure (M4a families and M1c sequences); Claude Code,
+under a fixed protocol, suggested one lemma per group and re-proved the members from it; Lean
+checked every result, with every original statement unchanged.
+
+| | *Analysis I* | Archive + Counterexamples | compfiles | all 24 files |
+|---|--:|--:|--:|--:|
+| flagged groups | 104 | 78 | 190 | 372 |
+| with a compiling lemma | 51 (49%) | 4 (5%) | 23 (12%) | 78 (21.0%) |
+| files shrinking ≥ 10% | 2 | 0 | 2 | 4 |
+
+* **Verdict: FAIL.** Under a quarter of the groups got a compiling lemma, and only 4 of 24 files
+  shrank by 10% or more (PASS needed 8). One of the 4 (`Imo1990P5`) is a plumbing wrapper.
+* **Where it works:** files where the author wrote the same *argument* several times. Examples
+  are a sum re-indexing written four times (*Analysis I*, 20.7%), a 2,400-character pigeonhole
+  argument written twice (`erdos_613`, 20.6%) and a fibre count written six times (`Usa2020P2`,
+  14.7%).
+* **Lemma quality is the positive result.** 30 of the 53 kept lemmas (57%) are mathematics or a
+  proof technique, against at most 3 of 10 for learned macros. Stating a lemma produces real
+  statements; learning text does not.
+* **Caveats from the review** ([reviews/C1-review.md](reviews/C1-review.md)):
+  * "Not PASS" is robust, but the FAIL is close to the line. About a third of the flagged groups
+    had members that were already one-liners or corollaries of each other (flagger noise).
+    Without them the share is 31%, INCONCLUSIVE.
+  * The protocol forbade restructuring a proof around its new lemma. On Euclid–Euler, C1
+    recovered the key lemma `σ (2 ^ k) = 2 ^ (k + 1) - 1` but shrank the file by only 2.9%,
+    against 42% by hand. C1's shrinks are a lower bound for "state a lemma, then rewrite around
+    it".
+* **As a linter**, the flagger is right about 2 times in 5 at best (C1 §9): usable as an opt-in
+  report, not as a default warning.
+
+## Status (2026-12-13)
+
+* **Closed:** learned abstractions as a compression objective (M1), search with a learned
+  library (M2, and M3 with it), and the lemma-suggester line (C1). The tool is not built.
+* **Open:** paclib continues. The project owner's next direction is to automate the `have`/`show`
+  style of factoring that the Euclid–Euler clean-up used: put proofs in a flat `have …; show …`
+  form, decide which steps become `have`s, and recognise when two `have`s are instances of one
+  more general statement, which then becomes a lemma. That direction will get its own milestone
+  and pre-registered bar in SPEC §8. The lessons above carry over: what pays is a repeated
+  *fact*, and what is measured must include the rewrite that the new lemma enables.
