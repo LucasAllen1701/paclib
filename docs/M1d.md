@@ -14,8 +14,10 @@ Mathlib numbers.
 * The fail branch ("every corpus under 1%") misses by one corpus: *Analysis I* is at 1.42%, and
   most of that comes from two files (§4).
 * The corpus does matter, but by a factor, not by an order of magnitude. Relative to the Mathlib
-  slice (−0.41%), *Analysis I* saves 3.5 times as much and compfiles 2.4 times as much. Even the
-  optimistic bound (3-character names, no compile check) stays at −4.56% and −3.66%.
+  slice (−0.41%), *Analysis I* saves 3.5 times as much and compfiles 2.4 times as much. The
+  optimistic bounds, −4.56% and −3.66%, do exceed 3%. They do not count towards the bar, because
+  they skip the compile check and pretend every macro name is 3 characters long. The bar measures
+  the compiled M1c net saving.
 * Cross-file reuse appears for the first time: in compfiles, 166 of the 304 kept macros are used
   in 2 or more files. What they capture is **plumbing**: `simp only [Finset.mem_insert,
   Finset.mem_singleton]`, `apply Finset.sum_congr rfl; intro x _`, `by_contra h; push Not at h`.
@@ -27,8 +29,9 @@ Mathlib numbers.
   rewrites in all. CI re-checks them.
 
 **Recommendation (§9):** treat "method" as the practical answer. Stop pursuing tactic-text
-compression as the route to M2; no further corpus is likely to reach the bar, because even the
-optimistic bounds are near 3–5% and consist of plumbing.
+compression as the route to M2. No further corpus is likely to reach the bar. The optimistic
+bounds exceed 3% (−4.56%, −3.66%), but only by skipping the compile check and using 3-character
+names, and what they add is plumbing. For the overall picture, see [M1-summary.md](M1-summary.md).
 
 Reproduce with `scripts/m1d.sh` (needs `lake exe cache get`; Mathlib is never built from source).
 It fetches the corpora at their pinned commits, builds what they import, and runs everything
@@ -212,9 +215,24 @@ bound. "≥ 2 files" counts only abstractions used in at least two files.
 **Gate: met.** In every corpus, every kept macro compiles and every rewritten proof compiles in
 its file: *Analysis I* 16 files (274 rewrites), Archive 7 (41), compfiles 352 (4,419),
 Euclid–Euler 1 (2). In compfiles, 22 rewritten proofs failed in round 1 and were reverted; round 2
-compiled cleanly. The other corpora compiled cleanly in round 1. CI (`m1d-corpora` job,
+compiled cleanly. In the other corpora every rewritten proof compiled in round 1. CI (`m1d-corpora` job,
 `scripts/m1d/check.sh`) fetches the corpora at their pinned commits and re-applies and compiles
 every rewrite.
+
+**Macros lost at the library-compile step.** Before any proof is rewritten, the learned library
+itself is compiled. That library imports only Mathlib's basic tactic modules, so any macro that
+uses `linarith`, `norm_num`, `ring`, `positivity` or `field_simp`, or notation such as `ℝ`, `∑'` or
+`⌊⌋₊`, fails there. Such macros are banned and the selection is redone.
+* **Analysis I:** selection first picks 43 macros, 13 candidates are banned, and 31 are kept.
+* **compfiles:** 373 macros are picked first and 304 are kept.
+* **Upper bound on the loss:** the selection before this step would save **−1.99%** for *Analysis
+  I* (instead of −1.42%) and **−1.13%** for compfiles (instead of −0.98%). It is an upper bound
+  because not all of those macros' uses would compile. Both numbers come from `compress.py --dry`
+  at default settings.
+* **Effect on the comparison:** the Mathlib baseline had the same restriction, so the comparison
+  between corpora stays fair.
+* **Not a fix:** importing all of Mathlib into the library breaks `Analysis.Misc.Probability`,
+  whose `ℙ` notation clashes with Mathlib's (from the independent review of M1d).
 
 **Where the savings come from.**
 
@@ -988,7 +1006,7 @@ configuration, recurs only between siblings in one file, exactly as in Mathlib.
 
 The inconclusive verdict rests on one corpus, 0.42 points above the 1% line, and most of that
 saving comes from two files. Without `MeasureTheory.Section_1_2_1` and `Misc.erdos_613`,
-*Analysis I* would save 0.60%, even keeping every macro that still pays for itself on the rest,
+*Analysis I* would save 0.59%, even keeping every macro that still pays for itself on the rest,
 and would be under 1% too.
 So the evidence leans toward "method", but the bar was fixed before the run and its verdict is
 INCONCLUSIVE.
@@ -998,8 +1016,9 @@ INCONCLUSIVE.
 1. **Treat "method" as the practical answer, and stop tactic-text compression as the road to
    M2.** Across about 9,000 proved theorems and 4.9 million characters of less curated proof
    text, the corpus changes the saving by a factor of 0.4 to 3.5 against Mathlib, never by an
-   order of magnitude. The optimistic bounds (−3.66%, −4.56%) assume 3-character names and no
-   compile check, and even they consist of plumbing. So a fourth corpus could at best turn
+   order of magnitude. The optimistic bounds for compfiles (−3.66%) and *Analysis I* (−4.56%)
+   are both above 3%. They don't count, because they assume 3-character names and skip the
+   compile check, and what they add is still plumbing. So a fourth corpus could at best turn
    criterion (1) into a narrow pass and would still fail criterion (3).
 2. **Do not run more corpora for this question.** The one candidate that might still move it is a
    corpus where many people prove the *same* statements: student solutions to the *Analysis I*

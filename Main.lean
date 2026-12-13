@@ -10,7 +10,10 @@ def modName (s : String) : Name :=
 /-- Find the source file of a module in this package or one of its dependencies. -/
 def findSource (mod : Name) : IO (Option System.FilePath) := do
   let rel := (mod.components.map (·.toString (escape := false)) |> System.mkFilePath).addExtension "lean"
-  let mut roots : Array System.FilePath := #["."]
+  -- C1: a working copy of a corpus file (scripts/c1) is found first, under $PACLIB_SOURCE_ROOT
+  let mut roots : Array System.FilePath := #[]
+  if let some r ← IO.getEnv "PACLIB_SOURCE_ROOT" then roots := roots.push r
+  roots := roots.push "."
   let pkgs : System.FilePath := ".lake" / "packages"
   if ← pkgs.isDir then
     for d in ← pkgs.readDir do roots := roots.push d.path

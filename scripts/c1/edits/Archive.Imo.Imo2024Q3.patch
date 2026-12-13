@@ -1,0 +1,33 @@
+--- a/Archive/Imo/Imo2024Q3.lean
++++ b/Archive/Imo/Imo2024Q3.lean
+@@ -466,21 +466,22 @@
+ 
+ include hc
+ 
+-lemma nth_sup_k_le_N'aux_of_small {j : ℕ} (h : Small a j) :
+-    Nat.nth (a · = j) (k a) ≤ N'aux a N :=
++/-- Any index up to `k ⊔ (N + 1)` of a small value occurs by `N'aux`. -/
++lemma nth_le_N'aux_of_small_of_le {j n : ℕ} (h : Small a j) (hn : n ≤ k a ⊔ (N + 1)) :
++    Nat.nth (a · = j) n ≤ N'aux a N :=
+   match j with
+   | 0 => by simp only [hc.nth_apply_eq_zero, zero_le]
+   | j + 1 => ((Nat.nth_le_nth
+       ((hc.infinite_setOfPred_apply_eq_iff_small (Nat.zero_lt_succ j)).mpr h)).2
+-      le_sup_left).trans (nth_sup_k_N_add_one_le_N'aux_of_small h)
++      hn).trans (nth_sup_k_N_add_one_le_N'aux_of_small h)
++
++lemma nth_sup_k_le_N'aux_of_small {j : ℕ} (h : Small a j) :
++    Nat.nth (a · = j) (k a) ≤ N'aux a N :=
++  hc.nth_le_N'aux_of_small_of_le h le_sup_left
+ 
+ lemma nth_sup_N_add_one_le_N'aux_of_small {j : ℕ} (h : Small a j) :
+     Nat.nth (a · = j) (N + 1) ≤ N'aux a N :=
+-  match j with
+-  | 0 => by simp only [hc.nth_apply_eq_zero, zero_le]
+-  | j + 1 => ((Nat.nth_le_nth
+-      ((hc.infinite_setOfPred_apply_eq_iff_small (Nat.zero_lt_succ j)).mpr h)).2
+-      le_sup_right).trans (nth_sup_k_N_add_one_le_N'aux_of_small h)
++  hc.nth_le_N'aux_of_small_of_le h le_sup_right
+ 
+ lemma N_lt_N'aux : N < N'aux a N :=
+   Nat.add_one_le_iff.mp ((Nat.le_nth fun hf ↦ absurd hf hc.infinite_setOfPred_apply_eq_one).trans

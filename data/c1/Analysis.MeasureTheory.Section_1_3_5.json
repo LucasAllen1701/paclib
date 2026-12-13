@@ -1,0 +1,267 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_3_5",
+ "theorems": 7,
+ "proofChars": 9436,
+ "flaggedChars": 1466,
+ "families": 0,
+ "sequences": 5,
+ "groups": [
+  {
+   "kind": "sequence",
+   "text": "simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 25484,
+     "stop": 25573
+    },
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 26799,
+     "stop": 26888
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 29866,
+     "stop": 29963
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31223,
+     "stop": 31320
+    }
+   ],
+   "spans": [
+    [
+     25484,
+     25573
+    ],
+    [
+     26799,
+     26888
+    ],
+    [
+     29866,
+     29963
+    ],
+    [
+     31223,
+     31320
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 356,
+   "id": 1,
+   "status": "kept",
+   "lemma": "sum_subtype_extend",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; serves groups 1 and 2 (the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)] apply Finset.sum_congr rfl",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 25578,
+     "stop": 25668
+    },
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 26893,
+     "stop": 26983
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 29968,
+     "stop": 30058
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31325,
+     "stop": 31415
+    }
+   ],
+   "spans": [
+    [
+     25578,
+     25668
+    ],
+    [
+     26893,
+     26983
+    ],
+    [
+     29968,
+     30058
+    ],
+    [
+     31325,
+     31415
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 340,
+   "id": 2,
+   "status": "kept",
+   "lemma": "sum_subtype_extend",
+   "attempts": 2,
+   "verdict": "proof technique",
+   "note": "same lemma as group 1"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] rw [hf_eq, hg_eq] simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 27044,
+     "stop": 27201
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 31470,
+     "stop": 31627
+    }
+   ],
+   "spans": [
+    [
+     27044,
+     27201
+    ],
+    [
+     31470,
+     31627
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 302,
+   "id": 3,
+   "status": "failed: the repeated lines are the final assembly of the real and complex add proofs (ext, simp, rw [hf_eq, hg_eq]); they are glue between hypotheses local to each proof, not a statement",
+   "lemma": "sum_subtype_extend",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; one lemma for groups 1-4 (all inside the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hf_union x, hg_union x] simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← add_mul, ← Finset.sum_add_distrib]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.add'",
+     "start": 27610,
+     "stop": 27737
+    },
+    {
+     "theorem": "ComplexStepFunction.add",
+     "start": 32064,
+     "stop": 32191
+    }
+   ],
+   "spans": [
+    [
+     27610,
+     27737
+    ],
+    [
+     32064,
+     32191
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.add",
+    "RealStepFunction.add'"
+   ],
+   "chars": 242,
+   "id": 4,
+   "status": "failed: same as group 3 (the last two lines of the assembly)",
+   "lemma": "sum_subtype_extend",
+   "attempts": 1,
+   "verdict": "proof technique",
+   "note": "a sum over a sub-Finset equals the sum over the larger one with coefficients extended by 0; one lemma for groups 1-4 (all inside the four hf/hg_union proofs); attempt 1 lacked DecidableEq"
+  },
+  {
+   "kind": "sequence",
+   "text": "ext x simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul] rw [Finset.mul_sum] congr 1; ext B; rw [mul_assoc]",
+   "occurrences": [
+    {
+     "theorem": "RealStepFunction.smul'",
+     "start": 23599,
+     "stop": 23724
+    },
+    {
+     "theorem": "ComplexStepFunction.smul",
+     "start": 32510,
+     "stop": 32635
+    }
+   ],
+   "spans": [
+    [
+     23599,
+     23724
+    ],
+    [
+     32510,
+     32635
+    ]
+   ],
+   "theorems": [
+    "ComplexStepFunction.smul",
+    "RealStepFunction.smul'"
+   ],
+   "chars": 226,
+   "id": 5,
+   "status": "kept",
+   "lemma": "smul_sum_smul",
+   "attempts": 2,
+   "verdict": "plumbing",
+   "note": "Finset.smul_sum + smul_smul; attempt 1 placed after a member"
+  }
+ ],
+ "corpus": "analysis",
+ "startedAt": "2026-12-12T19:13:09",
+ "finishedAt": "2026-12-12T19:16:31",
+ "minutes": 3,
+ "result": {
+  "before": 9436,
+  "afterProofs": 6332,
+  "lemmaChars": {
+   "smul_sum_smul": 195,
+   "sum_subtype_extend": 956
+  },
+  "after": 7483,
+  "shrink": 0.207,
+  "changed": {
+   "RealStepFunction.smul'": [
+    187,
+    87
+   ],
+   "RealStepFunction.add'": [
+    2894,
+    1448
+   ],
+   "ComplexStepFunction.add": [
+    2972,
+    1514
+   ],
+   "ComplexStepFunction.smul": [
+    187,
+    87
+   ]
+  },
+  "newLemmas": {
+   "smul_sum_smul": "/-- Scaling a linear combination scales its coefficients. -/\nlemma smul_sum_smul {R ι X : Type*} [CommSemiring R] (s : Finset ι) (a : R) (c : ι → R) (g : ι → X → R) :\n    a • ∑ i ∈ s, c i • g i = ∑ i ∈ s, (a * c i) • g i := by\n  simp [Finset.smul_sum, smul_smul]",
+   "sum_subtype_extend": "/-- A sum over a sub-`Finset` equals the sum over the larger one with the coefficients extended by zero. -/\nlemma sum_subtype_extend {R α : Type*} [CommSemiring R] [DecidableEq α] {T U : Finset α} (hTU : T ⊆ U) (c : T → R) (g : α → R) :\n    ∑ B : ↥T, c B * g B = ∑ B : ↥U, (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B := by\n  classical\n  set ι : ↥T → ↥U := fun B => ⟨B.val, hTU B.prop⟩\n  have hι_inj : Function.Injective ι := fun ⟨a, _⟩ ⟨b, _⟩ h => Subtype.ext (Subtype.mk.inj h)\n  have h_zero : ∀ B : ↥U, B ∉ Set.range ι → (if h : B.val ∈ T then c ⟨B.val, h⟩ else 0) * g B = 0 := by\n    intro ⟨B, hB⟩ hni\n    have : B ∉ T := fun hB₁ => hni ⟨⟨B, hB₁⟩, Subtype.ext rfl⟩\n    simp [this]\n  rw [← Finset.sum_filter_of_ne (fun B _ => not_imp_comm.mpr (h_zero B))]\n  have hfilter : Finset.univ.filter (fun B : ↥U => B ∈ Set.range ι) = Finset.univ.image ι := by\n    ext ⟨B, hB⟩\n    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Set.mem_range]\n  rw [hfilter, Finset.sum_image (fun _ _ _ _ h => hι_inj h)]\n  apply Finset.sum_congr rfl\n  intro ⟨B, hB⟩ _\n  simp only [ι, hB, dite_true]"
+  }
+ }
+}

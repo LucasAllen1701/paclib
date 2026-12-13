@@ -1,0 +1,62 @@
+--- a/Compfiles/Usa2014P4.lean
++++ b/Compfiles/Usa2014P4.lean
+@@ -268,22 +268,24 @@
+   have : c.1 = d.1 := by lia
+   exact Prod.ext ‹_› ‹_›
+ 
+-lemma adj_rot {c d : Cell} : Adj (rot c) (rot d) ↔ Adj c d := by
+-  have hset : offsets.image rot = offsets := by decide
+-  have hlin : ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2)
+-      = rot (d.1 - c.1, d.2 - c.2) := by
+-    rw [Prod.ext_iff]; unfold rot; exact ⟨by ring, by ring⟩
++/-- Adjacency is preserved by a map whose differences transform by an injective `g` fixing `offsets`. -/
++lemma adj_map {f g : Cell → Cell} (hg : g.Injective) (hset : offsets.image g = offsets)
++    (hlin : ∀ c d : Cell, ((f d).1 - (f c).1, (f d).2 - (f c).2) = g (d.1 - c.1, d.2 - c.2))
++    {c d : Cell} : Adj (f c) (f d) ↔ Adj c d := by
+   unfold Adj
+   rw [hlin]
+   constructor
+   · intro h
+     rw [← hset] at h
+     obtain ⟨w, hw, hwv⟩ := Finset.mem_image.mp h
+-    rwa [rot_injective hwv] at hw
++    rwa [hg hwv] at hw
+   · intro h
+     rw [← hset]
+     exact Finset.mem_image.mpr ⟨_, h, rfl⟩
+ 
++lemma adj_rot {c d : Cell} : Adj (rot c) (rot d) ↔ Adj c d := adj_map rot_injective (by decide) fun c d => by
++  rw [Prod.ext_iff]; unfold rot; exact ⟨by ring, by ring⟩
++
+ lemma step_rot (p d : Cell) (i : ℕ) : step (rot p) (rot d) i = rot (step p d i) := by
+   rw [Prod.ext_iff]; unfold step rot; exact ⟨by ring, by ring⟩
+ 
+@@ -358,25 +360,9 @@
+   rw [Prod.ext_iff] at h ⊢
+   lia
+ 
+-lemma adj_mirror {c d : Cell} : Adj (mirror c) (mirror d) ↔ Adj c d := by
+-  have hset : offsets.image (fun v : Cell => (-v.1, -v.2)) = offsets := by decide
+-  have hlin : ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2)
+-      = (-(d.1 - c.1), -(d.2 - c.2)) := by
+-    rw [Prod.ext_iff]; unfold mirror; exact ⟨by ring, by ring⟩
+-  unfold Adj
+-  rw [hlin]
+-  constructor
+-  · intro h
+-    rw [← hset] at h
+-    obtain ⟨w, hw, hwv⟩ := Finset.mem_image.mp h
+-    have : w = (d.1 - c.1, d.2 - c.2) := by
+-      rw [Prod.ext_iff] at hwv ⊢
+-      simp_all
+-      lia
+-    rwa [this] at hw
+-  · intro h
+-    rw [← hset]
+-    exact Finset.mem_image.mpr ⟨_, h, rfl⟩
++lemma adj_mirror {c d : Cell} : Adj (mirror c) (mirror d) ↔ Adj c d := adj_map (g := fun v : Cell => (-v.1, -v.2))
++  (fun a b h => by simp only [Prod.mk.injEq, neg_inj] at h; exact Prod.ext h.1 h.2) (by decide)
++  fun c d => by rw [Prod.ext_iff]; unfold mirror; exact ⟨by ring, by ring⟩
+ 
+ lemma winning_mirror {k : ℕ} {s : Finset Cell} (h : Winning k s) :
+     Winning k (s.image mirror) := by

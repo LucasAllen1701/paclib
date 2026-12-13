@@ -1,0 +1,167 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -311,88 +311,57 @@
+     _ = 2^(k+k') - 1 := by omega
+     _ < 2^(k+k') := Nat.sub_lt (Nat.two_pow_pos _) (by norm_num)
+ 
+-/-- The atom index has bit j set iff x ∈ E j -/
+-lemma atomIndexOf_testBit_E {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (x : X) (j : Fin k) :
+-    (atomIndexOf E E' x).testBit j.val ↔ x ∈ E j := by
++/-- Bit `b` of the atom index comes from the `E`-part below `k` and from the `E'`-part above. -/
++lemma atomIndexOf_testBit {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (x : X) (b : ℕ) :
++    (atomIndexOf E E' x).testBit b = if b < k then
++      ((Finset.univ.filter fun i : Fin k => x ∈ E i).sum (fun i => (2:ℕ)^i.val)).testBit b else
++      ((Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)).testBit (b - k) := by
+   unfold atomIndexOf
+-  -- atomIndexOf = Part1 + Part2 where Part2 = 2^k * (inner sum)
+   have hrw : (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^(k + j'.val)) =
+              2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) := by
+     rw [Finset.mul_sum]; congr 1; ext j'; rw [pow_add]
+-  rw [hrw]
+-  -- Use testBit_two_pow_mul_add: for j.val < k and Part1 < 2^k, testBit j only looks at Part1
+-  have hpart1_lt : (Finset.univ.filter fun i : Fin k => x ∈ E i).sum (fun i => (2:ℕ)^i.val) < 2^k :=
+-    sum_pow_two_fin_lt
+-  rw [add_comm, Nat.testBit_two_pow_mul_add _ hpart1_lt, ite_eq_left j.isLt]
+-  -- Now show: Part1.testBit j.val ↔ x ∈ E j
+-  rw [Nat.testBit_sum_pow_two_fin]
++  rw [hrw, add_comm, Nat.testBit_two_pow_mul_add _ sum_pow_two_fin_lt]
++
++/-- The atom index has bit j set iff x ∈ E j -/
++lemma atomIndexOf_testBit_E {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (x : X) (j : Fin k) :
++    (atomIndexOf E E' x).testBit j.val ↔ x ∈ E j := by
++  rw [atomIndexOf_testBit, if_pos j.isLt, Nat.testBit_sum_pow_two_fin]
+   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+ 
+ /-- The atom index has bit (k+j) set iff x ∈ E' j -/
+ lemma atomIndexOf_testBit_E' {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (x : X) (j : Fin k') :
+     (atomIndexOf E E' x).testBit (k + j.val) ↔ x ∈ E' j := by
+-  unfold atomIndexOf
+-  have hrw : (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^(k + j'.val)) =
+-             2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) := by
+-    rw [Finset.mul_sum]; congr 1; ext j'; rw [pow_add]
+-  rw [hrw]
+-  -- Use testBit_two_pow_mul_add: for k + j.val ≥ k and Part1 < 2^k
+-  have hpart1_lt : (Finset.univ.filter fun i : Fin k => x ∈ E i).sum (fun i => (2:ℕ)^i.val) < 2^k :=
+-    sum_pow_two_fin_lt
+-  rw [add_comm, Nat.testBit_two_pow_mul_add _ hpart1_lt]
+-  have hge : ¬ (k + j.val < k) := by omega
+-  rw [ite_eq_right hge]
+-  -- Now show: Part2_inner.testBit ((k + j.val) - k) ↔ x ∈ E' j
+-  have hsub : (k + j.val) - k = j.val := Nat.add_sub_cancel_left k j.val
+-  rw [hsub, Nat.testBit_sum_pow_two_fin]
++  rw [atomIndexOf_testBit, if_neg (by omega), Nat.add_sub_cancel_left, Nat.testBit_sum_pow_two_fin]
+   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+ 
++/-- A set whose membership is read off bit `b` of the atom index is the union of the atoms with that bit set. -/
++lemma eq_biUnion_atoms_of_testBit {X : Type*} [DecidableEq X] {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X)
++    (S : Set X) (b : ℕ) (hS : ∀ x, (atomIndexOf E E' x).testBit b ↔ x ∈ S)
++    (hatom : ∀ n x, x ∈ atom E E' n → (atomMembership k k' n b ↔ x ∈ S)) :
++    S = ⋃ n ∈ {n : Fin (2^(k+k')) | atomMembership k k' n b}, atom E E' n := by
++  ext x
++  simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
++  constructor
++  · intro hx
++    refine ⟨⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩, by rw [atomMembership_eq_testBit]; exact (hS x).2 hx, ?_⟩
++    simp only [atom, Set.mem_ofPred_eq]
++    refine ⟨fun j => ?_, fun j => ?_⟩
++    · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]
++    · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j]
++  · rintro ⟨n, hn, hx⟩
++    exact (hatom n x hx).1 hn
++
+ /-- Original set E\_i is the union of atoms where bit i is 1 -/
+ lemma set_eq_biUnion_atoms {X : Type*} {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k) :
+     E i = ⋃ n ∈ {n : Fin (2^(k+k')) | atomMembership k k' n i}, atom E E' n := by
+   classical
+-  ext x
+-  constructor
+-  · intro hx
+-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
+-    -- Construct the atom index from x's membership pattern
+-    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
+-    refine ⟨n, ?_, ?_⟩
+-    · -- Show atomMembership k k' n i = true
+-      rw [atomMembership_eq_testBit]
+-      simp only [n, atomIndexOf_testBit_E E E' x i]
+-      exact hx
+-    · -- Show x ∈ atom E E' n
+-      simp only [atom, Set.mem_ofPred_eq, n]
+-      refine ⟨fun j => ?_, fun j => ?_⟩
+-      · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]
+-      · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j]
+-  · intro hx
+-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at hx
+-    obtain ⟨n, hn_bit, hx_atom⟩ := hx
+-    exact (hx_atom.1 i).mp hn_bit
++  exact eq_biUnion_atoms_of_testBit E E' (E i) i (atomIndexOf_testBit_E E E' · i) fun _ _ hx => hx.1 i
+ 
+ /-- Original set E'\_i is the union of atoms where bit (k+i) is 1 -/
+ lemma set_eq_biUnion_atoms' {X : Type*} {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k') :
+     E' i = ⋃ n ∈ {n : Fin (2^(k+k')) | atomMembership k k' n (k + i)}, atom E E' n := by
+   classical
+-  ext x
+-  constructor
+-  · intro hx
+-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
+-    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
+-    refine ⟨n, ?_, ?_⟩
+-    · rw [atomMembership_eq_testBit]
+-      simp only [n, atomIndexOf_testBit_E' E E' x i]
+-      exact hx
+-    · simp only [atom, Set.mem_ofPred_eq, n]
+-      refine ⟨fun j => ?_, fun j => ?_⟩
+-      · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]
+-      · rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j]
+-  · intro hx
+-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at hx
+-    obtain ⟨n, hn_bit, hx_atom⟩ := hx
+-    exact (hx_atom.2 i).mp hn_bit
++  exact eq_biUnion_atoms_of_testBit E E' (E' i) (k + i) (atomIndexOf_testBit_E' E E' · i) fun _ _ hx => hx.2 i
+ 
+ /-- Atoms are measurable if the original sets are -/
+ lemma atom_measurable {d k k' : ℕ} {E : Fin k → Set (EuclideanSpace' d)} {E' : Fin k' → Set (EuclideanSpace' d)}
+@@ -1234,35 +1203,17 @@
+ 
+ noncomputable def RealSimpleFunction.integ {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) : ℝ := (hf.pos).integ.toReal - (hf.neg).integ.toReal
+ 
+-lemma ComplexSimpleFunction.re {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : RealSimpleFunction (Complex.re_fun f) := by
+-  -- If f = ∑ i, c_i • Complex.indicator(E_i), then Re(f) = ∑ i, Re(c_i) • indicator'(E_i)
++/-- Composing a complex simple function with an additive map `ℂ → ℝ` that commutes with real scalars gives a real simple function. -/
++lemma ComplexSimpleFunction.comp_addHom {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) (g : ℂ →+ ℝ)
++    (hg : ∀ (c : ℂ) (r : ℝ), g (c * r) = g c * r) : RealSimpleFunction (fun x => g (f x)) := by
+   obtain ⟨k, c, E, hmes, heq⟩ := hf
+-  use k, fun i => (c i).re, E
+-  constructor
+-  · exact hmes
+-  · ext x
+-    simp only [Complex.re_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    -- Goal: (∑ i, c i * Complex.indicator (E i) x).re = ∑ i, (c i).re * (E i).indicator' x
+-    rw [Complex.re_sum]
+-    congr 1; ext i
+-    -- Goal: (c i * Complex.indicator (E i) x).re = (c i).re * (E i).indicator' x
+-    simp only [Complex.indicator, Real.complex_fun]
+-    rw [Complex.re_mul_ofReal]
++  refine ⟨k, fun i => g (c i), E, hmes, ?_⟩
++  ext x
++  simp only [heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, Complex.indicator, Real.complex_fun, hg]
+ 
+-lemma ComplexSimpleFunction.im {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : RealSimpleFunction (Complex.im_fun f) := by
+-  -- If f = ∑ i, c_i • Complex.indicator(E_i), then Im(f) = ∑ i, Im(c_i) • indicator'(E_i)
+-  obtain ⟨k, c, E, hmes, heq⟩ := hf
+-  use k, fun i => (c i).im, E
+-  constructor
+-  · exact hmes
+-  · ext x
+-    simp only [Complex.im_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-    -- Goal: (∑ i, c i * Complex.indicator (E i) x).im = ∑ i, (c i).im * (E i).indicator' x
+-    rw [Complex.im_sum]
+-    congr 1; ext i
+-    -- Goal: (c i * Complex.indicator (E i) x).im = (c i).im * (E i).indicator' x
+-    simp only [Complex.indicator, Real.complex_fun]
+-    rw [Complex.im_mul_ofReal]
++lemma ComplexSimpleFunction.re {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : RealSimpleFunction (Complex.re_fun f) := hf.comp_addHom Complex.reAddGroupHom Complex.re_mul_ofReal
++
++lemma ComplexSimpleFunction.im {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : RealSimpleFunction (Complex.im_fun f) := hf.comp_addHom Complex.imAddGroupHom Complex.im_mul_ofReal
+ 
+ noncomputable def ComplexSimpleFunction.integ {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : ℂ :=
+   hf.re.integ + Complex.I * hf.im.integ

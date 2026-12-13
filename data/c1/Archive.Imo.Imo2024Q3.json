@@ -1,0 +1,544 @@
+{
+ "module": "Archive.Imo.Imo2024Q3",
+ "theorems": 87,
+ "proofChars": 27514,
+ "flaggedChars": 5306,
+ "families": 15,
+ "sequences": 3,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 40,
+   "lgg": "((Imo2024Q3.Condition.p x0 x3) ≤ (?1 ?2 ?3))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.p_apply_le_p_apply_add_two",
+    "Imo2024Q3.Condition.p_le_two_mul_k"
+   ],
+   "spans": [
+    [
+     44692,
+     44808
+    ],
+    [
+     42853,
+     43684
+    ]
+   ],
+   "chars": 863,
+   "id": 1,
+   "status": "failed: the first member is a one-term corollary of another lemma; the second is a pigeonhole argument; nothing shared",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 15,
+   "lgg": "(Imo2024Q3.Condition.Big x0 (x0 (?3 x3 1)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.apply_add_one_big_of_apply_small_of_N'aux_le",
+    "Imo2024Q3.Condition.apply_add_one_big_of_apply_small_of_N'_le",
+    "Imo2024Q3.Condition.apply_sub_one_big_of_apply_small_of_N'_lt"
+   ],
+   "spans": [
+    [
+     22923,
+     23204
+    ],
+    [
+     23334,
+     23418
+    ],
+    [
+     26119,
+     26369
+    ]
+   ],
+   "chars": 588,
+   "id": 2,
+   "status": "failed: a chain (N'_le from N'aux_le; sub_one from add_one); each member already uses the previous",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 51,
+   "lgg": "(Imo2024Q3.Condition.Small x0 (x0 (x3 - ?3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_sub_one_small_of_apply_big_of_N'_le",
+    "Imo2024Q3.Condition.apply_sub_two_small_of_apply_small_of_N'_lt"
+   ],
+   "spans": [
+    [
+     25601,
+     25993
+    ],
+    [
+     26499,
+     26637
+    ]
+   ],
+   "chars": 472,
+   "id": 3,
+   "status": "failed: the second member already uses the first",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 52,
+   "lgg": "((Nat.nth fun (x5 : Nat), ((x0 x5) = x3) ?1) ≤ (Imo2024Q3.Condition.N'aux x0 x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.nth_sup_k_le_N'aux_of_small",
+    "Imo2024Q3.Condition.nth_sup_N_add_one_le_N'aux_of_small"
+   ],
+   "spans": [
+    [
+     20707,
+     20951
+    ],
+    [
+     21073,
+     21318
+    ]
+   ],
+   "chars": 457,
+   "id": 4,
+   "status": "kept",
+   "lemma": "nth_le_N'aux_of_small_of_le",
+   "attempts": 1,
+   "verdict": "mathematics",
+   "note": "generalises the two members to any index ≤ k ⊔ (N+1)"
+  },
+  {
+   "kind": "sequence",
+   "text": "revert h1 simp only [imp_false, not_le, Finset.one_lt_card_iff, Finset.mem_filter, Finset.mem_Ico, ne_eq, exists_and_left]",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_p_eq",
+     "start": 42026,
+     "stop": 42154
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.p_le_two_mul_k",
+     "start": 43465,
+     "stop": 43593
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.p_apply_sub_two_le_p_apply",
+     "start": 44344,
+     "stop": 44471
+    }
+   ],
+   "spans": [
+    [
+     42026,
+     42154
+    ],
+    [
+     43465,
+     43593
+    ],
+    [
+     44344,
+     44471
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.apply_add_p_eq",
+    "Imo2024Q3.Condition.p_apply_sub_two_le_p_apply",
+    "Imo2024Q3.Condition.p_le_two_mul_k"
+   ],
+   "chars": 365,
+   "id": 5,
+   "status": "failed: the shared block turns card ≤ 1 into two distinct witnesses; each member then closes it with different witnesses and side goals; a lemma (injectivity on the window) would need the three tails rewritten and cost more (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 20,
+   "lgg": "(Imo2024Q3.Condition.Small x0 (x0 (x3 + ?3)))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.apply_add_two_small_of_apply_small_of_N'_le",
+    "Imo2024Q3.Condition.apply_add_one_small_of_apply_big_of_N'aux_le",
+    "Imo2024Q3.Condition.apply_add_one_small_of_apply_big_of_N'_le"
+   ],
+   "spans": [
+    [
+     24072,
+     24182
+    ],
+    [
+     23555,
+     23724
+    ],
+    [
+     23854,
+     23938
+    ]
+   ],
+   "chars": 349,
+   "id": 6,
+   "status": "failed: a chain of one-line corollaries",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 22,
+   "lgg": "(?1 < ?2)",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.k_pos",
+    "Imo2024Q3.Condition.N_lt_N'aux",
+    "Imo2024Q3.Condition.N_lt_N'"
+   ],
+   "spans": [
+    [
+     17048,
+     17194
+    ],
+    [
+     21358,
+     21514
+    ],
+    [
+     21576,
+     21621
+    ]
+   ],
+   "chars": 331,
+   "id": 7,
+   "status": "failed: three unrelated inequalities",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 23,
+   "lgg": "(?2 < (card (filter fun (x8 : Nat), ((x0 x8) = x4) (range x3))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2024Q3.Condition.k_lt_card_filter_eq_of_small_of_N'aux_le",
+    "Imo2024Q3.Condition.N_add_one_lt_card_filter_eq_of_small_of_N'aux_le",
+    "Imo2024Q3.Condition.N_add_one_lt_card_filter_eq_of_small_of_N'_le"
+   ],
+   "spans": [
+    [
+     22125,
+     22220
+    ],
+    [
+     22397,
+     22504
+    ],
+    [
+     22670,
+     22786
+    ]
+   ],
+   "chars": 308,
+   "id": 8,
+   "status": "failed: members are already one call of lt_card_filter_eq_of_small_nth_lt or a corollary",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 61,
+   "lgg": "(Imo2024Q3.Condition.Small x0 ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.small_one",
+    "Imo2024Q3.Condition.small_apply_N'"
+   ],
+   "spans": [
+    [
+     17227,
+     17310
+    ],
+    [
+     24270,
+     24513
+    ]
+   ],
+   "chars": 302,
+   "id": 9,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [hc.apply_eq_card (by lia), show i - 1 - 1 = i - 2 by lia] exact Finset.card_le_card (Finset.filter_subset_filter _ (by simp))",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+     "start": 34385,
+     "stop": 34518
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq",
+     "start": 34767,
+     "stop": 34900
+    }
+   ],
+   "spans": [
+    [
+     34385,
+     34518
+    ],
+    [
+     34767,
+     34900
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.exists_apply_sub_two_eq_of_apply_eq"
+   ],
+   "chars": 258,
+   "id": 10,
+   "status": "failed: two adjacent two-line steps in one proof with different indices; a lemma would cost more (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 77,
+   "lgg": "((?1 (ofPred fun (x5 : Nat), ((x0 x5) = x3))) ↔ ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_iff_small",
+    "Imo2024Q3.Condition.finite_setOfPred_apply_eq_iff_not_small"
+   ],
+   "spans": [
+    [
+     15137,
+     15301
+    ],
+    [
+     15538,
+     15605
+    ]
+   ],
+   "chars": 218,
+   "id": 11,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 78,
+   "lgg": "((x0 ((Nat.nth fun (x7 : Nat), ((x0 x7) = x3) x4) + 1)) = (x4 + 1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_nth_add_one_eq",
+    "Imo2024Q3.Condition.apply_nth_add_one_eq_of_infinite"
+   ],
+   "spans": [
+    [
+     5136,
+     5294
+    ],
+    [
+     5459,
+     5511
+    ]
+   ],
+   "chars": 200,
+   "id": 12,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 81,
+   "lgg": "(Infinite (ofPred fun (x3 : Nat), ((x0 x3) = ?1)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_k",
+    "Imo2024Q3.Condition.infinite_setOfPred_apply_eq_one"
+   ],
+   "spans": [
+    [
+     14800,
+     14916
+    ],
+    [
+     17380,
+     17451
+    ]
+   ],
+   "chars": 183,
+   "id": 13,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "by_contra! h0 simp only [nonpos_iff_eq_zero] at h0 simp [h0, hc.apply_ne_zero] at ht",
+   "occurrences": [
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq",
+     "start": 31753,
+     "stop": 31849
+    },
+    {
+     "theorem": "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq",
+     "start": 31883,
+     "stop": 31979
+    }
+   ],
+   "spans": [
+    [
+     31753,
+     31849
+    ],
+    [
+     31883,
+     31979
+    ]
+   ],
+   "theorems": [
+    "Imo2024Q3.Condition.apply_add_one_eq_card_small_le_card_eq"
+   ],
+   "chars": 168,
+   "id": 14,
+   "status": "failed: one three-line contradiction repeated in one proof; a lemma would need the local hypotheses as arguments and cost more (estimated, not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 88,
+   "lgg": "((Imo2024Q3.Condition.Small x0 (x0 x3)) ∨ (Imo2024Q3.Condition.Big x0 (x0 x3)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.small_or_big_of_N'aux_lt",
+    "Imo2024Q3.Condition.small_or_big_of_N'_le"
+   ],
+   "spans": [
+    [
+     20057,
+     20136
+    ],
+    [
+     20230,
+     20312
+    ]
+   ],
+   "chars": 149,
+   "id": 15,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 100,
+   "lgg": "(0 < ?1)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.pos",
+    "Imo2024Q3.Condition.p_pos"
+   ],
+   "spans": [
+    [
+     4094,
+     4100
+    ],
+    [
+     40286,
+     40378
+    ]
+   ],
+   "chars": 92,
+   "id": 16,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 110,
+   "lgg": "(?1 < x3)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.k_lt_of_big",
+    "Imo2024Q3.Condition.pos_of_big"
+   ],
+   "spans": [
+    [
+     18242,
+     18262
+    ],
+    [
+     18318,
+     18361
+    ]
+   ],
+   "chars": 63,
+   "id": 17,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 111,
+   "lgg": "((x0 ?2) = (card (filter fun (x5 : Nat), ((x0 x5) = (x0 ?3)) (range ?2))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2024Q3.Condition.apply_eq_card",
+    "Imo2024Q3.Condition.apply_add_one_eq_card"
+   ],
+   "spans": [
+    [
+     4363,
+     4371
+    ],
+    [
+     4488,
+     4546
+    ]
+   ],
+   "chars": 62,
+   "id": 18,
+   "status": "failed: short members that already reuse each other or are one-liners",
+   "attempts": 1
+  }
+ ],
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:22:09",
+ "finishedAt": "2026-12-12T19:23:54",
+ "minutes": 2,
+ "result": {
+  "before": 27514,
+  "afterProofs": 27146,
+  "lemmaChars": {
+   "Imo2024Q3.Condition.nth_le_N'aux_of_small_of_le": 341
+  },
+  "after": 27487,
+  "shrink": 0.001,
+  "changed": {
+   "Imo2024Q3.Condition.nth_sup_k_le_N'aux_of_small": [
+    228,
+    44
+   ],
+   "Imo2024Q3.Condition.nth_sup_N_add_one_le_N'aux_of_small": [
+    229,
+    45
+   ]
+  },
+  "newLemmas": {
+   "Imo2024Q3.Condition.nth_le_N'aux_of_small_of_le": "/-- Any index up to `k ⊔ (N + 1)` of a small value occurs by `N'aux`. -/\nlemma nth_le_N'aux_of_small_of_le {j n : ℕ} (h : Small a j) (hn : n ≤ k a ⊔ (N + 1)) :\n    Nat.nth (a · = j) n ≤ N'aux a N :=\n  match j with\n  | 0 => by simp only [hc.nth_apply_eq_zero, zero_le]\n  | j + 1 => ((Nat.nth_le_nth\n      ((hc.infinite_setOfPred_apply_eq_iff_small (Nat.zero_lt_succ j)).mpr h)).2\n      hn).trans (nth_sup_k_N_add_one_le_N'aux_of_small h)"
+  }
+ }
+}

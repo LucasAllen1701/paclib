@@ -1,0 +1,382 @@
+--- a/Compfiles/Imo2023P2.lean
++++ b/Compfiles/Imo2023P2.lean
+@@ -347,6 +347,12 @@
+         left
+         exact hB
+ 
++omit hd2 [Oriented ℝ V (Fin 2)] in
++/-- Three distinct points on a sphere are not collinear. -/
++lemma not_collinear_of_mem_sphere {A B C : Pt} {Ω : Sphere Pt} (hA : A ∈ Ω) (hB : B ∈ Ω) (hC : C ∈ Ω)
++    (hAB : A ≠ B) (hBC : B ≠ C) (hCA : C ≠ A) : ¬Collinear ℝ {A, B, C} := fun h => by
++  rcases eq_of_mem_sphere_of_collinear V Pt hA hB hC h with h | h | h <;> contradiction
++
+ omit [Oriented ℝ V (Fin 2)] in
+ lemma eq_max_of_max_ne_top
+   {A B : Submodule ℝ V}
+@@ -644,12 +650,7 @@
+       apply Set.mem_insert_of_mem
+       apply Set.mem_insert_of_mem
+       apply Set.mem_singleton
+-    have h'' := eq_of_mem_sphere_of_collinear V Pt hP₂ hP₃ hP₄ h'
+-    contrapose! h''
+-    constructorm* _ ∧ _
+-    · exact h.P₂_ne_P₃
+-    · exact h.P₃_ne_P₄
+-    · exact h.P₂_ne_P₄.symm
++    exact not_collinear_of_mem_sphere V Pt hP₂ hP₃ hP₄ h.P₂_ne_P₃ h.P₃_ne_P₄ h.P₂_ne_P₄.symm h'
+   · exact aux₂ h.oangle₂₃₄_add_oangle₄₁₂_eq_pi
+ 
+ lemma symm (h : SphereOrder V Pt P₁ P₂ P₃ P₄) : SphereOrder V Pt P₃ P₄ P₁ P₂ := by
+@@ -730,12 +731,7 @@
+         apply hs
+         simp
+       intro h'''
+-      have h_eq := eq_of_mem_sphere_of_collinear V Pt h₃ h₅ h₁ h'''
+-      contrapose! h_eq
+-      constructorm* _ ∧ _
+-      · exact h'.P₁_ne_P₃
+-      · exact h'.P₃_ne_P₄
+-      · exact h'.P₁_ne_P₄.symm
++      exact not_collinear_of_mem_sphere V Pt h₃ h₅ h₁ h'.P₁_ne_P₃ h'.P₃_ne_P₄ h'.P₁_ne_P₄.symm h'''
+   · rw [← EuclideanGeometry.oangle_rotate_sign]
+     exact sign_oangle₃₄₁_ne_zero V Pt h'
+   · rw [← EuclideanGeometry.oangle_rotate_sign]
+@@ -817,12 +813,7 @@
+     apply Set.mem_insert_of_mem
+     apply Set.mem_insert_of_mem
+     apply Set.mem_singleton
+-  have h'''' := eq_of_mem_sphere_of_collinear V Pt h₁ h₂ h₄ h''
+-  contrapose! h''''
+-  constructorm* _ ∧ _
+-  · exact h.P₁_ne_P₂
+-  · exact h.P₂_ne_P₄
+-  · exact h.P₁_ne_P₄.symm
++  exact not_collinear_of_mem_sphere V Pt h₁ h₂ h₄ h.P₁_ne_P₂ h.P₂_ne_P₄ h.P₁_ne_P₄.symm h''
+ 
+ lemma diag_inter_sbtw (h : SphereOrder V Pt P₁ P₂ P₃ P₄)
+   {X : Pt} (hX : X ∈ diag_inter_set V Pt P₁ P₂ P₃ P₄)
+@@ -1114,25 +1105,17 @@
+   symm
+   exact aux₅ h h'' h'
+ 
++/-- Four points on `Ω` are cospherical. -/
++lemma cospherical_of_mem_Ω {P₁ P₂ P₃ P₄ : Pt} (h₁ : P₁ ∈ cfg.Ω) (h₂ : P₂ ∈ cfg.Ω) (h₃ : P₃ ∈ cfg.Ω)
++    (h₄ : P₄ ∈ cfg.Ω) : Cospherical ({P₁, P₂, P₃, P₄} : Set Pt) :=
++  ⟨cfg.Ω.center, cfg.Ω.radius, by simp_all [Set.insert_subset_iff]⟩
++
+ lemma sphereOrder_BASC : SphereOrder V Pt cfg.B cfg.A cfg.S cfg.C := by
+   constructor
+-  · rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-    use cfg.Ω
+-    repeat rw [Set.insert_subset_iff]
+-    rw [Set.singleton_subset_iff]
+-    constructorm* _ ∧ _
+-    · exact cfg.B_in_Ω
+-    · exact cfg.A_in_Ω
+-    · exact cfg.h_S_Ω.right
+-    · exact cfg.C_in_Ω
++  · exact cospherical_of_mem_Ω V Pt cfg cfg.B_in_Ω cfg.A_in_Ω cfg.h_S_Ω.right cfg.C_in_Ω
+   · intro h'
+     rw [EuclideanGeometry.oangle_sign_eq_zero_iff_collinear] at h'
+-    have h'' := eq_of_mem_sphere_of_collinear V Pt cfg.B_in_Ω cfg.A_in_Ω cfg.h_S_Ω.right h'
+-    contrapose! h''
+-    constructorm* _ ∧ _
+-    · exact cfg.B_ne_A
+-    · exact cfg.S_ne_A.symm
+-    · exact cfg.S_ne_B
++    exact not_collinear_of_mem_sphere V Pt cfg.B_in_Ω cfg.A_in_Ω cfg.h_S_Ω.right cfg.B_ne_A cfg.S_ne_A.symm cfg.S_ne_B h'
+   · rw [EuclideanGeometry.oangle_rotate_sign]
+     rw [cfg.sign_oangle_SBA_eq_sign_oangle_CBS]
+     exact oangle_rotate_sign cfg.S cfg.C cfg.B
+@@ -1229,23 +1212,10 @@
+ lemma sphereOrder_BSCM : SphereOrder V Pt cfg.B cfg.S cfg.C cfg.M := by
+   apply SphereOrder.rotate'
+   constructor
+-  · rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-    use cfg.Ω
+-    repeat rw [Set.insert_subset_iff]
+-    rw [Set.singleton_subset_iff]
+-    constructorm* _ ∧ _
+-    · exact cfg.h_S_Ω.right
+-    · exact cfg.C_in_Ω
+-    · exact cfg.M_in_Ω
+-    · exact cfg.B_in_Ω
++  · exact cospherical_of_mem_Ω V Pt cfg cfg.h_S_Ω.right cfg.C_in_Ω cfg.M_in_Ω cfg.B_in_Ω
+   · intro h
+     rw [EuclideanGeometry.oangle_sign_eq_zero_iff_collinear] at h
+-    apply eq_of_mem_sphere_of_collinear V Pt cfg.h_S_Ω.right cfg.C_in_Ω cfg.M_in_Ω at h
+-    contrapose! h
+-    constructorm* _ ∧ _
+-    · exact cfg.S_ne_C
+-    · exact cfg.M_ne_C.symm
+-    · exact cfg.S_ne_M.symm
++    exact not_collinear_of_mem_sphere V Pt cfg.h_S_Ω.right cfg.C_in_Ω cfg.M_in_Ω cfg.S_ne_C cfg.M_ne_C.symm cfg.S_ne_M.symm h
+   · rw [← EuclideanGeometry.oangle_rotate_sign cfg.S cfg.C cfg.M]
+     rw [EuclideanGeometry.oangle_rotate_sign cfg.S cfg.M cfg.B]
+     rw [cfg.oangle_CMS_eq_oangle_SMB]
+@@ -1401,14 +1371,14 @@
+   rw [EuclideanGeometry.mem_sphere, h, dist_eq_zero] at h₁ h₂
+   rw [h₁, h₂]
+ 
++omit hd2 [Oriented ℝ V (Fin 2)] in
++/-- A point of a sphere differs from any point not at the radius distance from the centre. -/
++lemma ne_of_mem_sphere_of_dist_ne {X Y : Pt} {s : Sphere Pt} (hY : Y ∈ s)
++    (h : dist X s.center ≠ s.radius) : X ≠ Y := by
++  rintro rfl; exact h hY
++
+ lemma P_ne_X {X : Pt} (hX : X ∈ cfg.X_set)
+-  : cfg.P ≠ X := by
+-  have h := cfg.XO_lt_Ω_radius V Pt hX
+-  contrapose! h
+-  apply le_of_eq
+-  have h' := cfg.P_in_Ω
+-  rw [EuclideanGeometry.mem_sphere] at h'
+-  rw [← h, h']
++  : cfg.P ≠ X := (ne_of_mem_sphere_of_dist_ne Pt cfg.P_in_Ω (cfg.XO_lt_Ω_radius V Pt hX).ne).symm
+ 
+ lemma perp_A_BC_eq_AE : cfg.perp_A_BC = line[ℝ, cfg.A, cfg.E] := by
+   symm
+@@ -1573,15 +1543,7 @@
+ lemma sphereOrder_BACE : SphereOrder V Pt cfg.B cfg.A cfg.C cfg.E := by
+   apply sphereOrder_of_sbtw_diag_inter V Pt _ cfg.B_ne_A cfg.C_ne_A.symm
+     cfg.sbtw_BHC cfg.sbtw_AHE
+-  rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-  use cfg.Ω
+-  repeat rw [Set.insert_subset_iff]
+-  rw [Set.singleton_subset_iff]
+-  constructorm* _ ∧ _
+-  · exact cfg.B_in_Ω
+-  · exact cfg.A_in_Ω
+-  · exact cfg.C_in_Ω
+-  · exact cfg.E_in_Ω
++  exact cospherical_of_mem_Ω V Pt cfg cfg.B_in_Ω cfg.A_in_Ω cfg.C_in_Ω cfg.E_in_Ω
+ 
+ lemma sign_oangle_BAE_eq_sign_oangle_BAM
+   : (∡ cfg.B cfg.A cfg.E).sign = (∡ cfg.B cfg.A cfg.M).sign := by
+@@ -1632,15 +1594,7 @@
+ lemma sphereOrder_BAME : SphereOrder V Pt cfg.B cfg.A cfg.M cfg.E := by
+   apply SphereOrder.rotate
+   constructor
+-  · rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-    use cfg.Ω
+-    repeat rw [Set.insert_subset_iff]
+-    rw [Set.singleton_subset_iff]
+-    constructorm* _ ∧ _
+-    · exact cfg.E_in_Ω
+-    · exact cfg.B_in_Ω
+-    · exact cfg.A_in_Ω
+-    · exact cfg.M_in_Ω
++  · exact cospherical_of_mem_Ω V Pt cfg cfg.E_in_Ω cfg.B_in_Ω cfg.A_in_Ω cfg.M_in_Ω
+   · exact cfg.sphereOrder_BACE.rotate'.sign_oangle₁₂₃_ne_zero
+   · rw [← EuclideanGeometry.oangle_rotate_sign]
+     rw [← sign_oangle_EAM_eq_sign_oangle_BAE]
+@@ -1693,13 +1647,7 @@
+   : dist cfg.D cfg.Ω.center < cfg.Ω.radius := by
+   apply Sphere.dist_le_radius_of_sbtw V Pt cfg.sbtw_BDS cfg.B_in_Ω cfg.h_S_Ω.right
+ 
+-lemma P_ne_D : cfg.P ≠ cfg.D := by
+-  have h := cfg.DO_lt_Ω_radius
+-  contrapose! h
+-  apply le_of_eq
+-  have h' := cfg.P_in_Ω
+-  rw [EuclideanGeometry.mem_sphere] at h'
+-  rw [← h, h']
++lemma P_ne_D : cfg.P ≠ cfg.D := (ne_of_mem_sphere_of_dist_ne Pt cfg.P_in_Ω cfg.DO_lt_Ω_radius.ne).symm
+ 
+ lemma L_ne_D : cfg.L ≠ cfg.D := by
+   intro h
+@@ -1721,12 +1669,7 @@
+     apply h'.subset
+     rw [Set.insert_subset_iff, Set.insert_subset_iff, Set.singleton_subset_iff]
+     simp
+-  have h'' := eq_of_mem_sphere_of_collinear V Pt cfg.E_in_Ω cfg.h_S_Ω.right cfg.B_in_Ω h_ESB
+-  contrapose! h''
+-  constructorm* _ ∧ _
+-  · exact cfg.E_ne_S
+-  · exact cfg.S_ne_B
+-  · exact cfg.E_ne_B.symm
++  exact not_collinear_of_mem_sphere V Pt cfg.E_in_Ω cfg.h_S_Ω.right cfg.B_in_Ω cfg.E_ne_S cfg.S_ne_B cfg.E_ne_B.symm h_ESB
+ 
+ lemma prll_D_BC_eq_LD : cfg.prll_D_BC = line[ℝ, cfg.L, cfg.D] := by
+   have h_L := cfg.h_L
+@@ -1752,12 +1695,7 @@
+   intro h
+   have h' := cfg.sbtw_BDS.wbtw.collinear
+   rw [← h] at h'
+-  have h'' := eq_of_mem_sphere_of_collinear V Pt cfg.B_in_ω cfg.D_in_ω cfg.P_in_ω h'
+-  contrapose! h''
+-  constructorm* _ ∧ _
+-  · exact cfg.D_ne_B.symm
+-  · exact cfg.P_ne_D.symm
+-  · exact cfg.h_P_ne_B
++  exact not_collinear_of_mem_sphere V Pt cfg.B_in_ω cfg.D_in_ω cfg.P_in_ω cfg.D_ne_B.symm cfg.P_ne_D.symm cfg.h_P_ne_B h'
+ 
+ lemma collinear_BLE : Collinear ℝ {cfg.B, cfg.L, cfg.E} := by
+   have h_L := cfg.h_L
+@@ -1922,21 +1860,9 @@
+   apply EuclideanGeometry.wbtw_of_collinear_of_dist_center_le_radius
+     cfg.collinear_BLE cfg.B_in_Ω h cfg.E_in_Ω cfg.E_ne_B.symm
+ 
+-lemma L_ne_P : cfg.L ≠ cfg.P := by
+-  have h := cfg.LO_gt_Ω_radius
+-  contrapose! h
+-  apply le_of_eq
+-  have h' := cfg.P_in_Ω
+-  rw [EuclideanGeometry.mem_sphere] at h'
+-  rw [h, h']
++lemma L_ne_P : cfg.L ≠ cfg.P := ne_of_mem_sphere_of_dist_ne Pt cfg.P_in_Ω cfg.LO_gt_Ω_radius.ne'
+ 
+-lemma L_ne_B : cfg.L ≠ cfg.B := by
+-  have h := cfg.LO_gt_Ω_radius
+-  contrapose! h
+-  apply le_of_eq
+-  have h' := cfg.B_in_Ω
+-  rw [EuclideanGeometry.mem_sphere] at h'
+-  rw [h, h']
++lemma L_ne_B : cfg.L ≠ cfg.B := ne_of_mem_sphere_of_dist_ne Pt cfg.B_in_Ω cfg.LO_gt_Ω_radius.ne'
+ 
+ lemma collinear_LPS : Collinear ℝ {cfg.L, cfg.P, cfg.S} := by
+   rw [← EuclideanGeometry.oangle_sign_eq_zero_iff_collinear]
+@@ -2060,23 +1986,13 @@
+   rw [cfg.sbtw_AOF.oangle_eq_right]
+   intro h
+   rw [oangle_sign_eq_zero_iff_collinear] at h
+-  have h' := eq_of_mem_sphere_of_collinear V Pt cfg.B_in_Ω cfg.A_in_Ω cfg.F_in_Ω h
+-  contrapose! h'
+-  constructorm* _ ∧ _
+-  · exact cfg.B_ne_A
+-  · exact cfg.F_ne_A.symm
+-  · exact cfg.F_ne_B
++  exact not_collinear_of_mem_sphere V Pt cfg.B_in_Ω cfg.A_in_Ω cfg.F_in_Ω cfg.B_ne_A cfg.F_ne_A.symm cfg.F_ne_B h
+ 
+ lemma sign_oangle_OAC_ne_zero : (∡ cfg.Ω.center cfg.A cfg.C).sign ≠ 0 := by
+   rw [cfg.sbtw_AOF.oangle_eq_left]
+   intro h
+   rw [oangle_sign_eq_zero_iff_collinear] at h
+-  have h' := eq_of_mem_sphere_of_collinear V Pt cfg.F_in_Ω cfg.A_in_Ω cfg.C_in_Ω h
+-  contrapose! h'
+-  constructorm* _ ∧ _
+-  · exact cfg.F_ne_A
+-  · exact cfg.C_ne_A.symm
+-  · exact cfg.F_ne_C.symm
++  exact not_collinear_of_mem_sphere V Pt cfg.F_in_Ω cfg.A_in_Ω cfg.C_in_Ω cfg.F_ne_A cfg.C_ne_A.symm cfg.F_ne_C.symm h
+ 
+ lemma sign_oangle_BAF_eq_sign_oangle_FAC
+   : (∡ cfg.B cfg.A cfg.F).sign = (∡ cfg.F cfg.A cfg.C).sign := by
+@@ -2094,15 +2010,7 @@
+ lemma sphereOrder_BACF : SphereOrder V Pt cfg.B cfg.A cfg.C cfg.F := by
+   apply SphereOrder.rotate
+   constructor
+-  · rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-    use cfg.Ω
+-    repeat rw [Set.insert_subset_iff]
+-    rw [Set.singleton_subset_iff]
+-    constructorm* _ ∧ _
+-    · exact cfg.F_in_Ω
+-    · exact cfg.B_in_Ω
+-    · exact cfg.A_in_Ω
+-    · exact cfg.C_in_Ω
++  · exact cospherical_of_mem_Ω V Pt cfg cfg.F_in_Ω cfg.B_in_Ω cfg.A_in_Ω cfg.C_in_Ω
+   · rw [← oangle_rotate_sign, ← cfg.sbtw_AOF.oangle_eq_right]
+     exact cfg.sign_oangle_BAO_ne_zero
+   · rw [← oangle_rotate_sign, cfg.sign_oangle_BAF_eq_sign_oangle_FAC]
+@@ -2116,15 +2024,7 @@
+ 
+ lemma sphereOrder_ASFM : SphereOrder V Pt cfg.A cfg.S cfg.F cfg.M := by
+   apply sphereOrder_of_sbtw_diag_inter V Pt _ cfg.S_ne_A.symm cfg.F_ne_S.symm cfg.sbtw_AOF cfg.sbtw_SOM
+-  rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-  use cfg.Ω
+-  repeat rw [Set.insert_subset_iff]
+-  rw [Set.singleton_subset_iff]
+-  constructorm* _ ∧ _
+-  · exact cfg.A_in_Ω
+-  · exact cfg.h_S_Ω.right
+-  · exact cfg.F_in_Ω
+-  · exact cfg.M_in_Ω
++  exact cospherical_of_mem_Ω V Pt cfg cfg.A_in_Ω cfg.h_S_Ω.right cfg.F_in_Ω cfg.M_in_Ω
+ 
+ lemma sphereOrder_AFME : SphereOrder V Pt cfg.A cfg.F cfg.M cfg.E := by
+   exact (cfg.sphereOrder_ASME.symm.trans V Pt cfg.sphereOrder_ASFM).rotate'
+@@ -2179,12 +2079,7 @@
+     apply mem_affineSpan
+     simp
+   have h' := collinear_triple_of_mem_affineSpan_pair hF hB hS
+-  have h'' := eq_of_mem_sphere_of_collinear V Pt cfg.F_in_Ω cfg.B_in_Ω cfg.h_S_Ω.right h'
+-  contrapose! h''
+-  constructorm* _ ∧ _
+-  · exact cfg.F_ne_B
+-  · exact cfg.S_ne_B.symm
+-  · exact cfg.F_ne_S.symm
++  exact not_collinear_of_mem_sphere V Pt cfg.F_in_Ω cfg.B_in_Ω cfg.h_S_Ω.right cfg.F_ne_B cfg.S_ne_B.symm cfg.F_ne_S.symm h'
+ 
+ lemma two_zsmul_oangle_ADK' {K' : Pt} (hK' : K' ∈ cfg.K'_set)
+   : (2 : ℤ) • ∡ cfg.A cfg.D K' = Real.pi := by
+@@ -2233,12 +2128,7 @@
+     apply mem_affineSpan
+     simp
+   have h' := collinear_triple_of_mem_affineSpan_pair hL hB hD
+-  have h'' := eq_of_mem_sphere_of_collinear V Pt cfg.L_in_ω cfg.B_in_ω cfg.D_in_ω h'
+-  contrapose! h''
+-  constructorm* _ ∧ _
+-  · exact cfg.L_ne_B
+-  · exact cfg.D_ne_B.symm
+-  · exact cfg.L_ne_D.symm
++  exact not_collinear_of_mem_sphere V Pt cfg.L_in_ω cfg.B_in_ω cfg.D_in_ω cfg.L_ne_B cfg.D_ne_B.symm cfg.L_ne_D.symm h'
+ 
+ lemma cospherical_DASK' {K' : Pt} (hK' : K' ∈ cfg.K'_set)
+   : Cospherical {cfg.A, cfg.D, cfg.S, K'} := by
+@@ -2351,15 +2241,7 @@
+ lemma sphereOrder_PAFE : SphereOrder V Pt cfg.P cfg.A cfg.F cfg.E := by
+   apply SphereOrder.rotate'
+   apply sphereOrder_of_sbtw_diag_inter V Pt _ cfg.F_ne_A.symm cfg.F_ne_E cfg.sbtw_ADE cfg.sbtw_PDF.symm
+-  rw [EuclideanGeometry.cospherical_iff_exists_sphere]
+-  use cfg.Ω
+-  repeat rw [Set.insert_subset_iff]
+-  rw [Set.singleton_subset_iff]
+-  constructorm* _ ∧ _
+-  · exact cfg.A_in_Ω
+-  · exact cfg.F_in_Ω
+-  · exact cfg.E_in_Ω
+-  · exact cfg.P_in_Ω
++  exact cospherical_of_mem_Ω V Pt cfg cfg.A_in_Ω cfg.F_in_Ω cfg.E_in_Ω cfg.P_in_Ω
+ 
+ lemma P_ne_A : cfg.P ≠ cfg.A := by
+   exact cfg.sphereOrder_PAFE.P₁_ne_P₂
+@@ -2419,14 +2301,15 @@
+   rw [← (cfg.sbtw_AXM V Pt hX).oangle_eq_right] at h
+   exact (left_ne_right_of_oangle_sign_ne_zero h).symm
+ 
++omit hd2 [Oriented ℝ V (Fin 2)] in
++/-- An endpoint and two points between it and another point are collinear. -/
++lemma collinear_of_wbtw_of_wbtw {P Q X Y : Pt} (hX : Wbtw ℝ P X Q) (hY : Wbtw ℝ P Y Q) :
++    Collinear ℝ {P, X, Y} :=
++  collinear_triple_of_mem_affineSpan_pair (left_mem_affineSpan_pair ℝ P Q) hX.mem_affineSpan
++    hY.mem_affineSpan
++
+ lemma collinear_SXD {X : Pt} (hX : X ∈ cfg.X_set)
+-  : Collinear ℝ {cfg.S, X, cfg.D} := by
+-  have hS := mem_affineSpan ℝ (by simp : cfg.S ∈ {cfg.S, cfg.B})
+-  have hX := Collinear.mem_affineSpan_of_mem_of_ne (cfg.sbtw_BXS V Pt hX).wbtw.collinear
+-    (by simp) (by simp) (by simp : X ∈ _) cfg.S_ne_B
+-  have hD := Collinear.mem_affineSpan_of_mem_of_ne cfg.sbtw_BDS.wbtw.collinear
+-    (by simp) (by simp) (by simp : cfg.D ∈ _) cfg.S_ne_B
+-  exact collinear_triple_of_mem_affineSpan_pair hS hX hD
++  : Collinear ℝ {cfg.S, X, cfg.D} := collinear_of_wbtw_of_wbtw V Pt (cfg.sbtw_BXS V Pt hX).wbtw.symm cfg.sbtw_BDS.wbtw.symm
+ 
+ lemma sbtw_SXD {X : Pt} (hX : X ∈ cfg.X_set)
+   : Sbtw ℝ cfg.S X cfg.D := by
+@@ -2459,13 +2342,7 @@
+   exact cfg.sbtw_SOM.ne_left.symm
+ 
+ lemma collinear_SOZ {Z : Pt} (hZ : Z ∈ cfg.Z_set)
+-  : Collinear ℝ {cfg.S, cfg.Ω.center, Z} := by
+-  have hS := mem_affineSpan ℝ (by simp : cfg.S ∈ {cfg.S, cfg.M})
+-  have hO := Collinear.mem_affineSpan_of_mem_of_ne cfg.sbtw_SOM.wbtw.collinear
+-    (by simp) (by simp) (by simp : cfg.Ω.center ∈ _) cfg.S_ne_M
+-  have hZ := Collinear.mem_affineSpan_of_mem_of_ne (cfg.sbtw_SZM V Pt hZ).wbtw.collinear
+-    (by simp) (by simp) (by simp : Z ∈ _) cfg.S_ne_M
+-  exact collinear_triple_of_mem_affineSpan_pair hS hO hZ
++  : Collinear ℝ {cfg.S, cfg.Ω.center, Z} := collinear_of_wbtw_of_wbtw V Pt cfg.sbtw_SOM.wbtw (cfg.sbtw_SZM V Pt hZ).wbtw
+ 
+ lemma sbtw_SOZ {Z : Pt} (hZ : Z ∈ cfg.Z_set)
+   : Sbtw ℝ cfg.S cfg.Ω.center Z := by

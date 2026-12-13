@@ -1,0 +1,134 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -99,21 +99,23 @@
+   interval_cases h : a % 3 <;> fin_cases c <;>
+     norm_num [Fin.ofNat, Nat.add_mod, h, Fin.ext_iff] <;> decide
+ 
+-lemma row_periodic_count (a : ℕ) (c : Letter) (k : ℕ) :
+-    ((Finset.range (9 * k)).filter
+-      (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 * k := by
++/-- Counting by blocks: if each of the first `k` blocks of length `m` has `r` elements satisfying `P`, then `range (m * k)` has `r * k`. -/
++lemma card_filter_range_mul_of_block {P : ℕ → Prop} [DecidablePred P] {m r k : ℕ}
++    (hblock : ∀ i < k, (((Finset.range m).map (addLeftEmbedding (m * i))).filter P).card = r) :
++    ((Finset.range (m * k)).filter P).card = r * k := by
+   induction k with
+   | zero => simp
+   | succ k ih =>
+-      rw [show 9 * (k + 1) = 9 * k + 9 by lia, Finset.range_add_eq_union,
+-        Finset.filter_union]
+-      rw [Finset.card_union_of_disjoint
+-        ((Finset.disjoint_range_addLeftEmbedding (9 * k) (Finset.range 9)).mono
+-          (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+-      rw [ih]
+-      have hblock :
+-          (((Finset.range 9).map (addLeftEmbedding (9 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 := by
++    rw [show m * (k + 1) = m * k + m by ring, Finset.range_add_eq_union, Finset.filter_union,
++      Finset.card_union_of_disjoint ((Finset.disjoint_range_addLeftEmbedding (m * k)
++        (Finset.range m)).mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)),
++      ih fun i hi => hblock i (by lia), hblock k (by lia)]
++    ring
++
++lemma row_periodic_count (a : ℕ) (c : Letter) (k : ℕ) :
++    ((Finset.range (9 * k)).filter
++      (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 * k := by
++  exact card_filter_range_mul_of_block (m := 9) (r := 3) fun k hk => by
+         rw [Finset.filter_map, Finset.card_map]
+         calc
+           ((Finset.range 9).filter
+@@ -132,8 +134,6 @@
+               simp [Fin.ofNat, hdiv, Nat.add_mod]
+             rw [hcolor]
+           _ = 3 := row_block_count a c
+-      rw [hblock]
+-      lia
+ 
+ lemma add_block_count (a : ℕ) (c : Letter) :
+     ((Finset.range 3).filter (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = 1 := by
+@@ -144,18 +144,7 @@
+ lemma add_periodic_count (a : ℕ) (c : Letter) (k : ℕ) :
+     ((Finset.range (3 * k)).filter
+       (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = k := by
+-  induction k with
+-  | zero => simp
+-  | succ k ih =>
+-      rw [show 3 * (k + 1) = 3 * k + 3 by lia, Finset.range_add_eq_union,
+-        Finset.filter_union]
+-      rw [Finset.card_union_of_disjoint
+-        ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+-          (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+-      rw [ih]
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = 1 := by
++  simpa using card_filter_range_mul_of_block (m := 3) (r := 1) fun k hk => by
+         rw [Finset.filter_map, Finset.card_map]
+         calc
+           ((Finset.range 3).filter
+@@ -172,7 +161,6 @@
+               simp [Fin.ofNat, Nat.add_mod]
+             rw [hcolor]
+           _ = 1 := add_block_count a c
+-      rw [hblock]
+ 
+ lemma col_eq_product {n : ℕ} (k : Fin n) : col k = Finset.univ ×ˢ {k} := by
+   ext p
+@@ -306,20 +294,8 @@
+ lemma desc_periodic_count (A B : ℕ) (c : Letter) (k : ℕ) (hA : 3 * k ≤ A + 1) :
+     ((Finset.range (3 * k)).filter
+       (fun j ↦ Fin.ofNat 3 (A - j + B + j / 3) = c)).card = k := by
+-  induction k with
+-  | zero => simp
+-  | succ k ih =>
+-      have hAk : 3 * k ≤ A + 1 := by lia
+-      rw [show 3 * (k + 1) = 3 * k + 3 by lia, Finset.range_add_eq_union,
+-        Finset.filter_union]
+-      rw [Finset.card_union_of_disjoint
+-        ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+-          (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+-      rw [ih hAk]
+-      have hconst : 2 ≤ A - 3 * k + B + k := by lia
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (A - j + B + j / 3) = c)).card = 1 := by
++  simpa using card_filter_range_mul_of_block (m := 3) (r := 1) fun k hk => by
++        have hconst : 2 ≤ A - 3 * k + B + k := by lia
+         rw [Finset.filter_map, Finset.card_map]
+         calc
+           ((Finset.range 3).filter
+@@ -344,7 +320,6 @@
+             · rintro ⟨hj, hc⟩
+               exact ⟨hj, by rw [hcolor hj]; exact hc⟩
+           _ = 1 := desc_block_count' (A - 3 * k + B + k) hconst c
+-      rw [hblock]
+ 
+ lemma Ico_eq_map_range (a b : ℕ) :
+     Finset.Ico a b = (Finset.range (b - a)).map (addLeftEmbedding a) := by
+@@ -525,18 +500,7 @@
+ lemma asc_periodic_count (A : ℕ) (c : Letter) (k : ℕ) :
+     ((Finset.range (3 * k)).filter
+       (fun j ↦ Fin.ofNat 3 (A + j + j / 3) = c)).card = k := by
+-  induction k with
+-  | zero => simp
+-  | succ k ih =>
+-      rw [show 3 * (k + 1) = 3 * k + 3 by lia, Finset.range_add_eq_union,
+-        Finset.filter_union]
+-      rw [Finset.card_union_of_disjoint
+-        ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+-          (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+-      rw [ih]
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (A + j + j / 3) = c)).card = 1 := by
++  simpa using card_filter_range_mul_of_block (m := 3) (r := 1) fun k hk => by
+         rw [Finset.filter_map, Finset.card_map]
+         calc
+           ((Finset.range 3).filter
+@@ -560,7 +524,6 @@
+             · rintro ⟨hj, hc⟩
+               exact ⟨hj, by rw [hcolor hj]; exact hc⟩
+           _ = 1 := add_block_count (A + 4 * k) c
+-      rw [hblock]
+ 
+ lemma periodicColor_diagDiff (n : ℕ) (h9 : 9 ∣ n) (d : ℤ)
+     (hdcard : 3 ∣ (diagDiff (n := n) d).card) :

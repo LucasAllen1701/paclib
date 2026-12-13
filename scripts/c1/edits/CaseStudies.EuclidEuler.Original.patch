@@ -1,0 +1,51 @@
+--- a/CaseStudies/EuclidEuler/Original.lean
++++ b/CaseStudies/EuclidEuler/Original.lean
+@@ -30,6 +30,13 @@
+     grind [dvd_div_iff_mul_dvd, pow_multiplicity_dvd, padicValNat_def]
+   exact (Nat.Prime.coprime_iff_not_dvd h).mpr r₃
+ 
++lemma sigma_two_pow (k : ℕ) : σ 1 (2 ^ k) = 2 ^ (k + 1) - 1 := by
++  rw [sigma_one_apply_prime_pow prime_two, Nat.geomSum_eq le_rfl]
++  simp
++
++lemma sigma_mul_of_coprime {m n : ℕ} (h : Coprime m n) : σ 1 (m * n) = σ 1 m * σ 1 n :=
++  isMultiplicative_sigma.map_mul_of_coprime h
++
+ lemma Euclid (N k : ℕ) (h₁ : N = 2 ^ k * mersenne (k + 1)) (h₂ : (mersenne (k + 1)).Prime)
+   : Perfect N := by
+   have r : Coprime (2 ^ k) (mersenne (k + 1)) :=
+@@ -41,13 +48,9 @@
+   have q : (σ 1) N = 2 * N := by calc
+     (σ 1) N = (σ 1) (2 ^ k * mersenne (k + 1)) := by rw [h₁]
+           _ = (σ 1) (2 ^ k) * (σ 1) (mersenne (k + 1)) :=  by
+-            have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-            simp only [IsMultiplicative, sigma_one, true_and] at t
+-            exact t r
++            exact sigma_mul_of_coprime r
+           _ = (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) := by
+-            rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-            · simp only [Nat.add_one_sub_one, Nat.div_one]
+-            · simp only [Std.le_refl]
++            rw [sigma_two_pow]
+           _ = (2 ^ (k + 1) - 1) * 2 ^ (k + 1) := by
+             rw [← pow_one (mersenne (k+1)), sigma_one_apply_prime_pow]
+             · simp only [reduceAdd, geom_sum_two, succ_mersenne]
+@@ -107,16 +110,12 @@
+     calc
+       (2 ^ (k + 1)) * x = σ 1 (2 ^ k * x) := by grind => ring
+       _ = σ 1 (2 ^ k) * σ 1 x := by
+-        have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-        simp only [IsMultiplicative, sigma_one, true_and] at t
+-        apply t
++        apply sigma_mul_of_coprime
+         apply Coprime.pow_left
+         rw [t₁]
+         exact coprime_dvd_padicValNat (by grind) prime_two
+       _ = (2 ^ (k + 1) - 1) * σ 1 x := by
+-        rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-        · simp only [Nat.add_one_sub_one, Nat.div_one]
+-        · simp only [Std.le_refl]
++        rw [sigma_two_pow]
+   have r₁ : mersenne (padicValNat 2 N + 1) ∣ x := by
+     have q₁ : (mersenne (padicValNat 2 N + 1)).Coprime (2 ^ (k + 1) : ℕ) := by
+       simp [mersenne]

@@ -1,0 +1,36 @@
+--- a/Analysis/Section_11_8.lean
++++ b/Analysis/Section_11_8.lean
+@@ -169,22 +169,21 @@
+ @[simp]
+ theorem α_length_of_pt {α: ℝ → ℝ} (a:ℝ) : α[Icc a a]ₗ = jump α a := by simp [α_length, jump]
+ 
++/-- A function continuous on `(a, b)` has both one-sided limits equal to its value inside. -/
++theorem lims_of_continuousOn {α:ℝ → ℝ} {a b x: ℝ} (hax: a < x) (hxb: x < b) (hα: ContinuousOn α (Ioo a b)) :
++    left_lim α x = α x ∧ right_lim α x = α x := by
++  constructor
++  · apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
++    exact ⟨ x - a, by grind, by intro _; simp; grind ⟩
++  · apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
++    exact ⟨ b - x, by grind, by intro _; simp; grind ⟩
++
+ theorem α_length_of_cts {α:ℝ → ℝ} {I: BoundedInterval} {a b: ℝ}
+   (haa: a < I.a) (hab: I.a ≤ I.b) (hbb: I.b < b)
+   (hI : I ⊆ Ioo a b) (hα: ContinuousOn α (Ioo a b)) :
+   α[I]ₗ = α I.b - α I.a := by
+-  have ha_left : left_lim α I.a = α I.a := by
+-    apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
+-    exact ⟨ I.a - a, by grind, by intro _; simp; grind ⟩
+-  have ha_right : right_lim α I.a = α I.a := by
+-    apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
+-    exact ⟨ b - I.a, by grind, by intro _; simp; grind ⟩
+-  have hb_left : left_lim α I.b = α I.b := by
+-    apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
+-    exact ⟨ I.b - a, by grind, by intro _; simp; grind ⟩
+-  have hb_right : right_lim α I.b = α I.b := by
+-    apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp; grind))
+-    exact ⟨ b - I.b, by grind, by intro _; simp; grind ⟩
++  obtain ⟨ha_left, ha_right⟩ := lims_of_continuousOn haa (by linarith) hα
++  obtain ⟨hb_left, hb_right⟩ := lims_of_continuousOn (by linarith) hbb hα
+   cases I with
+   | Icc _ _ => grind
+   | Ico _ _ => grind

@@ -1,0 +1,218 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -466,12 +466,17 @@
+   apply BWins.one
+   exact ⟨p, r, hp, hr, by rw [one_mul, hpr]⟩
+ 
++/-- `B` wins from a prime power `p ^ k`, given as numerals. -/
++theorem bw_pp' {m : ℕ} (p k : ℕ) (hp : p.Prime := by norm_num) (hk : 0 < k := by decide)
++    (h : p ^ k = m := by decide) : BWins m :=
++  bw_pp ((isPrimePow_nat_iff _).mpr ⟨p, k, hp, hk, h⟩)
++
+ theorem bw_le_11 {m : ℕ} (h₁ : 2 ≤ m) (h₂ : m ≤ 11) : BWins m := by
+   interval_cases m
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨5, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 2 1
++  · exact bw_pp' 3 1
++  · exact bw_pp' 2 2
++  · exact bw_pp' 5 1
+   · apply BWins.move (m := 6) (m' := 2) (⟨3, 1, by norm_num, by decide, by decide⟩ : BMove 6 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -479,12 +484,12 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m''
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩)
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩)
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨7, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 3, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 2, by norm_num, by decide, by decide⟩)
++      · exact bw_pp' 2 1
++      · exact bw_pp' 3 1
++      · exact bw_pp' 2 2
++  · exact bw_pp' 7 1
++  · exact bw_pp' 2 3
++  · exact bw_pp' 3 2
+   · apply BWins.move (m := 10) (m' := 2) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 10 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -492,17 +497,17 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m''
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩)
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩)
+-      · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨11, 1, by norm_num, by decide, by decide⟩)
++      · exact bw_pp' 2 1
++      · exact bw_pp' 3 1
++      · exact bw_pp' 2 2
++  · exact bw_pp' 11 1
+ 
+ theorem bw_le_19 {m : ℕ} (h₁ : 2 ≤ m) (h₂ : m ≤ 19) : BWins m := by
+   interval_cases m
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨5, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 2 1
++  · exact bw_pp' 3 1
++  · exact bw_pp' 2 2
++  · exact bw_pp' 5 1
+   · apply BWins.move (m := 6) (m' := 2) (⟨3, 1, by norm_num, by decide, by decide⟩ : BMove 6 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -510,9 +515,9 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨7, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 3, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 2, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 7 1
++  · exact bw_pp' 2 3
++  · exact bw_pp' 3 2
+   · apply BWins.move (m := 10) (m' := 2) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 10 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -520,7 +525,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨11, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 11 1
+   · apply BWins.move (m := 12) (m' := 3) (⟨2, 2, by norm_num, by decide, by decide⟩ : BMove 12 3) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+@@ -528,7 +533,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨13, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 13 1
+   · apply BWins.move (m := 14) (m' := 2) (⟨7, 1, by norm_num, by decide, by decide⟩ : BMove 14 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -543,8 +548,8 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 4, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨17, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 2 4
++  · exact bw_pp' 17 1
+   · apply BWins.move (m := 18) (m' := 2) (⟨3, 2, by norm_num, by decide, by decide⟩ : BMove 18 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -552,14 +557,14 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨19, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 19 1
+ 
+ theorem bw_le_29 {m : ℕ} (h₁ : 2 ≤ m) (h₂ : m ≤ 29) : BWins m := by
+   interval_cases m
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 2, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨5, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 2 1
++  · exact bw_pp' 3 1
++  · exact bw_pp' 2 2
++  · exact bw_pp' 5 1
+   · apply BWins.move (m := 6) (m' := 2) (⟨3, 1, by norm_num, by decide, by decide⟩ : BMove 6 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -567,9 +572,9 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨7, 1, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 3, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 2, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 7 1
++  · exact bw_pp' 2 3
++  · exact bw_pp' 3 2
+   · apply BWins.move (m := 10) (m' := 2) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 10 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -577,7 +582,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨11, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 11 1
+   · apply BWins.move (m := 12) (m' := 3) (⟨2, 2, by norm_num, by decide, by decide⟩ : BMove 12 3) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+@@ -585,7 +590,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨13, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 13 1
+   · apply BWins.move (m := 14) (m' := 2) (⟨7, 1, by norm_num, by decide, by decide⟩ : BMove 14 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -600,8 +605,8 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨2, 4, by norm_num, by decide, by decide⟩)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨17, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 2 4
++  · exact bw_pp' 17 1
+   · apply BWins.move (m := 18) (m' := 2) (⟨3, 2, by norm_num, by decide, by decide⟩ : BMove 18 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -609,7 +614,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨19, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 19 1
+   · apply BWins.move (m := 20) (m' := 4) (⟨5, 1, by norm_num, by decide, by decide⟩ : BMove 20 4) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 16 := le_trans h₂ (by decide)
+@@ -631,7 +636,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨23, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 23 1
+   · apply BWins.move (m := 24) (m' := 3) (⟨2, 3, by norm_num, by decide, by decide⟩ : BMove 24 3) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+@@ -639,7 +644,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 9 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨5, 2, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 5 2
+   · apply BWins.move (m := 26) (m' := 2) (⟨13, 1, by norm_num, by decide, by decide⟩ : BMove 26 2) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+@@ -647,7 +652,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 4 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_11 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨3, 3, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 3 3
+   · apply BWins.move (m := 28) (m' := 4) (⟨7, 1, by norm_num, by decide, by decide⟩ : BMove 28 4) (by decide)
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 16 := le_trans h₂ (by decide)
+@@ -655,7 +660,7 @@
+     · intro m'' ⟨h₁, h₂⟩
+       have hb : m'' ≤ 16 := le_trans h₂ (by decide)
+       interval_cases m'' <;> exact bw_le_19 (by decide) (by decide)
+-  · exact bw_pp ((isPrimePow_nat_iff _).mpr ⟨29, 1, by norm_num, by decide, by decide⟩)
++  · exact bw_pp' 29 1
+ 
+ theorem bwinsstart_2 : BWinsStart 2 := by
+   intro m ⟨h₁, h₂⟩

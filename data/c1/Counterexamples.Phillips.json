@@ -1,0 +1,98 @@
+{
+ "module": "Counterexamples.Phillips",
+ "theorems": 31,
+ "proofChars": 7273,
+ "flaggedChars": 2867,
+ "families": 3,
+ "sequences": 0,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 29,
+   "lgg": "(Exists fun (x2 : (Set x0)), ((Countable x2) ∧ ∀ (x3 : (Set x0)), (Countable x3) → (?1 (Counterexample.Phillips1940.BoundedAdditiveMeasure.toFun x1 (x3 \\ x2)) 0)))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.exists_discrete_support_nonpos",
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.exists_discrete_support"
+   ],
+   "spans": [
+    [
+     10688,
+     14765
+    ],
+    [
+     14918,
+     15558
+    ]
+   ],
+   "chars": 2652,
+   "id": 1,
+   "status": "failed: the second member already applies the first to f and -f",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 91,
+   "lgg": "((Counterexample.Phillips1940.BoundedAdditiveMeasure.toFun ?1 ?2) = 0)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.apply_countable",
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.continuousPart_apply_eq_zero_of_countable"
+   ],
+   "spans": [
+    [
+     16109,
+     16155
+    ],
+    [
+     17337,
+     17443
+    ]
+   ],
+   "chars": 144,
+   "id": 2,
+   "status": "failed: two short members; the second already uses the first",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 105,
+   "lgg": "(?1 ≤ (Counterexample.Phillips1940.BoundedAdditiveMeasure.C x1))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.abs_le_bound",
+    "Counterexample.Phillips1940.BoundedAdditiveMeasure.le_bound"
+   ],
+   "spans": [
+    [
+     9060,
+     9088
+    ],
+    [
+     9171,
+     9214
+    ]
+   ],
+   "chars": 71,
+   "id": 3,
+   "status": "failed: one-line members",
+   "attempts": 1
+  }
+ ],
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:24:35",
+ "finishedAt": "2026-12-12T19:25:26",
+ "minutes": 1,
+ "result": {
+  "before": 7273,
+  "afterProofs": 7273,
+  "lemmaChars": {},
+  "after": 7273,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
+}

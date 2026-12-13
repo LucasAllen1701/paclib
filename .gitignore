@@ -8,7 +8,10 @@ build/
 *.c.o
 
 # Extracted corpus data and run artifacts (regenerable, can be large)
-data/
+data/*
+# C1 records are hand-made results, not regenerable: keep them (but not the regenerable flags)
+!data/c1/
+data/c1/flags-*.json
 runs/
 corpus-out/
 *.jsonl

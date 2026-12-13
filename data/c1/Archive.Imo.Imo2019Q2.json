@@ -1,0 +1,462 @@
+{
+ "module": "Archive.Imo.Imo2019Q2",
+ "theorems": 56,
+ "proofChars": 11329,
+ "flaggedChars": 8889,
+ "families": 12,
+ "sequences": 1,
+ "groups": [
+  {
+   "kind": "family",
+   "family": 1,
+   "lgg": "((?1 x6) ≠ (?2 x6))",
+   "crossFile": false,
+   "familySize": 9,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.A₁_ne_B",
+    "Imo2019Q2.Imo2019q2Cfg.A₂_ne_A",
+    "Imo2019Q2.Imo2019q2Cfg.A₂_ne_P",
+    "Imo2019Q2.Imo2019q2Cfg.A₂_ne_B",
+    "Imo2019Q2.Imo2019q2Cfg.A₂_ne_C",
+    "Imo2019Q2.Imo2019q2Cfg.B₂_ne_B",
+    "Imo2019Q2.Imo2019q2Cfg.B₂_ne_Q",
+    "Imo2019Q2.Imo2019q2Cfg.B₂_ne_A₂",
+    "Imo2019Q2.Imo2019q2Cfg.Q₁_ne_A₂"
+   ],
+   "spans": [
+    [
+     11901,
+     13622
+    ],
+    [
+     14351,
+     14390
+    ],
+    [
+     14436,
+     14500
+    ],
+    [
+     14544,
+     14991
+    ],
+    [
+     15035,
+     15416
+    ],
+    [
+     15460,
+     15507
+    ],
+    [
+     15551,
+     15598
+    ],
+    [
+     15648,
+     16265
+    ],
+    [
+     17951,
+     18472
+    ]
+   ],
+   "chars": 3443,
+   "id": 1,
+   "status": "failed: 12 distinct non-degeneracy facts (≠) with unrelated proofs; no lemma all members could use",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 12,
+   "lgg": "((2 • (EuclideanGeometry.oangle (Imo2019Q2.Imo2019q2Cfg.Q x6) (?1 x6) (Imo2019Q2.Imo2019q2Cfg.A₂ x6))) = (2 • (EuclideanGeometry.oangle (?2 x6) (?3 x6) (Imo2019Q2.Imo2019q2Cfg.A₂ x6))))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂",
+    "Imo2019Q2.Imo2019q2Cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_QB₂A₂",
+    "Imo2019Q2.Imo2019q2Cfg.two_zsmul_oangle_QQ₁A₂_eq_two_zsmul_oangle_QPA₂"
+   ],
+   "spans": [
+    [
+     16663,
+     17212
+    ],
+    [
+     19779,
+     20318
+    ],
+    [
+     23379,
+     24205
+    ]
+   ],
+   "chars": 1618,
+   "id": 2,
+   "status": "failed: three steps of one angle chase, each already reusing the previous; no common statement",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 45,
+   "lgg": "¬(Collinear Real (Insert.insert (?1 x6) (Insert.insert (?2 x6) (Singleton.singleton (?3 x6)))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.not_collinear_QPA₂",
+    "Imo2019Q2.Imo2019q2Cfg.not_collinear_CA₂A₁"
+   ],
+   "spans": [
+    [
+     17365,
+     17901
+    ],
+    [
+     22553,
+     22735
+    ]
+   ],
+   "chars": 668,
+   "id": 3,
+   "status": "failed: both members start with collinear_iff_of_two_zsmul_oangle_eq, then differ (cospherical versus not_collinear_ABC)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 0,
+   "lgg": "((?2 x6) ≠ (?3 x6))",
+   "crossFile": true,
+   "familySize": 14,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.A_ne_B",
+    "Imo2019Q2.Imo2019q2Cfg.A_ne_C",
+    "Imo2019Q2.Imo2019q2Cfg.B_ne_C",
+    "Imo2019Q2.Imo2019q2Cfg.A_ne_A₁",
+    "Imo2019Q2.Imo2019q2Cfg.A₁_ne_C",
+    "Imo2019Q2.Imo2019q2Cfg.B₁_ne_C",
+    "Imo2019Q2.Imo2019q2Cfg.Q_ne_B"
+   ],
+   "spans": [
+    [
+     6422,
+     6492
+    ],
+    [
+     6532,
+     6602
+    ],
+    [
+     6642,
+     6712
+    ],
+    [
+     8554,
+     8672
+    ],
+    [
+     9071,
+     9297
+    ],
+    [
+     9343,
+     9361
+    ],
+    [
+     10446,
+     10547
+    ]
+   ],
+   "chars": 623,
+   "id": 4,
+   "status": "failed: seven ≠ facts; only three share a proof shape (affineIndependent_ABC.injective.ne), the rest are unrelated",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 46,
+   "lgg": "((2 • (EuclideanGeometry.oangle (Imo2019Q2.Imo2019q2Cfg.C x6) (Imo2019Q2.Imo2019q2Cfg.A₂ x6) (Imo2019Q2.Imo2019q2Cfg.A₁ x6))) = (2 • (EuclideanGeometry.oangle (Imo2019Q2.Imo2019q2Cfg.C x6) (?1 x6) (?2 x6))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA",
+    "Imo2019Q2.Imo2019q2Cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CQ₁A₁"
+   ],
+   "spans": [
+    [
+     21490,
+     21886
+    ],
+    [
+     22050,
+     22391
+    ]
+   ],
+   "chars": 605,
+   "id": 5,
+   "status": "failed: the second member already uses the first",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 17,
+   "lgg": "((?1 (Imo2019Q2.Imo2019q2Cfg.symm x6)) = (?2 ?3))",
+   "crossFile": false,
+   "familySize": 3,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.symm_triangleQPA₂",
+    "Imo2019Q2.Imo2019q2Cfg.symm_ω_eq_trianglePQB₂_circumsphere",
+    "Imo2019Q2.Imo2019q2Cfg.symm_ω"
+   ],
+   "spans": [
+    [
+     19088,
+     19160
+    ],
+    [
+     20721,
+     20754
+    ],
+    [
+     20798,
+     21226
+    ]
+   ],
+   "chars": 466,
+   "id": 6,
+   "status": "failed: a chain (each member rewrites with the previous)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 7,
+   "lgg": "(Sbtw Real (?1 x6) (?2 x6) (?3 x6))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.sbtw_B_A₁_C",
+    "Imo2019Q2.Imo2019q2Cfg.sbtw_A_B₁_C",
+    "Imo2019Q2.Imo2019q2Cfg.sbtw_A_A₁_A₂",
+    "Imo2019Q2.Imo2019q2Cfg.sbtw_B_B₁_B₂"
+   ],
+   "spans": [
+    [
+     13683,
+     13736
+    ],
+    [
+     13797,
+     13819
+    ],
+    [
+     13884,
+     14180
+    ],
+    [
+     14245,
+     14305
+    ]
+   ],
+   "chars": 399,
+   "id": 7,
+   "status": "failed: members use cfg.symm or unrelated constructions; the file already exploits the symmetry",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 57,
+   "lgg": "(EuclideanGeometry.Cospherical (Insert.insert (?1 x6) (Insert.insert (?2 x6) (Insert.insert (?3 x6) (Singleton.singleton (Imo2019Q2.Imo2019q2Cfg.A₂ x6))))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.cospherical_QPB₂A₂",
+    "Imo2019Q2.Imo2019q2Cfg.cospherical_A₁Q₁CA₂"
+   ],
+   "spans": [
+    [
+     20483,
+     20621
+    ],
+    [
+     22837,
+     23110
+    ]
+   ],
+   "chars": 369,
+   "id": 8,
+   "status": "failed: both are one call of cospherical_of_two_zsmul_oangle_eq_of_not_collinear; a lemma would be a wrapper",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 8,
+   "lgg": "((?1 x6) ∈ (Imo2019Q2.Imo2019q2Cfg.ω x6))",
+   "crossFile": false,
+   "familySize": 4,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.P_mem_ω",
+    "Imo2019Q2.Imo2019q2Cfg.Q_mem_ω",
+    "Imo2019Q2.Imo2019q2Cfg.Q₁_mem_ω",
+    "Imo2019Q2.Imo2019q2Cfg.P₁_mem_ω"
+   ],
+   "spans": [
+    [
+     19381,
+     19418
+    ],
+    [
+     19461,
+     19498
+    ],
+    [
+     24321,
+     24514
+    ],
+    [
+     24561,
+     24608
+    ]
+   ],
+   "chars": 290,
+   "id": 9,
+   "status": "failed: one-line terms or symmetric corollaries",
+   "attempts": 1
+  },
+  {
+   "kind": "sequence",
+   "text": "rw [collinear_iff_of_two_zsmul_oangle_eq haQ, Set.pair_comm, Set.insert_comm, Set.pair_comm] exact cfg.not_collinear_ABC",
+   "occurrences": [
+    {
+     "theorem": "Imo2019Q2.Imo2019q2Cfg.A₁_ne_B",
+     "start": 12711,
+     "stop": 12835
+    },
+    {
+     "theorem": "Imo2019Q2.Imo2019q2Cfg.not_collinear_CA₂A₁",
+     "start": 22558,
+     "stop": 22735
+    }
+   ],
+   "spans": [
+    [
+     12711,
+     12835
+    ],
+    [
+     22558,
+     22735
+    ]
+   ],
+   "theorems": [
+    "Imo2019Q2.Imo2019q2Cfg.A₁_ne_B",
+    "Imo2019Q2.Imo2019q2Cfg.not_collinear_CA₂A₁"
+   ],
+   "chars": 287,
+   "id": 10,
+   "status": "failed: lemma not_collinear_of_two_zsmul_oangle_eq_CBA would not pay (438 vs 349 by the size metric; not compiled)",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 5,
+   "lgg": "((?1 x6) ∈ (Affine.Simplex.circumsphere (Imo2019Q2.Imo2019q2Cfg.triangleABC x6)))",
+   "crossFile": false,
+   "familySize": 5,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.A_mem_circumsphere",
+    "Imo2019Q2.Imo2019q2Cfg.B_mem_circumsphere",
+    "Imo2019Q2.Imo2019q2Cfg.C_mem_circumsphere",
+    "Imo2019Q2.Imo2019q2Cfg.A₂_mem_circumsphere",
+    "Imo2019Q2.Imo2019q2Cfg.B₂_mem_circumsphere"
+   ],
+   "spans": [
+    [
+     7043,
+     7077
+    ],
+    [
+     7152,
+     7186
+    ],
+    [
+     7261,
+     7295
+    ],
+    [
+     8060,
+     8111
+    ],
+    [
+     8192,
+     8243
+    ]
+   ],
+   "chars": 204,
+   "id": 11,
+   "status": "failed: one-line terms",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 96,
+   "lgg": "(AffineIndependent Real (Matrix.vecCons (?1 x6) (Matrix.vecCons (?2 x6) (Matrix.vecCons (?3 x6) Matrix.vecEmpty))))",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.affineIndependent_QPA₂",
+    "Imo2019Q2.Imo2019q2Cfg.affineIndependent_PQB₂"
+   ],
+   "spans": [
+    [
+     18562,
+     18628
+    ],
+    [
+     18716,
+     18780
+    ]
+   ],
+   "chars": 120,
+   "id": 12,
+   "status": "failed: one-line terms; the second is the symmetric corollary of the first",
+   "attempts": 1
+  },
+  {
+   "kind": "family",
+   "family": 103,
+   "lgg": "((?1 (Imo2019Q2.Imo2019q2Cfg.symm x6)) = ?2)",
+   "crossFile": false,
+   "familySize": 2,
+   "members": [
+    "Imo2019Q2.Imo2019q2Cfg.symm_triangleABC",
+    "Imo2019Q2.Imo2019q2Cfg.symm_A₂"
+   ],
+   "spans": [
+    [
+     7391,
+     7422
+    ],
+    [
+     8293,
+     8352
+    ]
+   ],
+   "chars": 84,
+   "id": 13,
+   "status": "failed: two short unrelated proofs",
+   "attempts": 1
+  }
+ ],
+ "corpus": "archive",
+ "startedAt": "2026-12-12T19:17:04",
+ "finishedAt": "2026-12-12T19:18:19",
+ "minutes": 1,
+ "result": {
+  "before": 11329,
+  "afterProofs": 11329,
+  "lemmaChars": {},
+  "after": 11329,
+  "shrink": 0.0,
+  "changed": {},
+  "newLemmas": {}
+ }
+}

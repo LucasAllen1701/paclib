@@ -1,0 +1,978 @@
+--- a/Analysis/MeasureTheory/Section_1_2_1.lean
++++ b/Analysis/MeasureTheory/Section_1_2_1.lean
+@@ -182,51 +182,27 @@
+   (Icc a m, Icc m b)
+ 
+ 
++/-- The endpoints of the two halves of a bisection. -/
++lemma bisect_endpoints (I : BoundedInterval) :
++    (I.bisect.fst).a = I.a ∧ (I.bisect.fst).b = I.midpoint ∧ (I.bisect.snd).a = I.midpoint ∧
++      (I.bisect.snd).b = I.b ∧ I.midpoint = (I.a + I.b) / 2 := by
++  unfold bisect midpoint endpoints
++  cases I <;> simp [BoundedInterval.a, BoundedInterval.b]
++
++/-- Both halves of a bisection have half the original length. -/
++lemma bisect_length_half (I : BoundedInterval) :
++    |(I.bisect.fst)|ₗ = |I|ₗ / 2 ∧ |(I.bisect.snd)|ₗ = |I|ₗ / 2 := by
++  unfold bisect midpoint endpoints length
++  cases I <;> simp only [BoundedInterval.a, BoundedInterval.b] <;> constructor <;>
++    rw [max_div_two] <;> congr 1 <;> ring
++
+ /-- The left half of bisection has half the original length -/
+ lemma bisect_fst_length (I : BoundedInterval) :
+-    |(I.bisect.fst)|ₗ = |I|ₗ / 2 := by
+-  unfold bisect midpoint endpoints length
+-  cases I with
+-  | Ioo a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    -- Goal: max ((a + b) / 2 - a) 0 = max (b - a) 0 / 2
+-    have h : (a + b) / 2 - a = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Icc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : (a + b) / 2 - a = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Ioc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : (a + b) / 2 - a = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Ico a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : (a + b) / 2 - a = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
++    |(I.bisect.fst)|ₗ = |I|ₗ / 2 := (bisect_length_half I).1
+ 
+ /-- The right half of bisection has half the original length -/
+ lemma bisect_snd_length (I : BoundedInterval) :
+-    |(I.bisect.snd)|ₗ = |I|ₗ / 2 := by
+-  unfold bisect midpoint endpoints length
+-  cases I with
+-  | Ioo a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    -- Goal: max (b - (a + b) / 2) 0 = max (b - a) 0 / 2
+-    have h : b - (a + b) / 2 = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Icc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : b - (a + b) / 2 = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Ioc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : b - (a + b) / 2 = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
+-  | Ico a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b]
+-    have h : b - (a + b) / 2 = (b - a) / 2 := by ring
+-    rw [h, max_div_two]
++    |(I.bisect.snd)|ₗ = |I|ₗ / 2 := (bisect_length_half I).2
+ 
+ /-- Bisecting preserves total length -/
+ lemma bisect_length_sum (I : BoundedInterval) :
+@@ -236,133 +212,59 @@
+ 
+ /-- The left endpoint of bisect.fst is I.a -/
+ @[simp]
+-lemma bisect_fst_a (I : BoundedInterval) : (I.bisect.fst).a = I.a := by
+-  unfold bisect endpoints
+-  cases I <;> simp [BoundedInterval.a]
++lemma bisect_fst_a (I : BoundedInterval) : (I.bisect.fst).a = I.a := (bisect_endpoints I).1
+ 
+ /-- The left endpoint of bisect.snd is I.midpoint -/
+ @[simp]
+-lemma bisect_snd_a (I : BoundedInterval) : (I.bisect.snd).a = I.midpoint := by
+-  unfold bisect endpoints
+-  cases I <;> simp [BoundedInterval.a, midpoint]
++lemma bisect_snd_a (I : BoundedInterval) : (I.bisect.snd).a = I.midpoint := (bisect_endpoints I).2.2.1
+ 
+ /-- The midpoint equals a + length/2 when a ≤ b (non-degenerate interval) -/
+ lemma midpoint_eq_a_add_half_length (I : BoundedInterval) (h : I.a ≤ I.b) :
+     I.midpoint = I.a + |I|ₗ / 2 := by
+-  unfold midpoint endpoints length
+-  cases I with
+-  | Ioo a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢
+-    simp [max_eq_left (sub_nonneg.mpr h)]; ring
+-  | Icc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢
+-    simp [max_eq_left (sub_nonneg.mpr h)]; ring
+-  | Ioc a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢
+-    simp [max_eq_left (sub_nonneg.mpr h)]; ring
+-  | Ico a b =>
+-    simp only [BoundedInterval.a, BoundedInterval.b] at h ⊢
+-    simp [max_eq_left (sub_nonneg.mpr h)]; ring
++  rw [(bisect_endpoints I).2.2.2.2]; unfold length; rw [max_eq_left (sub_nonneg.mpr h)]; ring
+ 
+ 
+-/-- The midpoint is in the first half of bisection (as the right endpoint of {name}`BoundedInterval.Icc`) -/
+-lemma midpoint_mem_bisect_fst (I : BoundedInterval) (h : I.toSet.Nonempty) :
+-    I.midpoint ∈ (I.bisect.fst).toSet := by
++/-- The midpoint of a nonempty interval lies in both halves of its bisection. -/
++lemma midpoint_mem_bisect (I : BoundedInterval) (h : I.toSet.Nonempty) :
++    I.midpoint ∈ (I.bisect.fst).toSet ∧ I.midpoint ∈ (I.bisect.snd).toSet := by
+   obtain ⟨x, hx⟩ := h
+   unfold bisect midpoint endpoints toSet at *
+-  cases I with
+-  | Ioo a b =>
+-    simp only [Set.mem_Ioo] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Icc a b =>
+-    simp only [Set.mem_Icc] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Ioc a b =>
+-    simp only [Set.mem_Ioc] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Ico a b =>
+-    simp only [Set.mem_Ico] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
++  cases I <;> simp only [Set.mem_Ioo, Set.mem_Icc, Set.mem_Ioc, Set.mem_Ico] at hx ⊢ <;>
++    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
++
++/-- The midpoint is in the first half of bisection (as the right endpoint of {name}`BoundedInterval.Icc`) -/
++lemma midpoint_mem_bisect_fst (I : BoundedInterval) (h : I.toSet.Nonempty) :
++    I.midpoint ∈ (I.bisect.fst).toSet := (midpoint_mem_bisect I h).1
+ 
+ /-- The midpoint is in the second half of bisection (as the left endpoint of {name}`BoundedInterval.Icc`) -/
+ lemma midpoint_mem_bisect_snd (I : BoundedInterval) (h : I.toSet.Nonempty) :
+-    I.midpoint ∈ (I.bisect.snd).toSet := by
+-  obtain ⟨x, hx⟩ := h
+-  unfold bisect midpoint endpoints toSet at *
+-  cases I with
+-  | Ioo a b =>
+-    simp only [Set.mem_Ioo] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Icc a b =>
+-    simp only [Set.mem_Icc] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Ioc a b =>
+-    simp only [Set.mem_Ioc] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+-  | Ico a b =>
+-    simp only [Set.mem_Ico] at hx
+-    simp only [Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
++    I.midpoint ∈ (I.bisect.snd).toSet := (midpoint_mem_bisect I h).2
++
+ 
++/-- A point of an interval is in the left half of its bisection iff it is at most the
++midpoint, and in the right half iff it is at least the midpoint. -/
++lemma mem_bisect_iff (I : BoundedInterval) (x : ℝ) (hx : x ∈ I.toSet) :
++    (x ∈ (I.bisect.fst).toSet ↔ x ≤ I.midpoint) ∧ (x ∈ (I.bisect.snd).toSet ↔ x ≥ I.midpoint) := by
++  unfold bisect midpoint endpoints toSet at *
++  cases I <;> simp only [Set.mem_Ioo, Set.mem_Icc, Set.mem_Ioc, Set.mem_Ico] at hx ⊢ <;>
++    exact ⟨⟨fun h => h.2, fun h => ⟨by linarith, h⟩⟩, ⟨fun h => h.1, fun h => ⟨h, by linarith⟩⟩⟩
+ 
+ /-- A point is in I.bisect.snd iff it's in I.toSet and at or above the midpoint -/
+ lemma mem_bisect_snd_iff (I : BoundedInterval) (x : ℝ) (hx : x ∈ I.toSet) :
+-    x ∈ (I.bisect.snd).toSet ↔ x ≥ I.midpoint := by
+-  unfold bisect midpoint endpoints toSet at *
+-  cases I with
+-  | Ioo a b =>
+-    simp only [Set.mem_Ioo] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨h1, _⟩; exact h1
+-    · intro h; exact ⟨h, by linarith⟩
+-  | Icc a b =>
+-    simp only [Set.mem_Icc] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨h1, _⟩; exact h1
+-    · intro h; exact ⟨h, by linarith⟩
+-  | Ioc a b =>
+-    simp only [Set.mem_Ioc] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨h1, _⟩; exact h1
+-    · intro h; exact ⟨h, by linarith⟩
+-  | Ico a b =>
+-    simp only [Set.mem_Ico] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨h1, _⟩; exact h1
+-    · intro h; exact ⟨h, by linarith⟩
++    x ∈ (I.bisect.snd).toSet ↔ x ≥ I.midpoint := (mem_bisect_iff I x hx).2
+ 
+ /-- A point is in I.bisect.fst iff it's in I.toSet and below the midpoint -/
+ lemma mem_bisect_fst_iff (I : BoundedInterval) (x : ℝ) (hx : x ∈ I.toSet) :
+-    x ∈ (I.bisect.fst).toSet ↔ x ≤ I.midpoint := by
+-  unfold bisect midpoint endpoints toSet at *
+-  cases I with
+-  | Ioo a b =>
+-    simp only [Set.mem_Ioo] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨_, h2⟩; exact h2
+-    · intro h; exact ⟨by linarith, h⟩
+-  | Icc a b =>
+-    simp only [Set.mem_Icc] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨_, h2⟩; exact h2
+-    · intro h; exact ⟨by linarith, h⟩
+-  | Ioc a b =>
+-    simp only [Set.mem_Ioc] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨_, h2⟩; exact h2
+-    · intro h; exact ⟨by linarith, h⟩
+-  | Ico a b =>
+-    simp only [Set.mem_Ico] at hx
+-    simp only [Set.mem_Icc]
+-    constructor
+-    · intro ⟨_, h2⟩; exact h2
+-    · intro h; exact ⟨by linarith, h⟩
++    x ∈ (I.bisect.fst).toSet ↔ x ≤ I.midpoint := (mem_bisect_iff I x hx).1
++
++/-- If the two halves of a bisection coincide, they have length zero. -/
++lemma bisect_fst_eq_snd_length (I : BoundedInterval) (h : I.bisect.fst = I.bisect.snd) :
++    |I.bisect.snd|ₗ = 0 := by
++  have h1 := congrArg BoundedInterval.a h
++  have h2 := congrArg BoundedInterval.b h
++  obtain ⟨e1, e2, e3, e4, -⟩ := bisect_endpoints I
++  unfold BoundedInterval.length
++  rw [show I.bisect.snd.b - I.bisect.snd.a = 0 by linarith]; simp
+ 
+ /-- If two intervals have equal bisect.fst, then their endpoints match -/
+ lemma bisect_fst_eq_endpoints {I₁ I₂ : BoundedInterval}
+@@ -370,10 +272,9 @@
+   -- bisect.fst = Icc I.a I.midpoint, so (bisect.fst).a = I.a
+   have ha' : (I₁.bisect.fst).a = (I₂.bisect.fst).a := congrArg (·.a) h
+   have hm' : (I₁.bisect.fst).b = (I₂.bisect.fst).b := congrArg (·.b) h
+-  simp only [bisect, endpoints, midpoint, BoundedInterval.a, BoundedInterval.b] at ha' hm'
+-  constructor
+-  · cases I₁ <;> cases I₂ <;> simp_all
+-  · cases I₁ <;> cases I₂ <;> simp only [BoundedInterval.b] at ha' hm' ⊢ <;> linarith
++  obtain ⟨h1, h2, -, -, h3⟩ := bisect_endpoints I₁
++  obtain ⟨h4, h5, -, -, h6⟩ := bisect_endpoints I₂
++  constructor <;> linarith
+ 
+ /-- If two intervals have equal bisect.snd, then their endpoints match -/
+ lemma bisect_snd_eq_endpoints {I₁ I₂ : BoundedInterval}
+@@ -381,12 +282,9 @@
+   -- bisect.snd = Icc midpoint b, so (bisect.snd).a = midpoint and (bisect.snd).b = b
+   have hm' : (I₁.bisect.snd).a = (I₂.bisect.snd).a := congrArg (·.a) h
+   have hb' : (I₁.bisect.snd).b = (I₂.bisect.snd).b := congrArg (·.b) h
+-  -- The .b of bisect.snd is just I.b, and .a is (I.a + I.b)/2
+-  cases I₁ with | _ a₁ b₁ =>
+-  cases I₂ with | _ a₂ b₂ =>
+-  all_goals simp only [bisect, endpoints, midpoint, BoundedInterval.a, BoundedInterval.b] at hm' hb' ⊢
+-  -- Now hm' : (a₁ + b₁)/2 = (a₂ + b₂)/2 and hb' : b₁ = b₂
+-  all_goals constructor <;> linarith
++  obtain ⟨-, -, h1, h2, h3⟩ := bisect_endpoints I₁
++  obtain ⟨-, -, h4, h5, h6⟩ := bisect_endpoints I₂
++  constructor <;> linarith
+ 
+ 
+ /-- Cross-case: if bisect.fst = bisect.snd, the intervals have overlapping midpoint and endpoint -/
+@@ -406,75 +304,76 @@
+ noncomputable def diameter {d:ℕ} (B: Box d) : ℝ :=
+   sSup { r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x i - y i)^2) }
+ 
++/-- The set of distances between points of a box is bounded above (by the sum of the side lengths). -/
++lemma diameter_set_bddAbove {d:ℕ} (B: Box d) :
++    BddAbove { r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x i - y i)^2) } := by
++  use (∑ i : Fin d, |B.side i|ₗ)
++  intro r ⟨z, hz, w, hw, hr⟩
++  -- dist z w is bounded by sum of side lengths
++  rw [hr]
++  -- z, w ∈ B.toSet means ∀ i, z i ∈ B.side i and w i ∈ B.side i
++  have hz_coord : ∀ i, z i ∈ (B.side i).toSet := by
++    intro i; exact hz i
++  have hw_coord : ∀ i, w i ∈ (B.side i).toSet := by
++    intro i; exact hw i
++  -- For each coordinate, the difference is bounded by the side length
++  have coord_bound : ∀ i, |(z - w) i| ≤ |B.side i|ₗ := by
++    intro i
++    have hz_i := hz_coord i
++    have hw_i := hw_coord i
++    -- All interval types have the same bound: |z i - w i| ≤ max (b - a) 0
++    cases h_side : B.side i with
++    | Ioo a b =>
++        simp [BoundedInterval.toSet, h_side] at hz_i hw_i
++        simp [BoundedInterval.length]
++        left
++        rw [abs_sub_le_iff]
++        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
++    | Icc a b =>
++        simp [BoundedInterval.toSet, h_side] at hz_i hw_i
++        simp [BoundedInterval.length]
++        left
++        rw [abs_sub_le_iff]
++        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
++    | Ioc a b =>
++        simp [BoundedInterval.toSet, h_side] at hz_i hw_i
++        simp [BoundedInterval.length]
++        left
++        rw [abs_sub_le_iff]
++        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
++    | Ico a b =>
++        simp [BoundedInterval.toSet, h_side] at hz_i hw_i
++        simp [BoundedInterval.length]
++        left
++        rw [abs_sub_le_iff]
++        constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
++  -- Now prove that √(∑ (z i - w i)²) ≤ ∑ |B.side i|ₗ
++  have sqrt_sum_le : (∑ i, (z i - w i) ^ 2).sqrt ≤ ∑ i, |(z i - w i)| := by
++    -- ℓ² ≤ ℓ¹ norm: √(∑ xᵢ²) ≤ ∑ |xᵢ|
++    calc (∑ i, (z i - w i) ^ 2).sqrt
++        = (∑ i, |(z i - w i)| ^ 2).sqrt := by
++            congr 1; congr 1; ext i; rw [sq_abs]
++      _ ≤ ∑ i, (|(z i - w i)| ^ 2).sqrt := by
++            apply Real.sqrt_sum_le_sum_sqrt
++            intro i; exact sq_nonneg _
++      _ = ∑ i, |(z i - w i)| := by
++            congr 1; ext i
++            rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
++  calc √(∑ i, (z i - w i) ^ 2)
++      ≤ ∑ i, |(z i - w i)| := sqrt_sum_le
++    _ = ∑ i, |(z - w) i| := by rfl
++    _ ≤ ∑ i, |B.side i|ₗ := by
++        apply Finset.sum_le_sum
++        intro i _
++        exact coord_bound i
++
+ /-- Diameter is always nonnegative -/
+ lemma diameter_nonneg {d:ℕ} (B: Box d) : 0 ≤ B.diameter := by
+   unfold diameter
+   by_cases h : B.toSet.Nonempty
+   · obtain ⟨x, hx⟩ := h
+     apply le_csSup
+-    · -- The set is bounded above
+-      use (∑ i : Fin d, |B.side i|ₗ)
+-      intro r ⟨y, hy, z, hz, hr⟩
+-      -- dist y z is bounded by sum of side lengths
+-      rw [hr]
+-      -- y, z ∈ B.toSet means ∀ i, y i ∈ B.side i and z i ∈ B.side i
+-      have hy_coord : ∀ i, y i ∈ (B.side i).toSet := by
+-        intro i; exact hy i
+-      have hz_coord : ∀ i, z i ∈ (B.side i).toSet := by
+-        intro i; exact hz i
+-      -- For each coordinate, the difference is bounded by the side length
+-      have coord_bound : ∀ i, |(y - z) i| ≤ |B.side i|ₗ := by
+-        intro i
+-        have hy_i := hy_coord i
+-        have hz_i := hz_coord i
+-        -- All interval types have the same bound: |y i - z i| ≤ max (b - a) 0
+-        -- This is because both y i and z i are in [a,b] (or (a,b) with open endpoints)
+-        cases h_side : B.side i with
+-        | Ioo a b =>
+-            simp [BoundedInterval.toSet, h_side] at hy_i hz_i
+-            simp [BoundedInterval.length]
+-            left
+-            rw [abs_sub_le_iff]
+-            constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]
+-        | Icc a b =>
+-            simp [BoundedInterval.toSet, h_side] at hy_i hz_i
+-            simp [BoundedInterval.length]
+-            left
+-            rw [abs_sub_le_iff]
+-            constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]
+-        | Ioc a b =>
+-            simp [BoundedInterval.toSet, h_side] at hy_i hz_i
+-            simp [BoundedInterval.length]
+-            left
+-            rw [abs_sub_le_iff]
+-            constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]
+-        | Ico a b =>
+-            simp [BoundedInterval.toSet, h_side] at hy_i hz_i
+-            simp [BoundedInterval.length]
+-            left
+-            rw [abs_sub_le_iff]
+-            constructor <;> linarith [hy_i.1, hy_i.2, hz_i.1, hz_i.2]
+-      -- Now prove that √(∑ (y i - z i)²) ≤ ∑ |B.side i|ₗ
+-      -- We use: √(∑ xᵢ²) ≤ ∑ √(xᵢ²) = ∑ |xᵢ| (subadditivity of sqrt)
+-      have sqrt_sum_le : (∑ i, (y i - z i) ^ 2).sqrt ≤ ∑ i, |(y i - z i)| := by
+-        -- ℓ² ≤ ℓ¹ norm: √(∑ xᵢ²) ≤ ∑ |xᵢ|
+-        calc (∑ i, (y i - z i) ^ 2).sqrt
+-            = (∑ i, |(y i - z i)| ^ 2).sqrt := by
+-                congr 1; congr 1; ext i; rw [sq_abs]
+-          _ ≤ ∑ i, (|(y i - z i)| ^ 2).sqrt := by
+-                -- Apply sqrt subadditivity lemma
+-                apply Real.sqrt_sum_le_sum_sqrt
+-                intro i; exact sq_nonneg _
+-          _ = ∑ i, |(y i - z i)| := by
+-                congr 1; ext i
+-                rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
+-      calc √(∑ i, (y i - z i) ^ 2)
+-          ≤ ∑ i, |(y i - z i)| := sqrt_sum_le
+-        _ = ∑ i, |(y - z) i| := by rfl
+-        _ ≤ ∑ i, |B.side i|ₗ := by
+-            apply Finset.sum_le_sum
+-            intro i _
+-            exact coord_bound i
++    · exact diameter_set_bddAbove B
+     · -- 0 is in the set (distance from any point to itself)
+       use x, hx, x, hx
+       simp
+@@ -495,70 +394,16 @@
+     √(∑ i, (x i - y i)^2) ≤ B.diameter := by
+   unfold diameter
+   apply le_csSup
+-  · -- The set is bounded above
+-    use (∑ i : Fin d, |B.side i|ₗ)
+-    intro r ⟨z, hz, w, hw, hr⟩
+-    -- dist z w is bounded by sum of side lengths
+-    rw [hr]
+-    -- z, w ∈ B.toSet means ∀ i, z i ∈ B.side i and w i ∈ B.side i
+-    have hz_coord : ∀ i, z i ∈ (B.side i).toSet := by
+-      intro i; exact hz i
+-    have hw_coord : ∀ i, w i ∈ (B.side i).toSet := by
+-      intro i; exact hw i
+-    -- For each coordinate, the difference is bounded by the side length
+-    have coord_bound : ∀ i, |(z - w) i| ≤ |B.side i|ₗ := by
+-      intro i
+-      have hz_i := hz_coord i
+-      have hw_i := hw_coord i
+-      -- All interval types have the same bound: |z i - w i| ≤ max (b - a) 0
+-      cases h_side : B.side i with
+-      | Ioo a b =>
+-          simp [BoundedInterval.toSet, h_side] at hz_i hw_i
+-          simp [BoundedInterval.length]
+-          left
+-          rw [abs_sub_le_iff]
+-          constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
+-      | Icc a b =>
+-          simp [BoundedInterval.toSet, h_side] at hz_i hw_i
+-          simp [BoundedInterval.length]
+-          left
+-          rw [abs_sub_le_iff]
+-          constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
+-      | Ioc a b =>
+-          simp [BoundedInterval.toSet, h_side] at hz_i hw_i
+-          simp [BoundedInterval.length]
+-          left
+-          rw [abs_sub_le_iff]
+-          constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
+-      | Ico a b =>
+-          simp [BoundedInterval.toSet, h_side] at hz_i hw_i
+-          simp [BoundedInterval.length]
+-          left
+-          rw [abs_sub_le_iff]
+-          constructor <;> linarith [hz_i.1, hz_i.2, hw_i.1, hw_i.2]
+-    -- Now prove that √(∑ (z i - w i)²) ≤ ∑ |B.side i|ₗ
+-    have sqrt_sum_le : (∑ i, (z i - w i) ^ 2).sqrt ≤ ∑ i, |(z i - w i)| := by
+-      -- ℓ² ≤ ℓ¹ norm: √(∑ xᵢ²) ≤ ∑ |xᵢ|
+-      calc (∑ i, (z i - w i) ^ 2).sqrt
+-          = (∑ i, |(z i - w i)| ^ 2).sqrt := by
+-              congr 1; congr 1; ext i; rw [sq_abs]
+-        _ ≤ ∑ i, (|(z i - w i)| ^ 2).sqrt := by
+-              apply Real.sqrt_sum_le_sum_sqrt
+-              intro i; exact sq_nonneg _
+-        _ = ∑ i, |(z i - w i)| := by
+-              congr 1; ext i
+-              rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
+-    calc √(∑ i, (z i - w i) ^ 2)
+-        ≤ ∑ i, |(z i - w i)| := sqrt_sum_le
+-      _ = ∑ i, |(z - w) i| := by rfl
+-      _ ≤ ∑ i, |B.side i|ₗ := by
+-          apply Finset.sum_le_sum
+-          intro i _
+-          exact coord_bound i
++  · exact diameter_set_bddAbove B
+   · -- √(∑ (x i - y i)²) is in the set
+     exact ⟨x, hx, y, hy, rfl⟩
+ 
+ 
++/-- A nonnegative number below `max (b - a) 0` is below `b - a`, and then `a < b`. -/
++lemma lt_sub_of_lt_max_sub {a b t : ℝ} (ht0 : 0 ≤ t) (ht : t < max (b - a) 0) :
++    a < b ∧ t < b - a := by
++  rcases lt_max_iff.mp ht with h | h <;> constructor <;> linarith
++
+ /-- For any nonempty interval and target value less than the length,
+     we can find two points in the interval with separation exceeding the target.
+     This is the key density fact: achievable differences are dense in \[0, length\]. -/
+@@ -570,28 +415,14 @@
+   cases I with
+   | Icc a b =>
+     simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos
+-    have h_ab : a < b := by
+-      by_contra h; push Not at h
+-      have : max (b - a) 0 = 0 := max_eq_right (by linarith)
+-      linarith
+-    have h_t_lt : t < b - a := by
+-      have hmax : max (b - a) 0 = b - a := max_eq_left (by linarith)
+-      rw [hmax] at ht
+-      exact ht
++    obtain ⟨h_ab, h_t_lt⟩ := lt_sub_of_lt_max_sub ht_nonneg ht
+     -- Closed: use endpoints a and b
+     refine ⟨a, Set.left_mem_Icc.mpr (le_of_lt h_ab), b, Set.right_mem_Icc.mpr (le_of_lt h_ab), ?_⟩
+     rw [abs_sub_comm, abs_of_pos (by linarith : 0 < b - a)]
+     linarith
+   | Ioo a b =>
+     simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos
+-    have h_ab : a < b := by
+-      by_contra h; push Not at h
+-      have : max (b - a) 0 = 0 := max_eq_right (by linarith)
+-      linarith
+-    have h_t_lt : t < b - a := by
+-      have hmax : max (b - a) 0 = b - a := max_eq_left (by linarith)
+-      rw [hmax] at ht
+-      exact ht
++    obtain ⟨h_ab, h_t_lt⟩ := lt_sub_of_lt_max_sub ht_nonneg ht
+     -- Open: use points close to endpoints
+     set δ := ((b - a) - t) / 2 with hδ_def
+     have h_δ_pos : 0 < δ := by linarith
+@@ -603,14 +434,7 @@
+     linarith
+   | Ioc a b =>
+     simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos
+-    have h_ab : a < b := by
+-      by_contra h; push Not at h
+-      have : max (b - a) 0 = 0 := max_eq_right (by linarith)
+-      linarith
+-    have h_t_lt : t < b - a := by
+-      have hmax : max (b - a) 0 = b - a := max_eq_left (by linarith)
+-      rw [hmax] at ht
+-      exact ht
++    obtain ⟨h_ab, h_t_lt⟩ := lt_sub_of_lt_max_sub ht_nonneg ht
+     -- Left open, right closed: use point close to a and b
+     set δ := ((b - a) - t) / 2 with hδ_def
+     have h_δ_pos : 0 < δ := by linarith
+@@ -622,14 +446,7 @@
+     linarith
+   | Ico a b =>
+     simp only [length, BoundedInterval.a, BoundedInterval.b] at ht h_len_pos
+-    have h_ab : a < b := by
+-      by_contra h; push Not at h
+-      have : max (b - a) 0 = 0 := max_eq_right (by linarith)
+-      linarith
+-    have h_t_lt : t < b - a := by
+-      have hmax : max (b - a) 0 = b - a := max_eq_left (by linarith)
+-      rw [hmax] at ht
+-      exact ht
++    obtain ⟨h_ab, h_t_lt⟩ := lt_sub_of_lt_max_sub ht_nonneg ht
+     -- Left closed, right open: use a and point close to b
+     set δ := ((b - a) - t) / 2 with hδ_def
+     have h_δ_pos : 0 < δ := by linarith
+@@ -950,43 +767,8 @@
+         · exact hside.symm        -- true/false case: hside : snd = fst
+         · exact (hi_ne rfl).elim  -- true/true case: contradiction
+       -- When fst = snd, the interval is degenerate (point), so length = 0
+-      have h_len_zero : |(B.side i).bisect.snd|ₗ = 0 := by
+-        rw [← h_bisect_eq]
+-        -- bisect.fst = bisect.snd means Icc a m = Icc m b, so a = m = b
+-        unfold BoundedInterval.bisect BoundedInterval.midpoint BoundedInterval.endpoints at h_bisect_eq
+-        cases hI : B.side i with
+-        | Ioo a b =>
+-          simp only [hI] at h_bisect_eq
+-          have ha : a = (a + b) / 2 := congrArg BoundedInterval.a h_bisect_eq
+-          have hb : (a + b) / 2 = b := congrArg BoundedInterval.b h_bisect_eq
+-          have hab : a = b := by linarith
+-          simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,
+-            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]
+-          ring_nf; simp
+-        | Icc a b =>
+-          simp only [hI] at h_bisect_eq
+-          have ha : a = (a + b) / 2 := congrArg BoundedInterval.a h_bisect_eq
+-          have hb : (a + b) / 2 = b := congrArg BoundedInterval.b h_bisect_eq
+-          have hab : a = b := by linarith
+-          simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,
+-            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]
+-          ring_nf; simp
+-        | Ioc a b =>
+-          simp only [hI] at h_bisect_eq
+-          have ha : a = (a + b) / 2 := congrArg BoundedInterval.a h_bisect_eq
+-          have hb : (a + b) / 2 = b := congrArg BoundedInterval.b h_bisect_eq
+-          have hab : a = b := by linarith
+-          simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,
+-            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]
+-          ring_nf; simp
+-        | Ico a b =>
+-          simp only [hI] at h_bisect_eq
+-          have ha : a = (a + b) / 2 := congrArg BoundedInterval.a h_bisect_eq
+-          have hb : (a + b) / 2 = b := congrArg BoundedInterval.b h_bisect_eq
+-          have hab : a = b := by linarith
+-          simp only [BoundedInterval.length, BoundedInterval.bisect, BoundedInterval.midpoint,
+-            BoundedInterval.endpoints, BoundedInterval.b, BoundedInterval.a, hab]
+-          ring_nf; simp
++      have h_len_zero : |(B.side i).bisect.snd|ₗ = 0 :=
++        BoundedInterval.bisect_fst_eq_snd_length _ h_bisect_eq
+       -- h_func c has a zero factor at coordinate i, so the product is 0
+       have h_len_fst_zero : |(B.side i).bisect.fst|ₗ = 0 := by rw [h_bisect_eq]; exact h_len_zero
+       have h_prod_zero : h_func c = 0 := by
+@@ -999,6 +781,12 @@
+       exact h_prod_zero
+   rw [Finset.sum_image' h_func h_fiber]
+ 
++/-- A box of a subdivision takes, in each coordinate, one half of the bisected side. -/
++lemma mem_subdivide {d : ℕ} {B B' : Box d} (h : B' ∈ B.subdivide) :
++    ∃ c : Fin d → Bool,
++      ({ side := fun i => if c i then (B.side i).bisect.snd else (B.side i).bisect.fst } : Box d) = B' := by
++  simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at h; exact h
++
+ /-- Each sub-box of a subdivision has diameter at most the original diameter divided by √2.
+     This follows because each side is halved, reducing the diagonal by a factor related to √2.
+     Note: The hypothesis that B is nonempty is necessary because bisection always creates closed
+@@ -1008,9 +796,7 @@
+     ∀ B' ∈ B.subdivide, B'.diameter ≤ B.diameter / Real.sqrt 2 := by
+   intro B' hB'
+   -- Extract the choice function that defines B'
+-  unfold subdivide at hB'
+-  simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB'
+-  obtain ⟨choice, rfl⟩ := hB'
++  obtain ⟨choice, rfl⟩ := mem_subdivide hB'
+   -- Abbreviate the sub-box for readability
+   set B' : Box d := { side := fun i => if choice i then (B.side i).bisect.snd
+       else (B.side i).bisect.fst } with hB'_def
+@@ -1069,8 +855,7 @@
+ /-- All sides in {name}`Box.subdivide` (single level) are {name}`BoundedInterval.Icc` intervals -/
+ lemma subdivide_side_is_Icc {d:ℕ} (B: Box d) (B' : Box d) (hB' : B' ∈ B.subdivide) (i : Fin d) :
+     ∃ a b, B'.side i = Icc a b := by
+-  simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'
+-  obtain ⟨c, rfl⟩ := hB'
++  obtain ⟨c, rfl⟩ := mem_subdivide hB'
+   -- B' = { side := fun j => if c j then ... else ... }
+   -- B'.side i = if c i then (B.side i).bisect.snd else (B.side i).bisect.fst
+   simp only  -- This introduces the if-then-else in the goal
+@@ -1108,8 +893,7 @@
+     simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'
+     obtain ⟨B'', hB'', hB'_sub⟩ := hB'
+     have h1 := ih B'' hB''
+-    simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'_sub
+-    obtain ⟨c, rfl⟩ := hB'_sub
++    obtain ⟨c, rfl⟩ := mem_subdivide hB'_sub
+     simp only
+     split_ifs with hc
+     · rw [BoundedInterval.bisect_snd_length, h1]; ring
+@@ -1119,9 +903,7 @@
+ lemma subdivide_one_step_nonempty {d:ℕ} (B: Box d) (hB: B.toSet.Nonempty) :
+     ∀ B' ∈ B.subdivide, B'.toSet.Nonempty := by
+   intro B' hB'
+-  unfold subdivide at hB'
+-  simp only [Finset.mem_image, Finset.mem_univ, true_and] at hB'
+-  obtain ⟨choice, rfl⟩ := hB'
++  obtain ⟨choice, rfl⟩ := mem_subdivide hB'
+   -- The midpoint of B is in all sub-boxes
+   use .toLp 2 (fun i => (B.side i).midpoint)
+   intro i
+@@ -1146,6 +928,10 @@
+     obtain ⟨B'', hB''_mem, hB'_sub⟩ := hB'
+     exact subdivide_one_step_nonempty B'' (ih B'' hB''_mem) B' hB'_sub
+ 
++/-- `L / 2^k` is twice `L / 2^(k+1)`. -/
++lemma div_two_pow_eq_two_mul (L : ℝ) (k : ℕ) : L / 2^k = 2 * (L / 2^(k+1)) := by
++  rw [pow_succ]; ring
++
+ /-- Grid alignment: sides in {name}`Box.subdivide_iter` start at grid positions.
+     Requires nonempty box to ensure sides have a ≤ b (backwards intervals break the formula). -/
+ lemma subdivide_iter_side_grid {d:ℕ} (B : Box d) (hB : B.toSet.Nonempty) (k : ℕ) (B' : Box d)
+@@ -1160,8 +946,7 @@
+     simp only [subdivide_iter_succ, Finset.mem_biUnion] at hB'
+     obtain ⟨B'', hB'', hB'_sub⟩ := hB'
+     obtain ⟨j'', hj''_bound, hj''_eq⟩ := ih B'' hB''
+-    simp only [subdivide, Finset.mem_image, Finset.mem_univ, true_and] at hB'_sub
+-    obtain ⟨c, rfl⟩ := hB'_sub
++    obtain ⟨c, rfl⟩ := mem_subdivide hB'_sub
+     have h_len := subdivide_iter_side_length B k B'' hB'' i
+     simp only
+     split_ifs with hc
+@@ -1175,11 +960,7 @@
+         by_cases h_nondeg : (B''.side i).a ≤ (B''.side i).b
+         · -- Non-degenerate: use midpoint_eq_a_add_half_length
+           rw [BoundedInterval.midpoint_eq_a_add_half_length _ h_nondeg, hj''_eq, h_B''_len]
+-          have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := by ring
+-          rw [h2k]
+-          have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity
+-          field_simp [h2k_ne]
+-          push_cast; ring
++          rw [div_two_pow_eq_two_mul _ k]; push_cast; ring
+         · -- Degenerate case: impossible for nonempty boxes (all sides have a ≤ b)
+           -- B'' is nonempty since B is nonempty
+           have hB''_nonempty : B''.toSet.Nonempty := subdivide_iter_nonempty B hB k B'' hB''
+@@ -1196,11 +977,16 @@
+       constructor
+       · omega
+       · rw [BoundedInterval.bisect_fst_a, hj''_eq]
+-        have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := by ring
+-        rw [h2k]
+-        have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity
+-        field_simp [h2k_ne]
+-        push_cast; ring
++        rw [div_two_pow_eq_two_mul _ k]; push_cast; ring
++
++/-- A side of length zero of a nonempty box is a single point. -/
++lemma side_b_eq_a_of_length_zero {d : ℕ} (B : Box d) (hB : B.toSet.Nonempty) (i : Fin d)
++    (h : |B.side i|ₗ = 0) : (B.side i).b = (B.side i).a := by
++  have h_side_nonempty := Box.side_nonempty_of_nonempty B hB i
++  have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
++  unfold BoundedInterval.length at h
++  simp only [max_eq_right_iff] at h
++  linarith
+ 
+ /-- Volume is preserved through iterative subdivision -/
+ lemma volume_subdivide_iter {d:ℕ} (B: Box d) (hB : B.toSet.Nonempty) (k: ℕ) :
+@@ -1275,19 +1061,10 @@
+           -- For nonempty Icc intervals with length 0: a = b
+           have hB1_nonempty : B₁.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
+           have hB2_nonempty : B₂.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₂ hB₂
+-          have h1b : (B₁.side i).b = (B₁.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₁ hB1_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            -- For Icc a b, length 0 with a ≤ b means a = b
+-            unfold BoundedInterval.length at h1len
+-            simp only [max_eq_right_iff] at h1len
+-            linarith
+-          have h2b : (B₂.side i).b = (B₂.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h2len
+-            simp only [max_eq_right_iff] at h2len
+-            linarith
++          have h1b : (B₁.side i).b = (B₁.side i).a :=
++            side_b_eq_a_of_length_zero B₁ hB1_nonempty i h1len
++          have h2b : (B₂.side i).b = (B₂.side i).a :=
++            side_b_eq_a_of_length_zero B₂ hB2_nonempty i h2len
+           -- Both Icc intervals have same a and b, so they're equal
+           simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢
+           simp [h1a, h2a, h1b, h2b]
+@@ -1343,18 +1120,10 @@
+           have h2len : |B₂.side i|ₗ = 0 := by rw [h_len₂, hL]; simp
+           have hB1_nonempty : B₁.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
+           have hB2_nonempty : B₂.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₂ hB₂
+-          have h1b : (B₁.side i).b = (B₁.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₁ hB1_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h1len
+-            simp only [max_eq_right_iff] at h1len
+-            linarith
+-          have h2b : (B₂.side i).b = (B₂.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h2len
+-            simp only [max_eq_right_iff] at h2len
+-            linarith
++          have h1b : (B₁.side i).b = (B₁.side i).a :=
++            side_b_eq_a_of_length_zero B₁ hB1_nonempty i h1len
++          have h2b : (B₂.side i).b = (B₂.side i).a :=
++            side_b_eq_a_of_length_zero B₂ hB2_nonempty i h2len
+           simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢
+           simp [h1a, h2a, h1b, h2b]
+         · -- Non-degenerate case: derive parity contradiction (symmetric argument)
+@@ -1592,6 +1361,11 @@
+   · -- S is in the set of covers
+     exact ⟨S, hcover, rfl⟩
+ 
++/-- The volume of a box, as an extended real, is the coercion of its `ENNReal` volume. -/
++lemma Box.volume_toEReal_eq_ofReal {d : ℕ} (B : Box d) :
++    B.volume.toEReal = ((ENNReal.ofReal B.volume : ENNReal) : EReal) := by
++  rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]
++
+ /-- Upper bound from finset-indexed cover: if a set is covered by {lean}`⋃ n, ⋃ B ∈ I n, B.toSet`
+     where each {given -show}`n` {lean}`I n` is a finite set of boxes, then the outer measure is bounded by the
+     sum of volumes.
+@@ -1761,8 +1535,7 @@
+             have h_lhs : ∑' (p : SigmaType), p.snd.val.volume.toEReal = ↑(∑' (p : SigmaType), f_enn p) := by
+               have h_eq : ∀ p : SigmaType, p.snd.val.volume.toEReal = φ (f_enn p) := by
+                 intro p
+-                show p.snd.val.volume.toEReal = ((ENNReal.ofReal p.snd.val.volume : ENNReal) : EReal)
+-                rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]
++                exact Box.volume_toEReal_eq_ofReal _
+               simp_rw [h_eq]
+               exact (Summable.map_tsum ENNReal.summable φ h_cont).symm
+ 
+@@ -1782,8 +1555,7 @@
+                   rw [map_sum]
+                   apply Finset.sum_congr rfl
+                   intro (B : (I n : Set (Box d))) _
+-                  show B.val.volume.toEReal = ((ENNReal.ofReal B.val.volume : ENNReal) : EReal)
+-                  rw [EReal.coe_ennreal_ofReal, max_eq_left (Box.volume_nonneg _)]
++                  exact Box.volume_toEReal_eq_ofReal _
+                 simp_rw [h_eq_term]
+                 exact (Summable.map_tsum ENNReal.summable φ h_cont).symm
+ 
+@@ -1799,6 +1571,10 @@
+         rw [h_eq, h_sigma_eq_nested]
+ 
+ 
++/-- A series of box volumes is nonnegative. -/
++lemma tsum_volume_toEReal_nonneg {d : ℕ} (S : ℕ → Box d) : 0 ≤ ∑' n, (S n).volume.toEReal :=
++  tsum_nonneg fun n => EReal.coe_nonneg.mpr (Box.volume_nonneg _)
++
+ /-- For any set with finite outer measure, we can find a cover whose volume is within ε of the outer measure.
+     This follows from the definition of outer measure as an infimum. -/
+ lemma exists_cover_close {d:ℕ} (hd: 0 < d)
+@@ -1835,14 +1611,7 @@
+         intro v hv
+         obtain ⟨S, _, rfl⟩ := hv
+         -- v = ∑' n, (S n).volume.toEReal, and each term is ≥ 0
+-        apply tsum_nonneg
+-        intro n
+-        exact EReal.coe_nonneg.mpr (by
+-          unfold Box.volume
+-          apply Finset.prod_nonneg
+-          intro i _
+-          unfold BoundedInterval.length
+-          exact le_max_right _ _)
++        exact tsum_volume_toEReal_nonneg S
+       -- Since ⊥ is the GLB, we have 0 ≤ ⊥ (as 0 is a lower bound)
+       have : (0 : EReal) ≤ ⊥ := h_glb_bot.2 h_zero_lb
+       -- But 0 > ⊥ in EReal
+@@ -1881,14 +1650,7 @@
+       have h_zero_lb : (0 : EReal) ∈ lowerBounds img_set := by
+         intro v hv
+         obtain ⟨S, _, rfl⟩ := hv
+-        apply tsum_nonneg
+-        intro n
+-        exact EReal.coe_nonneg.mpr (by
+-          unfold Box.volume
+-          apply Finset.prod_nonneg
+-          intro i _
+-          unfold BoundedInterval.length
+-          exact le_max_right _ _)
++        exact tsum_volume_toEReal_nonneg S
+       have : (0 : EReal) ≤ ⊥ := h_glb_bot.2 h_zero_lb
+       exact not_le.mpr EReal.bot_lt_zero this
+     have h_lt : inf_val < inf_val + (ε : EReal) := EReal.lt_add_of_pos_coe hε h_ne_bot h_finite
+@@ -2179,19 +1941,16 @@
+ -- Start of Helper lemmas for Lemma 1.2.6
+ -- ========================================================================
+ 
++/-- Geometric series: ∑ c/2^{n+k} = 2c/2^k -/
++lemma tsum_div_two_pow_add (c : ℝ) (k : ℕ) : ∑' n : ℕ, c / 2^(n+k) = 2 * c / 2^k := by
++  have h : (fun n : ℕ => c / 2^(n+k)) = fun n => c / 2^k * (1/2 : ℝ)^n := by
++    ext n; rw [pow_add, one_div_pow]; field_simp
++  rw [h, tsum_mul_left, tsum_geometric_two]; ring
++
+ /-- Sum of geometric series δ/2^\{n+2\} equals δ/2 -/
+ lemma tsum_geometric_inflate {δ : ℝ} (_hδ : 0 < δ) :
+     ∑' n : ℕ, δ / 2^(n+2) = δ / 2 := by
+-  -- ∑ δ/2^{n+2} = δ/4 * ∑ (1/2)^n = δ/4 * 2 = δ/2
+-  have h_eq : (fun n => δ / 2^(n+2)) = (fun n => δ / 4 * (1/2 : ℝ)^n) := by
+-    ext n
+-    have : (2 : ℝ)^(n+2) = 4 * 2^n := by ring
+-    rw [this]
+-    have h2n : (2 : ℝ) ^ n ≠ 0 := by positivity
+-    field_simp [h2n]
+-    rw [← mul_pow]; norm_num
+-  rw [h_eq, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num : (1:ℝ)/2 < 1)]
+-  ring
++  rw [tsum_div_two_pow_add]; ring
+ /-- When P\_nonempty ⊆ P, the loss from scaling is bounded by δ/4. -/
+ lemma card_ratio_bound {P_nonempty P : Finset α} (hP_nonempty_sub : P_nonempty ⊆ P)
+     {δ : ℝ} (hδ_pos : 0 < δ) (hcard_pos : 0 < P.card) :
+@@ -3174,20 +2933,10 @@
+     exact hy
+ 
+ /-- Geometric series: ∑ ε/2^\{n+1\} = ε -/
+-lemma tsum_geometric_eps (ε : ℝ) (_hε : 0 < ε) : ∑' n : ℕ, ε / 2^(n+1) = ε := by
+-  have h_eq : (fun n => ε / 2^(n+1)) = (fun n => ε / 2 * (1/2 : ℝ)^n) := by
+-    ext n
+-    have : (2:ℝ)^(n+1) = 2 * 2^n := by ring
+-    rw [this]
+-    field_simp; simp
+-  rw [h_eq, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+-  ring
++lemma tsum_geometric_eps (ε : ℝ) (_hε : 0 < ε) : ∑' n : ℕ, ε / 2^(n+1) = ε := by rw [tsum_div_two_pow_add]; ring
+ 
+ /-- The sum of interval lengths is 2ε -/
+-lemma tsum_interval_lengths (ε : ℝ) (hε : 0 < ε) : ∑' n : ℕ, (2 * ε / 2^(n+1)) = 2 * ε := by
+-  have h_eq : (fun n => 2 * ε / 2^(n+1)) = (fun n => 2 * (ε / 2^(n+1))) := by
+-    ext n; ring
+-  rw [h_eq, tsum_mul_left, tsum_geometric_eps ε hε]
++lemma tsum_interval_lengths (ε : ℝ) (hε : 0 < ε) : ∑' n : ℕ, (2 * ε / 2^(n+1)) = 2 * ε := by rw [tsum_div_two_pow_add]; ring
+ 
+ /-- Summability of the geometric series -/
+ lemma tsum_interval_summable (ε : ℝ) : Summable (fun n => 2 * ε / 2^(n+1) : ℕ → ℝ) := by
+@@ -4461,6 +4210,11 @@
+   simp only [Function.onFun]
+   exact DyadicCube.almost_disjoint_same_scale hab
+ 
++/-- An integer times a positive integer power of two is an integer. -/
++lemma int_mul_two_zpow_eq_int (z : ℤ) {e : ℤ} (he : 0 < e) : ∃ k : ℤ, (z : ℝ) * 2^e = k := by
++  obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le he.le
++  exact ⟨z * 2^p, by simp⟩
++
+ /-- Two dyadic cubes are either almost disjoint or one contains the other. -/
+ lemma nesting {d:ℕ} {n m : ℤ} {a : Fin d → ℤ} {b : Fin d → ℤ} :
+     AlmostDisjoint (DyadicCube n a) (DyadicCube m b) ∨
+@@ -4522,12 +4276,7 @@
+               _ < (b i : ℝ) + 1 := h1
+           -- a_i * 2^(m-n) is an integer in (b_i, b_i+1), contradiction
+           have h_int : ∃ k : ℤ, (a i : ℝ) * 2^(m-n) = k := by
+-            have h_pos_exp : ∃ p : ℕ, m - n = p ∧ 0 < p := ⟨(m-n).toNat, (Int.toNat_of_nonneg (le_of_lt h_mn_pos)).symm, by omega⟩
+-            obtain ⟨p, hp, _⟩ := h_pos_exp
+-            use a i * 2^p
+-            simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
+-            congr 1
+-            rw [hp, zpow_natCast]
++            simpa using int_mul_two_zpow_eq_int (a i) h_mn_pos
+           obtain ⟨k, hk⟩ := h_int
+           rw [hk] at hlo hhi
+           have : (b i : ℤ) < k ∧ k < b i + 1 := ⟨by exact_mod_cast hlo, by exact_mod_cast hhi⟩
+@@ -4557,12 +4306,7 @@
+               _ < (b i : ℝ) + 1 := h1
+           -- (a_i+1) * 2^(m-n) is an integer in (b_i, b_i+1), contradiction
+           have h_int : ∃ k : ℤ, ((a i : ℝ) + 1) * 2^(m-n) = k := by
+-            have h_pos_exp : ∃ p : ℕ, m - n = p ∧ 0 < p := ⟨(m-n).toNat, (Int.toNat_of_nonneg (le_of_lt h_mn_pos)).symm, by omega⟩
+-            obtain ⟨p, hp, _⟩ := h_pos_exp
+-            use (a i + 1) * 2^p
+-            simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_add, Int.cast_one]
+-            congr 1
+-            rw [hp, zpow_natCast]
++            simpa using int_mul_two_zpow_eq_int (a i + 1) h_mn_pos
+           obtain ⟨k, hk⟩ := h_int
+           rw [hk] at hlo hhi
+           have : (b i : ℤ) < k ∧ k < b i + 1 := ⟨by exact_mod_cast hlo, by exact_mod_cast hhi⟩
+@@ -4620,12 +4364,7 @@
+               _ < (a i : ℝ) + 1 := h1
+           -- b_i * 2^(n-m) is an integer in (a_i, a_i+1), contradiction
+           have h_int : ∃ k : ℤ, (b i : ℝ) * 2^(n-m) = k := by
+-            have h_pos_exp : ∃ p : ℕ, n - m = p ∧ 0 < p := ⟨(n-m).toNat, (Int.toNat_of_nonneg (le_of_lt h_nm_pos)).symm, by omega⟩
+-            obtain ⟨p, hp, _⟩ := h_pos_exp
+-            use b i * 2^p
+-            simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
+-            congr 1
+-            rw [hp, zpow_natCast]
++            simpa using int_mul_two_zpow_eq_int (b i) h_nm_pos
+           obtain ⟨k, hk⟩ := h_int
+           rw [hk] at hlo hhi
+           have : (a i : ℤ) < k ∧ k < a i + 1 := ⟨by exact_mod_cast hlo, by exact_mod_cast hhi⟩
+@@ -4655,12 +4394,7 @@
+               _ < (a i : ℝ) + 1 := h1
+           -- (b_i+1) * 2^(n-m) is an integer in (a_i, a_i+1), contradiction
+           have h_int : ∃ k : ℤ, ((b i : ℝ) + 1) * 2^(n-m) = k := by
+-            have h_pos_exp : ∃ p : ℕ, n - m = p ∧ 0 < p := ⟨(n-m).toNat, (Int.toNat_of_nonneg (le_of_lt h_nm_pos)).symm, by omega⟩
+-            obtain ⟨p, hp, _⟩ := h_pos_exp
+-            use (b i + 1) * 2^p
+-            simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_add, Int.cast_one]
+-            congr 1
+-            rw [hp, zpow_natCast]
++            simpa using int_mul_two_zpow_eq_int (b i + 1) h_nm_pos
+           obtain ⟨k, hk⟩ := h_int
+           rw [hk] at hlo hhi
+           have : (a i : ℤ) < k ∧ k < a i + 1 := ⟨by exact_mod_cast hlo, by exact_mod_cast hhi⟩
+@@ -4805,6 +4539,10 @@
+     exact hx_both
+   exact Set.not_nonempty_empty (h_int_eq ▸ dyadicCubeInteriorNonempty n a)
+ 
++/-- Dividing a strict inequality by a power of two. -/
++lemma div_two_zpow_le_of_lt {x y : ℝ} (n : ℤ) (h : x < y) : x / 2^n ≤ y / 2^n :=
++  le_of_lt (div_lt_div_of_pos_right h (zpow_pos (by norm_num) n))
++
+ /-- A larger dyadic cube (coarser scale n) cannot be contained in a smaller dyadic cube (finer scale m)
+     when d > 0. This is because the sidelength 2^(-n) > 2^(-m) when n < m. -/
+ lemma dyadicCubeLargerNotInSmaller {d:ℕ} (hd : 0 < d) {n m : ℤ} (hnm : n < m)
+@@ -4824,10 +4562,7 @@
+     simp only [x_left, DyadicCube, BoundedInterval.toSet, Set.mem_Icc]
+     constructor
+     · exact le_refl _
+-    · have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num) n
+-      apply le_of_lt
+-      apply div_lt_div_of_pos_right _ h2n_pos
+-      linarith
++    · exact div_two_zpow_le_of_lt n (by linarith)
+   -- Construct the right endpoint of DyadicCube n a
+   let x_right : EuclideanSpace' d := .toLp 2 (fun j => ((a j : ℝ) + 1) / 2^n)
+   -- x_right is in DyadicCube n a (it's the right corner)
+@@ -4835,10 +4570,7 @@
+     intro j
+     simp only [x_right, DyadicCube, BoundedInterval.toSet, Set.mem_Icc]
+     constructor
+-    · have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num) n
+-      apply le_of_lt
+-      apply div_lt_div_of_pos_right _ h2n_pos
+-      linarith
++    · exact div_two_zpow_le_of_lt n (by linarith)
+     · exact le_refl _
+   -- Both endpoints are in DyadicCube m b by h_sub
+   have h_left_in := h_sub hx_left i
