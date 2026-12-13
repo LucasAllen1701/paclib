@@ -17,6 +17,9 @@ usage: report.py [--md FILE]   (prints a summary; with --md also writes a Markdo
 import argparse, glob, json, os, re, sys
 
 CAL = "CaseStudies.EuclidEuler.Original"
+# Amendment (2026-12-13, decided by the project owner): the largest file was left out after its
+# census had run for over an hour; the stop rule is applied to the other 23 files.
+EXCLUDED = {"Analysis.MeasureTheory.Section_1_2_1"}
 SIGMA = re.compile(r"\(σ 1\) \(2 \^ (\w+) \* (\w+)\) = .*\(σ 1\) \2$", re.S)
 
 
@@ -26,7 +29,8 @@ def load():
         if line.startswith("#") or not line.strip():
             continue
         c, m = line.split()[:2]
-        sample.append((c, m))
+        if m not in EXCLUDED:
+            sample.append((c, m))
     out = {}
     for c, m in sample:
         p = f"data/e1/{m}.json"
@@ -44,19 +48,21 @@ def gold():
         d = json.load(open(f))
         for grp in d["groups"]:
             if grp.get("status") == "kept" and grp.get("verdict") in ("mathematics", "proof technique"):
-                g.setdefault(d["module"], []).append((grp["lemma"], grp.get("members", [])))
+                ms = grp.get("members") or grp.get("theorems") or []
+                g.setdefault(d["module"], {}).setdefault(grp["lemma"], []).append(ms)
     return g
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--md")
+    ap.add_argument("--json")
     a = ap.parse_args()
     data = load()
     gl = gold()
     rows = []
     tot = dict(tried=0, closed=0, grind=0, simp=0, steps=0, nested=0, hoist=0, hoistForall=0, lift=0,
-               thms=0, tac=0, hform=0, clusters=0, counted=0, deep=0, files_counted=0, files_deep=0, missing=0)
+               thms=0, tac=0, hform=0, clusters=0, counted=0, deep=0, distinct=0, distinctDeep=0, capped=0, files_counted=0, files_deep=0, missing=0)
     gold_total = gold_touched = 0
     sigma_ok = None
     for m, (c, d) in data.items():
@@ -72,15 +78,21 @@ def main():
             sigma_ok = sorted([x for x in cnt if {"Euclid", "Euler"} <= {s.split(".")[-1] for s in decls(x)}
                         and SIGMA.search(x["statement"].replace("\n", " ").strip())], key=lambda x: "2 ^ (" not in x["statement"])
         touched = []
-        for lemma, members in gl.get(m, []):
-            ms = {mm.split(".")[-1] for mm in members}
-            hit = any(len(ms & {s.split(".")[-1] for s in decls(x)}) >= 2 for x in cnt)
+        for lemma, groups in gl.get(m, {}).items():
+            hit = False
+            for members in groups:
+                ms = {mm.split(".")[-1] for mm in members}
+                need = min(2, len(ms))
+                hit = hit or (need > 0 and any(len(ms & {s.split(".")[-1] for s in decls(x)}) >= need for x in cnt))
             touched.append((lemma, hit))
         r = dict(corpus=c, module=m, seconds=d["seconds"], theorems=d["theorems"],
                  tactic=d["tacticTheorems"], hform=d["hform"], steps=sum(d["steps"].values()),
                  nested=d["nested"], hoist=d["hoist"], hoistForall=d["hoistForall"], lift=d["liftOuter"],
                  tried=d["closureTried"], closed=d["closedEither"], grind=d["closedGrind"],
                  simp=d["closedSimp"], clusters=d["clusters"], attempted=d["clustersAttempted"],
+                 distinct=len({" ".join(x["statement"].split()) for x in cnt}),
+                 distinctDeep=len({" ".join(x["statement"].split()) for x in cnt if not x.get("shallow")}),
+                 capped=d["clusters"] > d["clustersAttempted"],
                  counted=len(cnt), deep=sum(1 for x in cnt if not x.get("shallow")), a=sum(1 for x in cnt if x["route"] == "a"),
                  b=sum(1 for x in cnt if x["route"].startswith("b")),
                  gold=len(touched), goldTouched=sum(h for _, h in touched), elabErrors=d["elabErrors"])
@@ -92,7 +104,7 @@ def main():
         for k, k2 in [("tried", "tried"), ("closed", "closed"), ("grind", "grind"), ("simp", "simp"),
                       ("steps", "steps"), ("nested", "nested"), ("hoist", "hoist"),
                       ("hoistForall", "hoistForall"), ("lift", "lift"), ("thms", "theorems"),
-                      ("tac", "tactic"), ("hform", "hform"), ("clusters", "clusters"), ("counted", "counted"), ("deep", "deep")]:
+                      ("tac", "tactic"), ("hform", "hform"), ("clusters", "clusters"), ("counted", "counted"), ("deep", "deep"), ("distinct", "distinct"), ("distinctDeep", "distinctDeep"), ("capped", "capped")]:
             tot[k] += r[k2]
         tot["files_counted"] += 1 if r["counted"] > 0 else 0
         tot["files_deep"] += 1 if r["deep"] > 0 else 0
@@ -108,11 +120,12 @@ def main():
         print(f"{m:45} {r['theorems']:4} {r['hform']:3} {r['steps']:5} {r['nested']:4} "
               f"{r['closed']:4}/{r['tried']:<4} {r['clusters']:5} {r['counted']:4} {r['goldTouched']:2}/{r['gold']:<2} {r['seconds']:6.0f}")
     print()
-    print(f"24 files: {tot['thms']} theorems ({tot['tac']} tactic proofs), {tot['hform']} already in H-form")
+    print(f"{len(data) - 1} files: {tot['thms']} theorems ({tot['tac']} tactic proofs), {tot['hform']} already in H-form")
     print(f"steps: {tot['steps']}; nested {tot['nested']} (hoist {tot['hoist']}, hoist under ∀ {tot['hoistForall']}, lift {tot['lift']})")
     print(f"closure: {tot['closed']}/{tot['tried']} = {100*share:.1f}% (grind {tot['grind']}, simp {tot['simp']})")
     print(f"generalizations counted: {tot['counted']} of {tot['clusters']} clusters; files with one: {tot['files_counted']}")
     print(f"  not shallow (no lemma-free grind/simp closes them): {tot['deep']}; files with one: {tot['files_deep']}")
+    print(f"  distinct statements: {tot['distinct']} ({tot['distinctDeep']} not shallow); files that hit the cluster cap: {tot['capped']}")
     print(f"gold lemmas touched: {gold_touched}/{gold_total}; files missing: {tot['missing']}")
     print()
     print(f"stop rule 1 (Euclid-Euler sigma step): {'met' if c1 else 'MISSED'}"
@@ -122,6 +135,10 @@ def main():
     verdict = "continue to Stage B" if (c1 and c2 and c3 and tot["missing"] == 0) else (
         "incomplete" if tot["missing"] else "FAIL (stop rule)")
     print(f"Stage A: {verdict}")
+    if a.json:
+        rb = sum(r["b"] for _, m, r in rows if r and m != CAL)
+        json.dump(dict(tot, share=share, gold_touched=gold_touched, gold_total=gold_total, route_b=rb,
+                       stop1=c1, stop2=c2, stop3=c3, verdict=verdict), open(a.json, "w"), indent=1)
     if a.md:
         with open(a.md, "w") as f:
             f.write("| file | theorems | in H-form | steps | nested (hoist / ∀ / lift) | closed by one call | clusters | counted (a / b) | not shallow | gold touched |\n")

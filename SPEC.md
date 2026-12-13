@@ -368,7 +368,9 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - *FAIL* if the Stage A stop rule triggers, or (2) fails, or the gold-set recall or the "would keep" share is under 25%.
   - *INCONCLUSIVE* otherwise.
   - Reported, not judged: file size before and after, characters per step, how many steps needed a split, which proof route each lemma used.
-- **Status: OPEN (2026-12-13).** Stage A in progress.
+  - *Amendment* (2026-12-13, during the Stage A run; decided by the project owner): `Analysis.MeasureTheory.Section_1_2_1`, the largest file, was left out after its census had run for over an hour; the stop rule is applied to the other 23 files.
+- **Stage A result** (2026-12-13, [docs/E1.md](docs/E1.md)): **stop rule not triggered; continue to Stage B.** (1) The σ step is found and proved on Euclid–Euler (`(2 ^ k).Coprime y → σ 1 (2 ^ k * y) = (2 ^ (k + 1) - 1) * σ 1 y`, by lifting `Euclid`'s proof); (2) 15 of 23 files have a proved, covered non-trivial generalization (14 counting only those a lemma-free `grind`/`simp` cannot prove); (3) 55.8% of 3,675 existing steps close with one `grind [L]`/`simp [L]` call. Risk for Stage B: only 6 of 22 C1 gold lemmas are touched by the census's generalizations, against a recall bar of 50%.
+- **Status: OPEN (2026-12-13).** Stage A done; Stage B not started.
 
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.
