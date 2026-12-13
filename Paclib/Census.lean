@@ -1,0 +1,864 @@
+import Paclib.Generalize
+
+/-!
+# E1 Stage A: the have-factoring census
+
+For one file, re-elaborate it and collect *candidate propositions* with their contexts and proofs:
+
+* theorem statements (binders introduced),
+* `have` / `obtain` steps (`have h : T := …`, `obtain ⟨…⟩ : T := …`),
+* `calc` steps and compositions of up to 3 adjacent `=` steps.
+
+Then, without rewriting anything:
+
+1. **Closure test.** For every `have`/`obtain`/`calc` step: does one automation call close it in
+   its original context? `grind [L]`, then `simp [L]`, with `L` the lemma constants of the step's
+   original proof, at most `--heartbeats` (default 400,000) each.
+2. **Nested steps.** Every step inside another step's proof, classified as *hoist* (uses nothing
+   the outer proof introduced), *hoist under ∀* (uses at most 4 such variables), or *lift* (the
+   outer step becomes a lemma).
+3. **Anti-unification.** Candidates at different positions are anti-unified pairwise (within a
+   head bucket). Free variables are atoms; differing subterms become holes (at most 3). A
+   generalization is *non-trivial* if it is not a bare relation of holes and its two instances'
+   proofs use at least 2 distinct lemma constants. Generalizations are clustered by their shape;
+   each cluster is proved once, by (a) abstracting one instance's proof over the hole values (and
+   the hypotheses that mention them, which become hypotheses of the lemma) and re-checking it, or
+   (b) `intros; grind [L]` / `intros; simp [L]` on the same statement. Coverage of the other
+   instance (its statement is an instance of the lemma's conclusion) is checked by unification.
+
+Output: one JSON object per file (see `Census.run`).
+-/
+
+namespace Paclib.Census
+
+open Lean Meta Elab Term
+
+/-! ## Candidates -/
+
+structure Cand where
+  id : Nat
+  kind : String
+  decl : Name
+  /-- Source range of the step (or the declaration). -/
+  rng : Nat × Nat
+  line : Nat
+  ctx : ContextInfo
+  lctx : LocalContext
+  type : Expr
+  proof : Option Expr
+  lemmas : Array Name
+  /-- Id of the enclosing step, if this step is nested in another step's proof. -/
+  nestedIn : Option Nat := none
+  text : String := ""
+
+def trunc (s : String) (n : Nat) : String := String.ofList (s.toList.take n)
+
+/-- Plumbing constants that do not count as "lemmas used". -/
+def stopRoots : List String :=
+  ["Eq", "HEq", "Iff", "congr", "congrArg", "congrFun", "of_eq_true", "of_eq_false", "eq_self",
+   "eq_true", "eq_false", "propext", "id", "trivial", "True", "False", "absurd", "Not", "And", "Or",
+   "Exists", "letFun", "Function", "implies_congr", "forall_congr", "Classical", "Decidable", "rfl",
+   "ne_eq", "not_false_eq_true", "and_self", "Lean", "Ne", "PUnit", "Unit", "Subtype", "dite_congr",
+   "ite_congr", "eq_comm", "cast", "Bool", "Std", "instDecidableEqNat", "funext", "Quot", "Exists.intro",
+   "of_decide_eq_true", "Nat.le.refl", "le_refl", "le_rfl", "forall_const", "implies_true",
+   "Mathlib", "Aesop", "Linarith", "Mathlib.Tactic", "Batteries"]
+
+def isPlumbing (n : Name) : Bool :=
+  n.isInternal || (match n.getRoot with
+    | .str _ s => stopRoots.contains s
+    | _ => false) || stopRoots.contains n.toString ||
+  (n.toString.splitOn "_proof_").length > 1 || (n.toString.splitOn "_simp_").length > 1 ||
+  (n.toString.splitOn "match_").length > 1 || (n.toString.splitOn "._").length > 1
+
+/-- Theorem constants of `e` that count as lemmas (most frequent first, at most `cap`). -/
+def lemmaConsts (env : Environment) (e : Expr) (cap : Nat := 30) : Array Name := Id.run do
+  let mut counts : Std.HashMap Name Nat := {}
+  for c in e.getUsedConstants do
+    if isPlumbing c then continue
+    match env.find? c with
+    | some (.thmInfo _) => counts := counts.insert c (counts.getD c 0 + 1)
+    | _ => pure ()
+  -- getUsedConstants is a set; keep a stable order by name
+  let arr := counts.toArray.map (·.1) |>.qsort (fun a b => a.toString < b.toString)
+  return arr.extract 0 cap
+
+/-! ## Syntax helpers -/
+
+def slice (s : String) (a b : Nat) : String := String.Pos.Raw.extract s ⟨a⟩ ⟨b⟩
+
+def lineOf (fm : FileMap) (a : Nat) : Nat := (fm.toPosition ⟨a⟩).line
+
+partial def firstAtom (stx : Syntax) : String :=
+  match stx with
+  | .atom _ v => v
+  | .node _ _ args => (args.toList.map firstAtom).find? (· != "") |>.getD ""
+  | _ => ""
+
+def within (inner outer : Nat × Nat) : Bool :=
+  outer.1 ≤ inner.1 && inner.2 ≤ outer.2 && inner != outer
+
+/-- `have`, `obtain`, `suffices` tactics (by their first token). -/
+def isStepStx (stx : Syntax) : Bool :=
+  stx.isOfKind `null == false && ["have", "obtain", "suffices", "have'"].contains (firstAtom stx) &&
+    !stx.getKind.toString.startsWith "Lean.Parser.Term" && !(stx.getKind == `Lean.Parser.Tactic.tacticSeq1Indented)
+
+def isCalcStx (stx : Syntax) : Bool :=
+  stx.getKind == ``Lean.calcTactic || stx.getKind == ``Lean.calc
+
+partial def findNodes (p : Syntax → Bool) (stx : Syntax) (acc : Array Syntax := #[]) : Array Syntax :=
+  let acc := if p stx then acc.push stx else acc
+  stx.getArgs.foldl (fun acc s => findNodes p s acc) acc
+
+/-- The term after the first `:=` atom (at any depth, stopping at the first one found). -/
+partial def afterAssign? (stx : Syntax) : Option Syntax :=
+  let args := stx.getArgs
+  let rec go (i : Nat) : Option Syntax :=
+    if h : i < args.size then
+      let a := args[i]
+      if a.isAtom && a.getAtomVal == ":=" then args[i+1]?
+      else match afterAssign? a with
+        | some r => some r
+        | none => go (i + 1)
+    else none
+  go 0
+
+/-- The type in the first `typeSpec` (`: T`), or the term after a `:` atom. -/
+partial def typeSpec? (stx : Syntax) : Option Syntax :=
+  if stx.getKind == ``Lean.Parser.Term.typeSpec then stx[1]? else
+  let args := stx.getArgs
+  let rec go (i : Nat) : Option Syntax :=
+    if h : i < args.size then
+      let a := args[i]
+      if a.isAtom && a.getAtomVal == ":" then args[i+1]?
+      else if a.isAtom && a.getAtomVal == ":=" then none
+      else match typeSpec? a with
+        | some r => some r
+        | none => go (i + 1)
+    else none
+  go 0
+
+def rangeOf (stx : Syntax) : Option (Nat × Nat) :=
+  match stx.getPos? (canonicalOnly := true), stx.getTailPos? (canonicalOnly := true) with
+  | some a, some b => some (a.byteIdx, b.byteIdx)
+  | _, _ => none
+
+/-! ## Collecting candidates from a command's info nodes -/
+
+structure Nodes where
+  terms : Std.HashMap (Nat × Nat) (ContextInfo × TermInfo) := {}
+  tacs : Std.HashMap (Nat × Nat) (ContextInfo × TacticInfo) := {}
+  /-- Outermost tactic node starting at each position. -/
+  tacsAt : Std.HashMap Nat ((Nat × Nat) × ContextInfo × TacticInfo) := {}
+  steps : Array (ContextInfo × TacticInfo) := #[]
+  /-- The outermost `by` block of each declaration (its `mctxAfter` has every assignment). -/
+  roots : Std.HashMap Name (ContextInfo × TacticInfo) := {}
+
+def indexNodes (nodes : Array (ContextInfo × Info)) : Nodes := Id.run do
+  let mut n : Nodes := { terms := {}, tacs := {}, tacsAt := {}, steps := #[], roots := {} }
+  for (ctx, info) in nodes do
+    match info with
+    | .ofTermInfo ti =>
+      if let some r := rangeOf ti.stx then
+        unless n.terms.contains r do n := { n with terms := n.terms.insert r (ctx, ti) }
+    | .ofTacticInfo ti =>
+      if let some r := rangeOf ti.stx then
+        unless n.tacs.contains r do n := { n with tacs := n.tacs.insert r (ctx, ti) }
+        let better := match n.tacsAt.get? r.1 with
+          | some (r', _, _) => r.2 > r'.2
+          | none => true
+        if better && !ti.goalsBefore.isEmpty then n := { n with tacsAt := n.tacsAt.insert r.1 (r, ctx, ti) }
+      if isStepStx ti.stx || isCalcStx ti.stx then
+        n := { n with steps := n.steps.push (ctx, ti) }
+      if ti.stx.getKind == ``Lean.Parser.Term.byTactic then
+        if let some d := ctx.parentDecl? then
+          unless n.roots.contains d do n := { n with roots := n.roots.insert d (ctx, ti) }
+    | _ => pure ()
+  return n
+
+/-- Instantiate `e` with the first of the given metavariable contexts that leaves no mvar. -/
+def instWith (ctx : ContextInfo) (lctx : LocalContext) (mctxs : List MetavarContext) (e : Expr) :
+    IO (Option Expr) := do
+  for m in mctxs do
+    let r ← try
+        ({ ctx with mctx := m } : ContextInfo).runMetaM lctx do
+          let v ← instantiateMVars e
+          return if v.hasExprMVar || v.hasSorry then none else some v
+      catch _ => pure none
+    if r.isSome then return r
+  return none
+
+/-- The elaborated proof (and its local context) of a proof syntax node. -/
+def proofOf (n : Nodes) (stx : Syntax) (mctxs : List MetavarContext) :
+    IO (Option (ContextInfo × LocalContext × Option Expr × Option Expr)) := do
+  let some r := rangeOf stx | return none
+  if stx.getKind == ``Lean.Parser.Term.byTactic then
+    -- the `by` node itself, or (when `have … := by` moved the block into `case body`) the
+    -- outermost tactic node at the start of its tactic sequence
+    let inner := (stx[1]? >>= rangeOf).map (·.1)
+    let some (ctx, ti) := n.tacs.get? r <|> (inner >>= n.tacsAt.get?).map (·.2) | return none
+    let some g := ti.goalsBefore.head? | return none
+    let some d := ti.mctxBefore.findDecl? g | return none
+    let ty ← instWith ctx d.lctx [ti.mctxBefore] d.type
+    let pf ← instWith ctx d.lctx (ti.mctxAfter :: mctxs) (mkMVar g)
+    return some ({ ctx with mctx := ti.mctxAfter }, d.lctx, ty, pf)
+  else
+    let some (ctx, ti) := n.terms.get? r | return none
+    let pf ← instWith ctx ti.lctx (ctx.mctx :: mctxs) ti.expr
+    let ty ← match ti.expectedType? with
+      | some t => instWith ctx ti.lctx (ctx.mctx :: mctxs) t
+      | none => pure none
+    return some (ctx, ti.lctx, ty, pf)
+
+/-! ## Anti-unification (syntactic; free variables are atoms) -/
+
+structure AUSt where
+  holes : Array (Expr × Expr) := #[]
+  bad : Bool := false
+
+def explicitMask (env : Environment) (c : Name) (n : Nat) : Array Bool := Id.run do
+  let some ci := env.find? c | return Array.replicate n true
+  let mut t := ci.type
+  let mut out := #[]
+  for _ in [0:n] do
+    match t with
+    | .forallE _ _ b bi => out := out.push bi.isExplicit; t := b
+    | _ => out := out.push true
+  return out
+
+partial def au (env : Environment) (a b : Expr) : StateM AUSt Expr := do
+  let a := a.consumeMData
+  let b := b.consumeMData
+  if a == b then return a
+  let hole : StateM AUSt Expr := do
+    if a.hasLooseBVars || b.hasLooseBVars then
+      modify fun s => { s with bad := true }
+      return a
+    let st ← get
+    match st.holes.findIdx? (fun (x, y) => x == a && y == b) with
+    | some i => return Generalize.mkPlaceholder i
+    | none =>
+      set { st with holes := st.holes.push (a, b) }
+      return Generalize.mkPlaceholder st.holes.size
+  match a, b with
+  | .forallE n d1 b1 bi, .forallE _ d2 b2 _ => return .forallE n (← au env d1 d2) (← au env b1 b2) bi
+  | .lam n d1 b1 bi, .lam _ d2 b2 _ => return .lam n (← au env d1 d2) (← au env b1 b2) bi
+  | .app .., .app .. =>
+    let fa := a.getAppFn
+    let fb := b.getAppFn
+    let xs := a.getAppArgs
+    let ys := b.getAppArgs
+    if xs.size != ys.size then return ← hole
+    let sameHead := match fa, fb with
+      | .const c _, .const d _ => c == d
+      | .fvar x, .fvar y => x == y
+      | _, _ => false
+    if !sameHead then return ← hole
+    let mask := match fa with
+      | .const c _ => explicitMask env c xs.size
+      | _ => Array.replicate xs.size true
+    let mut args := #[]
+    for i in [0:xs.size] do
+      if mask[i]! then args := args.push (← au env xs[i]! ys[i]!)
+      else args := args.push xs[i]!
+    return mkAppN fa args
+  | _, _ => hole
+
+/-- Head key for bucketing: the head constant, and for a relation the head of its first explicit
+argument. -/
+def headKey (env : Environment) (e : Expr) : String :=
+  let e := e.consumeMData
+  let f := e.getAppFn
+  match f with
+  | .const c _ =>
+    let xs := e.getAppArgs
+    let mask := explicitMask env c xs.size
+    let firstExplicit := (List.range xs.size).find? (fun i => mask[i]!)
+    let sub := match firstExplicit with
+      | some i => match xs[i]!.getAppFn.consumeMData with
+        | .const d _ => d.toString
+        | .fvar _ => "fvar"
+        | _ => "other"
+      | none => ""
+    s!"{c}/{sub}"
+  | .forallE .. => "forall"
+  | .fvar _ => "fvar"
+  | _ => "other"
+
+/-- A bare relation of holes, or a hole: no structure to share. -/
+def bareRelation (env : Environment) (g : Expr) : Bool :=
+  (Generalize.placeholder? g).isSome ||
+  (match g.getAppFn with
+   | .const c _ =>
+     let xs := g.getAppArgs
+     let mask := explicitMask env c xs.size
+     (List.range xs.size).all fun i => !mask[i]! || (Generalize.placeholder? xs[i]!).isSome
+   | _ => false)
+
+/-! ## Running tactics in a candidate's context -/
+
+def localInstancesOf (lctx : LocalContext) : MetaM LocalInstances := do
+  withLCtx lctx #[] do
+    let mut out : LocalInstances := #[]
+    for d in lctx do
+      if d.isImplementationDetail then continue
+      if let some c ← isClass? d.type then out := out.push { className := c, fvar := d.toExpr }
+    return out
+
+/-- Run tactic `text` on goal `type` in `lctx`. True iff it closes the goal without errors. -/
+def closes (ctx : ContextInfo) (lctx : LocalContext) (type : Expr) (text : String)
+    (heartbeats : Nat) : IO (Bool × String) := do
+  let env := ctx.env
+  let stx ← match Parser.runParserCategory env `tactic text with
+    | .ok s => pure s
+    | .error e => return (false, s!"parse: {e}")
+  try
+    ctx.runMetaM lctx do
+      let insts ← localInstancesOf lctx
+      withLCtx lctx insts do
+        withTheReader Core.Context (fun c => { c with maxHeartbeats := heartbeats * 1000 }) do
+          Core.withCurrHeartbeats do
+            let g ← mkFreshExprMVar type
+            let msgs ← Core.getMessageLog
+            Core.resetMessageLog
+            try
+              let rest ← Term.TermElabM.run' (ctx := { declName? := ctx.parentDecl? }) do
+                Term.withoutErrToSorry do
+                  Tactic.run g.mvarId! (Tactic.evalTactic stx)
+              let log ← Core.getMessageLog
+              if log.hasErrors then
+                let m ← (log.toList.filter (·.severity == .error)).head!.toString
+                return (false, "error: " ++ trunc m 200)
+              if !rest.isEmpty then return (false, "goals left")
+              let v ← instantiateMVars g
+              if v.hasSorry || v.hasExprMVar then return (false, "sorry or mvars")
+              return (true, "")
+            finally Core.setMessageLog msgs
+  catch ex => return (false, trunc (toString ex) 200)
+
+def nameList (ls : Array Name) : String :=
+  ", ".intercalate (ls.toList.map fun n => "_root_." ++ n.toString)
+
+def withLemmas (tac : String) (ls : Array Name) : String :=
+  if ls.isEmpty then tac else s!"{tac} [{nameList ls}]"
+
+/-- The lemmas of `ls` that `grind` accepts as parameters (some have no usable E-matching pattern,
+and one such lemma makes the whole call fail). Tested once each, on the goal `True`. -/
+def grindable (cache : IO.Ref (Std.HashMap Name Bool)) (ctx : ContextInfo) (ls : Array Name) :
+    IO (Array Name) := do
+  let mut out := #[]
+  for l in ls do
+    let ok ← match (← cache.get).get? l with
+      | some b => pure b
+      | none => do
+        let (b, _) ← closes ctx {} (mkConst ``True) (withLemmas "grind" #[l]) 20000
+        cache.modify (·.insert l b)
+        pure b
+    if ok then out := out.push l
+  return out
+
+/-! ## Generalization: lift an instance's proof over the hole values -/
+
+/-- Replace `v` by `y` in `e` (an fvar by `replaceFVar`, anything else by `kabstract`). -/
+def replaceVal (e v y : Expr) : MetaM Expr := do
+  if v.isFVar then return e.replaceFVar v y
+  let a ← kabstract e v
+  return a.instantiate1 y
+
+structure Lifted where
+  type : Expr
+  proof : Option Expr
+  hyps : Nat
+  params : Nat
+  deriving Inhabited
+
+/-- Build the lifted statement (and proof, if it checks) of instance `c` with hole values `vs`.
+Runs in `c`'s context. -/
+def lift (c : Cand) (vs : Array Expr) (heartbeats : Nat) : IO (Option Lifted × String) := do
+  let some p := c.proof | return (none, "no proof term")
+  try
+    c.ctx.runMetaM c.lctx do
+      let insts ← localInstancesOf c.lctx
+      withLCtx c.lctx insts do
+      withTheReader Core.Context (fun cc => { cc with maxHeartbeats := heartbeats * 1000 }) do
+      Core.withCurrHeartbeats do
+        -- replace compound values before variables (a variable may occur inside a compound value)
+        let order := (Array.range vs.size).qsort fun i j =>
+          (!vs[i]!.isFVar && vs[j]!.isFVar) || (vs[i]!.isFVar == vs[j]!.isFVar && vs[i]!.approxDepth > vs[j]!.approxDepth)
+        let vs := order.map (vs[·]!)
+        let tys ← vs.mapM inferType
+        let names := (Array.range vs.size).map fun i => Name.mkSimple s!"y{i+1}"
+        withLocalDeclsDND (names.zip tys) fun ys => do
+          let mut t := c.type
+          let mut pf0 := p
+          for i in [0:vs.size] do
+            t ← replaceVal t vs[i]! ys[i]!
+            pf0 ← replaceVal pf0 vs[i]! ys[i]!
+          let used := (collectFVars {} pf0).fvarIds
+          -- hypotheses the proof uses whose types mention a hole value
+          let mut hypDecls : Array (Name × Expr) := #[]
+          let mut replaced : Array FVarId := #[]
+          for d in c.lctx do
+            if !used.contains d.fvarId || d.isImplementationDetail then continue
+            if !(← isProp d.type) then continue
+            let mut ht := d.type
+            for i in [0:vs.size] do ht ← replaceVal ht vs[i]! ys[i]!
+            if ht != d.type then
+              hypDecls := hypDecls.push (d.userName, ht)
+              replaced := replaced.push d.fvarId
+          withLocalDeclsDND hypDecls fun hs => do
+            let mut pf := pf0
+            for i in [0:replaced.size] do pf := pf.replaceFVar (mkFVar replaced[i]!) hs[i]!
+            -- the other free variables become parameters, in context order
+            let mut fvs := (collectFVars {} pf).fvarIds ++ (collectFVars {} t).fvarIds
+            for h in hs do fvs := fvs ++ (collectFVars {} (← inferType h)).fvarIds
+            let mut seen : Std.HashSet FVarId := {}
+            let mut todo := fvs
+            while !todo.isEmpty do
+              let f := todo.back!
+              todo := todo.pop
+              if seen.contains f then continue
+              seen := seen.insert f
+              if let some d := c.lctx.find? f then
+                todo := todo ++ (collectFVars {} d.type).fvarIds
+                if let some v := d.value? then todo := todo ++ (collectFVars {} v).fvarIds
+            let params := c.lctx.foldl (init := #[]) fun acc d =>
+              if seen.contains d.fvarId && !replaced.contains d.fvarId && !d.isImplementationDetail
+              then acc.push d.toExpr else acc
+            let ys' := ys.filter fun y => seen.contains y.fvarId! || true
+            let all := params ++ ys' ++ hs
+            let lt ← mkForallFVars all t
+            let lp ← mkLambdaFVars all pf
+            let ok ← try
+                Meta.check lp
+                isDefEq (← inferType lp) lt
+              catch _ => pure false
+            let lt ← instantiateMVars lt
+            if lt.hasLooseBVars || lt.hasFVar then return (none, "statement not closed")
+            return (some { type := lt, proof := if ok then some lp else none, hyps := hs.size,
+                           params := params.size }, if ok then "" else "proof does not re-check")
+  catch ex => return (none, trunc (toString ex) 200)
+
+/-- Is `c`'s statement an instance of the conclusion of the closed statement `lt`? -/
+def covers (c : Cand) (lt : Expr) : IO Bool := do
+  try
+    c.ctx.runMetaM c.lctx do
+      let insts ← localInstancesOf c.lctx
+      withLCtx c.lctx insts do
+        let (_, _, concl) ← forallMetaTelescope lt
+        isDefEq concl c.type
+  catch _ => return false
+
+def ppIn (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO String := do
+  try ctx.runMetaM lctx do return toString (← ppExpr e)
+  catch _ => return toString e
+
+/-! ## The census of one file -/
+
+structure Cfg where
+  /-- In the units of the `maxHeartbeats` option (×1000 internal heartbeats). -/
+  heartbeats : Nat := 400000
+  maxProve : Nat := 300
+  /-- Budget for route (b) and the shallowness check (same units as `heartbeats`). -/
+  proveHeartbeats : Nat := 100000
+  closure : Bool := true
+
+def jsonRange (src : String) (r : Nat × Nat) : Json :=
+  let fm := FileMap.ofString src
+  Json.mkObj [("line", lineOf fm (r.1)), ("endLine", lineOf fm (r.2))]
+
+/-- Collect the candidates of one command. -/
+def collect (env : Environment) (nodes : Array (ContextInfo × Info)) (src : String) (fm : FileMap)
+    (newThms : Array Name) (startId : Nat) : IO (Array Cand) := do
+  let n := indexNodes nodes
+  let mut out : Array Cand := #[]
+  let mut nextId := startId
+  let rootM : Name → List MetavarContext := fun d => match n.roots.get? d with
+    | some (_, ti) => [ti.mctxAfter]
+    | none => []
+  -- theorem statements
+  for thm in newThms do
+    let some ci := env.find? thm | continue
+    let some (ctx0, _) := nodes[0]? | continue
+    let ctx := { ctx0 with env, ngen := { namePrefix := `census ++ (Name.mkNum .anonymous nextId) } }
+    let r ← try
+        ctx.runMetaM {} do
+          forallTelescope ci.type fun xs body => do
+            let pf := ci.value?.map fun v => v.beta xs
+            return some ((← getLCtx), body, pf)
+      catch _ => pure none
+    let some (lctx, body, pf) := r | continue
+    let pos := (match n.roots.get? thm with
+      | some (_, ti) => rangeOf ti.stx
+      | none => none).getD (0, 0)
+    out := out.push { id := nextId, kind := "theorem", decl := thm, rng := pos, line := lineOf fm (pos.1),
+                      ctx, lctx, type := body, proof := pf,
+                      lemmas := pf.map (lemmaConsts env) |>.getD #[] }
+    nextId := nextId + 1
+  -- have / obtain steps
+  let mut stepRanges : Array ((Nat × Nat) × Nat) := #[]
+  let mut seenStarts : Std.HashSet Nat := {}
+  for (ctx, ti) in n.steps do
+    let k := ti.stx.getKind
+    let some decl := ctx.parentDecl? | continue
+    let some rng := rangeOf ti.stx | continue
+    if seenStarts.contains rng.1 then continue
+    seenStarts := seenStarts.insert rng.1
+    let line := lineOf fm (rng.1)
+    let text := (slice src rng.1 rng.2)
+    if isCalcStx ti.stx then
+      -- calc steps: `term := proof`
+      let steps := findNodes (fun s => s.getKind == ``Lean.calcFirstStep || s.getKind == ``Lean.calcStep) ti.stx
+      let mut prev : Array (Expr × Option Expr) := #[]
+      let mut prevC : Array (ContextInfo × LocalContext) := #[]
+      let mut prevR : Array (Nat × Nat) := #[]
+      for st in steps do
+        let some pfStx := afterAssign? st | continue
+        let some relStx := st[0]? | continue
+        let some relRng := rangeOf relStx | continue
+        let some srng := rangeOf st | continue
+        let relTy ← match n.terms.get? relRng with
+          | some (c, t) => instWith c t.lctx (c.mctx :: ti.mctxAfter :: rootM decl) t.expr
+          | none => pure none
+        let some (pctx, plctx, ety, pf) ← proofOf n pfStx (ti.mctxAfter :: rootM decl) | continue
+        let some ty := relTy <|> ety | continue
+        out := out.push { id := nextId, kind := "calc", decl, rng := srng, line := lineOf fm (srng.1),
+                          ctx := pctx, lctx := plctx, type := ty, proof := pf,
+                          lemmas := pf.map (lemmaConsts env) |>.getD #[],
+                          text := (slice src srng.1 srng.2) }
+        nextId := nextId + 1
+        prev := prev.push (ty, pf)
+        prevC := prevC.push (pctx, plctx)
+        prevR := prevR.push srng
+      -- compositions of 2 and 3 adjacent `=` steps
+      for len in [2, 3] do
+        for i in [0:prev.size] do
+          if i + len > prev.size then continue
+          let seg := prev.extract i (i + len)
+          let some (c0, l0) := prevC[i]? | continue
+          let r ← try
+              c0.runMetaM l0 do
+                let mut acc := seg[0]!.1
+                let mut accP := seg[0]!.2
+                for j in [1:seg.size] do
+                  let (t, p) := seg[j]!
+                  let some (_, a, _) := acc.eq? | return none
+                  let some (_, _, c) := t.eq? | return none
+                  let newT ← mkEq a c
+                  accP ← match accP, p with
+                    | some p1, some p2 => (do return some (← mkEqTrans p1 p2)) <|> pure none
+                    | _, _ => pure none
+                  acc := newT
+                return some (acc, accP)
+            catch _ => pure none
+          if let some (t, p) := r then
+            out := out.push { id := nextId, kind := s!"calc{len}", decl, rng := (prevR[i]!.1, prevR[i + len - 1]!.2),
+                              line := lineOf fm (prevR[i]!.1), ctx := c0, lctx := l0, type := t, proof := p,
+                              lemmas := p.map (lemmaConsts env) |>.getD #[] }
+            nextId := nextId + 1
+      continue
+    -- have / obtain
+    let some pfStx := afterAssign? ti.stx | continue
+    let some (pctx, plctx, ety, pf) ← proofOf n pfStx (ti.mctxAfter :: rootM decl) | continue
+    let tyStx? := typeSpec? ti.stx
+    let ty ← match tyStx? >>= rangeOf >>= n.terms.get? with
+      | some (c, t) => instWith c t.lctx (c.mctx :: ti.mctxAfter :: rootM decl) t.expr
+      | none => pure none
+    let some ty := ty <|> ety | continue
+    let kind := match firstAtom ti.stx with
+      | "obtain" => "obtain" | "suffices" => "suffices" | _ => "have"
+    out := out.push { id := nextId, kind, decl, rng, line, ctx := pctx, lctx := plctx, type := ty,
+                      proof := pf, lemmas := pf.map (lemmaConsts env) |>.getD #[], text }
+    stepRanges := stepRanges.push (rng, nextId)
+    nextId := nextId + 1
+  -- nesting: the innermost enclosing have/obtain step of each candidate
+  let owners := stepRanges
+  out := out.map fun c =>
+    if c.kind == "theorem" then c else
+    let encl := owners.filter (fun (r, i) => within c.rng r && i != c.id)
+    match encl.foldl (init := none) (fun (best : Option ((Nat × Nat) × Nat)) x =>
+        match best with
+        | none => some x
+        | some b => if within x.1 b.1 then some x else some b) with
+    | some (_, i) => { c with nestedIn := some i }
+    | none => c
+  return out
+
+end Paclib.Census
+
+namespace Paclib.Census
+
+open Lean Meta Elab
+
+/-! ## H-form (syntactic) -/
+
+def automation : List String :=
+  ["grind", "grind?", "simp", "simp?", "simp_all", "simp_all?", "omega", "ring", "ring_nf", "linarith",
+   "nlinarith", "positivity", "norm_num", "decide", "rw", "rwa", "aesop", "exact?", "tauto", "trivial",
+   "rfl", "simpa", "exact_mod_cast", "norm_cast", "push_cast", "gcongr", "bound", "fun_prop", "continuity",
+   "measurability", "contradiction", "assumption", "subst", "infer_instance", "native_decide", "field_simp",
+   "linear_combination", "polyrith", "abel", "group", "noncomm_ring", "exact", "apply", "refine", "use",
+   "exists", "constructor", "left", "right", "nlinarith!", "ext", "congr", "funext"]
+
+def firstWord (s : String) : String :=
+  ((String.ofList (s.toList.dropWhile Char.isWhitespace)).splitOn " ").head!.splitOn "\n" |>.head! |>.replace "[" "" |>.replace "(" ""
+
+/-- Tactics of a `by` block (top level of its sequence), as text. -/
+def seqItems (src : String) (by_ : Syntax) : Array String :=
+  let seq := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
+    s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) by_
+  match seq[0]? with
+  | none => #[]
+  | some sq =>
+    let items := (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+    items.map fun it => ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+
+/-- One closing call: optional `intro`/`rintro`, then one automation call (or a short `exact`),
+`;`/`<;>` not allowed. -/
+def oneCall (items : Array String) : Bool :=
+  let items := items.filter (fun t => !(firstWord t == "intro" || firstWord t == "rintro" || firstWord t == "intros"))
+  items.size == 1 && (let t := String.ofList ((items[0]!.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse
+    let w := firstWord t
+    !((t.splitOn ";").length > 1) && !((t.splitOn "<;>").length > 1) && !((t.splitOn "\n").length > 1 && w != "simp" && w != "grind" && w != "rw" && w != "norm_num" && w != "simp_all") &&
+    automation.contains w && (if w == "exact" || w == "apply" || w == "refine" || w == "use" then t.length ≤ 106 else true))
+
+def stepProofOk (src : String) (stx : Syntax) : Bool :=
+  match afterAssign? stx with
+  | none => false
+  | some p =>
+    if p.getKind == ``Lean.Parser.Term.byTactic then oneCall (seqItems src p)
+    else match rangeOf p with
+      | some (a, b) => (slice src a b).length ≤ 100
+      | none => false
+
+/-! ## Driver -/
+
+def collectNodes (trees : PersistentArray InfoTree) : IO (Array (ContextInfo × Info)) := do
+  let acc ← IO.mkRef #[]
+  for t in trees do
+    t.visitM' (preNode := fun ctx info _ => do acc.modify (·.push (ctx, info)); return true)
+  acc.get
+
+structure Stats where
+  theorems : Nat := 0
+  tacticTheorems : Nat := 0
+  hform : Nat := 0
+  steps : Std.HashMap String Nat := {}
+  nested : Nat := 0
+  hoist : Nat := 0
+  hoistForall : Nat := 0
+  liftOuter : Nat := 0
+  closureTried : Nat := 0
+  closedGrind : Nat := 0
+  closedSimp : Nat := 0
+  closedEither : Nat := 0
+
+def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : IO Json := do
+  let t0 ← IO.monoMsNow
+  let src ← IO.FS.readFile path
+  let fm := FileMap.ofString src
+  let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat)
+  let inputCtx := Parser.mkInputContext src path.toString
+  let (header, parserState, messages) ← Parser.parseHeader inputCtx
+  let (env, messages) ← processHeader header opts messages inputCtx (trustLevel := 1024)
+    (mainModule := module)
+  if messages.hasErrors then
+    for m in messages.toList do IO.eprintln (← m.toString)
+    throw (IO.userError s!"failed to import the header of {path}")
+  let cmdState := { Command.mkState env messages opts with infoState := { enabled := true } }
+  let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
+  let mut cands : Array Cand := #[]
+  let mut stats : Stats := {}
+  let mut hformRecs : Array Json := #[]
+  let mut errs := 0
+  repeat
+    let envBefore := st.commandState.env
+    let (done, st') ← (Frontend.processCommand { inputCtx }).run st
+    st := st'
+    let envAfter := st.commandState.env
+    let newThms := envAfter.constants.map₂.foldl (init := #[]) fun acc n ci =>
+      if ci matches .thmInfo _ && !n.isInternal && !envBefore.constants.map₂.contains n then
+        acc.push n else acc
+    errs := errs + (st.commandState.messages.reportedPlusUnreported.toList.filter
+      (·.severity == .error)).length
+    if !newThms.isEmpty then
+      let nodes ← collectNodes st.commandState.infoState.trees
+      let cs ← collect envAfter nodes src fm newThms cands.size
+      cands := cands ++ cs
+      -- H-form of each theorem with a tactic proof
+      let idx := indexNodes nodes
+      for thm in newThms do
+        stats := { stats with theorems := stats.theorems + 1 }
+        let some (_, root) := idx.roots.get? thm | continue
+        stats := { stats with tacticTheorems := stats.tacticTheorems + 1 }
+        let items := seqItems src root.stx
+        let seq := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
+          s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) root.stx
+        let itemStx := match seq[0]? with
+          | some sq => (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+          | none => #[]
+        let nestedHere := cs.any fun c => c.decl == thm && c.nestedIn.isSome
+        let mut ok := !nestedHere && !items.isEmpty
+        let mut why := if nestedHere then "nested step" else ""
+        for i in [0:itemStx.size] do
+          let it := itemStx[i]!
+          let k := it.getKind
+          let last := i + 1 == itemStx.size
+          let w := firstWord (items[i]?.getD "")
+          if isStepStx it || w == "have" || w == "obtain" then
+            if !stepProofOk src it then ok := false; if why == "" then why := s!"step not one call (line {lineOf fm ((rangeOf it).map (·.1) |>.getD 0)})"
+          else if w == "set" || w == "let" || w == "intro" || w == "rintro" || w == "intros" then pure ()
+          else if last then
+            let lastOk := if w == "show" then
+                (match afterAssign? it <|> (findNodes (fun s => s.getKind == ``Lean.Parser.Term.byTactic) it)[0]? with
+                 | some p => p.getKind != ``Lean.Parser.Term.byTactic || oneCall (seqItems src p)
+                 | none => true)
+              else oneCall #[items[i]!]
+            if !lastOk then ok := false; if why == "" then why := "final step not one call"
+          else
+            ok := false; if why == "" then why := s!"non-step tactic `{w}`"
+        if ok then stats := { stats with hform := stats.hform + 1 }
+        hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", ok), ("why", why)])
+    st := { st with commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
+    if done then break
+  -- step statistics, nesting
+  let byId : Std.HashMap Nat Cand := cands.foldl (fun m c => m.insert c.id c) {}
+  let mut nestedRecs : Array Json := #[]
+  for c in cands do
+    if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" then continue
+    stats := { stats with steps := stats.steps.insert c.kind (stats.steps.getD c.kind 0 + 1) }
+    if let some o := c.nestedIn then
+      let some oc := byId.get? o | continue
+      let outerF : Std.HashSet FVarId := oc.lctx.foldl (fun s d => s.insert d.fvarId) {}
+      let mut used := (collectFVars {} c.type).fvarIds
+      if let some p := c.proof then used := used ++ (collectFVars {} p).fvarIds
+      let extra := (used.filter (!outerF.contains ·)).toList.eraseDups
+      let cls := if extra.isEmpty then "hoist" else if extra.length ≤ 4 then "hoistForall" else "lift"
+      stats := { stats with nested := stats.nested + 1,
+                            hoist := stats.hoist + (if cls == "hoist" then 1 else 0),
+                            hoistForall := stats.hoistForall + (if cls == "hoistForall" then 1 else 0),
+                            liftOuter := stats.liftOuter + (if cls == "lift" then 1 else 0) }
+      nestedRecs := nestedRecs.push (Json.mkObj [("decl", toString c.decl), ("line", c.line),
+        ("kind", c.kind), ("outerLine", oc.line), ("class", cls), ("extra", extra.length)])
+  -- closure test
+  let mut closureRecs : Array Json := #[]
+  let gcache ← IO.mkRef ({} : Std.HashMap Name Bool)
+  if cfg.closure then
+    for c in cands do
+      if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" then continue
+      let gl ← grindable gcache c.ctx c.lemmas
+      let g ← closes c.ctx c.lctx c.type (withLemmas "grind" gl) cfg.heartbeats
+      let s ← if g.1 then pure (false, "") else closes c.ctx c.lctx c.type (withLemmas "simp" c.lemmas) cfg.heartbeats
+      stats := { stats with closureTried := stats.closureTried + 1,
+                            closedGrind := stats.closedGrind + (if g.1 then 1 else 0),
+                            closedSimp := stats.closedSimp + (if s.1 then 1 else 0),
+                            closedEither := stats.closedEither + (if g.1 || s.1 then 1 else 0) }
+      closureRecs := closureRecs.push (Json.mkObj [("decl", toString c.decl), ("line", c.line),
+        ("kind", c.kind), ("lemmas", c.lemmas.size), ("grind", g.1), ("simp", s.1),
+        ("grindErr", trunc g.2 120)])
+  -- anti-unification
+  let mut buckets : Std.HashMap String (Array Nat) := {}
+  for i in [0:cands.size] do
+    let some ci := cands[i]? | continue
+    let k := headKey env ci.type
+    buckets := buckets.insert k ((buckets.getD k #[]).push i)
+  let overlap (a b : Nat × Nat) : Bool :=
+    a == b || within a b || within b a || (a.1 < b.2 && b.1 < a.2)
+  let mut pairs := 0
+  let mut nontrivial := 0
+  let mut clusters : Std.HashMap String (Array (Nat × Nat × Array (Expr × Expr))) := {}
+  let mut order : Array String := #[]
+  for (_, is) in buckets.toList do
+    for x in [0:is.size] do
+      for y in [x+1:is.size] do
+        if pairs ≥ 300000 then break
+        let some a := cands[is[x]!]? | continue
+        let some b := cands[is[y]!]? | continue
+        if a.decl == b.decl && overlap a.rng b.rng then continue
+        pairs := pairs + 1
+        let (g, s) := (au env a.type b.type).run {}
+        if s.bad || s.holes.size > 3 || bareRelation env g then continue
+        if (a.lemmas ++ b.lemmas).toList.eraseDups.length < 2 then continue
+        nontrivial := nontrivial + 1
+        let key := toString g
+        if !clusters.contains key then order := order.push key
+        clusters := clusters.insert key ((clusters.getD key #[]).push (a.id, b.id, s.holes))
+  -- prove clusters, largest first
+  -- most instances first, then fewest holes
+  let ninst (k : String) : Nat := ((clusters.getD k #[]).foldl (fun acc (i, j, _) => acc.push i |>.push j) #[]).toList.eraseDups.length
+  let nholes (k : String) : Nat := match (clusters.getD k #[])[0]? with
+    | some (_, _, h) => h.size
+    | none => 0
+  let sorted := order.qsort fun k1 k2 => ninst k1 > ninst k2 || (ninst k1 == ninst k2 && nholes k1 < nholes k2)
+  let mut clusterRecs : Array Json := #[]
+  let mut provedA := 0
+  let mut provedB := 0
+  let mut coveredN := 0
+  let mut renamingN := 0
+  let mut deepN := 0
+  for key in sorted.extract 0 cfg.maxProve do
+    let ps := clusters.getD key #[]
+    let (ia, ib, holes) := ps[0]!
+    let some a := byId.get? ia | continue
+    let some b := byId.get? ib | continue
+    let isRen := holes.all fun (x, y) => x.isFVar && y.isFVar
+    let insts := (ps.foldl (fun acc (i, j, _) => acc.push i |>.push j) #[]).toList.eraseDups
+    let mut route := "none"
+    let mut stmt := ""
+    let mut covered := false
+    let mut reason := ""
+    let mut hyps := 0
+    let (la, ra) ← lift a (holes.map (·.1)) cfg.heartbeats
+    let (lb, rb) ← if la.bind (·.proof) |>.isSome then pure (none, "") else lift b (holes.map (·.2)) cfg.heartbeats
+    let pick := if la.bind (·.proof) |>.isSome then some (a, b, la.get!)
+      else if lb.bind (·.proof) |>.isSome then some (b, a, lb.get!)
+      else match la, lb with
+        | some l, _ => some (a, b, l)
+        | none, some l => some (b, a, l)
+        | none, none => none
+    match pick with
+    | none => reason := s!"{ra} / {rb}"
+    | some (src', other, l) =>
+      stmt ← ppIn src'.ctx {} l.type
+      hyps := l.hyps
+      covered ← covers other l.type
+      if l.proof.isSome then route := "a"
+      else
+        let ls := (a.lemmas ++ b.lemmas).toList.eraseDups.toArray
+        let gl ← grindable gcache src'.ctx ls
+        let g ← closes src'.ctx {} l.type ("(intros; " ++ withLemmas "grind" gl ++ ")") cfg.proveHeartbeats
+        if g.1 then route := "b-grind"
+        else
+          let s ← closes src'.ctx {} l.type ("(intros; " ++ withLemmas "simp" ls ++ ")") cfg.proveHeartbeats
+          if s.1 then route := "b-simp" else reason := (ra ++ " / " ++ trunc g.2 100)
+    -- shallow: the lemma's statement is closed by one automation call with no lemma list
+    let mut shallow := false
+    if route != "none" && covered then
+      if let some (src', _, l) := pick then
+        let g ← closes src'.ctx {} l.type "(intros; grind)" cfg.proveHeartbeats
+        shallow := g.1 || (← closes src'.ctx {} l.type "(intros; simp)" cfg.proveHeartbeats).1
+    if route != "none" && covered && !shallow then deepN := deepN + 1
+    if route == "a" && covered then provedA := provedA + 1
+    if route.startsWith "b" && covered then provedB := provedB + 1
+    if covered then coveredN := coveredN + 1
+    if isRen then renamingN := renamingN + 1
+    let instJ := insts.filterMap fun i => (byId.get? i).map fun c =>
+      Json.mkObj [("decl", toString c.decl), ("kind", c.kind), ("line", c.line)]
+    clusterRecs := clusterRecs.push (Json.mkObj [("pairs", ps.size), ("instances", Json.arr instJ.toArray),
+      ("holes", holes.size), ("renaming", isRen), ("route", route), ("covered", covered),
+      ("hyps", hyps), ("shallow", shallow), ("statement", stmt), ("reason", trunc reason 160)])
+  let stepsJ := Json.mkObj (stats.steps.toList.map fun (k, v) => (k, toJson v))
+  return Json.mkObj [
+    ("module", toString module), ("elabErrors", errs),
+    ("seconds", toJson (Float.ofNat ((← IO.monoMsNow) - t0) / 1000)),
+    ("theorems", stats.theorems), ("tacticTheorems", stats.tacticTheorems), ("hform", stats.hform),
+    ("steps", stepsJ), ("candidates", cands.size),
+    ("nested", stats.nested), ("hoist", stats.hoist), ("hoistForall", stats.hoistForall), ("liftOuter", stats.liftOuter),
+    ("closureTried", stats.closureTried), ("closedGrind", stats.closedGrind), ("closedSimp", stats.closedSimp),
+    ("closedEither", stats.closedEither),
+    ("pairs", pairs), ("nontrivialPairs", nontrivial), ("clusters", order.size),
+    ("clustersAttempted", toJson (min order.size cfg.maxProve)),
+    ("provedA", provedA), ("provedB", provedB), ("covered", coveredN), ("renaming", renamingN), ("deep", deepN),
+    ("clusterList", Json.arr clusterRecs), ("nestedList", Json.arr nestedRecs),
+    ("closureList", Json.arr closureRecs), ("hformList", Json.arr hformRecs)]
+
+end Paclib.Census
