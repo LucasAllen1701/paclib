@@ -558,6 +558,12 @@ def collect (env : Environment) (nodes : Array (ContextInfo × Info)) (src : Str
       continue
     -- have / obtain
     let some pfStx := afterAssign? ti.stx | continue
+    -- the step's own extent: up to the end of its proof (the info node of a `have` tactic can be
+    -- its expansion `have … := …; ?_`, which spans the rest of the block)
+    let rng := match rangeOf pfStx with
+      | some (_, e) => (rng.1, e)
+      | none => rng
+    let text := slice src rng.1 rng.2
     let some (pctx, plctx, ety, pf) ← proofOf n pfStx (ti.mctxAfter :: rootM decl) | continue
     let tyStx? := typeSpec? ti.stx
     let ty ← match tyStx? >>= rangeOf >>= n.terms.get? with
@@ -737,7 +743,32 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
                             hoist := stats.hoist + (if cls == "hoist" then 1 else 0),
                             hoistForall := stats.hoistForall + (if cls == "hoistForall" then 1 else 0),
                             liftOuter := stats.liftOuter + (if cls == "lift" then 1 else 0) }
-      nestedRecs := nestedRecs.push (Json.mkObj [("decl", toString c.decl), ("line", c.line),
+      -- relative to the outermost enclosing step (the one in the main chain), for the rewriter
+      let mut top := oc
+      let mut guard := 0
+      while top.nestedIn.isSome && guard < 50 do
+        guard := guard + 1
+        match top.nestedIn >>= byId.get? with
+        | some t => top := t
+        | none => break
+      let topF : Std.HashSet FVarId := top.lctx.foldl (fun s d => s.insert d.fvarId) {}
+      -- free variables used, closed under the types of the local hypotheses they mention
+      let mut todo := used
+      let mut closure : Array FVarId := #[]
+      while !todo.isEmpty do
+        let f := todo.back!
+        todo := todo.pop
+        if closure.contains f || topF.contains f then continue
+        closure := closure.push f
+        if let some d := c.lctx.find? f then todo := todo ++ (collectFVars {} d.type).fvarIds
+      let ordered := c.lctx.foldl (init := #[]) fun acc d => if closure.contains d.fvarId then acc.push d else acc
+      let mut extraJ : Array Json := #[]
+      for d in ordered do
+        extraJ := extraJ.push (Json.mkObj [("name", toString d.userName), ("type", ← ppIn c.ctx c.lctx d.type),
+          ("isLet", d.isLet), ("isProp", ← (try c.ctx.runMetaM c.lctx (Meta.isProp d.type) catch _ => pure false))])
+      nestedRecs := nestedRecs.push (Json.mkObj [("start", c.rng.1), ("stop", c.rng.2),
+        ("outerStart", oc.rng.1), ("outerStop", oc.rng.2), ("topStart", top.rng.1), ("topStop", top.rng.2), ("topKind", top.kind),
+        ("topExtra", Json.arr extraJ), ("decl", toString c.decl), ("line", c.line),
         ("kind", c.kind), ("outerLine", oc.line), ("class", cls), ("extra", extra.length)])
   -- closure test
   let mut closureRecs : Array Json := #[]

@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p data/e1
 lake build paclib
-grep -v '^#' scripts/c1/files.txt | awk 'NF { print $1, $2 }' |
+# Left out by the project owner (2026-12-13; see docs/E1.md §3)
+EXCLUDE="Analysis.MeasureTheory.Section_1_2_1"
+grep -v '^#' scripts/c1/files.txt | awk -v ex="$EXCLUDE" 'NF && $2 != ex { print $1, $2 }' |
   xargs -P "${JOBS:-3}" -L 1 bash -c '
     c=$0; m=$1
     [ -s "data/e1/$m.json" ] && { echo "$m: cached"; exit 0; }
