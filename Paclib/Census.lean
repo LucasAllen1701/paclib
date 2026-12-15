@@ -787,7 +787,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           let w := firstWord (items[i]?.getD "")
           if isStepStx it || w == "have" || w == "obtain" then
             if !stepProofOk src it then ok := false; if why == "" then why := s!"step not one call (line {lineOf fm ((rangeOf it).map (·.1) |>.getD 0)})"
-          else if w == "set" || w == "let" || w == "intro" || w == "rintro" || w == "intros" then pure ()
+          else if w == "set" || w == "let" || w == "intro" || w == "rintro" || w == "intros" || w == "choose" then pure ()
           else if last then
             let lastOk := if w == "show" then
                 (match afterAssign? it <|> (findNodes (fun s => s.getKind == ``Lean.Parser.Term.byTactic) it)[0]? with
@@ -937,7 +937,18 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
         if g.1 then route := "b-grind"
         else
           let s ← closes src'.ctx {} l.type ("(intros; " ++ withLemmas "simp" ls ++ ")") cfg.proveHeartbeats
-          if s.1 then route := "b-simp" else reason := (ra ++ " / " ++ trunc g.2 100)
+          if s.1 then route := "b-simp"
+          else
+            -- (c): an instance's own one-call proof, re-run on the generalized statement
+            let calls := [a, b].filterMap fun c =>
+              match c.text.splitOn ":= by " with
+              | [_, t] => if (t.splitOn "\n").length == 1 then some t.trimAscii.toString else none
+              | _ => none
+            for t in calls do
+              if route == "none" && cfg.calls then
+                if (← closes src'.ctx {} l.type ("(intros; " ++ t ++ ")") cfg.proveHeartbeats).1 then
+                  route := "c"
+            if route == "none" then reason := (ra ++ " / " ++ trunc g.2 100)
     -- shallow: the lemma's statement is closed by one automation call with no lemma list
     let mut shallow := false
     if route != "none" && covered then
@@ -963,6 +974,15 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
               return withLemmas tac keep
           return ""
         call ← search l.type
+        if call == "" && route == "c" then
+          for c in [a, b] do
+            if call != "" then break
+            match c.text.splitOn ":= by " with
+            | [_, t] =>
+              let t := t.trimAscii.toString
+              if (t.splitOn "\n").length == 1 then
+                if (← closes src'.ctx {} l.type ("(intros; " ++ t ++ ")") cfg.proveHeartbeats).1 then call := t
+            | _ => pure ()
         -- drop hypotheses that mention none of the lemma's variables, when the call still proves it
         if call != "" then
           let reduced ← try

@@ -48,7 +48,7 @@ def wordOf (src : String) (stx : Syntax) : String :=
 def isIntro (w : String) : Bool := w == "intro" || w == "intros" || w == "rintro"
 
 def isChainWord (w : String) : Bool :=
-  ["have", "obtain", "suffices", "set", "let", "intro", "intros", "rintro"].contains w
+  ["have", "obtain", "suffices", "set", "let", "intro", "intros", "rintro", "choose"].contains w
 
 def ppFull (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO (Option String) := do
   try
@@ -156,11 +156,16 @@ def termCut (src : String) (n : Nodes) (t : Syntax) : IO (Option Json) := do
 
 structure Cfg where
   heartbeats : Nat := 200000
+  /-- Blocks (by their source text) not to plan again: their plans failed before. -/
+  skip : Std.HashSet String := {}
+  /-- At most this many cut points per block (the largest first). -/
+  maxCuts : Nat := 4
 
 
 /-- Plan for one block: its items, the root goal context, and the lemmas of its whole proof. -/
 def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (Std.HashMap Name Bool))
-    (cfg : Cfg) (items : Array Syntax) (rootM : List MetavarContext) : IO (Json × String) := do
+    (cfg : Cfg) (items : Array Syntax) (rootM : List MetavarContext)
+    (maxK : Option Nat := none) : IO (Json × String) := do
   let some it0 := items[0]? | return (Json.null, "no items")
   let some (ctx0, ti0) := tacOf n it0 | return (Json.null, "no tactic info")
   let some g0 := ti0.goalsBefore.head? | return (Json.null, "no goal")
@@ -224,13 +229,16 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
   let m := items.size
   let mut why := "no cut closes"
   let mut k := m - 1
-  while k ≥ 1 do
+  let mut tried := 0
+  while k ≥ 1 && tried < cfg.maxCuts do
     let kk := k
     k := k - 1
     let pre := items.extract 0 kk
     if pre.all (fun s => isIntro (wordOf src s)) then continue
     let rest := items.extract kk m
-    if rest.any (fun s => let w := wordOf src s; w == "have" || w == "obtain" || w == "suffices") then continue
+    if let some mk := maxK then
+      if kk > mk then continue
+    else if rest.any (fun s => let w := wordOf src s; w == "have" || w == "obtain" || w == "suffices") then continue
     let some (_, tik) := tacOf n items[kk]! | continue
     let cur := tik.goalsBefore.filter (!outer.contains ·)
     let r := cur.length
@@ -239,6 +247,7 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
       else if r ≥ 2 && rest.size == r && rest.all isBullet then some "bullets"
       else none
     let some shape := shape | continue
+    tried := tried + 1
     -- the goals, ∀-closed over the variables the prefix introduced
     let mut haves : Array Json := #[]
     let mut tys : Array Expr := #[]
@@ -294,11 +303,27 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
           if wordOf src it == "rw" && (t.splitOn " at ").length == 1 then some ("rwa" ++ (t.drop 2).toString) else none
         | none => none
       | _ => none
+    -- a prefix that is one `refine t` (its `?_` become the new steps) or `apply t`
+    let appl? : Option String := match pre with
+      | #[it] => match rangeOf it with
+        | some (a, b) =>
+          let t := slice src a b
+          let w := wordOf src it
+          if w == "refine" && (t.splitOn "?_").length == r + 1 then
+            let parts := (t.drop 6).toString.splitOn "?_"
+            some ("exact" ++ (parts.zip ((List.range r).map (fun j => s!"S{j+1}") ++ [""])).foldl
+              (fun acc (p, h) => acc ++ p ++ h) "")
+          else if w == "apply" && (t.splitOn "\n").length == 1 then
+            some ("exact " ++ String.ofList ((t.drop 5).toString.toList.dropWhile Char.isWhitespace) ++ " " ++ " ".intercalate hyps.toList)
+          else none
+        | none => none
+      | _ => none
     let cands : List (String × Array Name × Array String) :=
       (if r ≥ 2 then [("exact", #[], hyps)] else []) ++
       [("grind", lsG, #[]), ("simp", ls, #[]), ("simp", ls, hyps)] ++
       (if r == 1 then [("simpa", ls, hyps)] else []) ++
-      (match rwa? with | some t => if r == 1 then [("raw", #[], #[t])] else [] | none => [])
+      (match rwa? with | some t => if r == 1 then [("raw", #[], #[t])] else [] | none => []) ++
+      (match appl? with | some t => [("raw", #[], #[t])] | none => [])
     if let some c ← tryCalls goalTy intro cands then
       return (Json.mkObj [("cut", Json.mkObj [("k", kk), ("shape", shape), ("haves", Json.arr haves),
         ("close", c)])], "")
@@ -362,31 +387,47 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
                   then it[1]? else none
               | _ => none
           if let some t := exactT then
+            if cfg.skip.contains (slice src r.1 pr0.2) then continue
             if let some j ← termCut src n t then
               blocks := blocks.push (Json.mkObj [("kind", "term"), ("decl", toString thm), ("line", lineOf fm r.1),
                 ("start", r.1), ("replace", rngJ pr0), ("plan", Json.mkObj [("termCut", j)]), ("why", ""),
+                ("key", slice src r.1 pr0.2),
                 ("items", 1)])
             continue
           if p.getKind != ``Lean.Parser.Term.byTactic then continue
           let items := seqStx p
           if oneCall (seqItems src p) then continue
           let some pr := rangeOf p | continue
+          if cfg.skip.contains (slice src r.1 pr.2) then continue
           let (j, why) ← planBlock envAfter src n gcache cfg items rootM
           blocks := blocks.push (Json.mkObj [("kind", "step"), ("decl", toString thm), ("line", lineOf fm r.1),
-            ("start", r.1), ("replace", rngJ pr), ("plan", j), ("why", why),
+            ("start", r.1), ("replace", rngJ pr), ("plan", j), ("why", why), ("key", slice src r.1 pr.2),
             ("items", items.size)])
         -- the theorem's main chain
         let items := seqStx root.stx
         let words := items.map (wordOf src)
         let lastStep := (Array.range items.size).foldl (fun acc i => if isChainWord words[i]! then some i else acc) none
-        let tailStart := lastStep.map (· + 1) |>.getD 0
+        let isAt := fun (i : Nat) => match rangeOf items[i]! with
+          | some (a, b) => ((slice src a b).splitOn " at ").length ≥ 2
+          | none => false
+        let firstOther := (Array.range items.size).find? fun i => !isChainWord words[i]! && !isAt i
+        let afterLast := lastStep.map (· + 1) |>.getD 0
+        -- a goal-changing tactic before the last step starts the tail: cut it before the next step
+        -- (the steps then sit in the new step's proof, and hoisting moves them out again)
+        let (tailStart, maxK) := match firstOther with
+          | some i => if i < afterLast then
+              (i, some (((Array.range items.size).find? fun j => j > i && isChainWord words[j]!).getD items.size - i))
+            else (afterLast, none)
+          | none => (afterLast, none)
         let tail := items.extract tailStart items.size
         if !tail.isEmpty && !(tail.size == 1 && oneCall #[(rangeOf tail[0]!).map (fun (a, b) => slice src a b) |>.getD ""]) then
           match rangeOf tail[0]!, rangeOf tail[tail.size - 1]! with
           | some (a, _), some (_, b) =>
-            let (j, why) ← planBlock envAfter src n gcache cfg tail rootM
+            if cfg.skip.contains (slice src a b) then pure () else
+            let (j, why) ← planBlock envAfter src n gcache cfg tail rootM maxK
             blocks := blocks.push (Json.mkObj [("kind", "tail"), ("decl", toString thm), ("line", lineOf fm a),
-              ("start", a), ("replace", rngJ (a, b)), ("plan", j), ("why", why), ("items", tail.size)])
+              ("start", a), ("replace", rngJ (a, b)), ("plan", j), ("why", why), ("items", tail.size),
+              ("key", slice src a b)])
           | _, _ => pure ()
         -- hypothesis rewrites in the main chain, before the last step
         for i in [0:tailStart] do

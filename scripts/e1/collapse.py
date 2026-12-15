@@ -27,16 +27,19 @@ sys.path.insert(0, os.path.join(HERE, "..", "c1"))
 sys.path.insert(0, HERE)
 import work  # noqa: E402
 import hoist  # noqa: E402
+import batch  # noqa: E402
 
 ROOT = hoist.ROOT
 OUT = "data/e1/collapse"
 IDENT = hoist.IDENT
 
 
-def plans(mod):
+def plans(mod, skip=()):
     env = dict(os.environ, PACLIB_SOURCE_ROOT=ROOT)
     out = f"/tmp/e1-cuts-{mod}.json"
-    r = subprocess.run(["lake", "env", ".lake/build/bin/paclib", "cuts", "--out", out]
+    sk = f"/tmp/e1-cuts-{mod}.skip.json"
+    json.dump(sorted(skip), open(sk, "w"))
+    r = subprocess.run(["lake", "env", ".lake/build/bin/paclib", "cuts", "--skip", sk, "--out", out]
                        + work.lean_args(mod) + [mod], env=env, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"cuts failed:\n{r.stdout[-2000:]}{r.stderr[-2000:]}")
@@ -200,6 +203,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mod")
     ap.add_argument("--passes", type=int, default=30)
+    ap.add_argument("--again", action="store_true",
+                    help="second pass on the current working copy: keep the earlier edit log and patch")
     a = ap.parse_args()
     mod = a.mod
     wp = os.path.join(ROOT, work.rel(mod))
@@ -207,36 +212,39 @@ def main():
         sys.exit(f"no piece-1 output at {wp}: run hoist.py {mod} first")
     before = open(wp, encoding="utf-8").read()
     log = []
+    prev = f"{OUT}/{mod}.json"
+    if a.again and os.path.exists(prev):
+        log = [dict(e, round=1) for e in json.load(open(prev))["edits"]]
     total = 0
+    skip, fails = set(), {}
     for p in range(a.passes):
         kept = 0
         src = open(wp, "rb").read()
-        d = plans(mod)
+        d = plans(mod, skip)
         if d["elabErrors"]:
             sys.exit("the working copy has elaboration errors")
-        # non-overlapping, from the end of the file backwards
-        cands = sorted(edits_of(src, d), key=lambda e: -e[0])
-        bound = len(src) + 1
-        for start, end, kind, line, decl, vs, info in cands:
-            rec = dict(pass_=p + 1, decl=decl, line=line, kind=kind, info=info)
-            if end > bound:
-                continue  # overlaps an edit already tried in this pass
-            bound = start
-            cur = open(wp, "rb").read()
-            # every edit applied so far in this pass lies after `end`, so offsets before it hold
-            ok = False
-            for X in vs:
-                open(wp, "wb").write(cur[:start] + X + cur[end:])
-                good, errs = hoist.compiles(mod, wp)
-                if good:
-                    ok = True
-                    break
-                open(wp, "wb").write(cur)
-                rec["error"] = (errs[0][-200:] if errs else "error")
+        for b_ in d["blocks"]:
+            if not b_["plan"]:
+                skip.add(b_["key"])
+        edits = []
+        for start, end, kind, line, decl, vs, info in edits_of(src, d):
+            key = (kind, src[start:end])
+            i = fails.get(key, 0)
+            if i >= len(vs):
+                continue
+            edits.append(dict(start=start, end=end, text=vs[i], key=key,
+                              rec=dict(pass_=p + 1, decl=decl, line=line, kind=kind, info=info)))
+        kept_e = batch.apply_batch(mod, wp, edits)
+        ids = {id(x) for x in kept_e}
+        for ed in edits:
+            rec = ed["rec"]
+            ok = id(ed) in ids
+            if not ok:
+                fails[ed["key"]] = fails.get(ed["key"], 0) + 1
             rec["result"] = "kept" if ok else "reverted"
             kept += ok
             log.append(rec)
-            print(f"pass {p+1} {decl} line {line}: {kind}: {rec['result']}  [{info[:100]}]", flush=True)
+            print(f"pass {p+1} {rec['decl']} line {rec['line']}: {rec['kind']}: {rec['result']}  [{rec['info'][:100]}]", flush=True)
         total += kept
         # cuts can carry a nested step into a new step's proof: hoist it (piece 1)
         moved = hoist.run_passes(mod, wp, 10)
@@ -260,7 +268,7 @@ def main():
                hformList=final["hformList"], edits=log)
     json.dump(res, open(f"{OUT}/{mod}.json", "w"), indent=1, ensure_ascii=False)
     after = open(wp, encoding="utf-8").read()
-    open(f"scripts/e1/edits/{mod}.collapse.patch", "w").writelines(difflib.unified_diff(
+    open(f"scripts/e1/edits/{mod}.collapse{'2' if a.again else ''}.patch", "w").writelines(difflib.unified_diff(
         before.splitlines(keepends=True), after.splitlines(keepends=True),
         fromfile=f"a/{work.rel(mod)}", tofile=f"b/{work.rel(mod)}"))
     print(json.dumps({k: v for k, v in res.items() if k not in ("edits", "hformList")}, ensure_ascii=False))

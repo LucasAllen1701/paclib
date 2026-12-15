@@ -26,6 +26,8 @@ import argparse, difflib, json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "c1"))
 import work  # noqa: E402  (C1 helpers: orig_path, lean_args, extract)
+sys.path.insert(0, os.path.dirname(__file__))
+import batch  # noqa: E402
 
 ROOT = ".lake/e1/src"
 OUT = "data/e1/hoist"
@@ -278,6 +280,7 @@ def apply(src, e):
 def run_passes(mod, wp, passes):
     """The hoisting passes on the working copy wp; returns the log of moves."""
     log = []
+    failed = set()
     for p in range(passes):
         moved = 0
         d = census(mod, ROOT)
@@ -313,8 +316,9 @@ def run_passes(mod, wp, passes):
                 continue
             seen_top.add(n["topStart"])
             todo.append(("step", n["topStart"], n))
+        src = open(wp, "rb").read()
+        edits = []
         for kind, top, item in sorted(todo, key=lambda t: -t[1]):
-            src = open(wp, "rb").read()
             if kind == "calc":
                 steps = sorted(item, key=lambda n: n["start"])
                 n0 = steps[0]
@@ -325,8 +329,8 @@ def run_passes(mod, wp, passes):
                     rec["result"] = f"skipped: {why}"
                     log.append(rec)
                     continue
-                new = src[:e["span"][0]] + e["text"].encode() + src[e["span"][1]:]
-                forall_ = False
+                key = src[e["span"][0]:e["span"][1]]
+                ed = dict(start=e["span"][0], end=e["span"][1], text=e["text"].encode(), rec=rec, e=e, kind=kind, key=key)
             else:
                 n = item
                 rec = dict(decl=n["decl"], line=n["line"], kind=n["kind"], cls=n["class"], pass_=p + 1)
@@ -335,19 +339,27 @@ def run_passes(mod, wp, passes):
                     rec["result"] = f"skipped: {why}"
                     log.append(rec)
                     continue
-                new = apply(src, e)
-            open(wp, "wb").write(new)
-            ok, errs = compiles(mod, wp)
-            if ok:
-                if kind == "calc":
+                (c0, c1), (s0, s1), ins = e["cut"], e["scope"], e["ins"]
+                key = src[n["start"]:n["stop"]]
+                ed = dict(start=ins, end=s1, text=e["head"].encode() + src[ins:c0] + src[c1:s0] + e["scope_text"].encode(),
+                          rec=rec, e=e, kind=kind, key=key)
+            if ed["key"] in failed:
+                continue
+            edits.append(ed)
+        kept = batch.apply_batch(mod, wp, edits)
+        kept_ids = {id(x) for x in kept}
+        for ed in edits:
+            rec, e = ed["rec"], ed["e"]
+            if id(ed) in kept_ids:
+                if ed["kind"] == "calc":
                     rec["result"] = f"calc turned into {len(e['names'])} steps"
                 else:
                     rec["result"] = "moved" + (" under ∀" if e["forall"] else "") + (
                         f", renamed {e['renames']}" if e["renames"] else "")
                 moved += 1
             else:
-                open(wp, "wb").write(src)
-                rec["result"] = "reverted: " + (errs[0][-200:] if errs else "error")
+                failed.add(ed["key"])
+                rec["result"] = "reverted"
             log.append(rec)
             print(f"pass {p+1} line {rec['line']} ({rec['kind']}, {rec['cls']}): {rec['result']}", flush=True)
         if moved == 0:

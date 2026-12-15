@@ -402,6 +402,11 @@ unsafe def cutsMain (args : List String) : IO UInt32 := do
     match rest with
     | "--out" :: f :: tl => out := some f; rest := tl
     | "--heartbeats" :: n :: tl => cfg := { cfg with heartbeats := n.toNat?.getD 200000 }; rest := tl
+    | "--skip" :: f :: tl =>
+      let j ← IO.ofExcept (Json.parse (← IO.FS.readFile f))
+      let arr ← IO.ofExcept (j.getArr?)
+      cfg := { cfg with skip := arr.foldl (fun s x => match x.getStr? with | .ok t => s.insert t | _ => s) {} }
+      rest := tl
     | o :: tl =>
       if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
       rest := tl

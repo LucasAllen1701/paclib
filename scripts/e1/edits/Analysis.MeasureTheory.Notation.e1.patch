@@ -1,0 +1,83 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -41,22 +41,19 @@
+ abbrev Real.toEuclideanSpace' (x: ℝ) : EuclideanSpace' 1 := Real.equiv_EuclideanSpace' x
+ 
+ theorem EuclideanSpace'.norm_eq {n:ℕ} (x: EuclideanSpace' n) : ‖x‖ = √(∑ i, (x i)^2) := by
+-  convert EuclideanSpace.norm_eq x using 3 with i
+-  simp
++  simp [EuclideanSpace.norm_eq]
+ 
+ /-- Each coordinate of a Euclidean vector is bounded by its norm. -/
+ lemma EuclideanSpace'.coord_le_norm {d : ℕ} (x : EuclideanSpace' d) (i : Fin d) :
+     |x i| ≤ ‖x‖ := by
+   have h1 : (x i)^2 ≤ ∑ j, (x j)^2 :=
+     Finset.single_le_sum (f := fun j => (x j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+-  rw [EuclideanSpace'.norm_eq, (Real.sqrt_sq_eq_abs _).symm]
+-  exact Real.sqrt_le_sqrt h1
++  grind [EuclideanSpace'.norm_eq, Real.sqrt_le_sqrt, Real.sqrt_sq_eq_abs]
+ 
+ infix:100 " ⬝ " => inner ℝ
+ 
+ theorem EuclideanSpace'.dot_apply {n:ℕ} (x y: EuclideanSpace' n) : x ⬝ y = ∑ i, (x i)*(y i) := by
+-  convert PiLp.inner_apply x y using 2 with i
+-  simp [inner, mul_comm]
++  simp [PiLp.inner_apply, mul_comm]
+ 
+ #check top_add
+ #check add_top
+@@ -124,20 +121,20 @@
+       . have := hy hn.2; rwa [hyn', ←eq_top_iff] at this
+       have := hx hn.1
+       order
++    have h_h1 := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+     have : atTop.Tendsto (fun n ↦ x n * y ny) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+-      rw [ENNReal.top_mul hny.ne'] at h
+-      exact h
++      rw [ENNReal.top_mul hny.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use ny; intro n hn
+     gcongr; exact hy hn
+   obtain rfl | hy₀' := eq_top_or_lt_top y₀
+   . rw [mul_top (by order)]
++    have h_h1 := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+     have : atTop.Tendsto (fun n ↦ x nx * y n) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+-      rw [ENNReal.mul_top hnx.ne'] at h
+-      exact h
++      rw [ENNReal.mul_top hnx.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use nx; intro n hn
+@@ -197,17 +194,17 @@
+   -- This proof is written to largely follow the structure of the original text.
+   refine' le_antisymm _ _
+   . rw [ENNReal.tsum_eq_iSup_sum]; apply iSup_le; intro F
++    have __h1 : IsOrderBornology ℕ := {
++      isBounded_iff_bddBelow_bddAbove s := by
++        constructor
++        . intro h; simp
++          rw [Metric.isBounded_iff_subset_closedBall 0] at h
++          choose N hN using h
++          rw [bddAbove_def]; use ⌊ N ⌋₊
++          intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
++        grind [Metric.isBounded_of_bddAbove_of_bddBelow]
++      }
+     have : ∃ N, F ⊆ .range N ×ˢ .range N := by
+-      have _ : IsOrderBornology ℕ := {
+-        isBounded_iff_bddBelow_bddAbove s := by
+-          constructor
+-          . intro h; simp
+-            rw [Metric.isBounded_iff_subset_closedBall 0] at h
+-            choose N hN using h
+-            rw [bddAbove_def]; use ⌊ N ⌋₊
+-            intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
+-          grind [Metric.isBounded_of_bddAbove_of_bddBelow]
+-        }
+       choose N₁ hN₁ using bddAbove_def.mp F.finite_toSet.isBounded.image_fst.bddAbove
+       choose N₂ hN₂ using bddAbove_def.mp F.finite_toSet.isBounded.image_snd.bddAbove
+       use N₁ ⊔ N₂ + 1; intro ⟨ n, m ⟩ hnm; simp_all; grind

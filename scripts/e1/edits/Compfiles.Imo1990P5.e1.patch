@@ -1,0 +1,286 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -78,25 +78,33 @@
+ 
+ /-- B can win from the move `m` (by choosing 1) iff `m` is a prime power. -/
+ theorem bmove_one_iff_isPrimePow {m : ℕ} : BMove m 1 ↔ IsPrimePow m := by
+-  constructor
+-  · rintro ⟨p, r, hp, hr, h⟩
++  have s_1 : BMove m 1 → IsPrimePow m := by
++    rintro ⟨p, r, hp, hr, h⟩
+     exact (isPrimePow_nat_iff _).mpr ⟨p, r, hp, hr, by rw [h, one_mul]⟩
+-  · intro h
++  have s_2 : IsPrimePow m → BMove m 1 := by
++    intro h
+     rw [isPrimePow_nat_iff] at h
+     obtain ⟨p, r, hp, hr, hpr⟩ := h
+     exact ⟨p, r, hp, hr, by rw [one_mul, hpr]⟩
++  exact ⟨s_1, s_2⟩
+ 
+ /-- A number divisible by two distinct primes is not a prime power. -/
+ theorem not_isPrimePow_of_dvd_of_dvd {m a b : ℕ} (ha : a.Prime) (hb : b.Prime)
+     (hab : a ≠ b) (ham : a ∣ m) (hbm : b ∣ m) : ¬ IsPrimePow m := by
+-  rw [isPrimePow_nat_iff]
+-  rintro ⟨p, k, hp, hk, hpk⟩
+-  rw [← hpk] at ham hbm
+-  have hap : a ∣ p := ha.dvd_of_dvd_pow ham
+-  have hbp : b ∣ p := hb.dvd_of_dvd_pow hbm
+-  have h₁ : a = p := (Nat.prime_dvd_prime_iff_eq ha hp).mp hap
+-  have h₂ : b = p := (Nat.prime_dvd_prime_iff_eq hb hp).mp hbp
+-  exact hab (h₁.trans h₂.symm)
++  have h₂ : ∀ (p : ℕ) (hp : Nat.Prime p) (hbp : b ∣ p), b = p := by
++    intro p hp hbp
++    exact (Nat.prime_dvd_prime_iff_eq hb hp).mp hbp
++  have h₁ : ∀ (p : ℕ) (hp : Nat.Prime p) (hap : a ∣ p), a = p := by
++    intro p hp hap
++    exact (Nat.prime_dvd_prime_iff_eq ha hp).mp hap
++  have hbp_h1 : ∀ (p : ℕ) (k : ℕ) (hbm : b ∣ p ^ k), b ∣ p := by
++    intro p k hbm
++    exact hb.dvd_of_dvd_pow hbm
++  have hap_h1 : ∀ (p : ℕ) (k : ℕ) (ham : a ∣ p ^ k), a ∣ p := by
++    intro p k ham
++    exact ha.dvd_of_dvd_pow ham
++  have s_1 : ¬∃ p k, Nat.Prime p ∧ 0 < k ∧ p ^ k = m := by grind
++  rwa [isPrimePow_nat_iff]
+ 
+ /-- The legal responses available to B after A chooses `m`.  Keeping only divisors
+ whose complementary factor is a prime power avoids reasoning about impossible moves. -/
+@@ -105,19 +113,17 @@
+ 
+ theorem bmove_iff_mem_bResponses {m m' : ℕ} (hm : m ≠ 0) :
+     BMove m m' ↔ m' ∈ bResponses m := by
+-  rw [bResponses, Finset.mem_filter, Nat.mem_divisors]
+-  constructor
+-  · rintro ⟨p, r, hp, hr, h⟩
+-    have hm' : 0 < m' := by
+-      by_contra hm'
+-      simp only [not_lt, nonpos_iff_eq_zero] at hm'
+-      rw [hm', zero_mul] at h
+-      exact hm h
++  have hm' : ∀ (p : ℕ) (r : ℕ) (h : m = m' * p ^ r), 0 < m' := by grind
++  have s_1_1 : BMove m m' → (m' ∣ m ∧ m ≠ 0) ∧ IsPrimePow (m / m') := by
++    rintro ⟨p, r, hp, hr, h⟩
+     refine ⟨⟨⟨p ^ r, h⟩, hm⟩, (isPrimePow_nat_iff _).mpr ⟨p, r, hp, hr, ?_⟩⟩
+-    exact (Nat.div_eq_of_eq_mul_right hm' h).symm
+-  · rintro ⟨⟨hd, -⟩, hpp⟩
++    exact (Nat.div_eq_of_eq_mul_right (hm' p r h) h).symm
++  have s_1_2 : (m' ∣ m ∧ m ≠ 0) ∧ IsPrimePow (m / m') → BMove m m' := by
++    rintro ⟨⟨hd, -⟩, hpp⟩
+     obtain ⟨p, r, hp, hr, hpr⟩ := (isPrimePow_nat_iff _).mp hpp
+     exact ⟨p, r, hp, hr, (Nat.mul_div_cancel' hd).symm.trans (by rw [← hpr])⟩
++  have s_1 : BMove m m' ↔ (m' ∣ m ∧ m ≠ 0) ∧ IsPrimePow (m / m') := by exact ⟨s_1_1, s_1_2⟩
++  rwa [bResponses, Finset.mem_filter, Nat.mem_divisors]
+ 
+ theorem not_bmove_one_of_not_mem {m : ℕ} (hm : m ≠ 0) (h1 : 1 ∉ bResponses m) :
+     ¬ BMove m 1 := fun h => h1 ((bmove_iff_mem_bResponses hm).mp h)
+@@ -225,17 +231,14 @@
+ 11 ^ (r + 1) * 181`, i.e. the intervals `(11^r·181, 11^(r+1)·181]` cover `[1992, ∞)`. -/
+ theorem exists_interval {n : ℕ} (h : 1992 ≤ n) :
+     ∃ r, 1 ≤ r ∧ 11 ^ r * 181 < n ∧ n ≤ 11 ^ (r + 1) * 181 := by
+-  have hne : ∃ r, n ≤ 11 ^ (r + 1) * 181 := by
+-    refine ⟨n, le_trans (Nat.lt_pow_self (by decide : (1 : ℕ) < 11)).le ?_⟩
+-    exact le_trans (Nat.pow_le_pow_right (by decide) (by lia))
+-      (Nat.le_mul_of_pos_right _ (by decide))
+-  have hr1 : 1 ≤ Nat.find hne := by
+-    by_contra hc
+-    have h0 : Nat.find hne = 0 := by lia
+-    have hr3 := Nat.find_spec hne
+-    rw [h0] at hr3
+-    norm_num at hr3
+-    lia
++  have hne_1_2 : 11 ^ n ≤ 11 ^ (n + 1) := Nat.pow_le_pow_right (by decide) (by lia)
++  have hne_1_1 : 11 ^ (n + 1) ≤ 11 ^ (n + 1) * 181 := Nat.le_mul_of_pos_right _ (by decide)
++  have hne_1 : 11 ^ n ≤ 11 ^ (n + 1) * 181 := by
++    exact le_trans hne_1_2
++      hne_1_1
++  have hne : ∃ r, n ≤ 11 ^ (r + 1) * 181 := by exact ⟨n, le_trans (Nat.lt_pow_self (by decide : (1 : ℕ) < 11)).le hne_1⟩
++  have hr3 := Nat.find_spec hne
++  have hr1 : 1 ≤ Nat.find hne := by grind
+   have hr2 : 11 ^ Nat.find hne * 181 < n := by
+     by_contra hc
+     have hrlt : Nat.find hne - 1 < Nat.find hne := by lia
+@@ -250,16 +253,17 @@
+   apply AWins.move (m := 11 ^ (r + 1) * 181)
+   · refine ⟨hle, ?_⟩
+     -- `11 ^ (r + 1) * 181 ≤ n ^ 2`
++    have key_1 : (11 : ℕ) = 11 ^ 1 := (pow_one _).symm
++    have key_2 : 11 ^ 1 ≤ 11 ^ r := Nat.pow_le_pow_right (by decide) hr1
++    have key_3 : 11 ^ r ≤ 11 ^ r * 181 := Nat.le_mul_of_pos_right _ (by decide)
+     have key : 11 ≤ 11 ^ r * 181 := by
+-      calc (11 : ℕ) = 11 ^ 1 := (pow_one _).symm
+-        _ ≤ 11 ^ r := Nat.pow_le_pow_right (by decide) hr1
+-        _ ≤ 11 ^ r * 181 := Nat.le_mul_of_pos_right _ (by decide)
++      exact Trans.trans key_1 (Trans.trans key_2 key_3)
++    have h1_1 : 11 ^ (r + 1) * 181 = 11 * 11 ^ r * 181 := by rw [pow_succ']
++    have h1_2 : 11 * 11 ^ r * 181 = 11 ^ r * (11 * 181) := by ring
++    have h1_3 : 11 ^ r * (11 * 181) ≤ 11 ^ r * ((11 ^ r * 181) * 181) := Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul key (le_refl 181))
++    have h1_4 : 11 ^ r * ((11 ^ r * 181) * 181) = (11 ^ r * 181) ^ 2 := by grind
+     have h1 : 11 ^ (r + 1) * 181 ≤ (11 ^ r * 181) ^ 2 := by
+-      calc 11 ^ (r + 1) * 181 = 11 * 11 ^ r * 181 := by rw [pow_succ']
+-        _ = 11 ^ r * (11 * 181) := by ring
+-        _ ≤ 11 ^ r * ((11 ^ r * 181) * 181) :=
+-            Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul key (le_refl 181))
+-        _ = (11 ^ r * 181) ^ 2 := by rw [pow_two]; ring
++      exact Trans.trans h1_1 (Trans.trans h1_2 (Trans.trans h1_3 h1_4))
+     exact le_trans h1 (Nat.pow_le_pow_left (le_of_lt hlt) 2)
+   · -- B cannot win from `11 ^ (r + 1) * 181`, which is not a prime power
+     apply mt bmove_one_iff_isPrimePow.mp
+@@ -270,10 +274,10 @@
+   · -- every legal answer of B is smaller than `n` and at least `8`
+     intro m' hm'
+     obtain ⟨p, k, hp, hk, h⟩ := hm'
++    have h2_h1 : p ^ k ∣ 11 ^ (r + 1) * 181 := ⟨m', h.trans (mul_comm m' (p ^ k))⟩
++    have h1_h1 : p ∣ p ^ k := dvd_pow_self p (by lia)
+     have hpm : p ∣ 11 ^ (r + 1) * 181 := by
+-      have h1 : p ∣ p ^ k := dvd_pow_self p (by lia)
+-      have h2 : p ^ k ∣ 11 ^ (r + 1) * 181 := ⟨m', h.trans (mul_comm m' (p ^ k))⟩
+-      exact dvd_trans h1 h2
++      exact dvd_trans h1_h1 h2_h1
+     rcases (hp.dvd_mul.mp hpm) with hp11 | hp181
+     · have hp11' : p = 11 :=
+         (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow hp11)
+@@ -288,21 +292,15 @@
+               (by norm_num : Nat.Prime 11)).mp h2
+           lia
+       obtain ⟨c, rfl⟩ := h181
+-      have hc : 0 < c := by
+-        by_contra hc0
+-        have h0 : c = 0 := by lia
+-        rw [h0] at h
+-        simp only [mul_zero, zero_mul] at h
+-        exact absurd h (ne_of_gt (by positivity : 0 < 11 ^ (r + 1) * 181))
++      have h0_h1 : ∀ (hc0 : ¬0 < c), c = 0 := by grind
++      have hc : 0 < c := by grind
++      have h3_h1 : ∀ (h1 : 181 * c * 11 ≤ 11 * 11 ^ r * 181), (181 * c) * 11 ≤ (11 ^ r * 181) * 11 := by grind
++      have h2_h2 : (181 * c) * 11 ^ k = 11 ^ (r + 1) * 181 := h.symm
+       have hub : 181 * c ≤ 11 ^ r * 181 := by
+         have e1 : (11 : ℕ) ≤ 11 ^ k := Nat.le_pow hk
+         have h1 : (181 * c) * 11 ≤ (181 * c) * 11 ^ k := Nat.mul_le_mul (le_refl _) e1
+-        have h2 : (181 * c) * 11 ^ k = 11 ^ (r + 1) * 181 := h.symm
+-        rw [h2, pow_succ'] at h1
+-        have h3 : (181 * c) * 11 ≤ (11 ^ r * 181) * 11 := by
+-          calc (181 * c) * 11 ≤ 11 * 11 ^ r * 181 := h1
+-            _ = (11 ^ r * 181) * 11 := by ring
+-        exact Nat.le_of_mul_le_mul_right h3 (by decide)
++        rw [h2_h2, pow_succ'] at h1
++        exact Nat.le_of_mul_le_mul_right (h3_h1 h1) (by decide)
+       apply IH (181 * c) (lt_of_le_of_lt hub hlt)
+       calc 8 ≤ 181 := by decide
+         _ ≤ 181 * c := Nat.le_mul_of_pos_right _ hc
+@@ -320,17 +318,13 @@
+               (by norm_num : Nat.Prime 181)).mp h2
+           lia
+       obtain ⟨c, rfl⟩ := h11
+-      have hc : 0 < c := by
+-        by_contra hc0
+-        have h0 : c = 0 := by lia
+-        rw [h0] at h
+-        simp only [mul_zero, zero_mul] at h
+-        exact absurd h (ne_of_gt (by positivity : 0 < 11 ^ (r + 1) * 181))
++      have h0_h1 : ∀ (hc0 : ¬0 < c), c = 0 := by grind
++      have hc : 0 < c := by grind
++      have h2_h1 : (11 * c) * 181 ^ k = 11 ^ (r + 1) * 181 := h.symm
+       have hub : 11 * c ≤ 11 ^ (r + 1) := by
+         have e1 : (181 : ℕ) ≤ 181 ^ k := Nat.le_pow hk
+         have h1 : (11 * c) * 181 ≤ (11 * c) * 181 ^ k := Nat.mul_le_mul (le_refl _) e1
+-        have h2 : (11 * c) * 181 ^ k = 11 ^ (r + 1) * 181 := h.symm
+-        rw [h2] at h1
++        rw [h2_h1] at h1
+         exact Nat.le_of_mul_le_mul_right h1 (by decide)
+       apply IH (11 * c)
+       · calc 11 * c ≤ 11 ^ (r + 1) := hub
+@@ -349,7 +343,7 @@
+     by_cases hbig : 1992 ≤ n
+     · exact aw_big hbig IH
+     · have h' : n ≤ 11 ∨ (12 ≤ n ∧ n ≤ 16) ∨ (17 ≤ n ∧ n ≤ 22) ∨
+-        (23 ≤ n ∧ n ≤ 44) ∨ (45 ≤ n ∧ n ≤ 1990) ∨ n = 1991 := by lia
++        (23 ≤ n ∧ n ≤ 44) ∨ (45 ≤ n ∧ n ≤ 1990) ∨ n = 1991 := by grind
+       rcases h' with h' | h' | h' | h' | h' | h'
+       · exact aw_8_11 h h'
+       · exact aw_12_16 h'.1 h'.2
+@@ -419,10 +413,11 @@
+       obtain ⟨-, h₂⟩ := h
+       right
+       by_contra hc
+-      have h44 : n ≤ 44 := by lia
++      have h44 : n ≤ 44 := by grind
++      have h3_1 : n ^ 2 ≤ 44 ^ 2 := Nat.pow_le_pow_left h44 2
++      have h3_2 : 44 ^ 2 = 1936 := by decide
+       have h3 : n ^ 2 ≤ 1936 := by
+-        calc n ^ 2 ≤ 44 ^ 2 := Nat.pow_le_pow_left h44 2
+-          _ = 1936 := by decide
++        exact Trans.trans h3_1 h3_2
+       lia
+   | move n m h₁ h₂ h₃ IH =>
+       by_cases hn : 8 ≤ n
+@@ -432,11 +427,11 @@
+         · by_cases hn0 : n = 0
+           · subst hn0
+             have h₂' : m ≤ 0 := by simpa using h₁.2
+-            have hm0 : m = 0 := by lia
++            have hm0 : m = 0 := by grind
+             subst hm0
+             exact IH 0 ⟨2, 1, by norm_num, by decide, by decide⟩
+-          · have h2n : 2 ≤ n := by lia
+-            have h7n : n ≤ 7 := by lia
++          · have h2n : 2 ≤ n := by grind
++            have h7n : n ≤ 7 := by grind
+             obtain ⟨m', hbm, h2', h7'⟩ := escape_le49 (le_trans h2n h₁.1)
+               (le_trans h₁.2 (le_trans (Nat.pow_le_pow_left h7n 2) (by decide)))
+               (mt bmove_one_iff_isPrimePow.mpr h₂)
+@@ -461,7 +456,7 @@
+ /-! ### B wins from `n₀ ∈ {2, 3, 4, 5}` -/
+ 
+ theorem bw_pp {m : ℕ} (h : IsPrimePow m) : BWins m := by
+-  rw [isPrimePow_nat_iff] at h
++  have h : ∃ p k, Nat.Prime p ∧ 0 < k ∧ p ^ k = m := by rwa [isPrimePow_nat_iff] at h
+   obtain ⟨p, r, hp, hr, hpr⟩ := h
+   apply BWins.one
+   exact ⟨p, r, hp, hr, by rw [one_mul, hpr]⟩
+@@ -712,45 +707,6 @@
+ problem imo1990_p5 (n : ℕ) (hn : 2 ≤ n) :
+     (AWins n ↔ n ∈ aWinsSet) ∧ (BWinsStart n ↔ n ∈ bWinsSet) ∧
+       ((¬ AWins n ∧ ¬ BWinsStart n) ↔ n ∈ drawSet) := by
+-  refine ⟨?_, ?_, ?_⟩
+-  · constructor
+-    · intro h
+-      rcases awins_ge h with h1 | h1
+-      · exfalso; lia
+-      · exact h1
+-    · intro h
+-      exact awins_of_ge_8 n h
+-  · constructor
+-    · intro h
+-      by_cases h8 : 8 ≤ n
+-      · exact (awins_not_bwinsstart (awins_of_ge_8 n h8) h).elim
+-      · interval_cases n
+-        · decide
+-        · decide
+-        · decide
+-        · decide
+-        · exact absurd h not_bwinsstart_6
+-        · exact absurd h not_bwinsstart_7
+-    · intro h
+-      fin_cases h
+-      · exact bwinsstart_2
+-      · exact bwinsstart_3
+-      · exact bwinsstart_4
+-      · exact bwinsstart_5
+-  · constructor
+-    · intro ⟨hA, hB⟩
+-      by_cases h8 : 8 ≤ n
+-      · exact absurd (awins_of_ge_8 n h8) hA
+-      · interval_cases n
+-        · exact absurd bwinsstart_2 hB
+-        · exact absurd bwinsstart_3 hB
+-        · exact absurd bwinsstart_4 hB
+-        · exact absurd bwinsstart_5 hB
+-        · decide
+-        · decide
+-    · intro h
+-      fin_cases h
+-      · exact ⟨fun hA => by rcases awins_ge hA with h1 | h1 <;> lia, not_bwinsstart_6⟩
+-      · exact ⟨fun hA => by rcases awins_ge hA with h1 | h1 <;> lia, not_bwinsstart_7⟩
++  grind [Imo1990P5.awins_ge, Imo1990P5.awins_not_bwinsstart, Imo1990P5.awins_of_ge_8, Imo1990P5.bwinsstart_2, Imo1990P5.bwinsstart_3, Imo1990P5.bwinsstart_4, Imo1990P5.bwinsstart_5, Imo1990P5.not_bwinsstart_6, Imo1990P5.not_bwinsstart_7]
+ 
+ end Imo1990P5
