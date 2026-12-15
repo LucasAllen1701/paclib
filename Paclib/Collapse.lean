@@ -65,25 +65,7 @@ def tacOf (n : Nodes) (stx : Syntax) : Option (ContextInfo × TacticInfo) := do
   (n.tacs.get? r) <|> ((n.tacsAt.get? r.1).map (·.2))
 
 /-- Lemma constants without (Prop-valued) instances. -/
-def lemmasOf (env : Environment) (e : Expr) : Array Name := Id.run do
-  -- tactics such as `grind` hide their proofs in auxiliary theorems: look inside those too
-  let mut todo := #[e]
-  let mut seen : Std.HashSet Name := {}
-  let mut out : Array Name := #[]
-  let mut fuel := 50
-  while !todo.isEmpty && fuel > 0 do
-    fuel := fuel - 1
-    let x := todo.back!
-    todo := todo.pop
-    for l in lemmaConsts env x 60 do
-      if !Meta.isInstanceCore env l && !out.contains l then out := out.push l
-    for c in x.getUsedConstants do
-      let s := c.toString
-      if seen.contains c then continue
-      if (s.splitOn "_proof_").length > 1 || (s.splitOn "_auxLemma").length > 1 then
-        seen := seen.insert c
-        if let some v := (env.find? c).bind (·.value?) then todo := todo.push v
-  return out.extract 0 30
+def lemmasOf (env : Environment) (e : Expr) : Array Name := lemmaConstsDeep env e
 
 /-- `rw … at h` and friends re-introduce `h` and the hypotheses after it as new variables. Map each
 new variable that is a copy of a root-context variable (same name, same type up to the copies

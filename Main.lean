@@ -376,6 +376,7 @@ unsafe def censusMain (args : List String) : IO UInt32 := do
     | "--heartbeats" :: n :: tl => cfg := { cfg with heartbeats := n.toNat?.getD 400000 }; rest := tl
     | "--max-prove" :: n :: tl => cfg := { cfg with maxProve := n.toNat?.getD 150 }; rest := tl
     | "--no-closure" :: tl => cfg := { cfg with closure := false }; rest := tl
+    | "--calls" :: tl => cfg := { cfg with calls := true }; rest := tl
     | o :: tl =>
       if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
       rest := tl

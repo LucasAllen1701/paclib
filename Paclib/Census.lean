@@ -82,6 +82,36 @@ def lemmaConsts (env : Environment) (e : Expr) (cap : Nat := 30) : Array Name :=
   let arr := counts.toArray.map (·.1) |>.qsort (fun a b => a.toString < b.toString)
   return arr.extract 0 cap
 
+/-- A constant's value; theorems included (`value?` leaves them out). -/
+def valueOf (ci : ConstantInfo) : Option Expr :=
+  match ci with
+  | .thmInfo t => some t.value
+  | _ => ci.value? (allowOpaque := true)
+
+/-- `lemmaConsts`, also looking inside the auxiliary theorems in which tactics such as `grind` hide
+their proofs (Stage B, where most proofs are `grind` calls). -/
+def lemmaConstsDeep (env : Environment) (e : Expr) (cap : Nat := 30) : Array Name := Id.run do
+  let mut todo := #[e]
+  let mut seen : Std.HashSet Name := {}
+  let mut out : Array Name := #[]
+  let mut fuel := 50
+  while !todo.isEmpty && fuel > 0 do
+    fuel := fuel - 1
+    let x := todo.back!
+    todo := todo.pop
+    for l in lemmaConsts env x 200 do
+      let ls := l.toString
+      let internal := (ls.splitOn ".Internal.").length > 1 || (ls.splitOn "hcongr").length > 1 ||
+        (ls.splitOn "Grind").length > 1 || l.isInternalDetail
+      if !internal && !Meta.isInstanceCore env l && !out.contains l then out := out.push l
+    for c in x.getUsedConstants do
+      let s := c.toString
+      if seen.contains c then continue
+      if (s.splitOn "_proof_").length > 1 || (s.splitOn "_auxLemma").length > 1 then
+        seen := seen.insert c
+        if let some v := (env.find? c).bind valueOf then todo := todo.push v
+  return out.extract 0 cap
+
 /-! ## Syntax helpers -/
 
 def slice (s : String) (a b : Nat) : String := String.Pos.Raw.extract s ⟨a⟩ ⟨b⟩
@@ -448,6 +478,13 @@ def covers (c : Cand) (lt : Expr) : IO Bool := do
         isDefEq concl c.type
   catch _ => return false
 
+/-- One line, proofs shown: for text that is pasted back into a file. -/
+def ppWide (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO String := do
+  try ctx.runMetaM lctx do
+      withOptions (fun o => o.setBool `pp.proofs true) do
+        return (← ppExpr e).pretty 100000
+  catch _ => return toString e
+
 def ppIn (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO String := do
   try ctx.runMetaM lctx do return toString (← ppExpr e)
   catch _ => return toString e
@@ -461,6 +498,8 @@ structure Cfg where
   /-- Budget for route (b) and the shallowness check (same units as `heartbeats`). -/
   proveHeartbeats : Nat := 100000
   closure : Bool := true
+  /-- Also find a one-call proof (pruned lemma list) for each proved, covered cluster (Stage B). -/
+  calls : Bool := false
 
 def jsonRange (src : String) (r : Nat × Nat) : Json :=
   let fm := FileMap.ofString src
@@ -468,7 +507,8 @@ def jsonRange (src : String) (r : Nat × Nat) : Json :=
 
 /-- Collect the candidates of one command. -/
 def collect (env : Environment) (nodes : Array (ContextInfo × Info)) (src : String) (fm : FileMap)
-    (newThms : Array Name) (startId : Nat) : IO (Array Cand) := do
+    (newThms : Array Name) (startId : Nat) (deep : Bool := false) : IO (Array Cand) := do
+  let lemmaConsts := fun (env : Environment) (e : Expr) => if deep then lemmaConstsDeep env e else lemmaConsts env e
   let n := indexNodes nodes
   let mut out : Array Cand := #[]
   let mut nextId := startId
@@ -483,7 +523,7 @@ def collect (env : Environment) (nodes : Array (ContextInfo × Info)) (src : Str
     let r ← try
         ctx.runMetaM {} do
           forallTelescope ci.type fun xs body => do
-            let pf := ci.value?.map fun v => v.beta xs
+            let pf := (if deep then valueOf ci else ci.value?).map fun v => v.beta xs
             return some ((← getLCtx), body, pf)
       catch _ => pure none
     let some (lctx, body, pf) := r | continue
@@ -587,6 +627,39 @@ def collect (env : Environment) (nodes : Array (ContextInfo × Info)) (src : Str
         | some b => if within x.1 b.1 then some x else some b) with
     | some (_, i) => { c with nestedIn := some i }
     | none => c
+  -- Stage B: compositions of 2 and 3 consecutive main-chain `=` steps (`a = b`, `b = c`), the
+  -- counterpart of the `calc` compositions once `calc` blocks have become steps
+  if deep then
+    let mains := (out.filter fun c => c.kind == "have" && c.nestedIn.isNone && c.proof.isSome).qsort
+      (fun x y => x.rng.1 < y.rng.1)
+    for len in [2, 3] do
+      for i in [0:mains.size] do
+        if i + len > mains.size then continue
+        let seg := mains.extract i (i + len)
+        let some first := seg[0]? | continue
+        let some last := seg[seg.size - 1]? | continue
+        if !seg.all (·.decl == first.decl) then continue
+        let r ← try
+            last.ctx.runMetaM last.lctx do
+              let some p0 := first.proof | return none
+              let mut acc ← instantiateMVars first.type
+              let mut accP := p0
+              for j in [1:seg.size] do
+                let some sj := seg[j]? | return none
+                let some pj := sj.proof | return none
+                let t ← instantiateMVars sj.type
+                let some (_, a, b) := acc.consumeMData.eq? | return none
+                let some (_, b', c) := t.consumeMData.eq? | return none
+                if b != b' then return none
+                accP ← mkEqTrans accP pj
+                acc ← mkEq a c
+              return some (acc, accP)
+          catch _ => pure none
+        if let some (t, p) := r then
+          out := out.push { id := nextId, kind := s!"chain{len}", decl := last.decl,
+                            rng := (first.rng.1, last.rng.2), line := first.line, ctx := last.ctx,
+                            lctx := last.lctx, type := t, proof := some p, lemmas := lemmaConsts env p }
+          nextId := nextId + 1
   return out
 
 end Paclib.Census
@@ -688,7 +761,9 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
       (·.severity == .error)).length
     if !newThms.isEmpty then
       let nodes ← collectNodes st.commandState.infoState.trees
-      let cs ← collect envAfter nodes src fm newThms cands.size
+      let cs ← collect envAfter nodes src fm newThms cands.size cfg.calls
+      if (← IO.getEnv "PACLIB_CENSUS_DEBUG").isSome then
+        for c in cs do IO.eprintln s!"[cand] {c.decl} {c.line} {c.kind} proof={c.proof.isSome} {c.lemmas}"
       cands := cands ++ cs
       -- H-form of each theorem with a tactic proof
       let idx := indexNodes nodes
@@ -730,7 +805,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
   let byId : Std.HashMap Nat Cand := cands.foldl (fun m c => m.insert c.id c) {}
   let mut nestedRecs : Array Json := #[]
   for c in cands do
-    if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" then continue
+    if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" || c.kind.startsWith "chain" then continue
     stats := { stats with steps := stats.steps.insert c.kind (stats.steps.getD c.kind 0 + 1) }
     if let some o := c.nestedIn then
       let some oc := byId.get? o | continue
@@ -775,7 +850,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
   let gcache ← IO.mkRef ({} : Std.HashMap Name Bool)
   if cfg.closure then
     for c in cands do
-      if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" then continue
+      if c.kind == "theorem" || c.kind == "calc2" || c.kind == "calc3" || c.kind.startsWith "chain" then continue
       let gl ← grindable gcache c.ctx c.lemmas
       let g ← closes c.ctx c.lctx c.type (withLemmas "grind" gl) cfg.heartbeats
       let s ← if g.1 then pure (false, "") else closes c.ctx c.lctx c.type (withLemmas "simp" c.lemmas) cfg.heartbeats
@@ -835,6 +910,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
     let insts := (ps.foldl (fun acc (i, j, _) => acc.push i |>.push j) #[]).toList.eraseDups
     let mut route := "none"
     let mut stmt := ""
+    let mut stmtWide := ""
     let mut covered := false
     let mut reason := ""
     let mut hyps := 0
@@ -850,6 +926,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
     | none => reason := s!"{ra} / {rb}"
     | some (src', other, l) =>
       stmt ← ppIn src'.ctx {} l.type
+      stmtWide ← ppWide src'.ctx {} l.type
       hyps := l.hyps
       covered ← covers other l.type
       if l.proof.isSome then route := "a"
@@ -867,16 +944,64 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
       if let some (src', _, l) := pick then
         let g ← closes src'.ctx {} l.type "(intros; grind)" cfg.proveHeartbeats
         shallow := g.1 || (← closes src'.ctx {} l.type "(intros; simp)" cfg.proveHeartbeats).1
+    -- one-call proof text for the lemma (Stage B, piece 3)
+    let mut call := ""
+    if cfg.calls && route != "none" && covered then
+      if let some (src', _, l) := pick then
+        let pl := l.proof.map (lemmaConstsDeep env) |>.getD #[]
+        let ls := (a.lemmas ++ b.lemmas ++ pl).toList.eraseDups.toArray
+        let gl ← grindable gcache src'.ctx ls
+        let search (ty : Expr) : IO String := do
+          let ok (t : String) : IO Bool := do
+            return (← closes src'.ctx {} ty ("(intros; " ++ t ++ ")") cfg.proveHeartbeats).1
+          for (tac, base) in [("grind", gl), ("simp", ls)] do
+            if ← ok (withLemmas tac base) then
+              let mut keep := base
+              for x in base do
+                let fewer := keep.filter (· != x)
+                if ← ok (withLemmas tac fewer) then keep := fewer
+              return withLemmas tac keep
+          return ""
+        call ← search l.type
+        -- drop hypotheses that mention none of the lemma's variables, when the call still proves it
+        if call != "" then
+          let reduced ← try
+              src'.ctx.runMetaM {} do
+                forallTelescope l.type fun xs body => do
+                  let mut outs : Array Expr := #[]
+                  for i in [0:xs.size] do
+                    let x := xs[i]!
+                    let d ← x.fvarId!.getDecl
+                    let dependsOnVars := xs.any fun y => d.type.containsFVar y.fvarId!
+                    let mut used := body.containsFVar x.fvarId!
+                    for y in xs.extract (i + 1) xs.size do
+                      if (← y.fvarId!.getDecl).type.containsFVar x.fvarId! then used := true
+                    if (← isProp d.type) && !dependsOnVars && !used then
+                      outs := outs.push (← mkForallFVars (xs.erase x) body)
+                  return outs
+            catch _ => pure #[]
+          for r in reduced do
+            let c ← search r
+            if c != "" then
+              call := c
+              stmt ← ppIn src'.ctx {} r
+              stmtWide ← ppWide src'.ctx {} r
+              break
     if route != "none" && covered && !shallow then deepN := deepN + 1
     if route == "a" && covered then provedA := provedA + 1
     if route.startsWith "b" && covered then provedB := provedB + 1
     if covered then coveredN := coveredN + 1
     if isRen then renamingN := renamingN + 1
-    let instJ := insts.filterMap fun i => (byId.get? i).map fun c =>
-      Json.mkObj [("decl", toString c.decl), ("kind", c.kind), ("line", c.line)]
-    clusterRecs := clusterRecs.push (Json.mkObj [("pairs", ps.size), ("instances", Json.arr instJ.toArray),
+    let mut instJ : Array Json := #[]
+    for i in insts do
+      let some c := byId.get? i | continue
+      let ty ← if cfg.calls then ppWide c.ctx c.lctx c.type else pure ""
+      instJ := instJ.push (Json.mkObj [("decl", toString c.decl), ("kind", c.kind), ("line", c.line),
+        ("start", c.rng.1), ("stop", c.rng.2), ("type", ty)])
+    clusterRecs := clusterRecs.push (Json.mkObj [("pairs", ps.size), ("instances", Json.arr instJ),
       ("holes", holes.size), ("renaming", isRen), ("route", route), ("covered", covered),
-      ("hyps", hyps), ("shallow", shallow), ("statement", stmt), ("reason", trunc reason 160)])
+      ("hyps", hyps), ("shallow", shallow), ("statement", stmt), ("reason", trunc reason 160), ("call", call),
+      ("statementWide", stmtWide)])
   let stepsJ := Json.mkObj (stats.steps.toList.map fun (k, v) => (k, toJson v))
   return Json.mkObj [
     ("module", toString module), ("elabErrors", errs),
