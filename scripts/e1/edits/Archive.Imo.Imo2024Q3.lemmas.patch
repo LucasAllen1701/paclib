@@ -1,0 +1,10 @@
+--- a/Archive/Imo/Imo2024Q3.lean
++++ b/Archive/Imo/Imo2024Q3.lean
+@@ -208,7 +208,6 @@
+   induction i using Nat.strong_induction_on with | ind i ih
+   -- Let i be the first index where both `a i` and `a (i + 1)` are at least M.
+   rintro ⟨hi1, hi2⟩
+-  have hi : ∀ j < i, M a N ≤ a j → a (j + 1) < M a N := by simp_all
+   -- t is the set of indices before an appearance of the integer (a i).  For each j ∈ t, (a j)
+   -- is the (a i)th appearance of that value, so each such value before index i appears at least
+   -- M times before that index; since (a i) is the (at least) Mth appearance of that value, there

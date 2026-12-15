@@ -1,0 +1,150 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -111,6 +111,14 @@
+         ((Finset.disjoint_range_addLeftEmbedding (9 * k) (Finset.range 9)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih]
++      have hdiv : ∀ (j : ℕ), (9 * k + j) / 3 = 3 * k + j / 3 := by
++        intro j
++        lia
++      have hcolor : ∀ (j : ℕ), Fin.ofNat 3 (a + (9 * k + j) / 3) =
++                  Fin.ofNat 3 (a + j / 3) := by
++        intro j
++        apply Fin.ext
++        simp [Fin.ofNat, (hdiv j), Nat.add_mod]
+       have hblock :
+           (((Finset.range 9).map (addLeftEmbedding (9 * k))).filter
+             (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 := by
+@@ -124,13 +132,7 @@
+             ext j
+             simp only [Finset.mem_filter, Finset.mem_range, Function.comp_apply,
+               addLeftEmbedding_apply]
+-            have hcolor :
+-                Fin.ofNat 3 (a + (9 * k + j) / 3) =
+-                  Fin.ofNat 3 (a + j / 3) := by
+-              apply Fin.ext
+-              have hdiv : (9 * k + j) / 3 = 3 * k + j / 3 := by lia
+-              simp [Fin.ofNat, hdiv, Nat.add_mod]
+-            rw [hcolor]
++            rw [(hcolor j)]
+           _ = 3 := row_block_count a c
+       rw [hblock]
+       lia
+@@ -153,6 +155,10 @@
+         ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih]
++      have hcolor : ∀ (j : ℕ), Fin.ofNat 3 (a + (3 * k + j)) = Fin.ofNat 3 (a + j) := by
++        intro j
++        apply Fin.ext
++        simp [Fin.ofNat, Nat.add_mod]
+       have hblock :
+           (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+             (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = 1 := by
+@@ -166,11 +172,7 @@
+             ext j
+             simp only [Finset.mem_filter, Finset.mem_range, Function.comp_apply,
+               addLeftEmbedding_apply]
+-            have hcolor :
+-                Fin.ofNat 3 (a + (3 * k + j)) = Fin.ofNat 3 (a + j) := by
+-              apply Fin.ext
+-              simp [Fin.ofNat, Nat.add_mod]
+-            rw [hcolor]
++            rw [(hcolor j)]
+           _ = 1 := add_block_count a c
+       rw [hblock]
+ 
+@@ -376,13 +378,17 @@
+   have hlohi : lo < hi := by lia
+   have hn3 : 3 ∣ n := dvd_trans (by norm_num) h9
+   obtain ⟨m, hm⟩ := hn3
++  have hhi : ∀ (hns : n ≤ s + 1), hi = n := by
++    intro hns
++    simp [hi, Nat.min_eq_left hns]
++  have hns_h1 : ∀ (hsn : ¬s + 1 ≤ n), n ≤ s + 1 := by
++    intro hsn
++    exact (Nat.lt_of_not_ge hsn).le
+   have hlo3 : 3 ∣ lo := by
+     by_cases hsn : s + 1 ≤ n
+     · have : lo = 0 := by simp [lo, Nat.sub_eq_zero_of_le hsn]
+       simp [this]
+-    · have hns : n ≤ s + 1 := (Nat.lt_of_not_ge hsn).le
+-      have hhi : hi = n := by simp [hi, Nat.min_eq_left hns]
+-      refine ⟨m - q, ?_⟩
++    · refine ⟨m - q, ?_⟩
+       lia
+   obtain ⟨u, hu⟩ := hlo3
+   have hbound : 3 * q ≤ (s - lo) + 1 := by lia
+@@ -397,11 +403,11 @@
+       ext t
+       simp only [Finset.mem_filter, Finset.mem_range, Function.comp_apply,
+         addLeftEmbedding_apply]
++      have hdiv : (lo + t) / 3 = lo / 3 + t / 3 := by lia
++      have hsub : s - (lo + t) = (s - lo) - t := by lia
+       have hcolor (ht : t < 3 * q) :
+           Fin.ofNat 3 (s - (lo + t) + (lo + t) / 3) =
+             Fin.ofNat 3 ((s - lo) - t + lo / 3 + t / 3) := by
+-        have hsub : s - (lo + t) = (s - lo) - t := by lia
+-        have hdiv : (lo + t) / 3 = lo / 3 + t / 3 := by lia
+         rw [hsub, hdiv]
+         simp [Nat.add_assoc]
+       constructor
+@@ -606,9 +612,9 @@
+         apply congrArg Finset.card
+         ext i
+         simp only [Finset.mem_filter, Finset.mem_range]
++        have hdiv : (δ + i) / 3 = u + i / 3 := by lia
+         have hcolor :
+             Fin.ofNat 3 (i + (δ + i) / 3) = Fin.ofNat 3 (u + i + i / 3) := by
+-          have hdiv : (δ + i) / 3 = u + i / 3 := by lia
+           rw [hdiv]
+           congr 1
+           lia
+@@ -694,15 +700,15 @@
+   have hsum := Finset.card_eq_sum_card_fiberwise
+     (s := cells) (t := (Finset.univ : Finset Letter))
+     (f := fun p ↦ f p.1 p.2) (by simp)
++  have heq_1 : cells.card = ∑ c : Letter, (cells.filter (fun p ↦ f p.1 p.2 = c)).card := by
++    simpa using hsum
++  have heq_2 : ∑ c : Letter, (cells.filter (fun p ↦ f p.1 p.2 = c)).card = ∑ _c : Letter, cells.card / 3 := by
++    apply Finset.sum_congr rfl
++    intro c _
++    exact h c
++  have heq_3 : ∑ _c : Letter, cells.card / 3 = 3 * (cells.card / 3) := by simp
+   have heq : cells.card = 3 * (cells.card / 3) := by
+-    calc
+-      cells.card = ∑ c : Letter, (cells.filter (fun p ↦ f p.1 p.2 = c)).card := by
+-        simpa using hsum
+-      _ = ∑ _c : Letter, cells.card / 3 := by
+-        apply Finset.sum_congr rfl
+-        intro c _
+-        exact h c
+-      _ = 3 * (cells.card / 3) := by simp
++    exact Trans.trans heq_1 (Trans.trans heq_2 heq_3)
+   exact ⟨cells.card / 3, heq⟩
+ 
+ lemma balanced_of_fibers {κ : Type*} [DecidableEq κ]
+@@ -719,15 +725,14 @@
+         3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
+     obtain ⟨q, hq⟩ := (hbalanced x hx).three_dvd_card
+     lia
+-  have htotal' : cells.card =
+-      3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
+-    calc
+-      cells.card = ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card := htotal
+-      _ = ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
+-        apply Finset.sum_congr rfl
+-        exact hfiber
+-      _ = 3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
+-        rw [Finset.mul_sum]
++  have htotal'_1 : cells.card = ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card := htotal
++  have htotal'_2 : ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card = ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
++    apply Finset.sum_congr rfl
++    exact hfiber
++  have htotal'_3 : ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) = 3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
++    rw [Finset.mul_sum]
++  have htotal' : cells.card = 3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
++    exact Trans.trans htotal'_1 (Trans.trans htotal'_2 htotal'_3)
+   intro c
+   have hcolorMap : ∀ p ∈ cells.filter (fun p ↦ f p.1 p.2 = c), g p ∈ keys := by
+     intro p hp

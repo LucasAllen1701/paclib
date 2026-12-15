@@ -1,0 +1,26 @@
+--- a/Compfiles/Imo2023P2.lean
++++ b/Compfiles/Imo2023P2.lean
+@@ -992,6 +992,11 @@
+   have h'''' := eq_of_mem_sphere_of_collinear V Pt h₁ h₂ h₄ h''
+   grind [_root_.Imo2023P2.SphereOrder.P₁_ne_P₂, _root_.Imo2023P2.SphereOrder.P₁_ne_P₄, _root_.Imo2023P2.SphereOrder.P₂_ne_P₄]
+ 
++/-- Extracted by E1 (shared by Imo2023P2.SphereOrder.diag_inter_sbtw). -/
++lemma e1_5 : ∀ (V : Type u_1) (Pt : Type u_2) [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : MetricSpace Pt] [inst_3 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [inst_4 : Oriented ℝ V (Fin 2)] {X P₁ P₂ P₄ : Pt} (y1 : Pt), SphereOrder V Pt P₁ P₂ y1 P₄ → X ∈ diag_inter_set V Pt P₁ P₂ y1 P₄ → X ≠ y1 := by
++  intros
++  grind [Imo2023P2.SphereOrder.diag_inter_ne_P₁, Imo2023P2.diag_inter_set_rotate, Imo2023P2.SphereOrder.rotate]
++
+ lemma diag_inter_sbtw (h : SphereOrder V Pt P₁ P₂ P₃ P₄)
+   {X : Pt} (hX : X ∈ diag_inter_set V Pt P₁ P₂ P₃ P₄)
+   : Sbtw ℝ P₁ X P₃ := by
+@@ -1031,9 +1036,9 @@
+     rw [Set.pair_comm, Set.insert_comm, Set.pair_comm] at h_collinear'
+     rw [or_comm] at h''''
+     exact this h.comm hX h' h_collinear h'' h''' h_wbtw h_collinear' h'''' h_oangle'
+-  have h_X_P₃ : X ≠ P₃ := by grind [Imo2023P2.SphereOrder.diag_inter_ne_P₁, Imo2023P2.SphereOrder.symm, Imo2023P2.diag_inter_set_rotate]
++  have h_X_P₃ : X ≠ P₃ := by grind [e1_5, Imo2023P2.SphereOrder.symm, Imo2023P2.diag_inter_set_rotate]
+   have h_sign := h_wbtw.oangle_sign_eq_of_ne_left P₂ h_X_P₃
+-  have h_X_P₂ : X ≠ P₂ := by grind [Imo2023P2.SphereOrder.diag_inter_ne_P₁, Imo2023P2.SphereOrder.rotate, Imo2023P2.diag_inter_set_rotate]
++  have h_X_P₂ : X ≠ P₂ := by grind [e1_5, Imo2023P2.SphereOrder.rotate, Imo2023P2.diag_inter_set_rotate]
+   have h_sign_1 : (∡ X P₂ P₄ + ∡ P₄ P₂ P₃).sign = (∡ X P₂ P₁).sign := by rwa [← EuclideanGeometry.oangle_add h_X_P₂ h.P₂_ne_P₄.symm h.P₂_ne_P₃.symm] at h_sign
+   have h_sign_1_1 : (∡ X P₂ P₄ + ∡ P₄ P₂ P₃).sign = (∡ X P₂ P₄ + ∡ P₄ P₂ P₁).sign := by rwa [← EuclideanGeometry.oangle_add h_X_P₂ h.P₂_ne_P₄.symm h.P₁_ne_P₂] at h_sign_1
+   have h_sign_1_1_1 : (∡ P₄ P₂ P₃).sign = (∡ P₄ P₂ P₁).sign := by rwa [h_oangle, zero_add, zero_add] at h_sign_1_1

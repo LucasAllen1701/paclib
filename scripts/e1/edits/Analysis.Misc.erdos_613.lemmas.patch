@@ -1,0 +1,18 @@
+--- a/Analysis/Misc/erdos_613.lean
++++ b/Analysis/Misc/erdos_613.lean
+@@ -643,7 +643,6 @@
+     intro v hv hB1
+     rcases Finset.mem_filter.1 hB1 with ⟨hRN, hB1⟩
+     exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inr hB1)⟩
+-  have s_2 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1 color := by grind
+   grind
+ 
+ /-- {name}`redBlock2` is exactly the disjoint union of its {name}`A2` and {name}`B2` parts. -/
+@@ -672,7 +671,6 @@
+     rcases Finset.mem_filter.1 hB2 with ⟨hRN, hB2⟩
+     exact Finset.mem_filter.2 ⟨hRN, by
+       cases v <;> simp_all [inBlock1, isB2]⟩
+-  have s_2 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2 color := by grind
+   grind
+ 
+ /-- The two parts of {name}`redBlock1` are disjoint. -/

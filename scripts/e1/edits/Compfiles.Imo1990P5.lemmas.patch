@@ -1,0 +1,10 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -230,7 +230,6 @@
+     exact le_trans (Nat.pow_le_pow_right (by decide) (by lia))
+       (Nat.le_mul_of_pos_right _ (by decide))
+   have hr3 := Nat.find_spec hne
+-  have h0 : ∀ (hc : ¬1 ≤ Nat.find hne), Nat.find hne = 0 := by grind
+   have hr1 : 1 ≤ Nat.find hne := by grind
+   have hr2 : 11 ^ Nat.find hne * 181 < n := by
+     by_contra hc

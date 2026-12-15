@@ -1,0 +1,129 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -229,11 +229,13 @@
+     refine ⟨n, le_trans (Nat.lt_pow_self (by decide : (1 : ℕ) < 11)).le ?_⟩
+     exact le_trans (Nat.pow_le_pow_right (by decide) (by lia))
+       (Nat.le_mul_of_pos_right _ (by decide))
++  have hr3 := Nat.find_spec hne
++  have h0 : ∀ (hc : ¬1 ≤ Nat.find hne), Nat.find hne = 0 := by
++    intro hc
++    lia
+   have hr1 : 1 ≤ Nat.find hne := by
+     by_contra hc
+-    have h0 : Nat.find hne = 0 := by lia
+-    have hr3 := Nat.find_spec hne
+-    rw [h0] at hr3
++    rw [(h0 hc)] at hr3
+     norm_num at hr3
+     lia
+   have hr2 : 11 ^ Nat.find hne * 181 < n := by
+@@ -250,16 +252,17 @@
+   apply AWins.move (m := 11 ^ (r + 1) * 181)
+   · refine ⟨hle, ?_⟩
+     -- `11 ^ (r + 1) * 181 ≤ n ^ 2`
++    have key_1 : (11 : ℕ) = 11 ^ 1 := (pow_one _).symm
++    have key_2 : 11 ^ 1 ≤ 11 ^ r := Nat.pow_le_pow_right (by decide) hr1
++    have key_3 : 11 ^ r ≤ 11 ^ r * 181 := Nat.le_mul_of_pos_right _ (by decide)
+     have key : 11 ≤ 11 ^ r * 181 := by
+-      calc (11 : ℕ) = 11 ^ 1 := (pow_one _).symm
+-        _ ≤ 11 ^ r := Nat.pow_le_pow_right (by decide) hr1
+-        _ ≤ 11 ^ r * 181 := Nat.le_mul_of_pos_right _ (by decide)
++      exact Trans.trans key_1 (Trans.trans key_2 key_3)
++    have h1_1 : 11 ^ (r + 1) * 181 = 11 * 11 ^ r * 181 := by rw [pow_succ']
++    have h1_2 : 11 * 11 ^ r * 181 = 11 ^ r * (11 * 181) := by ring
++    have h1_3 : 11 ^ r * (11 * 181) ≤ 11 ^ r * ((11 ^ r * 181) * 181) := Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul key (le_refl 181))
++    have h1_4 : 11 ^ r * ((11 ^ r * 181) * 181) = (11 ^ r * 181) ^ 2 := by rw [pow_two]; ring
+     have h1 : 11 ^ (r + 1) * 181 ≤ (11 ^ r * 181) ^ 2 := by
+-      calc 11 ^ (r + 1) * 181 = 11 * 11 ^ r * 181 := by rw [pow_succ']
+-        _ = 11 ^ r * (11 * 181) := by ring
+-        _ ≤ 11 ^ r * ((11 ^ r * 181) * 181) :=
+-            Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul key (le_refl 181))
+-        _ = (11 ^ r * 181) ^ 2 := by rw [pow_two]; ring
++      exact Trans.trans h1_1 (Trans.trans h1_2 (Trans.trans h1_3 h1_4))
+     exact le_trans h1 (Nat.pow_le_pow_left (le_of_lt hlt) 2)
+   · -- B cannot win from `11 ^ (r + 1) * 181`, which is not a prime power
+     apply mt bmove_one_iff_isPrimePow.mp
+@@ -270,10 +273,10 @@
+   · -- every legal answer of B is smaller than `n` and at least `8`
+     intro m' hm'
+     obtain ⟨p, k, hp, hk, h⟩ := hm'
++    have h2_h1 : p ^ k ∣ 11 ^ (r + 1) * 181 := ⟨m', h.trans (mul_comm m' (p ^ k))⟩
++    have h1_h1 : p ∣ p ^ k := dvd_pow_self p (by lia)
+     have hpm : p ∣ 11 ^ (r + 1) * 181 := by
+-      have h1 : p ∣ p ^ k := dvd_pow_self p (by lia)
+-      have h2 : p ^ k ∣ 11 ^ (r + 1) * 181 := ⟨m', h.trans (mul_comm m' (p ^ k))⟩
+-      exact dvd_trans h1 h2
++      exact dvd_trans h1_h1 h2_h1
+     rcases (hp.dvd_mul.mp hpm) with hp11 | hp181
+     · have hp11' : p = 11 :=
+         (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow hp11)
+@@ -288,21 +291,24 @@
+               (by norm_num : Nat.Prime 11)).mp h2
+           lia
+       obtain ⟨c, rfl⟩ := h181
++      have h0_h1 : ∀ (hc0 : ¬0 < c), c = 0 := by
++        intro hc0
++        lia
+       have hc : 0 < c := by
+         by_contra hc0
+-        have h0 : c = 0 := by lia
+-        rw [h0] at h
++        rw [(h0_h1 hc0)] at h
+         simp only [mul_zero, zero_mul] at h
+         exact absurd h (ne_of_gt (by positivity : 0 < 11 ^ (r + 1) * 181))
++      have h3_h1 : ∀ (h1 : 181 * c * 11 ≤ 11 * 11 ^ r * 181), (181 * c) * 11 ≤ (11 ^ r * 181) * 11 := by
++        intro h1
++        calc (181 * c) * 11 ≤ 11 * 11 ^ r * 181 := h1
++          _ = (11 ^ r * 181) * 11 := by ring
++      have h2_h2 : (181 * c) * 11 ^ k = 11 ^ (r + 1) * 181 := h.symm
+       have hub : 181 * c ≤ 11 ^ r * 181 := by
+         have e1 : (11 : ℕ) ≤ 11 ^ k := Nat.le_pow hk
+         have h1 : (181 * c) * 11 ≤ (181 * c) * 11 ^ k := Nat.mul_le_mul (le_refl _) e1
+-        have h2 : (181 * c) * 11 ^ k = 11 ^ (r + 1) * 181 := h.symm
+-        rw [h2, pow_succ'] at h1
+-        have h3 : (181 * c) * 11 ≤ (11 ^ r * 181) * 11 := by
+-          calc (181 * c) * 11 ≤ 11 * 11 ^ r * 181 := h1
+-            _ = (11 ^ r * 181) * 11 := by ring
+-        exact Nat.le_of_mul_le_mul_right h3 (by decide)
++        rw [h2_h2, pow_succ'] at h1
++        exact Nat.le_of_mul_le_mul_right (h3_h1 h1) (by decide)
+       apply IH (181 * c) (lt_of_le_of_lt hub hlt)
+       calc 8 ≤ 181 := by decide
+         _ ≤ 181 * c := Nat.le_mul_of_pos_right _ hc
+@@ -320,17 +326,19 @@
+               (by norm_num : Nat.Prime 181)).mp h2
+           lia
+       obtain ⟨c, rfl⟩ := h11
++      have h0_h1 : ∀ (hc0 : ¬0 < c), c = 0 := by
++        intro hc0
++        lia
+       have hc : 0 < c := by
+         by_contra hc0
+-        have h0 : c = 0 := by lia
+-        rw [h0] at h
++        rw [(h0_h1 hc0)] at h
+         simp only [mul_zero, zero_mul] at h
+         exact absurd h (ne_of_gt (by positivity : 0 < 11 ^ (r + 1) * 181))
++      have h2_h1 : (11 * c) * 181 ^ k = 11 ^ (r + 1) * 181 := h.symm
+       have hub : 11 * c ≤ 11 ^ (r + 1) := by
+         have e1 : (181 : ℕ) ≤ 181 ^ k := Nat.le_pow hk
+         have h1 : (11 * c) * 181 ≤ (11 * c) * 181 ^ k := Nat.mul_le_mul (le_refl _) e1
+-        have h2 : (11 * c) * 181 ^ k = 11 ^ (r + 1) * 181 := h.symm
+-        rw [h2] at h1
++        rw [h2_h1] at h1
+         exact Nat.le_of_mul_le_mul_right h1 (by decide)
+       apply IH (11 * c)
+       · calc 11 * c ≤ 11 ^ (r + 1) := hub
+@@ -420,9 +428,10 @@
+       right
+       by_contra hc
+       have h44 : n ≤ 44 := by lia
++      have h3_1 : n ^ 2 ≤ 44 ^ 2 := Nat.pow_le_pow_left h44 2
++      have h3_2 : 44 ^ 2 = 1936 := by decide
+       have h3 : n ^ 2 ≤ 1936 := by
+-        calc n ^ 2 ≤ 44 ^ 2 := Nat.pow_le_pow_left h44 2
+-          _ = 1936 := by decide
++        exact Trans.trans h3_1 h3_2
+       lia
+   | move n m h₁ h₂ h₃ IH =>
+       by_cases hn : 8 ≤ n

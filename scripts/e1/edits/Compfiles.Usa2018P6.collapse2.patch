@@ -1,0 +1,234 @@
+--- a/Compfiles/Usa2018P6.lean
++++ b/Compfiles/Usa2018P6.lean
+@@ -149,9 +149,10 @@
+     · intro x h
+       exact x.2 (Subtype.mk_eq_mk.1 h)
+   obtain ⟨k, hk⟩ := heven
+-  rw [hsplit, hk]
+   have : (Fintype.card {x // f x = x} + (k + k)) % 2 = (Fintype.card {x // f x = x}) % 2 := by grind
+-  exact this
++  have s_1 : Fintype.card { x // f x = x } + (k + k) ≡ Fintype.card { x // f x = x } [MOD 2] := by
++    exact this
++  grind
+ 
+ /-! ### Small arithmetic helpers -/
+ 
+@@ -453,12 +454,20 @@
+ /-- A switching involution maps numerators to numerators. -/
+ lemma switch_mapsTo_nums {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+     (hφ : IsSwitch σ φ) {x : Fin n} (hx : x ∈ nums σ) : φ x ∈ nums σ := by
+-  by_contra hcon
+-  have h1 : φ (φ x) = φ x := hφ.2.1 _ hcon
+-  have h3 := hφ.1 x
+-  have h2 : φ x = x := by grind
+-  have h4 : φ x ∈ nums σ := by grind
+-  exact hcon h4
++  have h4 : ∀ (hcon : φ x ∉ nums σ) (h1 : φ (φ x) = φ x) (h3 : φ (φ x) = x), φ x ∈ nums σ := by
++    intro hcon h1 h3
++    grind
++  have h2 : ∀ (hcon : φ x ∉ nums σ) (h1 : φ (φ x) = φ x) (h3 : φ (φ x) = x), φ x = x := by
++    intro hcon h1 h3
++    grind
++  have h3_h1 := hφ.1 x
++  have h1_h1 : ∀ (hcon : φ x ∉ nums σ), φ (φ x) = φ x := by
++    intro hcon
++    exact hφ.2.1 _ hcon
++  have s_1 : φ x ∉ nums σ → False := by
++    intro hcon
++    exact hcon (h4 hcon (h1_h1 hcon) h3_h1)
++  grind
+ 
+ /-- The image of a numerator is not a numerator. -/
+ lemma denom_not_mem_nums {n : ℕ} {σ : Equiv.Perm (Fin n)} (hσ : Function.Involutive σ)
+@@ -474,11 +483,13 @@
+     σ x ≠ σ y ∧ σ x ≠ φ y ∧ φ x ≠ σ y ∧ φ x ≠ φ y := by
+   have hxn : x ∈ nums σ := (mem_reps.1 hx).1
+   have hyn : y ∈ nums σ := (mem_reps.1 hy).1
+-  refine ⟨fun h => hxy (σ.injective h), ?_, ?_, fun h => hxy (hφ.1.injective h)⟩
+-  · intro h
++  have s_1 : σ x ≠ φ y := by
++    intro h
+     exact denom_not_mem_nums hσ hxn (h ▸ switch_mapsTo_nums hφ hyn)
+-  · intro h
++  have s_2 : φ x ≠ σ y := by
++    intro h
+     exact denom_not_mem_nums hσ hyn (h.symm ▸ switch_mapsTo_nums hφ hxn)
++  exact ⟨fun h => hxy (σ.injective h), s_1, s_2, fun h => hxy (hφ.1.injective h)⟩
+ 
+ /-- The pairs `(x, σ x)` for distinct representatives are pairwise disjoint. -/
+ lemma reps_four_distinct' {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+@@ -487,11 +498,13 @@
+     x ≠ y ∧ x ≠ σ y ∧ σ x ≠ y ∧ σ x ≠ σ y := by
+   have hxn : x ∈ nums σ := (mem_reps.1 hx).1
+   have hyn : y ∈ nums σ := (mem_reps.1 hy).1
+-  refine ⟨hxy, ?_, ?_, fun h => hxy (σ.injective h)⟩
+-  · intro h
++  have s_1 : x ≠ σ y := by
++    intro h
+     exact denom_not_mem_nums hσ hyn (h ▸ hxn)
+-  · intro h
++  have s_2 : σ x ≠ y := by
++    intro h
+     exact denom_not_mem_nums hσ hxn (h.symm ▸ hyn)
++  exact ⟨hxy, s_1, s_2, fun h => hxy (σ.injective h)⟩
+ 
+ /-- Extracted by E1 (shared by Usa2018P6.not_mem_four_of_mem_nums_rho, Usa2018P6.reps_four_distinct''). -/
+ lemma e1_2 : ∀ {n : ℕ} {σ : Perm (Fin n)} (y1 : Perm (Fin n)), ∀ y2 ∈ reps σ y1, ↑y2 < ↑(y1 y2) := by
+@@ -505,17 +518,15 @@
+     x ≠ y ∧ x ≠ φ y ∧ φ x ≠ y ∧ φ x ≠ φ y := by
+   have hltx : x.val < (φ x).val := by grind [e1_2]
+   have hlty : y.val < (φ y).val := by grind [e1_2]
+-  refine ⟨hxy, ?_, ?_, fun h => hxy (hφ.1.injective h)⟩
+-  · intro h
+-    have h1 : φ x = y := (congrArg φ h).trans (hφ.1 y)
+-    rw [h1] at hltx
+-    rw [← h] at hlty
+-    exact absurd hltx (not_lt_of_gt hlty)
+-  · intro h
+-    have h1 : φ y = x := (congrArg φ h.symm).trans (hφ.1 x)
+-    rw [h] at hltx
+-    rw [h1] at hlty
+-    exact absurd hlty (not_lt_of_gt hltx)
++  have h1_h1 : ∀ (h : x = φ y), φ x = y := by
++    intro h
++    exact (congrArg φ h).trans (hφ.1 y)
++  have s_1 : x ≠ φ y := by grind
++  have h1_h1 : ∀ (h : φ x = y), φ y = x := by
++    intro h
++    exact (congrArg φ h.symm).trans (hφ.1 x)
++  have s_2 : φ x ≠ y := by grind
++  exact ⟨hxy, s_1, s_2, fun h => hxy (hφ.1.injective h)⟩
+ 
+ lemma conjPerm_apply_left {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+     (hσ : Function.Involutive σ) (hφ : IsSwitch σ φ)
+@@ -833,11 +844,8 @@
+   obtain ⟨hσv, hσf⟩ := hσ
+   have s_1 : IsVertex (conjPerm σ φ * σ * conjPerm σ φ) := by
+     exact ⟨flip1_involutive hσv hφ, by rw [flip1_fixed_card hσv hφ]; exact hσf⟩
+-  have s_2 : IsSwitch (conjPerm σ φ * σ * conjPerm σ φ) (newSwitch σ φ) := by
+-    refine ⟨newSwitch_involutive hσv hφ, ?_, fun z hz => flip2_label hσv hφ hz⟩
+-    intro z hz
+-    by_contra hcon
+-    exact hz (newSwitch_mem_nums_flip hσv hφ hcon)
++  have s_2_1 : ∀ x ∉ nums (conjPerm σ φ * σ * conjPerm σ φ), (newSwitch σ φ) x = x := by grind [Usa2018P6.newSwitch_mem_nums_flip]
++  have s_2 : IsSwitch (conjPerm σ φ * σ * conjPerm σ φ) (newSwitch σ φ) := by exact ⟨newSwitch_involutive hσv hφ, s_2_1, fun z hz => flip2_label hσv hφ hz⟩
+   exact ⟨s_1, s_2⟩
+ 
+ /-- A fixed point of the flip has trivial switching involution. -/
+@@ -854,18 +862,21 @@
+ /-- Any pair with trivial switching involution is a fixed point of the flip. -/
+ lemma flipPair_eq_self_of_eq_one {n : ℕ} {σ φ : Equiv.Perm (Fin n)} (h : φ = 1) :
+     flipPair (σ, φ) = (σ, φ) := by
+-  subst h
+-  have hreps : reps σ 1 = ∅ := by
++  have hn : ∀ (hreps : reps σ 1 = ∅), newSwitch σ 1 = 1 := by
++    intro hreps
++    unfold newSwitch
++    simp [hreps]
++  have hc : ∀ (hreps : reps σ 1 = ∅), conjPerm σ 1 = 1 := by
++    intro hreps
++    unfold conjPerm
++    simp [hreps]
++  have hreps_h1 : reps σ 1 = ∅ := by
+     ext x
+     simp [reps]
+-  have hc : conjPerm σ 1 = 1 := by
+-    unfold conjPerm
+-    simp [hreps]
+-  have hn : newSwitch σ 1 = 1 := by
+-    unfold newSwitch
+-    simp [hreps]
+-  show (conjPerm σ 1 * σ * conjPerm σ 1, newSwitch σ 1) = (σ, 1)
+-  rw [hc, hn, one_mul, mul_one]
++  have s_1 : flipPair (σ, 1) = (σ, 1) := by
++    show (conjPerm σ 1 * σ * conjPerm σ 1, newSwitch σ 1) = (σ, 1)
++    rw [(hc hreps_h1), (hn hreps_h1), one_mul, mul_one]
++  grind
+ 
+ /-! ### Counting switching involutions modulo two -/
+ 
+@@ -1178,10 +1189,13 @@
+     (hψ : Function.Involutive ψ) {a b : Fin n}
+     (h : ∀ y ∈ ({a, b} : Finset (Fin n)), ψ y ∈ ({a, b} : Finset (Fin n))) :
+     restrictAb hψ h * restrictCompl hψ h = ψ := by
+-  apply Equiv.Perm.ext_iff.2
+-  intro x
+-  have s_1 : (restrictAb hψ h) ((restrictCompl hψ h) x) = ψ x := by grind [Usa2018P6.perm_compl_of_perm_ab, Usa2018P6.restrictAb_apply_of_mem, Usa2018P6.restrictAb_apply_of_not_mem, Usa2018P6.restrictCompl_apply_of_mem, Usa2018P6.restrictCompl_apply_of_not_mem]
+-  simp [s_1]
++  have s_1 : ∀ (x : Fin n), (restrictAb hψ h) ((restrictCompl hψ h) x) = ψ x := by
++    intro x
++    grind [Usa2018P6.perm_compl_of_perm_ab, Usa2018P6.restrictAb_apply_of_mem, Usa2018P6.restrictAb_apply_of_not_mem, Usa2018P6.restrictCompl_apply_of_mem, Usa2018P6.restrictCompl_apply_of_not_mem]
++  have s_2 : ∀ (x : Fin n), (restrictAb hψ h * restrictCompl hψ h) x = ψ x := by
++    intro x
++    simp [(s_1 x)]
++  grind
+ 
+ /-- On a preserved pair `{a, b}`, an involution is either the identity or the swap. -/
+ lemma restrictAb_eq_one_or_c {n : ℕ} {ψ : Equiv.Perm (Fin n)}
+@@ -1246,14 +1260,15 @@
+     (hne : a ≠ b) (hψ : IsSwitch σ ψ)
+     (h : ∀ y ∈ ({a, b} : Finset (Fin n)), ψ y ∈ ({a, b} : Finset (Fin n))) :
+     IsSwitch (rho σ a b) (restrictCompl hψ.1 h) := by
+-  refine ⟨restrictCompl_involutive hψ.1 h, ?_, ?_⟩
+-  · intro x hx
++  have s_1 : ∀ x ∉ nums (rho σ a b), (restrictCompl hψ.left h) x = x := by
++    intro x hx
+     by_cases hxab : x ∈ ({a, b} : Finset (Fin n))
+     · exact restrictCompl_apply_of_mem hψ.1 h hxab
+     · rw [restrictCompl_apply_of_not_mem hψ.1 h hxab]
+       have hxn : x ∉ nums σ := by grind [Usa2018P6.nums_rho]
+       exact hψ.2.1 x hxn
+-  · intro x hx
++  have s_2 : ∀ x ∈ nums (rho σ a b), label (rho σ a b) ((restrictCompl hψ.left h) x) = label (rho σ a b) x := by
++    intro x hx
+     have hxab : x ∉ ({a, b} : Finset (Fin n)) := by grind [Usa2018P6.nums_rho]
+     rw [restrictCompl_apply_of_not_mem hψ.1 h hxab]
+     have hxn : x ∈ nums σ := by grind [Usa2018P6.nums_rho]
+@@ -1261,6 +1276,7 @@
+     have h2 : ψ x ∉ ({a, b} : Finset (Fin n)) := perm_compl_of_perm_ab h x hxab
+     have h3 : ψ x ∈ nums (rho σ a b) := by grind [Usa2018P6.nums_rho]
+     rw [label_rho hσ ha hb hne h3, hψ.2.2 x hxn, label_rho hσ ha hb hne hx]
++  exact ⟨restrictCompl_involutive hψ.1 h, s_1, s_2⟩
+ 
+ /-- The product of a permutation of `{a, b}` (identity or swap) with a switching
+ involution of the reduced vertex `ρ` is a switching involution of `σ`. -/
+@@ -1392,13 +1408,13 @@
+     cases hψ₀ with
+     | inl h1 => rw [h1]; exact Commute.one_right (Equiv.swap a b)
+     | inr h1 => rw [h1]
+-  have h1 : Commute (Equiv.swap a b) ψ₁ := by
+-    apply Equiv.Perm.Disjoint.commute
++  have h1_1 : (Equiv.swap a b).Disjoint ψ₁ := by
+     intro x
+     by_cases hx : x ∈ ({a, b} : Finset (Fin n))
+     · exact Or.inr (switch_rho_fix_of_mem_ab hσ ha hb hne hψ₁ hx)
+     · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+       exact Or.inl (Equiv.swap_apply_of_ne_of_ne hx.1 hx.2)
++  have h1 : Commute (Equiv.swap a b) ψ₁ := by exact Equiv.Perm.Disjoint.commute h1_1
+   grind
+ 
+ /-- The fixed points of the conjugation involution decompose as a choice on `{a, b}`
+@@ -1904,16 +1920,17 @@
+ 
+ theorem extendPerm_restrictPerm {n : ℕ} {j : Fin (n + 1)} (e : Equiv.Perm (Fin (n + 1)))
+     (hej : e j = j) : extendPerm j (restrictPerm e hej) = e := by
+-  apply Equiv.ext
+-  intro x
+   grind [Usa2018P6.usa2018p6_aux.extendPerm_apply_ne, Usa2018P6.usa2018p6_aux.extendPerm_apply_self, Usa2018P6.usa2018p6_aux.restrictPerm_apply]
+ 
+ theorem restrictPerm_extendPerm {n : ℕ} (j : Fin (n + 1)) (τ : Equiv.Perm (Fin n)) :
+     restrictPerm (extendPerm j τ) (extendPerm_apply_self j τ) = τ := by
+-  apply Equiv.ext
+-  intro y
+-  have s_1 : (finSuccAboveEquiv j) ((restrictPerm (extendPerm j τ) (extendPerm_apply_self j τ)) y) = (finSuccAboveEquiv j) (τ y) := by grind [Usa2018P6.usa2018p6_aux.extendPerm_apply_ne, Usa2018P6.usa2018p6_aux.restrictPerm_apply]
+-  simpa using s_1
++  have s_1 : ∀ (y : Fin n), (finSuccAboveEquiv j) ((restrictPerm (extendPerm j τ) (extendPerm_apply_self j τ)) y) = (finSuccAboveEquiv j) (τ y) := by
++    intro y
++    grind [Usa2018P6.usa2018p6_aux.extendPerm_apply_ne, Usa2018P6.usa2018p6_aux.restrictPerm_apply]
++  have s_2 : ∀ (x : Fin n), (restrictPerm (extendPerm j τ) (extendPerm_apply_self j τ)) x = τ x := by
++    intro y
++    simpa using (s_1 y)
++  grind
+ 
+ theorem fpf_extendPerm {n : ℕ} (j : Fin (n + 1)) {τ : Equiv.Perm (Fin n)}
+     (hτ : ∀ y, τ y ≠ y) : ∀ x : Fin (n + 1), x ≠ j → extendPerm j τ x ≠ x := by

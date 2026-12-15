@@ -1,0 +1,354 @@
+--- a/Compfiles/Usa2018P6.lean
++++ b/Compfiles/Usa2018P6.lean
+@@ -102,6 +102,12 @@
+   -- split `α` into the two halves `{x | e x < e (f x)}` and its complement
+   set s₁ := Finset.univ.filter fun x => e x < e (f x) with hs₁
+   set s₂ := Finset.univ.filter fun x => ¬ e x < e (f x) with hs₂
++  have h2 : ∀ (y : α) (hy : ¬e y < e (f y)) (h1 : e (f y) ≠ e y), e (f y) < e y := by
++    intro y hy h1
++    exact lt_of_le_of_ne (not_lt.1 hy) h1
++  have h1_h1 : ∀ (y : α), e (f y) ≠ e y := by
++    intro y
++    exact fun h => hfree y (e.injective h)
+   have hcard : s₁.card = s₂.card := by
+     apply Finset.card_bij (fun x _ => f x)
+     · intro x hx
+@@ -113,12 +119,10 @@
+       exact hf.injective hxy
+     · intro y hy
+       simp only [hs₂, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+-      have h1 : e (f y) ≠ e y := fun h => hfree y (e.injective h)
+-      have h2 : e (f y) < e y := lt_of_le_of_ne (not_lt.1 hy) h1
+       refine ⟨f y, ?_, hf y⟩
+       simp only [hs₁, Finset.mem_filter, Finset.mem_univ, true_and]
+       rw [hf y]
+-      exact h2
++      exact (h2 y hy (h1_h1 y))
+   have hunion : s₁.card + s₂.card = Fintype.card α := by
+     rw [hs₁, hs₂, Finset.card_filter_add_card_filter_not]
+     simp
+@@ -195,11 +199,13 @@
+ /-- A permutation is valid iff its inverse is (one direction). -/
+ theorem valid_inv {n : ℕ} {σ : Equiv.Perm (Fin n)} (h : Valid σ) : Valid σ⁻¹ := by
+   intro a b hab
++  have hx : ∀ (x : Fin n), σ (σ⁻¹ x) = x := by
++    intro x
++    simp
+   have hri : ∀ x : Fin n, ratio σ⁻¹ x = (ratio σ (σ⁻¹ x))⁻¹ := by
+     intro x
+-    have hx : σ (σ⁻¹ x) = x := by simp
+     unfold ratio
+-    rw [hx, inv_div]
++    rw [(hx x), inv_div]
+   rw [hri, hri] at hab
+   have h2 : ratio σ (σ⁻¹ a) = ratio σ (σ⁻¹ b) := inv_injective hab
+   have h3 := h h2
+@@ -295,10 +301,10 @@
+     · -- a fixed, b denominator: ratio b < 1
+       exfalso
+       have h1 : ratio σ a = 1 := ratio_eq_one_iff.2 ha
++      have hb2_h1 : (σ b).val < (σ (σ b)).val := mem_nums_iff.1 hb
+       have h2 : ratio σ b < 1 := by
+         rw [ratio_lt_one_iff]
+-        have hb2 : (σ b).val < (σ (σ b)).val := mem_nums_iff.1 hb
+-        rwa [hinv b] at hb2
++        rwa [hinv b] at hb2_h1
+       linarith
+     · -- a numerator, b fixed
+       exfalso
+@@ -311,26 +317,26 @@
+     · -- a numerator, b denominator
+       exfalso
+       have h1 : 1 < ratio σ a := one_lt_ratio_iff.2 (mem_nums_iff.1 ha)
++      have hb2_h1 : (σ b).val < (σ (σ b)).val := mem_nums_iff.1 hb
+       have h2 : ratio σ b < 1 := by
+         rw [ratio_lt_one_iff]
+-        have hb2 : (σ b).val < (σ (σ b)).val := mem_nums_iff.1 hb
+-        rwa [hinv b] at hb2
++        rwa [hinv b] at hb2_h1
+       linarith
+     · -- a denominator, b fixed
+       exfalso
+       have h1 : ratio σ b = 1 := ratio_eq_one_iff.2 hb
++      have ha2_h1 : (σ a).val < (σ (σ a)).val := mem_nums_iff.1 ha
+       have h2 : ratio σ a < 1 := by
+         rw [ratio_lt_one_iff]
+-        have ha2 : (σ a).val < (σ (σ a)).val := mem_nums_iff.1 ha
+-        rwa [hinv a] at ha2
++        rwa [hinv a] at ha2_h1
+       linarith
+     · -- a denominator, b numerator
+       exfalso
+       have h1 : 1 < ratio σ b := one_lt_ratio_iff.2 (mem_nums_iff.1 hb)
++      have ha2_h1 : (σ a).val < (σ (σ a)).val := mem_nums_iff.1 ha
+       have h2 : ratio σ a < 1 := by
+         rw [ratio_lt_one_iff]
+-        have ha2 : (σ a).val < (σ (σ a)).val := mem_nums_iff.1 ha
+-        rwa [hinv a] at ha2
++        rwa [hinv a] at ha2_h1
+       linarith
+     · -- both denominators
+       have h1 : label σ (σ a) = label σ (σ b) := by
+@@ -367,11 +373,13 @@
+       have hand : i ∉ l := by
+         rw [← hai]
+         exact (List.nodup_cons.1 hnd).1
++      have hij : ∀ (j : ι) (hj : j ∈ l), i ≠ j := by
++        intro j hj
++        exact fun h => hand (h ▸ hj)
+       have hf : ∀ j ∈ l, Equiv.swap (u j) (v j) (u i) = u i := by
+         intro j hj
+-        have hij : i ≠ j := fun h => hand (h ▸ hj)
+         obtain ⟨h1, h2, -, -⟩ :=
+-          hd i (hai ▸ List.mem_cons_self) j (List.mem_cons_of_mem a hj) hij
++          hd i (hai ▸ List.mem_cons_self) j (List.mem_cons_of_mem a hj) (hij j hj)
+         exact Equiv.swap_apply_of_ne_of_ne h1 h2
+       rw [list_prod_perms_apply_of_forall_fix l _ (u i) hf, hai]
+       exact Equiv.swap_apply_left _ _
+@@ -398,11 +406,13 @@
+       have hand : i ∉ l := by
+         rw [← hai]
+         exact (List.nodup_cons.1 hnd).1
++      have hij : ∀ (j : ι) (hj : j ∈ l), i ≠ j := by
++        intro j hj
++        exact fun h => hand (h ▸ hj)
+       have hf : ∀ j ∈ l, Equiv.swap (u j) (v j) (v i) = v i := by
+         intro j hj
+-        have hij : i ≠ j := fun h => hand (h ▸ hj)
+         obtain ⟨-, -, h3, h4⟩ :=
+-          hd i (hai ▸ List.mem_cons_self) j (List.mem_cons_of_mem a hj) hij
++          hd i (hai ▸ List.mem_cons_self) j (List.mem_cons_of_mem a hj) (hij j hj)
+         exact Equiv.swap_apply_of_ne_of_ne h3 h4
+       rw [list_prod_perms_apply_of_forall_fix l _ (v i) hf, hai]
+       exact Equiv.swap_apply_right _ _
+@@ -450,8 +460,8 @@
+     (hφ : IsSwitch σ φ) {x : Fin n} (hx : x ∈ nums σ) : φ x ∈ nums σ := by
+   by_contra hcon
+   have h1 : φ (φ x) = φ x := hφ.2.1 _ hcon
++  have h3 := hφ.1 x
+   have h2 : φ x = x := by
+-    have h3 := hφ.1 x
+     rw [h1] at h3
+     exact h3
+   have h4 : φ x ∈ nums σ := by
+@@ -641,6 +651,7 @@
+     (hσ : Function.Involutive σ) (hφ : IsSwitch σ φ)
+     {x : Fin n} (hx : x ∈ reps σ φ) :
+     (conjPerm σ φ * σ * conjPerm σ φ) x = φ x := by
++  have hlt2 : x.val < (φ x).val := (mem_reps.1 hx).2.2
+   have hx1 : conjPerm σ φ x = x := by
+     apply conjPerm_apply_of_not_mem
+     intro i hi
+@@ -652,7 +663,6 @@
+     · intro h
+       have h1 : φ x = i := (congrArg φ h).trans (hφ.1 i)
+       have hlt1 : i.val < (φ i).val := (mem_reps.1 hi).2.2
+-      have hlt2 : x.val < (φ x).val := (mem_reps.1 hx).2.2
+       rw [← h] at hlt1
+       rw [h1] at hlt2
+       exact absurd hlt1 (not_lt_of_gt hlt2)
+@@ -665,22 +675,24 @@
+     (hσ : Function.Involutive σ) (hφ : IsSwitch σ φ)
+     {x : Fin n} (hx : x ∈ reps σ φ) :
+     (conjPerm σ φ * σ * conjPerm σ φ) (σ x) = σ (φ x) := by
++  have h1_h1 : σ (φ x) ∉ nums σ :=
++    denom_not_mem_nums hσ (switch_mapsTo_nums hφ (mem_reps.1 hx).1)
++  have hlt2 : x.val < (φ x).val := (mem_reps.1 hx).2.2
++  have h1 : ∀ (i : Fin n) (h : σ (φ x) = σ i), φ x = i := by
++    intro i h
++    exact σ.injective h
+   have hx1 : conjPerm σ φ (σ (φ x)) = σ (φ x) := by
+     apply conjPerm_apply_of_not_mem
+     intro i hi
+     constructor
+     · intro h
+-      have h1 : φ x = i := σ.injective h
+-      rw [← h1] at hi
++      rw [← (h1 i h)] at hi
+       obtain ⟨-, -, hlt⟩ := mem_reps.1 hi
+       rw [hφ.1 x] at hlt
+-      have hlt2 : x.val < (φ x).val := (mem_reps.1 hx).2.2
+       exact absurd hlt (not_lt_of_gt hlt2)
+     · intro h
+-      have h1 : σ (φ x) ∉ nums σ :=
+-        denom_not_mem_nums hσ (switch_mapsTo_nums hφ (mem_reps.1 hx).1)
+-      rw [h] at h1
+-      exact h1 (switch_mapsTo_nums hφ (mem_reps.1 hi).1)
++      rw [h] at h1_h1
++      exact h1_h1 (switch_mapsTo_nums hφ (mem_reps.1 hi).1)
+   simp only [Equiv.Perm.mul_apply]
+   rw [conjPerm_apply_left hσ hφ hx, hx1]
+ 
+@@ -791,23 +803,27 @@
+           ((Finset.mem_sort _).1 hi) ((Finset.mem_sort _).1 hj) hij)
+         x ((Finset.mem_sort _).2 hx), hφ.1 x]
+   · push Not at hz
++    have hφzr : ∀ (hzne : ¬φ z = z) (hφzn : φ z ∈ nums σ) (hgt : ↑(φ z) < ↑z), φ z ∈ reps σ φ := by
++      intro hzne hφzn hgt
++      apply mem_reps.2
++      refine ⟨hφzn, ?_, ?_⟩
++      · rw [hφ.1 z]
++        exact fun h => hzne h.symm
++      · rw [hφ.1 z]
++        exact hgt
++    have hφzn_h1 : ∀ (hzn : z ∈ nums σ), φ z ∈ nums σ := by
++      intro hzn
++      exact switch_mapsTo_nums hφ hzn
++    have hzn_h1 : ∀ (hzne : ¬φ z = z), z ∈ nums σ := by
++      intro hzne
++      by_contra hcon
++      exact hzne (hφ.2.1 z hcon)
+     have h2 : φ z = z := by
+       by_contra hzne
+-      have hzn : z ∈ nums σ := by
+-        by_contra hcon
+-        exact hzne (hφ.2.1 z hcon)
+-      have hφzn : φ z ∈ nums σ := switch_mapsTo_nums hφ hzn
+       rcases lt_trichotomy z.val (φ z).val with hlt | heq | hgt
+-      · exact (hz z (mem_reps.2 ⟨hzn, hzne, hlt⟩)).1 rfl
++      · exact (hz z (mem_reps.2 ⟨(hzn_h1 hzne), hzne, hlt⟩)).1 rfl
+       · exact hzne (Fin.ext heq).symm
+-      · have hφzr : φ z ∈ reps σ φ := by
+-          apply mem_reps.2
+-          refine ⟨hφzn, ?_, ?_⟩
+-          · rw [hφ.1 z]
+-            exact fun h => hzne h.symm
+-          · rw [hφ.1 z]
+-            exact hgt
+-        exact (hz (φ z) hφzr).2 (hφ.1 z)
++      · exact (hz (φ z) (hφzr hzne (hφzn_h1 (hzn_h1 hzne)) hgt)).2 (hφ.1 z)
+     have h3 : (((reps σ φ).sort (· ≤ ·)).map fun x => Equiv.swap x (φ x)).prod z = z :=
+       list_prod_swap_apply_of_not_mem ((reps σ φ).sort (· ≤ ·)) (fun x => x)
+         (fun x => φ x) z fun i hi => by
+@@ -922,6 +938,9 @@
+ /-- A fantastic vertex admits only the trivial switching involution. -/
+ theorem card_switch_eq_one_of_fantastic {n : ℕ} {σ : Equiv.Perm (Fin n)}
+     (hf : Fantastic σ) : Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch σ φ} = 1 := by
++  have h3_h1 : ∀ (φ : Perm (Fin n)) (hφ : IsSwitch σ φ) (x : Fin n) (hx : x ∉ nums σ), φ x = x := by
++    intro φ hφ x hx
++    exact hφ.2.1 x hx
+   have hall : ∀ φ : Equiv.Perm (Fin n), IsSwitch σ φ → φ = 1 := by
+     intro φ hφ
+     apply Equiv.Perm.ext_iff.2
+@@ -932,8 +951,7 @@
+       have h3 : φ x = x := hf h2 hx h1
+       rw [h3]
+       simp
+-    · have h3 : φ x = x := hφ.2.1 x hx
+-      rw [h3]
++    · rw [(h3_h1 φ hφ x hx)]
+       simp
+   have hle : Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch σ φ} ≤ 1 :=
+     Fintype.card_le_one_iff.2 fun φ ψ =>
+@@ -1134,17 +1152,17 @@
+   constructor
+   · by_contra hcon
+     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
++    have e2_h1 : ψ (Equiv.swap a b a) = Equiv.swap a b (ψ a) := (hca a).symm
++    have e1_h1 : ψ b = ψ (Equiv.swap a b a) := (congrArg ψ hc_a).symm
+     have h1 : ψ b = ψ a := by
+-      have e1 : ψ b = ψ (Equiv.swap a b a) := (congrArg ψ hc_a).symm
+-      have e2 : ψ (Equiv.swap a b a) = Equiv.swap a b (ψ a) := (hca a).symm
+-      rw [e1, e2, Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2]
++      rw [e1_h1, e2_h1, Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2]
+     exact hne (ψ.injective h1).symm
+   · by_contra hcon
+     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
++    have e2_h1 : ψ (Equiv.swap a b b) = Equiv.swap a b (ψ b) := (hca b).symm
++    have e1_h1 : ψ a = ψ (Equiv.swap a b b) := (congrArg ψ (Equiv.swap_apply_right a b)).symm
+     have h1 : ψ a = ψ b := by
+-      have e1 : ψ a = ψ (Equiv.swap a b b) := (congrArg ψ (Equiv.swap_apply_right a b)).symm
+-      have e2 : ψ (Equiv.swap a b b) = Equiv.swap a b (ψ b) := (hca b).symm
+-      rw [e1, e2, Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2]
++      rw [e1_h1, e2_h1, Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2]
+     exact hne (ψ.injective h1)
+ 
+ /-- A permutation preserving a two-element set also preserves its complement. -/
+@@ -1262,10 +1280,10 @@
+   simp only [Finset.mem_insert, Finset.mem_singleton] at ha'
+   cases ha' with
+   | inl h1 =>
++    have hb2'_h1 : ψ b ∈ ({a, b} : Finset (Fin n)) := h b hbmem
+     have hb2 : ψ b = b := by
+-      have hb2' : ψ b ∈ ({a, b} : Finset (Fin n)) := h b hbmem
+-      simp only [Finset.mem_insert, Finset.mem_singleton] at hb2'
+-      cases hb2' with
++      simp only [Finset.mem_insert, Finset.mem_singleton] at hb2'_h1
++      cases hb2'_h1 with
+       | inl h2 => exact absurd (ψ.injective (h2.trans h1.symm)).symm hne
+       | inr h2 => exact h2
+     left
+@@ -1283,10 +1301,10 @@
+     · rw [restrictAb_apply_of_not_mem hψ h hx]
+       exact (Equiv.Perm.one_apply x).symm
+   | inr h1 =>
++    have hb2'_h1 : ψ b ∈ ({a, b} : Finset (Fin n)) := h b hbmem
+     have hb2 : ψ b = a := by
+-      have hb2' : ψ b ∈ ({a, b} : Finset (Fin n)) := h b hbmem
+-      simp only [Finset.mem_insert, Finset.mem_singleton] at hb2'
+-      cases hb2' with
++      simp only [Finset.mem_insert, Finset.mem_singleton] at hb2'_h1
++      cases hb2'_h1 with
+       | inl h2 => exact h2
+       | inr h2 => exact absurd (ψ.injective (h2.trans h1.symm)) hne.symm
+     right
+@@ -1400,11 +1418,12 @@
+     | inl h1 => rw [h1, one_mul]
+     | inr h1 => rw [h1]; exact Equiv.swap_mul_self a b
+   have h1sq : ψ₁ * ψ₁ = 1 := Perm_mul_self_eq_one_of_involutive hψ₁.1
++  have hsq_1 : (ψ₀ * ψ₁) * (ψ₀ * ψ₁)
++        = (ψ₀ * ψ₀) * (ψ₁ * ψ₁) := by
++    rw [mul_assoc, ← mul_assoc ψ₁ ψ₀ ψ₁, ← hcomm.eq, mul_assoc ψ₀ ψ₁ ψ₁, ← mul_assoc]
++  have hsq_2 : (ψ₀ * ψ₀) * (ψ₁ * ψ₁) = 1 := by rw [h0sq, h1sq, one_mul]
+   have hsq : (ψ₀ * ψ₁) * (ψ₀ * ψ₁) = 1 := by
+-    calc (ψ₀ * ψ₁) * (ψ₀ * ψ₁)
+-        = (ψ₀ * ψ₀) * (ψ₁ * ψ₁) := by
+-          rw [mul_assoc, ← mul_assoc ψ₁ ψ₀ ψ₁, ← hcomm.eq, mul_assoc ψ₀ ψ₁ ψ₁, ← mul_assoc]
+-      _ = 1 := by rw [h0sq, h1sq, one_mul]
++    exact Trans.trans hsq_1 hsq_2
+   refine ⟨?_, ?_, ?_⟩
+   · intro x
+     rw [← Equiv.Perm.mul_apply, hsq, Equiv.Perm.one_apply]
+@@ -1605,18 +1624,19 @@
+   have hmod : Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch σ φ} ≡
+       Fintype.card {x // G x = x} [MOD 2] :=
+     card_modEq_of_involutive G hG_invol
++  have h2 : ∀ (φ : { φ // IsSwitch σ φ }), Equiv.swap a b * (Equiv.swap a b * φ.1 * Equiv.swap a b) =
++          φ.1 * Equiv.swap a b := by
++    intro φ
++    calc Equiv.swap a b * (Equiv.swap a b * φ.1 * Equiv.swap a b)
++        = ((Equiv.swap a b * Equiv.swap a b) * φ.1) * Equiv.swap a b := by group
++      _ = φ.1 * Equiv.swap a b := by rw [hc2, one_mul]
+   have fixed_iff : ∀ φ : {φ : Equiv.Perm (Fin n) // IsSwitch σ φ},
+       G φ = φ ↔ Equiv.swap a b * φ.1 = φ.1 * Equiv.swap a b := by
+     intro φ
+     constructor
+     · intro h
+       have h1 := congrArg (fun x => Equiv.swap a b * x) (congrArg Subtype.val h)
+-      have h2 : Equiv.swap a b * (Equiv.swap a b * φ.1 * Equiv.swap a b) =
+-          φ.1 * Equiv.swap a b := by
+-        calc Equiv.swap a b * (Equiv.swap a b * φ.1 * Equiv.swap a b)
+-            = ((Equiv.swap a b * Equiv.swap a b) * φ.1) * Equiv.swap a b := by group
+-          _ = φ.1 * Equiv.swap a b := by rw [hc2, one_mul]
+-      rw [h2] at h1
++      rw [(h2 φ)] at h1
+       exact h1.symm
+     · intro h
+       apply Subtype.ext
+@@ -2428,12 +2448,12 @@
+       Fintype.card {v : {σ : Equiv.Perm (Fin n) // IsVertex σ} // Fantastic v.1} := by
+     rw [Finset.sum_boole, eq_comm]
+     exact Fintype.card_of_subtype _ (fun v => by simp)
++  have e1 : (∑ v : {σ : Equiv.Perm (Fin n) // IsVertex σ},
++        Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch v.1 φ}) ≡
++      Fintype.card {v : {σ : Equiv.Perm (Fin n) // IsVertex σ} // Fantastic v.1} [MOD 2] :=
++    (sum_modEq_of_forall _ _ _ (fun v _ => hterm v)).trans (by rw [hfilter])
+   have step3 : Fintype.card {v : {σ : Equiv.Perm (Fin n) // IsVertex σ} // Fantastic v.1} ≡
+       Fintype.card (WPairs n) [MOD 2] := by
+-    have e1 : (∑ v : {σ : Equiv.Perm (Fin n) // IsVertex σ},
+-          Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch v.1 φ}) ≡
+-        Fintype.card {v : {σ : Equiv.Perm (Fin n) // IsVertex σ} // Fantastic v.1} [MOD 2] :=
+-      (sum_modEq_of_forall _ _ _ (fun v _ => hterm v)).trans (by rw [hfilter])
+     rw [hW]
+     exact e1.symm
+   -- Step 4: the flip is an involution on `W` whose fixed points are the pairs `(σ, 1)`.

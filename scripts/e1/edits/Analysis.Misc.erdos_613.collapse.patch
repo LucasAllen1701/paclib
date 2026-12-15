@@ -1,0 +1,644 @@
+--- a/Analysis/Misc/erdos_613.lean
++++ b/Analysis/Misc/erdos_613.lean
+@@ -186,191 +186,186 @@
+ lemma degree_apex : G.degree apex = 15 := by
+   classical
+   -- Neighbors of `apex` are exactly all vertices ≠ `apex`.
++  have hvne_h1 : ∀ (v : V) (this : G.Adj apex v), v ≠ apex := by
++    intro v this
++    simpa [adj_apex_left] using this
++  have hN_1 : ∀ v ∈ G.neighborFinset apex, v ∈ Finset.univ.erase apex := by simp
++  have hN_2 : ∀ v ∈ Finset.univ.erase apex, v ∈ G.neighborFinset apex := by simp
+   have hN :
+-      G.neighborFinset apex = (Finset.univ.erase apex) := by
+-    ext v; constructor
+-    · intro hv
+-      have : G.Adj apex v := by simpa using hv
+-      have hvne : v ≠ apex := by simpa [adj_apex_left] using this
+-      simpa [Finset.mem_erase] using And.intro hvne (by simp : v ∈ (Finset.univ : Finset V))
+-    · intro hv
+-      have hvne : v ≠ apex := (Finset.mem_erase.mp hv).1
+-      have : G.Adj apex v := by simpa [adj_apex_left] using hvne
+-      simpa using this
++      G.neighborFinset apex = (Finset.univ.erase apex) := by grind
+   -- Count `univ.erase apex`.
+-  have : (G.neighborFinset apex).card = 15 := by
+-    -- `card (erase univ apex) = |V| - 1 = 16 - 1 = 15`
+-    have : (Finset.univ.erase apex).card = Fintype.card V - 1 := by
+-      have : apex ∈ (Finset.univ : Finset V) := by simp
+-      simp [Finset.card_erase_of_mem, this]
+-    simp [hN, card_V]
++  have : (G.neighborFinset apex).card = 15 := by grind [PikhurkoN5.card_V]
+   -- `degree` is the cardinal of the neighbor finset.
+   simp at this
+   assumption
+ 
+ /-- `deg(A1 i) = 7` for each {name}`i`. -/
+ lemma degree_A1 (i : Fin 2) : G.degree (A1 i) = 7 := by
+-  rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]
+-  simp_rw [←Finset.card_toLeft_add_card_toRight]
+-  calc
+-    _ = 1 + 5 + 0 + 0 + 1 := by
+-      congr
+-      . calc
+-        _ = Finset.card {j | j ≠ i} := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-          grind
+-        _ = 1 := by
+-          fin_cases i <;> decide
+-      . calc
+-        _ = Finset.card (Finset.univ : Finset (Fin 5)) := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-        _ = 5 := by simp [Fintype.card_fin]
+-      . calc
+-        _ = Finset.card (∅ : Finset (Fin 3)) := by
+-          congr; ext; simp [-iff_false]
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-          aesop
+-        _ = 0 := by simp
+-      . calc
+-        _ = Finset.card (∅: Finset (Fin 5)) := by
+-          congr; ext; simp [-iff_false]
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-        _ = 0 := by simp
+-      calc
+-        _ = Finset.card (Finset.univ : Finset Unit) := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-        _ = 1 := by simp
+-    _ = _ := by norm_num
+-
+-/-- $`deg(B1 j) = 3` for each $`j`. (Two {name}`A1`s + apex.) -/
+-lemma degree_B1 (j : Fin 5) : G.degree (B1 j) = 3 := by
+-  rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]
+-  simp_rw [←Finset.card_toLeft_add_card_toRight]
+-  calc
+-    _ = 2 + 0 + 0 + 0 + 1 := by
+-      congr
+-      . calc
+-          _ = Finset.card (Finset.univ : Finset (Fin 2)) := by
++  have s_1 : (Finset.image (⇑VEquiv) (G.neighborFinset (A1 i))).card = 7 := by
++    simp_rw [←Finset.card_toLeft_add_card_toRight]
++    calc
++      _ = 1 + 5 + 0 + 0 + 1 := by
++        congr
++        . calc
++          _ = Finset.card {j | j ≠ i} := by
+             congr; ext; simp
+             simp_rw [←Equiv.eq_symm_apply VEquiv]
+             simp [VEquiv]
+-          _ = _ := by simp
+-      . calc
++            grind
++          _ = 1 := by
++            fin_cases i <;> decide
++        . calc
++          _ = Finset.card (Finset.univ : Finset (Fin 5)) := by
++            congr; ext; simp
++            simp_rw [←Equiv.eq_symm_apply VEquiv]
++            simp [VEquiv]
++          _ = 5 := by simp [Fintype.card_fin]
++        . calc
++          _ = Finset.card (∅ : Finset (Fin 3)) := by
++            congr; ext; simp [-iff_false]
++            simp_rw [←Equiv.eq_symm_apply VEquiv]
++            simp [VEquiv]
++            aesop
++          _ = 0 := by simp
++        . calc
+           _ = Finset.card (∅: Finset (Fin 5)) := by
+             congr; ext; simp [-iff_false]
+             simp_rw [←Equiv.eq_symm_apply VEquiv]
+             simp [VEquiv]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (∅: Finset (Fin 3)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (∅: Finset (Fin 5)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv]
+-          _ = _ := by simp
+-      calc
+-        _ = Finset.card (Finset.univ : Finset Unit) := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-        _ = 1 := by simp
+-    _ = _ := by norm_num
+-
+-
+-
+-/-- $`deg(A2 i) = 8` for each $`i`. (Two inside {name}`A2` + five in {name}`B2` + apex.) -/
+-lemma degree_A2 (i : Fin 3) : G.degree (A2 i) = 8 := by
+-  rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]
+-  simp_rw [←Finset.card_toLeft_add_card_toRight]
+-  calc
+-    _ = 0 + 0 + 2 + 5 + 1 := by
+-      congr
+-      . calc
+-          _ = Finset.card (∅ : Finset (Fin 2)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (∅: Finset (Fin 5)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card {j | j ≠ i} := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv]
+-            grind
+-          _ = _ := by
+-            convert Finset.card_erase_of_mem (show i ∈ Finset.univ by simp) <;> simp [Finset.filter_ne']
+-      . calc
+-          _ = Finset.card (Finset.univ: Finset (Fin 5)) := by
++          _ = 0 := by simp
++        calc
++          _ = Finset.card (Finset.univ : Finset Unit) := by
+             congr; ext; simp
+             simp_rw [←Equiv.eq_symm_apply VEquiv]
+             simp [VEquiv]
+-          _ = _ := by simp
+-      calc
+-        _ = Finset.card (Finset.univ : Finset Unit) := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv]
+-        _ = 1 := by simp
+-    _ = _ := by norm_num
++          _ = 1 := by simp
++      _ = _ := by norm_num
++  grind [Equiv.injective, Finset.card_image_of_injective, SimpleGraph.card_neighborFinset_eq_degree]
++
++/-- $`deg(B1 j) = 3` for each $`j`. (Two {name}`A1`s + apex.) -/
++lemma degree_B1 (j : Fin 5) : G.degree (B1 j) = 3 := by
++  have s_1 : (Finset.image (⇑VEquiv) (G.neighborFinset (B1 j))).card = 3 := by
++    simp_rw [←Finset.card_toLeft_add_card_toRight]
++    calc
++      _ = 2 + 0 + 0 + 0 + 1 := by
++        congr
++        . calc
++            _ = Finset.card (Finset.univ : Finset (Fin 2)) := by
++              congr; ext; simp
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 5)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 3)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 5)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        calc
++          _ = Finset.card (Finset.univ : Finset Unit) := by
++            congr; ext; simp
++            simp_rw [←Equiv.eq_symm_apply VEquiv]
++            simp [VEquiv]
++          _ = 1 := by simp
++      _ = _ := by norm_num
++  grind [Equiv.injective, Finset.card_image_of_injective, SimpleGraph.card_neighborFinset_eq_degree]
++
++
++
++/-- $`deg(A2 i) = 8` for each $`i`. (Two inside {name}`A2` + five in {name}`B2` + apex.) -/
++lemma degree_A2 (i : Fin 3) : G.degree (A2 i) = 8 := by
++  have s_1 : (Finset.image (⇑VEquiv) (G.neighborFinset (A2 i))).card = 8 := by
++    simp_rw [←Finset.card_toLeft_add_card_toRight]
++    calc
++      _ = 0 + 0 + 2 + 5 + 1 := by
++        congr
++        . calc
++            _ = Finset.card (∅ : Finset (Fin 2)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 5)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card {j | j ≠ i} := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++              grind
++            _ = _ := by
++              convert Finset.card_erase_of_mem (show i ∈ Finset.univ by simp) <;> simp [Finset.filter_ne']
++        . calc
++            _ = Finset.card (Finset.univ: Finset (Fin 5)) := by
++              congr; ext; simp
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv]
++            _ = _ := by simp
++        calc
++          _ = Finset.card (Finset.univ : Finset Unit) := by
++            congr; ext; simp
++            simp_rw [←Equiv.eq_symm_apply VEquiv]
++            simp [VEquiv]
++          _ = 1 := by simp
++      _ = _ := by norm_num
++  grind [Equiv.injective, Finset.card_image_of_injective, SimpleGraph.card_neighborFinset_eq_degree]
+ 
+ 
+ /-- $`deg(B2 j) = 4` for each $`j`. (Three {name}`A2`s + apex.) -/
+ lemma degree_B2 (j : Fin 5) : G.degree (B2 j) = 4 := by
+-  rw [←G.card_neighborFinset_eq_degree, ←Finset.card_image_of_injective _ VEquiv.injective]
+-  simp_rw [←Finset.card_toLeft_add_card_toRight]
+-  calc
+-    _ = 0 + 0 + 3 + 0 + 1 := by
+-      congr
+-      . calc
+-          _ = Finset.card (∅ : Finset (Fin 2)) := by
+-            congr; ext; simp [-iff_false]
++  have s_1 : (Finset.image (⇑VEquiv) (G.neighborFinset (B2 j))).card = 4 := by
++    simp_rw [←Finset.card_toLeft_add_card_toRight]
++    calc
++      _ = 0 + 0 + 3 + 0 + 1 := by
++        congr
++        . calc
++            _ = Finset.card (∅ : Finset (Fin 2)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv, G, GAdj]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 5)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv, G, GAdj]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (Finset.univ : Finset (Fin 3)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv, G, GAdj]
++            _ = _ := by simp
++        . calc
++            _ = Finset.card (∅: Finset (Fin 5)) := by
++              congr; ext; simp [-iff_false]
++              simp_rw [←Equiv.eq_symm_apply VEquiv]
++              simp [VEquiv, G, GAdj]
++            _ = _ := by simp
++        calc
++          _ = Finset.card (Finset.univ : Finset Unit) := by
++            congr; ext; simp
+             simp_rw [←Equiv.eq_symm_apply VEquiv]
+             simp [VEquiv, G, GAdj]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (∅: Finset (Fin 5)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv, G, GAdj]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (Finset.univ : Finset (Fin 3)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv, G, GAdj]
+-          _ = _ := by simp
+-      . calc
+-          _ = Finset.card (∅: Finset (Fin 5)) := by
+-            congr; ext; simp [-iff_false]
+-            simp_rw [←Equiv.eq_symm_apply VEquiv]
+-            simp [VEquiv, G, GAdj]
+-          _ = _ := by simp
+-      calc
+-        _ = Finset.card (Finset.univ : Finset Unit) := by
+-          congr; ext; simp
+-          simp_rw [←Equiv.eq_symm_apply VEquiv]
+-          simp [VEquiv, G, GAdj]
+-        _ = 1 := by simp
+-    _ = _ := by norm_num
++          _ = 1 := by simp
++      _ = _ := by norm_num
++  grind [Equiv.injective, Finset.card_image_of_injective, SimpleGraph.card_neighborFinset_eq_degree]
+ 
+ /-!
+ # Edge count via the handshaking lemma
+@@ -414,7 +409,7 @@
+ 
+ /-- In {lean}`Fin 2`, saying “equals {lean (type := "Fin 2")}`1`” is the same as “not equal to {lean (type := "Fin 2")}`0`”. -/
+ lemma fin2_eq_one_iff_ne_zero (a : Fin 2) : (a = 1) ↔ a ≠ 0 := by
+-  fin_cases a <;> simp
++  grind
+ 
+ /-! # Red neighbors of the apex are ≥ 11 if there is no blue star `K_{1,5}` -/
+ 
+@@ -483,23 +478,20 @@
+         (s := G.neighborFinset apex)
+         (p := fun v => color (s(apex, v)) = 0))
+ 
++  have hred_is_notblue_1 : ∀ v ∈ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
++    intro v hv
++    simp [redNeighbors, hv, fin2_eq_one_iff_ne_zero]
++  have hred_is_notblue_2 : ∀ v ∉ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
++    intro v hv
++    simp [redNeighbors, hv]
+   have hred_is_notblue :
+       (G.neighborFinset apex).filter (fun v => ¬ (color (s(apex, v)) = 0))
+       =
+-      redNeighbors color := by
+-    ext v; by_cases hv : v ∈ G.neighborFinset apex
+-    · -- On neighbors, “not blue” is “red”.
+-      simp [redNeighbors, hv, fin2_eq_one_iff_ne_zero]
+-    · simp [redNeighbors, hv]
++      redNeighbors color := by grind
+ 
+   -- So blue + red = all neighbors = 15 (by `degree_apex`).
+   have hsum : (blueNeighbors color).card + (redNeighbors color).card
+-              = (G.neighborFinset apex).card := by
+-    convert Finset.card_sdiff_add_card_eq_card _
+-    . simp only [←hred_is_notblue, blueNeighbors]
+-      ext v; grind
+-    . infer_instance
+-    simp [redNeighbors]
++              = (G.neighborFinset apex).card := by grind
+ 
+ 
+   have hdeg : (G.neighborFinset apex).card = 15 := by
+@@ -509,12 +501,7 @@
+ 
+   -- Turn `blue + red = 15` into `red = 15 - blue`.
+   have hred_eq : (redNeighbors color).card
+-      = 15 - (blueNeighbors color).card := by
+-    have hsum' : (redNeighbors color).card + (blueNeighbors color).card = 15 := by
+-      simpa [Nat.add_comm, hdeg] using hsum
+-    have := congrArg (fun t => t - (blueNeighbors color).card) hsum'
+-    -- `(red + blue) - blue = 15 - blue` ⇒ `red = 15 - blue`.
+-    simpa [Nat.add_sub_cancel] using this
++      = 15 - (blueNeighbors color).card := by grind
+ 
+   -- Finally: `blue ≤ 4` ⇒ `15 - blue ≥ 11`.
+   have : 11 ≤ 15 - (blueNeighbors color).card :=
+@@ -565,20 +552,7 @@
+     (color : Sym2 V → Fin 2)
+     (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
+     (redBlock1 color).card ≥ 6 ∨ (redBlock2 color).card ≥ 6 := by
+-  classical
+-  -- Total red edges from `apex` is at least 11 (done earlier).
+-  have h11 : 11 ≤ (redNeighbors color).card :=
+-    red_from_apex_at_least_11 color hNoBlueStar
+-  -- Split red neighbors across the two blocks.
+-  have hsum := redBlocks_partition_card color
+-  -- If both blocks had ≤ 5, then the total would be ≤ 10 — contradiction.
+-  by_contra h
+-  push Not at h   -- h : (redBlock1 color).card ≤ 5 ∧ (redBlock2 color).card ≤ 5
+-  have : (redBlock1 color).card + (redBlock2 color).card ≤ 5 + 5 := by
+-    grind
+-  have hle10 : (redNeighbors color).card ≤ 10 := by
+-    simpa [hsum] using this
+-  exact (Nat.not_succ_le_self 10) (le_trans h11 hle10)
++  grind [PikhurkoN5.redBlocks_partition_card, PikhurkoN5.red_from_apex_at_least_11]
+ 
+ end PikhurkoN5
+ 
+@@ -653,26 +627,32 @@
+ lemma redBlock1_eq_union (color : Sym2 V → Fin 2) :
+   redBlock1 color =
+     redBlock1A1 color ∪ redBlock1B1 color := by
+-  ext v; constructor
+-  · intro hv
++  have s_1 : ∀ v ∈ redBlock1 color, v ∈ redBlock1A1 color ∪ redBlock1B1 color := by
++    intro v
++    intro hv
+     rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩
+     have : isA1 v ∨ isB1 v := (inBlock1_iff v).1 hB
+     cases this with
+     | inl hA1 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA1⟩))
+     | inr hB1 => exact Finset.mem_union.2 (Or.inr (Finset.mem_filter.2 ⟨hRN, hB1⟩))
+-  · intro hv
+-    rcases Finset.mem_union.1 hv with hA1 | hB1
+-    · rcases Finset.mem_filter.1 hA1 with ⟨hRN, hA1⟩
+-      exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inl hA1)⟩
+-    · rcases Finset.mem_filter.1 hB1 with ⟨hRN, hB1⟩
+-      exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inr hB1)⟩
++  have s_2_1 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1A1 color → v ∈ redBlock1 color := by
++    intro v hv hA1
++    rcases Finset.mem_filter.1 hA1 with ⟨hRN, hA1⟩
++    exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inl hA1)⟩
++  have s_2_2 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1B1 color → v ∈ redBlock1 color := by
++    intro v hv hB1
++    rcases Finset.mem_filter.1 hB1 with ⟨hRN, hB1⟩
++    exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inr hB1)⟩
++  have s_2 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1 color := by grind
++  grind
+ 
+ /-- {name}`redBlock2` is exactly the disjoint union of its {name}`A2` and {name}`B2` parts. -/
+ lemma redBlock2_eq_union (color : Sym2 V → Fin 2) :
+   redBlock2 color =
+     redBlock2A2 color ∪ redBlock2B2 color := by
+-  ext v; constructor
+-  · intro hv
++  have s_1 : ∀ v ∈ redBlock2 color, v ∈ redBlock2A2 color ∪ redBlock2B2 color := by
++    intro v
++    intro hv
+     rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩
+     have : isA2 v ∨ isB2 v := by
+       apply (inBlock2_iff v).1
+@@ -681,15 +661,19 @@
+     cases this with
+     | inl hA2 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA2⟩))
+     | inr hB2 => exact Finset.mem_union.2 (Or.inr (Finset.mem_filter.2 ⟨hRN, hB2⟩))
+-  · intro hv
+-    rcases Finset.mem_union.1 hv with hA2 | hB2
+-    · rcases Finset.mem_filter.1 hA2 with ⟨hRN, hA2⟩
+-      exact Finset.mem_filter.2 ⟨hRN, by
+-        cases v <;> simp_all [inBlock1, isA2]
+-        ⟩
+-    · rcases Finset.mem_filter.1 hB2 with ⟨hRN, hB2⟩
+-      exact Finset.mem_filter.2 ⟨hRN, by
+-        cases v <;> simp_all [inBlock1, isB2]⟩
++  have s_2_1 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2A2 color → v ∈ redBlock2 color := by
++    intro v hv hA2
++    rcases Finset.mem_filter.1 hA2 with ⟨hRN, hA2⟩
++    exact Finset.mem_filter.2 ⟨hRN, by
++      cases v <;> simp_all [inBlock1, isA2]
++      ⟩
++  have s_2_2 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2B2 color → v ∈ redBlock2 color := by
++    intro v hv hB2
++    rcases Finset.mem_filter.1 hB2 with ⟨hRN, hB2⟩
++    exact Finset.mem_filter.2 ⟨hRN, by
++      cases v <;> simp_all [inBlock1, isB2]⟩
++  have s_2 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2 color := by grind
++  grind
+ 
+ /-- The two parts of {name}`redBlock1` are disjoint. -/
+ lemma redA1_redB1_disjoint (color : Sym2 V → Fin 2) :
+@@ -715,39 +699,12 @@
+ lemma redBlock1_card_eq_sum (color : Sym2 V → Fin 2) :
+   (redBlock1 color).card
+     = (redBlock1A1 color).card + (redBlock1B1 color).card := by
+-  classical
+-  have := Finset.card_union_add_card_inter
+-            (s := redBlock1A1 color) (t := redBlock1B1 color)
+-  -- rewrite the union as `redBlock1` and show the intersection is empty
+-  have hU : redBlock1A1 color ∪ redBlock1B1 color = redBlock1 color := by
+-    rw [redBlock1_eq_union]
+-  have hI : (redBlock1A1 color ∩ redBlock1B1 color).card = 0 := by
+-    have hdis := redA1_redB1_disjoint color
+-    -- `disjoint` implies the intersection is empty
+-    have : redBlock1A1 color ∩ redBlock1B1 color = (∅ : Finset V) := by
+-      simp [Disjoint] at hdis
+-      aesop
+-    aesop
+-  -- put it together
+-  have := by simpa [hU, hI, add_comm] using this
+-  exact this
++  simp [PikhurkoN5.redA1_redB1_disjoint, PikhurkoN5.redBlock1_eq_union]
+ 
+ lemma redBlock2_card_eq_sum (color : Sym2 V → Fin 2) :
+   (redBlock2 color).card
+     = (redBlock2A2 color).card + (redBlock2B2 color).card := by
+-  classical
+-  have := Finset.card_union_add_card_inter
+-            (s := redBlock2A2 color) (t := redBlock2B2 color)
+-  have hU : redBlock2A2 color ∪ redBlock2B2 color = redBlock2 color := by
+-    rw [redBlock2_eq_union]
+-  have hdis := redA2_redB2_disjoint color
+-  have hI : (redBlock2A2 color ∩ redBlock2B2 color).card = 0 := by
+-    have : redBlock2A2 color ∩ redBlock2B2 color = (∅ : Finset V) := by
+-      simp [Disjoint] at hdis
+-      aesop
+-    simp [this]
+-  have := by simpa [hU, hI, add_comm] using this
+-  exact this
++  simp [PikhurkoN5.redA2_redB2_disjoint, PikhurkoN5.redBlock2_eq_union]
+ 
+ /-! # Bounding the {lit}`B`-parts by {lean}`5` -/
+ 
+@@ -815,14 +772,7 @@
+   -- and `|B1-part| ≤ 5`, we get `|A1-part| ≥ 1`.
+   have hdecomp := redBlock1_card_eq_sum color
+   have hB1le := redBlock1B1_card_le_5 color
+-  have hposA1 : 0 < (redBlock1A1 color).card := by
+-    -- If `A1-part` were empty, then `|redBlock1| = |B1-part| ≤ 5`, contradicting `≥ 6`.
+-    by_contra hzero
+-    have hz : (redBlock1A1 color).card = 0 := Nat.eq_zero_of_not_pos hzero
+-    have : (redBlock1 color).card = (redBlock1B1 color).card := by
+-      simp [hdecomp, hz, zero_add]
+-    have : (redBlock1 color).card ≤ 5 := by simpa [this] using hB1le
+-    grind
++  have hposA1 : 0 < (redBlock1A1 color).card := by grind
+   -- Choose a vertex `v` in the `A1` part.
+   rcases Finset.card_pos.1 hposA1 with ⟨v, hv⟩
+   -- From membership we extract adjacency and redness.
+@@ -845,13 +795,7 @@
+   classical
+   have hdecomp := redBlock2_card_eq_sum color
+   have hB2le := redBlock2B2_card_le_5 color
+-  have hposA2 : 0 < (redBlock2A2 color).card := by
+-    by_contra hzero
+-    have hz : (redBlock2A2 color).card = 0 := Nat.eq_zero_of_not_pos hzero
+-    have : (redBlock2 color).card = (redBlock2B2 color).card := by
+-      simp [hdecomp, hz, zero_add]
+-    have : (redBlock2 color).card ≤ 5 := by simpa [this] using hB2le
+-    grind
++  have hposA2 : 0 < (redBlock2A2 color).card := by grind
+   rcases Finset.card_pos.1 hposA2 with ⟨v, hv⟩
+   rcases Finset.mem_filter.1 hv with ⟨hRN, hA2⟩
+   rcases Finset.mem_filter.1 hRN with ⟨hNei, hRed⟩
+@@ -931,14 +875,7 @@
+   have hy0_in : A1 i ∈ redBlock1 color := A1_mem_redBlock1_of_red color i hAdj hRedApexA1
+   -- We want 5 vertices in `redBlock1 \ {A1 i}`.
+   have h5 :
+-    5 ≤ ((redBlock1 color).erase (A1 i)).card := by
+-    -- `card (erase y0) + 1 = card`  ⇒  `card (erase y0) ≥ 5` from `card ≥ 6`
+-    have hcard :
+-        ((redBlock1 color).erase (A1 i)).card + 1 = (redBlock1 color).card :=
+-      Finset.card_erase_add_one hy0_in
+-    -- turn `6 ≤ RHS` into `5 ≤ LHS`
+-    have : 6 ≤ ((redBlock1 color).erase (A1 i)).card + 1 := by simpa [hcard] using h6
+-    exact (Nat.succ_le_succ_iff.mp this)
++    5 ≤ ((redBlock1 color).erase (A1 i)).card := by grind
+   -- Pick any 5-element subset `T` of those.
+   obtain ⟨T, hTsub, hTcard⟩ :=
+     Finset.exists_subset_card_eq ((redBlock1 color).erase (A1 i)) h5
+@@ -978,20 +915,9 @@
+     · exact hyRedA1y
+     · simpa using hyRedApexY
+   · -- No red `(A1 i,y)` with `y ∈ T` ⇒ all `(A1 i,y)` are blue.
+-    have hAllBlue : ∀ {y}, y ∈ T → color (s(A1 i, y)) = 0 := by
+-      intro y hy
+-      have h1 : color (s(A1 i, y)) ≠ 1 := by
+-        intro contra; exact hTri ⟨y, hy, contra⟩
+-      -- In `Fin 2`, being not `1` is being `0`.
+-      -- (If you prefer, keep and reuse your earlier lemma `fin2_eq_one_iff_ne_zero`.)
+-      have : color (s(A1 i, y)) = 0 ∨ color (s(A1 i, y)) = 1 := by
+-        grind
+-      exact this.resolve_right h1
++    have hAllBlue : ∀ {y}, y ∈ T → color (s(A1 i, y)) = 0 := by grind
+     -- Show `A1 i ∉ T`.
+-    have hnotin : A1 i ∉ T := by
+-      intro hx
+-      have : A1 i ∈ (redBlock1 color).erase (A1 i) := hTsub hx
+-      simp at this
++    have hnotin : A1 i ∉ T := by grind
+     -- Adjacency `(A1 i,y)` for `y ∈ T`:
+     have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A1 i) y := by
+       intro y hy
+@@ -1027,12 +953,7 @@
+   classical
+   have hy0_in : A2 i ∈ redBlock2 color := A2_mem_redBlock2_of_red color i hAdj hRedApexA2
+   have h5 :
+-    5 ≤ ((redBlock2 color).erase (A2 i)).card := by
+-    have hcard :
+-        ((redBlock2 color).erase (A2 i)).card + 1 = (redBlock2 color).card :=
+-      Finset.card_erase_add_one hy0_in
+-    have : 6 ≤ ((redBlock2 color).erase (A2 i)).card + 1 := by simpa [hcard] using h6
+-    exact (Nat.succ_le_succ_iff.mp this)
++    5 ≤ ((redBlock2 color).erase (A2 i)).card := by grind
+   obtain ⟨T, hTsub, hTcard⟩ :=
+     Finset.exists_subset_card_eq ((redBlock2 color).erase (A2 i)) h5
+ 
+@@ -1062,16 +983,8 @@
+     · exact hyRedA2y
+     · simpa using hyRedApexY
+   ·
+-    have hAllBlue : ∀ {y}, y ∈ T → color (s(A2 i, y)) = 0 := by
+-      intro y hy
+-      have h1 : color (s(A2 i, y)) ≠ 1 := by
+-        intro contra; exact hTri ⟨y, hy, contra⟩
+-      have : color (s(A2 i, y)) = 0 ∨ color (s(A2 i, y)) = 1 := by grind
+-      exact this.resolve_right h1
+-    have hnotin : A2 i ∉ T := by
+-      intro hx
+-      have : A2 i ∈ (redBlock2 color).erase (A2 i) := hTsub hx
+-      simp at this
++    have hAllBlue : ∀ {y}, y ∈ T → color (s(A2 i, y)) = 0 := by grind
++    have hnotin : A2 i ∉ T := by grind
+     have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A2 i) y := by
+       intro y hy
+       have hy_erase : y ∈ (redBlock2 color).erase (A2 i) := hTsub hy

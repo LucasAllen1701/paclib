@@ -1,0 +1,18 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -373,7 +373,6 @@
+   · rw [Ico_eq_map_range, hlen]
+     simp
+   obtain ⟨q, hq⟩ := hlen3
+-  have hlohi : lo < hi := by grind
+   have hn3 : 3 ∣ n := dvd_trans (by norm_num) h9
+   obtain ⟨m, hm⟩ := hn3
+   have hhi : ∀ (hns : n ≤ s + 1), hi = n := by
+@@ -840,7 +839,6 @@
+   have hsmod : s % 3 = 2 := by
+     simpa [Fin.ofNat] using congrArg Fin.val hs
+   have hsdiv := Nat.div_add_mod s 3
+-  have hsucc : s + 1 = 3 * (s / 3 + 1) := by grind
+   grind [Imo2016P2.diagSum_card_eq]
+ 
+ lemma three_dvd_diagDiff_card (k : ℕ) (d : ℤ) (hd : (3 : ℤ) ∣ d) :

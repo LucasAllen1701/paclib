@@ -1,0 +1,57 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -691,9 +691,9 @@
+       (cells.filter (fun p ↦ g p = x)).card =
+         3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by grind [Imo2016P2.Balanced.three_dvd_card]
+   have htotal'_1 : cells.card = ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card := htotal
+-  have htotal'_2 : ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card = ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
+-    apply Finset.sum_congr rfl
++  have htotal'_2_1 : ∀ x ∈ keys, {p ∈ cells | g p = x}.card = 3 * ({p ∈ cells | g p = x}.card / 3) := by
+     exact hfiber
++  have htotal'_2 : ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card = ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by exact Finset.sum_congr rfl htotal'_2_1
+   have htotal'_3 : ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) = 3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
+     rw [Finset.mul_sum]
+   have htotal' : cells.card = 3 * ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card / 3 := by
+@@ -879,10 +879,11 @@
+ lemma vitalRowCells_balanced (k : ℕ) (f : Fin (3 * k) → Fin (3 * k) → Letter)
+     (hrows : ∀ r, Balanced f (row r)) :
+     Balanced f (vitalRowCells k) := by
+-  apply balanced_of_fibers f (vitalRowCells k) (vitalIndices k) (fun p ↦ p.1)
+-  · intro p hp
++  have s_1 : ∀ p ∈ vitalRowCells k, p.1 ∈ vitalIndices k := by
++    intro p hp
+     exact (Finset.mem_product.mp hp).1
+-  · intro r hr
++  have s_2 : ∀ x ∈ vitalIndices k, Balanced f ({p ∈ vitalRowCells k | p.1 = x}) := by
++    intro r hr
+     have h := hrows r
+     convert h using 1
+     ext p
+@@ -893,14 +894,16 @@
+     · exact fun hri ↦ hri.2
+     · intro hri
+       exact ⟨hri ▸ hr, hri⟩
++  exact balanced_of_fibers f (vitalRowCells k) (vitalIndices k) (fun p ↦ p.1) s_1 s_2
+ 
+ lemma vitalColCells_balanced (k : ℕ) (f : Fin (3 * k) → Fin (3 * k) → Letter)
+     (hcols : ∀ j, Balanced f (col j)) :
+     Balanced f (vitalColCells k) := by
+-  apply balanced_of_fibers f (vitalColCells k) (vitalIndices k) (fun p ↦ p.2)
+-  · intro p hp
++  have s_1 : ∀ p ∈ vitalColCells k, p.2 ∈ vitalIndices k := by
++    intro p hp
+     exact (Finset.mem_product.mp hp).2
+-  · intro j hj
++  have s_2 : ∀ x ∈ vitalIndices k, Balanced f ({p ∈ vitalColCells k | p.2 = x}) := by
++    intro j hj
+     have h := hcols j
+     convert h using 1
+     ext p
+@@ -911,6 +914,7 @@
+     · exact fun hjl ↦ hjl.2
+     · intro hjl
+       exact ⟨hjl ▸ hj, hjl⟩
++  exact balanced_of_fibers f (vitalColCells k) (vitalIndices k) (fun p ↦ p.2) s_1 s_2
+ 
+ lemma vitalSumCells_balanced (k : ℕ) (f : Fin (3 * k) → Fin (3 * k) → Letter)
+     (hsums : ∀ s, 3 ∣ (diagSum (n := 3 * k) s).card → Balanced f (diagSum s)) :

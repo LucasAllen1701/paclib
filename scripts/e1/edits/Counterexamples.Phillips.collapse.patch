@@ -1,0 +1,24 @@
+--- a/Counterexamples/Phillips.lean
++++ b/Counterexamples/Phillips.lean
+@@ -200,8 +200,7 @@
+ @[simp]
+ theorem empty (f : BoundedAdditiveMeasure α) : f ∅ = 0 := by
+   have : (∅ : Set α) = ∅ ∪ ∅ := by simp only [empty_union]
+-  apply_fun f at this
+-  rwa [f.additive _ _ (empty_disjoint _), right_eq_add] at this
++  grind [Counterexample.Phillips1940.BoundedAdditiveMeasure.additive]
+ 
+ instance : Neg (BoundedAdditiveMeasure α) :=
+   ⟨fun f =>
+@@ -306,8 +305,9 @@
+         ((n + 1 : ℕ) : ℝ) * (ε / 2) = ε / 2 + n * (ε / 2) := by simp only [Nat.cast_succ]; ring
+         _ ≤ f (↑(s (n + 1 : ℕ)) \ ↑(s n)) + f ↑(s n) := add_le_add (I1 n) IH
+   rcases exists_nat_gt (f.C / (ε / 2)) with ⟨n, hn⟩
+-  have : (n : ℝ) ≤ f.C / (ε / 2) := by
+-    rw [le_div_iff₀ (half_pos ε_pos)]; exact (I2 n).trans (f.le_bound _)
++  have s_1 : ↑n * (ε / 2) ≤ f.C := by
++    exact (I2 n).trans (f.le_bound _)
++  have : (n : ℝ) ≤ f.C / (ε / 2) := by rwa [le_div_iff₀ (half_pos ε_pos)]
+   exact lt_irrefl _ (this.trans_lt hn)
+ 
+ theorem exists_discrete_support (f : BoundedAdditiveMeasure α) :

@@ -1,0 +1,28 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -41,22 +41,19 @@
+ abbrev Real.toEuclideanSpace' (x: ℝ) : EuclideanSpace' 1 := Real.equiv_EuclideanSpace' x
+ 
+ theorem EuclideanSpace'.norm_eq {n:ℕ} (x: EuclideanSpace' n) : ‖x‖ = √(∑ i, (x i)^2) := by
+-  convert EuclideanSpace.norm_eq x using 3 with i
+-  simp
++  simp [EuclideanSpace.norm_eq]
+ 
+ /-- Each coordinate of a Euclidean vector is bounded by its norm. -/
+ lemma EuclideanSpace'.coord_le_norm {d : ℕ} (x : EuclideanSpace' d) (i : Fin d) :
+     |x i| ≤ ‖x‖ := by
+   have h1 : (x i)^2 ≤ ∑ j, (x j)^2 :=
+     Finset.single_le_sum (f := fun j => (x j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+-  rw [EuclideanSpace'.norm_eq, (Real.sqrt_sq_eq_abs _).symm]
+-  exact Real.sqrt_le_sqrt h1
++  grind [EuclideanSpace'.norm_eq, Real.sqrt_le_sqrt, Real.sqrt_sq_eq_abs]
+ 
+ infix:100 " ⬝ " => inner ℝ
+ 
+ theorem EuclideanSpace'.dot_apply {n:ℕ} (x y: EuclideanSpace' n) : x ⬝ y = ∑ i, (x i)*(y i) := by
+-  convert PiLp.inner_apply x y using 2 with i
+-  simp [inner, mul_comm]
++  simp [PiLp.inner_apply, mul_comm]
+ 
+ #check top_add
+ #check add_top
