@@ -275,18 +275,10 @@ def apply(src, e):
     return (b[:ins] + e["head"].encode() + b[ins:c0] + b[c1:s0] + e["scope_text"].encode() + b[s1:])
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("mod")
-    ap.add_argument("--passes", type=int, default=40)
-    a = ap.parse_args()
-    mod = a.mod
-    orig = work.orig_path(mod)
-    wp = os.path.join(ROOT, work.rel(mod))
-    os.makedirs(os.path.dirname(wp), exist_ok=True)
-    shutil.copy(orig, wp)
+def run_passes(mod, wp, passes):
+    """The hoisting passes on the working copy wp; returns the log of moves."""
     log = []
-    for p in range(a.passes):
+    for p in range(passes):
         moved = 0
         d = census(mod, ROOT)
         nested = sorted(d["nestedList"], key=lambda n: n["start"])
@@ -360,6 +352,20 @@ def main():
             print(f"pass {p+1} line {rec['line']} ({rec['kind']}, {rec['cls']}): {rec['result']}", flush=True)
         if moved == 0:
             break
+    return log
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mod")
+    ap.add_argument("--passes", type=int, default=40)
+    a = ap.parse_args()
+    mod = a.mod
+    orig = work.orig_path(mod)
+    wp = os.path.join(ROOT, work.rel(mod))
+    os.makedirs(os.path.dirname(wp), exist_ok=True)
+    shutil.copy(orig, wp)
+    log = run_passes(mod, wp, a.passes)
     final = census(mod, ROOT)
     # statements unchanged (C1's check)
     rc0, e0, O, _ = work.extract(mod, None, "/tmp/e1-hoist-orig")

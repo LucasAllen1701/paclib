@@ -390,6 +390,31 @@ unsafe def censusMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
+/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Collapse.lean`). -/
+unsafe def cutsMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut cfg : Collapse.Cfg := {}
+  let mut opts : Options := {}
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--heartbeats" :: n :: tl => cfg := { cfg with heartbeats := n.toNat?.getD 200000 }; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib cuts --out FILE [--heartbeats K] [-Dopt=v] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← Collapse.run path mod opts cfg
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -397,4 +422,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "tactics" :: rest => tacticsMain rest
   | "generalize" :: rest => generalizeMain rest
   | "census" :: rest => censusMain rest
+  | "cuts" :: rest => cutsMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

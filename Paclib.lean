@@ -10,3 +10,4 @@ import Paclib.Compress
 import Paclib.Tactics
 import Paclib.Generalize
 import Paclib.Census
+import Paclib.Collapse
