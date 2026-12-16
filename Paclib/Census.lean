@@ -478,12 +478,35 @@ def covers (c : Cand) (lt : Expr) : IO Bool := do
         isDefEq concl c.type
   catch _ => return false
 
+/-- Text that names auxiliary declarations made while elaborating a proof (`foo._proof_2`,
+`foo._simp_3`, …): they do not exist when the text is elaborated again. -/
+def hasAuxNames (t : String) : Bool :=
+  ["._proof_", "._simp_", "._auxLemma", "._unary", "_private.", "._closed"].any (fun a => (t.splitOn a).length > 1)
+
+/-- Replace each `⋯` (an elided proof) by `(by grind)`: proofs are irrelevant, so any proof of
+the same proposition will do. -/
+def fillProofs (t : String) : String := t.replace "⋯" "(by grind)"
+
+/-- One line, proofs shown, for text that is pasted back into a file. When a shown proof names
+an auxiliary declaration, proofs are elided and each is re-proved by `grind`. -/
+def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool := false) :
+    IO (Option String) := do
+  try
+    ctx.runMetaM lctx do
+      let full ← withOptions (fun o => o.setBool `pp.proofs true |>.setBool `pp.mvars mvars) do
+        return (← ppExpr e).pretty 100000
+      if !hasAuxNames full then return some full
+      let el ← withOptions (fun o => o.setBool `pp.proofs false |>.setBool `pp.mvars mvars) do
+        return (← ppExpr e).pretty 100000
+      let t := fillProofs el
+      return if hasAuxNames t then none else some t
+  catch _ => return none
+
 /-- One line, proofs shown: for text that is pasted back into a file. -/
 def ppWide (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO String := do
-  try ctx.runMetaM lctx do
-      withOptions (fun o => o.setBool `pp.proofs true) do
-        return (← ppExpr e).pretty 100000
-  catch _ => return toString e
+  match ← ppPaste ctx lctx e with
+  | some t => return t
+  | none => return toString e
 
 def ppIn (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO String := do
   try ctx.runMetaM lctx do return toString (← ppExpr e)
@@ -788,6 +811,8 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           if isStepStx it || w == "have" || w == "obtain" then
             if !stepProofOk src it then ok := false; if why == "" then why := s!"step not one call (line {lineOf fm ((rangeOf it).map (·.1) |>.getD 0)})"
           else if w == "set" || w == "let" || w == "intro" || w == "rintro" || w == "intros" || w == "choose" then pure ()
+          -- `show T` just before the final call (the owner's style for final lines)
+          else if w == "show" && i + 2 == itemStx.size then pure ()
           else if last then
             let lastOk := if w == "show" then
                 (match afterAssign? it <|> (findNodes (fun s => s.getKind == ``Lean.Parser.Term.byTactic) it)[0]? with

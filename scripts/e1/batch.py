@@ -90,6 +90,9 @@ def apply_batch(mod, wp, edits, max_rounds=8):
         if not bad:
             os.remove(tmp)
             return []
+        # edits that only make sense together (a lemma and its uses) are dropped together
+        groups = {live[i].get("group") for i in bad} - {None}
+        bad |= {i for i, e in enumerate(live) if e.get("group") in groups}
         live = [e for i, e in enumerate(live) if i not in bad]
     if os.path.exists(tmp):
         os.remove(tmp)

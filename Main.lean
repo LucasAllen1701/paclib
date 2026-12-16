@@ -421,6 +421,29 @@ unsafe def cutsMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
+/-- E1 batches: what the reshaping passes need from one module (`Paclib/Shape.lean`). -/
+unsafe def shapeMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib shape --out FILE [-Dopt=v] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← Shape.run path mod opts
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -429,4 +452,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "generalize" :: rest => generalizeMain rest
   | "census" :: rest => censusMain rest
   | "cuts" :: rest => cutsMain rest
+  | "shape" :: rest => shapeMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

@@ -50,13 +50,8 @@ def isIntro (w : String) : Bool := w == "intro" || w == "intros" || w == "rintro
 def isChainWord (w : String) : Bool :=
   ["have", "obtain", "suffices", "set", "let", "intro", "intros", "rintro", "choose"].contains w
 
-def ppFull (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO (Option String) := do
-  try
-    ctx.runMetaM lctx do
-      withOptions (fun o => o.setBool `pp.proofs true |>.setBool `pp.mvars true) do
-        let f ← ppExpr e
-        return some (f.pretty 100000)
-  catch _ => return none
+def ppFull (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) : IO (Option String) :=
+  ppPaste ctx lctx e (mvars := true)
 
 /-- The tactic node of an item (outermost node with its exact range, else the outermost one
 starting where it starts). -/
@@ -154,6 +149,28 @@ def termCut (src : String) (n : Nodes) (t : Syntax) : IO (Option Json) := do
   if out.isEmpty then return none
   return some (Json.arr out)
 
+/-- The names an `unfold`/`simp`/`rw`/`simp_rw`/`dsimp`/`field_simp` item mentions: the words after
+`unfold`, and the plain identifiers in the `[…]` list of the others (`←` dropped). -/
+def openerNames (src : String) (items : Array Syntax) : Array String := Id.run do
+  let mut out : Array String := #[]
+  for it in items do
+    let some (a, b) := rangeOf it | continue
+    let t := (slice src a b).splitOn " at " |>.head!
+    let w := wordOf src it
+    let names : List String :=
+      if w == "unfold" || w == "delta" then ((t.splitOn " ").drop 1).filter (· != "")
+      else if ["simp", "simp_rw", "rw", "rwa", "dsimp", "simp_all", "field_simp", "norm_num", "nth_rw"].contains w then
+        match t.splitOn "[" with
+        | _ :: r :: _ => ((r.splitOn "]").head!.splitOn ",").map fun x =>
+            String.ofList (((x.replace "←" "").replace "<-" "").toList.filter (fun c => !c.isWhitespace))
+        | _ => []
+      else []
+    for nm in names do
+      let ok := !nm.isEmpty && nm.all (fun c => c.isAlphanum || c == '.' || c == '_' || c == '\'' || c.toNat > 127) &&
+        !(nm.toList.head!).isDigit
+      if ok && !out.contains nm then out := out.push nm
+  return out
+
 structure Cfg where
   heartbeats : Nat := 200000
   /-- Blocks (by their source text) not to plan again: their plans failed before. -/
@@ -194,13 +211,17 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
             if let some d ← getDelayedMVarAssignment? mv then todo := todo.push d.mvarIdPending
         return acc.extract 0 30
     catch _ => pure #[]
+  -- definitions and rules named by the block's own `unfold`/`simp`/`rw` (they leave no constant in
+  -- the proof term when they only unfold), offered to the closing call too
+  let extra := openerNames src items
   let mk (tac : String) (ls : Array Name) (hyps : Array String) : String :=
     if tac == "raw" then hyps[0]!
     else if tac == "exact" then s!"exact ⟨{", ".intercalate hyps.toList}⟩"
     else if tac == "simpa" then
-      s!"simpa{if ls.isEmpty then "" else " [" ++ nameList ls ++ "]"} using {hyps[0]!}"
+      let all := ls.toList.map (fun n => "_root_." ++ n.toString) ++ extra.toList
+      s!"simpa{if all.isEmpty then "" else " [" ++ ", ".intercalate all ++ "]"} using {hyps[0]!}"
     else
-      let items := ls.toList.map (fun n => "_root_." ++ n.toString) ++ hyps.toList
+      let items := ls.toList.map (fun n => "_root_." ++ n.toString) ++ extra.toList ++ hyps.toList
       if items.isEmpty then tac else s!"{tac} [{", ".intercalate items}]"
   -- the first call that closes `goal` (after `intro`), with its lemma list pruned
   let tryCalls (goal : Expr) (intro : String) (cands : List (String × Array Name × Array String)) :
