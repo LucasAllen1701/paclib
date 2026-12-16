@@ -5,6 +5,7 @@ M=$1
 mkdir -p data/e1/batch
 {
 echo "== $M start $(date -u +%FT%TZ)"
+timeout ${E1_CALC_TIMEOUT:-1800} python3 scripts/e1/calc.py "$M"; echo "calc rc=$?"
 timeout ${E1_OPENERS_TIMEOUT:-2400} python3 scripts/e1/openers.py "$M"; echo "openers rc=$?"
 timeout ${E1_COLLAPSE_TIMEOUT:-5400} python3 scripts/e1/collapse.py "$M" --again; echo "collapse rc=$?"
 timeout ${E1_LIFT_TIMEOUT:-2400} python3 scripts/e1/lift.py "$M"; echo "lift rc=$?"

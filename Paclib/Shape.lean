@@ -164,6 +164,48 @@ def liftInfo (src : String) (fm : FileMap) (thm : Name) (c : ContextInfo) (ti : 
     ("range", rngJ (sa, sb)), ("proof", rngJ (pa, pb)), ("type", toJson tpp),
     ("binders", Json.arr binders), ("intro", toJson (isIntro w0)), ("obtain", toJson hasObtain)])
 
+/-- The steps of a `calc` (tactic or term): each step's relation and proof ranges. -/
+def calcSteps (c : Syntax) : Array Json :=
+  -- only this calc's own steps, not those of a calc nested in a proof
+  let sq := (findNodes (fun s => s.getKind == ``Lean.calcSteps) c)[0]?.getD Syntax.missing
+  let firsts := #[sq[0]].filter (·.getKind == ``Lean.calcFirstStep)
+  let rest := sq[1].getArgs.filter (·.getKind == ``Lean.calcStep)
+  let f := firsts.filterMap fun st =>
+    (rangeOf st[0]).map fun r => Json.mkObj [("rel", rngJ r),
+      ("proof", match (if st[1].getNumArgs ≥ 2 then rangeOf st[1][1] else none) with
+        | some p => rngJ p | none => Json.null)]
+  let r := rest.filterMap fun st =>
+    match rangeOf st[0], rangeOf st[2] with
+    | some a, some b => some (Json.mkObj [("rel", rngJ a), ("proof", rngJ b)])
+    | _, _ => none
+  f ++ r
+
+/-- `calc` blocks of a theorem's main chain: an item that is a `calc`, or a step whose whole proof
+is a `calc`. -/
+def calcsOf (items : Array Syntax) : Array Json := Id.run do
+  let mut out := #[]
+  for i in [0:items.size] do
+    let it := items[i]!
+    let some r := rangeOf it | continue
+    let isCalc := fun (s : Syntax) => s.getKind == ``Lean.calcTactic || s.getKind == ``Lean.calc
+    if isCalc it then
+      out := out.push (Json.mkObj [("where", Json.str (if i + 1 == items.size then "final" else "item")),
+        ("item", rngJ r), ("steps", Json.arr (calcSteps it))])
+    else if isStepStx it then
+      match afterAssign? it with
+      | some p =>
+        let inner := if p.getKind == ``Lean.Parser.Term.byTactic then
+            (match (seqStx p) with | #[x] => some x | _ => none) else some p
+        match inner with
+        | some x =>
+          if isCalc x then
+            if let some pr := rangeOf p then
+              out := out.push (Json.mkObj [("where", Json.str "step"), ("item", rngJ r), ("proof", rngJ pr),
+                ("steps", Json.arr (calcSteps x))])
+        | none => pure ()
+      | none => pure ()
+  return out
+
 def run (path : System.FilePath) (module : Name) (opts : Options) : IO Json := do
   let t0 ← IO.monoMsNow
   let src ← IO.FS.readFile path
@@ -211,7 +253,8 @@ def run (path : System.FilePath) (module : Name) (opts : Options) : IO Json := d
                       ("word", toJson (wordOf src last))]
         let some (ra, rb) := rangeOf root.stx | continue
         thms := thms.push (Json.mkObj [("decl", toJson thm.toString), ("line", toJson (lineOf fm ra)),
-          ("range", rngJ (ra, rb)), ("items", Json.arr infos), ("final", final)])
+          ("range", rngJ (ra, rb)), ("items", Json.arr infos), ("final", final),
+          ("calcs", Json.arr (calcsOf items))])
         -- main-chain steps (not inside another step's proof) to lift
         let steps := n.steps.filter fun (c, ti) => c.parentDecl? == some thm && ti.stx.getKind != ``Lean.calcTactic
         let proofR : Array (Nat × Nat) := steps.filterMap fun (_, ti) => afterAssign? ti.stx >>= rangeOf

@@ -724,11 +724,55 @@ def oneCall (items : Array String) : Bool :=
     !((t.splitOn ";").length > 1) && !((t.splitOn "<;>").length > 1) && !((t.splitOn "\n").length > 1 && w != "simp" && w != "grind" && w != "rw" && w != "norm_num" && w != "simp_all") &&
     automation.contains w && (if w == "exact" || w == "apply" || w == "refine" || w == "use" then t.length ≤ 106 else true))
 
+/-- Tactics that split the goal into cases (the owner's amendment: a split whose every arm is
+one call counts as one call). -/
+def splitWords : List String :=
+  ["cases", "rcases", "induction", "interval_cases", "fin_cases", "split_ifs", "by_cases", "obtain",
+   "match", "split", "cases'", "induction'", "rcases'", "mod_cases", "omega_nat"]
+
+def trimS (s : String) : String :=
+  String.ofList ((s.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse
+
+/-- `split <;> call` (one or more splits, then one call). -/
+def splitThenCall (t : String) : Bool :=
+  let parts := (trimS t).splitOn "<;>"
+  parts.length ≥ 2 &&
+    (parts.dropLast.all fun p => splitWords.contains (firstWord p) && !((p.splitOn ";").length > 1)) &&
+    oneCall #[parts.getLast!]
+
+/-- A split tactic with `| c => …` arms, each arm one call. -/
+def splitArmsOneCall (src : String) (it : Syntax) : Bool :=
+  splitWords.contains (firstWord (((rangeOf it).map fun (a, b) => slice src a b).getD "")) &&
+  let alts := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt ||
+    s.getKind == ``Lean.Parser.Term.matchAlt) it
+  !alts.isEmpty && alts.all fun a =>
+    let seqs := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
+      s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) a
+    match seqs[0]? with
+    | none =>
+      -- a term arm (`| c => e`): short is fine
+      match a.getArgs.back? >>= rangeOf with
+      | some (x, y) => (slice src x y).length ≤ 106
+      | none => false
+    | some sq =>
+      let items := (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+      oneCall (items.map fun it => ((rangeOf it).map fun (x, y) => slice src x y).getD "")
+
+/-- A bullet `· tac…` whose body is one call. -/
+def bulletOneCall (src : String) (it : Syntax) : Bool :=
+  let t := trimS (((rangeOf it).map fun (a, b) => slice src a b).getD "")
+  (t.startsWith "·" || t.startsWith ". ") &&
+  (oneCall (seqItems src it) || (seqItems src it).size == 1 && splitThenCall (seqItems src it)[0]!)
+
 def stepProofOk (src : String) (stx : Syntax) : Bool :=
   match afterAssign? stx with
   | none => false
   | some p =>
-    if p.getKind == ``Lean.Parser.Term.byTactic then oneCall (seqItems src p)
+    if p.getKind == ``Lean.Parser.Term.byTactic then
+      let items := seqItems src p
+      oneCall items || (items.size == 1 && splitThenCall items[0]!) ||
+        (items.size == 1 && (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented) p)[0]?.any
+          (fun sq => sq[0].getSepArgs.size == 1 && splitArmsOneCall src sq[0].getSepArgs[0]!))
     else match rangeOf p with
       | some (a, b) => (slice src a b).length ≤ 100
       | none => false
@@ -804,12 +848,20 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
         let nestedHere := cs.any fun c => c.decl == thm && c.nestedIn.isSome
         let mut ok := !nestedHere && !items.isEmpty
         let mut why := if nestedHere then "nested step" else ""
+        let mut stop := false
         for i in [0:itemStx.size] do
+          if stop then break
           let it := itemStx[i]!
           let k := it.getKind
           let last := i + 1 == itemStx.size
           let w := firstWord (items[i]?.getD "")
-          if isStepStx it || w == "have" || w == "obtain" then
+          -- a final case split whose arms are each one call (arms, `<;>`, or bullets after it)
+          let rest := (List.range (itemStx.size - i - 1)).map (fun j => itemStx[i + 1 + j]!)
+          let restBullets := !rest.isEmpty && rest.all (bulletOneCall src)
+          if splitWords.contains w && (last || restBullets) &&
+              (splitArmsOneCall src it || splitThenCall (items[i]!) || (restBullets && !((items[i]!.splitOn "<;>").length > 1))) then
+            stop := true
+          else if isStepStx it || w == "have" || w == "obtain" then
             if !stepProofOk src it then ok := false; if why == "" then why := s!"step not one call (line {lineOf fm ((rangeOf it).map (·.1) |>.getD 0)})"
           else if w == "set" || w == "let" || w == "intro" || w == "rintro" || w == "intros" || w == "choose" then pure ()
           -- `show T` just before the final call (the owner's style for final lines)
@@ -824,7 +876,10 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           else
             ok := false; if why == "" then why := s!"non-step tactic `{w}`"
         if ok then stats := { stats with hform := stats.hform + 1 }
-        hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", ok), ("why", why)])
+        let body := ((rangeOf root.stx).map fun (a, b) => slice src a b).getD ""
+        let hasSorry : Bool := decide ((body.splitOn "sorry").length > 1)
+        hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", ok), ("why", why),
+          ("sorry", hasSorry)])
     st := { st with commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
     if done then break
   -- step statistics, nesting
