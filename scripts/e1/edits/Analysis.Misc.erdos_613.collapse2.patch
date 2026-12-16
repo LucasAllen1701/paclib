@@ -1,15 +1,14 @@
 --- a/Analysis/Misc/erdos_613.lean
 +++ b/Analysis/Misc/erdos_613.lean
-@@ -455,10 +455,10 @@
-   have hy'_h1 : ∀ (y : V) (hy : y ∈ S), y ∈ blueNeighbors color := by
-     intro y hy
-     exact hSsubset hy
--  have hstar : hasMonoStar G color 0 5 := by
--    refine ⟨apex, S, hScard, hapex_notin, ?_⟩
-+  have hstar_1 : ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0 := by
-     intro y hy
-     exact ⟨by simpa using (hy_in y (hy'_h1 y hy)).1, (hy_in y (hy'_h1 y hy)).2⟩
-+  have hstar : hasMonoStar G color 0 5 := by exact ⟨apex, S, hScard, hapex_notin, hstar_1⟩
+@@ -659,9 +659,9 @@
+   intro v
+   intro hv
+   rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩
+-  have : isA2 v ∨ isB2 v := by
+-    apply (inBlock2_iff v).1
++  have s_1 : inBlock2 v := by
+     cases v <;> simp_all [inBlock1, inBlock2, redNeighbors]
++  have : isA2 v ∨ isB2 v := by grind [PikhurkoN5.inBlock2_iff]
  
-   exact hNoBlueStar hstar
- 
+   cases this with
+   | inl hA2 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA2⟩))

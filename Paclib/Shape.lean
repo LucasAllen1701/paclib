@@ -149,7 +149,8 @@ def liftInfo (src : String) (fm : FileMap) (thm : Name) (c : ContextInfo) (ti : 
   let ordered := d.lctx.foldl (init := #[]) fun acc dd => if closure.contains dd.fvarId then acc.push dd else acc
   let mut binders : Array Json := #[]
   for dd in ordered do
-    if dd.isLet then return none
+    -- a `let`/`set` variable becomes an ordinary argument (its value is not needed unless the
+    -- proof unfolds it; the compile check decides)
     let some bty ← ppPaste c d.lctx dd.type | return none
     let (isProp, isInst) ← try
         c.runMetaM d.lctx do
@@ -157,7 +158,7 @@ def liftInfo (src : String) (fm : FileMap) (thm : Name) (c : ContextInfo) (ti : 
       catch _ => pure (false, false)
     binders := binders.push (Json.mkObj [("name", toJson dd.userName.toString),
       ("type", toJson bty), ("prop", toJson isProp), ("inst", toJson isInst),
-      ("accessible", toJson (!dd.userName.hasMacroScopes))])
+      ("accessible", toJson (!dd.userName.hasMacroScopes)), ("let", toJson dd.isLet)])
   let some tpp ← ppPaste c d.lctx ty | return none
   return some (Json.mkObj [("decl", toJson thm.toString), ("line", toJson (lineOf fm sa)),
     ("range", rngJ (sa, sb)), ("proof", rngJ (pa, pb)), ("type", toJson tpp),

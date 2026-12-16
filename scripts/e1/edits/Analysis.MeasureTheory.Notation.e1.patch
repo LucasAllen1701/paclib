@@ -6,7 +6,7 @@
  theorem EuclideanSpace'.norm_eq {n:ℕ} (x: EuclideanSpace' n) : ‖x‖ = √(∑ i, (x i)^2) := by
 -  convert EuclideanSpace.norm_eq x using 3 with i
 -  simp
-+  simp [EuclideanSpace.norm_eq]
++  show ‖x‖ = √(∑ i, x.ofLp i ^ 2); simp [EuclideanSpace.norm_eq]
  
  /-- Each coordinate of a Euclidean vector is bounded by its norm. -/
  lemma EuclideanSpace'.coord_le_norm {d : ℕ} (x : EuclideanSpace' d) (i : Fin d) :
@@ -15,14 +15,14 @@
      Finset.single_le_sum (f := fun j => (x j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
 -  rw [EuclideanSpace'.norm_eq, (Real.sqrt_sq_eq_abs _).symm]
 -  exact Real.sqrt_le_sqrt h1
-+  grind [EuclideanSpace'.norm_eq, Real.sqrt_le_sqrt, Real.sqrt_sq_eq_abs]
++  show |x.ofLp i| ≤ ‖x‖; grind [EuclideanSpace'.norm_eq, Real.sqrt_le_sqrt, Real.sqrt_sq_eq_abs]
  
  infix:100 " ⬝ " => inner ℝ
  
  theorem EuclideanSpace'.dot_apply {n:ℕ} (x y: EuclideanSpace' n) : x ⬝ y = ∑ i, (x i)*(y i) := by
 -  convert PiLp.inner_apply x y using 2 with i
 -  simp [inner, mul_comm]
-+  simp [PiLp.inner_apply, mul_comm]
++  show inner ℝ x y = ∑ i, x.ofLp i * y.ofLp i; simp [PiLp.inner_apply, mul_comm]
  
  #check top_add
  #check add_top
@@ -53,6 +53,20 @@
      apply tendsto_nhds_top_mono this
      simp [EventuallyLE, eventually_atTop]
      use nx; intro n hn
+@@ -150,10 +147,10 @@
+   have hyy₀' : y₀ = y₀' := by rw [coe_toNNReal]; order
+   have hxx' (n:ℕ) : x n = x' n := by rw [coe_toNNReal]; specialize hx_lt n; order
+   have hyy' (n:ℕ) : y n = y' n := by rw [coe_toNNReal]; specialize hy_lt n; order
+-  change atTop.Tendsto (fun n ↦ x n) (nhds x₀) at hx_lim
+-  change atTop.Tendsto (fun n ↦ y n) (nhds y₀) at hy_lim
++  have hx_lim : Tendsto (fun n => x n) atTop (nhds x₀) := by exact hx_lim
++  have hy_lim : Tendsto (fun n => y n) atTop (nhds y₀) := by exact hy_lim
+   simp [hxx', hyy', hxx₀', hyy₀',←coe_mul] at *
+-  solve_by_elim [Filter.Tendsto.mul]
++  show Tendsto (fun a => x' a * y' a) atTop (nhds (x₀' * y₀')); solve_by_elim [Filter.Tendsto.mul]
+ 
+ example : ∃ (x y:ℕ → ENNReal) (_hx: Antitone x) (_hy: Antitone y)
+  (x₀ y₀:ENNReal) (_hx_lim: atTop.Tendsto x (nhds x₀))
 @@ -197,17 +194,17 @@
    -- This proof is written to largely follow the structure of the original text.
    refine' le_antisymm _ _
@@ -81,3 +95,12 @@
        choose N₁ hN₁ using bddAbove_def.mp F.finite_toSet.isBounded.image_fst.bddAbove
        choose N₂ hN₂ using bddAbove_def.mp F.finite_toSet.isBounded.image_snd.bddAbove
        use N₁ ⊔ N₂ + 1; intro ⟨ n, m ⟩ hnm; simp_all; grind
+@@ -225,7 +222,7 @@
+ 
+ /-- Theorem 0.0.2 -/
+ theorem ENNReal.tsum_of_tsum' (x: ℕ → ℕ → ENNReal) : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' m, ∑' n, x n m := by
+-  calc
++  show ∑' (p : ℕ × ℕ), x p.1 p.2 = ∑' (m : ℕ) (n : ℕ), x n m; calc
+     ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := ENNReal.tsum_of_tsum x
+     _ = ∑' m, ∑' n, x n m := ENNReal.tsum_comm (f := x)
+ 

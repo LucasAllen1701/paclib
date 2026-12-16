@@ -1,0 +1,19 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -892,7 +892,6 @@
+   -- AlmostAlways (fun x ↦ ∀ i, P i x) means IsNull { x | ¬ ∀ i, P i x }
+   -- { x | ¬ ∀ i, P i x } = { x | ∃ i, ¬ P i x } = ⋃ᵢ { x | ¬ P i x }
+   -- Each { x | ¬ P i x } is null by hP, and a countable union of null sets is null
+-  have hP : ∀ (i : I), Lebesgue_outer_measure {x | ¬P i x} = 0 := by exact hP
+   -- Goal: Lebesgue_outer_measure { x | ¬ ∀ i, P i x } = 0
+   -- hP i : Lebesgue_outer_measure { x | ¬ P i x } = 0
+   have h_eq_1 : ∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x} := e1_5 d I P
+@@ -922,8 +921,6 @@
+     AlmostEverywhereEqual f h := by
+   -- {x | f x ≠ h x} ⊆ {x | f x ≠ g x} ∪ {x | g x ≠ h x}
+   -- Union of two null sets is null
+-  have hfg : Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := by exact hfg
+-  have hgh : Lebesgue_outer_measure {x | ¬(fun x => g x = h x) x} = 0 := by exact hgh
+   have h_subset : {x | f x ≠ h x} ⊆ {x | f x ≠ g x} ∪ {x | g x ≠ h x} := by grind
+   -- Express union as ℕ-indexed union for countable subadditivity
+   let E : ℕ → Set (EuclideanSpace' d) := fun n =>

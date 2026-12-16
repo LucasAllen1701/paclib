@@ -140,7 +140,15 @@ def round_(mod, wp, n0, done, log, use_search):
             f = tail[0][6:].split()[0].strip("(@")
             if f in locals_:
                 continue
-        cands.append(dict(c, binders=keep, pre=pre, body=body))
+        # a shallow step (one automation call with no lemma list) only gets a library name, not a
+        # lemma of its own: it is a signpost (SPEC §8, why inline shallow steps)
+        shallow = len(tail) == 1 and re.fullmatch(r"(grind|simp|simp_all|omega|linarith|nlinarith|positivity|norm_num|decide|aesop|tauto|ring|grind only|simpa|trivial|assumption)", tail[0]) is not None
+        # binders that neither the statement, the proof text nor another binder mentions
+        def mentioned(nm, others):
+            pat = r"(?<![\w.'])" + re.escape(nm) + r"(?![\w'₀-₉])"
+            return re.search(pat, c["type"] + "\n" + body + "\n" + "\n".join(pre)) or any(re.search(pat, o["type"]) for o in others)
+        keep = [b for b in keep if b["inst"] or not b["accessible"] or mentioned(b["name"], [o for o in keep if o is not b])]
+        cands.append(dict(c, binders=keep, pre=pre, body=body, shallow=shallow))
     names = {(c["decl"], src[c["range"][0]:c["proof"][0]].decode().split(":")[0].split()[-1]) for c in cands}
     cands = [c for c in cands if not any(b["prop"] and (c["decl"], b["name"]) in names for b in c["binders"])]
     if not cands:
@@ -151,6 +159,8 @@ def round_(mod, wp, n0, done, log, use_search):
     n = n0
     for i, c in enumerate(cands):
         hdr_end = c["proof"][0]
+        if c["shallow"] and i not in found:
+            continue
         if i in found:
             edits.append(dict(start=c["proof"][0], end=c["proof"][1], text=f"by {found[i]}".encode(),
                               rec=dict(decl=c["decl"], line=c["line"], type=c["type"], result="library", call=found[i],

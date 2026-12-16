@@ -31,7 +31,12 @@ EXCLUDED = {"Analysis.MeasureTheory.Section_1_2_1"}
 CALL = re.compile(r":=\s*by\s+(grind|simp|simp only|simpa|simp_all|omega|norm_num|linarith|nlinarith|positivity|ring|rw|rwa|aesop|exact)\b(.*)$")
 
 
+MODS = None
+
+
 def modules():
+    if MODS:
+        return MODS
     rows = [l.split() for l in open("scripts/c1/files.txt") if l.strip() and not l.startswith("#")]
     ms = [m for _, m, *_ in rows if m not in EXCLUDED]
     return ms + ([CAL] if CAL not in ms else [])
@@ -149,7 +154,11 @@ def main():
     ap.add_argument("--md")
     ap.add_argument("--json")
     ap.add_argument("--no-gold", action="store_true")
+    ap.add_argument("--modules", help="file with one module per line (default: all 23 + Euclid–Euler)")
     a = ap.parse_args()
+    global MODS
+    if a.modules:
+        MODS = [l.strip() for l in open(a.modules) if l.strip()]
     gl = gold_lemmas()
     rows, tot = [], collections.Counter()
     hist = collections.Counter()
@@ -170,10 +179,15 @@ def main():
             hist[min(k, 6)] += 1
         # kept = still declared in the final copy; uses counted in the final copy (a later
         # pass can inline or rewrite a use)
+        # every `lemma e1_N` in the final copy, from any pass (shared lemmas, intro/obtain lifts);
+        # uses counted in the final copy
+        info = {x["lemma"]: x for x in L["lemmas"] if x["result"].startswith("kept")}
+        lifted = {x["lemma"]: x for x in (load(f"data/e1/lift/{m}.json") or []) if x.get("result") == "lemma"}
         kept = []
-        for x in L["lemmas"]:
-            if x["result"].startswith("kept") and re.search(rf"\blemma {x['lemma']}\b", new):
-                kept.append(dict(x, uses=len(re.findall(rf"\b{x['lemma']}\b", new)) - 1))
+        for nm in re.findall(r"\blemma (e1_\d+)\b", new):
+            base = info.get(nm) or dict(lemma=nm, statement=(lifted.get(nm) or {}).get("type", ""),
+                                        route="lift" if nm in lifted else "?", call="", result="kept")
+            kept.append(dict(base, uses=len(re.findall(rf"\b{nm}\b", new)) - 1))
         for x in kept:
             all_lemmas.append(dict(module=m, **x))
         cuts = sum(1 for e in (C or {}).get("edits", []) if e["kind"].startswith("cut") and e["result"] == "kept")

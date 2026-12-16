@@ -1,14 +1,26 @@
 --- a/CaseStudies/EuclidEuler/Original.lean
 +++ b/CaseStudies/EuclidEuler/Original.lean
-@@ -30,29 +30,32 @@
-     grind [dvd_div_iff_mul_dvd, pow_multiplicity_dvd, padicValNat_def]
-   exact (Nat.Prime.coprime_iff_not_dvd h).mpr r₃
+@@ -20,7 +20,7 @@
+ open Nat
  
+ lemma perfect_definition (N : ℕ) (h : 0 < N) : Perfect N ↔ σ 1 N = 2 * N := by
+-  grind [perfect_iff_sum_divisors_eq_two_mul, sigma_apply]
++  show N.Perfect ↔ (σ 1) N = 2 * N; grind [perfect_iff_sum_divisors_eq_two_mul, sigma_apply]
+ 
+ lemma coprime_dvd_padicValNat {N p : ℕ} (g : N ≠ 0) (h : p.Prime) :
+   p.Coprime (N / p ^ padicValNat p N) := by
+@@ -28,167 +28,145 @@
+     grind [pow_dvd_iff_le_multiplicity, Nat.Prime.ne_one, padicValNat_def]
+   have r₃ : ¬ p ∣ (N / p ^ padicValNat p N) := by
+     grind [dvd_div_iff_mul_dvd, pow_multiplicity_dvd, padicValNat_def]
+-  exact (Nat.Prime.coprime_iff_not_dvd h).mpr r₃
++  show p.Coprime (N / p ^ padicValNat p N); exact (Nat.Prime.coprime_iff_not_dvd h).mpr r₃
++
 +/-- Extracted by E1 (shared by Euclid, Euler). -/
 +lemma e1_1 : ∀ (y1 y2 : ℕ), (2 ^ y2).Coprime y1 → (∀ {m n : ℕ}, m.Coprime n → (σ 1) (m * n) = (σ 1) m * (σ 1) n) → (σ 1) (2 ^ y2 * y1) = (2 ^ (y2 + 1) - 1) * (σ 1) y1 := by
 +  intros
 +  grind [ArithmeticFunction.sigma_one_apply_prime_pow, Nat.geomSum_eq, Nat.prime_two]
-+
+ 
  lemma Euclid (N k : ℕ) (h₁ : N = 2 ^ k * mersenne (k + 1)) (h₂ : (mersenne (k + 1)).Prime)
    : Perfect N := by
 +  have r_1_1 : Odd (mersenne (k + 1)) := mersenne_odd.mpr (Nat.ne_zero_of_lt (Prime.two_le (Nat.Prime.of_mersenne h₂)))
@@ -35,6 +47,7 @@
 -            · simp only [reduceAdd, geom_sum_two, succ_mersenne]
 -            · exact h₂
 -          _ = 2 * N := by rw [h₁, mersenne]; ring_nf
+-  exact (perfect_definition N t).mpr q
 +  have t_h1 : IsMultiplicative (σ 1) := isMultiplicative_sigma
 +  have q_1 : (σ 1) N = (σ 1) (2 ^ k * mersenne (k + 1)) := by rw [h₁]
 +  have t_h1_1 : ∀ {m n : ℕ}, m.Coprime n → (σ 1) (m * n) = (σ 1) m * (σ 1) n := by simpa only [IsMultiplicative, sigma_one, true_and] using t_h1
@@ -47,10 +60,14 @@
 +    ring_nf
 +  have q_5 : (2 ^ (k + 1) - 1) * 2 ^ (k + 1) = 2 * N := by rwa [h₁, mersenne]
 +  have q : (σ 1) N = 2 * N := by grind
-   exact (perfect_definition N t).mpr q
++  show N.Perfect; exact (perfect_definition N t).mpr q
  
  lemma sum_of_non_zero_eq_zero_imp_empty (S : Finset ℕ) (hs : ∀ s ∈ S, s ≠ 0) (h : ∑ s ∈ S, s = 0) :
-@@ -63,132 +66,98 @@
+   S = ∅ := by
+-  induction S using Finset.induction_on with
++  show S = ∅; induction S using Finset.induction_on with
+   | empty => exact Finset.val_eq_zero.mp rfl
+   | insert y s hy ih => grind
  
  lemma sum_of_subset_eq_set_imp_lsubset_eq_set (T S : Finset ℕ) (h : T ⊆ S) (hs : ∀ s ∈ S, s ≠ 0)
    (hσ : ∑ s ∈ S, s = ∑ t ∈ T, t) : S = T := by
@@ -64,12 +81,19 @@
 -  · rw [←Finset.sdiff_eq_empty_iff_subset]
 -    exact sum_of_non_zero_eq_zero_imp_empty _ r₁ r₂
 -  · exact h
-+  grind [Finset.sdiff_eq_empty_iff_subset, sum_of_non_zero_eq_zero_imp_empty]
++  show S = T; grind [Finset.sdiff_eq_empty_iff_subset, sum_of_non_zero_eq_zero_imp_empty]
 +
 +/-- Extracted by E1 (shared by Euler, divisors_eq_pair_iff_prime). -/
 +lemma e1_2 : ∀ (y1 y2 : ℕ), y2.divisors = {1, y2} → y1 ∣ y2 → y1 ∈ y2.divisors := by
 +  intros
 +  grind [Nat.one_mem_divisors]
++
++lemma e1_3 (n : ℕ) :
++    n.divisors = {1, n} → ∀ (m : ℕ), m ∣ n → m = 1 ∨ m = n := by
++  intro h
++  intro m hm
++  have jj : m ∈ n.divisors := by grind [e1_2]
++  show m = 1 ∨ m = n; grind
  
  lemma divisors_eq_pair_iff_prime (n : ℕ) (hn : 2 ≤ n) : n.divisors = {1,n} ↔ Nat.Prime n := by
 -  constructor
@@ -86,16 +110,27 @@
 -          grind only [= Finset.mem_insert]
 -      grind
 -  · intro h
-+  have s_1_1 : n.divisors = {1, n} → ∀ (m : ℕ), m ∣ n → m = 1 ∨ m = n := by
-+    intro h
-+    intro m hm
-+    have jj : m ∈ n.divisors := by grind [e1_2]
-+    grind
+-    apply Nat.Prime.divisors h
++  have s_1_1 : n.divisors = {1, n} → ∀ (m : ℕ), m ∣ n → m = 1 ∨ m = n := e1_3 n
 +  have s_1 : n.divisors = {1, n} → Nat.Prime n := by grind [Nat.prime_def]
-+  have s_2 : Nat.Prime n → n.divisors = {1, n} := by
-+    intro h
-     apply Nat.Prime.divisors h
-+  exact ⟨s_1, s_2⟩
++  have s_2 : Nat.Prime n → n.divisors = {1, n} := by exact fun a => Prime.divisors a
++  show n.divisors = {1, n} ↔ Nat.Prime n; exact ⟨s_1, s_2⟩
++
++lemma e1_4 (N : ℕ) :
++    1 ≤ multiplicity 2 N → 0 < padicValNat 2 N := by
++  intro hr
++  show 0 < padicValNat 2 N; grind [padicValNat_def]
++
++lemma e1_6 (k : ℕ) (x : ℕ) (m : ℕ) :
++    (2 ^ (k + 1) - 1) * x + (2 ^ (k + 1) - 1) * m = (2 ^ (k + 1) - 1) * (σ 1) x → (2 ^ (k + 1) - 1) * (σ 1) x = (2 ^ (k + 1) - 1) * (x + m) := by
++  intro hq
++  show (2 ^ (k + 1) - 1) * (σ 1) x = (2 ^ (k + 1) - 1) * (x + m); rw [←hq, Nat.mul_add]
++
++lemma e1_8 (x : ℕ) (hx : x ≠ 0) :
++    ∀ s ∈ x.divisors, s ≠ 0 := by
++  have q₀_h1 : ∀ s ∈ x.divisors, s ∣ x := by exact fun s a => dvd_of_mem_divisors a
++  intro s hs
++  show s ≠ 0; exact ne_zero_of_dvd_ne_zero hx (q₀_h1 s hs)
  
  lemma Euler (N : ℕ) (t : 0 < N) (h : Even N) (p : Perfect N) :
    N = (2 ^ (padicValNat 2 N)) * (mersenne ((padicValNat 2 N) + 1))
@@ -174,29 +209,7 @@
 -    nth_rewrite 2 [gg] at hq
 -    have hg : 2 ^ (k + 1) - 1 > 0 := by grind
 -    rw [←Nat.mul_left_cancel_iff hg]
-+  have r₂ : m ∣ x := by simp [r₂_1]
-+  have q₁_h1_1 : N = 0 → 0 < padicValNat 2 N := by
-+    intro hl
-+    grind only
-+  have q₁_h1_2 : 1 ≤ multiplicity 2 N → 0 < padicValNat 2 N := by
-+    intro hr
-+    grind [padicValNat_def]
-+  have q₁_h1 : ∀ (q₂ : 2 ^ 1 ∣ N), padicValNat 2 N + 1 > 1 := by grind [multiplicity_dvd_iff]
-+  have q₂_h2 : 2 ∣ N := by exact even_iff_two_dvd.mp h
-+  have q₀ : ∀ (r₁ : 1 * x = mersenne (padicValNat 2 N + 1) * x), 1 = mersenne (padicValNat 2 N + 1) := by
-+    intro r₁
-+    exact Nat.mul_right_cancel (by grind) r₁
-+  have r₃ : m ≠ x := by grind [one_lt_mersenne]
-+  have hg : ∀ (g : 2 ^ (k + 1) = 2 ^ (k + 1) - 1 + 1), 2 ^ (k + 1) - 1 > 0 := by
-+    intro g
-+    grind
-+  have gg : ∀ (m : ℕ) (r₁ : x = mersenne (padicValNat 2 N + 1) * m), x = (2 ^ (k + 1) - 1) * m := by
-+    intro m r₁
-+    exact Nat.add_right_cancel (congrFun (congrArg HAdd.hAdd r₁) N)
-+  have g_h1 : 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 := by grind
-+  have r₄_1 : (2 ^ (k + 1) - 1) * x + (2 ^ (k + 1) - 1) * m = (2 ^ (k + 1) - 1) * (σ 1) x → (2 ^ (k + 1) - 1) * (σ 1) x = (2 ^ (k + 1) - 1) * (x + m) := by
-+    intro hq
-     rw [←hq, Nat.mul_add]
+-    rw [←hq, Nat.mul_add]
 -  have r₅ : x.divisors = {x, m} := by
 -    apply sum_of_subset_eq_set_imp_lsubset_eq_set
 -    · refine Finset.insert_subset ?_ ?_
@@ -222,20 +235,35 @@
 -  · rw [←divisors_eq_pair_iff_prime, ←r₄, r₅, c₆]
 -    · grind
 -    · grind
++  have r₂ : m ∣ x := by simp [r₂_1]
++  have q₁_h1_1 : N = 0 → 0 < padicValNat 2 N := by
++    intro hl
++    grind only
++  have q₁_h1_2 : 1 ≤ multiplicity 2 N → 0 < padicValNat 2 N := e1_4 N
++  have q₁_h1 : ∀ (q₂ : 2 ^ 1 ∣ N), padicValNat 2 N + 1 > 1 := by grind [multiplicity_dvd_iff]
++  have q₂_h2 : 2 ∣ N := by exact even_iff_two_dvd.mp h
++  have q₀ : ∀ (r₁ : 1 * x = mersenne (padicValNat 2 N + 1) * x), 1 = mersenne (padicValNat 2 N + 1) := by
++    intro r₁
++    exact Nat.mul_right_cancel (by grind) r₁
++  have r₃ : m ≠ x := by grind [one_lt_mersenne]
++  have hg : ∀ (g : 2 ^ (k + 1) = 2 ^ (k + 1) - 1 + 1), 2 ^ (k + 1) - 1 > 0 := by
++    intro g
++    grind
++  have gg : ∀ (m : ℕ) (r₁ : x = mersenne (padicValNat 2 N + 1) * m), x = (2 ^ (k + 1) - 1) * m := by
++    intro m r₁
++    exact Nat.add_right_cancel (congrFun (congrArg HAdd.hAdd r₁) N)
++  have g_h1 : 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 := by grind
++  have r₄_1 : (2 ^ (k + 1) - 1) * x + (2 ^ (k + 1) - 1) * m = (2 ^ (k + 1) - 1) * (σ 1) x → (2 ^ (k + 1) - 1) * (σ 1) x = (2 ^ (k + 1) - 1) * (x + m) := e1_6 k x m
 +  have r₄ : σ 1 x = x + m := by grind [Nat.mul_left_cancel_iff]
 +  have k₀ : σ 1 x = ∑ s ∈ x.divisors, s := sigma_one_apply x
-+  have q₀_h1 : ∀ (s : ℕ) (hs : s ∈ x.divisors), s ∣ x := by
-+    intro s hs
-+    grind
++  have q₀_h1 : ∀ (s : ℕ) (hs : s ∈ x.divisors), s ∣ x := by exact fun s a => dvd_of_mem_divisors a
 +  have r₅_1 : {x, m} ⊆ x.divisors := by grind [Nat.dvd_refl]
-+  have r₅_2 : ∀ s ∈ x.divisors, s ≠ 0 := by
-+    intro s hs
-+    exact ne_zero_of_dvd_ne_zero hx (q₀_h1 s hs)
++  have r₅_2 : ∀ s ∈ x.divisors, s ≠ 0 := e1_8 x hx
 +  have r₅ : x.divisors = {x, m} := by grind [sum_of_subset_eq_set_imp_lsubset_eq_set]
 +  have c₃ : 1 ∈ x.divisors := by grind [e1_2]
 +  have c₅ : x = 1 → m = 1 := by grind [Nat.eq_one_of_dvd_one]
 +  have s_1 : Nat.Prime (mersenne (padicValNat 2 N + 1)) := by grind [divisors_eq_pair_iff_prime]
-+  grind
++  show N = 2 ^ padicValNat 2 N * mersenne (padicValNat 2 N + 1) ∧ Nat.Prime (mersenne (padicValNat 2 N + 1)); grind
  
  /-- The Euclid Euler theorem states that an even number N is perfect iff N = 2^k (2^{k+1} - 1)
  where (2^{k+1} - 1) is a Mersenne prime. -/
@@ -254,4 +282,4 @@
 -    · exact hkk
 +  have s_1 : N.Perfect → ∃ k, N = 2 ^ k * mersenne (k + 1) ∧ Nat.Prime (mersenne (k + 1)) := by grind
 +  have s_2 : (∃ k, N = 2 ^ k * mersenne (k + 1) ∧ Nat.Prime (mersenne (k + 1))) → N.Perfect := by grind [Euclid]
-+  exact ⟨s_1, s_2⟩
++  show N.Perfect ↔ ∃ k, N = 2 ^ k * mersenne (k + 1) ∧ Nat.Prime (mersenne (k + 1)); exact ⟨s_1, s_2⟩
