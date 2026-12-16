@@ -381,7 +381,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     - For `use` and `constructor` bullets whose goals depend on a witness or on variables introduced inside the bullet, the `have` is stated as `∀ vars, hypotheses → conclusion`.
   - *Decisions on the batch-1 blocks, sections 3 to 6* (project owner, 2026-12-16):
     1. A calc inside a step's proof becomes haves in the usual way, and the nested haves are then hoisted in the usual way.
-    2. An intro step with its own haves should be lifted as a lemma over its variables (`∀ a b …`); the cap of 4 variables and hypotheses that blocked most of them is to be revisited (open).
+    2. An intro step with its own haves should be lifted as a lemma over its variables (`∀ a b …`); the cap is raised (see *Approved proposals*).
     3. Haves under other openers (`suffices`, `let`, `by_contra`, `cases`) move above the opener, with `∀`/premises added for what the opener introduced, and the opener folds into the final `refine`.
     4. A single call that spans lines counts as one call (as in the sections 1–2 decisions).
     5. A calc the calc pass could not split: read its relations from the syntax tree (or the elaborated type) instead of the text.
@@ -390,6 +390,10 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     8. Lemmas used once are fine for now; see how the new rules change this.
     9. `(by grind)` inside a statement is acceptable for now; where possible, lift it to a `have` above.
     10. Run time is not a concern unless it becomes prohibitive or expensive.
+  - *Approved proposals* (project owner, 2026-12-16):
+    - Lifted lemmas may close over up to about 8 variables and hypotheses (was 4); type variables become implicit binders.
+    - A step's statement is taken from the source text whenever the source has one. Otherwise it is printed with coercions explicit, and each printed statement is checked to compile before it is used.
+    - A `(by grind)` sub-term in a statement is lifted to a `have` above when its proof needs no variables bound inside the statement; otherwise `(by grind)` stays.
   - *Gold set*: the gold lemmas generalise 2 or 3 sibling theorems, so finding them needs anti-unification of sibling statements and proofs, plus the hypotheses the shared proof uses. A separate piece of work, after the reshaping rules.
   - *Before shipping* (project owner, 2026-12-16; none of these block E1's batches, all must be settled before anything ships):
     - **Names.** Extracted lemmas are named `e1_N`, and hidden proof names (`zPart._proof_2`) can appear in statements. Find a method to give lemmas Mathlib-style names derived from their statements.
