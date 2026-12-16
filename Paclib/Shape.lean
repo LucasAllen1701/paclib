@@ -28,12 +28,42 @@ def goalPair (c : ContextInfo) (ti : TacticInfo) :
   let some ta ← instWith c da.lctx [ti.mctxAfter] da.type | return none
   return some (db.lctx, tb, da.lctx, ta)
 
-def itemInfo (src : String) (n : Nodes) (it : Syntax) : IO Json := do
+/-- The witnesses a `use`/`exists`/`refine ⟨…⟩` gave, from the final proof: for each, the name
+of the `∃` binder it fills and its type. -/
+def witnesses (c : ContextInfo) (ti : TacticInfo) (rootM : MetavarContext) : IO (Array Json) := do
+  let some g := ti.goalsBefore.head? | return #[]
+  let some d := ti.mctxBefore.findDecl? g | return #[]
+  try
+    ({ c with mctx := rootM } : ContextInfo).runMetaM d.lctx do
+      let mut e ← instantiateMVars (mkMVar g)
+      let mut out : Array Json := #[]
+      for _ in [0:12] do
+        e := e.headBeta
+        if e.isAppOfArity ``Exists.intro 4 then
+          let p := e.getArg! 1
+          let w := e.getArg! 2
+          let nm := match p with
+            | .lam n _ _ _ => n.toString
+            | _ => "w"
+          let ty ← instantiateMVars (← inferType w)
+          if ty.hasExprMVar then return out
+          let some t ← ppPaste { c with mctx := rootM } d.lctx ty | return out
+          out := out.push (Json.mkObj [("binder", toJson nm), ("type", toJson t)])
+          e := e.getArg! 3
+        else return out
+      return out
+  catch _ => return #[]
+
+def itemInfo (src : String) (n : Nodes) (it : Syntax) (rootM : MetavarContext) : IO Json := do
   let some (a, b) := rangeOf it | return Json.null
   let w := wordOf src it
   let base := [("range", rngJ (a, b)), ("word", toJson w)]
   if isChainWord w then return Json.mkObj (base ++ [("kind", Json.str "step")])
   let some (c, ti) := tacOf n it | return Json.mkObj (base ++ [("kind", Json.str "other")])
+  if ["use", "exists", "existsi", "refine", "refine'", "exact"].contains w then
+    let ws ← witnesses c ti rootM
+    if !ws.isEmpty then
+      return Json.mkObj (base ++ [("kind", Json.str "witness"), ("witnesses", Json.arr ws)])
   if ti.goalsBefore.length != 1 || ti.goalsAfter.length != 1 then
     return Json.mkObj (base ++ [("kind", Json.str "other"), ("goalsAfter", toJson ti.goalsAfter.length)])
   let some (Lb, tb, La, ta) ← goalPair c ti | return Json.mkObj (base ++ [("kind", Json.str "other")])
@@ -167,7 +197,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) : IO Json := d
         let some (rc, root) := n.roots.get? thm | continue
         let items := seqStx root.stx
         let mut infos : Array Json := #[]
-        for it in items do infos := infos.push (← itemInfo src n it)
+        for it in items do infos := infos.push (← itemInfo src n it root.mctxAfter)
         -- the goal before the last item
         let mut final := Json.null
         if let some last := items.back? then

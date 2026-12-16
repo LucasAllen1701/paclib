@@ -228,7 +228,7 @@ def main():
                 skip.add(b_["key"])
         edits = []
         for start, end, kind, line, decl, vs, info in edits_of(src, d):
-            key = (kind, src[start:end])
+            key = (kind, decl, src[start:end])
             i = fails.get(key, 0)
             if i >= len(vs):
                 continue

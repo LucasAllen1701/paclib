@@ -73,7 +73,7 @@ def at_edits(src, t, fails):
         ind = src[ls:a].decode()
         if ind.strip():
             continue
-        key = (it["word"], text)
+        key = (it["word"], t["decl"], text)
         k = fails.get(key, 0)
         parts = []
         ok = True
@@ -126,6 +126,65 @@ def move_edits(src, t):
     return edits
 
 
+def split_args(t):
+    """Top-level comma-separated parts of t."""
+    out, depth, cur = [], 0, ""
+    for ch in t:
+        if ch in "([{⟨":
+            depth += 1
+        elif ch in ")]}⟩":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    out.append(cur)
+    return [x.strip() for x in out]
+
+
+def set_edits(src, t, dsrc, fails):
+    """Long witnesses of a `use`/`exists` become `set x : T := e with hx` before it (SPEC §8)."""
+    out = []
+    for it in t["items"]:
+        if not it or it["kind"] != "witness" or it["word"] not in ("use", "exists"):
+            continue
+        a, b = it["range"]
+        text = src[a:b].decode()
+        args = split_args(text[len(it["word"]):])
+        ws = it["witnesses"]
+        ls = src.rfind(b"\n", 0, a) + 1
+        ind = src[ls:a].decode()
+        if ind.strip():
+            continue
+        sets, new_args, used = [], [], set()
+        for j, arg in enumerate(args):
+            if j < len(ws) and len(arg) > 25 and not re.fullmatch(r"[\w.'₀-₉]+", arg) and "\n" not in ws[j]["type"]:
+                nm = ws[j]["binder"]
+                while re.search(r"(?<![\w.])" + re.escape(nm) + r"(?![\w'₀-₉])", dsrc) or nm in used:
+                    nm += "'"
+                used.add(nm)
+                arg1 = " ".join(arg.split())
+                sets.append(f"set {nm} : {ws[j]['type']} := {arg1} with h{nm}")
+                new_args.append(nm)
+            else:
+                new_args.append(" ".join(arg.split()))
+        if not sets:
+            continue
+        key = ("set", t["decl"], text)
+        k = fails.get(key, 0)
+        if k >= 2:
+            continue
+        tail = [f"{it['word']} {', '.join(new_args)}"]
+        if k == 1:
+            # the rest of the proof may need the witnesses unfolded again
+            tail.append("simp only [" + ", ".join(x.split(" with ")[1] for x in sets) + "]")
+        new = ("\n" + ind).join(sets + tail)
+        out.append(dict(start=a, end=b, text=new.encode(), key=key,
+                        rec=dict(decl=t["decl"], line=t["line"], kind="set", text=" / ".join(sets)[:80])))
+    return out
+
+
 def main():
     mod = sys.argv[1]
     wp = os.path.join(ROOT, work.rel(mod))
@@ -140,7 +199,11 @@ def main():
             if re.match(r"(.*\.)?e1_\d+$", t["decl"]):
                 continue
             ae = at_edits(src, t, fails)
+            if not ae:
+                a, b = t["range"]
+                ae = set_edits(src, t, src[a:b].decode(), fails)
             edits += ae if ae else move_edits(src, t)
+        print(f"round {rnd + 1}: {len(edits)} edits", flush=True)
         if not edits:
             break
         kept = batch.apply_batch(mod, wp, edits)

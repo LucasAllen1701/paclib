@@ -495,9 +495,10 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
     ctx.runMetaM lctx do
       let full ← withOptions (fun o => o.setBool `pp.proofs true |>.setBool `pp.mvars mvars) do
         return (← ppExpr e).pretty 100000
-      if !hasAuxNames full then return some full
       let el ← withOptions (fun o => o.setBool `pp.proofs false |>.setBool `pp.mvars mvars) do
         return (← ppExpr e).pretty 100000
+      -- shown proofs are used unless they name auxiliary declarations or are long
+      if !hasAuxNames full && full.length ≤ el.length + 60 then return some full
       let t := fillProofs el
       return if hasAuxNames t then none else some t
   catch _ => return none

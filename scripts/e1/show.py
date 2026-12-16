@@ -1,5 +1,5 @@
-"""E1 batches: write each theorem's final line as `show T` followed by the final call (the owner's
-style, 2026-12-16; `show T by …` itself does not parse as a tactic). T is the goal before the
+"""E1 batches: write each theorem's final line as `show T; <final call>` (the owner's style,
+2026-12-16; `show T by …` itself does not parse as a tactic). T is the goal before the
 final call, from `paclib shape`. Kept only where the file still compiles.
 
 Usage: python3 scripts/e1/show.py MODULE
@@ -35,7 +35,7 @@ def main():
         ind = src[ls:a]
         if ind.strip():
             continue  # the final call is not on a line of its own
-        edits.append(dict(start=a, end=a, text=f"show {g}\n".encode() + ind,
+        edits.append(dict(start=a, end=a, text=f"show {g}; ".encode(),
                           rec=dict(decl=t["decl"], line=t["line"])))
     kept = batch.apply_batch(mod, wp, edits)
     ids = {id(e) for e in kept}

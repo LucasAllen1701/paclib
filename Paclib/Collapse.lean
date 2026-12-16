@@ -339,7 +339,20 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
           else none
         | none => none
       | _ => none
+    -- a prefix `use a, b` (then `constructor`s): `exact ⟨a, b, S1, …⟩`
+    let use? : Option String := match pre[0]? with
+      | some it =>
+        let w := wordOf src it
+        if (w == "use" || w == "exists") && (pre.extract 1 pre.size).all (fun s => wordOf src s == "constructor") then
+          match rangeOf it with
+          | some (a, b) =>
+            let args := String.ofList ((slice src a b).drop w.length |>.toString.toList.filter (· != '\n'))
+            some ("exact ⟨" ++ (String.ofList (args.toList.dropWhile Char.isWhitespace)) ++ ", " ++ ", ".intercalate hyps.toList ++ "⟩")
+          | none => none
+        else none
+      | none => none
     let cands : List (String × Array Name × Array String) :=
+      (match use? with | some t => [("raw", #[], #[t])] | none => []) ++
       (if r ≥ 2 then [("exact", #[], hyps)] else []) ++
       [("grind", lsG, #[]), ("simp", ls, #[]), ("simp", ls, hyps)] ++
       (if r == 1 then [("simpa", ls, hyps)] else []) ++
