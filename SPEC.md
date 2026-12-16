@@ -373,11 +373,12 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - *Decisions on the batch-1 blocks* (project owner, 2026-12-16, on sections 1 and 2 of the blocks write-up). The final line is a `refine`/`exact` term that uses the proof-term forms of the splitting tactics, with `(by …)` sub-terms where needed:
     1. A single call that is long or spans lines counts as one call, for now.
     2. `constructor` with bullets: each bullet becomes a `have` above it, and the `constructor` folds into the final term as an anonymous constructor `⟨h₁, h₂⟩`.
-    3. `ext` then `constructor` with bullets: the same, with `ext` folded in as its proof-term form (`funext`, `Set.ext`, `Finset.ext`, …): `refine Set.ext fun x => ⟨h₁ x, h₂ x⟩`.
+    3. `ext` then `constructor` with bullets: the same, with `ext` folded in as its proof-term form (`funext`, `Set.ext`, `Finset.ext`, …): `refine Set.ext fun x => ⟨h₁ x, h₂ x⟩`. The `ext` lemma is looked up per type from the elaborated proof.
     4. `ext` then one `simp`: one `refine` with a `(by simp […])` sub-term, e.g. `refine funext fun x => by simp […]`.
-    5. `simp_rw [f]` then `split_ifs <;> … <;> …`: one `refine` if possible (owner unsure).
+    5. `simp_rw [f]` then `split_ifs <;> … <;> …`: counts as a miss for now.
     6. A rewrite chain `rw […]` counts as one automation call; a chain in the main chain becomes a `have` proved by it.
     7. `use w₁, w₂` folds into the final term as `⟨w₁, w₂, …⟩`, the remaining goals becoming `have`s above it.
+    - For `use` and `constructor` bullets whose goals depend on a witness or on variables introduced inside the bullet, the `have` is stated as `∀ vars, hypotheses → conclusion`.
     8. An opener before a step's call folds into the term as a `(by <opener>)` sub-term.
     9. (Question, not a rule) A step proved by a case split with longer arms should become a lemma (Usa2020P2 `n_le_of_mem_nonZ`, step `step`).
     10. `refine … ?_ …` followed by `rw`/`norm_num`: the `?_` goal becomes a `have` above the `refine` (preferred), its bound variables as ∀ binders, or the calls go into the term as a `(by …)` sub-term.
