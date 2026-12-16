@@ -705,15 +705,26 @@ def automation : List String :=
 def firstWord (s : String) : String :=
   ((String.ofList (s.toList.dropWhile Char.isWhitespace)).splitOn " ").head!.splitOn "\n" |>.head! |>.replace "[" "" |>.replace "(" ""
 
-/-- Tactics of a `by` block (top level of its sequence), as text. -/
-def seqItems (src : String) (by_ : Syntax) : Array String :=
+/-- Tactics of a `by` block (top level of its sequence). A block that is one `classical` or
+`open … in` wrapper is read through: its body is the sequence. -/
+partial def mainSeq (by_ : Syntax) : Array Syntax :=
   let seq := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
     s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) by_
   match seq[0]? with
   | none => #[]
   | some sq =>
     let items := (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
-    items.map fun it => ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+    if items.size == 1 && (firstAtom items[0]! == "classical" || firstAtom items[0]! == "open") then
+      let it := items[0]!
+      let inner := mainSeq (it.setArg 0 Syntax.missing)
+      -- only when the body found runs to the wrapper's end (it is the wrapper's own body)
+      match inner.back? >>= rangeOf, rangeOf it with
+      | some (_, e1), some (_, e2) => if e1 == e2 && !inner.isEmpty then inner else items
+      | _, _ => items
+    else items
+
+def seqItems (src : String) (by_ : Syntax) : Array String :=
+  (mainSeq by_).map fun it => ((rangeOf it).map fun (a, b) => slice src a b).getD ""
 
 /-- One closing call: optional `intro`/`rintro`, then one automation call (or a short `exact`),
 `;`/`<;>` not allowed. -/
@@ -840,11 +851,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
         let some (_, root) := idx.roots.get? thm | continue
         stats := { stats with tacticTheorems := stats.tacticTheorems + 1 }
         let items := seqItems src root.stx
-        let seq := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
-          s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) root.stx
-        let itemStx := match seq[0]? with
-          | some sq => (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
-          | none => #[]
+        let itemStx := mainSeq root.stx
         let nestedHere := cs.any fun c => c.decl == thm && c.nestedIn.isSome
         let mut ok := !nestedHere && !items.isEmpty
         let mut why := if nestedHere then "nested step" else ""

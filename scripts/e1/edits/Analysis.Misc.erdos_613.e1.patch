@@ -74,16 +74,19 @@
      (Fintype.card_congr VEquiv).trans <|
        by
          -- `simp` turns cardinals of sums into sums of cardinals; `norm_num` does the rest.
-@@ -184,200 +184,195 @@
+@@ -182,195 +182,192 @@
+   and the corresponding “no edge” lemmas across blocks.
+ -/
  
++lemma e1_1  :
++    ∀ (v : V), G.Adj apex v → v ≠ apex := by
++  intro v this
++  show v ≠ apex; simpa [adj_apex_left] using this
++
  /-- `deg(apex) = 15`. -/
  lemma degree_apex : G.degree apex = 15 := by
--  classical
-+  show G.degree apex = 15; classical
+   classical
    -- Neighbors of `apex` are exactly all vertices ≠ `apex`.
-+  have hvne_h1 : ∀ (v : V) (this : G.Adj apex v), v ≠ apex := by
-+    intro v this
-+    simpa [adj_apex_left] using this
 +  have hN_1 : ∀ v ∈ G.neighborFinset apex, v ∈ Finset.univ.erase apex := by simp
 +  have hN_2 : ∀ v ∈ Finset.univ.erase apex, v ∈ G.neighborFinset apex := by simp
    have hN :
@@ -107,8 +110,10 @@
 -    simp [hN, card_V]
 +  have : (G.neighborFinset apex).card = 15 := by grind [PikhurkoN5.card_V]
    -- `degree` is the cardinal of the neighbor finset.
-   simp at this
-   assumption
+-  simp at this
+-  assumption
++  have this : G.degree apex = 15 := by simpa using this
++  show G.degree apex = 15; assumption
  
  /-- `deg(A1 i) = 7` for each {name}`i`. -/
  lemma degree_A1 (i : Fin 2) : G.degree (A1 i) = 7 := by
@@ -425,15 +430,33 @@
  
  /-!
  # Edge count via the handshaking lemma
- We now sum the degrees and divide by 2.
- -/
- theorem edge_count_44 : G.edgeSet.ncard = 44 := by
--  classical
-+  show G.edgeSet.ncard = 44; classical
-   -- Handshaking lemma on edge *set* cardinality.
+@@ -382,15 +379,16 @@
    -- In current mathlib this comes as:
    --   `G.sum_degrees_eq_twice_card_edgeSet : (∑ v, G.degree v) = 2 * G.edgeSet.ncard`.
-@@ -408,13 +403,13 @@
+   have hand := G.sum_degrees_eq_twice_card_edges
+-  rw [←SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
+-  rw [←Equiv.sum_comp VEquiv.symm _] at hand
+-  simp_rw [Fintype.sum_sum_type] at hand
+-  have : ∀ i, G.degree (VEquiv.symm (.inl (.inl (.inl (.inl i))))) = G.degree (A1 i) := fun _ => rfl
+-  have : ∀ j, G.degree (VEquiv.symm (.inl (.inl (.inl (.inr j))))) = G.degree (B1 j) := fun _ => rfl
+-  have : ∀ i, G.degree (VEquiv.symm (.inl (.inl (.inr i)))) = G.degree (A2 i) := fun _ => rfl
+-  have : ∀ j, G.degree (VEquiv.symm (.inl (.inr j))) = G.degree (B2 j) := fun _ => rfl
+-  have : ∀ u, G.degree (VEquiv.symm (.inr u)) = G.degree apex := fun _ => rfl
+-  simp_all [degree_A1, degree_B1, degree_A2, degree_B2, degree_apex]; omega
++  have s_1 : G.edgeFinset.card = 44 := by
++    have hand : ∑ i, G.degree (VEquiv.symm i) = 2 * G.edgeFinset.card := by rwa [←Equiv.sum_comp VEquiv.symm _] at hand
++    have hand : ∑ a₁, G.degree (VEquiv.symm (Sum.inl (Sum.inl (Sum.inl (Sum.inl a₁))))) + ∑ a₂, G.degree (VEquiv.symm (Sum.inl (Sum.inl (Sum.inl (Sum.inr a₂))))) + ∑ a₂, G.degree (VEquiv.symm (Sum.inl (Sum.inl (Sum.inr a₂)))) + ∑ a₂, G.degree (VEquiv.symm (Sum.inl (Sum.inr a₂))) + ∑ a₂, G.degree (VEquiv.symm (Sum.inr a₂)) = 2 * G.edgeFinset.card := by simpa [Fintype.sum_sum_type] using hand
++    have : ∀ i, G.degree (VEquiv.symm (.inl (.inl (.inl (.inl i))))) = G.degree (A1 i) := fun _ => rfl
++    have : ∀ j, G.degree (VEquiv.symm (.inl (.inl (.inl (.inr j))))) = G.degree (B1 j) := fun _ => rfl
++    have : ∀ i, G.degree (VEquiv.symm (.inl (.inl (.inr i)))) = G.degree (A2 i) := fun _ => rfl
++    have : ∀ j, G.degree (VEquiv.symm (.inl (.inr j))) = G.degree (B2 j) := fun _ => rfl
++    have : ∀ u, G.degree (VEquiv.symm (.inr u)) = G.degree apex := fun _ => rfl
++    simp_all [degree_A1, degree_B1, degree_A2, degree_B2, degree_apex]; omega
++  show G.edgeSet.ncard = 44; grind [SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, degree_A1, degree_B1, degree_A2, degree_B2, degree_apex]
+ 
+ end PikhurkoN5
+ 
+@@ -408,13 +406,13 @@
  
  lemma exists_subset_card_eq (s : Finset α) {k : ℕ} (hk : k ≤ s.card) :
    ∃ t ⊆ s, t.card = k := by
@@ -449,57 +472,118 @@
  
  /-! # Red neighbors of the apex are ≥ 11 if there is no blue star `K_{1,5}` -/
  
-@@ -431,7 +426,7 @@
-     (color : Sym2 V → Fin 2)
-     (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
-     (blueNeighbors color).card ≤ 4 := by
--  classical
-+  show (blueNeighbors color).card ≤ 4; classical
-   -- Suppose ≥5 blue neighbors; extract a 5-subset and get a blue star.
-   by_contra hle
-   have hge : 5 ≤ (blueNeighbors color).card :=
-@@ -454,13 +449,16 @@
-       exact this hx')
+@@ -425,6 +423,50 @@
+ /-- The set of red neighbors of {name}`apex` in color class {lean (type := "Fin 2")}`1`. -/
+ noncomputable def redNeighbors (color : Sym2 V → Fin 2) : Finset V :=
+   (G.neighborFinset apex).filter (fun v => color (s(apex, v)) = 1)
++
++lemma e1_2 (color : Sym2 V → Fin 2) :
++    ∀ (S : Finset V), S.card = 5 → apex ∉ S → (∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0) → hasMonoStar G color 0 5 := by
++  intro S hScard hapex_notin hstar_1
++  show hasMonoStar G color 0 5; exact ⟨apex, S, hScard, hapex_notin, hstar_1⟩
++
++lemma e1_3 (color : Sym2 V → Fin 2) :
++    ∀ (S : Finset V), (∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0) → (∀ y ∈ S, y ∈ blueNeighbors color) → ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0 := by
++  intro S hy_in hy'_h1
++  intro y hy
++  show G.Adj apex y ∧ color s(apex, y) = 0; exact ⟨by simpa using (hy_in y (hy'_h1 y hy)).1, (hy_in y (hy'_h1 y hy)).2⟩
++
++lemma e1_4 (color : Sym2 V → Fin 2) :
++    ∀ S ⊆ blueNeighbors color, ∀ y ∈ S, y ∈ blueNeighbors color := by
++  intro S hSsubset
++  intro y hy
++  show y ∈ blueNeighbors color; exact hSsubset hy
++
++lemma e1_5 (color : Sym2 V → Fin 2) :
++    ∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0 := by
++  intro y hy'
++  show y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0; simpa [blueNeighbors] using hy'
++
++lemma e1_6 (color : Sym2 V → Fin 2) :
++    ¬(blueNeighbors color).card ≤ 4 → 5 ≤ (blueNeighbors color).card := by
++  intro hle
++  show 5 ≤ (blueNeighbors color).card; exact Nat.succ_le_of_lt (lt_of_not_ge hle)
++
++lemma e1_20 (color : Sym2 V → Fin 2) (hNoBlueStar : ¬hasMonoStar G color 0 5) (hapex_notin_h1 : ∀ S ⊆ blueNeighbors color, apex ∉ S) :
++    ¬(blueNeighbors color).card ≤ 4 → False := by
++  have hstar : ∀ (S : Finset V), S.card = 5 → apex ∉ S → (∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0) → hasMonoStar G color 0 5 := e1_2 color
++  have hstar_1_h1 : ∀ (S : Finset V), (∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0) → (∀ y ∈ S, y ∈ blueNeighbors color) → ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0 := e1_3 color
++  have hy'_h1_h1 : ∀ S ⊆ blueNeighbors color, ∀ y ∈ S, y ∈ blueNeighbors color := e1_4 color
++  have hy_in_h1 : ∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0 := e1_5 color
++  have hge : ¬(blueNeighbors color).card ≤ 4 → 5 ≤ (blueNeighbors color).card := e1_6 color
++  intro hle
++  obtain ⟨S, hSsubset, hScard⟩ :=
++    Finset.exists_subset_card_eq (blueNeighbors color) (hge hle)
++
++  -- `apex ∉ S` since `apex` is not its own neighbor.
++
++  -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
++
++  show False; grind
  
-   -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
+ /-- If there is no blue `K_{1,5}`, then the apex has at most 4 blue neighbors. -/
+ lemma blueNeighbors_card_le_4
+@@ -433,36 +475,24 @@
+     (blueNeighbors color).card ≤ 4 := by
+   classical
+   -- Suppose ≥5 blue neighbors; extract a 5-subset and get a blue star.
+-  by_contra hle
+-  have hge : 5 ≤ (blueNeighbors color).card :=
+-    Nat.succ_le_of_lt (lt_of_not_ge hle)
+-  obtain ⟨S, hSsubset, hScard⟩ :=
+-    Finset.exists_subset_card_eq (blueNeighbors color) hge
+-
+-  -- `apex ∉ S` since `apex` is not its own neighbor.
+-  have hapex_notin : apex ∉ S := by
+-    have : apex ∉ G.neighborFinset apex := by
+-      -- No loops ⇒ apex not adjacent to itself ⇒ not in neighbor set.
+-      simp [SimpleGraph.neighborFinset]
+-    exact fun hx => this <| (by
+-      have hx' : apex ∈ blueNeighbors color := hSsubset hx
+-      -- Blue neighbors are a subset of neighbors.
+-      have : blueNeighbors color ⊆ G.neighborFinset apex :=
+-        by
+-          intro v hv
+-          exact Finset.mem_of_mem_filter _ hv
+-      exact this hx')
+-
+-  -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
 -  have hstar : hasMonoStar G color 0 5 := by
 -    refine ⟨apex, S, hScard, hapex_notin, ?_⟩
-+  have hy_in : ∀ (y : V) (hy' : y ∈ blueNeighbors color), y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0 := by
-+    intro y hy'
-+    simpa [blueNeighbors] using hy'
-+  have hy'_h1 : ∀ (y : V) (hy : y ∈ S), y ∈ blueNeighbors color := by
-     intro y hy
+-    intro y hy
 -    have hy' : y ∈ blueNeighbors color := hSsubset hy
 -    have hy_in : y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0 := by
 -      simpa [blueNeighbors] using hy'
 -    exact ⟨by simpa using hy_in.1, hy_in.2⟩
-+    exact hSsubset hy
-+  have hstar_1 : ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0 := by
-+    intro y hy
-+    exact ⟨by simpa using (hy_in y (hy'_h1 y hy)).1, (hy_in y (hy'_h1 y hy)).2⟩
-+  have hstar : hasMonoStar G color 0 5 := by exact ⟨apex, S, hScard, hapex_notin, hstar_1⟩
+-
+-  exact hNoBlueStar hstar
++  have hstar : ∀ (S : Finset V) (hScard : S.card = 5) (hapex_notin : apex ∉ S) (hstar_1 : ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0), hasMonoStar G color 0 5 := e1_2 color
++  have hstar_1_h1 : ∀ (S : Finset V) (hy_in : ∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0) (hy'_h1 : ∀ y ∈ S, y ∈ blueNeighbors color), ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0 := e1_3 color
++  have hy'_h1_h1 : ∀ (S : Finset V) (hSsubset : S ⊆ blueNeighbors color), ∀ (y : V) (hy : y ∈ S), y ∈ blueNeighbors color := e1_4 color
++  have hy_in_h1 : ∀ (y : V) (hy' : y ∈ blueNeighbors color), y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0 := e1_5 color
++  have hapex_notin_h1 : ∀ (S : Finset V) (hSsubset : S ⊆ blueNeighbors color), apex ∉ S := by grind
++  have hge : ∀ (hle : ¬(blueNeighbors color).card ≤ 4), 5 ≤ (blueNeighbors color).card := e1_6 color
++  have s_1 : ¬(blueNeighbors color).card ≤ 4 → False := e1_20 color hNoBlueStar hapex_notin_h1
++  show (blueNeighbors color).card ≤ 4; grind
++
++lemma e1_7 (color : Sym2 V → Fin 2) :
++    ∀ v ∈ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
++  intro v hv
++  show v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color; simp [redNeighbors, hv, fin2_eq_one_iff_ne_zero]
++
++lemma e1_8 (color : Sym2 V → Fin 2) :
++    ∀ v ∉ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
++  intro v hv
++  show v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color; simp [redNeighbors, hv]
  
-   exact hNoBlueStar hstar
- 
-@@ -469,7 +467,7 @@
-     (color : Sym2 V → Fin 2)
-     (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
-     (redNeighbors color).card ≥ 11 := by
--  classical
-+  show (redNeighbors color).card ≥ 11; classical
-   -- Split neighbors of apex into blue vs. non-blue; identify non-blue with red.
-   have hsplit :
-       (blueNeighbors color).card
-@@ -480,23 +478,20 @@
+ /-- If there is no blue `K_{1,5}`, then at least {lean}`11` neighbors of {name}`apex` are red. -/
+ lemma red_from_apex_at_least_11
+@@ -480,23 +510,16 @@
          (s := G.neighborFinset apex)
          (p := fun v => color (s(apex, v)) = 0))
  
-+  have hred_is_notblue_1 : ∀ v ∈ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
-+    intro v hv
-+    simp [redNeighbors, hv, fin2_eq_one_iff_ne_zero]
-+  have hred_is_notblue_2 : ∀ v ∉ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := by
-+    intro v hv
-+    simp [redNeighbors, hv]
++  have hred_is_notblue_1 : ∀ v ∈ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := e1_7 color
++  have hred_is_notblue_2 : ∀ v ∉ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color := e1_8 color
    have hred_is_notblue :
        (G.neighborFinset apex).filter (fun v => ¬ (color (s(apex, v)) = 0))
        =
@@ -522,7 +606,7 @@
  
  
    have hdeg : (G.neighborFinset apex).card = 15 := by
-@@ -506,12 +501,7 @@
+@@ -506,19 +529,14 @@
  
    -- Turn `blue + red = 15` into `red = 15 - blue`.
    have hred_eq : (redNeighbors color).card
@@ -536,16 +620,24 @@
  
    -- Finally: `blue ≤ 4` ⇒ `15 - blue ≥ 11`.
    have : 11 ≤ 15 - (blueNeighbors color).card :=
-@@ -550,7 +540,7 @@
- /-- Partition of the red neighbors of {name}`apex` into the two blocks. -/
- lemma redBlocks_partition_card (color : Sym2 V → Fin 2) :
+     by grind
+ 
+   -- Combine with `red = 15 - blue`.
+-  simpa [hred_eq] using this
++  show (redNeighbors color).card ≥ 11; simpa [hred_eq] using this
+ 
+ end PikhurkoN5
+ 
+@@ -552,7 +570,7 @@
    (redBlock1 color).card + (redBlock2 color).card = (redNeighbors color).card := by
--  classical
-+  show (redBlock1 color).card + (redBlock2 color).card = (redNeighbors color).card; classical
+   classical
    -- Standard `filter` + `filter (¬p)` partition identity.
-   simpa [redBlock1, redBlock2] using
+-  simpa [redBlock1, redBlock2] using
++  show (redBlock1 color).card + (redBlock2 color).card = (redNeighbors color).card; simpa [redBlock1, redBlock2] using
      (Finset.card_filter_add_card_filter_not
-@@ -562,20 +552,7 @@
+       (s := redNeighbors color) (p := fun v => inBlock1 v))
+ 
+@@ -562,20 +580,7 @@
      (color : Sym2 V → Fin 2)
      (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
      (redBlock1 color).card ≥ 6 ∨ (redBlock2 color).card ≥ 6 := by
@@ -567,7 +659,7 @@
  
  end PikhurkoN5
  
-@@ -615,16 +592,16 @@
+@@ -615,16 +620,16 @@
  noncomputable instance : DecidablePred inBlock2 := by intro v; cases v <;> infer_instance
  
  @[simp] lemma inBlock1_iff (v : V) : inBlock1 v ↔ (isA1 v ∨ isB1 v) := by
@@ -588,12 +680,12 @@
  
  /-! # Splitting the {name}`apex` red neighbors by parts -/
  
-@@ -645,53 +622,79 @@
+@@ -645,106 +650,113 @@
  
  noncomputable def redBlock2B2 (color : Sym2 V → Fin 2) : Finset V :=
    (redNeighbors color).filter (fun v => isB2 v)
 +
-+lemma e1_1 (color : Sym2 V → Fin 2) :
++lemma e1_9 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock1 color, v ∈ redBlock1A1 color ∪ redBlock1B1 color := by
 +  intro v
 +  intro hv
@@ -603,13 +695,13 @@
 +  | inl hA1 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA1⟩))
 +  | inr hB1 => exact Finset.mem_union.2 (Or.inr (Finset.mem_filter.2 ⟨hRN, hB1⟩))
 +
-+lemma e1_2 (color : Sym2 V → Fin 2) :
++lemma e1_10 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1A1 color → v ∈ redBlock1 color := by
 +  intro v hv hA1
 +  rcases Finset.mem_filter.1 hA1 with ⟨hRN, hA1⟩
 +  show v ∈ redBlock1 color; exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inl hA1)⟩
 +
-+lemma e1_3 (color : Sym2 V → Fin 2) :
++lemma e1_11 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1B1 color → v ∈ redBlock1 color := by
 +  intro v hv hB1
 +  rcases Finset.mem_filter.1 hB1 with ⟨hRN, hB1⟩
@@ -632,12 +724,12 @@
 -      exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inl hA1)⟩
 -    · rcases Finset.mem_filter.1 hB1 with ⟨hRN, hB1⟩
 -      exact Finset.mem_filter.2 ⟨hRN, (inBlock1_iff v).2 (Or.inr hB1)⟩
-+  have s_1 : ∀ v ∈ redBlock1 color, v ∈ redBlock1A1 color ∪ redBlock1B1 color := e1_1 color
-+  have s_2_1 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1A1 color → v ∈ redBlock1 color := e1_2 color
-+  have s_2_2 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1B1 color → v ∈ redBlock1 color := e1_3 color
++  have s_1 : ∀ v ∈ redBlock1 color, v ∈ redBlock1A1 color ∪ redBlock1B1 color := e1_9 color
++  have s_2_1 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1A1 color → v ∈ redBlock1 color := e1_10 color
++  have s_2_2 : ∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1B1 color → v ∈ redBlock1 color := e1_11 color
 +  show redBlock1 color = redBlock1A1 color ∪ redBlock1B1 color; grind
 +
-+lemma e1_4 (color : Sym2 V → Fin 2) :
++lemma e1_12 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock2 color, v ∈ redBlock2A2 color ∪ redBlock2B2 color := by
 +  intro v
 +  intro hv
@@ -650,7 +742,7 @@
 +  | inl hA2 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA2⟩))
 +  | inr hB2 => exact Finset.mem_union.2 (Or.inr (Finset.mem_filter.2 ⟨hRN, hB2⟩))
 +
-+lemma e1_5 (color : Sym2 V → Fin 2) :
++lemma e1_13 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2A2 color → v ∈ redBlock2 color := by
 +  intro v hv hA2
 +  rcases Finset.mem_filter.1 hA2 with ⟨hRN, hA2⟩
@@ -658,7 +750,7 @@
 +    cases v <;> simp_all [inBlock1, isA2]
 +    ⟩
 +
-+lemma e1_6 (color : Sym2 V → Fin 2) :
++lemma e1_14 (color : Sym2 V → Fin 2) :
 +    ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2B2 color → v ∈ redBlock2 color := by
 +  intro v hv hB2
 +  rcases Finset.mem_filter.1 hB2 with ⟨hRN, hB2⟩
@@ -688,29 +780,49 @@
 -    · rcases Finset.mem_filter.1 hB2 with ⟨hRN, hB2⟩
 -      exact Finset.mem_filter.2 ⟨hRN, by
 -        cases v <;> simp_all [inBlock1, isB2]⟩
-+  have s_1 : ∀ v ∈ redBlock2 color, v ∈ redBlock2A2 color ∪ redBlock2B2 color := e1_4 color
-+  have s_2_1 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2A2 color → v ∈ redBlock2 color := e1_5 color
-+  have s_2_2 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2B2 color → v ∈ redBlock2 color := e1_6 color
++  have s_1 : ∀ v ∈ redBlock2 color, v ∈ redBlock2A2 color ∪ redBlock2B2 color := e1_12 color
++  have s_2_1 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2A2 color → v ∈ redBlock2 color := e1_13 color
++  have s_2_2 : ∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2B2 color → v ∈ redBlock2 color := e1_14 color
 +  show redBlock2 color = redBlock2A2 color ∪ redBlock2B2 color; grind
++
++lemma e1_15 (color : Sym2 V → Fin 2) :
++    ∀ ⦃a : V⦄, a ∈ redBlock1A1 color → a ∉ redBlock1B1 color := by
++  intro v hvA hvB
++  rcases Finset.mem_filter.1 hvA with ⟨_, hA1⟩
++  rcases Finset.mem_filter.1 hvB with ⟨_, hB1⟩
++  show False; exact (not_isA1_and_isB1 v) ⟨hA1, hB1⟩
  
  /-- The two parts of {name}`redBlock1` are disjoint. -/
  lemma redA1_redB1_disjoint (color : Sym2 V → Fin 2) :
    Disjoint (redBlock1A1 color) (redBlock1B1 color) := by
--  classical
-+  show Disjoint (redBlock1A1 color) (redBlock1B1 color); classical
-   refine Finset.disjoint_left.2 ?_
+   classical
+-  refine Finset.disjoint_left.2 ?_
++  have s_1 : ∀ ⦃a : V⦄, a ∈ redBlock1A1 color → a ∉ redBlock1B1 color := e1_15 color
++  show Disjoint (redBlock1A1 color) (redBlock1B1 color); grind [Finset.disjoint_left]
++
++lemma e1_16 (color : Sym2 V → Fin 2) :
++    ∀ ⦃a : V⦄, a ∈ redBlock2A2 color → a ∉ redBlock2B2 color := by
    intro v hvA hvB
-   rcases Finset.mem_filter.1 hvA with ⟨_, hA1⟩
-@@ -701,7 +704,7 @@
+-  rcases Finset.mem_filter.1 hvA with ⟨_, hA1⟩
+-  rcases Finset.mem_filter.1 hvB with ⟨_, hB1⟩
+-  exact (not_isA1_and_isB1 v) ⟨hA1, hB1⟩
++  rcases Finset.mem_filter.1 hvA with ⟨_, hA2⟩
++  rcases Finset.mem_filter.1 hvB with ⟨_, hB2⟩
++  show False; exact (not_isA2_and_isB2 v) ⟨hA2, hB2⟩
+ 
  /-- The two parts of {name}`redBlock2` are disjoint. -/
  lemma redA2_redB2_disjoint (color : Sym2 V → Fin 2) :
    Disjoint (redBlock2A2 color) (redBlock2B2 color) := by
--  classical
-+  show Disjoint (redBlock2A2 color) (redBlock2B2 color); classical
-   refine Finset.disjoint_left.2 ?_
-   intro v hvA hvB
-   rcases Finset.mem_filter.1 hvA with ⟨_, hA2⟩
-@@ -712,39 +715,12 @@
+   classical
+-  refine Finset.disjoint_left.2 ?_
+-  intro v hvA hvB
+-  rcases Finset.mem_filter.1 hvA with ⟨_, hA2⟩
+-  rcases Finset.mem_filter.1 hvB with ⟨_, hB2⟩
+-  exact (not_isA2_and_isB2 v) ⟨hA2, hB2⟩
++  have s_1 : ∀ ⦃a : V⦄, a ∈ redBlock2A2 color → a ∉ redBlock2B2 color := e1_16 color
++  show Disjoint (redBlock2A2 color) (redBlock2B2 color); grind [Finset.disjoint_left]
+ 
+ /-- Cardinal decompositions of the blocks. -/
  lemma redBlock1_card_eq_sum (color : Sym2 V → Fin 2) :
    (redBlock1 color).card
      = (redBlock1A1 color).card + (redBlock1B1 color).card := by
@@ -752,50 +864,53 @@
  
  /-! # Bounding the {lit}`B`-parts by {lean}`5` -/
  
-@@ -756,7 +732,7 @@
- 
- lemma redBlock1B1_subset_B1Set (color : Sym2 V → Fin 2) :
-   redBlock1B1 color ⊆ B1Set := by
--  classical
-+  show redBlock1B1 color ⊆ B1Set; classical
+@@ -760,7 +772,7 @@
    intro v hv
    rcases Finset.mem_filter.1 hv with ⟨_, hB1⟩
    -- From `isB1 v`, `v = B1 j` for some `j`, hence in the image.
-@@ -770,7 +746,7 @@
- 
- lemma redBlock2B2_subset_B2Set (color : Sym2 V → Fin 2) :
-   redBlock2B2 color ⊆ B2Set := by
--  classical
-+  show redBlock2B2 color ⊆ B2Set; classical
+-  cases v with
++  show v ∈ B1Set; cases v with
+   | B1 j =>
+       simp [B1Set]    -- `v` is exactly `B1 j`, hence in the image of `j`.
+   | A1 _ => cases hB1
+@@ -773,7 +785,7 @@
+   classical
    intro v hv
    rcases Finset.mem_filter.1 hv with ⟨_, hB2⟩
-   cases v with
-@@ -782,13 +758,13 @@
-   | apex => cases hB2
- 
+-  cases v with
++  show v ∈ B2Set; cases v with
+   | B2 j =>
+       simp [B2Set]
+   | A1 _ => cases hB2
+@@ -784,12 +796,12 @@
  lemma card_B1Set_le_5 : (B1Set).card ≤ 5 := by
--  classical
-+  show B1Set.card ≤ 5; classical
+   classical
    -- image has card ≤ card of the domain
-   simpa [B1Set, Fintype.card_fin] using
+-  simpa [B1Set, Fintype.card_fin] using
++  show B1Set.card ≤ 5; simpa [B1Set, Fintype.card_fin] using
      (Finset.card_image_le : (Finset.univ.image (fun j : Fin 5 => B1 j)).card ≤ (Finset.univ : Finset (Fin 5)).card)
  
  lemma card_B2Set_le_5 : (B2Set).card ≤ 5 := by
--  classical
-+  show B2Set.card ≤ 5; classical
-   simpa [B2Set, Fintype.card_fin] using
+   classical
+-  simpa [B2Set, Fintype.card_fin] using
++  show B2Set.card ≤ 5; simpa [B2Set, Fintype.card_fin] using
      (Finset.card_image_le : (Finset.univ.image (fun j : Fin 5 => B2 j)).card ≤ (Finset.univ : Finset (Fin 5)).card)
  
-@@ -807,19 +783,12 @@
-     (color : Sym2 V → Fin 2)
-     (h6 : 6 ≤ (redBlock1 color).card) :
-     ∃ i : Fin 2, G.Adj apex (A1 i) ∧ color (s(apex, A1 i)) = 1 := by
+ lemma redBlock1B1_card_le_5 (color : Sym2 V → Fin 2) :
+@@ -802,31 +814,13 @@
+ 
+ /-! # Existence of a red neighbor in the clique parts {name}`A1` / {name}`A2` -/
+ 
+-/-- If block 1 receives at least 6 red neighbors from {name}`apex`, then one of them lies in {name}`A1`. -/
+-lemma exists_red_A1_of_block1_ge6
+-    (color : Sym2 V → Fin 2)
+-    (h6 : 6 ≤ (redBlock1 color).card) :
+-    ∃ i : Fin 2, G.Adj apex (A1 i) ∧ color (s(apex, A1 i)) = 1 := by
 -  classical
-+  show ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1; classical
-   -- From the decomposition `|redBlock1| = |A1-part| + |B1-part|`
-   -- and `|B1-part| ≤ 5`, we get `|A1-part| ≥ 1`.
-   have hdecomp := redBlock1_card_eq_sum color
-   have hB1le := redBlock1B1_card_le_5 color
+-  -- From the decomposition `|redBlock1| = |A1-part| + |B1-part|`
+-  -- and `|B1-part| ≤ 5`, we get `|A1-part| ≥ 1`.
+-  have hdecomp := redBlock1_card_eq_sum color
+-  have hB1le := redBlock1B1_card_le_5 color
 -  have hposA1 : 0 < (redBlock1A1 color).card := by
 -    -- If `A1-part` were empty, then `|redBlock1| = |B1-part| ≤ 5`, contradicting `≥ 6`.
 -    by_contra hzero
@@ -804,18 +919,34 @@
 -      simp [hdecomp, hz, zero_add]
 -    have : (redBlock1 color).card ≤ 5 := by simpa [this] using hB1le
 -    grind
-+  have hposA1 : 0 < (redBlock1A1 color).card := by grind
-   -- Choose a vertex `v` in the `A1` part.
-   rcases Finset.card_pos.1 hposA1 with ⟨v, hv⟩
-   -- From membership we extract adjacency and redness.
-@@ -839,16 +808,10 @@
+-  -- Choose a vertex `v` in the `A1` part.
+-  rcases Finset.card_pos.1 hposA1 with ⟨v, hv⟩
+-  -- From membership we extract adjacency and redness.
++lemma e1_17 (color : Sym2 V → Fin 2) :
++    ∀ v ∈ redBlock1A1 color, ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1 := by
++  intro v hv
+   rcases Finset.mem_filter.1 hv with ⟨hRN, hA1⟩
+   rcases Finset.mem_filter.1 hRN with ⟨hNei, hRed⟩
+   -- Now `v` must be of the form `A1 i`.
+-  cases v with
++  show ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1; cases v with
+   | A1 i =>
+       exact ⟨i, by aesop, by simpa using hRed⟩
+   | B1 _ => cases hA1
+@@ -834,31 +828,45 @@
+   | B2 _ => cases hA1
+   | apex  => cases hA1
+ 
+-/-- If block 2 receives at least 6 red neighbors from {name}`apex`, then one of them lies in {name}`A2`. -/
+-lemma exists_red_A2_of_block2_ge6
++/-- If block 1 receives at least 6 red neighbors from {name}`apex`, then one of them lies in {name}`A1`. -/
++lemma exists_red_A1_of_block1_ge6
      (color : Sym2 V → Fin 2)
-     (h6 : 6 ≤ (redBlock2 color).card) :
-     ∃ i : Fin 3, G.Adj apex (A2 i) ∧ color (s(apex, A2 i)) = 1 := by
+-    (h6 : 6 ≤ (redBlock2 color).card) :
+-    ∃ i : Fin 3, G.Adj apex (A2 i) ∧ color (s(apex, A2 i)) = 1 := by
 -  classical
-+  show ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1; classical
-   have hdecomp := redBlock2_card_eq_sum color
-   have hB2le := redBlock2B2_card_le_5 color
+-  have hdecomp := redBlock2_card_eq_sum color
+-  have hB2le := redBlock2B2_card_le_5 color
 -  have hposA2 : 0 < (redBlock2A2 color).card := by
 -    by_contra hzero
 -    have hz : (redBlock2A2 color).card = 0 := Nat.eq_zero_of_not_pos hzero
@@ -823,25 +954,61 @@
 -      simp [hdecomp, hz, zero_add]
 -    have : (redBlock2 color).card ≤ 5 := by simpa [this] using hB2le
 -    grind
-+  have hposA2 : 0 < (redBlock2A2 color).card := by grind
-   rcases Finset.card_pos.1 hposA2 with ⟨v, hv⟩
+-  rcases Finset.card_pos.1 hposA2 with ⟨v, hv⟩
++    (h6 : 6 ≤ (redBlock1 color).card) :
++    ∃ i : Fin 2, G.Adj apex (A1 i) ∧ color (s(apex, A1 i)) = 1 := by
++  classical
++  -- From the decomposition `|redBlock1| = |A1-part| + |B1-part|`
++  -- and `|B1-part| ≤ 5`, we get `|A1-part| ≥ 1`.
++  have hdecomp := redBlock1_card_eq_sum color
++  have hB1le := redBlock1B1_card_le_5 color
++  have hposA1 : 0 < (redBlock1A1 color).card := by grind
++  -- Choose a vertex `v` in the `A1` part.
++  have s_1 : ∀ v ∈ redBlock1A1 color, ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1 := e1_17 color
++  show ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1; grind
++
++lemma e1_18 (color : Sym2 V → Fin 2) :
++    ∀ v ∈ redBlock2A2 color, ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1 := by
++  intro v hv
    rcases Finset.mem_filter.1 hv with ⟨hRN, hA2⟩
    rcases Finset.mem_filter.1 hRN with ⟨hNei, hRed⟩
-@@ -867,7 +830,7 @@
-     (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
-     (∃ i : Fin 2, G.Adj apex (A1 i) ∧ color (s(apex, A1 i)) = 1) ∨
-     (∃ i : Fin 3, G.Adj apex (A2 i) ∧ color (s(apex, A2 i)) = 1) := by
--  classical
-+  show (∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1) ∨ ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1; classical
+-  cases v with
++  show ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1; cases v with
+   | A2 i =>
+       exact ⟨i, by aesop, by simpa using hRed⟩
+   | A1 _ => cases hA2
+   | B1 _ => cases hA2
+   | B2 _ => cases hA2
+   | apex  => cases hA2
++
++/-- If block 2 receives at least 6 red neighbors from {name}`apex`, then one of them lies in {name}`A2`. -/
++lemma exists_red_A2_of_block2_ge6
++    (color : Sym2 V → Fin 2)
++    (h6 : 6 ≤ (redBlock2 color).card) :
++    ∃ i : Fin 3, G.Adj apex (A2 i) ∧ color (s(apex, A2 i)) = 1 := by
++  classical
++  have hdecomp := redBlock2_card_eq_sum color
++  have hB2le := redBlock2B2_card_le_5 color
++  have hposA2 : 0 < (redBlock2A2 color).card := by grind
++  have s_1 : ∀ v ∈ redBlock2A2 color, ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1 := e1_18 color
++  show ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1; grind
+ 
+ /-- Corollary: under the “no blue star” hypothesis, there is a red neighbor of {name}`apex`
+ in the appropriate clique {name}`A1` or {name}`A2`. -/
+@@ -870,9 +878,7 @@
+   classical
    -- Your previous lemma:
    have h := exists_block_receives_at_least_6_red color hNoBlueStar
-   rcases h with h1 | h2
-@@ -889,11 +852,11 @@
-     (_hAdj : G.Adj apex (A1 i))
-     (hRed : color (s(apex, A1 i)) = 1) :
+-  rcases h with h1 | h2
+-  · exact Or.inl (exists_red_A1_of_block1_ge6 color h1)
+-  · exact Or.inr (exists_red_A2_of_block2_ge6 color h2)
++  show (∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1) ∨ ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1; grind [PikhurkoN5.exists_red_A1_of_block1_ge6, PikhurkoN5.exists_red_A2_of_block2_ge6]
+ 
+ end PikhurkoN5
+ 
+@@ -891,14 +897,14 @@
      A1 i ∈ redBlock1 color := by
--  classical
-+  show A1 i ∈ redBlock1 color; classical
+   classical
    -- First: `A1 i` is a red neighbor of `apex`.
 +  have : A1 i ∈ G.neighborFinset apex := by simp
    have hRN : A1 i ∈ redNeighbors color := by
@@ -850,25 +1017,27 @@
      exact Finset.mem_filter.mpr ⟨this, by simpa⟩
    -- Second: it's in block 1.
    have hB : inBlock1 (A1 i) := by simp [inBlock1]
-@@ -905,9 +868,9 @@
-     (_hAdj : G.Adj apex (A2 i))
+   -- Filter once more.
+-  simpa [redBlock1] using Finset.mem_filter.mpr ⟨hRN, hB⟩
++  show A1 i ∈ redBlock1 color; simpa [redBlock1] using Finset.mem_filter.mpr ⟨hRN, hB⟩
+ 
+ lemma A2_mem_redBlock2_of_red
+     (color : Sym2 V → Fin 2) (i : Fin 3)
+@@ -906,11 +912,11 @@
      (hRed : color (s(apex, A2 i)) = 1) :
      A2 i ∈ redBlock2 color := by
--  classical
-+  show A2 i ∈ redBlock2 color; classical
+   classical
 +  have : A2 i ∈ G.neighborFinset apex := by simp
    have hRN : A2 i ∈ redNeighbors color := by
 -    have : A2 i ∈ G.neighborFinset apex := by simp
      exact Finset.mem_filter.mpr ⟨this, by simpa⟩
    have hB : inBlock2 (A2 i) := by simp [inBlock2]
-   simp [redBlock2, hRN, isA1, isB1]
-@@ -923,19 +886,12 @@
-     (hAdj : G.Adj apex (A1 i))
-     (hRedApexA1 : color (s(apex, A1 i)) = 1) :
-     hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by
--  classical
-+  show hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5; classical
-   -- Put `y0 := A1 i` into `redBlock1`.
+-  simp [redBlock2, hRN, isA1, isB1]
++  show A2 i ∈ redBlock2 color; simp [redBlock2, hRN, isA1, isB1]
+ 
+ /-! # Triangle-or-star from Block 1 -/
+ 
+@@ -928,20 +934,13 @@
    have hy0_in : A1 i ∈ redBlock1 color := A1_mem_redBlock1_of_red color i hAdj hRedApexA1
    -- We want 5 vertices in `redBlock1 \ {A1 i}`.
    have h5 :
@@ -884,7 +1053,14 @@
    -- Pick any 5-element subset `T` of those.
    obtain ⟨T, hTsub, hTcard⟩ :=
      Finset.exists_subset_card_eq ((redBlock1 color).erase (A1 i)) h5
-@@ -975,20 +931,9 @@
+ 
+   -- Either some `y ∈ T` makes the edge `(A1 i,y)` red (→ triangle), or all are blue (→ star).
+-  classical
++  show hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5; classical
+   by_cases hTri : ∃ y ∈ T, color (s(A1 i, y)) = 1
+   · rcases hTri with ⟨y, hyT, hyRedA1y⟩
+     -- Facts from membership: `y ≠ A1 i`, `y ∈ redBlock1`.
+@@ -975,20 +974,9 @@
      · exact hyRedA1y
      · simpa using hyRedApexY
    · -- No red `(A1 i,y)` with `y ∈ T` ⇒ all `(A1 i,y)` are blue.
@@ -907,12 +1083,32 @@
      -- Adjacency `(A1 i,y)` for `y ∈ T`:
      have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A1 i) y := by
        intro y hy
-@@ -1021,15 +966,10 @@
-     (hAdj : G.Adj apex (A2 i))
-     (hRedApexA2 : color (s(apex, A2 i)) = 1) :
-     hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by
--  classical
-+  show hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5; classical
+@@ -1014,6 +1002,23 @@
+ 
+ /-! # Triangle-or-star from Block 2 (same proof pattern) -/
+ 
++lemma e1_19 (color : Sym2 V → Fin 2) (i : Fin 3) (T : Finset V) (hTsub : T ⊆ (redBlock2 color).erase (A2 i)) :
++    ∀ {y : V}, y ∈ T → G.Adj (A2 i) y := by
++  intro y hy
++  have hy_erase : y ∈ (redBlock2 color).erase (A2 i) := hTsub hy
++  have hy_ne : y ≠ A2 i := (Finset.mem_erase.mp hy_erase).1
++  have hy_in : y ∈ redBlock2 color := (Finset.mem_erase.mp hy_erase).2
++  rcases Finset.mem_filter.1 hy_in with ⟨_, hy_block2⟩
++  show G.Adj (A2 i) y; cases y with
++  | A2 j =>
++      have hij : j ≠ i := by intro h; exact hy_ne (by simp [h])
++      have : i ≠ j := by simpa [ne_comm] using hij
++      simp [adj_A2A2, this]
++  | B2 _  => simp [adj_A2B2]
++  | A1 _  => simp [isA1] at hy_block2
++  | B1 _  => simp [isB1] at hy_block2
++  | apex  => simp [G, GAdj]
++
+ lemma triangle_or_blueStar_from_block2
+     (color : Sym2 V → Fin 2)
+     (h6 : 6 ≤ (redBlock2 color).card)
+@@ -1024,17 +1029,13 @@
+   classical
    have hy0_in : A2 i ∈ redBlock2 color := A2_mem_redBlock2_of_red color i hAdj hRedApexA2
    have h5 :
 -    5 ≤ ((redBlock2 color).erase (A2 i)).card := by
@@ -925,10 +1121,19 @@
    obtain ⟨T, hTsub, hTcard⟩ :=
      Finset.exists_subset_card_eq ((redBlock2 color).erase (A2 i)) h5
  
-@@ -1059,16 +999,8 @@
+-  by_cases hTri : ∃ y ∈ T, color (s(A2 i, y)) = 1
+-  · rcases hTri with ⟨y, hyT, hyRedA2y⟩
++  have s_1 : (∃ y ∈ T, color s(A2 i, y) = 1) → hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by
++    intro hTri
++    rcases hTri with ⟨y, hyT, hyRedA2y⟩
+     have hy_erase : y ∈ (redBlock2 color).erase (A2 i) := hTsub hyT
+     have hy_ne : y ≠ A2 i := (Finset.mem_erase.mp hy_erase).1
+     have hy_in : y ∈ redBlock2 color := (Finset.mem_erase.mp hy_erase).2
+@@ -1058,36 +1059,17 @@
+     · simpa using hRedApexA2
      · exact hyRedA2y
      · simpa using hyRedApexY
-   ·
+-  ·
 -    have hAllBlue : ∀ {y}, y ∈ T → color (s(A2 i, y)) = 0 := by
 -      intro y hy
 -      have h1 : color (s(A2 i, y)) ≠ 1 := by
@@ -939,21 +1144,58 @@
 -      intro hx
 -      have : A2 i ∈ (redBlock2 color).erase (A2 i) := hTsub hx
 -      simp at this
-+    have hAllBlue : ∀ {y}, y ∈ T → color (s(A2 i, y)) = 0 := by grind
-+    have hnotin : A2 i ∉ T := by grind
-     have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A2 i) y := by
-       intro y hy
-       have hy_erase : y ∈ (redBlock2 color).erase (A2 i) := hTsub hy
-@@ -1096,7 +1028,7 @@
-     (color : Sym2 V → Fin 2)
-     (hNoBlueStar : ¬ hasMonoStar G color 0 5) :
-     hasMonoTriangle G color 1 := by
--  classical
-+  show hasMonoTriangle G color 1; classical
+-    have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A2 i) y := by
+-      intro y hy
+-      have hy_erase : y ∈ (redBlock2 color).erase (A2 i) := hTsub hy
+-      have hy_ne : y ≠ A2 i := (Finset.mem_erase.mp hy_erase).1
+-      have hy_in : y ∈ redBlock2 color := (Finset.mem_erase.mp hy_erase).2
+-      rcases Finset.mem_filter.1 hy_in with ⟨_, hy_block2⟩
+-      cases y with
+-      | A2 j =>
+-          have hij : j ≠ i := by intro h; exact hy_ne (by simp [h])
+-          have : i ≠ j := by simpa [ne_comm] using hij
+-          simp [adj_A2A2, this]
+-      | B2 _  => simp [adj_A2B2]
+-      | A1 _  => simp [isA1] at hy_block2
+-      | B1 _  => simp [isB1] at hy_block2
+-      | apex  => simp [G, GAdj]
+-    refine Or.inr ?star
++  have hAdjAll : ∀ {y}, y ∈ T → G.Adj (A2 i) y := e1_19 color i T hTsub
++  have hnotin : A2 i ∉ T := by grind
++  have hAllBlue : ∀ (hTri : ¬∃ y ∈ T, color s(A2 i, y) = 1), ∀ {y}, y ∈ T → color (s(A2 i, y)) = 0 := by
++    intro hTri
++    grind
++  have s_2_1 : (¬∃ y ∈ T, color s(A2 i, y) = 1) → hasMonoStar G color 0 5 := by
++    intro hTri
+     refine ⟨A2 i, T, by simp [hTcard], hnotin, ?_⟩
+     intro y hy
+-    exact ⟨hAdjAll hy, hAllBlue hy⟩
++    exact ⟨hAdjAll hy, (hAllBlue hTri) hy⟩
++  show hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5; grind
+ 
+ /-! # Final step: no blue `K_{1,5}` ⇒ a red triangle -/
+ 
+@@ -1100,18 +1082,7 @@
    -- One of the two blocks has ≥6 red neighbors from `apex`.
    have h6 := exists_block_receives_at_least_6_red color hNoBlueStar
    -- From that block, extract a clique vertex with a red edge from `apex`.
-@@ -1120,9 +1052,5 @@
+-  rcases h6 with hB1 | hB2
+-  · -- Block 1 case
+-    rcases exists_red_A1_of_block1_ge6 color hB1 with ⟨i, hAdj, hRed⟩
+-    -- Either get triangle or (if star) contradict `hNoBlueStar`.
+-    rcases triangle_or_blueStar_from_block1 color hB1 i hAdj hRed with hTri | hStar
+-    · exact hTri
+-    · exact (hNoBlueStar hStar).elim
+-  · -- Block 2 case
+-    rcases exists_red_A2_of_block2_ge6 color hB2 with ⟨i, hAdj, hRed⟩
+-    rcases triangle_or_blueStar_from_block2 color hB2 i hAdj hRed with hTri | hStar
+-    · exact hTri
+-    · exact (hNoBlueStar hStar).elim
++  show hasMonoTriangle G color 1; grind [PikhurkoN5.exists_red_A1_of_block1_ge6, PikhurkoN5.exists_red_A2_of_block2_ge6, PikhurkoN5.triangle_or_blueStar_from_block1, PikhurkoN5.triangle_or_blueStar_from_block2]
+ 
+ end PikhurkoN5
+ 
+@@ -1120,9 +1091,5 @@
  namespace PikhurkoN5
  
  theorem main : Pikhurko_n5_statement := by

@@ -503,7 +503,141 @@
  
    -- Step 4: For non-empty atoms, the bit-pattern sums are equal
    have hbit_eq : ∀ n : Fin (2^(k+k')), (atom E E' n).Nonempty →
-@@ -733,44 +670,30 @@
+@@ -655,70 +592,69 @@
+           · simp only [h]; exact Lebesgue_measure.empty
+ 
+   -- Step 7: Compute weightedMeasureSum using decomposition
+-  calc weightedMeasureSum c E
+-      = ∑ i : Fin k, (c i) * Lebesgue_measure (E i) := rfl
+-    _ = ∑ i : Fin k, (c i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n i then atomMeas n else 0) := by
+-        congr 1; ext i; congr 1; exact hmes_decomp i
+-    _ = ∑ i : Fin k, ∑ n : Fin (2^(k+k')), (c i) * (if atomMembership k k' n i then atomMeas n else 0) := by
+-        congr 1; ext i
+-        -- c i * sum = sum of c i * each term
+-        have hf_nonneg : ∀ n : Fin (2^(k+k')), 0 ≤ (if atomMembership k k' n i then atomMeas n else 0) := by
+-          intro n
+-          split_ifs
+-          · exact Lebesgue_outer_measure.nonneg _
+-          · rfl
+-        exact EReal.mul_finset_sum_of_nonneg (2^(k+k')) (c i) (fun n => if atomMembership k k' n i then atomMeas n else 0) hf_nonneg
+-    _ = ∑ i : Fin k, ∑ n : Fin (2^(k+k')), if atomMembership k k' n i then (c i) * atomMeas n else 0 := by
+-        congr 1; ext i; congr 1; ext n
+-        split_ifs <;> simp
+-    _ = ∑ n : Fin (2^(k+k')), ∑ i : Fin k, if atomMembership k k' n i then (c i) * atomMeas n else 0 := by
+-        rw [Finset.sum_comm]
+-    _ = ∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k, if atomMembership k k' n i then c i else 0) := by
+-        congr 1; ext n
+-        -- Factoring: ∑ i, if p then c i * m else 0 = m * ∑ i, if p then c i else 0
+-        have hc_nonneg : ∀ i : Fin k, 0 ≤ (if atomMembership k k' n i then c i else 0) := fun i => by
+-          split_ifs; exact hnonneg i; rfl
+-        rw [EReal.mul_finset_sum_of_nonneg k (atomMeas n) _ hc_nonneg]
+-        congr 1; ext i
+-        split_ifs with h
+-        · -- c i * atomMeas n = atomMeas n * c i
+-          exact (EReal.mul_comm (atomMeas n) (c i)).symm
+-        · simp
+-    _ = ∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k', if atomMembership k k' n (k + i) then c' i else 0) := by
+-        congr 1; ext n
+-        by_cases h : (atom E E' n).Nonempty
+-        · congr 1; exact hbit_eq n h
+-        · -- Empty atom has measure 0, so this term is 0
+-          rw [Set.not_nonempty_iff_eq_empty] at h
+-          have hzero : atomMeas n = 0 := by
+-            simp only [atomMeas, h, Lebesgue_measure.empty]
+-          simp only [hzero, zero_mul]
+-    _ = ∑ n : Fin (2^(k+k')), ∑ i : Fin k', if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0 := by
+-        congr 1; ext n
+-        -- Expanding: m * ∑ i, if p then c i else 0 = ∑ i, if p then c i * m else 0
+-        have hc'_nonneg : ∀ i : Fin k', 0 ≤ (if atomMembership k k' n (k + i) then c' i else 0) := fun i => by
+-          split_ifs; exact hnonneg' i; rfl
+-        rw [EReal.mul_finset_sum_of_nonneg k' (atomMeas n) _ hc'_nonneg]
+-        congr 1; ext i
+-        split_ifs with h
+-        · exact EReal.mul_comm (atomMeas n) (c' i)
+-        · simp
+-    _ = ∑ i : Fin k', ∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0 := by
+-        rw [Finset.sum_comm]
+-    _ = ∑ i : Fin k', (c' i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then atomMeas n else 0) := by
+-        congr 1; ext i
+-        -- c' i * sum = sum of c' i * each term, then distribute through conditionals
+-        have hf_nonneg : ∀ n : Fin (2^(k+k')), 0 ≤ (if atomMembership k k' n (k + i) then atomMeas n else 0) := by
+-          intro n
+-          split_ifs
+-          · exact Lebesgue_outer_measure.nonneg _
+-          · rfl
+-        rw [EReal.mul_finset_sum_of_nonneg (2^(k+k')) (c' i) _ hf_nonneg]
+-        congr 1; ext n
+-        split_ifs <;> simp
+-    _ = ∑ i : Fin k', (c' i) * Lebesgue_measure (E' i) := by
+-        congr 1; ext i; congr 1; exact (hmes_decomp' i).symm
+-    _ = weightedMeasureSum c' E' := rfl
++  have hc_1 : weightedMeasureSum c E = ∑ i : Fin k, (c i) * Lebesgue_measure (E i) := rfl
++  have hc_2 : (∑ i : Fin k, (c i) * Lebesgue_measure (E i)) = ∑ i : Fin k, (c i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n i then atomMeas n else 0) := by grind
++  have hf_nonneg_h1 : ∀ (i : Fin k), ∀ n : Fin (2^(k+k')), 0 ≤ (if atomMembership k k' n i then atomMeas n else 0) := by
++    intro i
++    intro n
++    split_ifs
++    · exact Lebesgue_outer_measure.nonneg _
++    · rfl
++  have hc_3 : (∑ i : Fin k, (c i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n i then atomMeas n else 0)) = ∑ i : Fin k, ∑ n : Fin (2^(k+k')), (c i) * (if atomMembership k k' n i then atomMeas n else 0) := by grind [_root_.EReal.mul_finset_sum_of_nonneg]
++  have hc_4 : (∑ i : Fin k, ∑ n : Fin (2^(k+k')), (c i) * (if atomMembership k k' n i then atomMeas n else 0)) = ∑ i : Fin k, ∑ n : Fin (2^(k+k')), if atomMembership k k' n i then (c i) * atomMeas n else 0 := by
++    congr 1; ext i; congr 1; ext n
++    split_ifs <;> simp
++  have hc_5 : (∑ i : Fin k, ∑ n : Fin (2^(k+k')), if atomMembership k k' n i then (c i) * atomMeas n else 0) = ∑ n : Fin (2^(k+k')), ∑ i : Fin k, if atomMembership k k' n i then (c i) * atomMeas n else 0 := by
++    rw [Finset.sum_comm]
++  have hc_6 : (∑ n : Fin (2^(k+k')), ∑ i : Fin k, if atomMembership k k' n i then (c i) * atomMeas n else 0) = ∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k, if atomMembership k k' n i then c i else 0) := by
++    congr 1; ext n
++    -- Factoring: ∑ i, if p then c i * m else 0 = m * ∑ i, if p then c i else 0
++    have hc_nonneg : ∀ i : Fin k, 0 ≤ (if atomMembership k k' n i then c i else 0) := fun i => by
++      split_ifs; exact hnonneg i; rfl
++    rw [EReal.mul_finset_sum_of_nonneg k (atomMeas n) _ hc_nonneg]
++    congr 1; ext i
++    split_ifs with h
++    · -- c i * atomMeas n = atomMeas n * c i
++      exact (EReal.mul_comm (atomMeas n) (c i)).symm
++    · simp
++  have hzero : ∀ (n : Fin (2 ^ (k + k'))) (h : atom E E' n = ∅), atomMeas n = 0 := by
++    intro n h
++    simp only [atomMeas, h, Lebesgue_measure.empty]
++  have hc_7 : (∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k, if atomMembership k k' n i then c i else 0)) = ∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k', if atomMembership k k' n (k + i) then c' i else 0) := by
++    congr 1; ext n
++    by_cases h : (atom E E' n).Nonempty
++    · congr 1; exact hbit_eq n h
++    · -- Empty atom has measure 0, so this term is 0
++      rw [Set.not_nonempty_iff_eq_empty] at h
++      simp only [(hzero n h), zero_mul]
++  have hc_8 : (∑ n : Fin (2^(k+k')), atomMeas n * (∑ i : Fin k', if atomMembership k k' n (k + i) then c' i else 0)) = ∑ n : Fin (2^(k+k')), ∑ i : Fin k', if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0 := by
++    congr 1; ext n
++    -- Expanding: m * ∑ i, if p then c i else 0 = ∑ i, if p then c i * m else 0
++    have hc'_nonneg : ∀ i : Fin k', 0 ≤ (if atomMembership k k' n (k + i) then c' i else 0) := fun i => by
++      split_ifs; exact hnonneg' i; rfl
++    rw [EReal.mul_finset_sum_of_nonneg k' (atomMeas n) _ hc'_nonneg]
++    congr 1; ext i
++    split_ifs with h
++    · exact EReal.mul_comm (atomMeas n) (c' i)
++    · simp
++  have hc_9 : (∑ n : Fin (2^(k+k')), ∑ i : Fin k', if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0) = ∑ i : Fin k', ∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0 := by
++    rw [Finset.sum_comm]
++  have hf_nonneg_h1 : ∀ (i : Fin k'), ∀ n : Fin (2^(k+k')), 0 ≤ (if atomMembership k k' n (k + i) then atomMeas n else 0) := by
++    intro i
++    intro n
++    split_ifs
++    · exact Lebesgue_outer_measure.nonneg _
++    · rfl
++  have hc_10 : (∑ i : Fin k', ∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then (c' i) * atomMeas n else 0) = ∑ i : Fin k', (c' i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then atomMeas n else 0) := by
++    congr 1; ext i
++    -- c' i * sum = sum of c' i * each term, then distribute through conditionals
++    rw [EReal.mul_finset_sum_of_nonneg (2^(k+k')) (c' i) _ (hf_nonneg_h1 i)]
++    congr 1; ext n
++    split_ifs <;> simp
++  have hc_11 : (∑ i : Fin k', (c' i) * (∑ n : Fin (2^(k+k')), if atomMembership k k' n (k + i) then atomMeas n else 0)) = ∑ i : Fin k', (c' i) * Lebesgue_measure (E' i) := by
++    congr 1; ext i; congr 1; exact (hmes_decomp' i).symm
++  have hc_12 : (∑ i : Fin k', (c' i) * Lebesgue_measure (E' i)) = weightedMeasureSum c' E' := rfl
++  show weightedMeasureSum c E = weightedMeasureSum c' E'; grind
+ 
+ /-! ## Single-family atoms (k' = 0 specialization)
+ 
+@@ -733,44 +669,30 @@
  lemma singleAtom_pairwiseDisjoint {X : Type*} {k : ℕ} (E : Fin k → Set X) :
      Set.univ.PairwiseDisjoint (singleAtom E) := by
    intro i _ j _ hij
@@ -562,7 +696,7 @@
      ext
      rw [mem_singleAtom_iff] at hm
      apply Nat.eq_of_testBit_eq
-@@ -783,10 +706,9 @@
+@@ -783,10 +705,9 @@
        · have hm_false : (m.val.testBit j) = false := Bool.eq_false_iff.mpr (fun ht => hx (h1.mp ht))
          have hn_false : (n.testBit j) = false := Bool.eq_false_iff.mpr (fun ht => hx (h2.mp ht))
          rw [hm_false, hn_false]
@@ -575,7 +709,7 @@
  
  /-- The value on atom n is the sum of coefficients for sets containing that atom -/
  noncomputable def atomValue {k : ℕ} (c : Fin k → ℝ) (n : Fin (2^k)) : ℝ :=
-@@ -813,13 +735,16 @@
+@@ -813,13 +734,16 @@
      rw [← heq, ← heq']
  
    -- Apply the core lemma: two representations of the same function give the same weighted measure
@@ -595,7 +729,7 @@
  
  /-- Definition 1.3.5 (almost always) -/
  def AlmostAlways {d:ℕ} (P: EuclideanSpace' d → Prop) : Prop :=
-@@ -831,6 +756,20 @@
+@@ -831,6 +755,20 @@
  
  /-- Definition 1.3.5 (support) -/
  def Support {X Y: Type*} [Zero Y] (f: X → Y) : Set X := { x | f x ≠ 0 }
@@ -616,7 +750,7 @@
  
  lemma UnsignedSimpleFunction.support_measurable {d:ℕ} {f: EuclideanSpace' d → EReal} (hf: UnsignedSimpleFunction f) : LebesgueMeasurable (Support f) := by
    -- Extract the representation: f = ∑ i, c(i) • EReal.indicator(E_i)
-@@ -844,95 +783,81 @@
+@@ -844,124 +782,120 @@
      · exact (hmes_nonneg i).1
      · exact LebesgueMeasurable.empty
    -- Key: Support f = ⋃ i, E' i
@@ -744,21 +878,6 @@
    have h_le := Lebesgue_outer_measure.mono h_subset
 -  rw [hP] at h_le
 -  exact le_antisymm h_le (Lebesgue_outer_measure.nonneg _)
--
--lemma AlmostAlways.countable {d:ℕ} {I: Type*} [Countable I] {P: I → EuclideanSpace' d → Prop} (hP: ∀ i, AlmostAlways (P i)) : AlmostAlways (fun x ↦ ∀ i, P i x) := by
--  -- AlmostAlways (fun x ↦ ∀ i, P i x) means IsNull { x | ¬ ∀ i, P i x }
--  -- { x | ¬ ∀ i, P i x } = { x | ∃ i, ¬ P i x } = ⋃ᵢ { x | ¬ P i x }
--  -- Each { x | ¬ P i x } is null by hP, and a countable union of null sets is null
--  unfold AlmostAlways IsNull at *
--  -- Goal: Lebesgue_outer_measure { x | ¬ ∀ i, P i x } = 0
--  -- hP i : Lebesgue_outer_measure { x | ¬ P i x } = 0
--  have h_eq : { x | ¬ ∀ i, P i x } = ⋃ i, { x | ¬ P i x } := by
--    ext x
--    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, not_forall]
--  rw [h_eq]
--  -- Need: Lebesgue_outer_measure (⋃ i, { x | ¬ P i x }) = 0
--  -- Use countable type I via Encodable
--  cases nonempty_encodable I with
 +  have s_1 : Lebesgue_outer_measure {x | ¬Q x} = 0 := by
 +    grind [Lebesgue_outer_measure.nonneg]
 +  show AlmostAlways Q; simp [AlmostAlways, IsNull, s_1]
@@ -767,34 +886,90 @@
 +    ∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x} := by
 +  intro x
 +  show x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x}; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, not_forall]
-+
-+lemma e1_6 (d : ℕ) (I : Type u_1) [Countable I] (P : I → EuclideanSpace' d → Prop) (hP : ∀ (i : I), Lebesgue_outer_measure {x | ¬P i x} = 0) :
-+    Lebesgue_outer_measure (⋃ i, {x | ¬P i x}) = 0 := by
-+  show Lebesgue_outer_measure (⋃ i, {x | ¬P i x}) = 0; cases nonempty_encodable I with
-   | intro enc =>
-     -- Now have Encodable I, can use ℕ-indexed union
-     -- Reindex via Encodable.encode
-@@ -963,6 +888,19 @@
-         _ = 0 := h_sum_zero
-     exact le_antisymm h_bound (Lebesgue_outer_measure.nonneg _)
  
-+lemma AlmostAlways.countable {d:ℕ} {I: Type*} [Countable I] {P: I → EuclideanSpace' d → Prop} (hP: ∀ i, AlmostAlways (P i)) : AlmostAlways (fun x ↦ ∀ i, P i x) := by
-+  -- AlmostAlways (fun x ↦ ∀ i, P i x) means IsNull { x | ¬ ∀ i, P i x }
-+  -- { x | ¬ ∀ i, P i x } = { x | ∃ i, ¬ P i x } = ⋃ᵢ { x | ¬ P i x }
-+  -- Each { x | ¬ P i x } is null by hP, and a countable union of null sets is null
-+  -- Goal: Lebesgue_outer_measure { x | ¬ ∀ i, P i x } = 0
-+  -- hP i : Lebesgue_outer_measure { x | ¬ P i x } = 0
+ lemma AlmostAlways.countable {d:ℕ} {I: Type*} [Countable I] {P: I → EuclideanSpace' d → Prop} (hP: ∀ i, AlmostAlways (P i)) : AlmostAlways (fun x ↦ ∀ i, P i x) := by
+   -- AlmostAlways (fun x ↦ ∀ i, P i x) means IsNull { x | ¬ ∀ i, P i x }
+   -- { x | ¬ ∀ i, P i x } = { x | ∃ i, ¬ P i x } = ⋃ᵢ { x | ¬ P i x }
+   -- Each { x | ¬ P i x } is null by hP, and a countable union of null sets is null
+-  unfold AlmostAlways IsNull at *
+   -- Goal: Lebesgue_outer_measure { x | ¬ ∀ i, P i x } = 0
+   -- hP i : Lebesgue_outer_measure { x | ¬ P i x } = 0
+-  have h_eq : { x | ¬ ∀ i, P i x } = ⋃ i, { x | ¬ P i x } := by
+-    ext x
+-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, not_forall]
+-  rw [h_eq]
+-  -- Need: Lebesgue_outer_measure (⋃ i, { x | ¬ P i x }) = 0
+-  -- Use countable type I via Encodable
+-  cases nonempty_encodable I with
+-  | intro enc =>
+-    -- Now have Encodable I, can use ℕ-indexed union
+-    -- Reindex via Encodable.encode
+-    let E' : ℕ → Set (EuclideanSpace' d) := fun n => match @Encodable.decode I enc n with
+-      | some i => { x | ¬ P i x }
+-      | none => ∅
+-    have h_subset : (⋃ i : I, { x | ¬ P i x }) ⊆ ⋃ n : ℕ, E' n := by
+-      intro x hx
+-      simp only [Set.mem_iUnion] at hx ⊢
+-      obtain ⟨i, hi⟩ := hx
+-      use @Encodable.encode I enc i
+-      simp only [E', @Encodable.encodek I enc]
+-      exact hi
+-    have h_le := Lebesgue_outer_measure.mono h_subset
+-    have h_E'_null : ∀ n, Lebesgue_outer_measure (E' n) = 0 := fun n => by
+-      simp only [E']
+-      cases h : @Encodable.decode I enc n with
+-      | none => exact Lebesgue_outer_measure.of_empty d
+-      | some i => exact hP i
+-    -- By countable subadditivity: m(⋃ E'_n) ≤ ∑' n, m(E'_n) = ∑' n, 0 = 0
+-    have h_sum_zero : ∑' n, Lebesgue_outer_measure (E' n) = 0 := by
+-      simp only [h_E'_null, tsum_zero]
+-    have h_union_le := Lebesgue_outer_measure.union_le E'
+-    have h_bound : Lebesgue_outer_measure (⋃ i : I, { x | ¬ P i x }) ≤ 0 :=
+-      calc Lebesgue_outer_measure (⋃ i : I, { x | ¬ P i x })
+-          ≤ Lebesgue_outer_measure (⋃ n, E' n) := h_le
+-        _ ≤ ∑' n, Lebesgue_outer_measure (E' n) := h_union_le
+-        _ = 0 := h_sum_zero
+-    exact le_antisymm h_bound (Lebesgue_outer_measure.nonneg _)
 +  have h_eq_1 : ∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x} := e1_5 d I P
 +  have h_eq : { x | ¬ ∀ i, P i x } = ⋃ i, { x | ¬ P i x } := by grind
-+  have s_1 : Lebesgue_outer_measure (⋃ i, {x | ¬P i x}) = 0 := e1_6 d I P hP
++  have s_1 : Lebesgue_outer_measure (⋃ i, {x | ¬P i x}) = 0 := by
++    cases nonempty_encodable I with
++    | intro enc =>
++      -- Now have Encodable I, can use ℕ-indexed union
++      -- Reindex via Encodable.encode
++      let E' : ℕ → Set (EuclideanSpace' d) := fun n => match @Encodable.decode I enc n with
++        | some i => { x | ¬ P i x }
++        | none => ∅
++      have h_subset : (⋃ i : I, { x | ¬ P i x }) ⊆ ⋃ n : ℕ, E' n := by
++        intro x hx
++        simp only [Set.mem_iUnion] at hx ⊢
++        obtain ⟨i, hi⟩ := hx
++        use @Encodable.encode I enc i
++        simp only [E', @Encodable.encodek I enc]
++        exact hi
++      have h_le := Lebesgue_outer_measure.mono h_subset
++      have h_E'_null : ∀ n, Lebesgue_outer_measure (E' n) = 0 := fun n => by
++        simp only [E']
++        cases h : @Encodable.decode I enc n with
++        | none => exact Lebesgue_outer_measure.of_empty d
++        | some i => exact hP i
++      -- By countable subadditivity: m(⋃ E'_n) ≤ ∑' n, m(E'_n) = ∑' n, 0 = 0
++      have h_sum_zero : ∑' n, Lebesgue_outer_measure (E' n) = 0 := by
++        simp only [h_E'_null, tsum_zero]
++      have h_union_le := Lebesgue_outer_measure.union_le E'
++      have h_bound : Lebesgue_outer_measure (⋃ i : I, { x | ¬ P i x }) ≤ 0 :=
++        calc Lebesgue_outer_measure (⋃ i : I, { x | ¬ P i x })
++            ≤ Lebesgue_outer_measure (⋃ n, E' n) := h_le
++          _ ≤ ∑' n, Lebesgue_outer_measure (E' n) := h_union_le
++          _ = 0 := h_sum_zero
++      exact le_antisymm h_bound (Lebesgue_outer_measure.nonneg _)
 +  have s_2 : Lebesgue_outer_measure {x | ¬(fun x => ∀ (i : I), P i x) x} = 0 := by
 +    grind
 +  show AlmostAlways fun x => ∀ (i : I), P i x; simpa [AlmostAlways, IsNull] using s_2
-+
+ 
  /-- Almost everywhere equality is reflexive -/
  lemma AlmostEverywhereEqual.refl {d:ℕ} {X: Type*} (f: EuclideanSpace' d → X) :
-     AlmostEverywhereEqual f f :=
-@@ -973,10 +911,9 @@
+@@ -973,10 +907,9 @@
  lemma AlmostEverywhereEqual.symm {d:ℕ} {X: Type*} {f g: EuclideanSpace' d → X}
      (h: AlmostEverywhereEqual f g) : AlmostEverywhereEqual g f := by
    -- {x | g x ≠ f x} = {x | f x ≠ g x}, same set
@@ -808,7 +983,7 @@
  
  /-- Almost everywhere equality is transitive -/
  lemma AlmostEverywhereEqual.trans {d:ℕ} {X: Type*} {f g h: EuclideanSpace' d → X}
-@@ -984,32 +921,44 @@
+@@ -984,32 +917,44 @@
      AlmostEverywhereEqual f h := by
    -- {x | f x ≠ h x} ⊆ {x | f x ≠ g x} ∪ {x | g x ≠ h x}
    -- Union of two null sets is null
@@ -873,18 +1048,29 @@
    have h_E_null : ∀ n, Lebesgue_outer_measure (E n) = 0 := fun n => by
      match n with
      | 0 => exact hfg
-@@ -1022,7 +971,9 @@
-         ≤ Lebesgue_outer_measure (⋃ n, E n) := by rw [← h_union_eq]; exact Lebesgue_outer_measure.mono h_subset
-       _ ≤ ∑' n, Lebesgue_outer_measure (E n) := h_union_le
-       _ = 0 := h_sum_zero
+@@ -1017,12 +962,15 @@
+     | n + 2 => exact Lebesgue_outer_measure.of_empty d
+   have h_sum_zero : ∑' n, Lebesgue_outer_measure (E n) = 0 := by simp only [h_E_null, tsum_zero]
+   have h_union_le := Lebesgue_outer_measure.union_le E
+-  have h_bound : Lebesgue_outer_measure {x | f x ≠ h x} ≤ 0 :=
+-    calc Lebesgue_outer_measure {x | f x ≠ h x}
+-        ≤ Lebesgue_outer_measure (⋃ n, E n) := by rw [← h_union_eq]; exact Lebesgue_outer_measure.mono h_subset
+-      _ ≤ ∑' n, Lebesgue_outer_measure (E n) := h_union_le
+-      _ = 0 := h_sum_zero
 -  exact le_antisymm h_bound (Lebesgue_outer_measure.nonneg _)
++  have h_bound_1_1 : Lebesgue_outer_measure {x | f x ≠ h x} ≤ Lebesgue_outer_measure ({x | f x ≠ g x} ∪ {x | g x ≠ h x}) := by
++    exact Lebesgue_outer_measure.mono h_subset
++  have h_bound_1 : Lebesgue_outer_measure {x | f x ≠ h x} ≤ Lebesgue_outer_measure (⋃ n, E n) := by simpa [h_union_eq] using h_bound_1_1
++  have h_bound_2 : Lebesgue_outer_measure (⋃ n, E n) ≤ ∑' n, Lebesgue_outer_measure (E n) := h_union_le
++  have h_bound_3 : (∑' n, Lebesgue_outer_measure (E n)) = 0 := h_sum_zero
++  have h_bound : Lebesgue_outer_measure {x | f x ≠ h x} ≤ 0 := by exact Trans.trans h_bound_1 (Trans.trans h_bound_2 h_bound_3)
 +  have s_1 : Lebesgue_outer_measure {x | ¬(fun x => f x = h x) x} = 0 := by
 +    exact le_antisymm h_bound (Lebesgue_outer_measure.nonneg _)
 +  show AlmostEverywhereEqual f h; simp [AlmostEverywhereEqual, AlmostAlways, IsNull, s_1]
  
  /-- Almost everywhere equality is an equivalence relation -/
  theorem AlmostEverywhereEqual.equivalence {d:ℕ} {X: Type*} :
-@@ -1032,34 +983,34 @@
+@@ -1032,34 +980,34 @@
  /-- Exercise 1.3.1 (i) (Unsigned linearity, sum) -/
  lemma UnsignedSimpleFunction.integral_add {d:ℕ} {f g: EuclideanSpace' d → EReal} (hf: UnsignedSimpleFunction f) (hg: UnsignedSimpleFunction g) :
    (hf.add hg).integ = hf.integ + hg.integ := by
@@ -925,7 +1111,7 @@
  
  /-- Exercise 1.3.1(vi) (Compatibility with Lebesgue measure, indicator) -/
  lemma UnsignedSimpleFunction.indicator {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: LebesgueMeasurable E) :
-@@ -1083,13 +1034,13 @@
+@@ -1083,13 +1031,13 @@
      rw [Fin.sum_univ_one]
      simp [EReal.indicator, Real.EReal_fun]
    have h := integral_eq (indicator hE) (fun _ => hE) (fun _ => zero_le_one) hrep
@@ -942,7 +1128,7 @@
  
  /-- Definition 1.3.6 (Absolutely convergent simple integral, real) -/
  def RealSimpleFunction.AbsolutelyIntegrable {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) : Prop :=
-@@ -1112,39 +1063,27 @@
+@@ -1112,24 +1060,13 @@
      (hE : ∀ i, LebesgueMeasurable (E i)) (n : Fin (2^k)) :
      LebesgueMeasurable (singleAtom E n) := by
    simp only [singleAtom]
@@ -969,9 +1155,7 @@
  
  /-- The original function equals the sum over atoms with atomValue coefficients -/
  lemma eq_sum_atomValue_indicator {d k : ℕ} (c : Fin k → ℝ) (E : Fin k → Set (EuclideanSpace' d)) :
-     (∑ i : Fin k, (c i) • (E i).indicator') = ∑ n : Fin (2^k), (atomValue c n) • (singleAtom E n).indicator' := by
--  classical
-+  show ∑ i, c i • (E i).indicator' = ∑ n, atomValue c n • (singleAtom E n).indicator'; classical
+@@ -1138,15 +1075,14 @@
    ext x
    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
    have ⟨n, hn_mem, hn_unique⟩ := exists_unique_singleAtom E x
@@ -989,29 +1173,46 @@
 +    intro h; exact absurd (Finset.mem_univ n) h
 +  have hrhs : (∑ m : Fin (2^k), atomValue c m * (singleAtom E m).indicator' x) = atomValue c n := by grind [Finset.sum_eq_single, Set.indicator'_of_mem, Set.indicator'_of_notMem]
    rw [hrhs]
-   exact sum_indicator_eq_atomValue c E n x hn_mem
+-  exact sum_indicator_eq_atomValue c E n x hn_mem
++  show ∑ x_1, c x_1 * (E x_1).indicator' x = atomValue c n; exact sum_indicator_eq_atomValue c E n x hn_mem
  
-@@ -1167,80 +1106,87 @@
-   · rw [heq]
+ end RealSimpleFunction.DisjointRepr
+ 
+@@ -1159,88 +1095,95 @@
+       f = ∑ i, (v i) • (A i).indicator' := by
+   open UnsignedSimpleFunction.IntegralWellDef in
+   obtain ⟨k, c, E, hmes, heq⟩ := hf
+-  use 2^k, UnsignedSimpleFunction.IntegralWellDef.atomValue c,
+-      UnsignedSimpleFunction.IntegralWellDef.singleAtom E
+-  refine ⟨?_, ?_, ?_⟩
+-  · exact fun i => DisjointRepr.singleAtom_measurable hmes i
+-  · exact UnsignedSimpleFunction.IntegralWellDef.singleAtom_pairwiseDisjoint E
+-  · rw [heq]
++  set v : Fin (2 ^ k) → ℝ := UnsignedSimpleFunction.IntegralWellDef.atomValue c with hv
++  set A : Fin (2 ^ k) → Set (EuclideanSpace' d) := UnsignedSimpleFunction.IntegralWellDef.singleAtom E with hA
++  have s_1_1_1 : ∑ i, c i • (E i).indicator' = ∑ i, v i • (A i).indicator' := by
      exact DisjointRepr.eq_sum_atomValue_indicator c E
- 
-+lemma e1_7 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
++  have s_1_1 : f = ∑ i, v i • (A i).indicator' := by simp [heq, s_1_1_1]
++  have s_1 : (∀ (i : Fin (2 ^ k)), LebesgueMeasurable (A i)) ∧ Set.univ.PairwiseDisjoint A ∧ f = ∑ i, v i • (A i).indicator' := by grind [RealSimpleFunction.DisjointRepr.singleAtom_measurable, UnsignedSimpleFunction.IntegralWellDef.singleAtom_pairwiseDisjoint]
++  exact ⟨2^k, v, A, s_1⟩
++
++lemma e1_6 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
 +    ∀ (x : EuclideanSpace' d), (∀ (j : Fin n), x ∉ A j) → ∀ x_1 ∈ Finset.univ, ↑(max (v x_1) 0) * EReal.indicator (A x_1) x = 0 := by
 +  intro x hx_in
 +  intro i _
 +  show ↑(max (v i) 0) * EReal.indicator (A i) x = 0; simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_notMem (hx_in i), EReal.coe_zero, mul_zero]
 +
-+lemma e1_8 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
++lemma e1_7 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
 +    ∀ (x : EuclideanSpace' d), (∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0) → (∑ i, v i • (A i).indicator') x = 0 := by
 +  intro x hlhs_1_1
 +  show (∑ i, v i • (A i).indicator') x = 0; simp [hlhs_1_1]
 +
-+lemma e1_9 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
++lemma e1_8 (d : ℕ) (n : ℕ) (v : Fin n → ℝ) (A : Fin n → Set (EuclideanSpace' d)) :
 +    ∀ (x : EuclideanSpace' d), (∀ (j : Fin n), x ∉ A j) → ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0 := by
 +  intro x hx_in
 +  intro i _
 +  show v i * (A i).indicator' x = 0; simp only [Set.indicator'_of_notMem (hx_in i), mul_zero]
-+
+ 
  lemma RealSimpleFunction.pos {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) : UnsignedSimpleFunction (EReal.pos_fun f) := by
    -- Use disjoint representation: f = ∑ i, v_i • A_i.indicator' with disjoint A_i
    obtain ⟨n, v, A, hA_meas, hA_disj, heq⟩ := hf.disjoint_representation
@@ -1072,12 +1273,12 @@
 +  set c : Fin n → EReal := fun i => (max (v i) 0).toEReal with hc
 +  have s_1 : ∀ (i : Fin n), LebesgueMeasurable (A i) ∧ c i ≥ 0 := by grind [EReal.coe_nonneg]
 +  have hrhs_h1 : ∀ (x : EuclideanSpace' d) (hrhs_1 : ∀ x_1 ∈ Finset.univ, ↑(max (v x_1) 0) * EReal.indicator (A x_1) x = 0), (∑ i : Fin n, (max (v i) 0).toEReal * EReal.indicator (A i) x) = 0 := by exact fun x a => Finset.sum_eq_zero a
-+  have hrhs_1_h1 : ∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, ↑(max (v x_1) 0) * EReal.indicator (A x_1) x = 0 := e1_7 d n v A
++  have hrhs_1_h1 : ∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, ↑(max (v x_1) 0) * EReal.indicator (A x_1) x = 0 := e1_6 d n v A
 +  have hlhs_h1 : ∀ (x : EuclideanSpace' d) (hlhs_1 : (∑ i, v i • (A i).indicator') x = 0), f x = 0 := by
 +    intro x hlhs_1
 +    rwa [heq]
-+  have hlhs_1_h1 : ∀ (x : EuclideanSpace' d) (hlhs_1_1 : ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0), (∑ i, v i • (A i).indicator') x = 0 := e1_8 d n v A
-+  have hlhs_1_1_h1 : ∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0 := e1_9 d n v A
++  have hlhs_1_h1 : ∀ (x : EuclideanSpace' d) (hlhs_1_1 : ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0), (∑ i, v i • (A i).indicator') x = 0 := e1_7 d n v A
++  have hlhs_1_1_h1 : ∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0 := e1_8 d n v A
 +  have s_2_1 : ∀ (x : EuclideanSpace' d), (∃ j, x ∈ A j) → ↑(max (f x) 0) = ∑ x_1, c x_1 * EReal.indicator (A x_1) x := by
 +    intro x hx_in
 +    obtain ⟨j, hj⟩ := hx_in
@@ -1140,7 +1341,7 @@
      simp only [Complex.re_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
      -- Goal: (∑ i, c i * Complex.indicator (E i) x).re = ∑ i, (c i).re * (E i).indicator' x
      rw [Complex.re_sum]
-@@ -1248,14 +1194,15 @@
+@@ -1248,14 +1191,15 @@
      -- Goal: (c i * Complex.indicator (E i) x).re = (c i).re * (E i).indicator' x
      simp only [Complex.indicator, Real.complex_fun]
      rw [Complex.re_mul_ofReal]
@@ -1160,7 +1361,7 @@
      simp only [Complex.im_fun, heq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
      -- Goal: (∑ i, c i * Complex.indicator (E i) x).im = ∑ i, (c i).im * (E i).indicator' x
      rw [Complex.im_sum]
-@@ -1263,15 +1210,16 @@
+@@ -1263,15 +1207,16 @@
      -- Goal: (c i * Complex.indicator (E i) x).im = (c i).im * (E i).indicator' x
      simp only [Complex.indicator, Real.complex_fun]
      rw [Complex.im_mul_ofReal]
@@ -1179,7 +1380,7 @@
  
  lemma RealSimpleFunction.AbsolutelyIntegrable.add {d:ℕ} {f g: EuclideanSpace' d → ℝ} {hf: RealSimpleFunction f} {hg: RealSimpleFunction g} (hf_integ: hf.AbsolutelyIntegrable) (hg_integ: hg.AbsolutelyIntegrable) :
    (hf.add hg).AbsolutelyIntegrable := by sorry
-@@ -1292,25 +1240,25 @@
+@@ -1292,25 +1237,25 @@
  lemma RealSimpleFunction.integ_add {d:ℕ} {f g: EuclideanSpace' d → ℝ} {hf: RealSimpleFunction f} {hg: RealSimpleFunction g} (hf_integ: hf.AbsolutelyIntegrable) (hg_integ: hg.AbsolutelyIntegrable) : (hf.add hg).integ = hf.integ + hg.integ := by sorry
  
  lemma ComplexSimpleFunction.integ_add {d:ℕ} {f g: EuclideanSpace' d → ℂ} {hf: ComplexSimpleFunction f} {hg: ComplexSimpleFunction g} (hf_integ: hf.AbsolutelyIntegrable) (hg_integ: hg.AbsolutelyIntegrable) : (hf.add hg).integ = hf.integ + hg.integ := by
@@ -1211,7 +1412,7 @@
  
  /-- Exercise 1.3.2(iii) (Compatibility with Lebesgue measure, indicator) -/
  lemma RealSimpleFunction.indicator {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: LebesgueMeasurable E) :
-@@ -1337,7 +1285,7 @@
+@@ -1337,7 +1282,7 @@
  
  /-- Exercise 1.3.2(iii) (Compatibility with Lebesgue measure, integral of an indicator) -/
  lemma RealSimpleFunction.integral_indicator {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: LebesgueMeasurable E) (hfin: Lebesgue_measure E < ⊤): (RealSimpleFunction.indicator hE).integ = (Lebesgue_measure E).toReal := by

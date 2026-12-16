@@ -1,6 +1,6 @@
 --- a/Archive/Wiedijk100Theorems/BallotProblem.lean
 +++ b/Archive/Wiedijk100Theorems/BallotProblem.lean
-@@ -50,17 +50,21 @@
+@@ -50,7 +50,7 @@
  
  theorem staysPositive_cons {x : ℤ} {l : List ℤ} :
      x::l ∈ staysPositive ↔ l ∈ staysPositive ∧ 0 < x + l.sum := by
@@ -9,24 +9,21 @@
  
  theorem sum_nonneg_of_staysPositive : ∀ {l : List ℤ}, l ∈ staysPositive → 0 ≤ l.sum
    | [], _ => le_rfl
-   | (_::_), h => (h _ (List.cons_ne_nil _ _) List.suffix_rfl).le
+@@ -58,9 +58,10 @@
  
-+lemma e1_1 (x : ℤ) (hx : 0 < x) (l : List ℤ) :
-+    l ∈ staysPositive → 0 < x + l.sum := by
-+  intro h
-+  show 0 < x + l.sum; positivity [sum_nonneg_of_staysPositive h]
-+
  theorem staysPositive_cons_pos (x : ℤ) (hx : 0 < x) (l : List ℤ) :
      (x::l) ∈ staysPositive ↔ l ∈ staysPositive := by
 -  rw [staysPositive_cons, and_iff_left_iff_imp]
 -  intro h
 -  positivity [sum_nonneg_of_staysPositive h]
-+  have s_1 : l ∈ staysPositive → 0 < x + l.sum := e1_1 x hx l
++  have s_1 : l ∈ staysPositive → 0 < x + l.sum := by
++    intro h
++    positivity [sum_nonneg_of_staysPositive h]
 +  show x :: l ∈ staysPositive ↔ l ∈ staysPositive; grind [Ballot.staysPositive_cons]
  
  /-- `countedSequence p q` is the set of lists of integers for which every element is `+1` or `-1`,
  there are `p` lots of `+1` and `q` lots of `-1`.
-@@ -75,10 +79,10 @@
+@@ -75,10 +76,10 @@
  /-- An alternative definition of `countedSequence` that uses `List.Perm`. -/
  theorem mem_countedSequence_iff_perm {p q l} :
      l ∈ countedSequence p q ↔ l ~ List.replicate p (1 : ℤ) ++ List.replicate q (-1) := by
@@ -40,7 +37,7 @@
  
  @[simp]
  theorem counted_right_zero (p : ℕ) : countedSequence p 0 = {List.replicate p 1} := by
-@@ -105,41 +109,50 @@
+@@ -105,41 +106,50 @@
  theorem counted_ne_nil_right {p q : ℕ} (hq : q ≠ 0) {l : List ℤ} (hl : l ∈ countedSequence p q) :
      l ≠ [] := by simp [counted_eq_nil_iff hl, hq]
  
@@ -123,7 +120,7 @@
  
  theorem countedSequence_finite : ∀ p q : ℕ, (countedSequence p q).Finite
    | 0, q => by simp
-@@ -162,8 +175,7 @@
+@@ -162,8 +172,7 @@
  theorem disjoint_bits (p q : ℕ) :
      Disjoint (List.cons 1 '' countedSequence p (q + 1))
        (List.cons (-1) '' countedSequence (p + 1) q) := by
@@ -133,7 +130,7 @@
  
  open MeasureTheory.Measure
  
-@@ -207,11 +219,11 @@
+@@ -207,11 +216,11 @@
            not_and, forall_exists_index, and_imp]
          rintro l _ rfl
          norm_num
@@ -148,7 +145,7 @@
        rw [(uniformOn_eq_zero_iff <| (countedSequence_finite _ _).image _).2 this, uniformOn,
          cond_apply list_int_measurableSet, hint, count_injective_image List.cons_injective,
          count_countedSequence, count_countedSequence, one_mul, zero_mul, add_zero,
-@@ -229,15 +241,17 @@
+@@ -229,15 +238,17 @@
  theorem first_vote_neg (p q : ℕ) (h : 0 < p + q) :
      uniformOn (countedSequence p q) {l | l.headI = 1}ᶜ = q / (p + q) := by
    have h' : (p + q : ℝ≥0∞) ≠ 0 := mod_cast h.ne'
@@ -173,7 +170,7 @@
    rintro x ⟨hx, t⟩
    apply ne_of_gt (t x _ x.suffix_refl)
    · simpa using sum_of_mem_countedSequence hx
-@@ -245,17 +259,22 @@
+@@ -245,17 +256,22 @@
      rw [length_of_mem_countedSequence hx]
      exact Nat.add_pos_left (Nat.succ_pos _) _
  
@@ -202,7 +199,7 @@
        (_ : List.cons (-1) '' countedSequence (p + 1) q ∩ {l | l.headI = 1} = ∅), union_empty] <;>
      · ext
        simp only [mem_inter_iff, mem_image, mem_ofPred_eq, and_iff_left_iff_imp, mem_empty_iff_false,
-@@ -266,22 +285,18 @@
+@@ -266,22 +282,18 @@
  theorem ballot_pos (p q : ℕ) :
      uniformOn (countedSequence (p + 1) (q + 1) ∩ {l | l.headI = 1}) staysPositive =
        uniformOn (countedSequence p (q + 1)) staysPositive := by
@@ -231,7 +228,7 @@
        (_ : List.cons 1 '' countedSequence p (q + 1) ∩ {l : List ℤ | l.headI = 1}ᶜ = ∅),
        empty_union] <;>
      · ext
-@@ -293,18 +308,20 @@
+@@ -293,18 +305,20 @@
  theorem ballot_neg (p q : ℕ) (qp : q < p) :
      uniformOn (countedSequence (p + 1) (q + 1) ∩ {l | l.headI = 1}ᶜ) staysPositive =
        uniformOn (countedSequence (p + 1) q) staysPositive := by
@@ -258,7 +255,7 @@
  
  theorem ballot_problem' :
      ∀ q p, q < p → (uniformOn (countedSequence p q) staysPositive).toReal = (p - q) / (p + q) := by
-@@ -318,27 +335,23 @@
+@@ -318,27 +332,23 @@
      rw [div_self]
      exact Nat.cast_add_one_ne_zero p
    · intro q p qp h₁ h₂
@@ -295,7 +292,7 @@
        simp [field, h₄, h₅, h₆] at *
        ring
      all_goals exact ENNReal.mul_ne_top (by finiteness) (by simp [Ne, ENNReal.div_eq_top])
-@@ -361,6 +374,6 @@
+@@ -361,6 +371,6 @@
      add_eq_zero, Nat.cast_eq_zero, ENNReal.add_eq_top, ENNReal.natCast_ne_top, or_self_iff,
      not_false_iff, and_true]
    push Not

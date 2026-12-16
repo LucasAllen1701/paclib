@@ -33,12 +33,7 @@ namespace Paclib.Collapse
 
 open Lean Meta Elab Paclib.Census
 
-def seqStx (by_ : Syntax) : Array Syntax :=
-  let seq := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
-    s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) by_
-  match seq[0]? with
-  | none => #[]
-  | some sq => (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+def seqStx (by_ : Syntax) : Array Syntax := mainSeq by_
 
 def isBullet (stx : Syntax) : Bool := firstAtom stx == "·" || firstAtom stx == "."
 

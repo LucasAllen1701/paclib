@@ -1,6 +1,15 @@
 --- a/Analysis/Misc/erdos_613.lean
 +++ b/Analysis/Misc/erdos_613.lean
-@@ -659,9 +659,9 @@
+@@ -467,7 +467,7 @@
+ 
+   -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
+ 
+-  exact hNoBlueStar (hstar S hScard (hapex_notin_h1 S hSsubset) (hstar_1_h1 S hy_in_h1 (hy'_h1_h1 S hSsubset)))
++  grind
+ 
+ /-- If there is no blue `K_{1,5}`, then the apex has at most 4 blue neighbors. -/
+ lemma blueNeighbors_card_le_4
+@@ -688,9 +688,9 @@
    intro v
    intro hv
    rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩
