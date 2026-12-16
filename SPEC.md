@@ -379,6 +379,23 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     6. A rewrite chain `rw […]` counts as one automation call; a chain in the main chain becomes a `have` proved by it.
     7. `use w₁, w₂` folds into the final term as `⟨w₁, w₂, …⟩`, the remaining goals becoming `have`s above it.
     - For `use` and `constructor` bullets whose goals depend on a witness or on variables introduced inside the bullet, the `have` is stated as `∀ vars, hypotheses → conclusion`.
+  - *Decisions on the batch-1 blocks, sections 3 to 6* (project owner, 2026-12-16):
+    1. A calc inside a step's proof becomes haves in the usual way, and the nested haves are then hoisted in the usual way.
+    2. An intro step with its own haves should be lifted as a lemma over its variables (`∀ a b …`); the cap of 4 variables and hypotheses that blocked most of them is to be revisited (open).
+    3. Haves under other openers (`suffices`, `let`, `by_contra`, `cases`) move above the opener, with `∀`/premises added for what the opener introduced, and the opener folds into the final `refine`.
+    4. A single call that spans lines counts as one call (as in the sections 1–2 decisions).
+    5. A calc the calc pass could not split: read its relations from the syntax tree (or the elaborated type) instead of the text.
+    6. `t <;> u <;> v` chains are a miss for now, like `simp_rw` + `split_ifs` (see *Before shipping*).
+    7. `rw […] <;> · tac`: the bullet becomes a `have` above the `rw`, which then uses it.
+    8. Lemmas used once are fine for now; see how the new rules change this.
+    9. `(by grind)` inside a statement is acceptable for now; where possible, lift it to a `have` above.
+    10. Run time is not a concern unless it becomes prohibitive or expensive.
+  - *Gold set*: the gold lemmas generalise 2 or 3 sibling theorems, so finding them needs anti-unification of sibling statements and proofs, plus the hypotheses the shared proof uses. A separate piece of work, after the reshaping rules.
+  - *Before shipping* (project owner, 2026-12-16; none of these block E1's batches, all must be settled before anything ships):
+    - **Names.** Extracted lemmas are named `e1_N`, and hidden proof names (`zPart._proof_2`) can appear in statements. Find a method to give lemmas Mathlib-style names derived from their statements.
+    - **Long printed statements.** Statements that Lean prints can be much longer than what an author writes (erdos_613's `….toLeft.toLeft.toLeft.toLeft.card`). Break them up into smaller `have`s, and prefer the source text where there is one.
+    - **`<;>` chains.** `interval_cases … <;> fin_cases … <;> norm_num … <;> decide` and `simp_rw […]` + `split_ifs <;> … <;> …` have no H-form yet.
+    - **`sorry` proofs.** Left out of the counts for now. A proof with `sorry` can be put in H-form too, with each `sorry` carried as a step's proof.
     8. An opener before a step's call folds into the term as a `(by <opener>)` sub-term.
     9. (Question, not a rule) A step proved by a case split with longer arms should become a lemma (Usa2020P2 `n_le_of_mem_nonZ`, step `step`).
     10. `refine … ?_ …` followed by `rw`/`norm_num`: the `?_` goal becomes a `have` above the `refine` (preferred), its bound variables as ∀ binders, or the calls go into the term as a `(by …)` sub-term.
