@@ -370,6 +370,17 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     | succ n ih => refine …
     ```
     The reason is motives: steps stated for each constructor ahead of the split, closed by `cases x <;> call [steps]`, run into motive problems. Open question: where the steps that use `ih` or a constructor's arguments go (inside their arm is the likely reading).
+  - *Decisions on the batch-1 blocks* (project owner, 2026-12-16, on sections 1 and 2 of the blocks write-up). The final line is a `refine`/`exact` term that uses the proof-term forms of the splitting tactics, with `(by …)` sub-terms where needed:
+    1. A single call that is long or spans lines counts as one call, for now.
+    2. `constructor` with bullets: each bullet becomes a `have` above it, and the `constructor` folds into the final term as an anonymous constructor `⟨h₁, h₂⟩`.
+    3. `ext` then `constructor` with bullets: the same, with `ext` folded in as its proof-term form (`funext`, `Set.ext`, `Finset.ext`, …): `refine Set.ext fun x => ⟨h₁ x, h₂ x⟩`.
+    4. `ext` then one `simp`: one `refine` with a `(by simp […])` sub-term, e.g. `refine funext fun x => by simp […]`.
+    5. `simp_rw [f]` then `split_ifs <;> … <;> …`: one `refine` if possible (owner unsure).
+    6. A rewrite chain `rw […]` counts as one automation call; a chain in the main chain becomes a `have` proved by it.
+    7. `use w₁, w₂` folds into the final term as `⟨w₁, w₂, …⟩`, the remaining goals becoming `have`s above it.
+    8. An opener before a step's call folds into the term as a `(by <opener>)` sub-term.
+    9. (Question, not a rule) A step proved by a case split with longer arms should become a lemma (Usa2020P2 `n_le_of_mem_nonZ`, step `step`).
+    10. `refine … ?_ …` followed by `rw`/`norm_num`: the `?_` goal becomes a `have` above the `refine` (preferred), its bound variables as ∀ binders, or the calls go into the term as a `(by …)` sub-term.
   - **Calc blocks become steps** (project owner, 2026-12-16): every `calc` block, the final one included, becomes a series of `have` steps (one per line of the chain), then the final call combines them, even though some readers prefer `calc`.
   - **Sets for long repeated terms** (project owner, 2026-12-16): a long expression that recurs in a proof (such as a witness given to `use`) is named once at the start with `set x := e with hx`.
   - **Openers** (2026-12-16): a tactic that only reshapes the goal (`unfold`, `rw`, `simp`, `change`) moves into the final call; its effect on a hypothesis (`at h`) becomes a step. A tactic that splits the goal (`use`, `refine ⟨…⟩`, `constructor`, `apply f`, a case split, `ext`) turns each subgoal into a step and the final call assembles them (`exact ⟨…⟩`, `exact f h₁ h₂`, `exact h.elim b₁ b₂`, `exact funext h`).
