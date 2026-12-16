@@ -369,7 +369,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     | zero => refine …
     | succ n ih => refine …
     ```
-    The reason is motives: steps stated for each constructor ahead of the split, closed by `cases x <;> call [steps]`, run into motive problems. Open question: where the steps that use `ih` or a constructor's arguments go (inside their arm is the likely reading).
+    The reason is motives: steps stated for each constructor ahead of the split, closed by `cases x <;> call [steps]`, run into motive problems. Steps that use `ih` or a constructor's arguments go inside their arm (approved with the proposals below, 2026-12-16).
   - *Decisions on the batch-1 blocks* (project owner, 2026-12-16, on sections 1 and 2 of the blocks write-up). The final line is a `refine`/`exact` term that uses the proof-term forms of the splitting tactics, with `(by …)` sub-terms where needed:
     1. A single call that is long or spans lines counts as one call, for now.
     2. `constructor` with bullets: each bullet becomes a `have` above it, and the `constructor` folds into the final term as an anonymous constructor `⟨h₁, h₂⟩`.
