@@ -1,5 +1,5 @@
-"""E1 batches: main-chain steps whose proof starts with `intro`/`rintro` or contains an `obtain`
-become lemmas (SPEC §8, the owner's rule of 2026-12-16).
+"""E1 batches: main-chain steps whose proof starts with `intro`/`rintro` become lemmas (SPEC §8,
+the owner's rule of 2026-12-16; steps that only contain an `obtain` are left as they are).
 
 For each such step (from `paclib shape`), with the variables and hypotheses its proof uses:
 
@@ -111,6 +111,9 @@ def round_(mod, wp, n0, done, log, use_search):
     cands = []
     for c in d["lifts"]:
         if re.match(r"(.*\.)?e1_\d+$", c["decl"]):
+            continue
+        # the owner's rule (2026-12-16): only steps whose proof begins with an intro
+        if not c.get("intro"):
             continue
         bs = c["binders"]
         if "✝" in c["type"] or any("✝" in b["type"] for b in bs):
