@@ -76,7 +76,7 @@
 -  exact cfg.not_collinear_ABC (hc.elim collinear_of_angle_eq_zero collinear_of_angle_eq_pi)
 +  show False; exact cfg.not_collinear_ABC (hc_1.elim collinear_of_angle_eq_zero collinear_of_angle_eq_pi)
 +
-+lemma e1_1 (V : Type u_1) (Pt : Type u_2) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) :
++lemma e1_1 {V : Type u_1} {Pt : Type u_2} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) :
 +    cfg.B ∉ line[ℝ, cfg.C, cfg.B] → False := by
 +  intro h'
 +  show False; exact h' (right_mem_affineSpan_pair _ _ _)
@@ -86,7 +86,7 @@
    have h' := cfg.Q_notMem_CB
 -  rw [h] at h'
 -  exact h' (right_mem_affineSpan_pair _ _ _)
-+  have s_1 : cfg.B ∉ line[ℝ, cfg.C, cfg.B] → False := e1_1 V Pt cfg
++  have s_1 : cfg.B ∉ line[ℝ, cfg.C, cfg.B] → False := e1_1 cfg
 +  show False; grind
  
  theorem sOppSide_CB_Q_Q₁ : line[ℝ, cfg.C, cfg.B].SOppSide cfg.Q cfg.Q₁ :=
@@ -292,13 +292,13 @@
 +  show ¬Collinear ℝ {cfg.Q, cfg.P, cfg.A₂}; rwa [collinear_iff_of_two_zsmul_oangle_eq cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂, ←
 +    affineIndependent_iff_not_collinear_set]
 +
-+lemma e1_2 (V : Type u_1) (Pt : Type u_2) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) (h₁ : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂) :
-+    (∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]) → cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := by
++lemma e1_2 {V : Type u_1} {Pt : Type u_2} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) (h₁ : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂) :
++    ∀ (hA₂A₁_1 : ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]), cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := by
 +  intro hA₂A₁_1
 +  show cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁]; exact hA₂A₁_1 _ h₁.left_mem_affineSpan
 +
-+lemma e1_3 (V : Type u_1) (Pt : Type u_2) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) :
-+    line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁] → ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁] := by
++lemma e1_3 {V : Type u_1} {Pt : Type u_2} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] (cfg : Imo2019q2Cfg V Pt) :
++    ∀ (hA₂A₁ : line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁]), ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁] := by
 +  intro hA₂A₁
 +  show ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]; rwa [AffineSubspace.le_def'] at hA₂A₁
  
@@ -315,9 +315,9 @@
 -    exact hA₂A₁ _ h₁.left_mem_affineSpan
 -  exact collinear_triple_of_mem_affineSpan_pair hQ cfg.wbtw_A_P_A₁.mem_affineSpan hA₂
 +  have h₁ : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂ := by rwa [h] at h₁
-+  have hQ : ∀ (hA₂A₁_1 : ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]), cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := e1_2 V Pt cfg h₁
-+  have hA₂A₁_1_h1 : ∀ (hA₂A₁ : line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁]), ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁] := e1_3 V Pt cfg
-+  have hA₂A₁_h1 : ∀ (hA₂ : cfg.A₂ ∈ line[ℝ, cfg.A, cfg.A₁]), line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁] := by exact fun a => affineSpan_pair_le_of_left_mem a
++  have hQ : ∀ (hA₂A₁_1 : ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]), cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := e1_2 cfg h₁
++  have hA₂A₁_1_h1 : ∀ (hA₂A₁ : line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁]), ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁] := e1_3 cfg
++  have hA₂A₁_h1 : ∀ (hA₂ : cfg.A₂ ∈ line[ℝ, cfg.A, cfg.A₁]), line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁] := by exact fun hA₂ => affineSpan_pair_le_of_left_mem hA₂
 +  have hA₂_h1 := cfg.sbtw_A_A₁_A₂.right_mem_affineSpan
 +  have s_1_1 : cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := hQ (hA₂A₁_1_h1 (hA₂A₁_h1 hA₂_h1))
 +  have s_1 : Collinear ℝ {cfg.Q, cfg.P, cfg.A₂} := by

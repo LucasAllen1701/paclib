@@ -1,60 +1,68 @@
 --- a/Compfiles/Imo2016P2.lean
 +++ b/Compfiles/Imo2016P2.lean
-@@ -792,19 +792,22 @@
-       exact ⟨x.isLt, hx⟩
-     · rintro ⟨hj, hc⟩
-       exact ⟨⟨j, hj⟩, hc, rfl⟩
--  rw [← Finset.card_map Fin.valEmbedding, hmap]
--  exact add_periodic_count a c k
-+  have s_1 : {j ∈ Finset.range (3 * k) | Fin.ofNat 3 (a + j) = c}.card = k := by
-+    exact add_periodic_count a c k
-+  rwa [← Finset.card_map Fin.valEmbedding, hmap]
+@@ -366,11 +366,11 @@
+ lemma e1_7 (a : ℕ) (b : ℕ) :
+     ∀ (x : ℕ), a ≤ x ∧ x < b ↔ ∃ a_1 < b - a, a + a_1 = x := by
+   intro x
+-  constructor
+-  · intro hx
++  have s_1 : a ≤ x ∧ x < b → ∃ a_1 < b - a, a + a_1 = x := by
++    intro hx
+     exact ⟨x - a, by lia, by lia⟩
+-  · rintro ⟨y, hy, rfl⟩
+-    lia
++  have s_2 : (∃ a_1 < b - a, a + a_1 = x) → a ≤ x ∧ x < b := by grind
++  exact ⟨s_1, s_2⟩
  
- lemma vitalIndices_card (k : ℕ) : (vitalIndices k).card = k := by
-   simpa [vitalIndices] using fin_add_count k 0 (1 : Letter)
- 
- lemma vitalRowCells_card (k : ℕ) : (vitalRowCells k).card = 3 * k ^ 2 := by
--  simp [vitalRowCells, vitalIndices_card]
--  ring
-+  have s_1 : k * (3 * k) = 3 * k ^ 2 := by
-+    ring
-+  simp [vitalRowCells, vitalIndices_card, s_1]
- 
- lemma vitalColCells_card (k : ℕ) : (vitalColCells k).card = 3 * k ^ 2 := by
--  simp [vitalColCells, vitalIndices_card]
--  ring
-+  have s_1 : 3 * k * k = 3 * k ^ 2 := by
-+    ring
-+  simp [vitalColCells, vitalIndices_card, s_1]
- 
- lemma vitalSumCells_card (k : ℕ) : (vitalSumCells k).card = 3 * k ^ 2 := by
-   have hc_1 : (vitalSumCells k).card = ∑ i : Fin (3 * k), ((Finset.univ : Finset (Fin (3 * k))).filter (fun j : Fin (3 * k) ↦ Fin.ofNat 3 ((i : ℕ) + (j : ℕ)) = 2)).card := by
-@@ -978,21 +981,18 @@
-       1 + 3 * (if p ∈ centerCells k then 1 else 0) := by
-   have hsum : Fin.ofNat 3 ((p.1 : ℕ) + (p.2 : ℕ)) =
-       Fin.ofNat 3 (p.1 : ℕ) + Fin.ofNat 3 (p.2 : ℕ) := by grind
--  simp only [vitalRowCells, vitalColCells, vitalSumCells, vitalDiffCells, centerCells,
--    vitalIndices, Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and,
--    and_true]
--  rw [hsum]
--  generalize ha : Fin.ofNat 3 (p.1 : ℕ) = a
--  generalize hb : Fin.ofNat 3 (p.2 : ℕ) = b
--  fin_cases a <;> fin_cases b <;> decide
-+  have s_1_1 : ((((if Fin.ofNat 3 ↑p.1 = 1 then 1 else 0) + if Fin.ofNat 3 ↑p.2 = 1 then 1 else 0) + if Fin.ofNat 3 ↑p.1 + Fin.ofNat 3 ↑p.2 = 2 then 1 else 0) + if Fin.ofNat 3 ↑p.1 = Fin.ofNat 3 ↑p.2 then 1 else 0) = 1 + 3 * if Fin.ofNat 3 ↑p.1 = 1 ∧ Fin.ofNat 3 ↑p.2 = 1 then 1 else 0 := by grind
-+  have s_1 : ((((if Fin.ofNat 3 ↑p.1 = 1 then 1 else 0) + if Fin.ofNat 3 ↑p.2 = 1 then 1 else 0) + if Fin.ofNat 3 (↑p.1 + ↑p.2) = 2 then 1 else 0) + if Fin.ofNat 3 ↑p.1 = Fin.ofNat 3 ↑p.2 then 1 else 0) = 1 + 3 * if Fin.ofNat 3 ↑p.1 = 1 ∧ Fin.ofNat 3 ↑p.2 = 1 then 1 else 0 := by rwa [hsum]
-+  simpa [vitalRowCells, vitalColCells, vitalSumCells, vitalDiffCells, centerCells, vitalIndices, Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and, and_true, hsum] using s_1
- 
- lemma colorCount_eq_sum_indicator {n : ℕ} (f : Fin n → Fin n → Letter)
-     (cells : Finset (Fin n × Fin n)) (c : Letter) :
-     colorCount f cells c =
-       ∑ p : Fin n × Fin n, if p ∈ cells ∧ f p.1 p.2 = c then 1 else 0 := by
--  unfold colorCount
--  rw [Finset.card_eq_sum_ite (t := (Finset.univ : Finset (Fin n × Fin n))) (by simp)]
--  simp only [Finset.mem_filter]
-+  have s_1_1 : (∑ i, if i ∈ {p ∈ cells | f p.1 p.2 = c} then 1 else 0) = ∑ p, if p ∈ cells ∧ f p.1 p.2 = c then 1 else 0 := by
-+    simp only [Finset.mem_filter]
-+  have s_1 : {p ∈ cells | f p.1 p.2 = c}.card = ∑ p, if p ∈ cells ∧ f p.1 p.2 = c then 1 else 0 := by rwa [Finset.card_eq_sum_ite (t := (Finset.univ : Finset (Fin n × Fin n))) (by simp)]
-+  grind [colorCount, Finset.mem_filter]
- 
- lemma vital_color_count_identity (k : ℕ) (f : Fin (3 * k) → Fin (3 * k) → Letter)
-     (c : Letter) :
+ lemma Ico_eq_map_range (a b : ℕ) :
+     Finset.Ico a b = (Finset.range (b - a)).map (addLeftEmbedding a) := by
+@@ -595,9 +595,9 @@
+           asc_periodic_count δ c q
+         _ = 3 * q / 3 := by lia
+     · let δ := (-d).toNat
+-      have hneg : 0 ≤ -d := by lia
++      have hneg : 0 ≤ -d := by grind
+       have hδpos : (δ : ℤ) = -d := Int.toNat_of_nonneg hneg
+-      have hδ : -(δ : ℤ) = d := by lia
++      have hδ : -(δ : ℤ) = d := by grind
+       have hlen3_1 : 3 ∣ Finset.card (α := Fin n × Fin n) (diagDiff (-↑δ)) := by
+         simpa [hδ] using hdcard
+       have hlen3 : 3 ∣ n - δ := by rwa [← diagDiff_card_eq_neg n δ]
+@@ -618,7 +618,7 @@
+           apply congrArg Finset.card
+           ext i
+           simp only [Finset.mem_filter, Finset.mem_range]
+-          have hdiv : (δ + i) / 3 = u + i / 3 := by lia
++          have hdiv : (δ + i) / 3 = u + i / 3 := by grind
+           have hcolor_1 : i + (u + i / 3) = u + i + i / 3 := by grind
+           have hcolor :
+               Fin.ofNat 3 (i + (δ + i) / 3) = Fin.ofNat 3 (u + i + i / 3) := by simp [hdiv, hcolor_1]
+@@ -859,22 +859,22 @@
+     intro hdz
+     let δ := d.toNat
+     have hδ : (δ : ℤ) = d := Int.toNat_of_nonneg hdz
+-    have hz0 : 0 ≤ z := by lia
++    have hz0 : 0 ≤ z := by grind
+     let u := z.toNat
+     have hu : (u : ℤ) = z := Int.toNat_of_nonneg hz0
+-    have hδu : δ = 3 * u := by lia
++    have hδu : δ = 3 * u := by grind
+     rw [← hδ, diagDiff_card_eq_nonneg, hδu]
+     exact ⟨k - u, by lia⟩
+   have s_2 : ¬0 ≤ d → 3 ∣ Finset.card (α := Fin (3 * k) × Fin (3 * k)) (diagDiff d) := by
+     intro hdz
+     let δ := (-d).toNat
+-    have hneg : 0 ≤ -d := by lia
++    have hneg : 0 ≤ -d := by grind
+     have hδ : (δ : ℤ) = -d := Int.toNat_of_nonneg hneg
+-    have hz0 : 0 ≤ -z := by lia
++    have hz0 : 0 ≤ -z := by grind
+     let u := (-z).toNat
+     have hu : (u : ℤ) = -z := Int.toNat_of_nonneg hz0
+-    have hδu : δ = 3 * u := by lia
+-    have hdneg : d = -(δ : ℤ) := by lia
++    have hδu : δ = 3 * u := by grind
++    have hdneg : d = -(δ : ℤ) := by grind
+     rw [hdneg, diagDiff_card_eq_neg, hδu]
+     exact ⟨k - u, by lia⟩
+   grind

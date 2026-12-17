@@ -23,7 +23,7 @@
  
  /-- `countedSequence p q` is the set of lists of integers for which every element is `+1` or `-1`,
  there are `p` lots of `+1` and `q` lots of `-1`.
-@@ -75,10 +76,10 @@
+@@ -75,18 +76,18 @@
  /-- An alternative definition of `countedSequence` that uses `List.Perm`. -/
  theorem mem_countedSequence_iff_perm {p q l} :
      l ∈ countedSequence p q ↔ l ~ List.replicate p (1 : ℤ) ++ List.replicate q (-1) := by
@@ -37,6 +37,16 @@
  
  @[simp]
  theorem counted_right_zero (p : ℕ) : countedSequence p 0 = {List.replicate p 1} := by
+-  ext l; simp [mem_countedSequence_iff_perm]
++  show countedSequence p 0 = {List.replicate p 1}; exact Set.ext fun l => by simp [mem_countedSequence_iff_perm]
+ 
+ @[simp]
+ theorem counted_left_zero (q : ℕ) : countedSequence 0 q = {List.replicate q (-1)} := by
+-  ext l; simp [mem_countedSequence_iff_perm]
++  show countedSequence 0 q = {List.replicate q (-1)}; exact Set.ext fun l => by simp [mem_countedSequence_iff_perm]
+ 
+ theorem mem_of_mem_countedSequence {p q} {l} (hl : l ∈ countedSequence p q) {x : ℤ} (hx : x ∈ l) :
+     x = 1 ∨ x = -1 :=
 @@ -105,41 +106,50 @@
  theorem counted_ne_nil_right {p q : ℕ} (hq : q ≠ 0) {l : List ℤ} (hl : l ∈ countedSequence p q) :
      l ≠ [] := by simp [counted_eq_nil_iff hl, hq]
@@ -292,7 +302,23 @@
        simp [field, h₄, h₅, h₆] at *
        ring
      all_goals exact ENNReal.mul_ne_top (by finiteness) (by simp [Ne, ENNReal.div_eq_top])
-@@ -361,6 +371,6 @@
+@@ -349,18 +359,18 @@
+   intro q p qp
+   have :=
+     isProbabilityMeasure_uniformOn (countedSequence_finite p q) (countedSequence_nonempty _ _)
+-  have :
+-    (uniformOn (countedSequence p q) staysPositive).toReal =
+-      ((p - q) / (p + q) : ℝ≥0∞).toReal := by
+-    rw [ballot_problem' q p qp]
++  have s_1 : HSub.hSub (α := ℝ) ↑p ↑q / HAdd.hAdd (α := ℝ) ↑p ↑q = (HSub.hSub (α := ℝ≥0∞) ↑p ↑q / HAdd.hAdd (α := ℝ≥0∞) ↑p ↑q).toReal := by
+     rw [ENNReal.toReal_div, ← Nat.cast_add, ← Nat.cast_add, ENNReal.toReal_natCast,
+       ENNReal.toReal_sub_of_le, ENNReal.toReal_natCast, ENNReal.toReal_natCast]
+     exacts [Nat.cast_le.2 qp.le, ENNReal.natCast_ne_top _]
++  have :
++    (uniformOn (countedSequence p q) staysPositive).toReal =
++      ((p - q) / (p + q) : ℝ≥0∞).toReal := by rwa [ballot_problem' q p qp]
+   rwa [ENNReal.toReal_eq_toReal_iff' (measure_lt_top _ _).ne] at this
+   simp only [Ne, ENNReal.div_eq_top, tsub_eq_zero_iff_le, Nat.cast_le, not_le,
      add_eq_zero, Nat.cast_eq_zero, ENNReal.add_eq_top, ENNReal.natCast_ne_top, or_self_iff,
      not_false_iff, and_true]
    push Not

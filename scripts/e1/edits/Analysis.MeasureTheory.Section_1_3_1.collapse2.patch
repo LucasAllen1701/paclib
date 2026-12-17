@@ -1,0 +1,79 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -346,23 +346,23 @@
+     ∀ x ∈ E i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n := by
+   intro x
+   intro hx
+-  simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
+-  -- Construct the atom index from x's membership pattern
+-  let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
+-  refine ⟨n, ?_, ?_⟩
+-  · -- Show atomMembership k k' n i = true
+-    rw [atomMembership_eq_testBit]
+-    simp only [n, atomIndexOf_testBit_E E E' x i]
+-    exact hx
+-  · -- Show x ∈ atom E E' n
+-    simp only [atom, Set.mem_ofPred_eq, n]
+-    exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
++  have s_1 : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val i.val = true), x ∈ atom E E' i_1 := by
++    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
++    refine ⟨n, ?_, ?_⟩
++    · -- Show atomMembership k k' n i = true
++      rw [atomMembership_eq_testBit]
++      simp only [n, atomIndexOf_testBit_E E E' x i]
++      exact hx
++    · -- Show x ∈ atom E E' n
++      simp only [atom, Set.mem_ofPred_eq, n]
++      exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
++  simpa [Set.mem_iUnion, Set.mem_ofPred_eq] using s_1
+ 
+ lemma e1_5 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k) :
+     ∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n, x ∈ E i := by
+   intro x
+   intro hx
+-  simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at hx
++  have hx : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val i.val = true), x ∈ atom E E' i_1 := by simpa only [Set.mem_iUnion, Set.mem_ofPred_eq] using hx
+   obtain ⟨n, hn_bit, hx_atom⟩ := hx
+   exact (hx_atom.1 i).mp hn_bit
+ 
+@@ -378,20 +378,21 @@
+     ∀ x ∈ E' i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n := by
+   intro x
+   intro hx
+-  simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
+-  let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
+-  refine ⟨n, ?_, ?_⟩
+-  · rw [atomMembership_eq_testBit]
+-    simp only [n, atomIndexOf_testBit_E' E E' x i]
+-    exact hx
+-  · simp only [atom, Set.mem_ofPred_eq, n]
+-    exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
++  have s_1 : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val (k + i.val) = true), x ∈ atom E E' i_1 := by
++    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
++    refine ⟨n, ?_, ?_⟩
++    · rw [atomMembership_eq_testBit]
++      simp only [n, atomIndexOf_testBit_E' E E' x i]
++      exact hx
++    · simp only [atom, Set.mem_ofPred_eq, n]
++      exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
++  simpa [Set.mem_iUnion, Set.mem_ofPred_eq] using s_1
+ 
+ lemma e1_7 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k') :
+     ∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n, x ∈ E' i := by
+   intro x
+   intro hx
+-  simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at hx
++  have hx : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val (k + i.val) = true), x ∈ atom E E' i_1 := by simpa only [Set.mem_iUnion, Set.mem_ofPred_eq] using hx
+   obtain ⟨n, hn_bit, hx_atom⟩ := hx
+   exact (hx_atom.2 i).mp hn_bit
+ 
+@@ -433,8 +434,7 @@
+       ∑ i : Fin k, (c i) * (EReal.indicator (E i) x) = ∑ i : Fin k', (c' i) * (EReal.indicator (E' i) x) := by
+   intro n x hx
+   have := congr_fun heq x
+-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
+-  exact this
++  grind [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+ 
+ lemma e1_9 (d : ℕ) (k : ℕ) (k' : ℕ) (E : Fin k → Set (EuclideanSpace' d)) (E' : Fin k' → Set (EuclideanSpace' d)) :
+     ∀ n : Fin (2^(k+k')), ∀ x ∈ atom E E' n, ∀ i : Fin k,
