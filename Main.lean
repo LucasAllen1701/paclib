@@ -444,6 +444,38 @@ unsafe def shapeMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
+
+/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/ProofAU.lean`). -/
+unsafe def proofauMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mod : Option Name := none
+  let mut decls : Array Name := #[]
+  let mut minSize := 40
+  let mut maxSize := 4000
+  let mut maxPairs := 3000
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--min" :: n :: tl => minSize := n.toNat!; rest := tl
+    | "--max" :: n :: tl => maxSize := n.toNat!; rest := tl
+    | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o
+      else if mod.isNone then mod := some (modName o) else decls := decls.push o.toName
+      rest := tl
+    | [] => break
+  let (some outF, some m) := (out, mod)
+    | IO.eprintln "usage: lake exe paclib proofau --out FILE [-Dopt=v] MODULE DECL..."; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← ProofAU.run path m opts decls minSize maxSize maxPairs
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -453,4 +485,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "census" :: rest => censusMain rest
   | "cuts" :: rest => cutsMain rest
   | "shape" :: rest => shapeMain rest
+  | "proofau" :: rest => proofauMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1
