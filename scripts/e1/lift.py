@@ -3,7 +3,8 @@ the owner's rule of 2026-12-16; steps that only contain an `obtain` are left as 
 
 For each such step (from `paclib shape`), with the variables and hypotheses its proof uses:
 
-* skip it when it uses more than 4 (instances not counted), when its proof is only `exact f …` of
+* skip it when it uses more than E1_LIFT_CAP (default 8, approved 2026-12-16; instances and type
+  variables not counted; type variables become implicit binders), when its proof is only `exact f …` of
   a theorem of the same file (a restatement), or when a name it needs is inaccessible;
 * first ask `exact?` for an existing lemma: if one proves it, the step's proof becomes that call
   (`by exact …`) and no lemma is made;
@@ -38,9 +39,18 @@ def decl_start(src, pos):
     return a
 
 
+CAP = int(os.environ.get("E1_LIFT_CAP", "8"))
+
+
+def is_tyvar(b):
+    return not b["prop"] and not b["inst"] and re.match(r"(Type|Sort)\b", b["type"].strip()) is not None
+
+
 def binder_text(b):
     if b["inst"]:
         return f"[{b['type']}]"
+    if is_tyvar(b) and b["accessible"]:
+        return f"{{{b['name']} : {b['type']}}}"
     if not b["accessible"]:
         return f"(_ : {b['type']})"
     return f"({b['name']} : {b['type']})"
@@ -130,7 +140,7 @@ def round_(mod, wp, n0, done, log, use_search):
                 pre.append(f"have {b['name']} : {b['type']} := {done['steps'][lk]}")
             else:
                 keep.append(b)
-        if len([b for b in keep if not b["inst"]]) > 4:
+        if len([b for b in keep if not b["inst"] and not is_tyvar(b)]) > CAP:
             continue
         if any(not b["accessible"] and not b["prop"] and not b["inst"] for b in keep):
             continue
@@ -151,6 +161,13 @@ def round_(mod, wp, n0, done, log, use_search):
             pat = r"(?<![\w.'])" + re.escape(nm) + r"(?![\w'₀-₉])"
             return re.search(pat, c["type"] + "\n" + body + "\n" + "\n".join(pre)) or any(re.search(pat, o["type"]) for o in others)
         keep = [b for b in keep if b["inst"] or not b["accessible"] or mentioned(b["name"], [o for o in keep if o is not b])]
+        # the statement as the author wrote it, when the step has one (approved 2026-12-16)
+        hdr = src[c["range"][0]:c["proof"][0]].decode()
+        m = re.match(r"\s*have\s+[^\s:]+\s*((?:\([^)]*\)\s*|\{[^}]*\}\s*)*):\s*(.*?)\s*:=\s*$", hdr, re.S)
+        if m and not m.group(1).strip() and m.group(2).strip() and \
+                (c["decl"], c["line"], m.group(2).strip()) not in done:
+            # (tried and reverted before: fall back to the printed statement)
+            c = dict(c, type=m.group(2).strip(), printed=c["type"])
         cands.append(dict(c, binders=keep, pre=pre, body=body, shallow=shallow))
     names = {(c["decl"], src[c["range"][0]:c["proof"][0]].decode().split(":")[0].split()[-1]) for c in cands}
     cands = [c for c in cands if not any(b["prop"] and (c["decl"], b["name"]) in names for b in c["binders"])]
@@ -180,7 +197,7 @@ def round_(mod, wp, n0, done, log, use_search):
             edits.append(dict(start=by_key[k][1], end=by_key[k][1], text=text, group=name,
                               rec=dict(lemma=name, decl=c["decl"], line=c["line"], type=c["type"], result="lemma")))
         name = by_key[k][0]
-        call = " ".join([name] + [arg_text(b) for b in c["binders"] if not b["inst"]])
+        call = " ".join([name] + [arg_text(b) for b in c["binders"] if not b["inst"] and not is_tyvar(b)])
         edits.append(dict(start=c["proof"][0], end=c["proof"][1], text=call.encode(), group=name,
                           rec=dict(lemma=name, decl=c["decl"], line=c["line"], type=c["type"], result="use", call=call,
                                    step=src[c["range"][0]:hdr_end].decode().split(":")[0].split()[-1])))
@@ -211,9 +228,11 @@ def main():
     src = open(wp, "rb").read()
     n = 1 + max([int(x) for x in re.findall(rb"\blemma e1_(\d+)", src)] or [0])
     done, log = {}, []
-    for _ in range(a.rounds):
+    for i in range(a.rounds):
         k, n = round_(a.mod, wp, n, done, log, not a.no_search)
-        if k == 0:
+        # a second round always runs: steps whose source-text statement was reverted are tried
+        # again with the printed statement
+        if k == 0 and i >= 1:
             break
     os.makedirs(OUT, exist_ok=True)
     json.dump(log, open(f"{OUT}/{a.mod}.json", "w"), indent=1, ensure_ascii=False)

@@ -454,6 +454,7 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
   let mut minSize := 40
   let mut maxSize := 4000
   let mut maxPairs := 3000
+  let mut top := false
   let mut rest := args
   while !rest.isEmpty do
     match rest with
@@ -461,6 +462,7 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
     | "--min" :: n :: tl => minSize := n.toNat!; rest := tl
     | "--max" :: n :: tl => maxSize := n.toNat!; rest := tl
     | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
+    | "--top" :: tl => top := true; rest := tl
     | o :: tl =>
       if o.startsWith "-D" then opts := parseOpt opts o
       else if mod.isNone then mod := some (modName o) else decls := decls.push o.toName
@@ -471,7 +473,7 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
   let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let j ← ProofAU.run path m opts decls minSize maxSize maxPairs
+  let j ← ProofAU.run path m opts decls minSize maxSize maxPairs top
   IO.FS.writeFile outF j.pretty
   IO.println s!"{m}: done"
   return 0

@@ -309,6 +309,11 @@ structure Result where
   holeSizes : Array (Nat × Nat) := #[]
   /-- for each hypothesis, the one call that proves it in each sibling -/
   hypCalls : Array (Option String × Option String) := #[]
+  /-- the generalised statement, and the lemma constants of the generalised proof -/
+  lt : Expr := default
+  lemmas : Array Name := #[]
+  /-- a one-call tactic proof of the statement (`intros; grind [L]`), if found -/
+  lemmaProof : Option String := none
 deriving Inhabited
 
 /-- Does the printed statement elaborate back to `t`? -/
@@ -325,13 +330,19 @@ def roundTrip (stmt : String) (t : Expr) : MetaM Bool := do
       isDefEq e t
     catch _ => return false
 
+/-- Run `x`, returning `d` on any exception, heartbeat and recursion limits included; the Meta
+state is restored after a failure. -/
+def safely {α : Type} (x : MetaM α) (d : α) : MetaM α := do
+  let saved ← saveState
+  tryCatchRuntimeEx x (fun _ => do saved.restore; pure d)
+
 /-- The first of `rfl`, `decide`, `simp`, `grind` that proves `t`, if any. -/
 def oneCall (t : Expr) : MetaM (Option String) := do
   let tacs : List (String × TermElabM Syntax) := [
     ("rfl", `(tactic| rfl)), ("decide", `(tactic| decide)),
     ("simp", `(tactic| simp)), ("grind", `(tactic| grind))]
   for (nm, mk) in tacs do
-    let ok ← withTheReader Core.Context (fun c => { c with maxHeartbeats := 100000 * 1000 }) <|
+    let ok ← safely (d := false) <| withTheReader Core.Context (fun c => { c with maxHeartbeats := 100000 * 1000 }) <|
       withCurrHeartbeats <| (do
         let saved ← saveState
         try
@@ -344,6 +355,36 @@ def oneCall (t : Expr) : MetaM (Option String) := do
           pure ok
         catch _ => saved.restore; pure false)
     if ok then return some nm
+  return none
+
+/-- Does the tactic text `s` prove `t`? -/
+def tryTacStr (t : Expr) (s : String) (hb : Nat := 100000) : MetaM Bool := do
+  let .ok stx := Parser.runParserCategory (← getEnv) `tactic s | return false
+  safely (d := false) <| withTheReader Core.Context (fun c => { c with maxHeartbeats := hb * 1000 }) <|
+    withCurrHeartbeats <| (do
+      let saved ← saveState
+      try
+        let mv ← mkFreshExprMVar t
+        let gs ← (Term.withoutErrToSorry do
+          Tactic.run mv.mvarId! (Tactic.evalTactic stx)).run'
+        let ok := gs.isEmpty && !(← instantiateMVars mv).hasSyntheticSorry
+        saved.restore
+        pure ok
+      catch _ => saved.restore; pure false)
+
+/-- A one-call proof of the generalised statement: `intros; grind [L]` (then `simp [L]`,
+`grind`), with the lemma list pruned. Route (b) of SPEC §8. -/
+def lemmaProofOf (t : Expr) (ls : Array Name) : MetaM (Option String) := do
+  let mk (tac : String) (ls : Array Name) : String :=
+    let items := ls.toList.map (fun n => "_root_." ++ n.toString)
+    s!"intros; {tac}{if items.isEmpty then "" else " [" ++ ", ".intercalate items ++ "]"}"
+  for tac in ["grind", "simp"] do
+    if ← tryTacStr t (mk tac ls) then
+      let mut keep := ls
+      for l in ls do
+        let fewer := keep.filter (· != l)
+        if ← tryTacStr t (mk tac fewer) then keep := fewer
+      return some (mk tac keep)
   return none
 
 def withPPProofs {α : Type} (k : MetaM α) : MetaM α :=
@@ -424,18 +465,25 @@ def runPair (c1 c2 : Cand) : MetaM (Option Result) := do
     -- shared structure, less the hypotheses each sibling still has to prove
     let shared := (esize g).toFloat - maxHyp.toFloat
     let score := shared / (1.0 + st.holes.size.toFloat)
+    let lt ← if ok then mkForallFVars xs gt (usedLetOnly := false) else pure default
+    let env ← getEnv
+    let lemmas := if ok then Census.lemmaConstsDeep env g else #[]
     return some { d1 := c1.decl, d2 := c2.decl, size1 := c1.size, size2 := c2.size, holes := st.holes,
                   statement := tk stmt 3000, ok, err, score, values := vals, roundTrip := rt, maxHyp,
-                  siblingsOk := sibOk, holeSizes }
+                  siblingsOk := sibOk, holeSizes, lt, lemmas }
 
-def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : Nat) :
-    MetaM Json := do
+def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : Nat)
+    (top : Bool := false) : MetaM Json := do
   let lctxRef ← IO.mkRef ({} : LocalContext)
   let out ← IO.mkRef (#[] : Array Cand)
   for d in decls do
     let some ci := env.find? d | throwError s!"unknown {d}"
     let some v := Census.valueOf ci | throwError s!"no value for {d}"
-    collect env lctxRef d minSize maxSize out v
+    if top then
+      -- whole theorems only: sibling theorems anti-unified as wholes
+      out.modify (·.push { decl := d, e := v, type := ci.type, size := esize v,
+                           key := Census.headKey env ci.type })
+    else collect env lctxRef d minSize maxSize out v
   let cands ← out.get
   let lctx ← lctxRef.get
   withLCtx lctx {} do
@@ -470,8 +518,8 @@ def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : 
           -- each pair starts from the same Meta state, so caches do not pile up across pairs
           let saved ← saveState
           try
-            if let some r ← withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 })
-                (withCurrHeartbeats (runPair c1 c2)) then
+            if let some r ← safely (withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 })
+                (withCurrHeartbeats (runPair c1 c2))) none then
               if r.ok then
                 -- keep only the best per statement as we go
                 let r := { r with values := r.values, holes := r.holes.filter (·.isProp) }
@@ -502,8 +550,11 @@ def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : 
         if h.isProp then
           -- a hypothesis whose own proof is long is not one call
           if esize h.v1 5001 > 5000 || esize h.v2 5001 > 5000 then calls := calls.push (none, none)
-          else calls := calls.push (← oneCall h.t1, ← oneCall h.t2)
-      rs := rs.set! i { r with hypCalls := calls }
+          else calls := calls.push (← safely (oneCall h.t1) none, ← safely (oneCall h.t2) none)
+      let allOne := calls.all fun (a, b) => a.isSome && b.isSome
+      let lp ← if allOne && r.roundTrip then safely (lemmaProofOf r.lt r.lemmas) none
+        else pure none
+      rs := rs.set! i { r with hypCalls := calls, lemmaProof := lp }
     let js := rs.map fun r => Json.mkObj [
       ("d1", toJson r.d1.toString), ("d2", toJson r.d2.toString), ("size1", toJson r.size1),
       ("size2", toJson r.size2), ("holes", toJson r.values.size),
@@ -512,6 +563,7 @@ def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : 
       ("maxHyp", toJson r.maxHyp), ("siblingsOk", toJson r.siblingsOk),
       ("holeSizes", toJson (r.holeSizes.map fun (a, b) => [a, b])),
       ("hypCalls", toJson (r.hypCalls.map fun (a, b) => [a.getD "-", b.getD "-"])),
+      ("lemmaProof", toJson r.lemmaProof),
       ("values", Json.arr (r.values.map fun (a, b, t, p) =>
         Json.mkObj [("v1", toJson a), ("v2", toJson b), ("type", toJson t), ("prop", toJson p)]))]
     return Json.mkObj [("candidates", toJson cands.size), ("pairs", toJson tried),
@@ -519,9 +571,9 @@ def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : 
 
 /-- Elaborate the file and anti-unify proof subterms of the given theorems. -/
 def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array Name)
-    (minSize maxSize maxPairs : Nat) : IO Json := do
+    (minSize maxSize maxPairs : Nat) (top : Bool := false) : IO Json := do
   let src ← IO.FS.readFile path
-  let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat) |>.set `pp.maxSteps (4000 : Nat)
+  let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat) |>.set `pp.maxSteps (4000 : Nat) |>.set `maxRecDepth (20000 : Nat)
   let inputCtx := Parser.mkInputContext src path.toString
   let (header, parserState, messages) ← Parser.parseHeader inputCtx
   let (env, messages) ← processHeader header opts messages inputCtx (trustLevel := 1024)
@@ -535,13 +587,19 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array
     if done then break
   let env := st.commandState.env
   -- resolve the names given (short names are looked up under every namespace)
+  -- no names given: every theorem of the file (lifted `e1_` lemmas left out)
+  let decls := if !decls.isEmpty then decls else
+    env.constants.map₂.foldl (init := #[]) fun acc n ci =>
+      -- written in the file (it has a source range): not `injEq` and other generated theorems
+      if ci matches .thmInfo _ && !n.isInternal && !(n.toString.splitOn ".e1_").length > 1 &&
+          !n.toString.startsWith "e1_" && (declRangeExt.find? env n).isSome then acc.push n else acc
   let full := decls.map fun d =>
     if env.contains d then d else
       (env.constants.map₂.foldl (init := none) fun acc n _ =>
         if acc.isNone && n.toString.endsWith ("." ++ d.toString) then some n else acc).getD d
   let coreCtx : Core.Context := { fileName := path.toString, fileMap := default, options := opts,
-                                  maxHeartbeats := 400000 * 1000 }
-  let (j, _) ← ((runAll env full minSize maxSize maxPairs).run' {} {}).toIO coreCtx { env }
+                                  maxHeartbeats := 400000 * 1000, maxRecDepth := 20000 }
+  let (j, _) ← ((runAll env full minSize maxSize maxPairs top).run' {} {}).toIO coreCtx { env }
   return j
 
 end Paclib.ProofAU

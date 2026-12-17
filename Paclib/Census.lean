@@ -493,14 +493,37 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
     IO (Option String) := do
   try
     ctx.runMetaM lctx do
-      let full ← withOptions (fun o => o.setBool `pp.proofs true |>.setBool `pp.mvars mvars) do
-        return (← ppExpr e).pretty 100000
-      let el ← withOptions (fun o => o.setBool `pp.proofs false |>.setBool `pp.mvars mvars) do
-        return (← ppExpr e).pretty 100000
-      -- shown proofs are used unless they name auxiliary declarations or are long
-      if !hasAuxNames full && full.length ≤ el.length + 60 then return some full
-      let t := fillProofs el
-      return if hasAuxNames t then none else some t
+      let render (extra : Options → Options) : MetaM (Option String) := do
+        let full ← withOptions (fun o => extra (o.setBool `pp.proofs true |>.setBool `pp.mvars mvars)) do
+          return (← ppExpr e).pretty 100000
+        let el ← withOptions (fun o => extra (o.setBool `pp.proofs false |>.setBool `pp.mvars mvars)) do
+          return (← ppExpr e).pretty 100000
+        -- shown proofs are used unless they name auxiliary declarations or are long
+        if !hasAuxNames full && full.length ≤ el.length + 60 then return some full
+        let t := fillProofs el
+        return if hasAuxNames t then none else some t
+      -- the printed text must elaborate back to `e` (approved 2026-12-16: print coercions
+      -- explicitly where the default printing does not round-trip)
+      let roundTrips (s : String) : MetaM Bool := withoutModifyingState do
+        match Parser.runParserCategory (← getEnv) `term s with
+        | .error _ => return false
+        | .ok stx =>
+          try
+            let e' ← (do
+              let x ← Term.elabTerm stx none
+              Term.synthesizeSyntheticMVarsNoPostponing
+              instantiateMVars x).run'
+            if e'.hasExprMVar then return false
+            isDefEq e' e
+          catch _ => return false
+      let some b ← render id | return none
+      if e.hasMVar || (← IO.getEnv "PACLIB_NO_ROUNDTRIP").isSome then return some b
+      if ← roundTrips b then return some b
+      for f in [fun (o : Options) => o.setBool `pp.coercions false,
+                fun (o : Options) => o.setBool `pp.analyze true] do
+        if let some t ← render f then
+          if ← roundTrips t then return some t
+      return some b
   catch _ => return none
 
 /-- One line, proofs shown: for text that is pasted back into a file. -/
@@ -735,6 +758,34 @@ def oneCall (items : Array String) : Bool :=
     !((t.splitOn ";").length > 1) && !((t.splitOn "<;>").length > 1) && !((t.splitOn "\n").length > 1 && w != "simp" && w != "grind" && w != "rw" && w != "norm_num" && w != "simp_all") &&
     automation.contains w && (if w == "exact" || w == "apply" || w == "refine" || w == "use" then t.length ≤ 106 else true))
 
+/-- Words whose argument is a proof term (the owner's decisions, 2026-12-16/17: a `refine`/`exact`
+term with `(by …)` sub-terms of one call each is one call, however long). -/
+def termWords : List String := ["exact", "refine", "refine'", "apply", "use", "exists", "exacts"]
+
+mutual
+/-- Every `by` block inside `stx` (outermost ones) is one call. -/
+partial def nestedBysOk (src : String) (stx : Syntax) : Bool :=
+  if stx.getKind == ``Lean.Parser.Term.byTactic then oneCallStx src (mainSeq stx)
+  else stx.getArgs.all (nestedBysOk src)
+
+/-- One call, read from the syntax: `oneCall`, or one `exact`/`refine`/… term (after optional
+`intro`s) whose `by` sub-terms are each one call. -/
+partial def oneCallStx (src : String) (items : Array Syntax) : Bool :=
+  let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+  if oneCall (items.map text) then true else
+  let rest := items.filter fun it =>
+    let w := firstWord (text it)
+    !(w == "intro" || w == "rintro" || w == "intros")
+  match rest with
+  | #[it] =>
+    termWords.contains (firstWord (text it)) &&
+      it.getKind != `Lean.Parser.Tactic.«tactic_<;>_» && it.getArgs.all (nestedBysOk src)
+  | _ => false
+end
+
+/-- A term proof (`:= t`) is one call when its `by` sub-terms are. -/
+def termProofOk (src : String) (p : Syntax) : Bool := nestedBysOk src p
+
 /-- Tactics that split the goal into cases (the owner's amendment: a split whose every arm is
 one call counts as one call). -/
 def splitWords : List String :=
@@ -750,6 +801,22 @@ def splitThenCall (t : String) : Bool :=
   parts.length ≥ 2 &&
     (parts.dropLast.all fun p => splitWords.contains (firstWord p) && !((p.splitOn ";").length > 1)) &&
     oneCall #[parts.getLast!]
+
+/-- An arm: steps (each with a one-call proof), then one call. -/
+def armChainOk (src : String) (items : Array Syntax) : Bool :=
+  let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+  match items.back? with
+  | none => false
+  | some lst =>
+    oneCallStx src #[lst] &&
+      (items.pop.all fun it =>
+        let w := firstWord (text it)
+        if w == "have" || w == "obtain" || isStepStx it then
+          match afterAssign? it with
+          | some p => if p.getKind == ``Lean.Parser.Term.byTactic then oneCallStx src (mainSeq p)
+                      else termProofOk src p
+          | none => false
+        else w == "intro" || w == "rintro" || w == "set" || w == "let")
 
 /-- A split tactic with `| c => …` arms, each arm one call. -/
 def splitArmsOneCall (src : String) (it : Syntax) : Bool :=
@@ -767,13 +834,15 @@ def splitArmsOneCall (src : String) (it : Syntax) : Bool :=
       | none => false
     | some sq =>
       let items := (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
-      oneCall (items.map fun it => ((rangeOf it).map fun (x, y) => slice src x y).getD "")
+      -- steps that use `ih` or the constructor's arguments sit inside their arm (2026-12-16)
+      armChainOk src items
 
 /-- A bullet `· tac…` whose body is one call. -/
 def bulletOneCall (src : String) (it : Syntax) : Bool :=
   let t := trimS (((rangeOf it).map fun (a, b) => slice src a b).getD "")
   (t.startsWith "·" || t.startsWith ". ") &&
-  (oneCall (seqItems src it) || (seqItems src it).size == 1 && splitThenCall (seqItems src it)[0]!)
+  (oneCall (seqItems src it) || (seqItems src it).size == 1 && splitThenCall (seqItems src it)[0]! ||
+    armChainOk src (mainSeq it))
 
 def stepProofOk (src : String) (stx : Syntax) : Bool :=
   match afterAssign? stx with
@@ -781,12 +850,12 @@ def stepProofOk (src : String) (stx : Syntax) : Bool :=
   | some p =>
     if p.getKind == ``Lean.Parser.Term.byTactic then
       let items := seqItems src p
-      oneCall items || (items.size == 1 && splitThenCall items[0]!) ||
+      oneCall items || oneCallStx src (mainSeq p) || (items.size == 1 && splitThenCall items[0]!) ||
         (items.size == 1 && (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented) p)[0]?.any
           (fun sq => sq[0].getSepArgs.size == 1 && splitArmsOneCall src sq[0].getSepArgs[0]!))
-    else match rangeOf p with
+    else (match rangeOf p with
       | some (a, b) => (slice src a b).length ≤ 100
-      | none => false
+      | none => false) || termProofOk src p
 
 /-! ## Driver -/
 
@@ -876,9 +945,9 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           else if last then
             let lastOk := if w == "show" then
                 (match afterAssign? it <|> (findNodes (fun s => s.getKind == ``Lean.Parser.Term.byTactic) it)[0]? with
-                 | some p => p.getKind != ``Lean.Parser.Term.byTactic || oneCall (seqItems src p)
+                 | some p => p.getKind != ``Lean.Parser.Term.byTactic || oneCallStx src (mainSeq p)
                  | none => true)
-              else oneCall #[items[i]!]
+              else oneCallStx src #[it]
             if !lastOk then ok := false; if why == "" then why := "final step not one call"
           else
             ok := false; if why == "" then why := s!"non-step tactic `{w}`"
