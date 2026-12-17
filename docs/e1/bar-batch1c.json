@@ -1,0 +1,1119 @@
+{
+ "rows": [
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 14,
+   "hform0": 2,
+   "hform": 13,
+   "nested": 0,
+   "lemmas": 6,
+   "uses": 8,
+   "lines0": 194,
+   "lines": 172,
+   "chars0": 7818,
+   "chars": 9432,
+   "steps0": 36,
+   "steps": 61,
+   "cuts": 0,
+   "obtainsNested0": 0,
+   "obtainsNested": 0,
+   "inlined": 0,
+   "gold": 1,
+   "goldHit": 0
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 72,
+   "hform0": 14,
+   "hform": 46,
+   "nested": 108,
+   "lemmas": 21,
+   "uses": 26,
+   "lines0": 1128,
+   "lines": 1092,
+   "chars0": 42353,
+   "chars": 48880,
+   "steps0": 115,
+   "steps": 111,
+   "cuts": 29,
+   "obtainsNested0": 0,
+   "obtainsNested": 0,
+   "inlined": 2,
+   "gold": 1,
+   "goldHit": 0
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 87,
+   "hform0": 5,
+   "hform": 36,
+   "nested": 49,
+   "lemmas": 21,
+   "uses": 23,
+   "lines0": 1343,
+   "lines": 1313,
+   "chars0": 65139,
+   "chars": 78556,
+   "steps0": 137,
+   "steps": 230,
+   "cuts": 102,
+   "obtainsNested0": 5,
+   "obtainsNested": 3,
+   "inlined": 6,
+   "gold": 3,
+   "goldHit": 0
+  },
+  {
+   "module": "Analysis.MeasureTheory.Notation",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 6,
+   "hform0": 0,
+   "hform": 4,
+   "nested": 4,
+   "lemmas": 0,
+   "uses": 0,
+   "lines0": 255,
+   "lines": 250,
+   "chars0": 10672,
+   "chars": 10906,
+   "steps0": 31,
+   "steps": 35,
+   "cuts": 0,
+   "obtainsNested0": 1,
+   "obtainsNested": 1,
+   "inlined": 0
+  },
+  {
+   "module": "Archive.Imo.Imo2019Q2",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 40,
+   "hform0": 11,
+   "hform": 28,
+   "nested": 0,
+   "lemmas": 3,
+   "uses": 3,
+   "lines0": 585,
+   "lines": 620,
+   "chars0": 24393,
+   "chars": 30257,
+   "steps0": 29,
+   "steps": 73,
+   "cuts": 6,
+   "obtainsNested0": 0,
+   "obtainsNested": 0,
+   "inlined": 0
+  },
+  {
+   "module": "Archive.Imo.Imo2024Q5",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 54,
+   "hform0": 12,
+   "hform": 33,
+   "nested": 13,
+   "lemmas": 2,
+   "uses": 2,
+   "lines0": 1050,
+   "lines": 1013,
+   "chars0": 45725,
+   "chars": 47797,
+   "steps0": 61,
+   "steps": 79,
+   "cuts": 14,
+   "obtainsNested0": 0,
+   "obtainsNested": 0,
+   "inlined": 0,
+   "gold": 2,
+   "goldHit": 0
+  },
+  {
+   "module": "Archive.Wiedijk100Theorems.BallotProblem",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 28,
+   "hform0": 9,
+   "hform": 16,
+   "nested": 0,
+   "lemmas": 3,
+   "uses": 3,
+   "lines0": 366,
+   "lines": 376,
+   "chars0": 16339,
+   "chars": 20457,
+   "steps0": 15,
+   "steps": 37,
+   "cuts": 5,
+   "obtainsNested0": 2,
+   "obtainsNested": 0,
+   "inlined": 2
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 60,
+   "hform0": 1,
+   "hform": 33,
+   "nested": 19,
+   "lemmas": 12,
+   "uses": 12,
+   "lines0": 1124,
+   "lines": 1090,
+   "chars0": 42287,
+   "chars": 51444,
+   "steps0": 110,
+   "steps": 166,
+   "cuts": 54,
+   "obtainsNested0": 5,
+   "obtainsNested": 4,
+   "inlined": 0,
+   "gold": 1,
+   "goldHit": 0
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "done": true,
+   "elabErrors": 0,
+   "changed": 0,
+   "tactic": 73,
+   "hform0": 0,
+   "hform": 41,
+   "nested": 12,
+   "lemmas": 26,
+   "uses": 27,
+   "lines0": 1201,
+   "lines": 1196,
+   "chars0": 51849,
+   "chars": 65896,
+   "steps0": 164,
+   "steps": 249,
+   "cuts": 17,
+   "obtainsNested0": 86,
+   "obtainsNested": 65,
+   "inlined": 0,
+   "gold": 3,
+   "goldHit": 0
+  }
+ ],
+ "totals": {
+  "gateFail": 0,
+  "tactic": 420,
+  "hform": 237,
+  "lemmas": 88,
+  "uses": 96,
+  "lines0": 7052,
+  "lines": 6950,
+  "chars0": 298757,
+  "chars": 354193,
+  "steps0": 662,
+  "steps": 980,
+  "cuts": 227,
+  "obtainsNested0": 99,
+  "obtainsNested": 73,
+  "inlined": 10,
+  "gold": 10,
+  "goldHit": 0,
+  "nested": 205,
+  "hform0": 52
+ },
+ "lemmas": [
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_1",
+   "statement": "∀ (y1 y2 : ℕ), (2 ^ y2).Coprime y1 → (∀ {m n : ℕ}, m.Coprime n → (σ 1) (m * n) = (σ 1) m * (σ 1) n) → (σ 1) (2 ^ y2 * y1) = (2 ^ (y2 + 1) - 1) * (σ 1) y1",
+   "route": "b-grind",
+   "call": "grind [_root_.ArithmeticFunction.sigma_one_apply_prime_pow, _root_.Nat.geomSum_eq, _root_.Nat.prime_two]",
+   "instances": [
+    [
+     "Euclid",
+     "chain2",
+     45
+    ],
+    [
+     "Euler",
+     "chain2",
+     103
+    ]
+   ],
+   "uses": 2,
+   "result": "kept, used 2 times",
+   "round": 1
+  },
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_2",
+   "statement": "∀ (y1 y2 : ℕ), y2.divisors = {1, y2} → y1 ∣ y2 → y1 ∈ y2.divisors",
+   "route": "a",
+   "call": "grind [_root_.Nat.one_mem_divisors]",
+   "instances": [
+    [
+     "divisors_eq_pair_iff_prime",
+     "have",
+     75
+    ],
+    [
+     "Euler",
+     "have",
+     152
+    ]
+   ],
+   "uses": 2,
+   "result": "kept, used 2 times",
+   "round": 1
+  },
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_3",
+   "statement": "n.divisors = {1, n} → ∀ (m : ℕ), m ∣ n → m = 1 ∨ m = n",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_4",
+   "statement": "1 ≤ multiplicity 2 N → 0 < padicValNat 2 N",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_7",
+   "statement": "(2 ^ (k + 1) - 1) * x + (2 ^ (k + 1) - 1) * m = (2 ^ (k + 1) - 1) * (σ 1) x → (2 ^ (k + 1) - 1) * (σ 1) x = (2 ^ (k + 1) - 1) * (x + m)",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "CaseStudies.EuclidEuler.Original",
+   "lemma": "e1_10",
+   "statement": "∀ s ∈ x.divisors, s ≠ 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_1",
+   "statement": "∀ (v : V) (this : G.Adj apex v), v ≠ apex",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_2",
+   "statement": "∀ (S : Finset V) (hScard : S.card = 5) (hapex_notin : apex ∉ S) (hstar_1 : ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0), hasMonoStar G color 0 5",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_3",
+   "statement": "∀ (S : Finset V) (hy_in : ∀ y ∈ blueNeighbors color, y ∈ G.neighborFinset apex ∧ color s(apex, y) = 0) (hy'_h1 : ∀ y ∈ S, y ∈ blueNeighbors color), ∀ ⦃y : V⦄, y ∈ S → G.Adj apex y ∧ color s(apex, y) = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_4",
+   "statement": "∀ (S : Finset V) (hSsubset : S ⊆ blueNeighbors color), ∀ (y : V) (hy : y ∈ S), y ∈ blueNeighbors color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_5",
+   "statement": "∀ (y : V) (hy' : y ∈ blueNeighbors color), y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_6",
+   "statement": "∀ (hle : ¬(blueNeighbors color).card ≤ 4), 5 ≤ (blueNeighbors color).card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_21",
+   "statement": "¬(blueNeighbors color).card ≤ 4 → False",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_7",
+   "statement": "∀ v ∈ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_8",
+   "statement": "∀ v ∉ G.neighborFinset apex, v ∈ {v ∈ G.neighborFinset apex | ¬color s(apex, v) = 0} ↔ v ∈ redNeighbors color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_9",
+   "statement": "∀ v ∈ redBlock1 color, v ∈ redBlock1A1 color ∪ redBlock1B1 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_10",
+   "statement": "∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1A1 color → v ∈ redBlock1 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_11",
+   "statement": "∀ v ∈ redBlock1A1 color ∪ redBlock1B1 color, v ∈ redBlock1B1 color → v ∈ redBlock1 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_12",
+   "statement": "∀ v ∈ redBlock2 color, v ∈ redBlock2A2 color ∪ redBlock2B2 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_13",
+   "statement": "∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2A2 color → v ∈ redBlock2 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_14",
+   "statement": "∀ v ∈ redBlock2A2 color ∪ redBlock2B2 color, v ∈ redBlock2B2 color → v ∈ redBlock2 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_15",
+   "statement": "∀ ⦃a : V⦄, a ∈ redBlock1A1 color → a ∉ redBlock1B1 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_16",
+   "statement": "∀ ⦃a : V⦄, a ∈ redBlock2A2 color → a ∉ redBlock2B2 color",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_17",
+   "statement": "∀ v ∈ redBlock1A1 color, ∃ i, G.Adj apex (A1 i) ∧ color s(apex, A1 i) = 1",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_18",
+   "statement": "∀ v ∈ redBlock2A2 color, ∃ i, G.Adj apex (A2 i) ∧ color s(apex, A2 i) = 1",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_19",
+   "statement": "(∃ y ∈ T, color s(A2 i, y) = 1) → hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.Misc.erdos_613",
+   "lemma": "e1_20",
+   "statement": "∀ {y}, y ∈ T → G.Adj (A2 i) y",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_1",
+   "statement": "∀ (i : Fin k), LebesgueMeasurable (E i) ∧ a * c i ≥ 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_2",
+   "statement": "∀ (i : Fin k), LebesgueMeasurable (E i)",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 3
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_3",
+   "statement": "∀ ⦃a : X⦄, a ∈ atom E E' i → a ∉ atom E E' j",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_4",
+   "statement": "∀ x ∈ E i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_5",
+   "statement": "∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n, x ∈ E i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_6",
+   "statement": "∀ x ∈ E' i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_7",
+   "statement": "∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n, x ∈ E' i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_8",
+   "statement": "∀ n : Fin (2^(k+k')), ∀ x ∈ atom E E' n,\n      ∑ i : Fin k, (c i) * (EReal.indicator (E i) x) = ∑ i : Fin k', (c' i) * (EReal.indicator (E' i) x)",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_9",
+   "statement": "∀ n : Fin (2^(k+k')), ∀ x ∈ atom E E' n, ∀ i : Fin k,\n      (x ∈ E i) ↔ atomMembership k k' n i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_16",
+   "statement": "∀ (x : EuclideanSpace' d) (i : Fin k) (h_term_pos : c i * EReal.indicator (E i) x > 0) (h_sum_nonneg : ∀ (j : Fin k), 0 ≤ c j * EReal.indicator (E j) x), 0 < ∑ j : Fin k, c j * EReal.indicator (E j) x",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_17",
+   "statement": "∀ (x : EuclideanSpace' d), ∀ j, 0 ≤ c j * EReal.indicator (E j) x",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_18",
+   "statement": "∀ (x : EuclideanSpace' d) (i : Fin k) (hc : c i > 0) (hi : x ∈ E i), c i * EReal.indicator (E i) x > 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_19",
+   "statement": "∀ (i : Fin k) (hc : ¬c i > 0), c i = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_20",
+   "statement": "∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x}",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_21",
+   "statement": "∀ (x : EuclideanSpace' d),\n  x ∈ {x | f x ≠ g x} ∨ x ∈ {x | g x ≠ h x} →\n    ∃ i,\n      x ∈\n        match i with\n        | 0 => {x | f x ≠ g x}\n        | 1 => {x | g x ≠ h x}\n        | x => ∅",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_22",
+   "statement": "∀ (m : Fin (2 ^ k)) (hm_ne : m ≠ n), x ∉ singleAtom E m",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_23",
+   "statement": "n ∉ Finset.univ → atomValue c n * (singleAtom E n).indicator' x = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_24",
+   "statement": "∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, ↑(max (v x_1) 0) * EReal.indicator (A x_1) x = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_25",
+   "statement": "∀ (x : EuclideanSpace' d) (hlhs_1 : (∑ i, v i • (A i).indicator') x = 0), f x = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_26",
+   "statement": "∀ (x : EuclideanSpace' d) (hlhs_1_1 : ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0), (∑ i, v i • (A i).indicator') x = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Analysis.MeasureTheory.Section_1_3_1",
+   "lemma": "e1_27",
+   "statement": "∀ (x : EuclideanSpace' d) (hx_in : ∀ (j : Fin n), x ∉ A j), ∀ x_1 ∈ Finset.univ, v x_1 * (A x_1).indicator' x = 0",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Imo.Imo2019Q2",
+   "lemma": "e1_1",
+   "statement": "cfg.B ∉ line[ℝ, cfg.C, cfg.B] → False",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Imo.Imo2019Q2",
+   "lemma": "e1_2",
+   "statement": "∀ (hA₂A₁_1 : ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]), cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁]",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Imo.Imo2019Q2",
+   "lemma": "e1_3",
+   "statement": "∀ (hA₂A₁ : line[ℝ, cfg.A₂, cfg.A₁] ≤ line[ℝ, cfg.A, cfg.A₁]), ∀ p ∈ line[ℝ, cfg.A₂, cfg.A₁], p ∈ line[ℝ, cfg.A, cfg.A₁]",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Imo.Imo2024Q5",
+   "lemma": "e1_1",
+   "statement": "∀ (hi : i > 0), Adjacent p.cells[i - 1] p.cells[i]",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Imo.Imo2024Q5",
+   "lemma": "e1_2",
+   "statement": "¬3 ≤ k → False",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Wiedijk100Theorems.BallotProblem",
+   "lemma": "e1_2",
+   "statement": "∀ l ∈ {l | List.count 1 l = p + 1 ∧ List.count (-1) l = q + 1 ∧ ∀ x ∈ l, x = 1 ∨ x = -1}, l ∈ List.cons 1 '' {l | List.count 1 l = p ∧ List.count (-1) l = q + 1 ∧ ∀ x ∈ l, x = 1 ∨ x = -1} ∪ List.cons (-1) '' {l | List.count 1 l = p + 1 ∧ List.count (-1) l = q ∧ ∀ x ∈ l, x = 1 ∨ x = -1}",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Wiedijk100Theorems.BallotProblem",
+   "lemma": "e1_3",
+   "statement": "∀ l ∈ List.cons 1 '' {l | List.count 1 l = p ∧ List.count (-1) l = q + 1 ∧ ∀ x ∈ l, x = 1 ∨ x = -1} ∪ List.cons (-1) '' {l | List.count 1 l = p + 1 ∧ List.count (-1) l = q ∧ ∀ x ∈ l, x = 1 ∨ x = -1}, l ∈ {l | List.count 1 l = p + 1 ∧ List.count (-1) l = q + 1 ∧ ∀ x ∈ l, x = 1 ∨ x = -1}",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Archive.Wiedijk100Theorems.BallotProblem",
+   "lemma": "e1_4",
+   "statement": "∀ (x : List ℤ), x ∉ countedSequence (p + 1) (p + 1) ∩ staysPositive",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_1",
+   "statement": "∀ (i j : Fin n), (i, j) ∈ row r ↔ (i, j) ∈ {r} ×ˢ Finset.univ",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_2",
+   "statement": "∀ (j : ℕ), (∃ a, periodicColor r a = c ∧ ↑a = j) → j < n ∧ Fin.ofNat 3 (↑r + j / 3) = c",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_3",
+   "statement": "∀ (j : ℕ), j < n ∧ Fin.ofNat 3 (↑r + j / 3) = c → ∃ a, periodicColor r a = c ∧ ↑a = j",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_4",
+   "statement": "∀ (i j : Fin n), (i, j) ∈ col k ↔ (i, j) ∈ Finset.univ ×ˢ {k}",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_5",
+   "statement": "∀ (i : ℕ), (∃ a, periodicColor a k = c ∧ ↑a = i) → i < n ∧ Fin.ofNat 3 (i + ↑k / 3) = c",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_6",
+   "statement": "∀ (i : ℕ), i < n ∧ Fin.ofNat 3 (i + ↑k / 3) = c → ∃ a, periodicColor a k = c ∧ ↑a = i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_7",
+   "statement": "∀ (x : ℕ), a ≤ x ∧ x < b ↔ ∃ a_1 < b - a, a + a_1 = x",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_10",
+   "statement": "∀ x ∈ Finset.univ, Balanced f {p | p.1 = x}",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_11",
+   "statement": "∀ p ∈ vitalRowCells k, p.1 ∈ vitalIndices k",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_12",
+   "statement": "∀ x ∈ vitalIndices k, Balanced f ({p ∈ vitalRowCells k | p.1 = x})",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_13",
+   "statement": "∀ p ∈ vitalColCells k, p.2 ∈ vitalIndices k",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Imo2016P2",
+   "lemma": "e1_14",
+   "statement": "∀ x ∈ vitalIndices k, Balanced f ({p ∈ vitalColCells k | p.2 = x})",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_1",
+   "statement": "∀ d : ℕ, ∀ (h : i₀.val + d < n), P ⟨i₀.val + d, h⟩",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_3",
+   "statement": "∀ (hle : i₀ ≤ i), ⟨i₀.val + (i.val - i₀.val), by lia⟩ = i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_4",
+   "statement": "∀ (hle : i ≤ i₀), ⟨i₀.val - (i₀.val - i.val), by lia⟩ = i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 2
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_31",
+   "statement": "↑i ≤ ↑i₀ → P i",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_5",
+   "statement": "(∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_6",
+   "statement": "(¬∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_7",
+   "statement": "(∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_8",
+   "statement": "(¬∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_9",
+   "statement": "(∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_10",
+   "statement": "(¬∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_11",
+   "statement": "∀ x ∈ S, x.dir ≠ Dir.Z ↔ x.dir = Dir.X ∨ x.dir = Dir.Y",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_12",
+   "statement": "∀ x ∈ S, x.dir ≠ Dir.X ↔ x.dir = Dir.Y ∨ x.dir = Dir.Z",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_13",
+   "statement": "∀ x ∈ S, x.dir ≠ Dir.Y ↔ x.dir = Dir.Z ∨ x.dir = Dir.X",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_14",
+   "statement": "∀ k : Fin n, (∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k) →\n      (k.val = 0 ∨ ∃ k', k'.val + 1 = k.val ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') ∧\n        (k.val + 1 = n ∨ ∃ k', k'.val = k.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k')",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_15",
+   "statement": "∀ k : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .Z).filter\n      fun b => zLayer b = k).card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_16",
+   "statement": "∀ i : Fin n, (∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i) →\n      (i.val = 0 ∨ ∃ i', i'.val + 1 = i.val ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') ∧\n        (i.val + 1 = n ∨ ∃ i', i'.val = i.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i')",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_17",
+   "statement": "∀ i : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .X).filter\n      fun b => xLayer b = i).card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_18",
+   "statement": "∀ j : Fin n, (∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j) →\n      (j.val = 0 ∨ ∃ j', j'.val + 1 = j.val ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') ∧\n        (j.val + 1 = n ∨ ∃ j', j'.val = j.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j')",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_19",
+   "statement": "∀ j : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .Y).filter\n      fun b => yLayer b = j).card",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_20",
+   "statement": "∀ x ∈ S, (x.dir = Dir.X ∨ x.dir = Dir.Y) ∨ x.dir = Dir.Z",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_22",
+   "statement": "Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_23",
+   "statement": "Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_24",
+   "statement": "Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_25",
+   "statement": "∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_26",
+   "statement": "∀ (i k : Fin 2020), yBeam i k ∈ halfBeams → ySupp halfBeams i k",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  },
+  {
+   "module": "Compfiles.Usa2020P2",
+   "lemma": "e1_27",
+   "statement": "∀ (i j : Fin 2020), zBeam i j ∈ halfBeams → zSupp halfBeams i j",
+   "route": "lift",
+   "call": "",
+   "result": "kept",
+   "uses": 1
+  }
+ ],
+ "callLemmaHistogram": {
+  "1": 79,
+  "3": 12,
+  "2": 17,
+  "0": 160,
+  "4": 8,
+  "5": 4,
+  "6": 5
+ },
+ "singleUseShare": 0.9042553191489362
+}
