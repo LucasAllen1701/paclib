@@ -30,6 +30,30 @@ def compile_errors(mod, path):
     return lines, out
 
 
+def error_messages(log):
+    """line -> the first lines of the error reported there."""
+    out, cur = {}, None
+    for l in log.splitlines():
+        m = re.match(r".*?:(\d+):\d+: error:?\s*(.*)", l)
+        if m:
+            cur = int(m.group(1))
+            out.setdefault(cur, m.group(2).strip())
+        elif re.match(r".*?:\d+:\d+: (warning|info)", l):
+            cur = None
+        elif cur is not None and len(out[cur]) < 400 and l.strip():
+            out[cur] += " | " + l.strip()
+    return out
+
+
+def note_error(e, msg):
+    """Record why an edit was dropped (the owner's rule of 2026-12-18), on its log record too."""
+    if not msg or e.get("error"):
+        return
+    e["error"] = msg[:400]
+    if isinstance(e.get("rec"), dict):
+        e["rec"]["error"] = msg[:400]
+
+
 def decl_spans(src):
     starts = [0] + [m.start() + 1 for m in DECL.finditer(src)] + [len(src)]
     return list(zip(starts[:-1], starts[1:]))
@@ -75,6 +99,7 @@ def apply_batch(mod, wp, edits, max_rounds=8):
                 line_off.append(i + 1)
         spans = decl_spans(new)
         bad = set()
+        msgs = error_messages(log)
         for ln in errs:
             off = line_off[min(ln - 1, len(line_off) - 1)]
             hit = [i for i, (a, b) in enumerate(regions) if a <= off < b + 1]
@@ -87,6 +112,8 @@ def apply_batch(mod, wp, edits, max_rounds=8):
                     # an error with no edit before it in its declaration: drop every edit there
                     hit = [i for i, (a, b) in enumerate(regions) if d and d[0] <= a < d[1]]
             bad.update(hit)
+            for i in hit:
+                note_error(live[i], msgs.get(ln, ""))
         if not bad:
             os.remove(tmp)
             return []

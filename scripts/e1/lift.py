@@ -140,8 +140,17 @@ def round_(mod, wp, n0, done, log, use_search):
                 pre.append(f"have {b['name']} : {b['type']} := {done['steps'][lk]}")
             else:
                 keep.append(b)
-        if len([b for b in keep if not b["inst"] and not is_tyvar(b)]) > CAP:
+        if len([b for b in keep if not b["inst"] and not is_tyvar(b) and not b.get("let")]) > CAP:
             continue
+        # a `let`/`set` variable is defined in the statement (`let c : τ := v; …`), so that the
+        # proof still sees its definition (the owner's decision of 2026-12-18); binders after the
+        # first one go into the statement as `∀`s
+        lets = [i for i, b in enumerate(keep) if b.get("let")]
+        if lets:
+            tailb = keep[lets[0]:]
+            if any(b["let"] and not b.get("value") for b in tailb) or \
+                    any(b["inst"] or is_tyvar(b) or not b["accessible"] for b in tailb):
+                continue
         if any(not b["accessible"] and not b["prop"] and not b["inst"] for b in keep):
             continue
         proof = src[c["proof"][0]:c["proof"][1]]
@@ -159,7 +168,7 @@ def round_(mod, wp, n0, done, log, use_search):
         # binders that neither the statement, the proof text nor another binder mentions
         def mentioned(nm, others):
             pat = r"(?<![\w.'])" + re.escape(nm) + r"(?![\w'₀-₉])"
-            return re.search(pat, c["type"] + "\n" + body + "\n" + "\n".join(pre)) or any(re.search(pat, o["type"]) for o in others)
+            return re.search(pat, c["type"] + "\n" + body + "\n" + "\n".join(pre)) or any(re.search(pat, o["type"] + " " + (o.get("value") or "")) for o in others)
         keep = [b for b in keep if b["inst"] or not b["accessible"] or mentioned(b["name"], [o for o in keep if o is not b])]
         # the statement as the author wrote it, when the step has one (approved 2026-12-16)
         hdr = src[c["range"][0]:c["proof"][0]].decode()
@@ -186,18 +195,23 @@ def round_(mod, wp, n0, done, log, use_search):
                               rec=dict(decl=c["decl"], line=c["line"], type=c["type"], result="library", call=found[i],
                                        step=src[c["range"][0]:hdr_end].decode().split(":")[0].split()[-1])))
             continue
-        bt = " ".join(binder_text(b) for b in c["binders"])
-        k = (bt, c["type"], tuple(c["pre"]))
+        lets = [j for j, b in enumerate(c["binders"]) if b.get("let")]
+        params = c["binders"][:lets[0]] if lets else c["binders"]
+        tailb = c["binders"][lets[0]:] if lets else []
+        bt = " ".join(binder_text(b) for b in params)
+        stmt = "".join((f"let {b['name']} : {b['type']} := {b['value']}; " if b.get("let") else f"∀ {binder_text(b)}, ")
+                       for b in tailb) + c["type"]
+        k = (bt, stmt, tuple(c["pre"]))
         if k not in by_key:
             name = f"e1_{n}"
             n += 1
-            pre = "".join(f"  {p}\n" for p in c["pre"])
-            text = f"lemma {name} {bt} :\n    {c['type']} := by\n{pre}{c['body']}\n\n".encode()
+            pre = (f"  intro {' '.join(b['name'] for b in tailb)}\n" if tailb else "") + "".join(f"  {p}\n" for p in c["pre"])
+            text = f"lemma {name} {bt} :\n    {stmt} := by\n{pre}{c['body']}\n\n".encode()
             by_key[k] = (name, decl_start(src, c["range"][0]), text)
             edits.append(dict(start=by_key[k][1], end=by_key[k][1], text=text, group=name,
                               rec=dict(lemma=name, decl=c["decl"], line=c["line"], type=c["type"], result="lemma")))
         name = by_key[k][0]
-        call = " ".join([name] + [arg_text(b) for b in c["binders"] if not b["inst"] and not is_tyvar(b)])
+        call = " ".join([name] + [arg_text(b) for b in c["binders"] if not b["inst"] and not is_tyvar(b) and not b.get("let")])
         edits.append(dict(start=c["proof"][0], end=c["proof"][1], text=call.encode(), group=name,
                           rec=dict(lemma=name, decl=c["decl"], line=c["line"], type=c["type"], result="use", call=call,
                                    step=src[c["range"][0]:hdr_end].decode().split(":")[0].split()[-1])))

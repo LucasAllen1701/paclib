@@ -286,6 +286,8 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
         catch _ => pure none
       let some (cty, extras) := cty | return none
       let some pp ← ppFull ctx L0 cty | return none
+      -- a statement with an inaccessible name (`isLt✝`) cannot be written back
+      if (pp.splitOn "✝").length > 1 then return none
       let body := if shape == "one" && !(rest.size == 1 && isBullet rest[0]!) then
           (match rangeOf rest[0]!, rangeOf rest[rest.size - 1]! with
            | some (a, _), some (_, b) => some (a, b)
@@ -316,7 +318,42 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
       | #[it] => match rangeOf it with
         | some (a, b) =>
           let t := slice src a b
-          if wordOf src it == "rw" && (t.splitOn " at ").length == 1 then some ("rwa" ++ (t.drop 2).toString) else none
+          if wordOf src it == "rw" && (t.splitOn " at ").length == 1 then
+            -- side goals of `(_ : T)` rules come after the main goal: S2, S3, … replace them in
+            -- order and S1 closes the main goal (the owner's decision 3 of 2026-12-18)
+            let holes := (t.splitOn "(_ :").length - 1
+            if holes == 0 then (if r == 1 then some ("rwa" ++ (t.drop 2).toString) else none)
+            else if r == holes + 1 then
+              let rec fill (s : String) (i : Nat) (fuel : Nat) : String :=
+                match fuel, s.splitOn "(_ :" with
+                | 0, _ => s
+                | _, [x] => x
+                | fuel + 1, x :: rest =>
+                  let after := "(_ :".intercalate rest
+                  -- skip to the `)` that closes this `(_ : …)`
+                  let rec close (cs : List Char) (d : Nat) (acc : List Char) : List Char × List Char :=
+                    match cs with
+                    | [] => (acc.reverse, [])
+                    | c :: cs' =>
+                      if c == ')' && d == 0 then (acc.reverse, cs')
+                      else close cs' (if c == '(' then d + 1 else if c == ')' then d - 1 else d) (c :: acc)
+                  let (_, rest') := close after.toList 0 []
+                  x ++ s!"S{i}" ++ fill (String.ofList rest') (i + 1) fuel
+                | _, [] => s
+              some ("rwa" ++ (fill t 2 holes |>.drop 2).toString)
+            else none
+          else none
+        | none => none
+      | _ => none
+    -- a prefix that is one case split (`rcases`, `obtain … | …`, `by_cases`, `cases`, …) on one
+    -- line: the split stays, each arm closed from the new steps (decision 7 of 2026-12-18)
+    let split? : Option String := match pre with
+      | #[it] => match rangeOf it with
+        | some (a, b) =>
+          let t := slice src a b
+          if splitWords.contains (wordOf src it) && (t.splitOn "\n").length == 1 && (t.splitOn "<;>").length == 1 then
+            some (t ++ " <;> grind [" ++ ", ".intercalate hyps.toList ++ "]")
+          else none
         | none => none
       | _ => none
     -- a prefix that is one `refine t` (its `?_` become the new steps) or `apply t`
@@ -327,7 +364,16 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
           let w := wordOf src it
           if w == "refine" && (t.splitOn "?_").length == r + 1 then
             let parts := (t.drop 6).toString.splitOn "?_"
-            some ("exact" ++ (parts.zip ((List.range r).map (fun j => s!"S{j+1}") ++ [""])).foldl
+            -- a goal under binders of the term (`fun x hx => ?_`) is a step over them: applied
+            -- to those names in place of its `?_`
+            let arg (j : Nat) : String :=
+              let names : List String := match haves[j]? with
+                | some h => match h.getObjValAs? (List String) "intros" with
+                  | .ok ns => ns
+                  | .error _ => []
+                | none => []
+              if names.isEmpty then s!"S{j+1}" else s!"(S{j+1} " ++ " ".intercalate names ++ ")"
+            some ("exact" ++ (parts.zip ((List.range r).map arg ++ [""])).foldl
               (fun acc (p, h) => acc ++ p ++ h) "")
           else if w == "apply" && (t.splitOn "\n").length == 1 then
             some ("exact " ++ String.ofList ((t.drop 5).toString.toList.dropWhile Char.isWhitespace) ++ " " ++ " ".intercalate hyps.toList)
@@ -346,12 +392,26 @@ def planBlock (env : Environment) (src : String) (n : Nodes) (gcache : IO.Ref (S
           | none => none
         else none
       | none => none
+    -- a prefix that is one `simp only [L]` on the goal: `simpa only [L] using S1` (decision 13)
+    let simpOnly? : Option String := match pre with
+      | #[it] => match rangeOf it with
+        | some (a, b) =>
+          let t := slice src a b
+          if r == 1 && (t.splitOn " at ").length == 1 && (t.splitOn "<;>").length == 1 &&
+              (t.startsWith "simp only " || t.startsWith "simp_rw ") then
+            let rules := (t.dropWhile (· != '[')).toString
+            if rules.startsWith "[" then some (s!"simpa only {rules} using S1") else none
+          else none
+        | none => none
+      | _ => none
     let cands : List (String × Array Name × Array String) :=
       (match use? with | some t => [("raw", #[], #[t])] | none => []) ++
       (if r ≥ 2 then [("exact", #[], hyps)] else []) ++
       [("grind", lsG, #[]), ("simp", ls, #[]), ("simp", ls, hyps)] ++
       (if r == 1 then [("simpa", ls, hyps)] else []) ++
-      (match rwa? with | some t => if r == 1 then [("raw", #[], #[t])] else [] | none => []) ++
+      (match rwa? with | some t => [("raw", #[], #[t])] | none => []) ++
+      (match split? with | some t => [("raw", #[], #[t])] | none => []) ++
+      (match simpOnly? with | some t => [("raw", #[], #[t])] | none => []) ++
       (match appl? with | some t => [("raw", #[], #[t])] | none => [])
     if let some c ← tryCalls goalTy intro cands then
       return (Json.mkObj [("cut", Json.mkObj [("k", kk), ("shape", shape), ("haves", Json.arr haves),

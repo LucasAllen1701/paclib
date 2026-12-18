@@ -85,7 +85,18 @@ def plan(src, t, c):
             prev = rel
             continue
         proof = b[st["proof"][0]:st["proof"][1]].decode()
-        if rel.startswith("_"):
+        parts = st.get("parts")
+        if parts:
+            # sides and relation from the syntax tree (the owner's decision of 2026-12-18)
+            lhs = b[parts["lhs"][0]:parts["lhs"][1]].decode().strip()
+            op, rhs = parts["op"], b[parts["rhs"][0]:parts["rhs"][1]].decode().strip()
+            if lhs == "_":
+                if prev is None:
+                    return None, "cannot read a calc step"
+                ty = f"{paren(prev)} {op} {rhs}"
+            else:
+                ty = rel
+        elif rel.startswith("_"):
             mm = re.match(r"_\s*(\S+)\s*(.*)$", rel, re.S)
             if not mm or prev is None:
                 return None, "cannot read a calc step"

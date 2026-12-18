@@ -163,12 +163,16 @@ def main():
         if not edits:
             break
         kept = batch.apply_batch(mod, wp, edits)
+        kid = {id(e) for e in kept}
+        for e in edits:
+            if id(e) not in kid:
+                log.append(dict(old=e["old"], new=e["text"].decode(), result="reverted", error=e.get("error", "")))
         for e in kept:
             log.append(dict(old=e["old"], new=e["text"].decode()))
             print(f"fold: {e['old'][:60]!r} -> {e['text'].decode()[:90]!r}", flush=True)
     os.makedirs(OUT, exist_ok=True)
     json.dump(log, open(f"{OUT}/{mod}.json", "w"), indent=1, ensure_ascii=False)
-    print(f"{mod}: {len(log)} blocks folded")
+    print(f"{mod}: {sum(1 for x in log if 'result' not in x)} blocks folded")
 
 
 if __name__ == "__main__":

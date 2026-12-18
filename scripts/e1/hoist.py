@@ -124,7 +124,7 @@ def plan(src, n, decl_text):
     col, tcol = indent_of(b, start), indent_of(b, top)
     names = bound_names(b[start:stop].decode())
     extra = n["topExtra"]
-    if n["class"] == "lift" or len(extra) > 4:
+    if n["class"] == "lift" or len(extra) > 8:
         return None, "lift (too many extra variables)"
     if any(e["isLet"] for e in extra):
         return None, "uses a `let` variable"

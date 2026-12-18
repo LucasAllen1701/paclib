@@ -184,7 +184,13 @@ def edits_of(src, d):
             names = [fresh(base, dt, taken) for _ in cut["haves"]]
             haves = ("\n" + " " * col).join(have_text(src, nm, h, col) for nm, h in zip(names, cut["haves"]))
             vs = []
-            for c in variants(sub_names(cut["close"], names)):
+            closes = variants(sub_names(cut["close"], names))
+            m_ = re.fullmatch(r"rwa\s*(\[.*\])", cut["close"].strip(), re.S)
+            if m_ and len(names) == 1:
+                # the printed step may differ from the rewritten goal up to instances: simpa
+                # closes it where `rwa`'s `assumption` does not
+                closes += [f"simpa only {m_.group(1)} using {names[0]}", f"simpa {m_.group(1)} using {names[0]}"]
+            for c in closes:
                 if b["kind"] == "step":
                     vs.append(haves.encode() + b"\n" + (" " * col).encode() + src[ins:r0] + ("by " + c).encode())
                 else:
@@ -228,7 +234,8 @@ def main():
                 skip.add(b_["key"])
         edits = []
         for start, end, kind, line, decl, vs, info in edits_of(src, d):
-            key = (kind, decl, src[start:end])
+            # a block keeps its key when nearby edits move it (its replacement texts are tried in turn)
+            key = (kind, decl, info)
             i = fails.get(key, 0)
             if i >= len(vs):
                 continue

@@ -145,7 +145,11 @@ def liftInfo (src : String) (fm : FileMap) (thm : Name) (c : ContextInfo) (ti : 
     todo := todo.pop
     if closure.contains f then continue
     closure := closure.push f
-    if let some dd := d.lctx.find? f then todo := todo ++ (collectFVars {} dd.type).fvarIds
+    if let some dd := d.lctx.find? f then
+      todo := todo ++ (collectFVars {} dd.type).fvarIds
+      -- a `let`/`set` variable brings the variables of its value (its definition goes into the
+      -- lemma's statement, the owner's decision of 2026-12-18)
+      if dd.isLet then todo := todo ++ (collectFVars {} dd.value).fvarIds
   let ordered := d.lctx.foldl (init := #[]) fun acc dd => if closure.contains dd.fvarId then acc.push dd else acc
   let mut binders : Array Json := #[]
   for dd in ordered do
@@ -156,13 +160,31 @@ def liftInfo (src : String) (fm : FileMap) (thm : Name) (c : ContextInfo) (ti : 
         c.runMetaM d.lctx do
           return (← Meta.isProp dd.type, (← isClass? dd.type).isSome)
       catch _ => pure (false, false)
+    let val ← if dd.isLet then ppPaste c d.lctx dd.value else pure none
     binders := binders.push (Json.mkObj [("name", toJson dd.userName.toString),
       ("type", toJson bty), ("prop", toJson isProp), ("inst", toJson isInst),
-      ("accessible", toJson (!dd.userName.hasMacroScopes)), ("let", toJson dd.isLet)])
+      ("accessible", toJson (!dd.userName.hasMacroScopes)), ("let", toJson dd.isLet),
+      ("value", match val with | some v => toJson v | none => Json.null)])
   let some tpp ← ppPaste c d.lctx ty | return none
   return some (Json.mkObj [("decl", toJson thm.toString), ("line", toJson (lineOf fm sa)),
     ("range", rngJ (sa, sb)), ("proof", rngJ (pa, pb)), ("type", toJson tpp),
     ("binders", Json.arr binders), ("intro", toJson (isIntro w0)), ("obtain", toJson hasObtain)])
+
+/-- Relation symbols a `calc` step can use. -/
+def relOps : List String :=
+  ["=", "≤", "<", "≠", "≥", ">", "∣", "↔", "⊆", "⊂", "∈", "→", "≃", "≅", "≡", "≍", "⊇", "⊃", "≪", "≫",
+   "≈", "~", "⟶", "=ᶠ[", "≤ᶠ[", "=ᵐ[", "≤ᵐ["]
+
+/-- The left side, relation and right side of a calc step's relation `a op b`, read from the
+syntax tree (the owner's decision of 2026-12-18: the text search missed an `=` at the end of a
+line and split at the `∈` of `∑ x ∈ s, …`). -/
+def relParts (rel : Syntax) : Json :=
+  let args := rel.getArgs
+  if args.size == 3 && args[1]!.isAtom && relOps.contains (trimS args[1]!.getAtomVal) then
+    match rangeOf args[0]!, rangeOf args[2]! with
+    | some l, some r => Json.mkObj [("lhs", rngJ l), ("op", toJson (trimS args[1]!.getAtomVal)), ("rhs", rngJ r)]
+    | _, _ => Json.null
+  else Json.null
 
 /-- The steps of a `calc` (tactic or term): each step's relation and proof ranges. -/
 def calcSteps (c : Syntax) : Array Json :=
@@ -171,12 +193,12 @@ def calcSteps (c : Syntax) : Array Json :=
   let firsts := #[sq[0]].filter (·.getKind == ``Lean.calcFirstStep)
   let rest := sq[1].getArgs.filter (·.getKind == ``Lean.calcStep)
   let f := firsts.filterMap fun st =>
-    (rangeOf st[0]).map fun r => Json.mkObj [("rel", rngJ r),
+    (rangeOf st[0]).map fun r => Json.mkObj [("rel", rngJ r), ("parts", relParts st[0]),
       ("proof", match (if st[1].getNumArgs ≥ 2 then rangeOf st[1][1] else none) with
         | some p => rngJ p | none => Json.null)]
   let r := rest.filterMap fun st =>
     match rangeOf st[0], rangeOf st[2] with
-    | some a, some b => some (Json.mkObj [("rel", rngJ a), ("proof", rngJ b)])
+    | some a, some b => some (Json.mkObj [("rel", rngJ a), ("parts", relParts st[0]), ("proof", rngJ b)])
     | _, _ => none
   f ++ r
 
@@ -204,6 +226,25 @@ def calcsOf (items : Array Syntax) : Array Json := Id.run do
                 ("steps", Json.arr (calcSteps x))])
         | none => pure ()
       | none => pure ()
+  return out
+
+/-- `calc` blocks at any depth (the owner's decision of 2026-12-18): those of the main chain and
+of every nested tactic block (a step's proof, a case arm, a bullet), each found once. -/
+def calcsDeep (root : Syntax) : Array Json := Id.run do
+  let seqs := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
+    s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) root
+  let mut out := #[]
+  let mut seen : Std.HashSet Nat := {}
+  for sq in seqs do
+    let items := (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+    -- `calcsOf` decides final/item/step from the item's place in its own block
+    for j in calcsOf items do
+      let k := match j.getObjValAs? (Array Nat) "item" with
+        | .ok a => a[0]?.getD 0
+        | .error _ => 0
+      if seen.contains k then continue
+      seen := seen.insert k
+      out := out.push j
   return out
 
 def run (path : System.FilePath) (module : Name) (opts : Options) : IO Json := do
@@ -254,7 +295,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) : IO Json := d
         let some (ra, rb) := rangeOf root.stx | continue
         thms := thms.push (Json.mkObj [("decl", toJson thm.toString), ("line", toJson (lineOf fm ra)),
           ("range", rngJ (ra, rb)), ("items", Json.arr infos), ("final", final),
-          ("calcs", Json.arr (calcsOf items))])
+          ("calcs", Json.arr (calcsDeep root.stx))])
         -- main-chain steps (not inside another step's proof) to lift
         let steps := n.steps.filter fun (c, ti) => c.parentDecl? == some thm && ti.stx.getKind != ``Lean.calcTactic
         let proofR : Array (Nat × Nat) := steps.filterMap fun (_, ti) => afterAssign? ti.stx >>= rangeOf

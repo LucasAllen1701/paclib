@@ -725,7 +725,7 @@ def automation : List String :=
    "rfl", "simpa", "exact_mod_cast", "norm_cast", "push_cast", "gcongr", "bound", "fun_prop", "continuity",
    "measurability", "contradiction", "assumption", "subst", "infer_instance", "native_decide", "field_simp",
    "linear_combination", "polyrith", "abel", "group", "noncomm_ring", "exact", "apply", "refine", "use",
-   "exists", "constructor", "left", "right", "nlinarith!", "ext", "congr", "funext"]
+   "exists", "constructor", "left", "right", "nlinarith!", "ext", "congr", "funext", "lia"]
 
 def firstWord (s : String) : String :=
   ((String.ofList (s.toList.dropWhile Char.isWhitespace)).splitOn " ").head!.splitOn "\n" |>.head! |>.replace "[" "" |>.replace "(" ""
@@ -757,7 +757,8 @@ def oneCall (items : Array String) : Bool :=
   let items := items.filter (fun t => !(firstWord t == "intro" || firstWord t == "rintro" || firstWord t == "intros"))
   items.size == 1 && (let t := String.ofList ((items[0]!.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse
     let w := firstWord t
-    !((t.splitOn ";").length > 1) && !((t.splitOn "<;>").length > 1) && !((t.splitOn "\n").length > 1 && w != "simp" && w != "grind" && w != "rw" && w != "norm_num" && w != "simp_all") &&
+    !((t.splitOn ";").length > 1) && !((t.splitOn "<;>").length > 1) &&
+    -- a single call that spans lines is one call (the owner's decisions of 2026-12-16 and 2026-12-18)
     automation.contains w && (if w == "exact" || w == "apply" || w == "refine" || w == "use" then t.length ≤ 106 else true))
 
 /-- Words whose argument is a proof term (the owner's decisions, 2026-12-16/17: a `refine`/`exact`
@@ -972,7 +973,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
       let mut used := (collectFVars {} c.type).fvarIds
       if let some p := c.proof then used := used ++ (collectFVars {} p).fvarIds
       let extra := (used.filter (!outerF.contains ·)).toList.eraseDups
-      let cls := if extra.isEmpty then "hoist" else if extra.length ≤ 4 then "hoistForall" else "lift"
+      let cls := if extra.isEmpty then "hoist" else if extra.length ≤ 8 then "hoistForall" else "lift"
       stats := { stats with nested := stats.nested + 1,
                             hoist := stats.hoist + (if cls == "hoist" then 1 else 0),
                             hoistForall := stats.hoistForall + (if cls == "hoistForall" then 1 else 0),
