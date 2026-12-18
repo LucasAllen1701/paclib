@@ -13,3 +13,4 @@ import Paclib.Census
 import Paclib.Collapse
 import Paclib.Shape
 import Paclib.ProofAU
+import Paclib.HForm

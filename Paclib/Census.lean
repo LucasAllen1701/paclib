@@ -522,7 +522,9 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
       for f in [fun (o : Options) => o.setBool `pp.coercions false,
                 fun (o : Options) => o.setBool `pp.funBinderTypes true,
                 fun (o : Options) => (o.setBool `pp.funBinderTypes true).setBool `pp.coercions false,
-                fun (o : Options) => o.setBool `pp.analyze true] do
+                fun (o : Options) => o.setBool `pp.analyze true,
+                fun (o : Options) => o.setBool `pp.numericTypes true,
+                fun (o : Options) => (o.setBool `pp.numericTypes true).setBool `pp.coercions false] do
         if let some t ← render f then
           if ← roundTrips t then return some t
       return some b
