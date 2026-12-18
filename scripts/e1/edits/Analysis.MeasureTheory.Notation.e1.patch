@@ -26,6 +26,17 @@
  
  #check top_add
  #check add_top
+@@ -76,8 +73,8 @@
+     split
+     · rfl
+     next h =>
+-      have := Nat.sub_add_cancel (Nat.not_lt.mp h)
+-      simp only [this]
++      have h_a1 := Nat.sub_add_cancel (Nat.not_lt.mp h)
++      simp only [h_a1]
+   right_inv x := by
+     ext ⟨i, hi⟩
+     · simp [dite_eq_left hi]
 @@ -124,20 +121,20 @@
        . have := hy hn.2; rwa [hyn', ←eq_top_iff] at this
        have := hx hn.1
@@ -67,7 +78,7 @@
  
  example : ∃ (x y:ℕ → ENNReal) (_hx: Antitone x) (_hy: Antitone y)
   (x₀ y₀:ENNReal) (_hx_lim: atTop.Tendsto x (nhds x₀))
-@@ -188,26 +185,24 @@
+@@ -188,30 +185,28 @@
  /-- Exercise 0.0.1 -/
  example {A:Type} {x : A → ENNReal} (hx: ∑' α, x α < ⊤) :
    ∃ E: Set A, Countable E ∧ ∀ α ∉ E, x α = 0 := by
@@ -79,19 +90,10 @@
  /-- Theorem 0.0.2 (Tonelli's theorem for series)  -/
  theorem ENNReal.tsum_of_tsum (x: ℕ → ℕ → ENNReal) : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := by
    -- This proof is written to largely follow the structure of the original text.
-   refine' le_antisymm _ _
+-  refine' le_antisymm _ _
++  refine le_antisymm ?_ ?_
    . rw [ENNReal.tsum_eq_iSup_sum]; apply iSup_le; intro F
-+    have __h1 : IsOrderBornology ℕ := {
-+      isBounded_iff_bddBelow_bddAbove s := by
-+        constructor
-+        . intro h; simp
-+          rw [Metric.isBounded_iff_subset_closedBall 0] at h
-+          choose N hN using h
-+          rw [bddAbove_def]; use ⌊ N ⌋₊
-+          intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
-+        grind [Metric.isBounded_of_bddAbove_of_bddBelow]
-+      }
-     have : ∃ N, F ⊆ .range N ×ˢ .range N := by
+-    have : ∃ N, F ⊆ .range N ×ˢ .range N := by
 -      have _ : IsOrderBornology ℕ := {
 -        isBounded_iff_bddBelow_bddAbove s := by
 -          constructor
@@ -102,9 +104,25 @@
 -            intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
 -          grind [Metric.isBounded_of_bddAbove_of_bddBelow]
 -        }
++    have __h1 : IsOrderBornology ℕ := {
++      isBounded_iff_bddBelow_bddAbove s := by
++        constructor
++        . intro h; simp
++          rw [Metric.isBounded_iff_subset_closedBall 0] at h
++          choose N hN using h
++          rw [bddAbove_def]; use ⌊ N ⌋₊
++          intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
++        grind [Metric.isBounded_of_bddAbove_of_bddBelow]
++      }
++    have h_a7 : ∃ N, F ⊆ .range N ×ˢ .range N := by
        choose N₁ hN₁ using bddAbove_def.mp F.finite_toSet.isBounded.image_fst.bddAbove
        choose N₂ hN₂ using bddAbove_def.mp F.finite_toSet.isBounded.image_snd.bddAbove
        use N₁ ⊔ N₂ + 1; intro ⟨ n, m ⟩ hnm; simp_all; grind
+-    choose N hN using this; calc
++    choose N hN using h_a7; calc
+       _ ≤ ∑ p ∈ .range N ×ˢ .range N, x p.1 p.2 := Finset.sum_le_sum_of_subset hN
+       _ = ∑ n ∈ .range N, ∑ m ∈ .range N, x n m := Finset.sum_product' _ _ _
+       _ ≤ ∑' n, ∑ m ∈ .range N, x n m := ENNReal.sum_le_tsum _
 @@ -225,9 +220,9 @@
  
  /-- Theorem 0.0.2 -/

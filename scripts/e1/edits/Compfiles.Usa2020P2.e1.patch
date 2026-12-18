@@ -11,7 +11,7 @@
 +  | zero => intro h; simpa using hi₀
 +  | succ d ih =>
 +    intro h
-+    have h1 : i₀.val + d < n := by grind
++    have h1 : i₀.val + d < n := by lia
 +    obtain ⟨-, hsucc⟩ := hP _ (ih h1)
 +    rcases hsucc with habs | ⟨i', hi'1, hi'2⟩
 +    · have habs' : i₀.val + d + 1 = n := habs
@@ -22,16 +22,16 @@
 +      rwa [e] at hi'2
 +
 +lemma e1_3 (n : ℕ) (i₀ : Fin n) (i : Fin n) :
-+    ∀ (hle : i₀ ≤ i), ⟨i₀.val + (i.val - i₀.val), by grind⟩ = i := by
++    ∀ (hle : i₀ ≤ i), ⟨i₀.val + (i.val - i₀.val), by lia⟩ = i := by
 +  intro hle
 +  exact Fin.ext (show i₀.val + (i.val - i₀.val) = i.val by lia)
 +
 +lemma e1_4 (n : ℕ) (i₀ : Fin n) (i : Fin n) :
-+    ∀ (hle : i ≤ i₀), ⟨i₀.val - (i₀.val - i.val), by grind⟩ = i := by
++    ∀ (hle : i ≤ i₀), ⟨i₀.val - (i₀.val - i.val), by lia⟩ = i := by
 +  intro hle
 +  exact Fin.ext (show i₀.val - (i₀.val - i.val) = i.val by lia)
 +
-+lemma e1_31 (n : ℕ) (P : Fin n → Prop) (i₀ : Fin n) (i : Fin n) (h2_h1 : P ⟨↑i₀ - (↑i₀ - ↑i), (by grind)⟩) :
++lemma e1_25 (n : ℕ) (P : Fin n → Prop) (i₀ : Fin n) (i : Fin n) (h2_h1 : P ⟨↑i₀ - (↑i₀ - ↑i), (by grind)⟩) :
 +    ↑i ≤ ↑i₀ → P i := by
 +  have e_h1 : ∀ (hle : i ≤ i₀), ⟨↑i₀ - (↑i₀ - ↑i), (by grind)⟩ = i := e1_4 n i₀ i
 +  intro hle
@@ -83,7 +83,7 @@
 +    rwa [(e_h1 hle)] at h2
 +  have e_h1 : ∀ (hle : i ≤ i₀), ⟨i₀.val - (i₀.val - i.val), by lia⟩ = i := e1_4 n i₀ i
 +  have h2_h1 := left (i₀.val - i.val) (by lia)
-+  have s_2 : ↑i ≤ ↑i₀ → P i := e1_31 n P i₀ i h2_h1
++  have s_2 : ↑i ≤ ↑i₀ → P i := e1_25 n P i₀ i h2_h1
 +  show P i; grind
  
  /-- An `xBeam` in a cube without `zBeam`s fills its whole row along `y`. -/
@@ -215,7 +215,7 @@
    | xBeam j k => exact fun k' i => Or.inl (fill_xBeam_z hS hy hb k')
    | yBeam i k => exact absurd hb (hy i k)
    | zBeam i j => exact fun k i' => Or.inr (fill_zBeam_x hS hy hb i')
-@@ -450,194 +421,241 @@
+@@ -450,194 +421,229 @@
  theorem zFull_all {n : ℕ} (hn : 0 < n) {S : Finset (Beam n)} (hS : Supp S)
      (hz : ∀ i j, zBeam i j ∉ S) (hne : S.Nonempty) : ∀ k, zFull S k := by
    obtain ⟨b, hb⟩ := hne
@@ -236,28 +236,6 @@
 -  exact fun j =>
 +  show ∀ (j : Fin n), yFull S j; exact fun j =>
      fill1d (yFull S) (fun a ha => yFull_step hn hS hy a ha) (yFull_of_mem hS hy hb) j
-+
-+lemma e1_5 (n : ℕ) (S : Finset (Beam n)) (k : Fin n) (hsub_h1 : (∀ (j : Fin n), xBeam j k ∈ S) → Finset.image (fun j => xBeam j k) Finset.univ ⊆ {b ∈ S | zLayer b = k}) :
-+    (∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := by
-+  intro hJ
-+  calc n = (Finset.univ.image fun j => xBeam j k).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.xBeam.inj h).1),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => zLayer b = k).card := Finset.card_le_card (hsub_h1 hJ)
-+
-+lemma e1_6 (n : ℕ) (S : Finset (Beam n)) (k : Fin n) (hk : zFull S k) (hsub_h1 : (∀ (i : Fin n), yBeam i k ∈ S) → Finset.image (fun i => yBeam i k) Finset.univ ⊆ {b ∈ S | zLayer b = k}) :
-+    (¬∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := by
-+  intro hJ
-+  have hJ : ∃ j, xBeam j k ∉ S := by grind
-+  obtain ⟨j₀, hj₀⟩ := hJ
-+  have hI : ∀ i, yBeam i k ∈ S := fun i => by
-+    obtain h | h := hk i j₀
-+    · exact absurd h hj₀
-+    · exact h
-+  calc n = (Finset.univ.image fun i => yBeam i k).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.yBeam.inj h).1),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => zLayer b = k).card := Finset.card_le_card (hsub_h1 hI)
  
  theorem card_zLayer (_hn : 0 < n) {S : Finset (Beam n)}
      (_hz : ∀ i j, zBeam i j ∉ S) (k : Fin n) (hk : zFull S k) :
@@ -274,11 +252,29 @@
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => zLayer b = k).card := Finset.card_le_card hsub
 -  · push Not at hJ
--    obtain ⟨j₀, hj₀⟩ := hJ
--    have hI : ∀ i, yBeam i k ∈ S := fun i => by
--      obtain h | h := hk i j₀
--      · exact absurd h hj₀
--      · exact h
++  have hsub_h1_1 : (∀ (j : Fin n), xBeam j k ∈ S) → ∀ (j : Fin n), xBeam j k ∈ S ∧ zLayer (xBeam j k) = k := by exact fun a j => And.symm ⟨rfl, a j⟩
++  have hsub_h1 : ∀ (hJ : ∀ (j : Fin n), xBeam j k ∈ S), (Finset.univ.image fun j => xBeam j k) ⊆ S.filter (fun b => zLayer b = k) := by grind
++  have hc_2_h1 : ∀ (hJ : ∀ (j : Fin n), xBeam j k ∈ S), (Finset.univ.image fun j => xBeam j k).card ≤ (S.filter fun b => zLayer b = k).card := by exact fun hJ => Finset.card_le_card (hsub_h1 hJ)
++  have hc_1_h1 : n = (Finset.univ.image fun j => xBeam j k).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.xBeam.inj h).1),
++      Finset.card_univ, Fintype.card_fin]
++  have s_1 : (∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := by
++    intro hJ
++    exact Trans.trans hc_1_h1 (hc_2_h1 hJ)
++  have hsub_h1_1 : (∀ (i : Fin n), yBeam i k ∈ S) → ∀ (i : Fin n), yBeam i k ∈ S ∧ zLayer (yBeam i k) = k := by exact fun a i => And.symm ⟨rfl, a i⟩
++  have hsub_h1 : ∀ (hI : ∀ (i : Fin n), yBeam i k ∈ S), (Finset.univ.image fun i => yBeam i k) ⊆ S.filter (fun b => zLayer b = k) := by grind
++  have hc_2_h1 : ∀ (hI : ∀ (i : Fin n), yBeam i k ∈ S), (Finset.univ.image fun i => yBeam i k).card ≤ (S.filter fun b => zLayer b = k).card := by exact fun hI => Finset.card_le_card (hsub_h1 hI)
++  have hc_1_h1 : n = (Finset.univ.image fun i => yBeam i k).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.yBeam.inj h).1),
++      Finset.card_univ, Fintype.card_fin]
++  have s_2 : (¬∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := by
++    intro hJ
++    push Not at hJ
+     obtain ⟨j₀, hj₀⟩ := hJ
+     have hI : ∀ i, yBeam i k ∈ S := fun i => by
+       obtain h | h := hk i j₀
+       · exact absurd h hj₀
+       · exact h
 -    have hsub : (Finset.univ.image fun i => yBeam i k) ⊆ S.filter (fun b => zLayer b = k) := by
 -      intro b hb
 -      rw [Finset.mem_image] at hb
@@ -289,35 +285,8 @@
 -          rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.yBeam.inj h).1),
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => zLayer b = k).card := Finset.card_le_card hsub
-+  have hsub_h1_1 : (∀ (j : Fin n), xBeam j k ∈ S) → ∀ (j : Fin n), xBeam j k ∈ S ∧ zLayer (xBeam j k) = k := by exact fun a j => And.symm ⟨rfl, a j⟩
-+  have hsub_h1 : ∀ (hJ : ∀ (j : Fin n), xBeam j k ∈ S), (Finset.univ.image fun j => xBeam j k) ⊆ S.filter (fun b => zLayer b = k) := by grind
-+  have s_1 : (∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := e1_5 n S k hsub_h1
-+  have hsub_h1_1 : (∀ (i : Fin n), yBeam i k ∈ S) → ∀ (i : Fin n), yBeam i k ∈ S ∧ zLayer (yBeam i k) = k := by exact fun a i => And.symm ⟨rfl, a i⟩
-+  have hsub_h1 : ∀ (hI : ∀ (i : Fin n), yBeam i k ∈ S), (Finset.univ.image fun i => yBeam i k) ⊆ S.filter (fun b => zLayer b = k) := by grind
-+  have s_2 : (¬∀ (j : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | zLayer b = k}.card := e1_6 n S k hk hsub_h1
++    exact Trans.trans hc_1_h1 (hc_2_h1 hI)
 +  show n ≤ {b ∈ S | zLayer b = k}.card; grind
-+
-+lemma e1_7 (n : ℕ) (S : Finset (Beam n)) (i : Fin n) (hsub_h1 : (∀ (k : Fin n), yBeam i k ∈ S) → Finset.image (fun k => yBeam i k) Finset.univ ⊆ {b ∈ S | xLayer b = i}) :
-+    (∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := by
-+  intro hI
-+  calc n = (Finset.univ.image fun k => yBeam i k).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.yBeam.inj h).2),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => xLayer b = i).card := Finset.card_le_card (hsub_h1 hI)
-+
-+lemma e1_8 (n : ℕ) (S : Finset (Beam n)) (i : Fin n) (hi : xFull S i) (hsub_h1 : (∀ (j : Fin n), zBeam i j ∈ S) → Finset.image (fun j => zBeam i j) Finset.univ ⊆ {b ∈ S | xLayer b = i}) :
-+    (¬∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := by
-+  intro hI
-+  have hI : ∃ k, yBeam i k ∉ S := by grind
-+  obtain ⟨k₀, hk₀⟩ := hI
-+  have hJ : ∀ j, zBeam i j ∈ S := fun j => by
-+    obtain h | h := hi k₀ j
-+    · exact absurd h hk₀
-+    · exact h
-+  calc n = (Finset.univ.image fun j => zBeam i j).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).2),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => xLayer b = i).card := Finset.card_le_card (hsub_h1 hJ)
  
  theorem card_xLayer (_hn : 0 < n) {S : Finset (Beam n)}
      (_hx : ∀ j k, xBeam j k ∉ S) (i : Fin n) (hi : xFull S i) :
@@ -334,11 +303,29 @@
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => xLayer b = i).card := Finset.card_le_card hsub
 -  · push Not at hI
--    obtain ⟨k₀, hk₀⟩ := hI
--    have hJ : ∀ j, zBeam i j ∈ S := fun j => by
--      obtain h | h := hi k₀ j
--      · exact absurd h hk₀
--      · exact h
++  have hsub_h1_1 : (∀ (k : Fin n), yBeam i k ∈ S) → ∀ (k : Fin n), yBeam i k ∈ S ∧ xLayer (yBeam i k) = i := by exact fun a k => And.symm ⟨rfl, a k⟩
++  have hsub_h1 : ∀ (hI : ∀ (k : Fin n), yBeam i k ∈ S), (Finset.univ.image fun k => yBeam i k) ⊆ S.filter (fun b => xLayer b = i) := by grind
++  have hc_2_h1 : ∀ (hI : ∀ (k : Fin n), yBeam i k ∈ S), (Finset.univ.image fun k => yBeam i k).card ≤ (S.filter fun b => xLayer b = i).card := by exact fun hI => Finset.card_le_card (hsub_h1 hI)
++  have hc_1_h1 : n = (Finset.univ.image fun k => yBeam i k).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.yBeam.inj h).2),
++      Finset.card_univ, Fintype.card_fin]
++  have s_1 : (∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := by
++    intro hI
++    exact Trans.trans hc_1_h1 (hc_2_h1 hI)
++  have hsub_h1_1 : (∀ (j : Fin n), zBeam i j ∈ S) → ∀ (j : Fin n), zBeam i j ∈ S ∧ xLayer (zBeam i j) = i := by exact fun a j => And.symm ⟨rfl, a j⟩
++  have hsub_h1 : ∀ (hJ : ∀ (j : Fin n), zBeam i j ∈ S), (Finset.univ.image fun j => zBeam i j) ⊆ S.filter (fun b => xLayer b = i) := by grind
++  have hc_2_h1 : ∀ (hJ : ∀ (j : Fin n), zBeam i j ∈ S), (Finset.univ.image fun j => zBeam i j).card ≤ (S.filter fun b => xLayer b = i).card := by exact fun hJ => Finset.card_le_card (hsub_h1 hJ)
++  have hc_1_h1 : n = (Finset.univ.image fun j => zBeam i j).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).2),
++      Finset.card_univ, Fintype.card_fin]
++  have s_2 : (¬∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := by
++    intro hI
++    push Not at hI
+     obtain ⟨k₀, hk₀⟩ := hI
+     have hJ : ∀ j, zBeam i j ∈ S := fun j => by
+       obtain h | h := hi k₀ j
+       · exact absurd h hk₀
+       · exact h
 -    have hsub : (Finset.univ.image fun j => zBeam i j) ⊆ S.filter (fun b => xLayer b = i) := by
 -      intro b hb
 -      rw [Finset.mem_image] at hb
@@ -349,35 +336,8 @@
 -          rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).2),
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => xLayer b = i).card := Finset.card_le_card hsub
-+  have hsub_h1_1 : (∀ (k : Fin n), yBeam i k ∈ S) → ∀ (k : Fin n), yBeam i k ∈ S ∧ xLayer (yBeam i k) = i := by exact fun a k => And.symm ⟨rfl, a k⟩
-+  have hsub_h1 : ∀ (hI : ∀ (k : Fin n), yBeam i k ∈ S), (Finset.univ.image fun k => yBeam i k) ⊆ S.filter (fun b => xLayer b = i) := by grind
-+  have s_1 : (∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := e1_7 n S i hsub_h1
-+  have hsub_h1_1 : (∀ (j : Fin n), zBeam i j ∈ S) → ∀ (j : Fin n), zBeam i j ∈ S ∧ xLayer (zBeam i j) = i := by exact fun a j => And.symm ⟨rfl, a j⟩
-+  have hsub_h1 : ∀ (hJ : ∀ (j : Fin n), zBeam i j ∈ S), (Finset.univ.image fun j => zBeam i j) ⊆ S.filter (fun b => xLayer b = i) := by grind
-+  have s_2 : (¬∀ (k : Fin n), yBeam i k ∈ S) → n ≤ {b ∈ S | xLayer b = i}.card := e1_8 n S i hi hsub_h1
++    exact Trans.trans hc_1_h1 (hc_2_h1 hJ)
 +  show n ≤ {b ∈ S | xLayer b = i}.card; grind
-+
-+lemma e1_9 (n : ℕ) (S : Finset (Beam n)) (j : Fin n) (hsub_h1 : (∀ (k : Fin n), xBeam j k ∈ S) → Finset.image (fun k => xBeam j k) Finset.univ ⊆ {b ∈ S | yLayer b = j}) :
-+    (∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := by
-+  intro hJ
-+  calc n = (Finset.univ.image fun k => xBeam j k).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.xBeam.inj h).2),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => yLayer b = j).card := Finset.card_le_card (hsub_h1 hJ)
-+
-+lemma e1_10 (n : ℕ) (S : Finset (Beam n)) (j : Fin n) (hj : yFull S j) (hsub_h1 : (∀ (i : Fin n), zBeam i j ∈ S) → Finset.image (fun i => zBeam i j) Finset.univ ⊆ {b ∈ S | yLayer b = j}) :
-+    (¬∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := by
-+  intro hJ
-+  have hJ : ∃ k, xBeam j k ∉ S := by grind
-+  obtain ⟨k₀, hk₀⟩ := hJ
-+  have hI : ∀ i, zBeam i j ∈ S := fun i => by
-+    obtain h | h := hj k₀ i
-+    · exact absurd h hk₀
-+    · exact h
-+  calc n = (Finset.univ.image fun i => zBeam i j).card := by
-+        rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).1),
-+          Finset.card_univ, Fintype.card_fin]
-+    _ ≤ (S.filter fun b => yLayer b = j).card := Finset.card_le_card (hsub_h1 hI)
  
  theorem card_yLayer (_hn : 0 < n) {S : Finset (Beam n)}
      (_hy : ∀ i k, yBeam i k ∉ S) (j : Fin n) (hj : yFull S j) :
@@ -394,11 +354,29 @@
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => yLayer b = j).card := Finset.card_le_card hsub
 -  · push Not at hJ
--    obtain ⟨k₀, hk₀⟩ := hJ
--    have hI : ∀ i, zBeam i j ∈ S := fun i => by
--      obtain h | h := hj k₀ i
--      · exact absurd h hk₀
--      · exact h
++  have hsub_h1_1 : (∀ (k : Fin n), xBeam j k ∈ S) → ∀ (k : Fin n), xBeam j k ∈ S ∧ yLayer (xBeam j k) = j := by exact fun a k => And.symm ⟨rfl, a k⟩
++  have hsub_h1 : ∀ (hJ : ∀ (k : Fin n), xBeam j k ∈ S), (Finset.univ.image fun k => xBeam j k) ⊆ S.filter (fun b => yLayer b = j) := by grind
++  have hc_2_h1 : ∀ (hJ : ∀ (k : Fin n), xBeam j k ∈ S), (Finset.univ.image fun k => xBeam j k).card ≤ (S.filter fun b => yLayer b = j).card := by exact fun hJ => Finset.card_le_card (hsub_h1 hJ)
++  have hc_1_h1 : n = (Finset.univ.image fun k => xBeam j k).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.xBeam.inj h).2),
++      Finset.card_univ, Fintype.card_fin]
++  have s_1 : (∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := by
++    intro hJ
++    exact Trans.trans hc_1_h1 (hc_2_h1 hJ)
++  have hsub_h1_1 : (∀ (i : Fin n), zBeam i j ∈ S) → ∀ (i : Fin n), zBeam i j ∈ S ∧ yLayer (zBeam i j) = j := by exact fun a i => And.symm ⟨rfl, a i⟩
++  have hsub_h1 : ∀ (hI : ∀ (i : Fin n), zBeam i j ∈ S), (Finset.univ.image fun i => zBeam i j) ⊆ S.filter (fun b => yLayer b = j) := by grind
++  have hc_2_h1 : ∀ (hI : ∀ (i : Fin n), zBeam i j ∈ S), (Finset.univ.image fun i => zBeam i j).card ≤ (S.filter fun b => yLayer b = j).card := by exact fun hI => Finset.card_le_card (hsub_h1 hI)
++  have hc_1_h1 : n = (Finset.univ.image fun i => zBeam i j).card := by
++    rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).1),
++      Finset.card_univ, Fintype.card_fin]
++  have s_2 : (¬∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := by
++    intro hJ
++    push Not at hJ
+     obtain ⟨k₀, hk₀⟩ := hJ
+     have hI : ∀ i, zBeam i j ∈ S := fun i => by
+       obtain h | h := hj k₀ i
+       · exact absurd h hk₀
+       · exact h
 -    have hsub : (Finset.univ.image fun i => zBeam i j) ⊆ S.filter (fun b => yLayer b = j) := by
 -      intro b hb
 -      rw [Finset.mem_image] at hb
@@ -409,12 +387,7 @@
 -          rw [Finset.card_image_of_injOn (fun a _ b _ h => (Beam.zBeam.inj h).1),
 -            Finset.card_univ, Fintype.card_fin]
 -      _ ≤ (S.filter fun b => yLayer b = j).card := Finset.card_le_card hsub
-+  have hsub_h1_1 : (∀ (k : Fin n), xBeam j k ∈ S) → ∀ (k : Fin n), xBeam j k ∈ S ∧ yLayer (xBeam j k) = j := by exact fun a k => And.symm ⟨rfl, a k⟩
-+  have hsub_h1 : ∀ (hJ : ∀ (k : Fin n), xBeam j k ∈ S), (Finset.univ.image fun k => xBeam j k) ⊆ S.filter (fun b => yLayer b = j) := by grind
-+  have s_1 : (∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := e1_9 n S j hsub_h1
-+  have hsub_h1_1 : (∀ (i : Fin n), zBeam i j ∈ S) → ∀ (i : Fin n), zBeam i j ∈ S ∧ yLayer (zBeam i j) = j := by exact fun a i => And.symm ⟨rfl, a i⟩
-+  have hsub_h1 : ∀ (hI : ∀ (i : Fin n), zBeam i j ∈ S), (Finset.univ.image fun i => zBeam i j) ⊆ S.filter (fun b => yLayer b = j) := by grind
-+  have s_2 : (¬∀ (k : Fin n), xBeam j k ∈ S) → n ≤ {b ∈ S | yLayer b = j}.card := e1_10 n S j hj hsub_h1
++    exact Trans.trans hc_1_h1 (hc_2_h1 hI)
 +  show n ≤ {b ∈ S | yLayer b = j}.card; grind
  
  /-- If there are no `zBeam`s, every layer is filled and `n² ≤ S.card`. -/
@@ -465,7 +438,7 @@
 +  show n * n ≤ S.card; rwa [Finset.card_eq_sum_card_fiberwise (f := yLayer) (t := Finset.univ)
 +    (fun _ _ => Finset.mem_univ _)]
 +
-+lemma e1_11 (n : ℕ) (S : Finset (Beam n)) :
++lemma e1_5 (n : ℕ) (S : Finset (Beam n)) :
 +    ∀ x ∈ S, x.dir ≠ Dir.Z ↔ x.dir = Dir.X ∨ x.dir = Dir.Y := by
 +  intro b _
 +  show b.dir ≠ Dir.Z ↔ b.dir = Dir.X ∨ b.dir = Dir.Y; cases h : b.dir <;> simp
@@ -485,12 +458,12 @@
 -  apply Finset.filter_congr
 +  have disj_1 : ∀ ⦃a : Beam n⦄, a ∈ {b ∈ S | b.dir = Dir.X} → a ∉ {b ∈ S | b.dir = Dir.Y} := by grind
 +  have disj : Disjoint (S.filter fun b => b.dir = .X) (S.filter fun b => b.dir = .Y) := by rwa [Finset.disjoint_left]
-+  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.Z ↔ x.dir = Dir.X ∨ x.dir = Dir.Y := e1_11 n S
++  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.Z ↔ x.dir = Dir.X ∨ x.dir = Dir.Y := e1_5 n S
 +  have s_1_1 : {b ∈ S | b.dir ≠ Dir.Z} = {b ∈ S | b.dir = Dir.X} ∪ {b ∈ S | b.dir = Dir.Y} := by grind
 +  have s_1 : {b ∈ S | b.dir ≠ Dir.Z}.card = ({b ∈ S | b.dir = Dir.X} ∪ {b ∈ S | b.dir = Dir.Y}).card := by grind
 +  show {b ∈ S | b.dir ≠ Dir.Z}.card = {b ∈ S | b.dir = Dir.X}.card + {b ∈ S | b.dir = Dir.Y}.card; rwa [← Finset.card_union_of_disjoint disj]
 +
-+lemma e1_12 (n : ℕ) (S : Finset (Beam n)) :
++lemma e1_6 (n : ℕ) (S : Finset (Beam n)) :
 +    ∀ x ∈ S, x.dir ≠ Dir.X ↔ x.dir = Dir.Y ∨ x.dir = Dir.Z := by
    intro b _
 -  cases h : b.dir <;> simp
@@ -511,12 +484,12 @@
 -  apply Finset.filter_congr
 +  have disj_1 : ∀ ⦃a : Beam n⦄, a ∈ {b ∈ S | b.dir = Dir.Y} → a ∉ {b ∈ S | b.dir = Dir.Z} := by grind
 +  have disj : Disjoint (S.filter fun b => b.dir = .Y) (S.filter fun b => b.dir = .Z) := by rwa [Finset.disjoint_left]
-+  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.X ↔ x.dir = Dir.Y ∨ x.dir = Dir.Z := e1_12 n S
++  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.X ↔ x.dir = Dir.Y ∨ x.dir = Dir.Z := e1_6 n S
 +  have s_1_1 : {b ∈ S | b.dir ≠ Dir.X} = {b ∈ S | b.dir = Dir.Y} ∪ {b ∈ S | b.dir = Dir.Z} := by grind
 +  have s_1 : {b ∈ S | b.dir ≠ Dir.X}.card = ({b ∈ S | b.dir = Dir.Y} ∪ {b ∈ S | b.dir = Dir.Z}).card := by grind
 +  show {b ∈ S | b.dir ≠ Dir.X}.card = {b ∈ S | b.dir = Dir.Y}.card + {b ∈ S | b.dir = Dir.Z}.card; rwa [← Finset.card_union_of_disjoint disj]
 +
-+lemma e1_13 (n : ℕ) (S : Finset (Beam n)) :
++lemma e1_7 (n : ℕ) (S : Finset (Beam n)) :
 +    ∀ x ∈ S, x.dir ≠ Dir.Y ↔ x.dir = Dir.Z ∨ x.dir = Dir.X := by
    intro b _
 -  cases h : b.dir <;> simp
@@ -539,12 +512,12 @@
 -  cases h : b.dir <;> simp
 +  have disj_1 : ∀ ⦃a : Beam n⦄, a ∈ {b ∈ S | b.dir = Dir.Z} → a ∉ {b ∈ S | b.dir = Dir.X} := by grind
 +  have disj : Disjoint (S.filter fun b => b.dir = .Z) (S.filter fun b => b.dir = .X) := by rwa [Finset.disjoint_left]
-+  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.Y ↔ x.dir = Dir.Z ∨ x.dir = Dir.X := e1_13 n S
++  have s_1_1_1 : ∀ x ∈ S, x.dir ≠ Dir.Y ↔ x.dir = Dir.Z ∨ x.dir = Dir.X := e1_7 n S
 +  have s_1_1 : {b ∈ S | b.dir ≠ Dir.Y} = {b ∈ S | b.dir = Dir.Z} ∪ {b ∈ S | b.dir = Dir.X} := by grind
 +  have s_1 : {b ∈ S | b.dir ≠ Dir.Y}.card = ({b ∈ S | b.dir = Dir.Z} ∪ {b ∈ S | b.dir = Dir.X}).card := by grind
 +  show {b ∈ S | b.dir ≠ Dir.Y}.card = {b ∈ S | b.dir = Dir.Z}.card + {b ∈ S | b.dir = Dir.X}.card; rwa [← Finset.card_union_of_disjoint disj]
 +
-+lemma e1_14 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
++lemma e1_8 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
 +    ∀ k : Fin n, (∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k) →
 +      (k.val = 0 ∨ ∃ k', k'.val + 1 = k.val ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') ∧
 +        (k.val + 1 = n ∨ ∃ k', k'.val = k.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') := by
@@ -578,7 +551,7 @@
 +      · exact Or.inr ⟨k', hk'1, xBeam j' k', hk'2, by simp [Beam.dir], rfl⟩
 +  | zBeam i j => exact absurd rfl hd
 +
-+lemma e1_15 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (k : Fin n), ∃ b ∈ S, b.dir ≠ Dir.Z ∧ zLayer b = k) :
++lemma e1_9 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (k : Fin n), ∃ b ∈ S, b.dir ≠ Dir.Z ∧ zLayer b = k) :
 +    ∀ k : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .Z).filter
 +      fun b => zLayer b = k).card := by
 +  intro k
@@ -587,7 +560,7 @@
  
  /-- If some beam is not a `zBeam`, every `z`-layer contains an `xBeam` or a
  `yBeam`, hence `n ≤ Nx + Ny`. -/
-@@ -646,52 +664,61 @@
+@@ -646,52 +652,61 @@
      n ≤ (S.filter fun b => b.dir = .X).card + (S.filter fun b => b.dir = .Y).card := by
    have step : ∀ k : Fin n, (∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k) →
        (k.val = 0 ∨ ∃ k', k'.val + 1 = k.val ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') ∧
@@ -621,7 +594,7 @@
 -        · exact Or.inr ⟨k', hk'1, yBeam i k', hk'2, by simp [Beam.dir], rfl⟩
 -        · exact Or.inr ⟨k', hk'1, xBeam j' k', hk'2, by simp [Beam.dir], rfl⟩
 -    | zBeam i j => exact absurd rfl hd
-+        (k.val + 1 = n ∨ ∃ k', k'.val = k.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') := e1_14 n S hS
++        (k.val + 1 = n ∨ ∃ k', k'.val = k.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k') := e1_8 n S hS
    obtain ⟨b₀, hb₀, hd₀⟩ := hxy
    have hlayers : ∀ k : Fin n, ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k := fun k =>
      fill1d (fun k => ∃ b ∈ S, b.dir ≠ .Z ∧ zLayer b = k) step ⟨b₀, hb₀, hd₀, rfl⟩ k
@@ -632,7 +605,7 @@
 -    exact Finset.card_pos.mpr ⟨b, by rw [Finset.mem_filter, Finset.mem_filter]; exact ⟨⟨hb, hd⟩, hkb⟩⟩
 -  have h2 : n ≤ (S.filter fun b => b.dir ≠ .Z).card := by
 -    rw [Finset.card_eq_sum_card_fiberwise (f := zLayer) (t := Finset.univ)
-+      fun b => zLayer b = k).card := e1_15 n S hlayers
++      fun b => zLayer b = k).card := e1_9 n S hlayers
 +  have h2_1_1 : n = ∑ _k : Fin n, 1 := by
 +    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 +  have h2_1_2 : ∑ _k : Fin n, 1 ≤ ∑ k : Fin n, ((S.filter fun b => b.dir ≠ .Z).filter fun b => zLayer b = k).card := Finset.sum_le_sum fun k _ => hfiber k
@@ -647,7 +620,7 @@
 -  rwa [card_filter_ne_z] at h2
 +  show n ≤ {b ∈ S | b.dir = Dir.X}.card + {b ∈ S | b.dir = Dir.Y}.card; rwa [card_filter_ne_z] at h2
 +
-+lemma e1_16 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
++lemma e1_10 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
 +    ∀ i : Fin n, (∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i) →
 +      (i.val = 0 ∨ ∃ i', i'.val + 1 = i.val ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') ∧
 +        (i.val + 1 = n ∨ ∃ i', i'.val = i.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') := by
@@ -681,7 +654,7 @@
 +      · exact Or.inr ⟨i', hi'1, zBeam i' j, hi'2, by simp [Beam.dir], rfl⟩
 +      · exact Or.inr ⟨i', hi'1, yBeam i' k', hi'2, by simp [Beam.dir], rfl⟩
 +
-+lemma e1_17 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (i : Fin n), ∃ b ∈ S, b.dir ≠ Dir.X ∧ xLayer b = i) :
++lemma e1_11 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (i : Fin n), ∃ b ∈ S, b.dir ≠ Dir.X ∧ xLayer b = i) :
 +    ∀ i : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .X).filter
 +      fun b => xLayer b = i).card := by
 +  intro i
@@ -690,7 +663,7 @@
  
  /-- If some beam is not an `xBeam`, every `x`-layer contains a `yBeam` or a
  `zBeam`, hence `n ≤ Ny + Nz`. -/
-@@ -700,52 +727,61 @@
+@@ -700,52 +715,61 @@
      n ≤ (S.filter fun b => b.dir = .Y).card + (S.filter fun b => b.dir = .Z).card := by
    have step : ∀ i : Fin n, (∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i) →
        (i.val = 0 ∨ ∃ i', i'.val + 1 = i.val ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') ∧
@@ -724,7 +697,7 @@
 -        · exact Or.inl h0
 -        · exact Or.inr ⟨i', hi'1, zBeam i' j, hi'2, by simp [Beam.dir], rfl⟩
 -        · exact Or.inr ⟨i', hi'1, yBeam i' k', hi'2, by simp [Beam.dir], rfl⟩
-+        (i.val + 1 = n ∨ ∃ i', i'.val = i.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') := e1_16 n S hS
++        (i.val + 1 = n ∨ ∃ i', i'.val = i.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i') := e1_10 n S hS
    obtain ⟨b₀, hb₀, hd₀⟩ := hxy
    have hlayers : ∀ i : Fin n, ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i := fun i =>
      fill1d (fun i => ∃ b ∈ S, b.dir ≠ .X ∧ xLayer b = i) step ⟨b₀, hb₀, hd₀, rfl⟩ i
@@ -735,7 +708,7 @@
 -    exact Finset.card_pos.mpr ⟨b, by rw [Finset.mem_filter, Finset.mem_filter]; exact ⟨⟨hb, hd⟩, hib⟩⟩
 -  have h2 : n ≤ (S.filter fun b => b.dir ≠ .X).card := by
 -    rw [Finset.card_eq_sum_card_fiberwise (f := xLayer) (t := Finset.univ)
-+      fun b => xLayer b = i).card := e1_17 n S hlayers
++      fun b => xLayer b = i).card := e1_11 n S hlayers
 +  have h2_1_1 : n = ∑ _i : Fin n, 1 := by
 +    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 +  have h2_1_2 : ∑ _i : Fin n, 1 ≤ ∑ i : Fin n, ((S.filter fun b => b.dir ≠ .X).filter fun b => xLayer b = i).card := Finset.sum_le_sum fun i _ => hfiber i
@@ -750,7 +723,7 @@
 -  rwa [card_filter_ne_x] at h2
 +  show n ≤ {b ∈ S | b.dir = Dir.Y}.card + {b ∈ S | b.dir = Dir.Z}.card; rwa [card_filter_ne_x] at h2
 +
-+lemma e1_18 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
++lemma e1_12 (n : ℕ) (S : Finset (Beam n)) (hS : Supp S) :
 +    ∀ j : Fin n, (∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j) →
 +      (j.val = 0 ∨ ∃ j', j'.val + 1 = j.val ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') ∧
 +        (j.val + 1 = n ∨ ∃ j', j'.val = j.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') := by
@@ -784,7 +757,7 @@
 +      · exact Or.inr ⟨j', hj'1, zBeam i j', hj'2, by simp [Beam.dir], rfl⟩
 +      · exact Or.inr ⟨j', hj'1, xBeam j' k', hj'2, by simp [Beam.dir], rfl⟩
 +
-+lemma e1_19 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (j : Fin n), ∃ b ∈ S, b.dir ≠ Dir.Y ∧ yLayer b = j) :
++lemma e1_13 (n : ℕ) (S : Finset (Beam n)) (hlayers : ∀ (j : Fin n), ∃ b ∈ S, b.dir ≠ Dir.Y ∧ yLayer b = j) :
 +    ∀ j : Fin n, 1 ≤ ((S.filter fun b => b.dir ≠ .Y).filter
 +      fun b => yLayer b = j).card := by
 +  intro j
@@ -793,7 +766,7 @@
  
  /-- If some beam is not a `yBeam`, every `y`-layer contains a `zBeam` or an
  `xBeam`, hence `n ≤ Nz + Nx`. -/
-@@ -754,91 +790,53 @@
+@@ -754,91 +778,53 @@
      n ≤ (S.filter fun b => b.dir = .Z).card + (S.filter fun b => b.dir = .X).card := by
    have step : ∀ j : Fin n, (∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j) →
        (j.val = 0 ∨ ∃ j', j'.val + 1 = j.val ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') ∧
@@ -827,7 +800,7 @@
 -        · exact Or.inl h0
 -        · exact Or.inr ⟨j', hj'1, zBeam i j', hj'2, by simp [Beam.dir], rfl⟩
 -        · exact Or.inr ⟨j', hj'1, xBeam j' k', hj'2, by simp [Beam.dir], rfl⟩
-+        (j.val + 1 = n ∨ ∃ j', j'.val = j.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') := e1_18 n S hS
++        (j.val + 1 = n ∨ ∃ j', j'.val = j.val + 1 ∧ ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j') := e1_12 n S hS
    obtain ⟨b₀, hb₀, hd₀⟩ := hxy
    have hlayers : ∀ j : Fin n, ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j := fun j =>
      fill1d (fun j => ∃ b ∈ S, b.dir ≠ .Y ∧ yLayer b = j) step ⟨b₀, hb₀, hd₀, rfl⟩ j
@@ -838,7 +811,7 @@
 -    exact Finset.card_pos.mpr ⟨b, by rw [Finset.mem_filter, Finset.mem_filter]; exact ⟨⟨hb, hd⟩, hjb⟩⟩
 -  have h2 : n ≤ (S.filter fun b => b.dir ≠ .Y).card := by
 -    rw [Finset.card_eq_sum_card_fiberwise (f := yLayer) (t := Finset.univ)
-+      fun b => yLayer b = j).card := e1_19 n S hlayers
++      fun b => yLayer b = j).card := e1_13 n S hlayers
 +  have h2_1_1 : n = ∑ _j : Fin n, 1 := by
 +    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 +  have h2_1_2 : ∑ _j : Fin n, 1 ≤ ∑ j : Fin n, ((S.filter fun b => b.dir ≠ .Y).filter fun b => yLayer b = j).card := Finset.sum_le_sum fun j _ => hfiber j
@@ -853,7 +826,7 @@
 -  rwa [card_filter_ne_y] at h2
 +  show n ≤ {b ∈ S | b.dir = Dir.Z}.card + {b ∈ S | b.dir = Dir.X}.card; rwa [card_filter_ne_y] at h2
 +
-+lemma e1_20 (n : ℕ) (S : Finset (Beam n)) :
++lemma e1_14 (n : ℕ) (S : Finset (Beam n)) :
 +    ∀ x ∈ S, (x.dir = Dir.X ∨ x.dir = Dir.Y) ∨ x.dir = Dir.Z := by
 +  intro b _
 +  show (b.dir = Dir.X ∨ b.dir = Dir.Y) ∨ b.dir = Dir.Z; cases h : b.dir <;> simp
@@ -878,7 +851,7 @@
 -    rw [Finset.mem_filter] at hb2
 -    rcases hb1 with ⟨-, h1⟩ | ⟨-, h1⟩ <;> rw [h1] at hb2 <;> exact absurd hb2.2 (by decide)
 +      (S.filter fun b => b.dir = .Z) := by rwa [Finset.disjoint_left]
-+  have hunion_1 : ∀ x ∈ S, (x.dir = Dir.X ∨ x.dir = Dir.Y) ∨ x.dir = Dir.Z := e1_20 n S
++  have hunion_1 : ∀ x ∈ S, (x.dir = Dir.X ∨ x.dir = Dir.Y) ∨ x.dir = Dir.Z := e1_14 n S
    have hunion : (S.filter fun b => b.dir = .X) ∪ (S.filter fun b => b.dir = .Y) ∪
 -      (S.filter fun b => b.dir = .Z) = S := by
 -    rw [← Finset.filter_or, ← Finset.filter_or]
@@ -915,7 +888,7 @@
      · by_cases hy : ∃ i k, yBeam i k ∈ S
        · obtain ⟨i, j, hzi⟩ := hz
          obtain ⟨j', k', hxj⟩ := hx
-@@ -854,9 +852,8 @@
+@@ -854,9 +840,8 @@
      · push Not at hx
        have h := card_ge_sq_of_no_xBeam hn0 hS hx hne
        nlinarith [h, hn_sq]
@@ -927,7 +900,7 @@
  
  /-! ## The construction with 3030 beams -/
  
-@@ -884,149 +881,136 @@
+@@ -884,149 +869,136 @@
  /-! ### Membership helpers -/
  
  theorem mem_zPart (t : ℕ) (ht : t < 1010) :
@@ -1045,17 +1018,17 @@
  
  /-! ### Cardinalities -/
  
-+lemma e1_22  :
++lemma e1_16  :
 +    Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
 +  intro a _ b _ h
 +  show a = b; grind
 +
  theorem zPart_card : zPart.card = 1010 := by
 -  rw [zPart, Finset.card_image_of_injOn ?_, Finset.card_attach, Finset.card_range]
-+  have s_1 : Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_22
++  have s_1 : Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_16
 +  show zPart.card = 1010; rwa [zPart, Finset.card_image_of_injOn ?_, Finset.card_attach, Finset.card_range]
 +
-+lemma e1_23  :
++lemma e1_17  :
 +    Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
    intro a _ b _ h
 -  injection h with h1 h2
@@ -1065,10 +1038,10 @@
  
  theorem yPart_card : yPart.card = 1010 := by
 -  rw [yPart, Finset.card_image_of_injOn ?_, Finset.card_attach, Finset.card_range]
-+  have s_1 : Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_23
++  have s_1 : Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_17
 +  show yPart.card = 1010; rwa [yPart, Finset.card_image_of_injOn ?_, Finset.card_attach, Finset.card_range]
 +
-+lemma e1_24  :
++lemma e1_18  :
 +    Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
    intro a _ b _ h
 -  injection h with h1 h2
@@ -1082,7 +1055,7 @@
 -  injection h with h1 h2
 -  have h3 : 2 * a.val + 1 = 2 * b.val + 1 := congrArg Fin.val h1
 -  exact Subtype.ext (by lia)
-+  have s_1 : Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_24
++  have s_1 : Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_18
 +  show xPart.card = 1010; rwa [xPart, Finset.card_image_of_injOn ?_, Finset.card_attach, Finset.card_range]
  
  theorem halfBeams_card : halfBeams.card = 3030 := by
@@ -1135,7 +1108,7 @@
    rcases hb₁ with (hb₁ | hb₁) | hb₁ <;> rcases hb₂ with (hb₂ | hb₂) | hb₂
    · -- b₁, b₂ both from `zPart`
      rw [zPart, Finset.mem_image] at hb₁ hb₂
-@@ -1100,7 +1084,7 @@
+@@ -1100,7 +1072,7 @@
      obtain ⟨-, hz2⟩ := h2
      have e2 : 2 * a₁.val + 1 = 2 * a₂.val := congrArg Fin.val (hz.symm.trans hz2)
      lia
@@ -1144,11 +1117,11 @@
      rw [xPart, Finset.mem_image] at hb₁ hb₂
      obtain ⟨a₁, -, rfl⟩ := hb₁
      obtain ⟨a₂, -, rfl⟩ := hb₂
-@@ -1112,74 +1096,83 @@
+@@ -1112,74 +1084,83 @@
  
  /-! ### The support conditions -/
  
-+lemma e1_25  :
++lemma e1_19  :
 +    ∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k := by
 +  intro j k hj
 +  obtain ⟨t, ht, hvj, hvk⟩ := of_mem_halfBeams_x hj
@@ -1172,7 +1145,7 @@
 +  have s_4 : k.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ k', k'.val = k.val + OfNat.ofNat 1 ∧ xBeam j k' ∈ halfBeams) ∨ ∃ i' k', k'.val = k.val + OfNat.ofNat 1 ∧ yBeam i' k' ∈ halfBeams := by grind
 +  show xSupp halfBeams j k; exact ⟨s_1, s_2, s_3, s_4⟩
 +
-+lemma e1_26  :
++lemma e1_20  :
 +    ∀ (i k : Fin 2020), yBeam i k ∈ halfBeams → ySupp halfBeams i k := by
 +  intro i k hj
 +  obtain ⟨t, ht, hvi, hvk⟩ := of_mem_halfBeams_y hj
@@ -1196,7 +1169,7 @@
 +    exact Or.inr s_4_1
 +  show ySupp halfBeams i k; exact ⟨s_1, s_2, s_3, s_4⟩
 +
-+lemma e1_27  :
++lemma e1_21  :
 +    ∀ (i j : Fin 2020), zBeam i j ∈ halfBeams → zSupp halfBeams i j := by
 +  intro i j hj
 +  obtain ⟨t, ht, hvi, hvj⟩ := of_mem_halfBeams_z hj
@@ -1288,14 +1261,14 @@
 -    · -- face `y = 2t+1` rests on `xBeam (2t+1, 2t+1)`
 -      exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩,
 -        by show 2 * t + 1 = j.val + 1; lia, mem_halfBeams_x t ht⟩)
-+  have s_1 : ∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k := e1_25
-+  have s_2 : ∀ (i k : Fin 2020), yBeam i k ∈ halfBeams → ySupp halfBeams i k := e1_26
-+  have s_3 : ∀ (i j : Fin 2020), zBeam i j ∈ halfBeams → zSupp halfBeams i j := e1_27
++  have s_1 : ∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k := e1_19
++  have s_2 : ∀ (i k : Fin 2020), yBeam i k ∈ halfBeams → ySupp halfBeams i k := e1_20
++  have s_3 : ∀ (i j : Fin 2020), zBeam i j ∈ halfBeams → zSupp halfBeams i j := e1_21
 +  show Supp halfBeams; exact ⟨s_1, s_2, s_3⟩
  
  snip end
  
-@@ -1188,14 +1181,16 @@
+@@ -1188,14 +1169,15 @@
  problem usa2020_p2 :
      IsLeast {m | ∃ S : Finset (Beam 2020), S.Nonempty ∧ DisjointBeams S ∧ Supp S ∧
        S.card = m} solution := by
@@ -1304,7 +1277,6 @@
 -  · intro m hm
 +  have s_1 : solution ∈ {m : ℕ | ∃ (S : Finset (Beam 2020)), S.Nonempty ∧ DisjointBeams S ∧ Supp S ∧ S.card = m} := by
 +    exact ⟨halfBeams, halfBeams_nonempty, halfBeams_disjoint, halfBeams_supp, halfBeams_card⟩
-+  have : solution = 3030 := rfl
 +  have s_2 : solution ∈ lowerBounds {m : ℕ | ∃ (S : Finset (Beam 2020)), S.Nonempty ∧ DisjointBeams S ∧ Supp S ∧ S.card = m} := by
 +    intro m hm
      obtain ⟨S, hne, -, hsupp, hm⟩ := hm

@@ -1,14 +1,14 @@
 --- a/Analysis/MeasureTheory/Section_1_3_1.lean
 +++ b/Analysis/MeasureTheory/Section_1_3_1.lean
-@@ -862,7 +862,6 @@
+@@ -885,7 +885,6 @@
    -- AlmostAlways (fun x ↦ ∀ i, P i x) means IsNull { x | ¬ ∀ i, P i x }
    -- { x | ¬ ∀ i, P i x } = { x | ∃ i, ¬ P i x } = ⋃ᵢ { x | ¬ P i x }
    -- Each { x | ¬ P i x } is null by hP, and a countable union of null sets is null
 -  have hP : ∀ (i : I), Lebesgue_outer_measure {x | ¬P i x} = 0 := by exact hP
    -- Goal: Lebesgue_outer_measure { x | ¬ ∀ i, P i x } = 0
    -- hP i : Lebesgue_outer_measure { x | ¬ P i x } = 0
-   have h_eq_1 : ∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x} := e1_20 d P
-@@ -937,8 +936,6 @@
+   have h_eq_1 : ∀ (x : EuclideanSpace' d), x ∈ {x | ¬∀ (i : I), P i x} ↔ x ∈ ⋃ i, {x | ¬P i x} := e1_19 d P
+@@ -958,8 +957,6 @@
      AlmostEverywhereEqual f h := by
    -- {x | f x ≠ h x} ⊆ {x | f x ≠ g x} ∪ {x | g x ≠ h x}
    -- Union of two null sets is null

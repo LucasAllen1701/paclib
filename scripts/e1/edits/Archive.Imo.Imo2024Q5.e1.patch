@@ -43,19 +43,20 @@
    refine ⟨fun h ↦ ?_, fun ⟨hr1, hrN, h⟩ ↦ (mem_monsterCells_iff_of_le hr1 hrN).2 h⟩
    rcases h with ⟨⟨mr, hr1, hrN⟩, h⟩
    simp only [Prod.mk.injEq] at h
-@@ -175,37 +173,29 @@
+@@ -175,37 +173,30 @@
  
  lemma Adjacent.le_of_lt {x y : Cell N} (ha : Adjacent x y) {r : Fin (N + 2)} (hr : r < y.1) :
      r ≤ x.1 := by
 -  rw [Adjacent, Nat.dist] at ha
 -  lia
 +  have ha : x.1.val - y.1.val + (y.1.val - x.1.val) + x.2.val.dist y.2.val = OfNat.ofNat 1 := by rwa [Adjacent, Nat.dist] at ha
-+  show r ≤ x.1; grind
++  show r ≤ x.1; lia
  
  /-! ### API definitions and lemmas about `Path` -/
 +
-+lemma e1_1 (N : ℕ) (p : Path N) (i : ℕ) (hi : i < p.cells.length) :
-+    ∀ (hi : i > 0), Adjacent p.cells[i - 1] p.cells[i] := by
++lemma e1_1 (N : ℕ) (p : Path N) (r : Fin (N + 2)) :
++    let i : ℕ := List.findIdx (fun c => decide (r ≤ c.1)) p.cells; ∀ (hi : i < p.cells.length), ∀ (hi : i > 0), Adjacent p.cells[i - 1] p.cells[i] := by
++  intro i hi
 +  intro hi
 +  convert! List.isChain_iff_getElem.1 p.valid_move_seq (i - 1) ?_
 +  · simp [Nat.sub_add_cancel hi]
@@ -84,7 +85,7 @@
 -      · simp [Nat.sub_add_cancel hi]
 -      · lia
 -    exact ha.le_of_lt h
-+  have ha : ∀ (hi : i > 0), Adjacent p.cells[i - 1] p.cells[i] := e1_1 N p i hi
++  have ha : ∀ (hi : i > 0), Adjacent p.cells[i - 1] p.cells[i] := e1_1 N p r hi
 +  have s_1 : r < p.cells[i].1 → i > 0 → False := by grind [Imo2024Q5.Adjacent.le_of_lt]
 +  show ∃ c ∈ p.cells, c.1 = r; grind [Imo2024Q5.Path.head_first_row]
  
@@ -95,7 +96,7 @@
  
  /-- The first path element on a row. -/
  def Path.findFstEq (p : Path N) (r : Fin (N + 2)) : Cell N :=
-@@ -213,15 +203,16 @@
+@@ -213,22 +204,23 @@
  
  lemma Path.find_eq_some_findFstEq (p : Path N) (r : Fin (N + 2)) :
      p.cells.find? (fun c ↦ c.1 = r) = some (p.findFstEq r) := by
@@ -115,7 +116,17 @@
  
  lemma find?_eq_eq_find?_le {l : List (Cell N)} {r : Fin (N + 2)} (hne : l ≠ [])
      (hf : (l.head hne).1 ≤ r) (ha : l.IsChain Adjacent) :
-@@ -262,17 +253,7 @@
+     l.find? (fun c ↦ c.1 = r) = l.find? (fun c ↦ r ≤ c.1) := by
+-  induction l
+-  case nil => simp at hne
+-  case cons head tail hi =>
++  show List.find? (fun c => decide (c.1 = r)) l = List.find? (fun c => decide (r ≤ c.1)) l; induction l with
++  | nil => simp at hne
++  | cons head tail hi =>
+     by_cases h : head.1 = r
+     · simp [h]
+     · have h' : ¬(r ≤ head.1) := fun hr' ↦ h (le_antisymm hf hr')
+@@ -262,17 +254,7 @@
    simp
  
  lemma Path.one_lt_length_cells (p : Path N) : 1 < p.cells.length := by
@@ -134,7 +145,7 @@
  
  /-- Remove the first cell from a path, if the second cell is also on the first row. -/
  def Path.tail (p : Path N) : Path N where
-@@ -298,16 +279,18 @@
+@@ -298,16 +280,18 @@
  
  lemma Path.tail_induction {motive : Path N → Prop} (ind : ∀ p, motive p.tail → motive p)
      (base : ∀ p, (p.cells[1]'p.one_lt_length_cells).1 ≠ 0 → motive p) (p : Path N) : motive p := by
@@ -151,9 +162,9 @@
 +  have s_1 : ∀ (cells : List (Cell N)) (nonempty : cells ≠ []) (head_first_row : (cells.head nonempty).1 = 0) (last_last_row : (cells.getLast nonempty).1 = Fin.last (N + 1)) (valid_move_seq : List.IsChain Adjacent cells), motive { cells := cells, nonempty := nonempty, head_first_row := head_first_row, last_last_row := last_last_row, valid_move_seq := valid_move_seq } := by
 +    intro cells nonempty head_first_row last_last_row valid_move_seq
 +    let p' : Path N := ⟨cells, nonempty, head_first_row, last_last_row, valid_move_seq⟩
-+    induction cells
-+    case nil => simp at nonempty
-+    case cons head tail hi =>
++    induction cells with
++    | nil => simp at nonempty
++    | cons head tail hi =>
 +      by_cases h : (p'.cells[1]'p'.one_lt_length_cells).1 = 0
 +      · refine ind p' ?_
 +        simp_rw [Path.tail, ite_eq_left h, p', List.tail_cons]
@@ -163,7 +174,7 @@
  
  lemma Path.tail_findFstEq (p : Path N) {r : Fin (N + 2)} (hr : r ≠ 0) :
      p.tail.findFstEq r = p.findFstEq r := by
-@@ -320,7 +303,7 @@
+@@ -320,7 +304,7 @@
      · simp only [List.head_cons] at head_first_row
        simp only [List.find?_cons, head_first_row, hr.symm, decide_false]
        rfl
@@ -172,7 +183,7 @@
  
  lemma Path.tail_firstMonster (p : Path N) (m : MonsterData N) :
      p.tail.firstMonster m = p.firstMonster m := by
-@@ -332,7 +315,7 @@
+@@ -332,21 +316,19 @@
      · simp at nonempty
      · simp only [List.head_cons] at head_first_row
        simp [m.notMem_monsterCells_of_fst_eq_zero head_first_row, firstMonster]
@@ -181,7 +192,11 @@
  
  lemma Path.firstMonster_eq_of_findFstEq_mem {p : Path N} {m : MonsterData N}
      (h : p.findFstEq 1 ∈ m.monsterCells) : p.firstMonster m = some (p.findFstEq 1) := by
-@@ -342,11 +325,9 @@
+-  induction p using Path.tail_induction
+-  case base p h0 =>
++  show p.firstMonster m = some (p.findFstEq 1); induction p using Path.tail_induction with
++  | base p h0 =>
+     have hl := p.one_lt_length_cells
      have adj : Adjacent p.cells[0] p.cells[1] :=
        List.isChain_iff_getElem.1 p.valid_move_seq 0 (by lia)
      simp_rw [Adjacent, Nat.dist] at adj
@@ -195,7 +210,14 @@
      simp_rw [firstMonster, findFstEq]
      rcases p with ⟨cells, nonempty, head_first_row, last_last_row, valid_move_seq⟩
      rcases cells with ⟨⟩ | ⟨head, tail⟩
-@@ -371,7 +352,7 @@
+@@ -365,13 +347,13 @@
+         have h1' : htail.1 = 1 := by simp [Fin.ext_iff, h1]
+         simp only [h1', decide_true, List.find?_cons_of_pos, Option.get_some] at h
+         simp only [h1', h, decide_true, List.find?_cons_of_pos]
+-  case ind p ht =>
++  | ind p ht =>
+     have h1 : (1 : Fin (N + 2)) ≠ 0 := by simp
+     rw [p.tail_findFstEq h1, p.tail_firstMonster m] at ht
      exact ht h
  
  lemma Path.findFstEq_fst_sub_one_mem (p : Path N) {r : Fin (N + 2)} (hr : r ≠ 0) :
@@ -204,7 +226,7 @@
    rw [findFstEq_eq_find?_le]
    have h1 := p.one_lt_length_cells
    obtain ⟨cr, hcrc, hcrr⟩ := p.exists_mem_fst_eq r
-@@ -379,11 +360,8 @@
+@@ -379,11 +361,8 @@
    dsimp only at h1 hcrc ⊢
    have hd : ∃ c ∈ cells, decide (r ≤ c.1) = true := ⟨cr, hcrc, by simpa using hcrr.symm.le⟩
    have hd' : cells.dropWhile (fun c ↦ !decide (r ≤ c.1)) ≠ [] := by simpa using hd
@@ -218,7 +240,7 @@
    simp_rw [cells.find?_eq_head_dropWhile_not hd, Option.get_some]
    rw [← cells.takeWhile_append_dropWhile (p := fun c ↦ !decide (r ≤ c.1)),
      List.isChain_append] at valid_move_seq
-@@ -398,7 +376,6 @@
+@@ -398,7 +377,6 @@
    have hdr : r ≤ ((List.dropWhile (fun c ↦ !decide (r ≤ c.1)) cells).head hd').1 := by
      simpa using cells.head_dropWhile_not (fun c ↦ !decide (r ≤ c.1)) hd'
    simp only [Adjacent, Nat.dist] at ha
@@ -226,7 +248,7 @@
    simp only [Prod.ext_iff, Fin.ext_iff]
    lia
  
-@@ -407,8 +384,7 @@
+@@ -407,8 +385,7 @@
    simp_rw [firstMonster] at h
    have h₁ := List.mem_of_find?_eq_some h
    have h₂ := List.find?_some h
@@ -236,7 +258,7 @@
  
  /-- Convert a function giving the cells of a path to a `Path`. -/
  def Path.ofFn {m : ℕ} (f : Fin m → Cell N) (hm : m ≠ 0)
-@@ -427,7 +403,7 @@
+@@ -427,7 +404,7 @@
  
  lemma Path.ofFn_cells {m : ℕ} (f : Fin m → Cell N) (hm : m ≠ 0)
      (hf : (f ⟨0, Nat.pos_of_ne_zero hm⟩).1 = 0)
@@ -245,7 +267,7 @@
      (ha : ∀ (i : ℕ) (hi : i + 1 < m), Adjacent (f ⟨i, Nat.lt_of_succ_lt hi⟩) (f ⟨i + 1, hi⟩)) :
      (Path.ofFn f hm hf hl ha).cells = List.ofFn f :=
    rfl
-@@ -480,30 +456,32 @@
+@@ -480,30 +457,32 @@
  
  lemma Strategy.play_apply_of_le (s : Strategy N) (m : MonsterData N) {i k₁ k₂ : ℕ} (hi : i < k₁)
      (hk : k₁ ≤ k₂) : s.play m k₂ ⟨i, hi.trans_le hk⟩ = s.play m k₁ ⟨i, hi⟩ := by
@@ -286,7 +308,7 @@
    rw [s.play_apply_of_le m (by simp : 2 < 3) hk']
    simp only [play, Fin.snoc, lt_self_iff_false, ↓reduceDIte, Nat.reduceAdd, cast_eq,
      Nat.succ_eq_add_one]
-@@ -519,9 +497,10 @@
+@@ -519,9 +498,10 @@
  
  lemma Strategy.WinsIn.mono (s : Strategy N) (m : MonsterData N) {k₁ k₂ : ℕ} (h : s.WinsIn m k₁)
      (hk : k₁ ≤ k₂) : s.WinsIn m k₂ := by
@@ -300,7 +322,7 @@
  
  lemma Strategy.ForcesWinIn.mono (s : Strategy N) {k₁ k₂ : ℕ} (h : s.ForcesWinIn k₁)
      (hk : k₁ ≤ k₂) : s.ForcesWinIn k₂ :=
-@@ -547,57 +526,60 @@
+@@ -547,57 +527,60 @@
  
  lemma monsterData12_apply_row2 (hN : 2 ≤ N) {c₁ c₂ : Fin (N + 1)} (h : c₁ ≠ c₂) :
      monsterData12 hN c₁ c₂ (row2 hN) = c₂ := by
@@ -329,7 +351,7 @@
    exact (monsterData12_apply_row2 hN h).symm
  
  lemma Strategy.not_forcesWinIn_two (s : Strategy N) (hN : 2 ≤ N) : ¬ s.ForcesWinIn 2 := by
-   have : NeZero N := ⟨by lia⟩
+-  have : NeZero N := ⟨by lia⟩
 -  have : 0 < N := by lia
 -  simp only [ForcesWinIn, WinsIn, Set.mem_range, not_forall, not_exists, Option.ne_none_iff_isSome]
 -  let m1 : Cell N := (s Fin.elim0).findFstEq 1
@@ -357,7 +379,8 @@
 -      refine ⟨m2, Path.findFstEq_mem_cells _ _, ?_⟩
 -      convert! row2_mem_monsterCells_monsterData12 hN h using 1
 -      simpa [Prod.ext_iff, h2r, Fin.ext_iff]
-+  have : 0 < N := by grind
++  have h_a1 : NeZero N := ⟨by lia⟩
++  have h_a2 : 0 < N := by grind
 +  have s_1 : ∃ x, ∀ (x_1 : Fin 2), (s.play x 2 x_1).isSome = true := by
 +    let m1 : Cell N := (s Fin.elim0).findFstEq 1
 +    let m2 : Cell N := (s ![m1]).findFstEq 2
@@ -399,7 +422,7 @@
  
  /-! ### Proof of upper bound and constructions used therein -/
  
-@@ -687,9 +669,9 @@
+@@ -687,9 +670,9 @@
      (⟨i + 3 - 2 * r, by lia⟩, 0)
  
  lemma fn2OfEdge0_apply_eq_fn1OfEdge0_apply_of_lt {r : Fin (N + 2)} (hr : (r : ℕ) ≤ N) {i : ℕ}
@@ -411,18 +434,7 @@
  
  /-- The third attempt in a winning strategy, as a `Path`, if the monster in the second row
  is at the left edge and the second (zigzag) attempt encountered a monster. -/
-@@ -739,9 +721,7 @@
- lemma path0_firstMonster_eq_apply_row1 (hN : 2 ≤ N) (m : MonsterData N) :
-     (path0 hN).firstMonster m = some (1, m (row1 hN)) := by
-   simp_rw [path0, Path.firstMonster, Path.ofFn]
--  have h : (1, m (row1 hN)) = fn0 N ⟨(m (row1 hN) : ℕ) + 1, by lia⟩ := by
--    simp_rw [fn0]
--    split_ifs <;> simp [Prod.ext_iff] at *; lia
-+  have h : (1, m (row1 hN)) = fn0 N ⟨(m (row1 hN) : ℕ) + 1, by lia⟩ := by grind [fn0]
-   rw [h, List.find?_ofFn_eq_some_of_injective (injective_fn0 N)]
-   refine ⟨?_, fun j hj ↦ ?_⟩
-   · rw [fn0]
-@@ -752,19 +732,16 @@
+@@ -752,19 +735,16 @@
    · rw [fn0]
      split_ifs with h₁
      · simp [h₁, MonsterData.monsterCells]
@@ -445,7 +457,7 @@
        rw [Fin.lt_def, hij, add_lt_add_iff_right, Fin.val_fin_lt, hr] at hj
        exact Nat.lt_irrefl _ hj
  
-@@ -785,7 +762,7 @@
+@@ -785,7 +765,7 @@
      (hc₁N : (m (row1 hN) : ℕ) ≠ N) :
      (path1 hN (m (row1 hN))).firstMonster m = none ∨
        (path1 hN (m (row1 hN))).firstMonster m =
@@ -454,7 +466,7 @@
    suffices h : ∀ c ∈ (path1 hN (m (row1 hN))).cells, c ∉ m.monsterCells ∨
        c = (⟨2, by lia⟩, ⟨(m (row1 hN) : ℕ) - 1, by omega⟩) by
      simp only [Path.firstMonster]
-@@ -810,7 +787,7 @@
+@@ -810,7 +790,7 @@
      · exact .inl (m.notMem_monsterCells_of_fst_eq_zero rfl)
      · simp only [Fin.mk_one, Prod.mk.injEq, Fin.ext_iff, Fin.val_one, OfNat.one_ne_ofNat,
          and_true, or_false]
@@ -463,7 +475,7 @@
        rw [m.mk_mem_monsterCells_iff_of_le (le_refl _) hN', ← ne_eq, ← Fin.val_ne_iff]
        rw [← Fin.val_ne_iff] at hc₁0
        exact (Nat.sub_one_lt hc₁0).ne'
-@@ -824,7 +801,7 @@
+@@ -824,7 +804,7 @@
      (hc₁N : (m (row1 hN) : ℕ) ≠ N) (r : Fin (N + 2)) :
      (path2 hN (m (row1 hN)) r).firstMonster m = none ∨
        (path2 hN (m (row1 hN)) r).firstMonster m =
@@ -472,7 +484,7 @@
    suffices h : ∀ c ∈ (path2 hN (m (row1 hN)) r).cells, c ∉ m.monsterCells ∨
        c = (⟨2, by lia⟩, ⟨(m (row1 hN) : ℕ) + 1, by lia⟩) by
      simp only [Path.firstMonster]
-@@ -849,7 +826,7 @@
+@@ -849,7 +829,7 @@
      · exact .inl (m.notMem_monsterCells_of_fst_eq_zero rfl)
      · simp only [Fin.mk_one, Prod.mk.injEq, Fin.ext_iff, Fin.val_one, OfNat.one_ne_ofNat,
          and_true, or_false]
@@ -481,7 +493,7 @@
        rw [m.mk_mem_monsterCells_iff_of_le (le_refl _) hN', ← ne_eq, ← Fin.val_ne_iff]
        exact Nat.ne_add_one _
      · exact .inr rfl
-@@ -872,9 +849,7 @@
+@@ -872,9 +852,7 @@
      · exact h2r
      · have h1' := (Path.mem_of_firstMonster_eq_some h1).2
        have h2' := (Path.mem_of_firstMonster_eq_some h2r).2
@@ -492,7 +504,7 @@
        rw [m.mk_mem_monsterCells_iff_of_le h12 hN] at h1' h2'
        rw [h1'] at h2'
        simp at h2'
-@@ -883,42 +858,43 @@
+@@ -883,42 +861,43 @@
      {x : Cell N} (hx2 : 2 ≤ (x.1 : ℕ)) (hxN : (x.1 : ℕ) ≤ N) {m : MonsterData N}
      (hc₁0 : m (row1 hN) = 0) (hx : (path1OfEdge0 hN).firstMonster m = some x) :
      (path2OfEdge0 hN hx2 hxN).firstMonster m = none := by
@@ -570,7 +582,7 @@
  
  lemma winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_zero (hN : 2 ≤ N)
      {m : MonsterData N} (hc₁0 : m (row1 hN) = 0) :
-@@ -932,9 +908,9 @@
+@@ -932,9 +911,9 @@
    rw [winningStrategy_play_two, ← hx, Option.getD_some]
    rw [path1, dite_eq_left hc₁0] at hx
    have h1 := Path.mem_of_firstMonster_eq_some (hx.symm)
@@ -582,7 +594,18 @@
      refine ⟨?_, m.le_N_of_mem_monsterCells hm⟩
      rcases i with ⟨i, hi⟩
      have hi : 3 ≤ i := by
-@@ -968,14 +944,10 @@
+@@ -959,7 +938,9 @@
+         rw [row1, hm] at hc₁0
+         simp at hc₁0
+     rw [fn1OfEdge0]
+-    split_ifs <;> simp <;> lia
++    split_ifs
++    · lia
++    · lia
+   rw [path2, ite_eq_left hc₁0, path2OfEdge0Def, dite_eq_left hx2N]
+   exact path2OfEdge0_firstMonster_eq_none_of_path1OfEdge0_firstMonster_eq_some hN hx2N.1
+     hx2N.2 hc₁0 hx.symm
+@@ -968,14 +949,10 @@
  lemma winningStrategy_play_one_of_edge_N (hN : 2 ≤ N) {m : MonsterData N}
      (hc₁N : (m (row1 hN) : ℕ) = N) : (winningStrategy hN).play m 3 ⟨1, by simp⟩ =
        ((winningStrategy hN).play m.reflect 3 ⟨1, by simp⟩).map Cell.reflect := by
@@ -600,7 +623,7 @@
    simp_rw [winningStrategy_play_one hN, path1, path1OfEdgeN, dite_eq_right hc₁0, ite_eq_left hc₁N,
      dite_eq_left hc₁r0, ← Path.firstMonster_reflect, MonsterData.reflect_reflect]
  
-@@ -983,14 +955,10 @@
+@@ -983,14 +960,10 @@
  lemma winningStrategy_play_two_of_edge_N (hN : 2 ≤ N) {m : MonsterData N}
      (hc₁N : (m (row1 hN) : ℕ) = N) : (winningStrategy hN).play m 3 ⟨2, by simp⟩ =
        ((winningStrategy hN).play m.reflect 3 ⟨2, by simp⟩).map Cell.reflect := by
@@ -618,7 +641,7 @@
    simp_rw [winningStrategy_play_two hN, path1, path1OfEdgeN, path2, path2OfEdgeNDef,
      ite_eq_right hc₁0, dite_eq_right hc₁0, ite_eq_left hc₁N, dite_eq_left hc₁N, ite_eq_left hc₁r0,
      dite_eq_left hc₁r0, ← Path.firstMonster_reflect, MonsterData.reflect_reflect]
-@@ -1009,11 +977,9 @@
+@@ -1009,11 +982,9 @@
        (winningStrategy hN).play m 3 ⟨2, by simp⟩ = none := by
    simp_rw [winningStrategy_play_one_of_edge_N hN hc₁N, winningStrategy_play_two_of_edge_N hN hc₁N,
      Option.map_eq_none_iff]
@@ -632,7 +655,7 @@
    exact winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_zero hN hc₁r0
  
  lemma winningStrategy_play_one_eq_none_or_play_two_eq_none (hN : 2 ≤ N) (m : MonsterData N) :
-@@ -1028,13 +994,9 @@
+@@ -1028,13 +999,9 @@
  lemma winningStrategy_forcesWinIn_three (hN : 2 ≤ N) :
      (winningStrategy hN).ForcesWinIn 3 := by
    intro m
@@ -649,7 +672,7 @@
  
  /-- This is to be determined by the solver of the original problem (and much of the difficulty
  for contestants is in finding this answer rather than spending time attempting to prove a
-@@ -1043,8 +1005,9 @@
+@@ -1043,8 +1010,9 @@
  
  /-- The final result, combining upper and lower bounds. -/
  theorem result : IsLeast {k | ∃ s : Strategy 2022, s.ForcesWinIn k} answer := by

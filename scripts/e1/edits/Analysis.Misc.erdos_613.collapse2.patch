@@ -1,28 +1,16 @@
 --- a/Analysis/Misc/erdos_613.lean
 +++ b/Analysis/Misc/erdos_613.lean
-@@ -469,7 +469,7 @@
+@@ -483,7 +483,7 @@
  
    -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
  
--  exact hNoBlueStar (hstar S hScard (hapex_notin_h1 S hSsubset) (hstar_1_h1 S hy_in_h1 (hy'_h1_h1 S hSsubset)))
+-  exact hNoBlueStar (hstar S hScard (hapex_notin_h1 S h_a8_h1 (hx'_h1 S hSsubset) h_a7_h1) (hstar_1_h1 S hy_in_h1 (hy'_h1_h1 S hSsubset)))
 +  grind
  
  /-- If there is no blue `K_{1,5}`, then the apex has at most 4 blue neighbors. -/
  lemma blueNeighbors_card_le_4
-@@ -690,9 +690,9 @@
-   intro v
-   intro hv
-   rcases Finset.mem_filter.1 hv with ⟨hRN, hB⟩
--  have : isA2 v ∨ isB2 v := by
--    apply (inBlock2_iff v).1
-+  have s_1 : inBlock2 v := by
-     cases v <;> simp_all [inBlock1, inBlock2, redNeighbors]
-+  have : isA2 v ∨ isB2 v := by grind [PikhurkoN5.inBlock2_iff]
- 
-   cases this with
-   | inl hA2 => exact Finset.mem_union.2 (Or.inl (Finset.mem_filter.2 ⟨hRN, hA2⟩))
-@@ -1002,24 +1002,26 @@
- lemma e1_19 (color : Sym2 V → Fin 2) (i : Fin 3) (hAdj : G.Adj apex (A2 i)) (hRedApexA2 : color s(apex, A2 i) = 1) (T : Finset V) (hTsub : T ⊆ (redBlock2 color).erase (A2 i)) :
+@@ -1037,28 +1037,30 @@
+ lemma e1_22 (color : Sym2 V → Fin 2) (i : Fin 3) (hAdj : G.Adj apex (A2 i)) (hRedApexA2 : color s(apex, A2 i) = 1) (T : Finset V) (hTsub : T ⊆ (redBlock2 color).erase (A2 i)) :
      (∃ y ∈ T, color s(A2 i, y) = 1) → hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by
    intro hTri
 -  rcases hTri with ⟨y, hyT, hyRedA2y⟩
@@ -31,12 +19,16 @@
 -  have hy_in : y ∈ redBlock2 color := (Finset.mem_erase.mp hy_erase).2
 -  rcases Finset.mem_filter.1 hy_in with ⟨hy_RN, hy_block2⟩
 -  rcases Finset.mem_filter.1 hy_RN with ⟨hyAdjApex, hyRedApexY⟩
+-  have h_a16 : ∀ (j : Fin 3) (hij : j ≠ i), i ≠ j := by
+-    intro j hij
+-    simpa [ne_comm] using hij
+-  have hij_h1 : ∀ (j : Fin 3) (hy_ne : A2 j ≠ A2 i), j ≠ i := by
+-    intro j hy_ne
+-    intro h; exact hy_ne (by simp [h])
 -  have hyAdjA2Y : G.Adj (A2 i) y := by
 -    cases y with
 -    | A2 j =>
--        have hij : j ≠ i := by intro h; exact hy_ne (by simp [h])
--        have : i ≠ j := by simpa [ne_comm] using hij
--        simp [adj_A2A2, this]
+-        simp [adj_A2A2, (h_a16 j (hij_h1 j hy_ne))]
 -    | B2 _  => simp [adj_A2B2]
 -    | A1 _  => simp [isA1] at hy_block2
 -    | B1 _  => simp [isB1] at hy_block2
@@ -50,12 +42,16 @@
 +    have hy_in : y ∈ redBlock2 color := (Finset.mem_erase.mp hy_erase).2
 +    rcases Finset.mem_filter.1 hy_in with ⟨hy_RN, hy_block2⟩
 +    rcases Finset.mem_filter.1 hy_RN with ⟨hyAdjApex, hyRedApexY⟩
++    have h_a16 : ∀ (j : Fin 3) (hij : j ≠ i), i ≠ j := by
++      intro j hij
++      simpa [ne_comm] using hij
++    have hij_h1 : ∀ (j : Fin 3) (hy_ne : A2 j ≠ A2 i), j ≠ i := by
++      intro j hy_ne
++      intro h; exact hy_ne (by simp [h])
 +    have hyAdjA2Y : G.Adj (A2 i) y := by
 +      cases y with
 +      | A2 j =>
-+          have hij : j ≠ i := by intro h; exact hy_ne (by simp [h])
-+          have : i ≠ j := by simpa [ne_comm] using hij
-+          simp [adj_A2A2, this]
++          simp [adj_A2A2, (h_a16 j (hij_h1 j hy_ne))]
 +      | B2 _  => simp [adj_A2B2]
 +      | A1 _  => simp [isA1] at hy_block2
 +      | B1 _  => simp [isB1] at hy_block2
@@ -64,5 +60,5 @@
 +    exact ⟨apex, A2 i, y, (by simp [hAdj]), (by exact hyAdjA2Y), (by aesop), (by simpa using hRedApexA2), (by exact hyRedA2y), (by simpa using hyRedApexY)⟩
 +  grind
  
- lemma e1_20 (color : Sym2 V → Fin 2) (i : Fin 3) (T : Finset V) (hTsub : T ⊆ (redBlock2 color).erase (A2 i)) :
-     ∀ {y}, y ∈ T → G.Adj (A2 i) y := by
+ lemma e1_23 (color : Sym2 V → Fin 2) (i : Fin 3) (T : Finset V) (hTsub : T ⊆ (redBlock2 color).erase (A2 i)) :
+     ∀ (h_a17 : ∀ (j : Fin 3), j ≠ i → i ≠ j) (hij_h1 : ∀ (j : Fin 3), A2 j ≠ A2 i → j ≠ i) (hy_in_h1 : ∀ y ∈ (redBlock2 color).erase (A2 i), y ∈ redBlock2 color), ∀ {y}, y ∈ T → G.Adj (A2 i) y := by

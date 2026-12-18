@@ -1,6 +1,6 @@
 --- a/Analysis/MeasureTheory/Section_1_3_1.lean
 +++ b/Analysis/MeasureTheory/Section_1_3_1.lean
-@@ -346,23 +346,23 @@
+@@ -340,21 +340,21 @@
      ∀ x ∈ E i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n := by
    intro x
    intro hx
@@ -10,24 +10,20 @@
 -  refine ⟨n, ?_, ?_⟩
 -  · -- Show atomMembership k k' n i = true
 -    rw [atomMembership_eq_testBit]
--    simp only [n, atomIndexOf_testBit_E E E' x i]
--    exact hx
+-    simpa only [n, atomIndexOf_testBit_E E E' x i] using hx
 -  · -- Show x ∈ atom E E' n
--    simp only [atom, Set.mem_ofPred_eq, n]
--    exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
+-    simpa only [atom, Set.mem_ofPred_eq, n] using ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
 +  have s_1 : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val i.val = true), x ∈ atom E E' i_1 := by
 +    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
 +    refine ⟨n, ?_, ?_⟩
 +    · -- Show atomMembership k k' n i = true
 +      rw [atomMembership_eq_testBit]
-+      simp only [n, atomIndexOf_testBit_E E E' x i]
-+      exact hx
++      simpa only [n, atomIndexOf_testBit_E E E' x i] using hx
 +    · -- Show x ∈ atom E E' n
-+      simp only [atom, Set.mem_ofPred_eq, n]
-+      exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
++      simpa only [atom, Set.mem_ofPred_eq, n] using ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
 +  simpa [Set.mem_iUnion, Set.mem_ofPred_eq] using s_1
  
- lemma e1_5 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k) :
+ lemma e1_3 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k) :
      ∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val i.val = true}, atom E E' n, x ∈ E i := by
    intro x
    intro hx
@@ -36,7 +32,7 @@
    obtain ⟨n, hn_bit, hx_atom⟩ := hx
    exact (hx_atom.1 i).mp hn_bit
  
-@@ -378,20 +378,21 @@
+@@ -370,19 +370,20 @@
      ∀ x ∈ E' i, x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n := by
    intro x
    intro hx
@@ -44,21 +40,19 @@
 -  let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
 -  refine ⟨n, ?_, ?_⟩
 -  · rw [atomMembership_eq_testBit]
--    simp only [n, atomIndexOf_testBit_E' E E' x i]
--    exact hx
+-    simpa only [n, atomIndexOf_testBit_E' E E' x i] using hx
 -  · simp only [atom, Set.mem_ofPred_eq, n]
 -    exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
 +  have s_1 : ∃ i_1, ∃ (_ : atomMembership k k' i_1.val (k + i.val) = true), x ∈ atom E E' i_1 := by
 +    let n : Fin (2^(k+k')) := ⟨atomIndexOf E E' x, atomIndexOf_lt E E' x⟩
 +    refine ⟨n, ?_, ?_⟩
 +    · rw [atomMembership_eq_testBit]
-+      simp only [n, atomIndexOf_testBit_E' E E' x i]
-+      exact hx
++      simpa only [n, atomIndexOf_testBit_E' E E' x i] using hx
 +    · simp only [atom, Set.mem_ofPred_eq, n]
 +      exact ⟨fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E E E' x j]), fun j => (by rw [atomMembership_eq_testBit, atomIndexOf_testBit_E' E E' x j])⟩
 +  simpa [Set.mem_iUnion, Set.mem_ofPred_eq] using s_1
  
- lemma e1_7 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k') :
+ lemma e1_5 {X : Type u_1} (k : ℕ) (k' : ℕ) (E : Fin k → Set X) (E' : Fin k' → Set X) (i : Fin k') :
      ∀ x ∈ ⋃ n ∈ {n | atomMembership k k' n.val (k + i.val) = true}, atom E E' n, x ∈ E' i := by
    intro x
    intro hx
@@ -67,13 +61,54 @@
    obtain ⟨n, hn_bit, hx_atom⟩ := hx
    exact (hx_atom.2 i).mp hn_bit
  
-@@ -433,8 +434,7 @@
+@@ -424,8 +425,7 @@
        ∑ i : Fin k, (c i) * (EReal.indicator (E i) x) = ∑ i : Fin k', (c' i) * (EReal.indicator (E' i) x) := by
    intro n x hx
-   have := congr_fun heq x
--  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
--  exact this
+   have h_a1 := congr_fun heq x
+-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h_a1
+-  exact h_a1
 +  grind [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
  
- lemma e1_9 (d : ℕ) (k : ℕ) (k' : ℕ) (E : Fin k → Set (EuclideanSpace' d)) (E' : Fin k' → Set (EuclideanSpace' d)) :
+ lemma e1_7 (d : ℕ) (k : ℕ) (k' : ℕ) (E : Fin k → Set (EuclideanSpace' d)) (E' : Fin k' → Set (EuclideanSpace' d)) :
      ∀ n : Fin (2^(k+k')), ∀ x ∈ atom E E' n, ∀ i : Fin k,
+@@ -468,9 +468,7 @@
+   intro atomMeas
+   have hf_nonneg_h1 : ∀ (i : Fin k') (n : Fin (2 ^ (k + k'))), 0 ≤ if atomMembership k k' (↑n) (k + ↑i) = true then atomMeas n else 0 := e1_13 d k k' E E'
+   intro i
+-  rw [EReal.mul_finset_sum_of_nonneg (2^(k+k')) (c' i) _ (hf_nonneg_h1 i)]
+-  congr 1; ext n
+-  split_ifs <;> simp
++  grind [EReal.mul_finset_sum_of_nonneg, MulZeroClass.mul_zero]
+ 
+ /-- Core lemma: Two representations of the same function give the same weighted measure sum.
+     This is the heart of Lemma 1.3.4 (Venn diagram argument). -/
+@@ -789,9 +787,10 @@
+ lemma e1_17 (d : ℕ) (k : ℕ) (c : Fin k → EReal) (E : Fin k → Set (EuclideanSpace' d)) :
+     ∀ (x : EuclideanSpace' d) (i : Fin k) (hc : c i > 0) (hi : x ∈ E i), c i * EReal.indicator (E i) x > 0 := by
+   intro x i hc hi
+-  simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_mem hi,
+-             EReal.coe_one, mul_one]
+-  exact hc
++  have s_1 : c i > 0 := by
++    exact hc
++  simpa only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_mem hi,
++             EReal.coe_one, mul_one] using s_1
+ 
+ lemma e1_18 (d : ℕ) (k : ℕ) (c : Fin k → EReal) (E : Fin k → Set (EuclideanSpace' d)) (hmes_nonneg : ∀ (i : Fin k), LebesgueMeasurable (E i) ∧ c i ≥ 0) :
+     ∀ (i : Fin k) (hc : ¬c i > 0), c i = 0 := by
+@@ -1127,10 +1126,11 @@
+   have hrhs : ∀ (x : EuclideanSpace' d) (n : Fin (2 ^ k)), x ∈ singleAtom E n → (∀ (y : Fin (2 ^ k)), (fun n => x ∈ singleAtom E n) y → y = n) → (n ∉ Finset.univ → atomValue c n * (singleAtom E n).indicator' x = 0) → ∑ m, atomValue c m * (singleAtom E m).indicator' x = atomValue c n := e1_21 d k c E
+   have hrhs_1_h1 : ∀ (x : EuclideanSpace' d), ∀ n ∉ Finset.univ, atomValue c n * (singleAtom E n).indicator' x = 0 := e1_22 d k c E
+   intro x
+-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+-  have ⟨n, hn_mem, hn_unique⟩ := exists_unique_singleAtom E x
+-  rw [(hrhs x n hn_mem hn_unique (hrhs_1_h1 x n))]
+-  exact sum_indicator_eq_atomValue c E n x hn_mem
++  have s_1 : ∑ x_1, c x_1 * (E x_1).indicator' x = ∑ x_1, atomValue c x_1 * (singleAtom E x_1).indicator' x := by
++    have ⟨n, hn_mem, hn_unique⟩ := exists_unique_singleAtom E x
++    rw [(hrhs x n hn_mem hn_unique (hrhs_1_h1 x n))]
++    exact sum_indicator_eq_atomValue c E n x hn_mem
++  grind [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+ 
+ /-- The original function equals the sum over atoms with atomValue coefficients -/
+ lemma eq_sum_atomValue_indicator {d k : ℕ} (c : Fin k → ℝ) (E : Fin k → Set (EuclideanSpace' d)) :

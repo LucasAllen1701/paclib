@@ -1,7 +1,7 @@
 --- a/Compfiles/Imo2016P2.lean
 +++ b/Compfiles/Imo2016P2.lean
-@@ -366,11 +366,11 @@
- lemma e1_7 (a : ℕ) (b : ℕ) :
+@@ -401,11 +401,13 @@
+ lemma e1_13 (a : ℕ) (b : ℕ) :
      ∀ (x : ℕ), a ≤ x ∧ x < b ↔ ∃ a_1 < b - a, a + a_1 = x := by
    intro x
 -  constructor
@@ -10,59 +10,10 @@
 +    intro hx
      exact ⟨x - a, by lia, by lia⟩
 -  · rintro ⟨y, hy, rfl⟩
--    lia
-+  have s_2 : (∃ a_1 < b - a, a + a_1 = x) → a ≤ x ∧ x < b := by grind
++  have s_2 : (∃ a_1 < b - a, a + a_1 = x) → a ≤ x ∧ x < b := by
++    rintro ⟨y, hy, rfl⟩
+     lia
 +  exact ⟨s_1, s_2⟩
  
  lemma Ico_eq_map_range (a b : ℕ) :
      Finset.Ico a b = (Finset.range (b - a)).map (addLeftEmbedding a) := by
-@@ -595,9 +595,9 @@
-           asc_periodic_count δ c q
-         _ = 3 * q / 3 := by lia
-     · let δ := (-d).toNat
--      have hneg : 0 ≤ -d := by lia
-+      have hneg : 0 ≤ -d := by grind
-       have hδpos : (δ : ℤ) = -d := Int.toNat_of_nonneg hneg
--      have hδ : -(δ : ℤ) = d := by lia
-+      have hδ : -(δ : ℤ) = d := by grind
-       have hlen3_1 : 3 ∣ Finset.card (α := Fin n × Fin n) (diagDiff (-↑δ)) := by
-         simpa [hδ] using hdcard
-       have hlen3 : 3 ∣ n - δ := by rwa [← diagDiff_card_eq_neg n δ]
-@@ -618,7 +618,7 @@
-           apply congrArg Finset.card
-           ext i
-           simp only [Finset.mem_filter, Finset.mem_range]
--          have hdiv : (δ + i) / 3 = u + i / 3 := by lia
-+          have hdiv : (δ + i) / 3 = u + i / 3 := by grind
-           have hcolor_1 : i + (u + i / 3) = u + i + i / 3 := by grind
-           have hcolor :
-               Fin.ofNat 3 (i + (δ + i) / 3) = Fin.ofNat 3 (u + i + i / 3) := by simp [hdiv, hcolor_1]
-@@ -859,22 +859,22 @@
-     intro hdz
-     let δ := d.toNat
-     have hδ : (δ : ℤ) = d := Int.toNat_of_nonneg hdz
--    have hz0 : 0 ≤ z := by lia
-+    have hz0 : 0 ≤ z := by grind
-     let u := z.toNat
-     have hu : (u : ℤ) = z := Int.toNat_of_nonneg hz0
--    have hδu : δ = 3 * u := by lia
-+    have hδu : δ = 3 * u := by grind
-     rw [← hδ, diagDiff_card_eq_nonneg, hδu]
-     exact ⟨k - u, by lia⟩
-   have s_2 : ¬0 ≤ d → 3 ∣ Finset.card (α := Fin (3 * k) × Fin (3 * k)) (diagDiff d) := by
-     intro hdz
-     let δ := (-d).toNat
--    have hneg : 0 ≤ -d := by lia
-+    have hneg : 0 ≤ -d := by grind
-     have hδ : (δ : ℤ) = -d := Int.toNat_of_nonneg hneg
--    have hz0 : 0 ≤ -z := by lia
-+    have hz0 : 0 ≤ -z := by grind
-     let u := (-z).toNat
-     have hu : (u : ℤ) = -z := Int.toNat_of_nonneg hz0
--    have hδu : δ = 3 * u := by lia
--    have hdneg : d = -(δ : ℤ) := by lia
-+    have hδu : δ = 3 * u := by grind
-+    have hdneg : d = -(δ : ℤ) := by grind
-     rw [hdneg, diagDiff_card_eq_neg, hδu]
-     exact ⟨k - u, by lia⟩
-   grind

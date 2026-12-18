@@ -57,9 +57,11 @@ def plan(src, t, c):
         return None, "no steps"
     a0 = c["item"][0]
     ls = b.rfind(b"\n", 0, a0) + 1
-    if b[ls:a0].strip():
+    bullet = b[ls:a0].decode()
+    if bullet.strip() and bullet.strip() not in ("·", "."):
         return None, "the calc does not start its line"
-    tcol = a0 - ls
+    # a calc right after a bullet (`· calc`): the steps keep the bullet on their first line
+    tcol = len(bullet)
     end = c["item"][1]
     le = b.find(b"\n", end)
     le = len(b) if le < 0 else le + 1
@@ -122,6 +124,8 @@ def plan(src, t, c):
         out += " " * tcol + f"{hdr} := by exact {chain}\n"
     else:
         out += " " * tcol + f"exact {chain}\n"
+    if bullet.strip():
+        out = bullet + out[tcol:]
     return dict(start=ls, end=le, text=out.encode()), None
 
 

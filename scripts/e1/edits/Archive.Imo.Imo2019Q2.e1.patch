@@ -426,9 +426,9 @@
 -  refine ⟨cfg.ω, ?_⟩
 -  simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
 -  exact ⟨cfg.P_mem_ω, cfg.Q_mem_ω, cfg.P₁_mem_ω, cfg.Q₁_mem_ω⟩
-+  have s_1_1 : cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.Q ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.P₁ ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.Q₁ ∈ Metric.sphere cfg.ω.center cfg.ω.radius := by
-+    exact ⟨cfg.P_mem_ω, cfg.Q_mem_ω, cfg.P₁_mem_ω, cfg.Q₁_mem_ω⟩
-+  have s_1 : Cospherical {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} := by grind [cospherical_iff_exists_sphere, Set.insert_subset_iff, Set.singleton_subset_iff]
++  have s_1_1 : {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius := by
++    simpa only [Set.insert_subset_iff, Set.singleton_subset_iff] using ⟨cfg.P_mem_ω, cfg.Q_mem_ω, cfg.P₁_mem_ω, cfg.Q₁_mem_ω⟩
++  have s_1 : Cospherical {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} := by grind [cospherical_iff_exists_sphere]
 +  show Concyclic {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁}; exact ⟨s_1, coplanar_of_fact_finrank_eq_two _⟩
  
  end
