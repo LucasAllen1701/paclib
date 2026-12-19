@@ -66,7 +66,7 @@ inductive Role where
   | merge (cand : String) (child : MVarId)
   | step (idx : Nat)
   /-- a rewritten hypothesis `h'` of the goal `g'` left, proved by hoisted step `idx` -/
-  | hyp (g' : MVarId) (h' : FVarId) (idx : Nat)
+  | hyp (g' : MVarId) (hs : Array (FVarId × Nat))
   deriving Inhabited
 
 structure Step where
@@ -318,30 +318,64 @@ def goalIn (r : Nat × Nat) : M (Option MVarId) := do
     | none => best := some (a, b, ti)
   return best >>= fun (_, _, ti) => ti.goalsBefore.head?
 
-/-- `t at h` turned `h` into `h'`: a one-call proof of the new statement from the old hypothesis,
-as a hoisted step. -/
-def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (FVarId × Nat)) := do
+/-- Closure of `seed` under the types and values of `lctx`. -/
+def closureOf (lctx : LocalContext) (seed : Array FVarId) : M (Std.HashSet FVarId) := inMeta do
+  let mut used : Std.HashSet FVarId := seed.foldl (fun s f => s.insert f) {}
+  let mut changed := true
+  while changed do
+    changed := false
+    for d in lctx do
+      if used.contains d.fvarId then
+        let mut fs := (collectFVars {} (← instantiateMVars d.type)).fvarIds
+        if let some val := d.value? then fs := fs ++ (collectFVars {} (← instantiateMVars val)).fvarIds
+        for f in fs do
+          if !used.contains f then used := used.insert f; changed := true
+  return used
+
+/-- A tactic (`t at h`, `injection h with h1 h2`, `specialize`, …) left one goal whose context has new
+hypotheses (and maybe lost old ones). Each new hypothesis gets a one-call proof from the context
+before the tactic, as a hoisted step: `have c : ∀ Δ, T := by intro Δ; call`. -/
+def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (Array (FVarId × Nat))) := do
   let env ← read
   let gi ← info g
   let gi' ← info g'
   let gone := gi.lctx.foldl (fun acc d => if d.isImplementationDetail || gi'.lctx.contains d.fvarId then acc else acc.push d) #[]
   let new := gi'.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc else acc.push d) #[]
-  let #[d] := gone | return none
-  let #[d'] := new | return none
-  if d.userName != d'.userName || d.userName.hasMacroScopes then return none
-  let ty ← inMeta (instantiateMVars d'.type)
-  let nm := d.userName.toString
-  for c in mergeCands ((t.splitOn " at ").head!) do
-    let c' := c.replace "%E" nm
-    let (ok, _) ← closes env.ctx gi.lctx ty ("(" ++ c' ++ ")") env.heartbeats
-    if ok then
-      let seed := (collectFVars {} ty).fvarIds.push d.fvarId
-      let delta ← deltaSeed gi.lctx seed B
-      let k := (← get).steps.size
-      let name ← freshName
-      modify fun s => { s with steps := s.steps.push { g, name, delta, kind := .verb c' 0, ty? := some ty } }
-      return some (d'.fvarId, k)
-  return none
+  if new.isEmpty || new.size > 4 then return none
+  let newIds := new.map (·.fvarId)
+  let tAt := (t.splitOn " at ").head!
+  let mut found : Array (LocalDecl × Expr × String × Array FVarId) := #[]
+  for d' in new do
+    if d'.userName.hasMacroScopes || d'.userName.isInaccessibleUserName then return none
+    let ty ← inMeta (instantiateMVars d'.type)
+    let isP ← inMeta (withLCtx gi'.lctx #[] (try isProp ty catch _ => pure false))
+    if !isP then return none
+    if (collectFVars {} ty).fvarIds.any (newIds.contains ·) then return none
+    let same := gone.find? (·.userName == d'.userName)
+    let mut cands : List String :=
+      (match same with
+       | some d => (mergeCands tAt).map (·.replace "%E" d.userName.toString)
+       | none => []) ++
+      (gone.toList.map fun d => s!"simpa using {d.userName}") ++ ["grind", "simp_all", "omega"]
+    -- try in the context the statement and the lost hypotheses need, so that the hoisted step
+    -- abstracts over exactly that
+    let seed := (collectFVars {} ty).fvarIds ++ gone.map (·.fvarId)
+    let keep := (← closureOf gi.lctx seed)
+    let lctx := gi.lctx.foldl (fun l d => if keep.contains d.fvarId || B.contains d.fvarId then l else l.erase d.fvarId) gi.lctx
+    let mut hit : Option String := none
+    for c in cands do
+      let (ok, _) ← closes env.ctx lctx ty ("(" ++ c ++ ")") env.heartbeats
+      if ok then hit := some c; break
+    let some c := hit | return none
+    found := found.push (d', ty, c, seed)
+  let mut out : Array (FVarId × Nat) := #[]
+  for (d', ty, c, seed) in found do
+    let delta ← deltaSeed gi.lctx seed B
+    let k := (← get).steps.size
+    let name ← freshName
+    modify fun s => { s with steps := s.steps.push { g, name, delta, kind := .verb c 0, ty? := some ty } }
+    out := out.push (d'.fvarId, k)
+  return some out
 
 mutual
 
@@ -422,9 +456,9 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
           walk g' S B
           return
       -- a rewrite of one hypothesis: the new hypothesis is a hoisted step of its own
-      if let some (h', k) ← hypStep g g' txt B then
-        modify fun s => { s with roles := s.roles.insert g (.hyp g' h' k), hypOrder := s.hypOrder.push g,
-                                 nHyp := s.nHyp + 1, haveBound := s.haveBound.insert h' }
+      if let some hs ← hypStep g g' txt B then
+        modify fun s => { s with roles := s.roles.insert g (.hyp g' hs), hypOrder := s.hypOrder.push g,
+                                 nHyp := s.nHyp + 1, haveBound := hs.foldl (fun h (f, _) => h.insert f) s.haveBound }
         walk g' S B
         return
     mkStep g (.other txt col ng.toArray) B
@@ -584,13 +618,14 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
         g.assign (mkAppN (mkFVar stepF[k]!) (args.map mkFVar))
       | .trans | .hyp .. => pure ()
     for g in st.hypOrder.reverse do
-      if let some (.hyp g' h' k) := st.roles.get? g then
-        let s := st.steps[k]!
+      if let some (.hyp g' hs) := st.roles.get? g then
         let gi := infos.getD g default
-        let args := s.delta.filter fun f => !((gi.lctx.find? f).any (·.isLet))
-        let call := mkAppN (mkFVar stepF[k]!) (args.map mkFVar)
-        let e ← instantiateMVars (mkMVar g')
-        g.assign (e.replaceFVar (mkFVar h') call)
+        let mut e ← instantiateMVars (mkMVar g')
+        for (h', k) in hs do
+          let s := st.steps[k]!
+          let args := s.delta.filter fun f => !((gi.lctx.find? f).any (·.isLet))
+          e := e.replaceFVar (mkFVar h') (mkAppN (mkFVar stepF[k]!) (args.map mkFVar))
+        g.assign e
     let withExtra (l : LocalContext) : LocalContext :=
       extra.foldl (fun l (f, n, t) => l.mkLocalDecl f n t) l
     let asc (t : String) (g : MVarId) : String := match mergeTys.get? g with

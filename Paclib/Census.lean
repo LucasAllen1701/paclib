@@ -941,7 +941,16 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
         stats := { stats with tacticTheorems := stats.tacticTheorems + 1 }
         let items := seqItems src root.stx
         let itemStx := mainSeq root.stx
-        let nestedHere := cs.any fun c => c.decl == thm && c.nestedIn.isSome
+        -- a `have` proved by a term is in H-form, with the `have`s inside its term (the owner,
+        -- 2026-12-19): steps nested in a main-chain term proof are not counted as nested
+        let termRegions : Array (Nat × Nat) := itemStx.filterMap fun it =>
+          if isStepStx it || firstWord ((rangeOf it).map (fun (a, b) => slice src a b) |>.getD "") == "have" then
+            match afterAssign? it with
+            | some p => if p.getKind == ``Lean.Parser.Term.byTactic then none else rangeOf p
+            | none => none
+          else none
+        let nestedHere := cs.any fun c => c.decl == thm && c.nestedIn.isSome &&
+          !termRegions.any (fun r => r.1 ≤ c.rng.1 && c.rng.2 ≤ r.2)
         let mut ok := !nestedHere && !items.isEmpty
         let mut why := if nestedHere then "nested step" else ""
         let mut stop := false
