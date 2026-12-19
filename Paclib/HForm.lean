@@ -112,6 +112,8 @@ structure Env where
   heartbeats : Nat
   /-- every name in a local context of this proof (new step names avoid them) -/
   taken : Std.HashSet String := {}
+  /-- accessible names for hypotheses whose names a macro hid -/
+  renames : Std.HashMap FVarId Name := {}
 
 abbrev M := ReaderT Env (StateRefT St IO)
 
@@ -129,6 +131,8 @@ def info (g : MVarId) : M GInfo := do
     let t ← instantiateMVars d.type
     let p ← withLCtx d.lctx #[] (try isProp t catch _ => pure false)
     return { lctx := d.lctx, type := t, isProp := p : GInfo }
+  let ren := (← read).renames
+  let i := { i with lctx := ren.fold (fun l f n => if l.contains f then l.setUserName f n else l) i.lctx }
   modify fun s => { s with infos := s.infos.insert g i }
   return i
 
@@ -429,7 +433,16 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
       let rhs := alt.getArgs.back!
       let some rr := rangeOf rhs | continue
       let some ag ← goalIn rr | fail "arm without a goal"; return
-      arms := arms.push (some (trimS (slice env.src ar.1 rr.1)), ag)
+      -- the header names the arm's new variables by their (accessible) names
+      let ai ← info ag
+      let fresh := ai.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc
+        else acc.push d.userName.toString) #[]
+      let hdr0 := trimS (slice env.src ar.1 rr.1)
+      let hdr0 := (hdr0.splitOn "=>").head!
+      let ctor := ((trimS (String.ofList (hdr0.toList.drop 1))).splitOn " ").head!
+      let given := ((trimS (String.ofList (hdr0.toList.drop 1))).splitOn " ").filter (· != "") |>.drop 1
+      let hdr := "| " ++ " ".intercalate (ctor :: (fresh.toList.take given.length)) ++ " =>"
+      arms := arms.push (some hdr, ag)
     mkStep g (.cases head col arms) B
   else if ng.isEmpty then
     if leafOneCall env.src n txt && (root || (← inlineOK g S)) then
@@ -492,6 +505,50 @@ def zetaClean (e : Expr) : MetaM Expr :=
       return .continue)
 
 
+/-- Run tactic `t` on a new goal `P` in the current context; true iff it closes it. State is
+restored either way. -/
+def tryTacM (P : Expr) (t : String) : MetaM Bool := do
+  let .ok stx := Parser.runParserCategory (← getEnv) `tactic t | return false
+  let s ← saveState
+  try
+    let r ← withTheReader Core.Context (fun c => { c with maxHeartbeats := 50000 * 1000 }) do
+      Core.withCurrHeartbeats do
+        Core.resetMessageLog
+        let g ← mkFreshExprMVar P
+        let rest ← Term.TermElabM.run' (Term.withoutErrToSorry (Tactic.run g.mvarId! (Tactic.evalTactic stx)))
+        let v ← instantiateMVars g
+        return rest.isEmpty && !v.hasSorry && !v.hasExprMVar && !(← Core.getMessageLog).hasErrors
+    s.restore
+    return r
+  catch _ =>
+    s.restore
+    return false
+
+def isAuxName (n : Name) : Bool :=
+  n.components.any fun c => let t := c.toString; t.startsWith "_proof_" || t.startsWith "_simp_" ||
+    t.startsWith "_auxLemma" || t.startsWith "_private"
+
+/-- Proofs that use the auxiliary lemmas Lean makes while elaborating (`thm._proof_4 …`, simp's
+`_simp_1`) cannot be printed back; replace each by a placeholder for a one-call `(by t)` that Lean
+accepts at that place. -/
+def replaceAux (e : Expr) (mkPh : Expr → String → MetaM Expr) : MetaM (Option Expr) := do
+  let failed ← IO.mkRef false
+  let e' ← Meta.transform e (post := fun x => do
+    let some n := x.getAppFn.constName? | return .continue
+    if !isAuxName n then return .continue
+    let P ← try inferType x catch _ => failed.set true; return .continue
+    -- the bare constant (or a partial application) is visited before the whole application
+    if (← whnfR P).isForall then return .continue
+    if !(← (try isProp P catch _ => pure false)) then failed.set true; return .continue
+    for t in ["omega", "simp", "grind", "simp_all", "decide", "positivity"] do
+      if ← tryTacM P t then return .done (← mkPh P t)
+    if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+      IO.eprintln s!"[aux] {n} : {← ppExpr P}\n  in {(← getLCtx).foldl (fun acc d => acc ++ " " ++ d.userName.toString) ""}"
+    failed.set true
+    return .continue)
+  if ← failed.get then return none
+  return some e'
+
 /-- Pretty-print `e` on one line, proofs shown. -/
 def ppLine (e : Expr) (binderTypes : Bool) : MetaM String := do
   withOptions (fun o => (o.setBool `pp.proofs true).setBool `pp.funBinderTypes binderTypes
@@ -552,7 +609,7 @@ partial def peel (g0 : MVarId) : M (Array Item) := do
     match gone, new with
     | #[d], #[d'] =>
       if d.userName != d'.userName || d.userName.hasMacroScopes then break
-      let some ty ← ppPaste env.ctx gi.lctx d'.type | break
+      let some ty ← ppPaste env.ctx gi.lctx d'.type (strict := true) | break
       let nm := d.userName.toString
       let mut done := false
       for c in mergeCands ((txt.splitOn " at ").head!) do
@@ -632,6 +689,15 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
       | some ty => "(" ++ t ++ " : " ++ ty ++ ")"
       | none => t
     let failRef ← IO.mkRef (none : Option String)
+    let auxRef ← IO.mkRef (#[] : Array (FVarId × Name × Expr × String))
+    let mkAuxPh (P : Expr) (t : String) : MetaM Expr := do
+      let k := (← auxRef.get).size
+      let nm := s!"hfAUX{k}x"
+      let f : FVarId := { name := Name.mkSimple s!"_hf_a{k}" }
+      auxRef.modify (·.push (f, Name.mkSimple nm, P, s!"(by {t})"))
+      return mkFVar f
+    let withExtra2 (l : LocalContext) (aux : Array (FVarId × Name × Expr × String)) : LocalContext :=
+      aux.foldl (fun l (f, n, t, _) => l.mkLocalDecl f n t) (withExtra l)
     let setFail (m : String) : MetaM Unit := do
       if (← failRef.get).isNone then failRef.set (some m)
     -- the text of a goal's proof term
@@ -646,7 +712,12 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
           | none => setFail "goal without a proof"; pure (mkConst ``True.intro)
         | _ => instantiateMVars (mkMVar g)
       let e ← zetaClean e
-      let s ← withLCtx (withExtra gi.lctx) #[] (ppLine e binderTypes)
+      let e ← if (e.find? fun x => x.isConst && isAuxName x.constName!).isSome then
+          match ← withLCtx gi.lctx (← localInstancesOf gi.lctx) (replaceAux e mkAuxPh) with
+          | some e' => pure e'
+          | none => setFail "an auxiliary proof no one call replaces"; pure e
+        else pure e
+      let s ← withLCtx (withExtra2 gi.lctx (← auxRef.get)) #[] (ppLine e binderTypes)
       if (s.splitOn "✝").length > 1 then setFail s!"inaccessible name in {trunc s 200}"
       if (s.splitOn "._simp_").length > 1 || (s.splitOn "_proof_").length > 1 || (s.splitOn ".match_").length > 1 then
         setFail s!"a raw proof term: {trunc s 200}"
@@ -662,6 +733,8 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
               pure s!"(by {c.replace "%E" (asc inner ch)})"
             | _ => pure "_"
           out := out.replace nm t
+      for (_, nm, _, t) in (← auxRef.get) do
+        out := out.replace nm.toString t
       return out
     let closing (g : MVarId) : MetaM String := do
       match st.roles.getD g .trans with
@@ -724,7 +797,10 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
             | .inline txt => pure s!"(by {oneLine txt})"
             | .merge c ch => do pure s!"(by {c.replace "%E" (asc (← termOf 60 ch) ch)})"
             | .trans | .hyp .. => do pure (asc (← termOf 60 g) g)
-            | .step _ => do setFail "a goal rewrite before a split"; pure "_"
+            | .step k => do
+              -- the split becomes a step of the rewritten goal; the rewrite stays in the final call
+              lines := lines ++ (← stepDecl k)
+              pure st.steps[k]!.name
           let mut inner := e0
           for w in (st.wraps.toList.drop 1).reverse do
             inner := s!"(by {w.replace "%E" inner})"
@@ -760,10 +836,19 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
   for (g, _) in first do
     let lc ← try ctx.runMetaM {} (do return (← g.getDecl).lctx) catch _ => pure {}
     for d in lc do taken := taken.insert d.userName.toString
-  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken }
-  let classicalTop := match (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented) root.stx)[0]? with
-    | some sq => firstAtom (sq[0].getSepArgs[0]?.getD Syntax.missing) == "classical"
-    | none => false
+  let mut renames : Std.HashMap FVarId Name := {}
+  for (g, _) in first do
+    let lc ← try ctx.runMetaM {} (do return (← g.getDecl).lctx) catch _ => pure {}
+    for d in lc do
+      if d.isImplementationDetail || !d.userName.hasMacroScopes || renames.contains d.fvarId then continue
+      let base := d.userName.eraseMacroScopes.toString
+      let mut k := 1
+      while taken.contains s!"{base}_{k}" do k := k + 1
+      taken := taken.insert s!"{base}_{k}"
+      renames := renames.insert d.fvarId (Name.mkSimple s!"{base}_{k}")
+  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken, renames }
+  -- `classical` anywhere in the proof covers the whole new proof (hoisted steps leave its scope)
+  let classicalTop := ns.any fun (_, _, ti) => firstAtom ti.stx == "classical"
   let go : M (Json) := do
     let items ← peel g0
     let gi0 ← info g0
@@ -777,7 +862,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     for s in st.steps do
       let gi ← info s.g
       let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type)))
-      match ← ppPaste ctx gi.lctx ty with
+      match ← ppPaste ctx gi.lctx ty (strict := true) with
       | some t => stepTys := stepTys.push (oneLine t)
       | none => return Json.mkObj [("ok", false), ("why", "a step statement does not print")]
     let mut mergeTys : Std.HashMap MVarId String := {}
@@ -787,7 +872,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     if let some (.final g) := items.back? then need := need.push g
     for ch in need do
       let gi ← info ch
-      match ← ppPaste ctx gi.lctx gi.type with
+      match ← ppPaste ctx gi.lctx gi.type (strict := true) with
       | some t => if (t.splitOn "✝").length == 1 then mergeTys := mergeTys.insert ch (oneLine t)
       | none => pure ()
     for bt in [false, true] do

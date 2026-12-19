@@ -489,8 +489,8 @@ def fillProofs (t : String) : String := t.replace "⋯" "(by grind)"
 
 /-- One line, proofs shown, for text that is pasted back into a file. When a shown proof names
 an auxiliary declaration, proofs are elided and each is re-proved by `grind`. -/
-def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool := false) :
-    IO (Option String) := do
+def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool := false)
+    (strict : Bool := false) : IO (Option String) := do
   try
     ctx.runMetaM lctx do
       let render (extra : Options → Options) : MetaM (Option String) := do
@@ -527,6 +527,13 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
                 fun (o : Options) => (o.setBool `pp.numericTypes true).setBool `pp.coercions false] do
         if let some t ← render f then
           if ← roundTrips t then return some t
+      if strict then
+        for f in [fun (o : Options) => ((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true,
+                  fun (o : Options) => (((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true).setBool `pp.coercions.types true,
+                  fun (o : Options) => (o.setBool `pp.analyze true).setBool `pp.numericTypes true] do
+          if let some t ← render f then
+            if ← roundTrips t then return some t
+        return none
       return some b
   catch _ => return none
 
