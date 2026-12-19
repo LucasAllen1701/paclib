@@ -114,6 +114,9 @@ structure Env where
   taken : Std.HashSet String := {}
   /-- accessible names for hypotheses whose names a macro hid -/
   renames : Std.HashMap FVarId Name := {}
+  /-- keep the user's `refine`/`apply` and prove each goal it leaves in a bullet (the owner's
+  rule of 2026-12-19) -/
+  applySplit : Bool := false
 
 abbrev M := ReaderT Env (StateRefT St IO)
 
@@ -346,6 +349,8 @@ def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (A
   let gone := gi.lctx.foldl (fun acc d => if d.isImplementationDetail || gi'.lctx.contains d.fvarId then acc else acc.push d) #[]
   let new := gi'.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc else acc.push d) #[]
   if new.isEmpty || new.size > 4 then return none
+  -- the goal must be left as it was (`simp … at h ⊢` also rewrites the goal)
+  if gi.type != gi'.type then return none
   let newIds := new.map (·.fvarId)
   let tAt := (t.splitOn " at ").head!
   let mut found : Array (LocalDecl × Expr × String × Array FVarId) := #[]
@@ -451,6 +456,8 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
       for c in ← goalChildren g do walk c S B
     else mkStep g (.verb txt col) B
   else if caseWords.contains w && !(w == "rintro" && !(txt.contains '⟨' || txt.contains '|')) then
+    mkStep g (.cases txt col (ng.toArray.map (none, ·))) B
+  else if env.applySplit && goalWords.contains w && !((txt.splitOn "<;>").length > 1) then
     mkStep g (.cases txt col (ng.toArray.map (none, ·))) B
   else if termBoundWords.contains w || haveWords.contains w || w == "rintro" then
     if haveWords.contains w then
@@ -665,7 +672,7 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
     for h : k in [0:st.steps.size] do
       let s := st.steps[k]
       let gi := infos.getD s.g default
-      let ty ← withLCtx gi.lctx #[] do mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type)
+      let ty ← withLCtx gi.lctx #[] do mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type) (usedLetOnly := false)
       let f : FVarId := { name := Name.mkSimple s!"_hf_s{k}" }
       extra := extra.push (f, Name.mkSimple s.name, ty)
       stepF := stepF.push f
@@ -787,6 +794,11 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
       | .inline txt => return oneLine txt
       | .merge c ch => return c.replace "%E" (asc (← termOf 60 ch) ch)
       | _ => return "exact " ++ (← termOf 60 g)
+    -- a closing call after `pre`; a printed term's further lines go under it, indented
+    let glue (pre c : String) : Array String :=
+      match c.splitOn "\n" with
+      | [] => #[pre]
+      | l :: rest => #[pre ++ l] ++ (rest.toArray.map ("    " ++ ·))
     let stepBody (k : Nat) (intro : Bool) : MetaM (Array String) := do
       let s := st.steps[k]!
       let gi := infos.getD s.g default
@@ -807,12 +819,12 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
         for (hdr, a) in arms do
           let c ← closing a
           match hdr with
-          | some h => ls := ls.push (oneLine h ++ " " ++ c)
-          | none => ls := ls.push ("· " ++ c)
+          | some h => ls := ls ++ glue (oneLine h ++ " ") c
+          | none => ls := ls ++ glue "· " c
       | .other head col subs =>
         ls := ls ++ reindent (atStar head) col 0
-        if subs.size == 1 then ls := ls.push (← closing subs[0]!)
-        else for a in subs do ls := ls.push ("· " ++ (← closing a))
+        if subs.size == 1 then ls := ls ++ glue "" (← closing subs[0]!)
+        else for a in subs do ls := ls ++ glue "· " (← closing a)
       return ls
     let ind (ls : Array String) : Array String := ls.map ("  " ++ ·)
     -- the hoisted steps
@@ -908,7 +920,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     let mut stepTys : Array String := #[]
     for s in st.steps do
       let gi ← info s.g
-      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type)))
+      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type) (usedLetOnly := false)))
       match ← ppPaste ctx gi.lctx ty (strict := true) with
       | some t => stepTys := stepTys.push (oneLine t)
       | none => return Json.mkObj [("ok", false), ("why", "a step statement does not print")]
@@ -943,6 +955,14 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     return res.setObjVal! "steps" (toJson st.steps.size) |>.setObjVal! "inline" (toJson st.nInline)
       |>.setObjVal! "merges" (toJson st.nMerge) |>.setObjVal! "wraps" (toJson st.wraps.size)
   let (j, _) ← try (go.run env).run {} catch ex => pure (Json.mkObj [("ok", false), ("why", "exception: " ++ trunc (toString ex) 300)], {})
+  -- else: keep the user's `refine`/`apply`, one bullet per goal it leaves
+  let usesApply := ns.any fun (_, _, ti) => goalWords.contains (firstAtom ti.stx)
+  if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[first run done] apply split: {usesApply}"
+  let j ← if j.getObjValD "ok" == Json.bool true || !usesApply then pure j else do
+    let (j2, _) ← try (go.run { env with applySplit := true }).run {}
+      catch ex => pure (Json.mkObj [("ok", false), ("why", "exception: " ++ trunc (toString ex) 300)], {})
+    if j2.getObjValD "ok" == Json.bool true then pure (j2.setObjVal! "applySplit" (toJson true))
+    else pure (j.setObjVal! "applySplitWhy" (toJson (trunc (j2.getObjValD "why").compress 300)))
   let r := (rangeOf root.stx).getD (0, 0)
   let items := mainSeq root.stx
   let col := match items[0]? >>= rangeOf with | some (a, _) => colOf src a | none => 2

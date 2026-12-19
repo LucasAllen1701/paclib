@@ -338,6 +338,8 @@ def localInstancesOf (lctx : LocalContext) : MetaM LocalInstances := do
 def closes (ctx : ContextInfo) (lctx : LocalContext) (type : Expr) (text : String)
     (heartbeats : Nat) : IO (Bool × String) := do
   let env := ctx.env
+  if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[closes] {(text.replace "\n" " ").take 120}"
+  if (← IO.getEnv "PACLIB_HF_DEBUG") == some "2" then IO.eprintln text
   let stx ← match Parser.runParserCategory env `tactic text with
     | .ok s => pure s
     | .error e => return (false, s!"parse: {e}")
@@ -493,6 +495,8 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
     (strict : Bool := false) : IO (Option String) := do
   try
     ctx.runMetaM lctx do
+      -- binder types taken from a goal's context may still name assigned metavariables
+      let e ← instantiateMVars e
       -- strict (statements pasted as `have` types): `let` values keep their types
       let letT : Options → Options := if strict && (e.find? (·.isLet)).isSome
         then (fun o => o.setBool `pp.letVarTypes true) else id
@@ -520,13 +524,17 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
             if e'.hasExprMVar then return false
             isDefEq e' e
           catch _ => return false
+      -- `pp.analyze` can take all memory on a large term
+      let big := e.sizeWithoutSharing > 3000
+      if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+        IO.eprintln s!"[ppPaste] size {e.sizeWithoutSharing} mvars {e.hasMVar}"
       let some b ← render id | return none
       if e.hasMVar || (← IO.getEnv "PACLIB_NO_ROUNDTRIP").isSome then return some b
       if ← roundTrips b then return some b
       for f in [fun (o : Options) => o.setBool `pp.coercions false,
                 fun (o : Options) => o.setBool `pp.funBinderTypes true,
                 fun (o : Options) => (o.setBool `pp.funBinderTypes true).setBool `pp.coercions false,
-                fun (o : Options) => o.setBool `pp.analyze true,
+                fun (o : Options) => if big then o else o.setBool `pp.analyze true,
                 fun (o : Options) => o.setBool `pp.numericTypes true,
                 fun (o : Options) => (o.setBool `pp.numericTypes true).setBool `pp.coercions false] do
         if let some t ← render f then
@@ -534,7 +542,7 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
       if strict then
         for f in [fun (o : Options) => ((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true,
                   fun (o : Options) => (((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true).setBool `pp.coercions.types true,
-                  fun (o : Options) => (o.setBool `pp.analyze true).setBool `pp.numericTypes true] do
+                  fun (o : Options) => if big then o else (o.setBool `pp.analyze true).setBool `pp.numericTypes true] do
           if let some t ← render f then
             if ← roundTrips t then return some t
         return none
@@ -811,6 +819,10 @@ def splitWords : List String :=
 def trimS (s : String) : String :=
   String.ofList ((s.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse
 
+/-- Tactics that leave the goal's pieces as new goals: `refine f ?_ ?_` or `apply f`, followed by one
+bullet per goal, each one call (the owner's rule of 2026-12-19, like a case split). -/
+def goalWords : List String := ["refine", "refine'", "apply"]
+
 /-- `split <;> call` (one or more splits, then one call). -/
 def splitThenCall (t : String) : Bool :=
   let parts := (trimS t).splitOn "<;>"
@@ -870,7 +882,7 @@ def introsThenSplit (src : String) (items : Array Syntax) : Bool :=
   | none => false
   | some it =>
     let w := firstWord (text it)
-    splitWords.contains w &&
+    (splitWords.contains w || goalWords.contains w && rest.size ≥ 2) &&
       -- a lone split that closes the goal (no arms left, e.g. `cases h` on an impossible case)
       ((rest.size == 1 && (splitArmsOneCall src it || splitThenCall (text it) ||
           (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) it).isEmpty)) ||
@@ -978,6 +990,9 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           let restBullets := !rest.isEmpty && rest.all (bulletOneCall src)
           if splitWords.contains w && (last || restBullets) &&
               (splitArmsOneCall src it || splitThenCall (items[i]!) || (restBullets && !((items[i]!.splitOn "<;>").length > 1))) then
+            stop := true
+          else if goalWords.contains w && restBullets && !((items[i]!.splitOn "<;>").length > 1) &&
+              it.getArgs.all (nestedBysOk src) then
             stop := true
           else if isStepStx it || w == "have" || w == "obtain" then
             if !stepProofOk src it then ok := false; if why == "" then why := s!"step not one call (line {lineOf fm ((rangeOf it).map (·.1) |>.getD 0)})"
