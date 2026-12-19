@@ -1,57 +1,79 @@
 ---
 name: lean-h-form
-description: Put Lean 4 proofs into H-form (a flat chain of have/obtain steps, each closed by one call, then one final call), by hand or with the paclib metaprogram, stating intermediate facts where needed.
+description: Put Lean 4 proofs into H-form (have/obtain steps, then show and a proof of the goal, with no nested steps), by hand or with the paclib metaprogram; strict one-call level on request.
 ---
 
 # Putting Lean proofs into H-form
 
-H-form is the proof shape of the E1 experiment in `paclib` (docs/E1.md, SPEC.md §8). A proof is in
-H-form when it is:
+H-form is the proof shape of the E1 experiment in `paclib` (SPEC.md §8, docs/E1.md). The owner's
+definition of 2026-12-20 is the default. The earlier one-call definition is kept as the **strict
+level**, used only when asked.
 
-1. **Steps:** `intro`, `have`, `obtain`, `let` and `set` lines. Each `have` is closed by one call,
-   or by a term. A term counts if it is at most 100 characters, or if every `by` block inside it
-   is one call.
-2. **A final line:** one call, or `show T; call`, or an `exact`/`refine` term whose `by` parts
-   are each one call.
-3. **No nested steps:** no step's proof has steps of its own.
+## The definition
 
-These count as one call:
+A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of the goal**:
 
-- A single tactic, such as `grind [L]`, `simp [L]`, `simpa [L] using e`, `omega`, `lia`,
-  `linarith`, `exact e`, `rwa [R] at h` or `rw [R]` (when it closes the goal), `decide`, `norm_num`
-  or `positivity`.
-- A case split (`rcases`, `obtain`, `cases`, `induction`, `match`, `by_cases`, `split_ifs`,
-  `fin_cases`, `interval_cases`) where each arm is one call. An arm may also be a chain of
-  `have`/`obtain`/`set`/`let`/`intro` lines followed by one call. `split <;> call` also counts.
-- `refine f ?_ ?_` or `apply f`, followed by one bullet per goal it leaves, each one call.
-- `intro xs` followed by any of the above, as the proof of a step or as the final line.
+```lean
+  have s₁ : A := by unfold f; simp; omega         -- leaf proof: any goal tactics
+  obtain ⟨x, hx⟩ := s₁
+  have s₂ : ∀ y, P y → Q y := fun y hy => by grind
+  show G
+  rcases hx with h | h                           -- the split stays here
+  · exact s₂ _ h                                 -- each arm one tactic
+  · simpa using h
+```
 
-These do **not** count as one call:
+- **Steps:** `have`, `obtain`, `let`, `set`, `intro`, `choose`, and `rcases`/`rintro` without `|`.
+- **Leaf proofs.** A step's proof and the proof of the goal can be any tactics on the goal, with
+  three limits:
+  1. no steps of their own;
+  2. no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h`,
+     `specialize h x` all become steps);
+  3. every arm of a split and every bullet is **one tactic**, after any `intro`s (`intro x; t` is
+     `refine fun x => …`). Longer arms and bullets become steps.
+- **Tactics that change hypotheses and the goal.** Split them when you can: `simp at h ⊢` becomes a
+  step for `h` plus `simp` on the goal. Ones that cannot be split (`subst`, `cases h`, `simp_all`,
+  `contrapose`) stay in the proof of the goal.
 
-- a tactic followed by another (`simp at h; exact h`, `unfold d; rw [a]; grind`);
-- `convert`, `convert!`, `change`, `simp_rw`, `unfold` or `rw` that leaves goals or side goals
-  for later lines;
-- bullets after anything other than a split or a `refine`/`apply`;
-- a `calc` whose steps are not each one call.
+### The procedure (apply until nothing changes)
 
-Lemmas whose names start with `e1_` are hoisted helpers. The census leaves them out. Do not count
-a theorem as converted by moving a non-H-form proof into an `e1_` lemma, unless the lemma is itself
-in H-form or is only a split whose arms are each one call.
+1. Put the proof of every existing `have` into H-form (recursively).
+2. Turn each bullet into `have s : [its goal] := [its proof]`. Treat the arms of a split
+   (`cases`, `induction`, `rcases` with `|`, `match`, `by_cases`) like bullets: each arm becomes a
+   step closed over its case variables and hypotheses (`∀ n, P n → P (n + 1)` for a `succ` arm),
+   and the arm becomes `exact s n ih`.
+3. Turn each tactic that changes a hypothesis into a step for the changed hypothesis. The old one
+   stays.
+4. Replace tactics that are a proof term (`intro`, `apply`, `exact`, `ext`, `use`, `constructor`,
+   `by_contra`, `obtain`) by `refine` with that term. The goals it leaves are bullets.
+5. Write `show [goal]` after the steps, and move the tactics that change the goal into its proof.
+6. Hoist nested steps to the top, adding the variables and hypotheses they use (`∀ x, hx → …`).
+7. Remove steps nothing uses.
+
+### The strict level
+
+The same shape, but each step and the final line are **one call**:
+
+- a single tactic (`grind [L]`, `simp [L]`, `simpa [L] using e`, `omega`, `lia`, `exact e`,
+  `rwa [R] at h`, …);
+- or a split whose arms are each one call;
+- or `refine`/`apply` followed by one bullet per goal, each one call;
+- or a term of at most 100 characters, or one whose `by` parts are each one call.
+
+Under the strict level, `convert`, `unfold`, `simp_rw` and tactic chains must be folded into one
+call or stated as facts (see *Stating intermediate facts*).
+
+Lemmas whose names start with `e1_` are hoisted helpers, and the scorer leaves them out. Do not
+count a theorem as converted by moving a proof that is not in H-form into an `e1_` lemma.
 
 ## Workflow
 
-1. **Measure.** Run the census on the module to list the theorems not in H-form and why, from the
-   repo root with `export PATH=$HOME/.elan/bin:$PATH`:
-   ```
-   python3 -c "import sys; sys.path[:0]=['scripts/e1','scripts/c1']; import hoist, json
-   c = hoist.census('MOD', '.lake/e1/src')
-   for h in c['hformList']:
-       if not h['hform'] and not h['theorem'].split('.')[-1].startswith('e1_') and not h.get('sorry'):
-           print(h['theorem'], '|', h['why'])"
-   ```
-   The reason names the first block that fails: `step not one call (line N)`, `nested step`,
-   `final step not one call` or `non-step tactic X`. erdos_613 needs more than 6 GB. Run it on its
-   own.
+1. **Measure.** Score the module from the repo root (`export PATH=$HOME/.elan/bin:$PATH`):
+   `python3 scripts/e1/score.py .lake/e1/src MOD`. It prints `MOD hform strict total` and writes
+   per-theorem records (`hform`, `why`, `strict`, `whyStrict`) to `/tmp/score-MOD.json`. The reason
+   names the first thing that fails, for example `in a step: nested step (line N)`,
+   `arm or bullet of several tactics` or `hypothesis rewrite in a proof`. erdos_613 needs more than
+   6 GB, so run it on its own with `PACLIB_HF_MEM_KB=11000000`.
 2. **Try the metaprogram first.** List the theorem names in `data/e1/hform/MOD.only` (one per
    line), then run `python3 scripts/e1/hform.py MOD`. It rewrites each theorem it can, checks the
    new proof in Lean, and keeps it only if the whole file still compiles. Set
@@ -69,7 +91,8 @@ in H-form or is only a split whose arms are each one call.
 
 ## Stating intermediate facts
 
-This is the main technique. When a run of tactics transforms the goal or a hypothesis, state what
+This is how hypothesis rewrites become steps (rule 3), and, at the strict level, how tactic chains
+become one call each. When a run of tactics transforms the goal or a hypothesis, state what
 holds after each meaningful stage as a `have`, prove it with one call, then close with one call
 that uses those facts. To find the facts, put the cursor after each tactic (or use
 `PACLIB_HF_DEBUG=2`, or a temporary `trace_state`) and read the goal. State it in source syntax and

@@ -462,6 +462,44 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - *Correction* (2026-12-15): the first census over-counted nested steps (a `have`'s info node can span the rest of its block); rerun with the fix, numbers above unchanged in substance (docs/E1.md §3, item 8).
 - **Stage B** is done in pieces at the project owner's request (2026-12-15), checking usage after each: (1) hoisting nested steps; (2) one call per step; (3) shared lemmas; (4) the full run on the 23 files against the bar; (5) the owner's blind review and the write-up. Piece 1 done on Euclid–Euler (nested steps 20 → 0, statements unchanged; docs/E1.md §6). Piece 2 done on Euclid–Euler (H-form 2 → 5 of 8 proofs, statements unchanged; docs/E1.md §7). Piece 3 done on Euclid–Euler (one shared lemma, `σ (2 ^ k * y)` under coprimality, used by `Euclid` and `Euler`; `σ (2 ^ k) = mersenne (k + 1)` not produced; docs/E1.md §8). Piece 4 done (2026-12-15): the full run on the 23 files passes the gate (every file compiles, statements unchanged) but **fails the bar**: H-form 17.9% → 35.4% of 1,383 theorems (bar 90%); `σ (2 ^ k) = mersenne (k + 1)` not produced (criterion 2); gold-set recall 0 of 22 (FAIL floor 25%); 6 shared lemmas, none used once (docs/E1.md §9). **E1 verdict: FAIL** under the fixed bar; the blind review (piece 5) cannot change it. 
 - **E1 continued** (project owner, 2026-12-16): after the FAIL, the algorithm is developed further on the 23 files in three batches, mixed across the three corpora, with a pause after each piece to check usage. Batch 3 is held out: it is not looked at until the algorithm is frozen, and the bar is judged on it as well as on all 23 files. Batch 1 (development): Analysis.Misc.erdos_613, Analysis.MeasureTheory.Section_1_3_1, Analysis.MeasureTheory.Notation, Archive.Imo.Imo2019Q2, Archive.Imo.Imo2024Q5, Archive.Wiedijk100Theorems.BallotProblem, Compfiles.Imo2016P2, Compfiles.Usa2020P2. Batch 2 (check): Analysis.Section_11_8, Analysis.MeasureTheory.Section_1_3_5, Analysis.MeasureTheory.Section_1_1_1, Archive.Imo.Imo2001Q5, Counterexamples.Phillips, Counterexamples.AharoniKorman, Compfiles.Imo1990P5, Compfiles.Usa2018P6. Batch 3 (held out): Analysis.MeasureTheory.Section_1_3_2, Archive.Imo.Imo2024Q3, Counterexamples.GrothendieckPower, Compfiles.Imo2023P2, Compfiles.Imo2009P6, Compfiles.Usa2014P4, Compfiles.Imo2025P6. The bar itself is unchanged.
+- **H-form redefined** (project owner, 2026-12-20; replaces *Target shape (H-form)* and the
+  one-call rules above, which are kept as the **strict level**). H-form is now defined by the
+  procedure that produces it, applied until the proof no longer changes:
+  1. Recursively put the proof of every existing `have` into H-form.
+  2. Turn each bullet into a step `have s : [the bullet's goal] := [its proof]`. The arms of a
+     split (`cases`, `induction`, `rcases`/`obtain` with `|`, `match`, `by_cases`) are treated like
+     bullets: each arm becomes a step closed over its case variables and hypotheses, and the split
+     itself stays in the proof of the goal, each arm using its step.
+  3. A tactic that changes a hypothesis becomes a step `have s : [the changed hypothesis] := …`,
+     which adds a new hypothesis and leaves the old one. A tactic that changes hypotheses and the
+     goal together is split into one step per hypothesis and one tactic on the goal when it can be
+     (`simp at h ⊢`, `rw [R] at h ⊢`). When it cannot (`subst`, `cases h`, `simp_all`), it moves into
+     the proof of the goal.
+  4. Every tactic that can be written as `refine` with a proof term is (`intro`, `apply`, `exact`,
+     `ext`, `use`, `constructor`, `by_contra`, `obtain`, …). The goals it leaves are handled as
+     bullets.
+  5. Write `show [goal]` after the steps, and move the tactics that change the goal below the steps
+     into its proof, which may be any tactic proof. (Steps 4 and 5 are in this order to avoid
+     cycles.)
+  6. Hoist nested steps, adding to their statements the variables and hypotheses they need, so
+     that no step contains steps of its own.
+  7. Remove the steps that neither the proof of the goal nor another step uses.
+  8. Repeat until nothing changes.
+
+  The result reads: steps, then `show T` and a proof of `T`. A step's proof and the proof of the
+  goal are *leaf proofs*: tactics on the goal with no steps of their own, no tactic that rewrites a
+  hypothesis and leaves the goal open, and each arm or bullet a single tactic (after any `intro`s, which
+  are part of its `refine fun … =>` term).
+  - **Steps:** `have`, `obtain`, `let`, `set`, `intro`, and `rcases`/`rintro` without `|`. `choose`,
+    `generalize` and `lift` are to be decided one at a time. For now `choose` counts as a step, and
+    `generalize` and `lift` count as tactics on the goal.
+  - **Printing statements back:** a step's statement is taken from the source text when there is
+    one. Otherwise it is printed, checked to elaborate back to the same statement, and printed
+    again with coercions, binder types and numerals explicit if it does not. Proofs whose statements
+    still do not print back are skipped and listed.
+  - **Scoring** (`scripts/e1/score.py`): both levels are reported. The scorer checks the shape
+    from the syntax. It does not require the `show` line, which the rewriter writes, and it does
+    not check step 7 (unused steps), which needs the elaborated proof.
 - **Status: OPEN (2026-12-15).** Stage A done; Stage B pieces 1–3 done.
 
 ### M2. Proof level: wake

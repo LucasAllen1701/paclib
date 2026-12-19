@@ -904,6 +904,91 @@ def stepProofOk (src : String) (stx : Syntax) : Bool :=
       | some (a, b) => (slice src a b).length ≤ 100
       | none => false) || termProofOk src p
 
+/-! ## H-form, the owner's definition of 2026-12-20
+
+A proof is a list of steps (`have`, `obtain`, `let`, `set`, `intro`, `choose`, `replace`, and
+`rcases`/`rintro` without `|`), then the proof of the goal (`show T` and any tactics). A step's own
+proof and the proof of the goal are *leaf proofs*: tactics that work on the goal, with no steps of
+their own, no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw … at h`,
+`specialize h`: those become steps), and every arm of a split and every bullet one tactic (longer
+arms and bullets become steps). Tactics that change hypotheses and the goal together and cannot be
+split (`subst`, `cases h`, `simp_all`, `contrapose`) are goal tactics. The old definition (one call
+per step, §13–§23 of docs/E1.md) is kept as the strict level. -/
+
+/-- Words that make a step (a hypothesis or definition added to the context). -/
+def contextWords : List String :=
+  ["have", "haveI", "have'", "obtain", "let", "letI", "set", "choose", "replace"]
+
+/-- `rcases`/`rintro` with no `|` in its pattern only unpacks: a step like `obtain`. -/
+def unpackOnly (t : String) : Bool := !((t.splitOn "|").length > 1)
+
+/-- A tactic that rewrites a hypothesis (`at h`, not only `at ⊢`). -/
+def atHyp (t : String) : Bool :=
+  match (t.replace "\n" " ").splitOn " at " with
+  | [_] => false
+  | parts =>
+    let tgt := trimS parts.getLast!
+    !(tgt == "⊢" || tgt.isEmpty)
+
+/-- The outermost tactic sequences inside `stx`, each with whether it is an arm or a bullet
+(`| c => …`, `· …`, `case c => …`, `next => …`) rather than a `by` block. -/
+partial def innerSeqs (stx : Syntax) (arm : Bool := false) (acc : Array (Syntax × Bool) := #[]) :
+    Array (Syntax × Bool) :=
+  let k := stx.getKind
+  if k == ``Lean.Parser.Tactic.tacticSeq1Indented || k == ``Lean.Parser.Tactic.tacticSeqBracketed then
+    acc.push (stx, arm)
+  else
+    let arm' := if k == ``Lean.Parser.Term.byTactic then false
+      else if k == ``Lean.Parser.Tactic.inductionAlt || k == ``Lean.Parser.Term.matchAlt ||
+          ["·", ".", "case", "case'", "next"].contains (firstAtom stx) then true
+      else arm
+    stx.getArgs.foldl (fun acc c => innerSeqs c arm' acc) acc
+
+def seqOf (sq : Syntax) : Array Syntax :=
+  (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
+
+/-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
+sequence is an arm or a bullet, which must be one tactic. -/
+partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
+  let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+  let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
+  -- `intro x; t` in an arm is one tactic, `refine fun x => …` (rule 4)
+  let isIntro (it : Syntax) := let w := firstWord (text it); w == "intro" || w == "intros" || w == "rintro"
+  if arm && (items.toList.dropWhile isIntro).length > 1 then
+    return some s!"arm or bullet of several tactics (line {line items[0]!})"
+  for h : i in [0:items.size] do
+    let it := items[i]
+    let t := text it
+    let w := firstWord t
+    let last := i + 1 == items.size
+    if contextWords.contains w || ((w == "rcases") && unpackOnly t) then
+      return some s!"nested step (line {line it})"
+    if !last && (atHyp t || w == "specialize") then
+      return some s!"hypothesis rewrite in a proof (line {line it})"
+    -- the sequences inside this tactic: its arms, bullets and `by` blocks
+    let inner := (it.getArgs.foldl (fun acc c => innerSeqs c (["·", ".", "case", "case'", "next"].contains (firstAtom it)) acc) #[])
+    for (sq, a) in inner do
+      if let some r := leafWhy src fm (seqOf sq) a then return some r
+  return none
+
+/-- The new H-form check: steps, then a leaf proof of the goal. -/
+def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option String := Id.run do
+  let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+  let mut i := 0
+  while h : i < items.size do
+    let it := items[i]
+    let t := text it
+    let w := firstWord t
+    let isStep := contextWords.contains w || ((w == "rcases" || w == "rintro") && unpackOnly t) ||
+      w == "intro" || w == "intros"
+    if !isStep then break
+    -- the step's proof is a leaf proof (a term's `by` blocks are)
+    for (sq, a) in (it.getArgs.foldl (fun acc c => innerSeqs c false acc) #[]) do
+      if let some r := leafWhy src fm (seqOf sq) a then return some ("in a step: " ++ r)
+    i := i + 1
+  if i == items.size then return some "no proof of the goal"
+  return (leafWhy src fm (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
+
 /-! ## Driver -/
 
 def collectNodes (trees : PersistentArray InfoTree) : IO (Array (ContextInfo × Info)) := do
@@ -1010,11 +1095,13 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
             if !lastOk then ok := false; if why == "" then why := "final step not one call"
           else
             ok := false; if why == "" then why := s!"non-step tactic `{w}`"
-        if ok then stats := { stats with hform := stats.hform + 1 }
+        -- the owner's definition of 2026-12-20; the one above is now the strict level
+        let why2 := hformWhy src fm itemStx
+        if why2.isNone then stats := { stats with hform := stats.hform + 1 }
         let body := ((rangeOf root.stx).map fun (a, b) => slice src a b).getD ""
         let hasSorry : Bool := decide ((body.splitOn "sorry").length > 1)
-        hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", ok), ("why", why),
-          ("sorry", hasSorry)])
+        hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", why2.isNone),
+          ("why", why2.getD ""), ("strict", ok), ("whyStrict", why), ("sorry", hasSorry)])
     st := { st with commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
     if done then break
   -- step statistics, nesting
