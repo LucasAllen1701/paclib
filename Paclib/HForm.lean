@@ -108,6 +108,8 @@ structure St where
   hypOrder : Array MVarId := #[]
   nHyp : Nat := 0
   fail : Option String := none
+  /-- goals proved first and used by a call: `%S{i}%` in a call's text is the term of goal `i` -/
+  sideGoals : Array MVarId := #[]
 
 structure Env where
   src : String
@@ -310,7 +312,7 @@ def mergeCands (t : String) : List String :=
   let onlyR := if r == "" then [] else [s!"simpa only {r} using %E"]
   if (t.splitOn " at ").length > 1 then [] else
   if w == "rw" || w == "rwa" || w == "rewrite" || w == "simp_rw" || w == "nth_rw" || w == "nth_rewrite" then
-    onlyR ++ (if r == "" then [] else [s!"simpa {r} using %E"])
+    onlyR ++ (if r == "" then [] else [s!"simpa {r} using %E", s!"exact cast (by rw {r}) %E"])
   else if w == "simp" || w == "dsimp" || w == "norm_num" || w == "simp_all" then
     if (t.splitOn "only").length > 1 then onlyR ++ [s!"simpa {r} using %E"]
     else [s!"simpa {r} using %E", "simpa using %E"]
@@ -425,6 +427,90 @@ def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (A
     out := out.push (d'.fvarId, k)
   return some out
 
+/-- Does `t` close goal `g`, with the goals `sides` given as hypotheses (`%S{i}%` in `t`, `i` counted
+from `base`) and, if `main?`, the goal `main` as `hfE` (`%E` in `t`)? -/
+def closesWith (g : MVarId) (sides : Array MVarId) (base : Nat) (main? : Option MVarId) (t : String) :
+    M Bool := do
+  let gi ← info g
+  let env ← read
+  let mut lctx := gi.lctx
+  let mut t := t
+  for j in [0:sides.size] do
+    let sj ← info sides[j]!
+    let f : FVarId := { name := Name.mkSimple s!"_hf_s{j}" }
+    lctx := lctx.mkLocalDecl f (Name.mkSimple s!"hfS{j}") sj.type
+    t := t.replace s!"%S{base + j}%" s!"hfS{j}"
+  if let some m := main? then
+    let mi ← info m
+    lctx := lctx.mkLocalDecl { name := `_hf_hE } `hfE mi.type
+    t := t.replace "%E" "hfE"
+  let (ok, _) ← closes env.ctx lctx gi.type ("(" ++ t ++ ")") env.heartbeats
+  return ok
+
+/-- The rules of a rewrite, one by one (`[a, ← b]` gives `a`, `← b`). -/
+def ruleList (t : String) : List String :=
+  match rulesOf t with
+  | none => []
+  | some rs =>
+    let inner := String.ofList ((rs.toList.drop 1).take (rs.length - 2))
+    (inner.splitOn ",").map trimS |>.filter (· != "")
+
+/-- The `_` holes of a term text, filled in order from `fill` (unchanged where `fill` runs out). -/
+def fillHoles (t : String) (fill : List String) : String × Nat := Id.run do
+  let cs := t.toList.toArray
+  let mut out := ""
+  let mut k := 0
+  for i in [0:cs.size] do
+    let c := cs[i]!
+    let prev := if i == 0 then ' ' else cs[i-1]!
+    let next := if i + 1 < cs.size then cs[i+1]! else ' '
+    if c == '_' && [' ', '(', '⟨'].contains prev && [' ', ')', ',', '⟩'].contains next then
+      match fill[k]? with
+      | some f => out := out ++ f
+      | none => out := out.push c
+      k := k + 1
+    else out := out.push c
+  return (out, k)
+
+/-- How many side goals each rule of a rewrite leaves: its explicit arguments that are proofs. -/
+def sideCounts (g : MVarId) (rules : List String) : M (Option (List Nat)) := do
+  let gi ← info g
+  let env := (← read).ctx.env
+  inMeta <| do
+   let insts ← localInstancesOf gi.lctx
+   withLCtx gi.lctx insts do
+    let mut out : List Nat := []
+    for r in rules do
+      let r := trimS (if r.startsWith "←" then String.ofList (r.toList.drop 1) else r)
+      let .ok stx := Parser.runParserCategory env `term r | return none
+      let some ty ← (try
+          some <$> (do
+            let e ← Term.elabTerm stx none
+            Term.synthesizeSyntheticMVars (postpone := .yes)
+            inferType (← instantiateMVars e)).run'
+        catch ex => do
+          if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[sideCounts] {r}: {← ex.toMessageData.toString}"
+          pure none) | return none
+      let n ← forallTelescopeReducing ty fun xs _ => do
+        let mut n := 0
+        for x in xs do
+          let d ← x.fvarId!.getDecl
+          if d.binderInfo == .default && (← isProp d.type) then n := n + 1
+        return n
+      out := out ++ [n]
+    if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[sideCounts] {out}"
+    return some out
+
+/-- Definitions of this file named in `e` (to unfold in a `simp` that replaces `convert`). -/
+def localDefs (e : Expr) : M (List String) := do
+  let env := (← read).ctx.env
+  let mut out : List String := []
+  for c in e.getUsedConstants do
+    if (env.getModuleIdxFor? c).isSome then continue
+    if let some (.defnInfo _) := env.find? c then
+      if !c.isInternal && !(out.contains (toString c)) then out := out ++ [toString c]
+  return out
+
 mutual
 
 partial def mkStep (g : MVarId) (kind : Kind) (B : Std.HashSet FVarId) : M Unit := do
@@ -467,6 +553,7 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
   let w := firstWord txt
   let col := colOf env.src a
   let ng := newGoals n
+  if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[walk] {w} goals {ng.length} root {root}"
   let alts := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) n.stx
   if caseWords.contains w && !alts.isEmpty then
     -- `| c x => …` arms: the header of each arm and the goal its body starts on
@@ -507,6 +594,13 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
         modify fun s => { s with haveBound := fresh.foldl (fun h f => h.insert f) s.haveBound }
     for c in ← goalChildren g do walk c S B
   else
+    -- side goals of a rewrite are proved first and passed to the rule (the owner's rule 3): the
+    -- rewrite is then folded into one call like any other
+    if ["rw", "rewrite", "rwa", "nth_rw", "nth_rewrite"].contains w && (txt.splitOn " at ").length == 1 && !ng.isEmpty then
+      if ← sideRewrite g ng txt w col S B root then return
+    -- `convert e`: one `simp`/`simpa` with this file's definitions unfolded, else its goals first
+    if w == "convert" || w == "convert!" then
+      if ← convertCall g ng txt w col S B root then return
     -- a rewrite of the goal: one call from the rewritten goal's term, else a step
     if let [g'] := ng then
       let gi' ← info g'
@@ -528,6 +622,112 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
         walk g' S B
         return
     mkStep g (.other txt col ng.toArray) B
+
+/-- `rw [R]` that left side goals: `rw [R %S0%]`, with the side goals walked as goals of their own. -/
+partial def sideRewrite (g : MVarId) (ng : List MVarId) (txt w : String) (col : Nat)
+    (S B : Std.HashSet FVarId) (root : Bool) : M Bool := do
+  let gi ← info g
+  let rules := ruleList txt
+  if rules.isEmpty then return false
+  let some rs := rulesOf txt | return false
+  let base := (← get).sideGoals.size
+  -- the main goal closed by `rfl` (all goals are side goals), or kept as the first goal
+  for (main?, sides) in [(none, ng.toArray), (ng.head?, (ng.drop 1).toArray)] do
+    if sides.isEmpty then continue
+    if let some m := main? then
+      if !sameFVars gi.lctx (← info m).lctx then continue
+    let args := " ".intercalate ((List.range sides.size).map fun j => s!"%S{base + j}%")
+    -- the side goals given to the rules in order, by how many each rule needs; else all to one rule
+    let mut variants : List (List String) := []
+    if let some cs ← sideCounts g rules then
+      -- `_` holes in a rule are side goals too, before its missing arguments
+      let holes := rules.map fun r => (fillHoles r []).2
+      for withHoles in [true, false] do
+        let tot := (cs.zip holes).foldl (fun a (c, h) => a + c + (if withHoles then h else 0)) 0
+        if tot != sides.size then continue
+        -- `rw [a, b]` is `rw [a]; rw [b]` on the main goal: `b`'s side goals come before `a`'s
+        for rev in [true, false] do
+          let mut k := 0
+          let mut rs' : List String := []
+          let triples := ((rules.zip cs).zip holes)
+          for ((r, c), h) in (if rev then triples.reverse else triples) do
+            let h := if withHoles then h else 0
+            let mk (j : Nat) := s!"%S{base + k + j}%"
+            let r := if h == 0 then r else (fillHoles r ((List.range h).map mk)).1
+            let a := " ".intercalate ((List.range c).map fun j => mk (h + j))
+            rs' := rs' ++ [if c == 0 then r else r ++ " " ++ a]
+            k := k + h + c
+          variants := variants ++ [if rev then rs'.reverse else rs']
+    for i in [0:rules.length] do
+      variants := variants ++ [rules.set i (rules[i]! ++ " " ++ args)]
+    for rules' in variants do
+      let t' := w ++ " [" ++ ", ".intercalate rules' ++ "]" ++
+        String.ofList ((txt.splitOn rs).getLast!.toList)
+      let found ← match main? with
+        | none => do
+          if ← closesWith g sides base none t' then pure (some t') else pure none
+        | some m => do
+          let mut hit := none
+          for c in mergeCands t' do
+            if hit.isNone then
+              if ← closesWith g sides base (some m) c then hit := some c
+          pure hit
+      let some c := found | continue
+      modify fun s => { s with sideGoals := s.sideGoals ++ sides }
+      for sg in sides do walk sg S B
+      match main? with
+      | none =>
+        if root || (← inlineOK g S) then
+          modify fun s => { s with roles := s.roles.insert g (.inline c), nInline := s.nInline + 1 }
+        else mkStep g (.verb c col) B
+      | some m =>
+        modify fun s => { s with nMerge := s.nMerge + 1 }
+        if root || (← inlineOK g S) then
+          modify fun s => { s with roles := s.roles.insert g (.merge c m) }
+          walk m S B
+        else mkStep g (.merged c m) B
+      return true
+  return false
+
+/-- `convert e` (then calls on its goals): one `simp`/`simpa`, else `simpa [%S0%, …] using e` with
+the goals it left walked as goals of their own. -/
+partial def convertCall (g : MVarId) (ng : List MVarId) (txt w : String) (col : Nat)
+    (S B : Std.HashSet FVarId) (root : Bool) : M Bool := do
+  let gi ← info g
+  let body := trimS (String.ofList ((trimS (oneLine txt)).toList.drop w.length))
+  let body := trimS (if body.startsWith "←" then String.ofList (body.toList.drop 1) else body)
+  let e := trimS ((body.splitOn " using ").head!)
+  let e := trimS ((e.splitOn " with ").head!)
+  -- holes (`?_`, not a name such as `find?_isSome`)
+  let holes := [" ?", "(?", "⟨?", ",?"].any fun h => (e.splitOn h).length > 1
+  if holes || e.startsWith "?" || e.isEmpty then return false
+  let defs ← localDefs gi.type
+  let ds := ", ".intercalate defs
+  let base := (← get).sideGoals.size
+  -- fewest definitions first: none, one, all
+  let mut cands : List String := [s!"simpa using {e}"]
+  for d in defs do cands := cands ++ [s!"simpa [{d}] using {e}", s!"simp [{d}]"]
+  if defs.length > 1 then cands := cands ++ [s!"simpa [{ds}] using {e}", s!"simp [{ds}]"]
+  for c in cands do
+    if ← closesWith g #[] base none c then
+      if root || (← inlineOK g S) then
+        modify fun s => { s with roles := s.roles.insert g (.inline c), nInline := s.nInline + 1 }
+      else mkStep g (.verb c col) B
+      return true
+  -- the goals `convert` left, proved first
+  let sides := ng.toArray
+  if sides.isEmpty then return false
+  let hs := ", ".intercalate ((List.range sides.size).map fun j => s!"%S{base + j}%")
+  let pre := if defs.isEmpty then "" else ds ++ ", "
+  for c in [s!"simpa [{pre}{hs}] using {e}", s!"simpa [{hs}] using {e}"] do
+    if ← closesWith g sides base none c then
+      modify fun s => { s with sideGoals := s.sideGoals ++ sides }
+      for sg in sides do walk sg S B
+      if root || (← inlineOK g S) then
+        modify fun s => { s with roles := s.roles.insert g (.inline c), nInline := s.nInline + 1 }
+      else mkStep g (.verb c col) B
+      return true
+  return false
 
 end
 
@@ -917,7 +1117,20 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
         else match st.roles.getD g .trans with
           | .step k => lines := lines ++ (← stepBody k false)
           | _ => lines := lines.push (← closing g)
-    return { lines := lines, fail := (← failRef.get) }
+    -- the side goals' terms in the calls that use them (`%S{i}%`), innermost last
+    let mut out : Array String := #[]
+    for l in lines do
+      let mut l := l
+      for _ in [0:6] do
+        if !((l.splitOn "%S").length > 1) then break
+        for si in [0:st.sideGoals.size] do
+          let mk := s!"%S{si}%"
+          if (l.splitOn mk).length > 1 then
+            let sg := st.sideGoals[si]!
+            let t ← termOf 60 sg
+            l := l.replace mk ("(" ++ oneLine (asc t sg) ++ ")")
+      out := out.push l
+    return { lines := out, fail := (← failRef.get) }
 
 
 /-- The new proof of one theorem: its lines (relative indentation), checked in Lean. -/
@@ -988,6 +1201,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     for s in st.steps do
       if let .merged _ ch := s.kind then need := need.push ch
     if let some (.final g) := items.back? then need := need.push g
+    for sg in st.sideGoals do need := need.push sg
     for ch in need do
       let gi ← info ch
       match ← ppPaste ctx gi.lctx gi.type (strict := true) with
