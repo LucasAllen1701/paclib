@@ -636,10 +636,24 @@ structure Rendered where
 
 /-- Phase 2: put placeholders for the goals that are not printed as Lean built them, then print. -/
 def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
-    (mergeTys : Std.HashMap MVarId String) : M Rendered := do
+    (mergeTys : Std.HashMap MVarId String) (srcMode : Bool := false) : M Rendered := do
   let st ← get
   let env ← read
   let infos := st.infos
+  -- the `by` blocks inside each `exact` term, with the goal each one proves
+  let mut nestedBys : Std.HashMap MVarId (Array ((Nat × Nat) × MVarId)) := {}
+  if srcMode then
+    for (g, r) in st.roles do
+      let .trans := r | continue
+      let some (_, _, n) := env.first.get? g | continue
+      if firstAtom n.stx != "exact" then continue
+      let bys := findNodes (fun x => x.getKind == ``Lean.Parser.Term.byTactic) n.stx
+      let mut acc : Array ((Nat × Nat) × MVarId) := #[]
+      for by_ in bys do
+        let some br := rangeOf by_ | continue
+        if acc.any (fun (r', _) => r'.1 ≤ br.1 && br.2 ≤ r'.2) then continue
+        if let some bg ← goalIn br then acc := acc.push (br, bg)
+      nestedBys := nestedBys.insert g acc
   inMeta do
     -- original assignments
     let mut orig : Std.HashMap MVarId Expr := {}
@@ -706,6 +720,38 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
       | 0 => setFail "too deep"; return "_"
       | fuel + 1 =>
       let gi := infos.getD g default
+      -- the user's own term, with its open goals filled (the owner, 2026-12-19)
+      let srcText : MetaM (Option String) := do
+        let some (a, b, n) := env.first.get? g | return none
+        let txt := slice env.src a b
+        if (txt.splitOn "--").length > 1 then return none
+        let w := firstWord txt
+        let body := trimS (String.ofList ((trimS txt).toList.drop w.length))
+        let ng := newGoals n
+        if w == "refine" then
+          let parts := body.splitOn "?_"
+          if parts.length - 1 != ng.length || (body.replace "?_" "").contains '?' then return none
+          let mut out := parts.head!
+          for (gk, rest) in ng.zip parts.tail! do
+            out := out ++ "(" ++ (← termOf fuel gk) ++ ")" ++ rest
+          return some (oneLine out)
+        if w == "apply" then
+          let mut out := body
+          for gk in ng do out := out ++ " (" ++ (← termOf fuel gk) ++ ")"
+          return some (oneLine out)
+        if w == "exact" then
+          let some bys := nestedBys.get? g | return none
+          if bys.isEmpty then return none
+          let mut out := txt
+          for ((x, y), bg) in bys.qsort (fun p q => p.1.1 > q.1.1) do
+            let pre := String.Pos.Raw.extract out ⟨0⟩ ⟨x - a⟩
+            let post := String.Pos.Raw.extract out ⟨y - a⟩ ⟨out.utf8ByteSize⟩
+            out := pre ++ "(" ++ (← termOf fuel bg) ++ ")" ++ post
+          return some (oneLine (trimS (String.ofList ((trimS out).toList.drop w.length))))
+        return none
+      if srcMode then
+        if let .trans := st.roles.getD g .trans then
+          if let some t ← srcText then return t
       let e ← match st.roles.getD g .trans with
         | .trans => match orig.get? g with
           | some v => instantiateMVars v
@@ -875,9 +921,9 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
       match ← ppPaste ctx gi.lctx gi.type (strict := true) with
       | some t => if (t.splitOn "✝").length == 1 then mergeTys := mergeTys.insert ch (oneLine t)
       | none => pure ()
-    for bt in [false, true] do
+    for (bt, src) in [(false, true), (false, false), (true, false)] do
       -- each rendering assigns placeholders, so each runs on a fresh metavariable context
-      let r ← render items bt stepTys mergeTys
+      let r ← render items bt stepTys mergeTys (srcMode := src)
       if let some f := r.fail then lastErr := f; continue
       let lines := (if classicalTop then #["classical"] else #[]) ++ r.lines
       let body := "\n".intercalate (lines.toList.map ("  " ++ ·))
