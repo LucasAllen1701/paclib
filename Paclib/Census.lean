@@ -867,7 +867,9 @@ def introsThenSplit (src : String) (items : Array Syntax) : Bool :=
   | some it =>
     let w := firstWord (text it)
     splitWords.contains w &&
-      ((rest.size == 1 && (splitArmsOneCall src it || splitThenCall (text it))) ||
+      -- a lone split that closes the goal (no arms left, e.g. `cases h` on an impossible case)
+      ((rest.size == 1 && (splitArmsOneCall src it || splitThenCall (text it) ||
+          (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) it).isEmpty)) ||
        (rest.size ≥ 2 && !(((text it).splitOn "<;>").length > 1) && (rest.extract 1 rest.size).all (bulletOneCall src)))
 
 def stepProofOk (src : String) (stx : Syntax) : Bool :=
