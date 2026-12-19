@@ -1,0 +1,46 @@
+--- a/Compfiles/Imo2025P6.lean
++++ b/Compfiles/Imo2025P6.lean
+@@ -570,7 +570,6 @@
+   have h_not_covered_h1 : ∀ (h_not_covered : ¬(p ∈ u_lower u ∨ p ∈ u_upper u)), p ∉ u_lower u ∧ p ∉ u_upper u := by
+     intro h_not_covered
+     grind
+-  have s_1 : ¬(p ∈ u_lower u ∨ p ∈ u_upper u) → False := by grind
+   grind
+ 
+ lemma covering_of_maximal_v
+@@ -589,7 +588,6 @@
+   have h_not_covered_h1 : ∀ (h_not_covered : ¬(p ∈ v_lower v ∨ p ∈ v_upper v)), p ∉ v_lower v ∧ p ∉ v_upper v := by
+     intro h_not_covered
+     grind
+-  have s_1 : ¬(p ∈ v_lower v ∨ p ∈ v_upper v) → False := by grind
+   grind
+ 
+ lemma incidence_count_of_others
+@@ -1264,7 +1262,6 @@
+         _ = (c.b - 1) * 2 := by
+             simp; rw [card_sdiff, c.hv]; congr 1
+             rw [singleton_inter_of_mem c.pivot_mem_v]; simp
+-  have hx_not_u_h1 : ∀ (x : Point n) (hx : x ∈ v ∧ x ∉ c.u ∩ c.v), x ∉ u := by grind
+   have sum_u : ∀ (hx_not_v : ∀ (x : Point n), x ∈ u ∧ x ∉ c.u ∩ c.v → x ∉ v), ∑ x ∈ u \ {pivot}, incidence_count u v all_black x = (c.a - 1) * 2 := by
+     intro hx_not_v
+     calc
+@@ -1278,7 +1275,6 @@
+         _ = (c.a - 1) * 2 := by
+             simp; rw [card_sdiff, c.hu]; congr 1
+             rw [singleton_inter_of_mem c.pivot_mem_u]; simp
+-  have hx_not_v_h1 : ∀ (x : Point n) (hx : x ∈ u ∧ x ∉ c.u ∩ c.v), x ∉ v := by grind
+   have sum_pivot : ∑ x ∈ {pivot}, incidence_count u v all_black x = 4 := by grind [Imo2025P6.BaseSetup.hu_sub, Imo2025P6.IntersectionSetup.h_inter, Imo2025P6.IntersectionSetup.pivot_mem_u, Imo2025P6.incidence_count_of_pivot]
+   have s_1_1_1 : ∑ x ∈ {c.pivot} ∪ c.u \ {c.pivot}, incidence_count c.u c.v c.all_black x + ∑ x ∈ c.v \ {c.pivot}, incidence_count c.u c.v c.all_black x + ∑ x ∈ c.Others, incidence_count c.u c.v c.all_black x = n + c.a + c.b + 1 := by grind
+   have s_1_1 : ∑ x ∈ {c.pivot} ∪ c.u \ {c.pivot} ∪ c.v \ {c.pivot}, incidence_count c.u c.v c.all_black x + ∑ x ∈ c.Others, incidence_count c.u c.v c.all_black x = n + c.a + c.b + 1 := by rwa [sum_union c.disj_middle]
+@@ -3046,11 +3042,6 @@
+   have h_total_1_1 : (kz + 1 - 0).toNat * (kz + 1 - 0).toNat = (k + 1) * (k + 1) := by
+     rw [this]
+   have h_total_1 : #(Icc 0 kz ×ˢ Icc 0 kz) = (k + 1) * (k + 1) := by simpa using h_total_1_1
+-  have h_total : range_sq.card = (k + 1) * (k + 1) := by grind
+-  have h_ne : kz ≠ 0 := by grind
+-  have h_corners : corners.card = 4 := by grind
+-  have h_subset_1 : ∀ ⦃p : ℤ × ℤ⦄, p = (0, 0) ∨ p = (kz, 0) ∨ p = (0, kz) ∨ p = (kz, kz) → p ∈ range_sq := by grind
+-  have h_subset : corners ⊆ range_sq := by grind
+   grind
+ 
+ lemma eq_of_modEq_fin {k : ℕ} (_ : 2 ≤ k) {a b : Fin (k * k)}

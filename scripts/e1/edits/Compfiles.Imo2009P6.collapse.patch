@@ -1,0 +1,79 @@
+--- a/Compfiles/Imo2009P6.lean
++++ b/Compfiles/Imo2009P6.lean
+@@ -45,8 +45,10 @@
+   intro i j hij
+   have h0 := ne_of_lt hij
+   have h2 := hp i j (le_of_lt hij)
+-  have h3 : p i ≠ p j := by
+-    intro hh; rw [EmbeddingLike.apply_eq_iff_eq] at hh; exact h0 hh
++  have h3_1 : i = j → False := by
++    intro hh
++    exact h0 hh
++  have h3 : p i ≠ p j := by simpa using h3_1
+   exact lt_of_le_of_ne h2 fun a ↦ h3 (ainj a)
+ 
+ def embedFinLE {m n : ℕ} (hmn : m ≤ n) : Fin m ↪ Fin n :=
+@@ -84,20 +86,14 @@
+ 
+ lemma filter_le_last {n : ℕ} (last : Fin n) (hlast : last.val = n - 1) :
+     Finset.filter (fun i : Fin n => i ≤ last) Finset.univ = Finset.univ := by
+-  ext i
+-  rw [Finset.mem_filter]
+-  constructor
+-  · exact fun h => h.1
+-  · intro _
+-    refine ⟨Finset.mem_univ _, ?_⟩
+-    change i.val ≤ last.val
+-    omega
++  grind
+ 
+ lemma prefix_last_perm {β : Type*} [AddCommMonoid β] {n : ℕ}
+     (f : Fin n → β) (p : Equiv.Perm (Fin n)) (last : Fin n) (hlast : last.val = n - 1) :
+     (∑ j ∈ Finset.filter (fun j : Fin n => j ≤ last) Finset.univ, f (p j)) = ∑ j, f j := by
+-  rw [filter_le_last last hlast]
+-  exact Equiv.sum_comp p f
++  have s_1 : ∑ j, f (p j) = ∑ j, f j := by
++    exact Equiv.sum_comp p f
++  grind [Imo2009P6.filter_le_last]
+ 
+ lemma sum_init {β : Type*} [AddCommMonoid β] {n : ℕ} (f : Fin n → β) :
+     (∑ i : Fin (n - 1), f ⟨i, by omega⟩) =
+@@ -131,25 +127,7 @@
+   have hsplit := Finset.sum_erase_add (s := (Finset.univ : Finset (Fin n)))
+     (a := last) (f := f) (by simp)
+   have herase : (Finset.univ.erase last) =
+-      Finset.filter (fun i : Fin n => (i : ℕ) < n - 1) Finset.univ := by
+-    ext z
+-    rw [Finset.mem_erase, Finset.mem_filter]
+-    constructor
+-    · rintro ⟨hz_ne, -⟩
+-      constructor
+-      · simp
+-      · have hz_ne_val : z.val ≠ n - 1 := by
+-          intro hzv
+-          apply hz_ne
+-          apply Fin.ext
+-          omega
+-        omega
+-    · rintro ⟨-, hzlt⟩
+-      constructor
+-      · intro hz_eq
+-        have hval := congrArg Fin.val hz_eq
+-        omega
+-      · simp
++      Finset.filter (fun i : Fin n => (i : ℕ) < n - 1) Finset.univ := by grind
+   rw [herase] at hsplit
+   rw [← sum_init f] at hsplit
+   exact hsplit.symm
+@@ -288,10 +266,7 @@
+           dsimp [small, lastFull, n1]
+           exact i.isLt
+         exact asorted (small i) lastFull hlt
+-      have hs_eq : s = x + a lastFull := by
+-        unfold s x
+-        rw [sum_init_add_last a lastFull (by dsimp [lastFull])]
+-        rw [sum_init]
++      have hs_eq : s = x + a lastFull := by grind [_root_.Imo2009P6.sum_init, _root_.Imo2009P6.sum_init_add_last]
+       have hchoose : ∃ r : Fin n1, x - a (small r) ∉ M ∧ s - a (small r) ∉ M := by
+         let Bad : Finset (Fin n1) := Finset.univ.filter fun i =>
+           x - a (small i) ∈ M ∨ s - a (small i) ∈ M

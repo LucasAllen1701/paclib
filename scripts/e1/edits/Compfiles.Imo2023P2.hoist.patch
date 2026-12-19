@@ -1,0 +1,34 @@
+--- a/Compfiles/Imo2023P2.lean
++++ b/Compfiles/Imo2023P2.lean
+@@ -281,20 +281,22 @@
+     rw [← smul_add] at h
+     rw [Real.Angle.two_nsmul_eq_pi_iff, ← Real.Angle.coe_add] at h
+     repeat rw [Real.Angle.angle_eq_iff_two_pi_dvd_sub] at h
++    have h₁_1 : |a' + b'|
++          ≤ |a'| + |b'| := abs_add_le a' b'
++    have h₁_2 : |a'| + |b'| < Real.pi / 2 + Real.pi / 2 := add_lt_add ha hb
++    have h₁_3 : Real.pi / 2 + Real.pi / 2 = Real.pi := by ring
+     have h₁ : |a' + b'| < Real.pi := by
+-      calc |a' + b'|
+-          ≤ |a'| + |b'| := abs_add_le a' b'
+-        _ < Real.pi / 2 + Real.pi / 2 := add_lt_add ha hb
+-        _ = Real.pi := by ring
++      exact Trans.trans h₁_1 (Trans.trans h₁_2 h₁_3)
+     have h₂ : 0 ≤ Real.pi / 2 := by
+       apply div_nonneg Real.pi_nonneg
+       norm_num
++    have h₃_1 : |a' + b'| + |Real.pi / 2|
++            < Real.pi + |Real.pi / 2| := add_lt_add_left h₁ _
++    have h₃_2 : Real.pi + |Real.pi / 2| = Real.pi + Real.pi / 2 := (add_right_inj _).mpr (abs_eq_self.mpr h₂)
++    have h₃_3 : Real.pi + Real.pi / 2 ≤ Real.pi + Real.pi / 2 + Real.pi / 2 := (le_add_iff_nonneg_right _).mpr h₂
++    have h₃_4 : Real.pi + Real.pi / 2 + Real.pi / 2 = 2 * Real.pi := by ring
+     have h₃ : |a' + b'| + |Real.pi / 2| < 2 * Real.pi := by
+-      calc |a' + b'| + |Real.pi / 2|
+-            < Real.pi + |Real.pi / 2| := add_lt_add_left h₁ _
+-          _ = Real.pi + Real.pi / 2 := (add_right_inj _).mpr (abs_eq_self.mpr h₂)
+-          _ ≤ Real.pi + Real.pi / 2 + Real.pi / 2 := (le_add_iff_nonneg_right _).mpr h₂
+-          _ = 2 * Real.pi := by ring
++      exact Trans.trans h₃_1 (Trans.trans h₃_2 (Trans.trans h₃_3 h₃_4))
+     have h₄ : |a' + b'| = Real.pi / 2 := by
+       rw [abs_eq h₂]
+       rcases h with pos|neg

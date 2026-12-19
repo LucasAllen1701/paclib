@@ -363,10 +363,160 @@ unsafe def generalizeMain (args : List String) : IO UInt32 := do
     h.flush
   return 0
 
+/-- E1 Stage A: the have-factoring census of one module (`Paclib/Census.lean`). -/
+unsafe def censusMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut cfg : Census.Cfg := {}
+  let mut opts : Options := {}
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--heartbeats" :: n :: tl => cfg := { cfg with heartbeats := n.toNat?.getD 400000 }; rest := tl
+    | "--max-prove" :: n :: tl => cfg := { cfg with maxProve := n.toNat?.getD 150 }; rest := tl
+    | "--no-closure" :: tl => cfg := { cfg with closure := false }; rest := tl
+    | "--calls" :: tl => cfg := { cfg with calls := true }; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib census --out FILE [--heartbeats K] [--max-prove N] [--no-closure] [-Dopt=v] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← Census.run path mod opts cfg
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
+/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Collapse.lean`). -/
+unsafe def cutsMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut cfg : Collapse.Cfg := {}
+  let mut opts : Options := {}
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--heartbeats" :: n :: tl => cfg := { cfg with heartbeats := n.toNat?.getD 200000 }; rest := tl
+    | "--skip" :: f :: tl =>
+      let j ← IO.ofExcept (Json.parse (← IO.FS.readFile f))
+      let arr ← IO.ofExcept (j.getArr?)
+      cfg := { cfg with skip := arr.foldl (fun s x => match x.getStr? with | .ok t => s.insert t | _ => s) {} }
+      rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib cuts --out FILE [--heartbeats K] [-Dopt=v] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← Collapse.run path mod opts cfg
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
+/-- E1: the H-formalizer metaprogram (`Paclib/HForm.lean`). -/
+unsafe def hformMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut only : Std.HashSet String := {}
+  let mut hb := 200000
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--heartbeats" :: n :: tl => hb := n.toNat?.getD 200000; rest := tl
+    | "--only" :: f :: tl =>
+      for l in (← IO.FS.readFile f).splitOn "\n" do
+        if Paclib.Census.trimS l != "" then only := only.insert (Paclib.Census.trimS l)
+      rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib hform --out FILE [--only NAMES] [--heartbeats K] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← HForm.run path mod opts only hb
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
+/-- E1 batches: what the reshaping passes need from one module (`Paclib/Shape.lean`). -/
+unsafe def shapeMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib shape --out FILE [-Dopt=v] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← Shape.run path mod opts
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
+
+/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/ProofAU.lean`). -/
+unsafe def proofauMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mod : Option Name := none
+  let mut decls : Array Name := #[]
+  let mut minSize := 40
+  let mut maxSize := 4000
+  let mut maxPairs := 3000
+  let mut top := false
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--min" :: n :: tl => minSize := n.toNat!; rest := tl
+    | "--max" :: n :: tl => maxSize := n.toNat!; rest := tl
+    | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
+    | "--top" :: tl => top := true; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o
+      else if mod.isNone then mod := some (modName o) else decls := decls.push o.toName
+      rest := tl
+    | [] => break
+  let (some outF, some m) := (out, mod)
+    | IO.eprintln "usage: lake exe paclib proofau --out FILE [-Dopt=v] MODULE DECL..."; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← ProofAU.run path m opts decls minSize maxSize maxPairs top
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
   | "compress" :: rest => compressMain rest
   | "tactics" :: rest => tacticsMain rest
   | "generalize" :: rest => generalizeMain rest
+  | "census" :: rest => censusMain rest
+  | "cuts" :: rest => cutsMain rest
+  | "shape" :: rest => shapeMain rest
+  | "hform" :: rest => hformMain rest
+  | "proofau" :: rest => proofauMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

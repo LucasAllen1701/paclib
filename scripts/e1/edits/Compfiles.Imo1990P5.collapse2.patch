@@ -1,0 +1,48 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -91,14 +91,20 @@
+ /-- A number divisible by two distinct primes is not a prime power. -/
+ theorem not_isPrimePow_of_dvd_of_dvd {m a b : ℕ} (ha : a.Prime) (hb : b.Prime)
+     (hab : a ≠ b) (ham : a ∣ m) (hbm : b ∣ m) : ¬ IsPrimePow m := by
+-  rw [isPrimePow_nat_iff]
+-  rintro ⟨p, k, hp, hk, hpk⟩
+-  rw [← hpk] at ham hbm
+-  have hap : a ∣ p := ha.dvd_of_dvd_pow ham
+-  have hbp : b ∣ p := hb.dvd_of_dvd_pow hbm
+-  have h₁ : a = p := (Nat.prime_dvd_prime_iff_eq ha hp).mp hap
+-  have h₂ : b = p := (Nat.prime_dvd_prime_iff_eq hb hp).mp hbp
+-  exact hab (h₁.trans h₂.symm)
++  have h₂ : ∀ (p : ℕ) (hp : Nat.Prime p) (hbp : b ∣ p), b = p := by
++    intro p hp hbp
++    exact (Nat.prime_dvd_prime_iff_eq hb hp).mp hbp
++  have h₁ : ∀ (p : ℕ) (hp : Nat.Prime p) (hap : a ∣ p), a = p := by
++    intro p hp hap
++    exact (Nat.prime_dvd_prime_iff_eq ha hp).mp hap
++  have hbp_h1 : ∀ (p : ℕ) (k : ℕ) (hbm : b ∣ p ^ k), b ∣ p := by
++    intro p k hbm
++    exact hb.dvd_of_dvd_pow hbm
++  have hap_h1 : ∀ (p : ℕ) (k : ℕ) (ham : a ∣ p ^ k), a ∣ p := by
++    intro p k ham
++    exact ha.dvd_of_dvd_pow ham
++  have s_1 : ¬∃ p k, Nat.Prime p ∧ 0 < k ∧ p ^ k = m := by grind
++  rwa [isPrimePow_nat_iff]
+ 
+ /-- The legal responses available to B after A chooses `m`.  Keeping only divisors
+ whose complementary factor is a prime power avoids reasoning about impossible moves. -/
+@@ -225,10 +231,12 @@
+ 11 ^ (r + 1) * 181`, i.e. the intervals `(11^r·181, 11^(r+1)·181]` cover `[1992, ∞)`. -/
+ theorem exists_interval {n : ℕ} (h : 1992 ≤ n) :
+     ∃ r, 1 ≤ r ∧ 11 ^ r * 181 < n ∧ n ≤ 11 ^ (r + 1) * 181 := by
+-  have hne : ∃ r, n ≤ 11 ^ (r + 1) * 181 := by
+-    refine ⟨n, le_trans (Nat.lt_pow_self (by decide : (1 : ℕ) < 11)).le ?_⟩
+-    exact le_trans (Nat.pow_le_pow_right (by decide) (by lia))
+-      (Nat.le_mul_of_pos_right _ (by decide))
++  have hne_1_2 : 11 ^ n ≤ 11 ^ (n + 1) := Nat.pow_le_pow_right (by decide) (by lia)
++  have hne_1_1 : 11 ^ (n + 1) ≤ 11 ^ (n + 1) * 181 := Nat.le_mul_of_pos_right _ (by decide)
++  have hne_1 : 11 ^ n ≤ 11 ^ (n + 1) * 181 := by
++    exact le_trans hne_1_2
++      hne_1_1
++  have hne : ∃ r, n ≤ 11 ^ (r + 1) * 181 := by exact ⟨n, le_trans (Nat.lt_pow_self (by decide : (1 : ℕ) < 11)).le hne_1⟩
+   have hr3 := Nat.find_spec hne
+   have hr1 : 1 ≤ Nat.find hne := by grind
+   have hr2 : 11 ^ Nat.find hne * 181 < n := by

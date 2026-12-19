@@ -1,0 +1,14 @@
+--- a/Compfiles/Usa2020P2.lean
++++ b/Compfiles/Usa2020P2.lean
+@@ -834,9 +834,9 @@
+ theorem lower_bound {n : ℕ} (hn : 2 ≤ n) {S : Finset (Beam n)} (hS : Supp S)
+     (hne : S.Nonempty) : 3 * n ≤ 2 * S.card := by
+   have hn0 : 0 < n := by lia
++  have h2_h1 : 2 * n ≤ n * n := Nat.mul_le_mul hn le_rfl
+   have hn_sq : 3 * n ≤ 2 * (n * n) := by
+-    have h2 : 2 * n ≤ n * n := Nat.mul_le_mul hn le_rfl
+-    nlinarith [h2]
++    nlinarith [h2_h1]
+   by_cases hz : ∃ i j, zBeam i j ∈ S
+   · by_cases hx : ∃ j k, xBeam j k ∈ S
+     · by_cases hy : ∃ i k, yBeam i k ∈ S

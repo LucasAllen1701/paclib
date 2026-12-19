@@ -1,0 +1,20 @@
+--- a/Analysis/MeasureTheory/Section_1_3_5.lean
++++ b/Analysis/MeasureTheory/Section_1_3_5.lean
+@@ -285,12 +285,12 @@
+             rw [← EReal.coe_add]; congr 1; linarith]
+           abel
+   -- Lower bound from monotonicity + additivity
+-  have h_lower : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤
+-      UnsignedLebesgueIntegral (EReal.abs_fun f) := by
+-    calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C
++  have h_lower_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C
+         ≤ UnsignedLebesgueIntegral (EReal.abs_fun (f - g) + (g_pos + g_neg)) := by
+-          rw [h_add_lhs]
+-      _ ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := h_mono
++    rw [h_add_lhs]
++  have h_lower_2 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g) + (g_pos + g_neg)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := h_mono
++  have h_lower : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
++    exact Trans.trans h_lower_1 h_lower_2
+   -- Combine and cancel C
+   have h_combined : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤ C + (ε : EReal) :=
+     le_trans h_lower h_upper

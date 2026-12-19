@@ -1,0 +1,99 @@
+/-! Hand conversions to H-form (docs/E1.md §21), checked in Lean on 2026-12-19. -/
+
+-- Compfiles/Imo2016P2.lean
+lemma desc_block_count (a : ℕ) (c : Letter) :
+    ((Finset.range 3).filter
+      (fun j ↦ Fin.ofNat 3 (a + 3 - j) = c)).card = 1 := by
+  have hsub : ∀ j < 3, a + 3 - j = 3 * (a / 3) + (a % 3 + 3 - j) := by
+    intro j hj
+    grind
+  have hcol : ∀ j < 3, Fin.ofNat 3 (a + 3 - j) = Fin.ofNat 3 (a % 3 + 3 - j) := by
+    intro j hj
+    exact Fin.ext (by simp [Fin.ofNat, hsub j hj, Nat.add_mod])
+  have hfilter : (Finset.range 3).filter (fun j ↦ Fin.ofNat 3 (a + 3 - j) = c) =
+      (Finset.range 3).filter (fun j ↦ Fin.ofNat 3 (a % 3 + 3 - j) = c) := by
+    exact Finset.filter_congr fun j hj => by rw [hcol j (Finset.mem_range.mp hj)]
+  have hlt : a % 3 < 3 := Nat.mod_lt _ (by lia)
+  have hcount : ((Finset.range 3).filter (fun j ↦ Fin.ofNat 3 (a % 3 + 3 - j) = c)).card = 1 := by
+    interval_cases h : a % 3 <;> fin_cases c <;> decide
+  rw [hfilter, hcount]
+
+-- inside balanced_of_fibers (replaces the old hc_2)
+  have hc_2_1 : ∀ x ∈ keys, (cells.filter (fun p ↦ f p.1 p.2 = c)).filter (fun p ↦ g p = x) =
+      (cells.filter (fun p ↦ g p = x)).filter (fun p ↦ f p.1 p.2 = c) := by
+    intro x _
+    exact Finset.filter_comm _ _ _
+  have hc_2 : (∑ x ∈ keys, ((cells.filter (fun p ↦ f p.1 p.2 = c)).filter (fun p ↦ g p = x)).card) = ∑ x ∈ keys, ((cells.filter (fun p ↦ g p = x)).filter (fun p ↦ f p.1 p.2 = c)).card := by
+    exact Finset.sum_congr rfl fun x hx => by rw [hc_2_1 x hx]
+
+-- Compfiles/Usa2020P2.lean
+theorem of_mem_halfBeams_x {j k : Fin 2020} (h : xBeam j k ∈ halfBeams) :
+    ∃ t : ℕ, t < 1010 ∧ j.val = 2 * t + 1 ∧ k.val = 2 * t + 1 := by
+  have hx : xBeam j k ∈ xPart := by
+    simpa [halfBeams, zPart, yPart] using h
+  obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hx
+  obtain ⟨h1, h2⟩ := Beam.xBeam.inj ha
+  exact ⟨a.val, Finset.mem_range.mp a.property, (congrArg Fin.val h1).symm, (congrArg Fin.val h2).symm⟩
+
+theorem halfBeams_disjoint : DisjointBeams halfBeams := by
+  intro b₁ hb₁ b₂ hb₂ ⟨x, y, z, h1, h2⟩
+  have hb₁' : (b₁ ∈ zPart ∨ b₁ ∈ yPart) ∨ b₁ ∈ xPart := by rwa [halfBeams, Finset.mem_union, Finset.mem_union] at hb₁
+  have hb₂' : (b₂ ∈ zPart ∨ b₂ ∈ yPart) ∨ b₂ ∈ xPart := by rwa [halfBeams, Finset.mem_union, Finset.mem_union] at hb₂
+  rcases And.intro hb₁' hb₂' with ⟨(hb₁ | hb₁) | hb₁, (hb₂ | hb₂) | hb₂⟩
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨hx, -⟩ := h1
+    obtain ⟨hx2, -⟩ := h2
+    have e2 : 2 * a₁.val = 2 * a₂.val := congrArg Fin.val (hx.symm.trans hx2)
+    have e : a₁ = a₂ := Subtype.ext (by lia)
+    rw [e]
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨hx, -⟩ := h1
+    obtain ⟨hx2, -⟩ := h2
+    have e2 : 2 * a₁.val = 2 * a₂.val + 1 := congrArg Fin.val (hx.symm.trans hx2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨-, hy⟩ := h1
+    obtain ⟨hy2, -⟩ := h2
+    have e2 : 2 * a₁.val = 2 * a₂.val + 1 := congrArg Fin.val (hy.symm.trans hy2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨hx, -⟩ := h1
+    obtain ⟨hx2, -⟩ := h2
+    have e2 : 2 * a₁.val + 1 = 2 * a₂.val := congrArg Fin.val (hx.symm.trans hx2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨-, hz⟩ := h1
+    obtain ⟨-, hz2⟩ := h2
+    have e2 : 2 * a₁.val = 2 * a₂.val := congrArg Fin.val (hz.symm.trans hz2)
+    have e : a₁ = a₂ := Subtype.ext (by lia)
+    rw [e]
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨-, hz⟩ := h1
+    obtain ⟨-, hz2⟩ := h2
+    have e2 : 2 * a₁.val = 2 * a₂.val + 1 := congrArg Fin.val (hz.symm.trans hz2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨hy, -⟩ := h1
+    obtain ⟨-, hy2⟩ := h2
+    have e2 : 2 * a₁.val + 1 = 2 * a₂.val := congrArg Fin.val (hy.symm.trans hy2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨-, hz⟩ := h1
+    obtain ⟨-, hz2⟩ := h2
+    have e2 : 2 * a₁.val + 1 = 2 * a₂.val := congrArg Fin.val (hz.symm.trans hz2)
+    lia
+  · obtain ⟨a₁, -, rfl⟩ := Finset.mem_image.mp hb₁
+    obtain ⟨a₂, -, rfl⟩ := Finset.mem_image.mp hb₂
+    obtain ⟨hy, -⟩ := h1
+    obtain ⟨hy2, -⟩ := h2
+    have e2 : 2 * a₁.val + 1 = 2 * a₂.val + 1 := congrArg Fin.val (hy.symm.trans hy2)
+    have e : a₁ = a₂ := Subtype.ext (by lia)
+    rw [e]

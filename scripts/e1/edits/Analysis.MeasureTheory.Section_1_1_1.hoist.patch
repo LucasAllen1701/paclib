@@ -1,0 +1,77 @@
+--- a/Analysis/MeasureTheory/Section_1_1_1.lean
++++ b/Analysis/MeasureTheory/Section_1_1_1.lean
+@@ -427,12 +427,12 @@
+   have hBounded : Bornology.IsBounded ((I:Set ℝ) ∩ (J:Set ℝ)) := by
+     -- The intersection is a subset of I, which is bounded
+     exact (Bornology.IsBounded.of_boundedInterval I).subset Set.inter_subset_left
++  have hJ_ordConn : (J:Set ℝ).OrdConnected := by
++    exact (BoundedInterval.ordConnected_iff (J:Set ℝ)).mpr ⟨J, rfl⟩ |>.2
++  have hI_ordConn : (I:Set ℝ).OrdConnected := by
++    exact (BoundedInterval.ordConnected_iff (I:Set ℝ)).mpr ⟨I, rfl⟩ |>.2
+   have hOrdConn : ((I:Set ℝ) ∩ (J:Set ℝ)).OrdConnected := by
+     -- Both I and J are order-connected (from ordConnected_iff)
+-    have hI_ordConn : (I:Set ℝ).OrdConnected := by
+-      exact (BoundedInterval.ordConnected_iff (I:Set ℝ)).mpr ⟨I, rfl⟩ |>.2
+-    have hJ_ordConn : (J:Set ℝ).OrdConnected := by
+-      exact (BoundedInterval.ordConnected_iff (J:Set ℝ)).mpr ⟨J, rfl⟩ |>.2
+     -- Intersection of order-connected sets is order-connected
+     exact Set.OrdConnected.inter hI_ordConn hJ_ordConn
+   exact (BoundedInterval.ordConnected_iff ((I:Set ℝ) ∩ (J:Set ℝ))).mp ⟨hBounded, hOrdConn⟩
+@@ -1182,9 +1182,9 @@
+         obtain ⟨ ⟨ B, hB ⟩, ⟨ x, hxB⟩ ⟩ := x
+         simp at hxB
+         have : ∃ B ∈ T, x ∈ B.toSet := by use B; tauto
++        have h_h1 := this.choose_spec
+         have h : this.choose = B := by
+-          have h := this.choose_spec
+-          apply hT.elim h.1 hB
++          apply hT.elim h_h1.1 hB
+           rw [Set.not_disjoint_iff]; grind
+         subst h; rfl
+     }
+@@ -1283,22 +1283,22 @@
+   have hE_eq : E = ⋃ B ∈ T_E, B.toSet := hE.partition.choose_spec.2
+   have hF_eq : F = ⋃ B ∈ T_F, B.toSet := hF.partition.choose_spec.2
+   -- Step 2: Show T_E ∪ T_F is pairwise disjoint
++  have h_cross_disj : ∀ B_E ∈ T_E, ∀ B_F ∈ T_F, (B_E.toSet ∩ B_F.toSet).Nonempty → False := by
++    intro B_E hB_E B_F hB_F h_intersect
++    obtain ⟨x, hx₁, hx₂⟩ := h_intersect
++    have : x ∈ E ∩ F := by
++      constructor
++      · rw [hE_eq]
++        exact Set.mem_biUnion hB_E hx₁
++      · rw [hF_eq]
++        exact Set.mem_biUnion hB_F hx₂
++    rw [Set.disjoint_iff] at hdisj
++    exact Set.notMem_empty x (hdisj this)
+   have hT_union_disj : ((T_E ∪ T_F : Finset (Box d)) : Set (Box d)).PairwiseDisjoint Box.toSet := by
+     rw [Set.pairwiseDisjoint_iff]
+     intro B₁ hB₁ B₂ hB₂ hB₁B₂
+     simp at hB₁ hB₂
+     -- Helper: boxes from different partitions can't intersect (E and F are disjoint)
+-    have h_cross_disj : ∀ B_E ∈ T_E, ∀ B_F ∈ T_F, (B_E.toSet ∩ B_F.toSet).Nonempty → False := by
+-      intro B_E hB_E B_F hB_F h_intersect
+-      obtain ⟨x, hx₁, hx₂⟩ := h_intersect
+-      have : x ∈ E ∩ F := by
+-        constructor
+-        · rw [hE_eq]
+-          exact Set.mem_biUnion hB_E hx₁
+-        · rw [hF_eq]
+-          exact Set.mem_biUnion hB_F hx₂
+-      rw [Set.disjoint_iff] at hdisj
+-      exact Set.notMem_empty x (hdisj this)
+     -- Case analysis on which partitions the boxes belong to
+     obtain (hB₁_E | hB₁_F) := hB₁ <;> obtain (hB₂_E | hB₂_F) := hB₂
+     · -- Both in T_E: use hT_E_disj
+@@ -1428,9 +1428,9 @@
+       IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (IsElementary.empty d) h_set_eq
+     rw [h_measure_eq]
+     -- Show (IsElementary.empty d).measure = 0
++    have h_empty_disj : ((∅ : Finset (Box d)) : Set (Box d)).PairwiseDisjoint Box.toSet := by simp
++    have h_empty_eq : (∅ : Set (EuclideanSpace' d)) = ⋃ B ∈ (∅ : Finset (Box d)), B.toSet := by simp
+     have h_empty_measure : (IsElementary.empty d).measure = 0 := by
+-      have h_empty_eq : (∅ : Set (EuclideanSpace' d)) = ⋃ B ∈ (∅ : Finset (Box d)), B.toSet := by simp
+-      have h_empty_disj : ((∅ : Finset (Box d)) : Set (Box d)).PairwiseDisjoint Box.toSet := by simp
+       rw [(IsElementary.empty d).measure_eq h_empty_disj h_empty_eq]
+       simp [Finset.sum_empty]
+     rw [h_empty_measure]

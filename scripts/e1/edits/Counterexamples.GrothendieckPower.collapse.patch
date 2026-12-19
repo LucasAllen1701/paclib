@@ -1,0 +1,263 @@
+--- a/Counterexamples/GrothendieckPower.lean
++++ b/Counterexamples/GrothendieckPower.lean
+@@ -266,8 +266,9 @@
+ 
+ theorem two_b_ne_zero : (2 : R) * b ≠ 0 := by
+   intro h
+-  apply two_bw_ne_zero
+-  simpa [map_ofNat] using congr(witnessHom $h)
++  have s_1 : 2 * bw = 0 := by
++    simpa [map_ofNat] using congr(witnessHom $h)
++  grind [Counterexample.GrothendieckPower.two_bw_ne_zero]
+ 
+ instance : Nontrivial R := ⟨⟨(2 : R) * b, 0, two_b_ne_zero⟩⟩
+ 
+@@ -640,8 +641,9 @@
+ /-- The coordinate `lambda` is a group-like element of `A`. -/
+ theorem isGroupLikeElem_lambda : IsGroupLikeElem R lambda where
+   counit_eq_one := by
+-    rw [← Bialgebra.counitAlgHom_apply (R := R), bialgebra_counitAlgHom]
+-    exact counit_lambda
++    have s_1 : counit lambda = 1 := by
++      exact counit_lambda
++    rwa [← Bialgebra.counitAlgHom_apply (R := R), bialgebra_counitAlgHom]
+   comul_eq_tmul_self := by
+     rw [← Bialgebra.comulAlgHom_apply (R := R), bialgebra_comulAlgHom, comul_lambda]
+     simp
+@@ -716,9 +718,7 @@
+ 
+ theorem four_eq_zero : (4 : A) = 0 := by
+   obtain ⟨ha, _, hab, _, _⟩ := mapped_relations (AlgHom.id R A)
+-  change aA ^ 3 = 0 at ha
+-  change aA ^ 2 * bA + 2 = 0 at hab
+-  linear_combination -(aA ^ 2 * bA - 2) * hab + aA * bA ^ 2 * ha
++  grind
+ 
+ theorem lambda_eq_one_add_theta : lambda = 1 + theta := by
+   unfold theta
+@@ -726,9 +726,7 @@
+ 
+ theorem lambda_pow_four : lambda ^ 4 = 1 := by
+   have ht (k : ℕ) (hk : 2 ≤ k) : theta ^ k = 0 := pow_eq_zero_of_le hk theta_sq
+-  rw [lambda_eq_one_add_theta]
+-  linear_combination theta * four_eq_zero + 6 * theta_sq + 4 * ht 3 (by norm_num) +
+-    ht 4 (by norm_num)
++  grind [Counterexample.GrothendieckPower.four_eq_zero, Counterexample.GrothendieckPower.lambda_eq_one_add_theta, Counterexample.GrothendieckPower.theta_sq]
+ 
+ theorem powerMap_lambda (n : ℕ) : powerMap n lambda = lambda ^ n := by
+   induction n with
+@@ -751,19 +749,18 @@
+   linear_combination two_theta + (1 + theta) * four_eq_zero + 4 * theta_sq + ht 3 (by norm_num)
+ 
+ theorem powerMap_four_U : powerMap 4 U = 2 * bA * U * V := by
+-  rw [powerMap_U, geom_sum_four]
+-  ring
++  grind [Counterexample.GrothendieckPower.geom_sum_four, Counterexample.GrothendieckPower.powerMap_U]
+ 
+ theorem two_b_U_V_ne_zero : 2 * bA * U * V ≠ 0 := by
+   intro h
+   have hOuter := congr($(h).im)
+   have hInner := congr($(hOuter).im)
+-  apply two_b_ne_zero
+-  simpa [bA, U, V, VB, IsScalarTower.algebraMap_apply R B A] using hInner
++  have s_1 : 2 * b = 0 := by
++    simpa [bA, U, V, VB, IsScalarTower.algebraMap_apply R B A] using hInner
++  grind [Counterexample.GrothendieckPower.two_b_ne_zero]
+ 
+ theorem powerMap_four_U_ne_zero : powerMap 4 U ≠ 0 := by
+-  rw [powerMap_four_U]
+-  exact two_b_U_V_ne_zero
++  grind [Counterexample.GrothendieckPower.powerMap_four_U, Counterexample.GrothendieckPower.two_b_U_V_ne_zero]
+ 
+ theorem powerMap_four_V : powerMap 4 V = 0 := by
+   rw [powerMap_V, geom_sum_four]
+@@ -772,8 +769,7 @@
+   have hab : aA ^ 2 * bA + 2 = 0 := by
+     obtain ⟨_, _, hab, _, _⟩ := mapped_relations (AlgHom.id R A)
+     simpa using hab
+-  rw [show V * (2 * bA * V) = 2 * bA * V ^ 2 by ring, hv]
+-  linear_combination 2 * V * hab - V * four_eq_zero
++  grind [Counterexample.GrothendieckPower.four_eq_zero]
+ 
+ theorem geom_sum_eight : ∑ i ∈ Finset.range 8, lambda ^ i = 0 := by
+   have ht (k : ℕ) (hk : 2 ≤ k) : theta ^ k = 0 := pow_eq_zero_of_le hk theta_sq
+@@ -789,9 +785,11 @@
+   rw [powerMap_V, geom_sum_eight, mul_zero]
+ 
+ theorem powerMap_eight : powerMap 8 = (Algebra.ofId R A).comp counit := by
+-  apply algHom_ext
+-  · simp [powerMap_eight_U]
+-  · simp [powerMap_eight_V]
++  have s_1 : (powerMap 8) U = ((Algebra.ofId R A).comp counit) U := by
++    simp [powerMap_eight_U]
++  have s_2 : (powerMap 8) V = ((Algebra.ofId R A).comp counit) V := by
++    simp [powerMap_eight_V]
++  grind [Counterexample.GrothendieckPower.algHom_ext]
+ 
+ theorem universalPoint_pow_eight : universalPoint ^ 8 = 1 :=
+   WithConv.ext powerMap_eight
+@@ -827,26 +825,146 @@
+       (Bialgebra.comulAlgHom R A)) =
+         (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
+   have h := congr($(powerMap_seven_mul_universalPoint).ofConv)
+-  change
++  have h_30 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    change
+     (Algebra.TensorProduct.lmul' R).comp
+         ((Algebra.TensorProduct.map (powerMap 7) (.id R A)).comp
+           (Bialgebra.comulAlgHom R A)) =
+       (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) at h
+-  rw [← AlgHom.comp_assoc, Algebra.TensorProduct.lmul'_comp_map] at h
+-  exact h
++    exact h
++  have h_29 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_30
++  have h_28 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_29
++  have h_27 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_28
++  have h_26 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_27
++  have h_25 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_26
++  have h_24 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_25
++  have h_23 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_24
++  have h_22 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_23
++  have h_21 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_22
++  have h_20 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_21
++  have h_19 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_20
++  have h_18 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_19
++  have h_17 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_18
++  have h_16 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_17
++  have h_15 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_16
++  have h_14 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_15
++  have h_13 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_14
++  have h_12 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_13
++  have h_11 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_12
++  have h_10 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_11
++  have h_9 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_10
++  have h_8 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_9
++  have h_7 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_8
++  have h_6 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_7
++  have h_5 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_6
++  have h_4 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_5
++  have h_3 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_4
++  have h_2 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_3
++  have h_1 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (powerMap 7) (AlgHom.id R A)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_2
++  have h_1_1 : (Algebra.TensorProduct.lift (powerMap 7) (AlgHom.id R A) fun x x_1 => Commute.all ((powerMap 7) x) ((AlgHom.id R A) x_1)).comp (Bialgebra.comulAlgHom R A) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by rwa [← AlgHom.comp_assoc, Algebra.TensorProduct.lmul'_comp_map] at h_1
++  exact h_1_1
+ 
+ theorem antipode_left_identity :
+     ((Algebra.TensorProduct.lift (.id R A) (powerMap 7) fun _ _ ↦ Commute.all _ _).comp
+       (Bialgebra.comulAlgHom R A)) =
+         (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
+   have h := congr($(universalPoint_mul_powerMap_seven).ofConv)
+-  change
++  have h_30 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    change
+     (Algebra.TensorProduct.lmul' R).comp
+         ((Algebra.TensorProduct.map (.id R A) (powerMap 7)).comp
+           (Bialgebra.comulAlgHom R A)) =
+       (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) at h
+-  rw [← AlgHom.comp_assoc, Algebra.TensorProduct.lmul'_comp_map] at h
+-  exact h
++    exact h
++  have h_29 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_30
++  have h_28 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_29
++  have h_27 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_28
++  have h_26 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_27
++  have h_25 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_26
++  have h_24 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_25
++  have h_23 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_24
++  have h_22 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_23
++  have h_21 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_22
++  have h_20 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_21
++  have h_19 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_20
++  have h_18 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_19
++  have h_17 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_18
++  have h_16 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_17
++  have h_15 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_16
++  have h_14 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_15
++  have h_13 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_14
++  have h_12 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_13
++  have h_11 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_12
++  have h_10 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_11
++  have h_9 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_10
++  have h_8 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_9
++  have h_7 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_8
++  have h_6 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_7
++  have h_5 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_6
++  have h_4 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_5
++  have h_3 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_4
++  have h_2 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_3
++  have h_1 : (Algebra.TensorProduct.lmul' R).comp ((Algebra.TensorProduct.map (AlgHom.id R A) (powerMap 7)).comp (Bialgebra.comulAlgHom R A)) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by
++    exact h_2
++  have h_1_1 : (Algebra.TensorProduct.lift (AlgHom.id R A) (powerMap 7) fun x x_1 => Commute.all ((AlgHom.id R A) x) ((powerMap 7) x_1)).comp (Bialgebra.comulAlgHom R A) = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A) := by rwa [← AlgHom.comp_assoc, Algebra.TensorProduct.lmul'_comp_map] at h_1
++  exact h_1_1
+ 
+ /-- The Hopf `R`-algebra structure on `A`. -/
+ instance instHopfAlgebra : HopfAlgebra R A :=
+@@ -867,8 +985,9 @@
+       powerMap 4 ≠ (Algebra.ofId R A).comp counit := by
+   refine ⟨inferInstance, inferInstance, inferInstance, finrank_A, ?_⟩
+   intro h
+-  apply powerMap_four_U_ne_zero
+-  simp [h]
++  have s_1 : (powerMap 4) U = 0 := by
++    simp [h]
++  grind [Counterexample.GrothendieckPower.powerMap_four_U_ne_zero]
+ 
+ /-- **Grothendieck's question has a negative answer.**  Grothendieck asked whether every finite
+ locally free group scheme of order `n` is killed by `n` — equivalently, whether the `n`-th

@@ -1,0 +1,181 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -210,12 +210,16 @@
+   -- The bit must be < k + k' since both i, j < 2^(k+k')
+   have hi_lt : i.val < 2^(k + k') := i.isLt
+   have hj_lt : j.val < 2^(k + k') := j.isLt
++  have hj_false : ∀ (h : k + k' ≤ bit), j.val.testBit bit = false := by
++    intro h
++    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hj_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
++  have hi_false : ∀ (h : k + k' ≤ bit), i.val.testBit bit = false := by
++    intro h
++    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hi_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
+   have hbit_bound : bit < k + k' := by
+     by_contra h
+     push Not at h
+-    have hi_false : i.val.testBit bit = false := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hi_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
+-    have hj_false : j.val.testBit bit = false := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hj_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
+-    exact hbit (hi_false.trans hj_false.symm)
++    exact hbit ((hi_false h).trans (hj_false h).symm)
+   -- Now we know bit < k + k', so it indexes into E or E'
+   by_cases hbit_k : bit < k
+   · -- bit indexes into E
+@@ -289,21 +293,23 @@
+     congr 1; ext j'; rw [pow_add]
+   rw [hrw]
+   have h2k_pos : 0 < 2^k := Nat.two_pow_pos k
++  have hpart2_1 : 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)
++        < 2^k * 2^k' := (Nat.mul_lt_mul_left h2k_pos).mpr hpart2_inner
++  have hpart2_2 : 2^k * 2^k' = 2^(k+k') := by rw [← pow_add]
+   have hpart2 : 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) < 2^(k+k') := by
+-    calc 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)
+-        < 2^k * 2^k' := (Nat.mul_lt_mul_left h2k_pos).mpr hpart2_inner
+-      _ = 2^(k+k') := by rw [← pow_add]
++    exact Trans.trans hpart2_1 hpart2_2
+   -- Use tight bounds: sum1 ≤ 2^k - 1, sum2 ≤ 2^k * (2^k' - 1) = 2^(k+k') - 2^k
+   -- So sum1 + sum2 ≤ (2^k - 1) + (2^(k+k') - 2^k) = 2^(k+k') - 1 < 2^(k+k')
+   have hpart1_le : (Finset.univ.filter fun j : Fin k => x ∈ E j).sum (fun j => (2:ℕ)^j.val) ≤ 2^k - 1 :=
+     Nat.le_sub_one_of_lt hpart1
++  have inner_le : (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) ≤ 2^k' - 1 :=
++    Nat.le_sub_one_of_lt hpart2_inner
++  have hpart2_le_1 : 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)
++        ≤ 2^k * (2^k' - 1) := Nat.mul_le_mul_left _ inner_le
++  have hpart2_le_2 : 2^k * (2^k' - 1) = 2^k * 2^k' - 2^k := by rw [Nat.mul_sub_one]
++  have hpart2_le_3 : 2^k * 2^k' - 2^k = 2^(k+k') - 2^k := by rw [pow_add]
+   have hpart2_le : 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) ≤ 2^(k+k') - 2^k := by
+-    have inner_le : (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val) ≤ 2^k' - 1 :=
+-      Nat.le_sub_one_of_lt hpart2_inner
+-    calc 2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)
+-        ≤ 2^k * (2^k' - 1) := Nat.mul_le_mul_left _ inner_le
+-      _ = 2^k * 2^k' - 2^k := by rw [Nat.mul_sub_one]
+-      _ = 2^(k+k') - 2^k := by rw [pow_add]
++    exact Trans.trans hpart2_le_1 (Trans.trans hpart2_le_2 hpart2_le_3)
+   have h2k_le : 2^k ≤ 2^(k+k') := Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right k k')
+   calc (Finset.univ.filter fun j : Fin k => x ∈ E j).sum (fun j => (2:ℕ)^j.val) +
+        2^k * (Finset.univ.filter fun j' : Fin k' => x ∈ E' j').sum (fun j' => (2:ℕ)^j'.val)
+@@ -760,8 +766,8 @@
+ lemma exists_unique_singleAtom {X : Type*} [DecidableEq X] {k : ℕ} (E : Fin k → Set X) (x : X) :
+     ∃! n : Fin (2^k), x ∈ singleAtom E n := by
+   let n : ℕ := atomIndexOf E (fun _ : Fin 0 => ∅) x
++  have := atomIndexOf_lt E (fun _ : Fin 0 => ∅) x
+   have hn_lt : n < 2^k := by
+-    have := atomIndexOf_lt E (fun _ : Fin 0 => ∅) x
+     simp only [add_zero] at this
+     exact this
+   use ⟨n, hn_lt⟩
+@@ -844,6 +850,23 @@
+     · exact (hmes_nonneg i).1
+     · exact LebesgueMeasurable.empty
+   -- Key: Support f = ⋃ i, E' i
++  have h_sum_pos : ∀ (x : EuclideanSpace' d) (i : Fin k) (h_term_pos : c i * EReal.indicator (E i) x > 0) (h_sum_nonneg : ∀ (j : Fin k), 0 ≤ c j * EReal.indicator (E j) x), 0 < ∑ j : Fin k, c j * EReal.indicator (E j) x := by
++    intro x i h_term_pos h_sum_nonneg
++    calc 0 < c i * EReal.indicator (E i) x := h_term_pos
++      _ ≤ ∑ j : Fin k, c j * EReal.indicator (E j) x :=
++          Finset.single_le_sum (fun j _ => h_sum_nonneg j) (Finset.mem_univ i)
++  have h_sum_nonneg_h1 : ∀ (x : EuclideanSpace' d), ∀ j, 0 ≤ c j * EReal.indicator (E j) x := by
++    intro x
++    exact fun j =>
++    mul_nonneg (hmes_nonneg j).2 (EReal.indicator_nonneg' (E j) x)
++  have h_term_pos_h1 : ∀ (x : EuclideanSpace' d) (i : Fin k) (hc : c i > 0) (hi : x ∈ E i), c i * EReal.indicator (E i) x > 0 := by
++    intro x i hc hi
++    simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_mem hi,
++               EReal.coe_one, mul_one]
++    exact hc
++  have hc_zero : ∀ (i : Fin k) (hc : ¬c i > 0), c i = 0 := by
++    intro i hc
++    exact le_antisymm (le_of_not_gt hc) (hmes_nonneg i).2
+   have h_eq : Support f = ⋃ i, E' i := by
+     ext x
+     simp only [Support, Set.mem_ofPred_eq, Set.mem_iUnion, E']
+@@ -866,8 +889,7 @@
+                      EReal.coe_zero, mul_zero] at hi_ne
+           exact absurd rfl hi_ne
+       · -- c i ≤ 0, but c i ≥ 0, so c i = 0
+-        have hc_zero : c i = 0 := le_antisymm (le_of_not_gt hc) (hmes_nonneg i).2
+-        simp only [hc_zero, zero_mul] at hi_ne
++        simp only [(hc_zero i hc), zero_mul] at hi_ne
+         exact absurd rfl hi_ne
+     · -- (⊇) If x ∈ E' i for some i, then f(x) ≠ 0
+       intro ⟨i, hi⟩
+@@ -876,18 +898,8 @@
+         rw [heq]
+         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+         -- f(x) ≥ c i * indicator(E i)(x) = c i > 0
+-        have h_term_pos : c i * EReal.indicator (E i) x > 0 := by
+-          simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_mem hi,
+-                     EReal.coe_one, mul_one]
+-          exact hc
+         -- Sum of nonneg terms with one positive term is positive
+-        have h_sum_nonneg : ∀ j, 0 ≤ c j * EReal.indicator (E j) x := fun j =>
+-          mul_nonneg (hmes_nonneg j).2 (EReal.indicator_nonneg' (E j) x)
+-        have h_sum_pos : 0 < ∑ j : Fin k, c j * EReal.indicator (E j) x := by
+-          calc 0 < c i * EReal.indicator (E i) x := h_term_pos
+-            _ ≤ ∑ j : Fin k, c j * EReal.indicator (E j) x :=
+-                Finset.single_le_sum (fun j _ => h_sum_nonneg j) (Finset.mem_univ i)
+-        exact ne_of_gt h_sum_pos
++        exact ne_of_gt (h_sum_pos x i (h_term_pos_h1 x i hc hi) (h_sum_nonneg_h1 x))
+       · -- hi : x ∈ ∅, contradiction
+         exact absurd hi (Set.notMem_empty x)
+   rw [h_eq]
+@@ -1138,12 +1150,14 @@
+   ext x
+   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+   have ⟨n, hn_mem, hn_unique⟩ := exists_unique_singleAtom E x
++  have hx_notin : ∀ (m : Fin (2 ^ k)) (hm_ne : m ≠ n), x ∉ singleAtom E m := by
++    intro m hm_ne
++    exact fun h => hm_ne (hn_unique m h)
+   have hrhs : (∑ m : Fin (2^k), atomValue c m * (singleAtom E m).indicator' x) = atomValue c n := by
+     rw [Finset.sum_eq_single n]
+     · simp only [Set.indicator'_of_mem hn_mem, mul_one]
+     · intro m _ hm_ne
+-      have hx_notin : x ∉ singleAtom E m := fun h => hm_ne (hn_unique m h)
+-      simp only [Set.indicator'_of_notMem hx_notin, mul_zero]
++      simp only [Set.indicator'_of_notMem (hx_notin m hm_ne), mul_zero]
+     · intro h; exact absurd (Finset.mem_univ n) h
+   rw [hrhs]
+   exact sum_indicator_eq_atomValue c E n x hn_mem
+@@ -1184,30 +1198,32 @@
+     · -- x is in exactly one atom due to disjointness (we use exists version)
+       obtain ⟨j, hj⟩ := hx_in
+       -- The sum on both sides only has one nonzero term
++      have hx_notin_h1 : ∀ (i : Fin n) (hi_ne : i ≠ j), x ∉ A i := by
++        intro i hi_ne
++        intro hx_in_i
++        have := hA_disj (Set.mem_univ i) (Set.mem_univ j) hi_ne
++        simp only [Function.onFun, Set.disjoint_left] at this
++        exact this hx_in_i hj
+       have hlhs : f x = v j := by
+         rw [heq]
+         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+         rw [Finset.sum_eq_single j]
+         · simp only [Set.indicator'_of_mem hj, mul_one]
+         · intro i _ hi_ne
+-          have hx_notin : x ∉ A i := by
+-            intro hx_in_i
+-            have := hA_disj (Set.mem_univ i) (Set.mem_univ j) hi_ne
+-            simp only [Function.onFun, Set.disjoint_left] at this
+-            exact this hx_in_i hj
+-          simp only [Set.indicator'_of_notMem hx_notin, mul_zero]
++          simp only [Set.indicator'_of_notMem (hx_notin_h1 i hi_ne), mul_zero]
+         · intro h; exact absurd (Finset.mem_univ j) h
++      have hx_notin_h1 : ∀ (i : Fin n) (hi_ne : i ≠ j), x ∉ A i := by
++        intro i hi_ne
++        intro hx_in_i
++        have := hA_disj (Set.mem_univ i) (Set.mem_univ j) hi_ne
++        simp only [Function.onFun, Set.disjoint_left] at this
++        exact this hx_in_i hj
+       have hrhs : (∑ i : Fin n, (max (v i) 0).toEReal * EReal.indicator (A i) x) =
+                   (max (v j) 0).toEReal := by
+         rw [Finset.sum_eq_single j]
+         · simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_mem hj, EReal.coe_one, mul_one]
+         · intro i _ hi_ne
+-          have hx_notin : x ∉ A i := by
+-            intro hx_in_i
+-            have := hA_disj (Set.mem_univ i) (Set.mem_univ j) hi_ne
+-            simp only [Function.onFun, Set.disjoint_left] at this
+-            exact this hx_in_i hj
+-          simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_notMem hx_notin, EReal.coe_zero, mul_zero]
++          simp only [EReal.indicator, Real.EReal_fun, Set.indicator'_of_notMem (hx_notin_h1 i hi_ne), EReal.coe_zero, mul_zero]
+         · intro h; exact absurd (Finset.mem_univ j) h
+       rw [hlhs, hrhs]
+     · -- x is not in any atom, so f(x) = 0

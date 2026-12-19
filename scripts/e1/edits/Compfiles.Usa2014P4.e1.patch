@@ -1,0 +1,971 @@
+--- a/Compfiles/Usa2014P4.lean
++++ b/Compfiles/Usa2014P4.lean
+@@ -111,23 +111,20 @@
+ lemma two_shaded_of_line {d : Cell} (hd : d ∈ Dirs) (p : Cell) :
+     ∃ i j : ℕ, i < 6 ∧ j < 6 ∧
+       shaded (step p d i) ∧ shaded (step p d j) ∧ step p d i ≠ step p d j := by
+-  have hδ : d.1 - d.2 = 1 ∨ d.1 - d.2 = -1 ∨ d.1 - d.2 = 2 := by
+-    rw [mem_Dirs] at hd; rcases hd with rfl | rfl | rfl <;> norm_num
++  have hδ : d.1 - d.2 = 1 ∨ d.1 - d.2 = -1 ∨ d.1 - d.2 = 2 := by grind [Usa2014P4.mem_Dirs]
+   have e : ∀ i : ℕ, (step p d i).1 - (step p d i).2
+       = (p.1 - p.2) + (i : ℤ) * (d.1 - d.2) := fun i => by unfold step; ring
+   set i₀ := ((-((p.1 - p.2)) * (d.1 - d.2)) % 3).toNat with hi₀
+   have hi₀z : (i₀ : ℤ) = (-(p.1 - p.2) * (d.1 - d.2)) % 3 :=
+     Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))
+-  have hi₀lt : i₀ < 3 := by
+-    have h1 : 0 ≤ (-(p.1 - p.2) * (d.1 - d.2)) % 3 := Int.emod_nonneg _ (by norm_num)
+-    have h2 : (-(p.1 - p.2) * (d.1 - d.2)) % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
+-    lia
+-  refine ⟨i₀, i₀ + 3, by lia, by lia, ?_, ?_, ?_⟩
+-  · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+-  · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+-  · intro hcontra
+-    have := step_eq_of_eq hd p hcontra
+-    lia
++  have h2 : (-(p.1 - p.2) * (d.1 - d.2)) % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
++  have h1 : 0 ≤ (-(p.1 - p.2) * (d.1 - d.2)) % 3 := Int.emod_nonneg _ (by norm_num)
++  have s_1 : shaded (step p d i₀) := by
++    unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
++  have s_2 : shaded (step p d (i₀ + 3)) := by
++    unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
++  have s_3 : step p d i₀ ≠ step p d (i₀ + 3) := by grind
++  exact ⟨i₀, i₀ + 3, by lia, by lia, s_1, s_2, s_3⟩
+ 
+ /-- Player `B` has a strategy preventing `A` from ever getting six consecutive
+ cells in a line: `B` always removes a counter on a shaded cell. -/
+@@ -143,18 +140,8 @@
+     obtain ⟨i, j, hi, hj, shi, shj, hneij⟩ := two_shaded_of_line hd p
+     have hmi := hline i hi
+     have hmj := hline j hj
+-    have hi' : step p d i = c₁ ∨ step p d i = c₂ := by
+-      rw [Finset.mem_insert, Finset.mem_insert] at hmi
+-      rcases hmi with h | h | h
+-      · exact Or.inl h
+-      · exact Or.inr h
+-      · exact (Ps _ h shi).elim
+-    have hj' : step p d j = c₁ ∨ step p d j = c₂ := by
+-      rw [Finset.mem_insert, Finset.mem_insert] at hmj
+-      rcases hmj with h | h | h
+-      · exact Or.inl h
+-      · exact Or.inr h
+-      · exact (Ps _ h shj).elim
++    have hi' : step p d i = c₁ ∨ step p d i = c₂ := by grind
++    have hj' : step p d j = c₁ ∨ step p d j = c₂ := by grind
+     rcases hi' with rfl | rfl <;> rcases hj' with hjj | hjj
+     · exact absurd hjj.symm hneij
+     · exact absurd ⟨shi, hjj ▸ shj⟩ (adj_not_both_shaded hadj)
+@@ -205,11 +192,11 @@
+   · exact ⟨d, hd, p, fun i hi => by lia⟩
+   · refine ⟨d, hd, step p (-d) k, fun i hi => ?_⟩
+     have hneg : (-d : Cell) = (-d.1, -d.2) := rfl
+-    have e : step (step p (-d) k) d i = step p (-d) (k - i) := by
+-      rw [hneg, Prod.ext_iff]
++    have e_1 : (step (step p (-d.1, -d.2) k) d i).1 = (step p (-d.1, -d.2) (k - i)).1 ∧ (step (step p (-d.1, -d.2) k) d i).2 = (step p (-d.1, -d.2) (k - i)).2 := by
+       unfold step
+       rw [Nat.cast_sub (by lia : i ≤ k)]
+       exact ⟨by ring, by ring⟩
++    have e : step (step p (-d) k) d i = step p (-d) (k - i) := by grind
+     rw [e]
+     exact h (k - i) (by lia)
+ 
+@@ -221,37 +208,22 @@
+   induction h
+   case of_win s s' m w =>
+     obtain ⟨c₁, c₂, hne, hadj, h1, h2, rfl⟩ := m
+-    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by
+-      refine ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, ?_, ?_, rfl⟩
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h1 (hφ hxy ▸ hx)
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h2 (hφ hxy ▸ hx)
++    have m'_1 : φ c₁ ∉ Finset.image φ s := by grind
++    have m'_2 : φ c₂ ∉ Finset.image φ s := by grind
++    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by exact ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, m'_1, m'_2, rfl⟩
+     apply AForce.of_win m'
+     rw [← Finset.image_insert, ← Finset.image_insert]
+     exact hφ_win _ w
+   case of_step s s' m h ih =>
+     obtain ⟨c₁, c₂, hne, hadj, h1, h2, rfl⟩ := m
+-    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by
+-      refine ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, ?_, ?_, rfl⟩
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h1 (hφ hxy ▸ hx)
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h2 (hφ hxy ▸ hx)
++    have m'_1 : φ c₁ ∉ Finset.image φ s := by grind
++    have m'_2 : φ c₂ ∉ Finset.image φ s := by grind
++    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by exact ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, m'_1, m'_2, rfl⟩
+     refine AForce.of_step m' ?_
+     intro t' ht'
+     obtain ⟨c', hc', rfl⟩ := ht'
+     rw [Finset.mem_insert, Finset.mem_insert] at hc'
+-    have hc : ∃ c ∈ insert c₁ (insert c₂ s), φ c = c' := by
+-      rcases hc' with rfl | rfl | hmem
+-      · exact ⟨c₁, by simp, rfl⟩
+-      · exact ⟨c₂, by simp, rfl⟩
+-      · obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact ⟨x, Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hx), hxy⟩
++    have hc : ∃ c ∈ insert c₁ (insert c₂ s), φ c = c' := by grind
+     obtain ⟨c, hc, rfl⟩ := hc
+     rw [← Finset.image_insert, ← Finset.image_insert, ← Finset.image_erase hφ]
+     exact ih _ ⟨c, hc, rfl⟩
+@@ -262,17 +234,18 @@
+ lemma rot_injective : Function.Injective rot := by
+   intro c d h
+   unfold rot at h
+-  rw [Prod.ext_iff] at h
++  have h : (-c.2, c.1 + c.2).1 = (-d.2, d.1 + d.2).1 ∧ (-c.2, c.1 + c.2).2 = (-d.2, d.1 + d.2).2 := by rwa [Prod.ext_iff] at h
+   obtain ⟨h1, h2⟩ := h
+-  have : c.2 = d.2 := by lia
+-  have : c.1 = d.1 := by lia
++  have : c.2 = d.2 := by grind
++  have : c.1 = d.1 := by grind
+   exact Prod.ext ‹_› ‹_›
+ 
+ lemma adj_rot {c d : Cell} : Adj (rot c) (rot d) ↔ Adj c d := by
+   have hset : offsets.image rot = offsets := by decide
++  have hlin_1 : ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2).1 = (rot (d.1 - c.1, d.2 - c.2)).1 ∧ ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2).2 = (rot (d.1 - c.1, d.2 - c.2)).2 := by
++    unfold rot; exact ⟨by ring, by ring⟩
+   have hlin : ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2)
+-      = rot (d.1 - c.1, d.2 - c.2) := by
+-    rw [Prod.ext_iff]; unfold rot; exact ⟨by ring, by ring⟩
++      = rot (d.1 - c.1, d.2 - c.2) := by grind
+   unfold Adj
+   rw [hlin]
+   constructor
+@@ -285,26 +258,35 @@
+     exact Finset.mem_image.mpr ⟨_, h, rfl⟩
+ 
+ lemma step_rot (p d : Cell) (i : ℕ) : step (rot p) (rot d) i = rot (step p d i) := by
+-  rw [Prod.ext_iff]; unfold step rot; exact ⟨by ring, by ring⟩
++  have s_1 : (step (rot p) (rot d) i).1 = (rot (step p d i)).1 ∧ (step (rot p) (rot d) i).2 = (rot (step p d i)).2 := by
++    unfold step rot; exact ⟨by ring, by ring⟩
++  grind
+ 
+ lemma winning_rot {k : ℕ} {s : Finset Cell} (h : Winning k s) : Winning k (s.image rot) := by
+   obtain ⟨d, hd, p, hline⟩ := h
+-  rw [mem_Dirs] at hd
+-  rcases hd with rfl | rfl | rfl
+-  · refine ⟨(0, 1), by simp [Dirs], rot p, fun i hi => ?_⟩
+-    have h1 : (0, 1) = rot (1, 0) := by decide
++  have h1_h1 : (0, 1) = rot (1, 0) := by decide
++  have s_1 : (∀ i < k, step p (1, 0) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    refine ⟨(0, 1), by simp [Dirs], rot p, fun i hi => ?_⟩
++    rw [h1_h1, step_rot]
++    exact Finset.mem_image_of_mem rot (hline i hi)
++  have h2 : ∀ (i : ℕ) (h1 : -(1, -1) = rot (0, 1)), step (rot p) (-(1, -1)) i = rot (step p (0, 1) i) := by
++    intro i h1
+     rw [h1, step_rot]
++  have h1_h2 : (-(1, -1) : Cell) = rot (0, 1) := by decide
++  have s_2 : (∀ i < k, step p (0, 1) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    apply winning_of_neg (d := (1, -1)) (by simp [Dirs]) (p := rot p)
++    intro i hi
++    rw [(h2 i h1_h2)]
+     exact Finset.mem_image_of_mem rot (hline i hi)
+-  · apply winning_of_neg (d := (1, -1)) (by simp [Dirs]) (p := rot p)
+-    intro i hi
+-    have h1 : (-(1, -1) : Cell) = rot (0, 1) := by decide
+-    have h2 : step (rot p) (-(1, -1)) i = rot (step p (0, 1) i) := by rw [h1, step_rot]
+-    rw [h2]
++  have h1_h1 : (1, 0) = rot (1, -1) := by decide
++  have s_3 : (∀ i < k, step p (1, -1) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    refine ⟨(1, 0), by simp [Dirs], rot p, fun i hi => ?_⟩
++    rw [h1_h1, step_rot]
+     exact Finset.mem_image_of_mem rot (hline i hi)
+-  · refine ⟨(1, 0), by simp [Dirs], rot p, fun i hi => ?_⟩
+-    have h1 : (1, 0) = rot (1, -1) := by decide
+-    rw [h1, step_rot]
+-    exact Finset.mem_image_of_mem rot (hline i hi)
++  grind [Usa2014P4.mem_Dirs]
+ 
+ lemma AForce_image_rot {k : ℕ} {s : Finset Cell} (h : AForce k s) :
+     AForce k (s.image rot) :=
+@@ -329,14 +311,17 @@
+   lia
+ 
+ lemma adj_transl (t : Cell) {c d : Cell} : Adj (transl t c) (transl t d) ↔ Adj c d := by
++  have hlin_1 : ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2).1 = (d.1 - c.1, d.2 - c.2).1 ∧ ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2).2 = (d.1 - c.1, d.2 - c.2).2 := by
++    unfold transl; exact ⟨by ring, by ring⟩
+   have hlin : ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2)
+-      = (d.1 - c.1, d.2 - c.2) := by
+-    rw [Prod.ext_iff]; unfold transl; exact ⟨by ring, by ring⟩
++      = (d.1 - c.1, d.2 - c.2) := by grind
+   unfold Adj
+   rw [hlin]
+ 
+ lemma step_transl (t p d : Cell) (i : ℕ) : step (transl t p) d i = transl t (step p d i) := by
+-  rw [Prod.ext_iff]; unfold step transl; exact ⟨by ring, by ring⟩
++  have s_1 : (step (transl t p) d i).1 = (transl t (step p d i)).1 ∧ (step (transl t p) d i).2 = (transl t (step p d i)).2 := by
++    unfold step transl; exact ⟨by ring, by ring⟩
++  grind
+ 
+ lemma winning_transl {k : ℕ} (t : Cell) {s : Finset Cell} (h : Winning k s) :
+     Winning k (s.image (transl t)) := by
+@@ -360,19 +345,17 @@
+ 
+ lemma adj_mirror {c d : Cell} : Adj (mirror c) (mirror d) ↔ Adj c d := by
+   have hset : offsets.image (fun v : Cell => (-v.1, -v.2)) = offsets := by decide
++  have hlin_1 : ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2).1 = (-(d.1 - c.1), -(d.2 - c.2)).1 ∧ ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2).2 = (-(d.1 - c.1), -(d.2 - c.2)).2 := by
++    unfold mirror; exact ⟨by ring, by ring⟩
+   have hlin : ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2)
+-      = (-(d.1 - c.1), -(d.2 - c.2)) := by
+-    rw [Prod.ext_iff]; unfold mirror; exact ⟨by ring, by ring⟩
++      = (-(d.1 - c.1), -(d.2 - c.2)) := by grind
+   unfold Adj
+   rw [hlin]
+   constructor
+   · intro h
+     rw [← hset] at h
+     obtain ⟨w, hw, hwv⟩ := Finset.mem_image.mp h
+-    have : w = (d.1 - c.1, d.2 - c.2) := by
+-      rw [Prod.ext_iff] at hwv ⊢
+-      simp_all
+-      lia
++    have : w = (d.1 - c.1, d.2 - c.2) := by grind
+     rwa [this] at hw
+   · intro h
+     rw [← hset]
+@@ -381,15 +364,19 @@
+ lemma winning_mirror {k : ℕ} {s : Finset Cell} (h : Winning k s) :
+     Winning k (s.image mirror) := by
+   obtain ⟨d, hd, p, hline⟩ := h
+-  apply winning_of_neg hd (p := mirror p)
+-  intro i hi
+-  have hneg : (-d : Cell) = (-d.1, -d.2) := rfl
+-  have e : step (mirror p) (-d) i = mirror (step p d i) := by
+-    rw [hneg, Prod.ext_iff]
++  have e : ∀ (i : ℕ) (hneg : -d = (-d.1, -d.2)) (e_1 : (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧
++  (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2), step (mirror p) (-d) i = mirror (step p d i) := by
++    intro i hneg e_1
++    grind
++  have e_1_h1 : ∀ (i : ℕ), (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧ (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2 := by
++    intro i
+     unfold step mirror
+     exact ⟨by ring, by ring⟩
+-  rw [e]
+-  exact Finset.mem_image_of_mem mirror (hline i hi)
++  have hneg_h1 : (-d : Cell) = (-d.1, -d.2) := rfl
++  have s_1 : ∀ i < k, step (mirror p) (-d) i ∈ Finset.image mirror s := by
++    intro i hi
++    grind
++  exact winning_of_neg hd (p := mirror p) s_1
+ 
+ lemma AForce_image_mirror {k : ℕ} {s : Finset Cell} (h : AForce k s) :
+     AForce k (s.image mirror) :=
+@@ -446,26 +433,32 @@
+ /-- Completing the first five cells of row 0 wins immediately. -/
+ lemma win_now0 {s : Finset Cell} (h2 : (2, 0) ∉ s) (h3 : (3, 0) ∉ s)
+     (h0 : (0, 0) ∈ s) (h1 : x₀ ∈ s) (h4 : y₀ ∈ s) : AForce 5 s := by
+-  apply AForce.of_win (s' := insert (2, 0) (insert (3, 0) s))
+-  · exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
+-  · apply winning_row0 0
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h0)
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
+-    · exact Finset.mem_insert_self _ _
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
++  have s_1 : AMove s (insert (2, 0) (insert (3, 0) s)) := by
++    exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
++  have s_2_1 : (0 + 1, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
++  have s_2_2 : (0 + 2, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_self _ _
++  have s_2_3 : (0 + 3, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
++  have s_2_4 : (0 + 4, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
++  have s_2 : Winning 5 (insert (2, 0) (insert (3, 0) s)) := by grind [Usa2014P4.winning_row0]
++  exact AForce.of_win (s' := insert (2, 0) (insert (3, 0) s)) s_1 s_2
+ 
+ /-- Completing the cells `(1, 0)` to `(5, 0)` of row 0 wins immediately. -/
+ lemma win_now1 {s : Finset Cell} (h2 : (2, 0) ∉ s) (h3 : (3, 0) ∉ s)
+     (h1 : x₀ ∈ s) (h4 : y₀ ∈ s) (h5 : (5, 0) ∈ s) : AForce 5 s := by
+-  apply AForce.of_win (s' := insert (2, 0) (insert (3, 0) s))
+-  · exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
+-  · apply winning_row0 1
++  have s_1 : AMove s (insert (2, 0) (insert (3, 0) s)) := by
++    exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
++  have s_2 : Winning 5 (insert (2, 0) (insert (3, 0) s)) := by
++    apply winning_row0 1
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
+     · exact Finset.mem_insert_self _ _
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h5)
++  exact AForce.of_win (s' := insert (2, 0) (insert (3, 0) s)) s_1 s_2
+ 
+ /-- The endgame position with `x₀` completely surrounded and filled: whatever
+ counter `B` removes, `A` wins. -/
+@@ -480,34 +473,48 @@
+   have hx₀ : x₀ ∈ S := by simp [hS]
+   have hy₀ : y₀ ∈ S := by simp [hS]
+   have h11 : (1, 1) ∈ S := by simp [hS, xSlots]
++  have h2_h1 : ∀ (h1 : (3, 0) ∉ ySlots), (3, 0) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (3, 0) ∉ ySlots := by decide
+   have h30n : (3, 0) ∉ S := by
+-    have h1 : (3, 0) ∉ ySlots := by decide
+-    have h2 : (3, 0) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (3, -1) ∉ ySlots), (3, -1) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (3, -1) ∉ ySlots := by decide
+   have h31n : (3, -1) ∉ S := by
+-    have h1 : (3, -1) ∉ ySlots := by decide
+-    have h2 : (3, -1) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (2, 1) ∉ ySlots), (2, 1) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (2, 1) ∉ ySlots := by decide
+   have h21n : (2, 1) ∉ S := by
+-    have h1 : (2, 1) ∉ ySlots := by decide
+-    have h2 : (2, 1) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (6, 0) ∉ ySlots), (6, 0) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (6, 0) ∉ ySlots := by decide
+   have h60n : (6, 0) ∉ S := by
+-    have h1 : (6, 0) ∉ ySlots := by decide
+-    have h2 : (6, 0) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (7, 0) ∉ ySlots), (7, 0) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (7, 0) ∉ ySlots := by decide
+   have h70n : (7, 0) ∉ S := by
+-    have h1 : (7, 0) ∉ ySlots := by decide
+-    have h2 : (7, 0) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (4, -2) ∉ ySlots), (4, -2) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (4, -2) ∉ ySlots := by decide
+   have h42n : (4, -2) ∉ S := by
+-    have h1 : (4, -2) ∉ ySlots := by decide
+-    have h2 : (4, -2) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
++  have h2_h1 : ∀ (h1 : (5, -3) ∉ ySlots), (5, -3) ∉ Ny := by
++    intro h1
++    exact fun h => h1 (hNy h)
++  have h1_h1 : (5, -3) ∉ ySlots := by decide
+   have h53n : (5, -3) ∉ S := by
+-    have h1 : (5, -3) ∉ ySlots := by decide
+-    have h2 : (5, -3) ∉ Ny := fun h => h1 (hNy h)
+-    simp [hS, h2, xSlots, x₀, y₀]
++    simp [hS, (h2_h1 h1_h1), xSlots, x₀, y₀]
+   rw [hS, Finset.mem_union, Finset.mem_union, Finset.mem_union] at hc
+   rcases hc with ((hb | hx) | hn) | hce
+   · -- `B` removes a base cell: `A` plays `(3, 0)`, `(2, 1)` and completes row 0.
+@@ -662,16 +669,17 @@
+         have hvs : v ∈ {(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {(2, 0), x₀, y₀} := hvS
+         rw [Finset.mem_union, Finset.mem_union, Finset.mem_union] at hvs
+         -- the right threat, answered along row 0 from `(2, 0)`
++        have m2_h1 : ∀ (v : Cell), AMove ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v)
++              (insert (6, 0) (insert (7, 0)
++                ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v))) := by
++          intro v
++          exact ⟨(6, 0), (7, 0), by decide, by decide,
++            (fun h => hT6 (Finset.mem_of_mem_erase h)),
++            (fun h => hT7 (Finset.mem_of_mem_erase h)), rfl⟩
+         have right : ∀ v : Cell, (2, 0) ≠ v → (3, 0) ≠ v → y₀ ≠ v → (5, 0) ≠ v →
+             AForce 5 ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v) := by
+           intro v h2 h3 h4 h5
+-          have m2 : AMove ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v)
+-              (insert (6, 0) (insert (7, 0)
+-                ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v))) :=
+-            ⟨(6, 0), (7, 0), by decide, by decide,
+-              (fun h => hT6 (Finset.mem_of_mem_erase h)),
+-              (fun h => hT7 (Finset.mem_of_mem_erase h)), rfl⟩
+-          apply AForce.of_win m2
++          apply AForce.of_win (m2_h1 v)
+           apply winning_row0 2
+           · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+               (Finset.mem_erase.mpr ⟨h2, Finset.mem_insert_of_mem
+@@ -686,16 +694,17 @@
+                 (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨by decide, h50⟩))⟩))
+           · exact Finset.mem_insert_self _ _
+         -- the top threat, answered along the diagonal
++        have m2_h1 : ∀ (v : Cell), AMove ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v)
++              (insert (4, -2) (insert (5, -3)
++                ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v))) := by
++          intro v
++          exact ⟨(4, -2), (5, -3), by decide, by decide,
++            (fun h => hT42 (Finset.mem_of_mem_erase h)),
++            (fun h => hT53 (Finset.mem_of_mem_erase h)), rfl⟩
+         have top : ∀ v : Cell, (1, 1) ≠ v → (2, 0) ≠ v → (3, -1) ≠ v →
+             AForce 5 ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v) := by
+           intro v h1 h2 h31
+-          have m2 : AMove ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v)
+-              (insert (4, -2) (insert (5, -3)
+-                ((insert (3, 0) (insert (3, -1) (S.erase x₀))).erase v))) :=
+-            ⟨(4, -2), (5, -3), by decide, by decide,
+-              (fun h => hT42 (Finset.mem_of_mem_erase h)),
+-              (fun h => hT53 (Finset.mem_of_mem_erase h)), rfl⟩
+-          apply AForce.of_win m2
++          apply AForce.of_win (m2_h1 v)
+           apply winning_diag
+           · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+               (Finset.mem_erase.mpr ⟨h1, Finset.mem_insert_of_mem
+@@ -772,24 +781,25 @@
+     unfold mirror
+     rw [Prod.ext_iff]
+     exact ⟨by ring, by ring⟩
+-  have hnn : (Nx.image mirror).image mirror = Nx := by
+-    rw [Finset.image_image]
+-    have hmid : mirror ∘ mirror = id := funext hm
++  have hmid : mirror ∘ mirror = id := funext hm
++  have hnn_1 : Finset.image (mirror ∘ mirror) Nx = Nx := by
+     rw [hmid, Finset.image_id]
++  have hnn : (Nx.image mirror).image mirror = Nx := by grind
++  have himg_1_1_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ Finset.image mirror {(2, 0), x₀, y₀} := by
++    rw [show ({(2, 0), x₀, y₀} : Finset Cell).image mirror = {(3, 0), x₀, y₀} by decide]
++  have himg_1_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ ySlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by grind
++  have himg_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ Finset.image mirror xSlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by rwa [show (xSlots.image mirror) = ySlots by decide]
++  have himg_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = Finset.image mirror {(0, 0), (5, 0)} ∪ Finset.image mirror xSlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by rwa [show ({(0, 0), (5, 0)} : Finset Cell).image mirror = {(0, 0), (5, 0)} by decide]
+   have himg : ({(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} : Finset Cell)
+-      = (({(0, 0), (5, 0)} ∪ xSlots ∪ (Nx.image mirror) ∪ {(2, 0), x₀, y₀}).image mirror) := by
+-    rw [Finset.image_union, Finset.image_union, Finset.image_union]
+-    rw [show ({(0, 0), (5, 0)} : Finset Cell).image mirror = {(0, 0), (5, 0)} by decide]
+-    rw [show (xSlots.image mirror) = ySlots by decide]
+-    rw [hnn]
+-    rw [show ({(2, 0), x₀, y₀} : Finset Cell).image mirror = {(3, 0), x₀, y₀} by decide]
++      = (({(0, 0), (5, 0)} ∪ xSlots ∪ (Nx.image mirror) ∪ {(2, 0), x₀, y₀}).image mirror) := by rwa [Finset.image_union, Finset.image_union, Finset.image_union]
++  have h := Finset.image_subset_image hNx (f := mirror)
+   have hNx' : Nx.image mirror ⊆ ySlots := by
+-    have h := Finset.image_subset_image hNx (f := mirror)
+     rwa [show (xSlots.image mirror) = ySlots by decide] at h
+-  rw [himg] at hc
++  have hc : c ∈ Finset.image mirror ({(0, 0), (5, 0)} ∪ xSlots ∪ Finset.image mirror Nx ∪ {(2, 0), x₀, y₀}) := by rwa [himg] at hc
+   obtain ⟨c₀, hc₀, rfl⟩ := Finset.mem_image.mp hc
+-  rw [himg, ← Finset.image_erase mirror_injective]
+-  exact AForce_image_mirror (endgame_x_Bturn (Nx.image mirror) hNx' _ ⟨c₀, hc₀, rfl⟩)
++  have s_1 : AForce 5 (Finset.image mirror (({(0, 0), (5, 0)} ∪ xSlots ∪ Finset.image mirror Nx ∪ {(2, 0), x₀, y₀}).erase c₀)) := by
++    exact AForce_image_mirror (endgame_x_Bturn (Nx.image mirror) hNx' _ ⟨c₀, hc₀, rfl⟩)
++  rwa [himg, ← Finset.image_erase mirror_injective]
+ 
+ set_option maxHeartbeats 3200000 in
+ /-- The midgame invariant: with `(0, 0)` and `(5, 0)` occupied, exactly one of
+@@ -815,22 +825,26 @@
+       by_cases hfull : Ny = ySlots
+       · -- All of `y₀`'s neighbor slots are filled: saturate `y₀` with `(3, 0)`.
+         subst hfull
++        have e5_h1 : ∀ (e2 : y₀ ∉ xSlots), y₀ ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h1 : y₀ ≠ x₀ := by decide
++        have e3_h1 : y₀ ∉ ySlots := by decide
++        have e2_h1 : y₀ ∉ xSlots := by decide
++        have e1b_h1 : y₀ ≠ (5, 0) := by decide
++        have e1a_h1 : y₀ ≠ (0, 0) := by decide
+         have hymem : y₀ ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀} : Finset Cell) := by
+-          have e1a : y₀ ≠ (0, 0) := by decide
+-          have e1b : y₀ ≠ (5, 0) := by decide
+-          have e2 : y₀ ∉ xSlots := by decide
+-          have e3 : y₀ ∉ ySlots := by decide
+-          have e4 : y₀ ≠ x₀ := by decide
+-          have e5 : y₀ ∉ Nx := fun h => e2 (hNx h)
+-          simp [Finset.mem_union, e1a, e1b, e5, e3, e4]
++          simp [Finset.mem_union, e1a_h1, e1b_h1, (e5_h1 e2_h1), e3_h1, e4_h1]
++        have e5_h1 : ∀ (e2 : (3, 0) ∉ xSlots), (3, 0) ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h1 : (3, 0) ≠ x₀ := by decide
++        have e3_h1 : (3, 0) ∉ ySlots := by decide
++        have e2_h1 : (3, 0) ∉ xSlots := by decide
++        have e1b_h1 : (3, 0) ≠ (5, 0) := by decide
++        have e1a_h1 : (3, 0) ≠ (0, 0) := by decide
+         have h3mem : (3, 0) ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀} : Finset Cell) := by
+-          have e1a : (3, 0) ≠ (0, 0) := by decide
+-          have e1b : (3, 0) ≠ (5, 0) := by decide
+-          have e2 : (3, 0) ∉ xSlots := by decide
+-          have e3 : (3, 0) ∉ ySlots := by decide
+-          have e4 : (3, 0) ≠ x₀ := by decide
+-          have e5 : (3, 0) ∉ Nx := fun h => e2 (hNx h)
+-          simp [Finset.mem_union, e5, e3, e4]
++          simp [Finset.mem_union, (e5_h1 e2_h1), e3_h1, e4_h1]
+         have m : AMove ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀})
+             (insert y₀ (insert (3, 0) ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀}))) :=
+           ⟨y₀, (3, 0), by decide, by decide, hymem, h3mem, rfl⟩
+@@ -838,9 +852,7 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         have e : insert y₀ (insert (3, 0) ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀}))
+-            = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} := by
+-          simp only [Finset.insert_eq]
+-          ac_rfl
++            = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} := by grind
+         rw [e] at hc ⊢
+         exact endgame_y_Bturn Nx hNx _ ⟨c, hc, rfl⟩
+       · -- Pick a fresh neighbor slot `sy` of `y₀` and play `y₀`, `sy`.
+@@ -851,25 +863,27 @@
+         simp only [ySlots, Finset.mem_insert, Finset.mem_singleton] at hsy'
+         have hsyadj : Adj y₀ sy := by rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+         have hsyne : sy ≠ y₀ := by rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+-        have hsynbase0 : sy ≠ (0, 0) := by
+-          rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+-        have hsynbase5 : sy ≠ (5, 0) := by
+-          rcases hsy' with rfl | rfl | rfl | rfl <;> decide
++        have hsynbase0 : sy ≠ (0, 0) := by grind
++        have hsynbase5 : sy ≠ (5, 0) := by grind
++        have h2_h1 : xSlots ∩ ySlots = ∅ := by decide
+         have hsynx : sy ∉ Nx := fun h => by
+           have h1 : sy ∈ xSlots ∩ ySlots := Finset.mem_inter.mpr ⟨hNx h, hsy⟩
+-          have h2 : xSlots ∩ ySlots = ∅ := by decide
+-          rw [h2] at h1
++          rw [h2_h1] at h1
+           simp at h1
+         have hsynx₀ : sy ≠ x₀ := by rcases hsy' with rfl | rfl | rfl | rfl <;> decide
++        have e6_h1 : ∀ (e3 : y₀ ∉ ySlots), y₀ ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h2 : ∀ (e2 : y₀ ∉ xSlots), y₀ ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h2 : y₀ ≠ x₀ := by decide
++        have e3_h2 : y₀ ∉ ySlots := by decide
++        have e2_h2 : y₀ ∉ xSlots := by decide
++        have e1b_h2 : y₀ ≠ (5, 0) := by decide
++        have e1a_h2 : y₀ ≠ (0, 0) := by decide
+         have hymem : y₀ ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀} : Finset Cell) := by
+-          have e1a : y₀ ≠ (0, 0) := by decide
+-          have e1b : y₀ ≠ (5, 0) := by decide
+-          have e2 : y₀ ∉ xSlots := by decide
+-          have e3 : y₀ ∉ ySlots := by decide
+-          have e4 : y₀ ≠ x₀ := by decide
+-          have e5 : y₀ ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : y₀ ∉ Ny := fun h => e3 (hNy h)
+-          simp [Finset.mem_union, e1a, e1b, e5, e6, e4]
++          simp [Finset.mem_union, e1a_h2, e1b_h2, (e5_h2 e2_h2), (e6_h1 e3_h2), e4_h2]
+         have hsymem : sy ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀} : Finset Cell) := by
+           simp [Finset.mem_union, hsynbase0, hsynbase5, hsynx, hsyNy, hsynx₀]
+         have m : AMove ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀})
+@@ -879,30 +893,42 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         -- common facts for the immediate-win responses
++        have e8_h1 : (2, 0) ≠ y₀ := by decide
++        have e7_h1 : ∀ (e3 : (2, 0) ∉ ySlots), (2, 0) ≠ sy := by
++          intro e3
++          exact fun h => e3 (h ▸ hsy)
++        have e6_h2 : ∀ (e3 : (2, 0) ∉ ySlots), (2, 0) ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h3 : ∀ (e2 : (2, 0) ∉ xSlots), (2, 0) ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h3 : (2, 0) ≠ x₀ := by decide
++        have e3_h3 : (2, 0) ∉ ySlots := by decide
++        have e2_h3 : (2, 0) ∉ xSlots := by decide
++        have e1b_h3 : (2, 0) ≠ (5, 0) := by decide
++        have e1a_h3 : (2, 0) ≠ (0, 0) := by decide
+         have h2B : (2, 0) ∉ insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀})) := by
+-          have e1a : (2, 0) ≠ (0, 0) := by decide
+-          have e1b : (2, 0) ≠ (5, 0) := by decide
+-          have e2 : (2, 0) ∉ xSlots := by decide
+-          have e3 : (2, 0) ∉ ySlots := by decide
+-          have e4 : (2, 0) ≠ x₀ := by decide
+-          have e5 : (2, 0) ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : (2, 0) ∉ Ny := fun h => e3 (hNy h)
+-          have e7 : (2, 0) ≠ sy := fun h => e3 (h ▸ hsy)
+-          have e8 : (2, 0) ≠ y₀ := by decide
+           simp [Finset.mem_insert, Finset.mem_union,
+-            e8, e7, e5, e6, e4]
++            e8_h1, (e7_h1 e3_h3), (e5_h3 e2_h3), (e6_h2 e3_h3), e4_h3]
++        have e8_h1 : (3, 0) ≠ y₀ := by decide
++        have e7_h1 : ∀ (e3 : (3, 0) ∉ ySlots), (3, 0) ≠ sy := by
++          intro e3
++          exact fun h => e3 (h ▸ hsy)
++        have e6_h2 : ∀ (e3 : (3, 0) ∉ ySlots), (3, 0) ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h3 : ∀ (e2 : (3, 0) ∉ xSlots), (3, 0) ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h3 : (3, 0) ≠ x₀ := by decide
++        have e3_h3 : (3, 0) ∉ ySlots := by decide
++        have e2_h3 : (3, 0) ∉ xSlots := by decide
++        have e1b_h3 : (3, 0) ≠ (5, 0) := by decide
++        have e1a_h3 : (3, 0) ≠ (0, 0) := by decide
+         have h3B : (3, 0) ∉ insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀})) := by
+-          have e1a : (3, 0) ≠ (0, 0) := by decide
+-          have e1b : (3, 0) ≠ (5, 0) := by decide
+-          have e2 : (3, 0) ∉ xSlots := by decide
+-          have e3 : (3, 0) ∉ ySlots := by decide
+-          have e4 : (3, 0) ≠ x₀ := by decide
+-          have e5 : (3, 0) ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : (3, 0) ∉ Ny := fun h => e3 (hNy h)
+-          have e7 : (3, 0) ≠ sy := fun h => e3 (h ▸ hsy)
+-          have e8 : (3, 0) ≠ y₀ := by decide
+           simp [Finset.mem_insert, Finset.mem_union,
+-            e8, e7, e5, e6, e4]
++            e8_h1, (e7_h1 e3_h3), (e5_h3 e2_h3), (e6_h2 e3_h3), e4_h3]
+         have inB00 : (0, 0) ∈ insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀})) := by
+           simp [Finset.mem_insert, Finset.mem_union]
+         have inB50 : (5, 0) ∈ insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀})) := by
+@@ -915,12 +941,7 @@
+         rcases hc with rfl | rfl | hc
+         · -- `B` removes `y₀` again: the loop continues with `sy` filled.
+           have e : (insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀}))).erase y₀
+-              = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {x₀} := by
+-            rw [Finset.erase_insert (by
+-              simp only [Finset.mem_insert, not_or]
+-              exact ⟨hsyne.symm, hymem⟩)]
+-            simp only [Finset.insert_eq]
+-            ac_rfl
++              = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {x₀} := by grind
+           rw [e]
+           apply ih (n - 1) (by lia) Nx (insert sy Ny) {x₀} _ hNx
+             (Finset.insert_subset hsy hNy) (Or.inl rfl)
+@@ -969,20 +990,12 @@
+           · -- `x₀`: the loop continues on the other side.
+             rw [Finset.mem_singleton] at hcx₀
+             subst hcx₀
++            have ex4_h1 : x₀ ∉ Ny := fun h => (by decide : x₀ ∉ ySlots) (hNy h)
++            have ex3_h1 : x₀ ∉ Nx := fun h => (by decide : x₀ ∉ xSlots) (hNx h)
++            have ex2_h1 : x₀ ≠ (5, 0) := by decide
++            have ex1_h1 : x₀ ≠ (0, 0) := by decide
+             have e : (insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀}))).erase x₀
+-                = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {y₀} := by
+-              rw [Finset.erase_insert_of_ne (by decide : y₀ ≠ x₀),
+-                Finset.erase_insert_of_ne hsynx₀,
+-                Finset.union_singleton,
+-                Finset.erase_insert (by
+-                  have ex1 : x₀ ≠ (0, 0) := by decide
+-                  have ex2 : x₀ ≠ (5, 0) := by decide
+-                  have ex3 : x₀ ∉ Nx := fun h => (by decide : x₀ ∉ xSlots) (hNx h)
+-                  have ex4 : x₀ ∉ Ny := fun h => (by decide : x₀ ∉ ySlots) (hNy h)
+-                  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or]
+-                  exact ⟨⟨⟨ex1, ex2⟩, ex3⟩, ex4⟩)]
+-              simp only [Finset.insert_eq]
+-              ac_rfl
++                = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {y₀} := by grind
+             rw [e]
+             apply ih (n - 1) (by lia) Nx (insert sy Ny) {y₀} _ hNx
+               (Finset.insert_subset hsy hNy) (Or.inr rfl)
+@@ -992,22 +1005,26 @@
+       by_cases hfull : Nx = xSlots
+       · -- All of `x₀`'s neighbor slots are filled: saturate `x₀` with `(2, 0)`.
+         subst hfull
++        have e6_h1 : ∀ (e3 : x₀ ∉ ySlots), x₀ ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e4_h1 : x₀ ≠ y₀ := by decide
++        have e3_h1 : x₀ ∉ ySlots := by decide
++        have e2_h1 : x₀ ∉ xSlots := by decide
++        have e1b_h1 : x₀ ≠ (5, 0) := by decide
++        have e1a_h1 : x₀ ≠ (0, 0) := by decide
+         have hxmem : x₀ ∉ ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀} : Finset Cell) := by
+-          have e1a : x₀ ≠ (0, 0) := by decide
+-          have e1b : x₀ ≠ (5, 0) := by decide
+-          have e2 : x₀ ∉ xSlots := by decide
+-          have e3 : x₀ ∉ ySlots := by decide
+-          have e4 : x₀ ≠ y₀ := by decide
+-          have e6 : x₀ ∉ Ny := fun h => e3 (hNy h)
+-          simp [Finset.mem_union, e1a, e1b, e2, e6, e4]
++          simp [Finset.mem_union, e1a_h1, e1b_h1, e2_h1, (e6_h1 e3_h1), e4_h1]
++        have e6_h1 : ∀ (e3 : (2, 0) ∉ ySlots), (2, 0) ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e4_h1 : (2, 0) ≠ y₀ := by decide
++        have e3_h1 : (2, 0) ∉ ySlots := by decide
++        have e2_h1 : (2, 0) ∉ xSlots := by decide
++        have e1b_h1 : (2, 0) ≠ (5, 0) := by decide
++        have e1a_h1 : (2, 0) ≠ (0, 0) := by decide
+         have h2mem : (2, 0) ∉ ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀} : Finset Cell) := by
+-          have e1a : (2, 0) ≠ (0, 0) := by decide
+-          have e1b : (2, 0) ≠ (5, 0) := by decide
+-          have e2 : (2, 0) ∉ xSlots := by decide
+-          have e3 : (2, 0) ∉ ySlots := by decide
+-          have e4 : (2, 0) ≠ y₀ := by decide
+-          have e6 : (2, 0) ∉ Ny := fun h => e3 (hNy h)
+-          simp [Finset.mem_union, e2, e6, e4]
++          simp [Finset.mem_union, e2_h1, (e6_h1 e3_h1), e4_h1]
+         have m : AMove ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀})
+             (insert x₀ (insert (2, 0) ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀}))) :=
+           ⟨x₀, (2, 0), by decide, by decide, hxmem, h2mem, rfl⟩
+@@ -1015,9 +1032,7 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         have e : insert x₀ (insert (2, 0) ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀}))
+-            = {(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {(2, 0), x₀, y₀} := by
+-          simp only [Finset.insert_eq]
+-          ac_rfl
++            = {(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {(2, 0), x₀, y₀} := by grind
+         rw [e] at hc ⊢
+         exact endgame_x_Bturn Ny hNy _ ⟨c, hc, rfl⟩
+       · -- Pick a fresh neighbor slot `sx` of `x₀` and play `x₀`, `sx`.
+@@ -1028,25 +1043,27 @@
+         simp only [xSlots, Finset.mem_insert, Finset.mem_singleton] at hsx'
+         have hsxadj : Adj x₀ sx := by rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+         have hsxne : sx ≠ x₀ := by rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+-        have hsxnbase0 : sx ≠ (0, 0) := by
+-          rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+-        have hsxnbase5 : sx ≠ (5, 0) := by
+-          rcases hsx' with rfl | rfl | rfl | rfl <;> decide
++        have hsxnbase0 : sx ≠ (0, 0) := by grind
++        have hsxnbase5 : sx ≠ (5, 0) := by grind
++        have h2_h1 : xSlots ∩ ySlots = ∅ := by decide
+         have hsxny : sx ∉ Ny := fun h => by
+           have h1 : sx ∈ xSlots ∩ ySlots := Finset.mem_inter.mpr ⟨hsx, hNy h⟩
+-          have h2 : xSlots ∩ ySlots = ∅ := by decide
+-          rw [h2] at h1
++          rw [h2_h1] at h1
+           simp at h1
+         have hsxny₀ : sx ≠ y₀ := by rcases hsx' with rfl | rfl | rfl | rfl <;> decide
++        have e6_h1 : ∀ (e3 : x₀ ∉ ySlots), x₀ ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h2 : ∀ (e2 : x₀ ∉ xSlots), x₀ ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h2 : x₀ ≠ y₀ := by decide
++        have e3_h2 : x₀ ∉ ySlots := by decide
++        have e2_h2 : x₀ ∉ xSlots := by decide
++        have e1b_h2 : x₀ ≠ (5, 0) := by decide
++        have e1a_h2 : x₀ ≠ (0, 0) := by decide
+         have hxmem : x₀ ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀} : Finset Cell) := by
+-          have e1a : x₀ ≠ (0, 0) := by decide
+-          have e1b : x₀ ≠ (5, 0) := by decide
+-          have e2 : x₀ ∉ xSlots := by decide
+-          have e3 : x₀ ∉ ySlots := by decide
+-          have e4 : x₀ ≠ y₀ := by decide
+-          have e5 : x₀ ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : x₀ ∉ Ny := fun h => e3 (hNy h)
+-          simp [Finset.mem_union, e1a, e1b, e5, e6, e4]
++          simp [Finset.mem_union, e1a_h2, e1b_h2, (e5_h2 e2_h2), (e6_h1 e3_h2), e4_h2]
+         have hsxmem : sx ∉ ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀} : Finset Cell) := by
+           simp [Finset.mem_union, hsxnbase0, hsxnbase5, hsxNx, hsxny, hsxny₀]
+         have m : AMove ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀})
+@@ -1056,30 +1073,42 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         -- common facts for the immediate-win responses
++        have e8_h1 : (2, 0) ≠ x₀ := by decide
++        have e7_h1 : ∀ (e2 : (2, 0) ∉ xSlots), (2, 0) ≠ sx := by
++          intro e2
++          exact fun h => e2 (h ▸ hsx)
++        have e6_h2 : ∀ (e3 : (2, 0) ∉ ySlots), (2, 0) ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h3 : ∀ (e2 : (2, 0) ∉ xSlots), (2, 0) ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h3 : (2, 0) ≠ y₀ := by decide
++        have e3_h3 : (2, 0) ∉ ySlots := by decide
++        have e2_h3 : (2, 0) ∉ xSlots := by decide
++        have e1b_h3 : (2, 0) ≠ (5, 0) := by decide
++        have e1a_h3 : (2, 0) ≠ (0, 0) := by decide
+         have h2B : (2, 0) ∉ insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀})) := by
+-          have e1a : (2, 0) ≠ (0, 0) := by decide
+-          have e1b : (2, 0) ≠ (5, 0) := by decide
+-          have e2 : (2, 0) ∉ xSlots := by decide
+-          have e3 : (2, 0) ∉ ySlots := by decide
+-          have e4 : (2, 0) ≠ y₀ := by decide
+-          have e5 : (2, 0) ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : (2, 0) ∉ Ny := fun h => e3 (hNy h)
+-          have e7 : (2, 0) ≠ sx := fun h => e2 (h ▸ hsx)
+-          have e8 : (2, 0) ≠ x₀ := by decide
+           simp [Finset.mem_insert, Finset.mem_union,
+-            e8, e7, e5, e6, e4]
++            e8_h1, (e7_h1 e2_h3), (e5_h3 e2_h3), (e6_h2 e3_h3), e4_h3]
++        have e8_h1 : (3, 0) ≠ x₀ := by decide
++        have e7_h1 : ∀ (e2 : (3, 0) ∉ xSlots), (3, 0) ≠ sx := by
++          intro e2
++          exact fun h => e2 (h ▸ hsx)
++        have e6_h2 : ∀ (e3 : (3, 0) ∉ ySlots), (3, 0) ∉ Ny := by
++          intro e3
++          exact fun h => e3 (hNy h)
++        have e5_h3 : ∀ (e2 : (3, 0) ∉ xSlots), (3, 0) ∉ Nx := by
++          intro e2
++          exact fun h => e2 (hNx h)
++        have e4_h3 : (3, 0) ≠ y₀ := by decide
++        have e3_h3 : (3, 0) ∉ ySlots := by decide
++        have e2_h3 : (3, 0) ∉ xSlots := by decide
++        have e1b_h3 : (3, 0) ≠ (5, 0) := by decide
++        have e1a_h3 : (3, 0) ≠ (0, 0) := by decide
+         have h3B : (3, 0) ∉ insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀})) := by
+-          have e1a : (3, 0) ≠ (0, 0) := by decide
+-          have e1b : (3, 0) ≠ (5, 0) := by decide
+-          have e2 : (3, 0) ∉ xSlots := by decide
+-          have e3 : (3, 0) ∉ ySlots := by decide
+-          have e4 : (3, 0) ≠ y₀ := by decide
+-          have e5 : (3, 0) ∉ Nx := fun h => e2 (hNx h)
+-          have e6 : (3, 0) ∉ Ny := fun h => e3 (hNy h)
+-          have e7 : (3, 0) ≠ sx := fun h => e2 (h ▸ hsx)
+-          have e8 : (3, 0) ≠ x₀ := by decide
+           simp [Finset.mem_insert, Finset.mem_union,
+-            e8, e7, e5, e6, e4]
++            e8_h1, (e7_h1 e2_h3), (e5_h3 e2_h3), (e6_h2 e3_h3), e4_h3]
+         have inB00 : (0, 0) ∈ insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀})) := by
+           simp [Finset.mem_insert, Finset.mem_union]
+         have inB50 : (5, 0) ∈ insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀})) := by
+@@ -1092,12 +1121,7 @@
+         rcases hc with rfl | rfl | hc
+         · -- `B` removes `x₀` again: the loop continues with `sx` filled.
+           have e : (insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀}))).erase x₀
+-              = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {y₀} := by
+-            rw [Finset.erase_insert (by
+-              simp only [Finset.mem_insert, not_or]
+-              exact ⟨hsxne.symm, hxmem⟩)]
+-            simp only [Finset.insert_eq]
+-            ac_rfl
++              = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {y₀} := by grind
+           rw [e]
+           apply ih (n - 1) (by lia) (insert sx Nx) Ny {y₀} _
+             (Finset.insert_subset hsx hNx) hNy (Or.inr rfl)
+@@ -1146,20 +1170,12 @@
+           · -- `y₀`: the loop continues on the other side.
+             rw [Finset.mem_singleton] at hcy₀
+             subst hcy₀
++            have ex4_h1 : y₀ ∉ Ny := fun h => (by decide : y₀ ∉ ySlots) (hNy h)
++            have ex3_h1 : y₀ ∉ Nx := fun h => (by decide : y₀ ∉ xSlots) (hNx h)
++            have ex2_h1 : y₀ ≠ (5, 0) := by decide
++            have ex1_h1 : y₀ ≠ (0, 0) := by decide
+             have e : (insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀}))).erase y₀
+-                = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {x₀} := by
+-              rw [Finset.erase_insert_of_ne (by decide : x₀ ≠ y₀),
+-                Finset.erase_insert_of_ne hsxny₀,
+-                Finset.union_singleton,
+-                Finset.erase_insert (by
+-                  have ex1 : y₀ ≠ (0, 0) := by decide
+-                  have ex2 : y₀ ≠ (5, 0) := by decide
+-                  have ex3 : y₀ ∉ Nx := fun h => (by decide : y₀ ∉ xSlots) (hNx h)
+-                  have ex4 : y₀ ∉ Ny := fun h => (by decide : y₀ ∉ ySlots) (hNy h)
+-                  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or]
+-                  exact ⟨⟨⟨ex1, ex2⟩, ex3⟩, ex4⟩)]
+-              simp only [Finset.insert_eq]
+-              ac_rfl
++                = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {x₀} := by grind
+             rw [e]
+             apply ih (n - 1) (by lia) (insert sx Nx) Ny {x₀} _
+               (Finset.insert_subset hsx hNx) hNy (Or.inl rfl)
+@@ -1170,38 +1186,39 @@
+ lemma canonical_pair : AForce 5 ({(0, 0), (1, 0)}) := by
+   have m : AMove ({(0, 0), (1, 0)}) ({(0, 0), (1, 0), (4, 0), (5, 0)}) :=
+     ⟨(4, 0), (5, 0), by decide, by decide, by decide, by decide, by decide⟩
+-  apply AForce.of_step m
+-  intro t ht
+-  obtain ⟨c, hc, rfl⟩ := ht
+-  simp only [Finset.mem_insert, Finset.mem_singleton] at hc
+-  rcases hc with rfl | rfl | rfl | rfl
+-  · -- `B` removes `(0, 0)`: `A` completes `(1, 0)`–`(5, 0)` and wins.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (0, 0)
+-        = {(1, 0), (4, 0), (5, 0)} := by decide
+-    rw [e]
+-    apply win_now1 <;> decide
+-  · -- `B` removes `x₀`: the midgame invariant with `y₀` missing.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (1, 0)
+-        = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {y₀} := by decide
+-    rw [e]
+-    exact midphase 8 ∅ ∅ {y₀} (by decide) (by simp) (by simp) (Or.inr rfl)
+-  · -- `B` removes `y₀`: the midgame invariant with `x₀` missing.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (4, 0)
+-        = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {x₀} := by decide
+-    rw [e]
+-    exact midphase 8 ∅ ∅ {x₀} (by decide) (by simp) (by simp) (Or.inl rfl)
+-  · -- `B` removes `(5, 0)`: `A` completes `(0, 0)`–`(4, 0)` and wins.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (5, 0)
+-        = {(0, 0), (1, 0), (4, 0)} := by decide
+-    rw [e]
+-    apply win_now0 <;> decide
++  have e_h1 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (5, 0)
++      = {(0, 0), (1, 0), (4, 0)} := by decide
++  have e_h2 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (4, 0)
++      = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {x₀} := by decide
++  have e_h3 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (1, 0)
++      = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {y₀} := by decide
++  have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (0, 0)
++      = {(1, 0), (4, 0), (5, 0)} := by decide
++  have s_1 : ∀ (t : Finset Cell), BMove {(0, 0), (1, 0), (4, 0), (5, 0)} t → AForce 5 t := by
++    intro t ht
++    obtain ⟨c, hc, rfl⟩ := ht
++    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
++    rcases hc with rfl | rfl | rfl | rfl
++    · -- `B` removes `(0, 0)`: `A` completes `(1, 0)`–`(5, 0)` and wins.
++      rw [e]
++      apply win_now1 <;> decide
++    · -- `B` removes `x₀`: the midgame invariant with `y₀` missing.
++      rw [e_h3]
++      exact midphase 8 ∅ ∅ {y₀} (by decide) (by simp) (by simp) (Or.inr rfl)
++    · -- `B` removes `y₀`: the midgame invariant with `x₀` missing.
++      rw [e_h2]
++      exact midphase 8 ∅ ∅ {x₀} (by decide) (by simp) (by simp) (Or.inl rfl)
++    · -- `B` removes `(5, 0)`: `A` completes `(0, 0)`–`(4, 0)` and wins.
++      rw [e_h1]
++      apply win_now0 <;> decide
++  exact AForce.of_step m s_1
+ 
+ /-- With two counters on adjacent cells, `A` wins (transport of the canonical
+ configuration along a grid symmetry). -/
+ lemma adjacent_pair {P Q : Cell} (_hne : P ≠ Q) (hadj : Adj P Q) :
+     AForce 5 ({P, Q}) := by
+   unfold Adj at hadj
+-  rw [mem_offsets] at hadj
++  have hadj : (Q.1 - P.1, Q.2 - P.2) = (1, 0) ∨ (Q.1 - P.1, Q.2 - P.2) = (-1, 0) ∨ (Q.1 - P.1, Q.2 - P.2) = (0, 1) ∨ (Q.1 - P.1, Q.2 - P.2) = (0, -1) ∨ (Q.1 - P.1, Q.2 - P.2) = (1, -1) ∨ (Q.1 - P.1, Q.2 - P.2) = (-1, 1) := by rwa [mem_offsets] at hadj
+   have hrot : ∃ j : ℕ, rot^[j] (1, 0) = (Q.1 - P.1, Q.2 - P.2) := by
+     rcases hadj with h | h | h | h | h | h
+     · exact ⟨0, h.symm⟩
+@@ -1211,19 +1228,18 @@
+     · exact ⟨5, by rw [show rot^[5] (1, 0) = (1, -1) from rfl]; exact h.symm⟩
+     · exact ⟨2, by rw [show rot^[2] (1, 0) = (-1, 1) from rfl]; exact h.symm⟩
+   obtain ⟨j, hj⟩ := hrot
+-  have hQ : transl P (rot^[j] (1, 0)) = Q := by
+-    rw [hj]
++  have hQ_1 : transl P (Q.1 - P.1, Q.2 - P.2) = Q := by
+     unfold transl
+     rw [Prod.ext_iff]
+     exact ⟨by ring, by ring⟩
++  have hQ : transl P (rot^[j] (1, 0)) = Q := by grind
+   have hP' : transl P (0, 0) = P := by unfold transl; simp
++  have hz : rot^[j] (0, 0) = (0, 0) := Function.iterate_fixed (by decide) j
+   have himg : ({P, Q} : Finset Cell)
+       = (({(0, 0), (1, 0)} : Finset Cell).image (rot^[j])).image (transl P) := by
+-    have hz : rot^[j] (0, 0) = (0, 0) := Function.iterate_fixed (by decide) j
+     rw [Finset.image_insert, Finset.image_singleton, hz, Finset.image_insert,
+       Finset.image_singleton, hP', hQ]
+-  rw [himg]
+-  exact AForce_image_transl P (AForce_image_rotpow j canonical_pair)
++  grind [Usa2014P4.AForce_image_rotpow, Usa2014P4.AForce_image_transl, Usa2014P4.canonical_pair]
+ 
+ /-- `A` wins for `k = 5`, following the official solution: after two rounds a
+ pair of adjacent counters remains, from which the strategy above wins. -/
+@@ -1294,13 +1310,17 @@
+ determine solution : ℕ := 6
+ 
+ problem usa2014_p4 : IsLeast {k : ℕ | 0 < k ∧ ¬ ACanWin k} solution := by
+-  constructor
+-  · exact ⟨by norm_num, not_ACanWin_six⟩
+-  · rintro k ⟨_hk0, hk⟩
++  have s_1 : solution ∈ {k | 0 < k ∧ ¬ACanWin k} := by
++    exact ⟨by norm_num, not_ACanWin_six⟩
++  have hwin : ∀ (k : ℕ) (hlt : k < 6), ACanWin k := by
++    intro k hlt
++    exact AForce_mono (by lia : k ≤ 5) ACanWin_five
++  have s_2 : solution ∈ lowerBounds {k | 0 < k ∧ ¬ACanWin k} := by
++    rintro k ⟨_hk0, hk⟩
+     show 6 ≤ k
+     by_contra hlt
+     push Not at hlt
+-    have hwin : ACanWin k := AForce_mono (by lia : k ≤ 5) ACanWin_five
+-    exact hk hwin
++    exact hk (hwin k hlt)
++  exact ⟨s_1, s_2⟩
+ 
+ end Usa2014P4

@@ -1,0 +1,95 @@
+--- a/Compfiles/Imo2025P6.lean
++++ b/Compfiles/Imo2025P6.lean
+@@ -1793,7 +1793,6 @@
+   have h_p_eq_uk_1_2 : px cp.uk < px p → py cp.uk = py p → p = uk := by
+     intro h_px_strict h_py_eq
+     exact c.h_unique_y p hp_blk uk (c.hu_sub mem_uk) h_py_eq.symm
+-  have h_p_eq_uk_1 : px cp.uk < px p → p = uk := by grind
+   have h_p_eq_uk_2 : px cp.uk = px p → p = uk := by
+     intro h_px_eq
+     exact c.h_unique_x p hp_blk uk (c.hu_sub mem_uk) h_px_eq.symm
+@@ -2007,7 +2006,6 @@
+     have h_vj_ge : px cp.uk1 ≤ px vj := le_trans h_split hx_le
+     have h_y_bound : py vj ≤ py cp.vl1 := c.v_y_le_vl1_of_x_ge_uk1 cp vj hvj h_vj_ge
+     linarith [hy_ge, hy_v.1]
+-  have h_py_le : py bw ≤ py (c.wx cp) := by grind
+   have := h_x_in.2.2.2; grind
+ 
+ lemma u_x_le_uk_of_y_lt_uk1 (cp : CrossingPoints c) (q : Point n)
+@@ -2055,7 +2053,6 @@
+     have h_vj_ge : py cp.uk1 ≤ py vj := le_trans h_split hy_le
+     have h_x_bound : px vj ≤ px cp.vl := c.v_x_le_vl_of_y_ge_uk1 cp vj hvj h_vj_ge
+     linarith [hx_le, hx_v.1]
+-  have h_px_le : px bn ≤ px (c.wx cp) := by grind
+   have := h_x_in.2.1; grind
+ 
+ lemma v_y_ge_vl_of_x_lt_vl1 (cp : CrossingPoints c) (q : Point n)
+@@ -2105,8 +2102,6 @@
+     have h_y_ge_uk1 : py cp.uk1 ≤ py qi :=
+       c.u_mono_le cp.uk1 cp.mem_uk1 qi hqi h_uk1_le_qi
+     linarith [hy_u.2, hy_le]
+-  have h_py_le_2 : ¬px cp.uk1 ≤ px be → py (c.wx cp) ≤ py be := by grind
+-  have h_py_le : py (c.wx cp) ≤ py be := by grind
+   have := h_x_in.2.2.1; grind
+ 
+ lemma pivot_overlap_y_2 (cp : CrossingPoints c) :
+@@ -2144,8 +2139,6 @@
+     have h_ui_y_ge : py cp.vl ≤ py ui := le_trans h_bs_y_ge h_ui_y_ge
+     have h_ui_x_ge : px cp.uk1 ≤ px ui := c.u_x_ge_uk1_of_y_ge_vl cp ui hui h_ui_y_ge
+     linarith [hx_u.2, h_ui_x_le]
+-  have h_px_le_2 : ¬px bs < px cp.vl1 → px (c.wx cp) ≤ px bs := by grind
+-  have h_px_le : px (c.wx cp) ≤ px bs := by grind
+   have := h_x_in.1; grind
+ 
+ open Classical
+@@ -2312,10 +2305,8 @@
+   (h_unique_x : ∀ p ∈ all_black, ∀ q ∈ all_black, px p = px q → p = q) (x : Fin n)
+   : ∃ y, (x, y) ∈ all_black := by
+   by_contra h_none
+-  have h_none : ∀ (y : Fin n), (x, y) ∉ all_black := by grind
+   let black_rows := all_black.image Prod.fst
+   let other_rows := univ.erase x
+-  have p_eq : ∀ (p : Fin n × Fin n) (h_eq : p.1 = x), p = (x, p.2) := by grind
+   have h_subset : all_black.image Prod.fst ⊆ other_rows := by grind
+   have h_inj_on : Set.InjOn Prod.fst (all_black : Set (Point n)) := by
+     intros p hp q hq h_eq
+@@ -2610,7 +2601,6 @@
+     }
+     let cp := c.getCrossingPoints ha_pos hb_pos
+     apply c.disjoint_case_final_bound ha_pos hb_pos cp matildas_partition h_partition h_dilworth
+-  have s_2 : ¬(u ∩ v).Nonempty → n + (4 * n).sqrt - 3 ≤ #matildas_partition := by grind
+   grind
+ 
+ end LowerBound
+@@ -2821,7 +2811,6 @@
+     0 ≤ calc_t k p ∧ calc_t k p ≤ k := by
+   let M := mod_base k
+   have h_pos : 0 < M := mod_base_pos k
+-  have hk_pos : 0 < (k : ℤ) := by grind
+   have h_h1 := p.1.isLt
+   have hx : 0 ≤ (p.1 : ℤ) ∧ (p.1 : ℤ) ≤ k^2 - 1 := by grind
+   have h_h1 := p.2.isLt
+@@ -2869,7 +2858,6 @@
+   obtain ⟨_, _, hs, ht⟩ := hp
+   let M := mod_base k
+   have h_pos : 0 < M := mod_base_pos k
+-  have hk_pos : 0 < (k : ℤ) := by grind
+   have hs : 0 * M ≤ val_s k p ∧ val_s k p < 0 * M + M := by rwa [calc_s, Int.ediv_eq_iff_of_pos h_pos] at hs
+   have ht : 0 * M ≤ val_t k p ∧ val_t k p < 0 * M + M := by rwa [calc_t, Int.ediv_eq_iff_of_pos h_pos] at ht
+   simp only [Int.zero_mul, Int.zero_add] at hs ht
+@@ -3036,7 +3024,6 @@
+   let M := mod_base k
+   have h_equiv : mod_base k ∣ ↑↑b - ↑↑a := by rwa [Int.modEq_iff_dvd] at h_equiv
+   let diff : ℤ := (b : ℤ) - (a : ℤ)
+-  have h_equiv : M ∣ diff := by grind
+   have h_le : ∀ (h_ne : ¬diff = 0) (h_dvd_abs : M ∣ |diff|), M ≤ |diff| := by
+     intro h_ne h_dvd_abs
+     exact Int.le_of_dvd (abs_pos.mpr h_ne) h_dvd_abs
+@@ -3133,7 +3120,6 @@
+     )
+   have h_card_1 : Fintype.card (Fin k × Fin k) = k * k := by
+     rw [Fintype.card_prod, Fintype.card_fin]
+-  have h_card : domain.card = k * k := by grind
+   have s_1 : #domain ≤ #(all_black_k k) := by
+     apply Finset.card_le_card_of_injOn f
+     · intro ⟨i, j⟩ _

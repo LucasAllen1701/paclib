@@ -1,0 +1,57 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -124,20 +124,20 @@
+       . have := hy hn.2; rwa [hyn', ←eq_top_iff] at this
+       have := hx hn.1
+       order
++    have h_h1 := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+     have : atTop.Tendsto (fun n ↦ x n * y ny) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+-      rw [ENNReal.top_mul hny.ne'] at h
+-      exact h
++      rw [ENNReal.top_mul hny.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use ny; intro n hn
+     gcongr; exact hy hn
+   obtain rfl | hy₀' := eq_top_or_lt_top y₀
+   . rw [mul_top (by order)]
++    have h_h1 := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+     have : atTop.Tendsto (fun n ↦ x nx * y n) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+-      rw [ENNReal.mul_top hnx.ne'] at h
+-      exact h
++      rw [ENNReal.mul_top hnx.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use nx; intro n hn
+@@ -197,17 +197,17 @@
+   -- This proof is written to largely follow the structure of the original text.
+   refine' le_antisymm _ _
+   . rw [ENNReal.tsum_eq_iSup_sum]; apply iSup_le; intro F
++    have __h1 : IsOrderBornology ℕ := {
++      isBounded_iff_bddBelow_bddAbove s := by
++        constructor
++        . intro h; simp
++          rw [Metric.isBounded_iff_subset_closedBall 0] at h
++          choose N hN using h
++          rw [bddAbove_def]; use ⌊ N ⌋₊
++          intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
++        grind [Metric.isBounded_of_bddAbove_of_bddBelow]
++      }
+     have : ∃ N, F ⊆ .range N ×ˢ .range N := by
+-      have _ : IsOrderBornology ℕ := {
+-        isBounded_iff_bddBelow_bddAbove s := by
+-          constructor
+-          . intro h; simp
+-            rw [Metric.isBounded_iff_subset_closedBall 0] at h
+-            choose N hN using h
+-            rw [bddAbove_def]; use ⌊ N ⌋₊
+-            intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
+-          grind [Metric.isBounded_of_bddAbove_of_bddBelow]
+-        }
+       choose N₁ hN₁ using bddAbove_def.mp F.finite_toSet.isBounded.image_fst.bddAbove
+       choose N₂ hN₂ using bddAbove_def.mp F.finite_toSet.isBounded.image_snd.bddAbove
+       use N₁ ⊔ N₂ + 1; intro ⟨ n, m ⟩ hnm; simp_all; grind

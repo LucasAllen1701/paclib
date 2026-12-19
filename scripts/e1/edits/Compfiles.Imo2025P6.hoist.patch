@@ -1,0 +1,462 @@
+--- a/Compfiles/Imo2025P6.lean
++++ b/Compfiles/Imo2025P6.lean
+@@ -903,11 +903,11 @@
+ lemma am_gm_bound_nat (a b n : ℕ) (h_mul : n ≤ a * b) :
+     (4 * n).sqrt ≤ a + b := by
+   have h1 : 4 * n ≤ 4 * (a * b) := Nat.mul_le_mul_left 4 h_mul
++  have h2_1 : 4 * (a * b) = 2 * a * b + 2 * (a * b) := by ring
++  have h2_2 : 2 * a * b + 2 * (a * b) ≤ (a ^ 2 + b ^ 2) + 2 * (a * b) := Nat.add_le_add_right (two_mul_le_add_sq a b) _
++  have h2_3 : (a ^ 2 + b ^ 2) + 2 * (a * b) = (a + b) * (a + b) := by ring
+   have h2 : 4 * (a * b) ≤ (a + b) * (a + b) := by
+-    calc
+-      4 * (a * b) = 2 * a * b + 2 * (a * b) := by ring
+-        _ ≤ (a ^ 2 + b ^ 2) + 2 * (a * b) := Nat.add_le_add_right (two_mul_le_add_sq a b) _
+-        _ = (a + b) * (a + b) := by ring
++    exact Trans.trans h2_1 (Trans.trans h2_2 h2_3)
+   calc
+     (4 * n).sqrt
+       ≤ (4 * (a * b)).sqrt       := Nat.sqrt_le_sqrt h1
+@@ -1285,6 +1285,11 @@
+   have sum_pivot : ∑ x ∈ {pivot}, incidence_count u v all_black x = 4 := by
+     rw [sum_singleton]
+     exact incidence_count_of_pivot pivot c.h_inter (c.hu_sub c.pivot_mem_u)
++  have hx_not_v : ∀ (x : Point n) (hx : x ∈ u ∧ x ∉ c.u ∩ c.v), x ∉ v := by
++    intro x hx
++    intro hv
++    have : x ∈ u ∩ v := by rw [mem_inter]; exact ⟨hx.1, hv⟩
++    tauto
+   have sum_u : ∑ x ∈ u \ {pivot}, incidence_count u v all_black x = (c.a - 1) * 2 := by
+     calc
+        ∑ x ∈ u \ {pivot}, incidence_count u v all_black x
+@@ -1292,15 +1297,16 @@
+              apply sum_congr rfl
+              intro x hx
+              rw [← c.h_inter, mem_sdiff] at hx
+-             have hx_not_v : x ∉ v := by
+-              intro hv
+-              have : x ∈ u ∩ v := by rw [mem_inter]; exact ⟨hx.1, hv⟩
+-              tauto
+-             exact incidence_count_of_u_diff x hx.1 hx_not_v pivot
++             exact incidence_count_of_u_diff x hx.1 (hx_not_v x hx) pivot
+               c.h_inter c.hu_sub c.h_u_mono c.h_v_mono c.h_u_inj c.h_v_inj
+         _ = (c.a - 1) * 2 := by
+             simp; rw [card_sdiff, c.hu]; congr 1
+             rw [singleton_inter_of_mem c.pivot_mem_u]; simp
++  have hx_not_u : ∀ (x : Point n) (hx : x ∈ v ∧ x ∉ c.u ∩ c.v), x ∉ u := by
++    intro x hx
++    intro hu
++    have : x ∈ u ∩ v := by rw [mem_inter]; exact ⟨hu, hx.1⟩
++    tauto
+   have sum_v : ∑ x ∈ v \ {pivot}, incidence_count u v all_black x = (c.b - 1) * 2 := by
+     calc
+       ∑ x ∈ v \ {pivot}, incidence_count u v all_black x
+@@ -1308,15 +1314,13 @@
+             apply sum_congr rfl
+             intro x hx
+             rw [← c.h_inter, mem_sdiff] at hx
+-            have hx_not_u : x ∉ u := by
+-              intro hu
+-              have : x ∈ u ∩ v := by rw [mem_inter]; exact ⟨hu, hx.1⟩
+-              tauto
+-            exact incidence_count_of_v_diff x hx.1 hx_not_u pivot
++            exact incidence_count_of_v_diff x hx.1 (hx_not_u x hx) pivot
+               c.h_inter c.hv_sub c.h_u_mono c.h_v_mono c.h_u_inj c.h_v_inj
+         _ = (c.b - 1) * 2 := by
+             simp; rw [card_sdiff, c.hv]; congr 1
+             rw [singleton_inter_of_mem c.pivot_mem_v]; simp
++  have h_reduction : (u ∪ v) ∩ all_black = u ∪ v :=
++    inter_eq_left.mpr c.union_sub
+   have sum_others : ∑ x ∈ c.Others, incidence_count u v all_black x = n - (c.a + c.b - 1) := by
+     calc
+       ∑ x ∈ c.Others, incidence_count u v all_black x
+@@ -1330,18 +1334,16 @@
+       _ = n - (c.a + c.b - 1) := by
+           simp only [Others]; rw [card_sdiff]; rw [c.h_n]
+           congr 1
+-          have h_reduction : (u ∪ v) ∩ all_black = u ∪ v :=
+-            inter_eq_left.mpr c.union_sub
+           rw [h_reduction]; rw [card_union]
+           rw [c.hu, c.hv, c.h_inter, card_singleton]
+ 
+   rw [sum_pivot, sum_u, sum_v, sum_others]
++  have h_le_1 : c.a + c.b - 1 = (c.u ∪ c.v).card := by
++    rw [card_union c.u c.v, c.hu, c.hv,c.h_inter, card_singleton]
++  have h_le_2 : (c.u ∪ c.v).card ≤ c.all_black.card := card_le_card c.union_sub
++  have h_le_3 : c.all_black.card = n := c.h_n
+   have h_le : c.a + c.b - 1 ≤ n := by
+-    calc
+-      c.a + c.b - 1 = (c.u ∪ c.v).card  := by
+-                        rw [card_union c.u c.v, c.hu, c.hv,c.h_inter, card_singleton]
+-      _             ≤ c.all_black.card  := card_le_card c.union_sub
+-      _             = n                 := c.h_n
++    exact Trans.trans h_le_1 (Trans.trans h_le_2 h_le_3)
+ 
+   have ha := c.a_pos
+   have hb := c.b_pos
+@@ -1364,11 +1366,11 @@
+     Nat.le_add_of_sub_le (targetsEin_inequality c.u c.v c.all_black c.h_unique_y)
+   have ha_pos := c.a_pos
+   have hb_pos := c.b_pos
++  have h_a_le_n : c.a ≤ n := calc
++    c.a = c.u.card         := c.hu.symm
++    _   ≤ c.all_black.card := card_le_card c.hu_sub
++    _   = n                := c.h_n
+   have h_total_ge_3 : 3 ≤ n + c.a + c.b := by
+-    have h_a_le_n : c.a ≤ n := calc
+-      c.a = c.u.card         := c.hu.symm
+-      _   ≤ c.all_black.card := card_le_card c.hu_sub
+-      _   = n                := c.h_n
+     linarith
+   zify [h_total_ge_3] at hW hN hE hS h_sum_eq ⊢
+   linarith
+@@ -1612,13 +1614,14 @@
+   obtain ⟨uk, hukS, huk_max⟩ := (c.u.filter (· ∈ v_lower c.v)).exists_max_image px hS_ne
+   rw [mem_filter] at hukS
+   obtain ⟨huk_u, huk_lo⟩ := hukS
++  have h_up : ∀ (u₁ : Point n) (hu₁ : u₁ ∈ c.u) (hmax : ∀ x' ∈ c.u, px x' ≤ px u₁) (h_eq : px uk = px u₁), uk ∈ v_upper c.v := by
++    intro u₁ hu₁ hmax h_eq
++    rw [c.h_u_inj uk huk_u u₁ hu₁ h_eq]
++    exact c.u_max_mem_v_upper u₁ hu₁ hmax
+   have hT_ne : (c.u.filter (fun q => px uk < px q)).Nonempty := by
+     obtain ⟨u₁, hu₁, hmax⟩ := c.u.exists_max_image px hu_ne
+     refine ⟨u₁, mem_filter.mpr ⟨hu₁, lt_of_le_of_ne (hmax uk huk_u) fun h_eq => ?_⟩⟩
+-    have h_up : uk ∈ v_upper c.v := by
+-      rw [c.h_u_inj uk huk_u u₁ hu₁ h_eq]
+-      exact c.u_max_mem_v_upper u₁ hu₁ hmax
+-    exact disjoint_left.mp c.h_disj huk_u (c.mem_of_mem_lower_of_mem_upper huk_lo h_up)
++    exact disjoint_left.mp c.h_disj huk_u (c.mem_of_mem_lower_of_mem_upper huk_lo (h_up u₁ hu₁ hmax h_eq))
+   obtain ⟨uk1, huk1T, huk1_min⟩ :=
+     (c.u.filter (fun q => px uk < px q)).exists_min_image px hT_ne
+   rw [mem_filter] at huk1T
+@@ -1639,8 +1642,8 @@
+   have h_only : ∀ q ∈ c.v, q = v₀ := fun q hq => by rwa [h_eq, mem_singleton] at hq
+   have h_up := c.v_min_mem_u_upper v₀ hv₀ fun q hq => (congrArg px (h_only q hq)).ge
+   have h_lo := c.v_max_mem_u_lower v₀ hv₀ fun q hq => (congrArg px (h_only q hq)).le
++  have h_both := mem_inter.mpr ⟨h_lo, h_up⟩
+   have h_in_u : v₀ ∈ c.u := by
+-    have h_both := mem_inter.mpr ⟨h_lo, h_up⟩
+     rwa [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+   exact disjoint_right.mp c.h_disj hv₀ h_in_u
+ 
+@@ -1655,16 +1658,18 @@
+   obtain ⟨vl, hvlS, hvl_max⟩ := (c.v.filter (· ∈ u_upper c.u)).exists_max_image px hS_ne
+   rw [mem_filter] at hvlS
+   obtain ⟨hvl_v, hvl_up⟩ := hvlS
++  have h_in_u : ∀ (h_lo : vl ∈ u_lower c.u), vl ∈ c.u := by
++    intro h_lo
++    have h_both := mem_inter.mpr ⟨h_lo, hvl_up⟩
++    rwa [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
++  have h_lo_h1 : ∀ (v₁ : Point n) (hv₁ : v₁ ∈ c.v) (hmax : ∀ x' ∈ c.v, px x' ≤ px v₁) (h_eq : px vl = px v₁), vl ∈ u_lower c.u := by
++    intro v₁ hv₁ hmax h_eq
++    rw [c.h_v_inj vl hvl_v v₁ hv₁ h_eq]
++    exact c.v_max_mem_u_lower v₁ hv₁ hmax
+   have hT_ne : (c.v.filter (fun q => px vl < px q)).Nonempty := by
+     obtain ⟨v₁, hv₁, hmax⟩ := c.v.exists_max_image px hv_ne
+     refine ⟨v₁, mem_filter.mpr ⟨hv₁, lt_of_le_of_ne (hmax vl hvl_v) fun h_eq => ?_⟩⟩
+-    have h_lo : vl ∈ u_lower c.u := by
+-      rw [c.h_v_inj vl hvl_v v₁ hv₁ h_eq]
+-      exact c.v_max_mem_u_lower v₁ hv₁ hmax
+-    have h_in_u : vl ∈ c.u := by
+-      have h_both := mem_inter.mpr ⟨h_lo, hvl_up⟩
+-      rwa [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+-    exact disjoint_right.mp c.h_disj hvl_v h_in_u
++    exact disjoint_right.mp c.h_disj hvl_v (h_in_u (h_lo_h1 v₁ hv₁ hmax h_eq))
+   obtain ⟨vl1, hvl1T, hvl1_min⟩ :=
+     (c.v.filter (fun q => px vl < px q)).exists_min_image px hT_ne
+   rw [mem_filter] at hvl1T
+@@ -1760,11 +1765,11 @@
+       · push Not at h_y
+         have : vl ∈ u_lower c.u := by
+           rw [mem_u_lower]; use uk1; exact ⟨mem_uk1, h_le1, le_of_lt h_y⟩
++        have h_both_h1 : vl ∈ u_lower c.u ∩ u_upper c.u :=
++          mem_inter.mpr ⟨this, cp.h_vl_up⟩
+         have in_u : vl ∈ c.u := by
+-          have h_both : vl ∈ u_lower c.u ∩ u_upper c.u :=
+-            mem_inter.mpr ⟨this, cp.h_vl_up⟩
+-          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+-          exact h_both
++          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both_h1
++          exact h_both_h1
+         exact disjoint_right.mp c.h_disj mem_vl in_u
+     · by_cases h_y : py vl1 ≤ py uk
+       · have : uk ∈ v_upper c.v := by
+@@ -1774,11 +1779,11 @@
+       · push Not at h_y
+         have : vl1 ∈ u_upper c.u := by
+           rw [mem_u_upper]; use uk; exact ⟨mem_uk, h_le2, le_of_lt h_y⟩
++        have h_both_h1 : vl1 ∈ u_lower c.u ∩ u_upper c.u :=
++          mem_inter.mpr ⟨cp.h_vl1_lo, this⟩
+         have in_u : vl1 ∈ c.u := by
+-          have h_both : vl1 ∈ u_lower c.u ∩ u_upper c.u :=
+-            mem_inter.mpr ⟨cp.h_vl1_lo, this⟩
+-          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+-          exact h_both
++          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both_h1
++          exact h_both_h1
+         exact disjoint_right.mp c.h_disj mem_vl1 in_u
+   · simp only [range_y] at h_y_empty
+     rw [Ico_inter_Ico, Ico_eq_empty_iff] at h_y_empty
+@@ -1796,11 +1801,11 @@
+       · push Not at h_x
+         have : vl1 ∈ u_upper c.u := by
+            rw [mem_u_upper]; use uk1; exact ⟨mem_uk1, le_of_lt h_x, h_le1⟩
++        have h_both_h1 : vl1 ∈ u_lower c.u ∩ u_upper c.u :=
++           mem_inter.mpr ⟨cp.h_vl1_lo, this⟩
+         have in_u : vl1 ∈ c.u := by
+-          have h_both : vl1 ∈ u_lower c.u ∩ u_upper c.u :=
+-             mem_inter.mpr ⟨cp.h_vl1_lo, this⟩
+-          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+-          exact h_both
++          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both_h1
++          exact h_both_h1
+         exact disjoint_right.mp c.h_disj mem_vl1 in_u
+     · by_cases h_x : px vl ≤ px uk
+       · have : uk ∈ v_upper c.v := by
+@@ -1810,11 +1815,11 @@
+       · push Not at h_x
+         have : vl ∈ u_lower c.u := by
+           rw [mem_u_lower]; use uk; exact ⟨mem_uk, le_of_lt h_x, h_le2⟩
++        have h_both_h1 : vl ∈ u_lower c.u ∩ u_upper c.u :=
++           mem_inter.mpr ⟨this, cp.h_vl_up⟩
+         have in_u : vl ∈ c.u := by
+-          have h_both : vl ∈ u_lower c.u ∩ u_upper c.u :=
+-             mem_inter.mpr ⟨this, cp.h_vl_up⟩
+-          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both
+-          exact h_both
++          rw [u_parts_intersection_eq_u c.h_u_mono c.h_u_inj] at h_both_h1
++          exact h_both_h1
+         exact disjoint_right.mp c.h_disj mem_vl in_u
+ 
+ private lemma u_not_between_uk_uk1 (cp : CrossingPoints c) (q : Point n)
+@@ -1865,6 +1870,9 @@
+           exact lt_of_lt_of_le h_py_u_lt this
+       · exact c.h_unique_y p hp_blk uk (c.hu_sub mem_uk) h_py_eq.symm
+     · exact c.h_unique_x p hp_blk uk (c.hu_sub mem_uk) h_px_eq.symm
++  have h_p_eq_vl1 : ∀ (h_py_eq : py cp.vl1 = py p), p = vl1 := by
++    intro h_py_eq
++    exact c.h_unique_y p hp_blk vl1 (c.hv_sub mem_vl1) h_py_eq.symm
+   have h_p_eq_vl : p = vl := by
+     rcases lt_or_eq_of_le h_px_v_le with h_px_strict | h_px_eq
+     · rcases lt_or_eq_of_le h_py_v_le with h_py_strict | h_py_eq
+@@ -1886,9 +1894,7 @@
+           have : py q ≤ py vl1 := c.v_mono_le vl1 mem_vl1 q hq h_qx_ge
+           exact lt_of_le_of_lt this h_py_strict
+       · exfalso
+-        have h_p_eq_vl1 : p = vl1 :=
+-          c.h_unique_y p hp_blk vl1 (c.hv_sub mem_vl1) h_py_eq.symm
+-        rw [h_p_eq_vl1] at h_px_v_lt
++        rw [(h_p_eq_vl1 h_py_eq)] at h_px_v_lt
+         exact (lt_self_iff_false _).mp h_px_v_lt
+     · exact c.h_unique_x p hp_blk vl (c.hv_sub mem_vl) h_px_eq.symm
+   have h_eq : uk = vl := by rw [← h_p_eq_uk, h_p_eq_vl]
+@@ -2375,6 +2381,11 @@
+   push Not at h_none
+   let black_rows := all_black.image Prod.fst
+   let other_rows := univ.erase x
++  have p_eq : ∀ (p : Fin n × Fin n) (h_eq : p.1 = x), p = (x, p.2) := by
++    intro p h_eq
++    ext
++    · rw [h_eq]
++    · rfl
+   have h_subset : all_black.image Prod.fst ⊆ other_rows := by
+     intro r hr
+     rw [mem_image] at hr
+@@ -2382,11 +2393,7 @@
+     rw [mem_erase]
+     constructor
+     · by_contra h_eq
+-      have p_eq : p = (x, p.2) := by
+-        ext
+-        · rw [h_eq]
+-        · rfl
+-      rw [p_eq] at hp
++      rw [(p_eq p h_eq)] at hp
+       exact h_none p.2 hp
+     · exact mem_univ p.1
+   have h_inj_on : Set.InjOn Prod.fst (all_black : Set (Point n)) := by
+@@ -2573,15 +2580,16 @@
+   obtain ⟨v, hv_sub, hv_all, hv_chain, hv_max⟩ :=
+     exists_maximal_antichain v0 h_v0_sub h_v0_antichain
+   use u, v
++  have h_b : ldsLength f ≤ v.card := by
++    simp only [ldsLength]; rw [hb_eq, ← card_toGridSubset f t_dec]
++    exact card_le_card hv_sub
++  have h_a : lisLength f ≤ u.card := by
++    simp only [lisLength]; rw [ha_eq, ← card_toGridSubset f t_inc]
++    exact card_le_card hu_sub
++  have h_dilworth_1 : n ≤ lisLength f * ldsLength f := h_es
++  have h_dilworth_2 : lisLength f * ldsLength f ≤ u.card * v.card := Nat.mul_le_mul h_a h_b
+   have h_dilworth : n ≤ u.card * v.card := by
+-    have h_a : lisLength f ≤ u.card := by
+-      simp only [lisLength]; rw [ha_eq, ← card_toGridSubset f t_inc]
+-      exact card_le_card hu_sub
+-    have h_b : ldsLength f ≤ v.card := by
+-      simp only [ldsLength]; rw [hb_eq, ← card_toGridSubset f t_dec]
+-      exact card_le_card hv_sub
+-    calc n ≤ lisLength f * ldsLength f := h_es
+-         _ ≤ u.card * v.card := Nat.mul_le_mul h_a h_b
++    exact Trans.trans h_dilworth_1 h_dilworth_2
+ 
+   refine ⟨hu_all, hv_all, h_dilworth, ?_, ?_, ?_, ?_, ?_, ?_⟩
+   · exact hu_chain
+@@ -2654,8 +2662,8 @@
+   by_cases h_inter : (u ∩ v).Nonempty
+   · let pivot := h_inter.choose
+     have h_pivot_mem : pivot ∈ u ∩ v := h_inter.choose_spec
++    have h_le_one := inter_card_le_one h_u_mono h_v_mono h_u_inj
+     have h_inter_eq : u ∩ v = {pivot} := by
+-      have h_le_one := inter_card_le_one h_u_mono h_v_mono h_u_inj
+       apply eq_singleton_iff_unique_mem.mpr
+       constructor
+       · exact h_pivot_mem
+@@ -2834,10 +2842,10 @@
+     rw [not_and_or]
+     right
+     rw [beq_iff_eq]
++    have h_diff_lt  : val_s k p - s * M < M := by linarith [h_val_s_strict.2]
++    have h_diff_pos : 0 < val_s k p - s * M := by linarith [h_val_s_strict.1]
+     have h_val_s_mod_ne_zero: val_s k p % M ≠ 0 := by
+       rw [← Int.sub_mul_emod_self_right (val_s k p) s M]
+-      have h_diff_pos : 0 < val_s k p - s * M := by linarith [h_val_s_strict.1]
+-      have h_diff_lt  : val_s k p - s * M < M := by linarith [h_val_s_strict.2]
+       rw [Int.emod_eq_of_lt (le_of_lt h_diff_pos) h_diff_lt]
+       exact ne_of_gt h_diff_pos
+     exact not_and_of_not_left _ h_val_s_mod_ne_zero
+@@ -2876,16 +2884,16 @@
+   let M := mod_base k
+   have h_pos : 0 < M := mod_base_pos k
+   have hk_pos : 0 < (k : ℤ) := by lia
++  have h_h1 := p.1.isLt
+   have hx : 0 ≤ (p.1 : ℤ) ∧ (p.1 : ℤ) ≤ k^2 - 1 := by
+     constructor
+     · exact Int.natCast_nonneg _
+-    · have h := p.1.isLt
+-      zify at h; linarith
++    · zify at h_h1; linarith
++  have h_h1 := p.2.isLt
+   have hy : 0 ≤ (p.2 : ℤ) ∧ (p.2 : ℤ) ≤ k^2 - 1 := by
+     constructor
+     · exact Int.natCast_nonneg _
+-    · have h := p.2.isLt
+-      zify at h; linarith
++    · zify at h_h1; linarith
+   refine ⟨?_, ?_, ?_, ?_⟩
+   · rw [calc_s]
+     exact Int.ediv_nonneg (Int.zero_le_ofNat _) (le_of_lt h_pos)
+@@ -3003,13 +3011,13 @@
+   dsimp [val_s, val_t, M] at h_t_ge h_s_ge
+   have h_combine : (k : ℤ) * (k * p.1 - p.2 + k^2 + k) + (p.1 + k * p.2 + k + 1)
+     ≥ (k : ℤ) * (k * M) + k * M := by nlinarith [h_t_ge, h_s_ge]
++  have h_rhs: (k : ℤ) * (k * (k^2 + 1)) + k * (k^2 + 1)
++       = (k^2 + 1) * (k^2 + k) := by ring
++  have h_lhs: (k : ℤ) * (k * p.1 - p.2 + k^2 + k) + (p.1 + k * p.2 + k + 1)
++       = (k^2 + 1) * p.1 + (k^3 + k^2 + k + 1) := by ring
+   have h_x_eq : (p.1 : ℤ) = k^2 - 1 := by
+     dsimp [M, mod_base] at h_combine
+-    have h_lhs: (k : ℤ) * (k * p.1 - p.2 + k^2 + k) + (p.1 + k * p.2 + k + 1)
+-         = (k^2 + 1) * p.1 + (k^3 + k^2 + k + 1) := by ring
+     rw [h_lhs] at h_combine
+-    have h_rhs: (k : ℤ) * (k * (k^2 + 1)) + k * (k^2 + 1)
+-         = (k^2 + 1) * (k^2 + k) := by ring
+     rw [h_rhs] at h_combine
+     nlinarith [h_x_bound, h_combine, (by lia : 0 < (k : ℤ))]
+   have h_y_eq : (p.2 : ℤ) = k^2 - k := by
+@@ -3018,19 +3026,19 @@
+     apply le_antisymm
+     · linarith [h_t_ge, h_s_ge]
+     · nlinarith [h_t_ge, h_s_ge]
++  have h_eq_h1: (k : ℤ) * (k^2 - 1) - (k^2 - k) + k^2 + k = k * (k^2 + 1) := by ring
++  have h_eq: (k^2 - 1 : ℤ) + k * (k^2 - k) + k + 1 = k * (k^2 + 1) := by ring
+   have h_black : p ∈ all_black_k k := by
+     simp only [all_black_k, mem_filter, mem_univ, true_and]
+     rw [beq_iff_eq, beq_iff_eq]
+     constructor
+     · dsimp [val_s, M, mod_base]
+       rw [h_x_eq, h_y_eq]
+-      have h_eq: (k^2 - 1 : ℤ) + k * (k^2 - k) + k + 1 = k * (k^2 + 1) := by ring
+       rw [h_eq]
+       exact Int.mul_emod_left _ _
+     · dsimp [val_t, M, mod_base]
+       rw [h_x_eq, h_y_eq]
+-      have h_eq: (k : ℤ) * (k^2 - 1) - (k^2 - k) + k^2 + k = k * (k^2 + 1) := by ring
+-      rw [h_eq]
++      rw [h_eq_h1]
+       exact Int.mul_emod_left _ _
+   contradiction
+ 
+@@ -3090,15 +3098,15 @@
+     let valid_indices := range_sq \ corners
+     valid_indices.card = k^2 + 2 * k - 3 := by
+   intro kz range_sq corners valid_indices
++  have : (kz + 1 - 0).toNat = k + 1 := by dsimp [kz]; simp
+   have h_total : range_sq.card = (k + 1) * (k + 1) := by
+     dsimp [range_sq]
+     rw [Finset.card_product]
+     simp only [Int.card_Icc]
+-    have : (kz + 1 - 0).toNat = k + 1 := by dsimp [kz]; simp
+     rw [this]
++  have h_ne : kz ≠ 0 := by dsimp [kz]; lia
+   have h_corners : corners.card = 4 := by
+     dsimp [corners]
+-    have h_ne : kz ≠ 0 := by dsimp [kz]; lia
+     repeat rw [card_insert_of_notMem] <;> try (simp [Prod.mk.injEq]; lia)
+     rw [card_singleton]
+   have h_subset : corners ⊆ range_sq := by
+@@ -3121,22 +3129,23 @@
+   rw [Int.modEq_iff_dvd] at h_equiv
+   let diff : ℤ := (b : ℤ) - (a : ℤ)
+   change M ∣ diff at h_equiv
++  have h_le : ∀ (h_ne : ¬diff = 0) (h_dvd_abs : M ∣ |diff|), M ≤ |diff| := by
++    intro h_ne h_dvd_abs
++    exact Int.le_of_dvd (abs_pos.mpr h_ne) h_dvd_abs
++  have h_dvd_abs_h1 : M ∣ |diff| := by rw [dvd_abs]; exact h_equiv
++  have hb : (b : ℤ) < k^2 := by rw [pow_two]; exact Int.ofNat_lt.mpr b.isLt
++  have ha : (a : ℤ) < k^2 := by rw [pow_two]; exact Int.ofNat_lt.mpr a.isLt
++  have h_abs_lt : |diff| < M := by
++    rw [abs_sub_lt_iff]
++    constructor
++    · calc (b : ℤ) - a
++        _ < (k:ℤ)^2 - 0 := by linarith [Int.natCast_nonneg b]
++        _ < M           := by lia
++    · calc (a : ℤ) - b
++        _ < (k:ℤ)^2 - 0 := by linarith [Int.natCast_nonneg a]
++        _ < M          := by lia
+   have h_diff_zero : diff = 0 := by
+     by_contra h_ne
+-    have h_abs_lt : |diff| < M := by
+-      rw [abs_sub_lt_iff]
+-      have ha : (a : ℤ) < k^2 := by rw [pow_two]; exact Int.ofNat_lt.mpr a.isLt
+-      have hb : (b : ℤ) < k^2 := by rw [pow_two]; exact Int.ofNat_lt.mpr b.isLt
+-      constructor
+-      · calc (b : ℤ) - a
+-          _ < (k:ℤ)^2 - 0 := by linarith [Int.natCast_nonneg b]
+-          _ < M           := by lia
+-      · calc (a : ℤ) - b
+-          _ < (k:ℤ)^2 - 0 := by linarith [Int.natCast_nonneg a]
+-          _ < M          := by lia
+-    have h_dvd_abs : M ∣ |diff| := by rw [dvd_abs]; exact h_equiv
+-    have h_le : M ≤ |diff| :=
+-      Int.le_of_dvd (abs_pos.mpr h_ne) h_dvd_abs
+     lia
+   omega
+ 
+@@ -3353,8 +3362,8 @@
+   have h_in_M : p ∈ M_st k s t := by
+     simp [M_st]; exact ⟨hp_white, rfl, rfl⟩
+   let kz : ℤ := k
++  have h_kk_ge_4 : 4 ≤ k * k := Nat.mul_le_mul hk hk
+   have h_pos : 0 < kz * kz - 1 := by
+-    have h_kk_ge_4 : 4 ≤ k * k := Nat.mul_le_mul hk hk
+     linarith
+   let valid_indices := (Finset.Icc 0 kz ×ˢ Finset.Icc 0 kz) \ {(0, 0), (kz, 0), (0, kz), (kz, kz)}
+   have h_idx_valid : (s, t) ∈ valid_indices := by
+@@ -3415,8 +3424,8 @@
+       rw [h_some'] at h_res
+       rw [mem_matilda_iff_mem_M_st h_res] at h_mem_p'
+       rw [mem_M_st_iff_fiber] at h_mem_p'
++      have h_f_p : f p = (s, t) := rfl
+       have h_idx_match : (s, t) = idx' := by
+-        have h_f_p : f p = (s, t) := rfl
+         rw [← h_f_p]
+         exact h_mem_p'.left
+       rw [← h_idx_match] at h_res

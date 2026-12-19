@@ -1,0 +1,550 @@
+--- a/Analysis/MeasureTheory/Section_1_3_5.lean
++++ b/Analysis/MeasureTheory/Section_1_3_5.lean
+@@ -170,8 +170,7 @@
+             rw [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral]
+             exact le_sSup ⟨g_neg, hg_neg, fun x => ⟨hg_neg_le x, rfl⟩⟩
+         _ < ⊤ := hf_neg.2
+-  have hg_ai : RealAbsolutelyIntegrable g := by
+-    rw [hg_def]; exact RealAbsolutelyIntegrable.sub hh_pos_ai hh_neg_ai
++  have hg_ai : RealAbsolutelyIntegrable g := by grind [_root_.RealAbsolutelyIntegrable.sub]
+   -- Step 5: Show the norm bound PreL1.norm (f - g) ≤ ε
+   refine ⟨g, hg_simple, hg_ai, ?_⟩
+   show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
+@@ -285,19 +284,17 @@
+             rw [← EReal.coe_add]; congr 1; linarith]
+           abel
+   -- Lower bound from monotonicity + additivity
+-  have h_lower : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤
+-      UnsignedLebesgueIntegral (EReal.abs_fun f) := by
+-    calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C
++  have h_lower_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C
+         ≤ UnsignedLebesgueIntegral (EReal.abs_fun (f - g) + (g_pos + g_neg)) := by
+-          rw [h_add_lhs]
+-      _ ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := h_mono
++    rw [h_add_lhs]
++  have h_lower_2 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g) + (g_pos + g_neg)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := h_mono
++  have h_lower : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
++    exact Trans.trans h_lower_1 h_lower_2
+   -- Combine and cancel C
+   have h_combined : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) + C ≤ C + (ε : EReal) :=
+     le_trans h_lower h_upper
+   have hC_real : C = (C.toReal : EReal) := (EReal.coe_toReal hC_ne_top hC_ne_bot).symm
+-  rw [hC_real] at h_combined
+-  rw [add_comm (↑C.toReal : EReal) (↑ε : EReal)] at h_combined
+-  exact (EReal.addLECancellable_coe C.toReal).add_le_add_iff_right.mp h_combined
++  grind [_root_.AddLECancellable.add_le_add_iff_right, _root_.EReal.addLECancellable_coe, _root_.add_comm]
+ 
+ /-- Theorem 1.3.20(i) Approximation of $L^1$ functions by simple functions (complex case) -/
+ theorem ComplexAbsolutelyIntegrable.approx_by_simple {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf : ComplexAbsolutelyIntegrable f)
+@@ -313,72 +310,98 @@
+   -- Construct complex approximation g = ↑g_re + I • ↑g_im
+   set g : EuclideanSpace' d → ℂ :=
+     Real.complex_fun g_re + Complex.I • Real.complex_fun g_im with hg_def
+-  have hg_re_eq : Complex.re_fun g = g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hg_im_eq : Complex.im_fun g = g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_re_eq_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun g x = g_re x := by
++    intro x
++    simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
++Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++  have hg_re_eq : Complex.re_fun g = g_re := by grind
++  have hg_im_eq_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun g x = g_im x := by
++    intro x
++    simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
++Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_im_eq : Complex.im_fun g = g_im := by grind
++  have hg_simple_2 : ComplexSimpleFunction (Real.complex_fun g_re) := RealSimpleFunction.toComplex g_re hg_re_simple
++  have hg_simple_1 : ComplexSimpleFunction (Complex.I • Real.complex_fun g_im) := ComplexSimpleFunction.smul (RealSimpleFunction.toComplex g_im hg_im_simple) Complex.I
+   have hg_simple : ComplexSimpleFunction g :=
+     ComplexSimpleFunction.add
+-      (RealSimpleFunction.toComplex g_re hg_re_simple)
+-      (ComplexSimpleFunction.smul (RealSimpleFunction.toComplex g_im hg_im_simple) Complex.I)
+-  have hg_ai : ComplexAbsolutelyIntegrable g := by
+-    apply (ComplexAbsolutelyIntegrable.iff g).mpr
+-    exact ⟨hg_re_eq ▸ hg_re_ai, hg_im_eq ▸ hg_im_ai⟩
+-  refine ⟨g, hg_simple, hg_ai, ?_⟩
+-  -- Norm bound: PreL1.norm (f - g) ≤ ε
+-  show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
+-  -- Re/Im of f - g
+-  have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
+-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
+-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
+-  -- Pointwise: |f-g| ≤ |Re(f-g)| + |Im(f-g)|
+-  have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
+-      (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
+-    fun x => by
+-      simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
+-      rw [← EReal.coe_add]
+-      exact EReal.coe_le_coe_iff.mpr (by
+-        calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
+-            Complex.norm_le_abs_re_add_abs_im _
+-          _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
+-  -- Measurability
+-  have hfg_ai := hf.sub hg_ai
+-  have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
+-  have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
+-  -- Monotonicity: ∫|f-g| ≤ ∫(|Re(f-g)| + |Im(f-g)|)
+-  have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-                                EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.mono hfg_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1) (AlmostAlways.ofAlways h_bound)
+-  -- Additivity: ∫(|Re(f-g)| + |Im(f-g)|) = ∫|Re(f-g)| + ∫|Im(f-g)|
+-  have h_add : UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-      EReal.abs_fun (Complex.im_fun (f - g))) =
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.add hfg_re_ai.abs.1 hfg_im_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1)
+-  rw [h_add] at h_mono
+-  -- Rewrite using hfg_re, hfg_im to connect to PreL1.norm
+-  rw [show EReal.abs_fun (Complex.re_fun (f - g)) =
+-        EReal.abs_fun (Complex.re_fun f - g_re) from by rw [hfg_re],
+-      show EReal.abs_fun (Complex.im_fun (f - g)) =
+-        EReal.abs_fun (Complex.im_fun f - g_im) from by rw [hfg_im]] at h_mono
+-  -- Combine: ≤ ε/2 + ε/2 = ε
+-  calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
+-      ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
+-        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
+-    _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
+-    _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++      hg_simple_2
++      hg_simple_1
++  have hg_ai : ComplexAbsolutelyIntegrable g := by grind [ComplexAbsolutelyIntegrable.iff]
++  have s_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ ↑ε := by
++    intro h_mono
++    calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
++        ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
++          UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
++      _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
++      _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have h_add : ∀ (h_add_3 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)))) (h_add_2 : UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g)))) (h_add_1 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))), UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++        EReal.abs_fun (Complex.im_fun (f - g))) =
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_add_3 h_add_2 h_add_1
++    exact LowerUnsignedLebesgueIntegral.add h_add_3 h_add_2
++      h_add_1
++  have h_add_1_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_add_2_h1 : ∀ (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_im_ai
++    exact hfg_im_ai.abs.1
++  have h_add_3_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g))) := by
++    intro hfg_re_ai
++    exact hfg_re_ai.abs.1
++  have h_mono_h1 : ∀ (h_mono_3 : UnsignedMeasurable (EReal.abs_fun (f - g))) (h_mono_2 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))) (h_mono_1 : AlmostAlways fun x =>
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++                                  EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_mono_3 h_mono_2 h_mono_1
++    exact LowerUnsignedLebesgueIntegral.mono h_mono_3
++      h_mono_2 h_mono_1
++  have h_mono_1_h1 : ∀ (h_bound : ∀ (x : EuclideanSpace' d),
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), AlmostAlways fun x => EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x := by
++    intro h_bound
++    exact AlmostAlways.ofAlways h_bound
++  have h_mono_2_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_mono_3_h1 : ∀ (hfg_ai : ComplexAbsolutelyIntegrable (f - g)), UnsignedMeasurable (EReal.abs_fun (f - g)) := by
++    intro hfg_ai
++    exact hfg_ai.abs.1
++  have s_2 : PreL1.norm (f - g) ≤ ↑ε := by
++    show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
++    -- Re/Im of f - g
++    have hfg_re_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun (f - g) x = (Complex.re_fun f - g_re) x := by
++      intro x
++      simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
++  Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++    have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by grind
++    have hfg_im_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun (f - g) x = (Complex.im_fun f - g_im) x := by
++      intro x
++      simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
++  Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++    have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by grind
++    -- Pointwise: |f-g| ≤ |Re(f-g)| + |Im(f-g)|
++    have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
++        (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
++      fun x => by
++        simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
++        rw [← EReal.coe_add]
++        exact EReal.coe_le_coe_iff.mpr (by
++          calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
++              Complex.norm_le_abs_re_add_abs_im _
++            _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
++    -- Measurability
++    have hfg_ai := hf.sub hg_ai
++    have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
++    have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
++    -- Monotonicity: ∫|f-g| ≤ ∫(|Re(f-g)| + |Im(f-g)|)
++    -- Additivity: ∫(|Re(f-g)| + |Im(f-g)|) = ∫|Re(f-g)| + ∫|Im(f-g)|
++    grind
++  grind
+ 
+ def ComplexStepFunction {d:ℕ} (f: EuclideanSpace' d → ℂ) : Prop :=
+   ∃ (S: Finset (Box d)) (c: S → ℂ), f = ∑ B, (c B • Complex.indicator (B.val.toSet))
+@@ -911,10 +934,14 @@
+   obtain ⟨g₁, hg₁_simple, hg₁_ai, hg₁_norm⟩ := hf.approx_by_simple (ε / 2) hε2
+   obtain ⟨g₂, hg₂_step, hg₂_ai, hg₂_norm⟩ :=
+     RealSimpleFunction.approx_by_step_aux hg₁_simple hg₁_ai (ε / 2) hε2
+-  refine ⟨g₂, hg₂_step, hg₂_ai, ?_⟩
+   have h_combined := PreL1.norm_sub_le_add (hf.sub hg₁_ai) (hg₁_ai.sub hg₂_ai) hg₁_norm hg₂_norm
+-  calc PreL1.norm (f - g₂) ≤ ↑(ε / 2) + ↑(ε / 2) := h_combined
+-    _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have s_1_1 : PreL1.norm (f - g₂) ≤ ↑(ε / 2) + ↑(ε / 2) := h_combined
++  have s_1_2_1 : ε / 2 + ε / 2 = ε := by
++    linarith
++  have s_1_2 : ↑(ε / 2) + ↑(ε / 2) = (ε : EReal) := by grind [EReal.coe_add]
++  have s_1 : PreL1.norm (f - g₂) ≤ ↑ε := by
++    exact Trans.trans s_1_1 s_1_2
++  grind
+ 
+ theorem ComplexAbsolutelyIntegrable.approx_by_step {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf : ComplexAbsolutelyIntegrable f)
+   (ε : ℝ) (hε : 0 < ε) :
+@@ -929,67 +956,95 @@
+   -- Construct complex approximation g = ↑g_re + I • ↑g_im
+   set g : EuclideanSpace' d → ℂ :=
+     Real.complex_fun g_re + Complex.I • Real.complex_fun g_im with hg_def
+-  have hg_re_eq : Complex.re_fun g = g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hg_im_eq : Complex.im_fun g = g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_re_eq_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun g x = g_re x := by
++    intro x
++    simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
++Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++  have hg_re_eq : Complex.re_fun g = g_re := by grind
++  have hg_im_eq_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun g x = g_im x := by
++    intro x
++    simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
++Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_im_eq : Complex.im_fun g = g_im := by grind
+   -- g is a complex step function
++  have hg_step_2 : ComplexStepFunction (Real.complex_fun g_re) := RealStepFunction.toComplexStep hg_re_step
++  have hg_step_1 : ComplexStepFunction (Complex.I • Real.complex_fun g_im) := ComplexStepFunction.smul (RealStepFunction.toComplexStep hg_im_step) Complex.I
+   have hg_step : ComplexStepFunction g :=
+     ComplexStepFunction.add
+-      (RealStepFunction.toComplexStep hg_re_step)
+-      (ComplexStepFunction.smul (RealStepFunction.toComplexStep hg_im_step) Complex.I)
++      hg_step_2
++      hg_step_1
+   -- g is absolutely integrable
+-  have hg_ai : ComplexAbsolutelyIntegrable g := by
+-    apply (ComplexAbsolutelyIntegrable.iff g).mpr
+-    exact ⟨hg_re_eq ▸ hg_re_ai, hg_im_eq ▸ hg_im_ai⟩
+-  refine ⟨g, hg_step, hg_ai, ?_⟩
+-  -- Norm bound: PreL1.norm (f - g) ≤ ε
+-  show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
+-  have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
+-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
+-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
+-  have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
+-      (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
+-    fun x => by
+-      simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
+-      rw [← EReal.coe_add]
+-      exact EReal.coe_le_coe_iff.mpr (by
+-        calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
+-            Complex.norm_le_abs_re_add_abs_im _
+-          _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
+-  have hfg_ai := hf.sub hg_ai
+-  have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
+-  have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
+-  have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-                                EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.mono hfg_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1) (AlmostAlways.ofAlways h_bound)
+-  have h_add : UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-      EReal.abs_fun (Complex.im_fun (f - g))) =
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.add hfg_re_ai.abs.1 hfg_im_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1)
+-  rw [h_add] at h_mono
+-  rw [show EReal.abs_fun (Complex.re_fun (f - g)) =
+-        EReal.abs_fun (Complex.re_fun f - g_re) from by rw [hfg_re],
+-      show EReal.abs_fun (Complex.im_fun (f - g)) =
+-        EReal.abs_fun (Complex.im_fun f - g_im) from by rw [hfg_im]] at h_mono
+-  calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
+-      ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
+-        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
+-    _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
+-    _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have hg_ai : ComplexAbsolutelyIntegrable g := by grind [ComplexAbsolutelyIntegrable.iff]
++  have s_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ ↑ε := by
++    intro h_mono
++    calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
++        ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
++          UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
++      _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
++      _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have h_add : ∀ (h_add_3 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)))) (h_add_2 : UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g)))) (h_add_1 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))), UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++        EReal.abs_fun (Complex.im_fun (f - g))) =
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_add_3 h_add_2 h_add_1
++    exact LowerUnsignedLebesgueIntegral.add h_add_3 h_add_2
++      h_add_1
++  have h_add_1_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_add_2_h1 : ∀ (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_im_ai
++    exact hfg_im_ai.abs.1
++  have h_add_3_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g))) := by
++    intro hfg_re_ai
++    exact hfg_re_ai.abs.1
++  have h_mono_h1 : ∀ (h_mono_3 : UnsignedMeasurable (EReal.abs_fun (f - g))) (h_mono_2 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))) (h_mono_1 : AlmostAlways fun x =>
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++                                  EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_mono_3 h_mono_2 h_mono_1
++    exact LowerUnsignedLebesgueIntegral.mono h_mono_3
++      h_mono_2 h_mono_1
++  have h_mono_1_h1 : ∀ (h_bound : ∀ (x : EuclideanSpace' d),
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), AlmostAlways fun x => EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x := by
++    intro h_bound
++    exact AlmostAlways.ofAlways h_bound
++  have h_mono_2_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_mono_3_h1 : ∀ (hfg_ai : ComplexAbsolutelyIntegrable (f - g)), UnsignedMeasurable (EReal.abs_fun (f - g)) := by
++    intro hfg_ai
++    exact hfg_ai.abs.1
++  have s_2 : PreL1.norm (f - g) ≤ ↑ε := by
++    show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
++    have hfg_re_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun (f - g) x = (Complex.re_fun f - g_re) x := by
++      intro x
++      simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
++  Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++    have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by grind
++    have hfg_im_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun (f - g) x = (Complex.im_fun f - g_im) x := by
++      intro x
++      simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
++  Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++    have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by grind
++    have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
++        (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
++      fun x => by
++        simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
++        rw [← EReal.coe_add]
++        exact EReal.coe_le_coe_iff.mpr (by
++          calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
++              Complex.norm_le_abs_re_add_abs_im _
++            _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
++    have hfg_ai := hf.sub hg_ai
++    have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
++    have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
++    grind
++  grind
+ 
+ def CompactlySupported {X Y:Type*} [TopologicalSpace X] [Zero Y] (f: X → Y) : Prop :=
+   ∃ (K: Set X), IsCompact K ∧ ∀ x, x ∉ K → f x = 0
+@@ -1371,10 +1426,14 @@
+   obtain ⟨g, hg_cont, hg_cs, hg_ai, hg_norm⟩ :=
+     RealStepFunction.approx_by_continuous_compact_aux hh_step hh_ai (ε / 2) hε2
+   -- Step 5: combine via triangle inequality
+-  refine ⟨g, hg_cont, hg_cs, ?_⟩
+   have h_combined := PreL1.norm_sub_le_add (hf.sub hh_ai) (hh_ai.sub hg_ai) hh_norm hg_norm
+-  calc PreL1.norm (f - g) ≤ ↑(ε / 2) + ↑(ε / 2) := h_combined
+-    _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have s_1_1 : PreL1.norm (f - g) ≤ ↑(ε / 2) + ↑(ε / 2) := h_combined
++  have s_1_2_1 : ε / 2 + ε / 2 = ε := by
++    linarith
++  have s_1_2 : ↑(ε / 2) + ↑(ε / 2) = (ε : EReal) := by grind [EReal.coe_add]
++  have s_1 : PreL1.norm (f - g) ≤ ↑ε := by
++    exact Trans.trans s_1_1 s_1_2
++  grind
+ 
+ theorem ComplexAbsolutelyIntegrable.approx_by_continuous_compact {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf : ComplexAbsolutelyIntegrable f)
+   (ε : ℝ) (hε : 0 < ε) :
+@@ -1409,19 +1468,24 @@
+   -- Construct complex approximation g = ↑g_re + I • ↑g_im
+   set g : EuclideanSpace' d → ℂ :=
+     Real.complex_fun g_re + Complex.I • Real.complex_fun g_im with hg_def
+-  have hg_re_eq : Complex.re_fun g = g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hg_im_eq : Complex.im_fun g = g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+-      Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+-      Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_re_eq_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun g x = g_re x := by
++    intro x
++    simp only [Complex.re_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
++Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++  have hg_re_eq : Complex.re_fun g = g_re := by grind
++  have hg_im_eq_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun g x = g_im x := by
++    intro x
++    simp only [Complex.im_fun, hg_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
++Real.complex_fun, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
++Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++  have hg_im_eq : Complex.im_fun g = g_im := by grind
+   -- g is continuous
+-  have hg_cont : Continuous g := by
+-    apply Continuous.add
+-    · exact Complex.continuous_ofReal.comp hg_re_cont
+-    · exact continuous_const.mul (Complex.continuous_ofReal.comp hg_im_cont)
++  have hg_cont_1 : Continuous (Real.complex_fun g_re) := by
++    exact Complex.continuous_ofReal.comp hg_re_cont
++  have hg_cont_2 : Continuous (Complex.I • Real.complex_fun g_im) := by
++    exact continuous_const.mul (Complex.continuous_ofReal.comp hg_im_cont)
++  have hg_cont : Continuous g := by grind [Continuous.add]
+   -- g is compactly supported
+   have hg_cs : CompactlySupported g := by
+     obtain ⟨K_re, hK_re_compact, hK_re_supp⟩ := hg_re_cs
+@@ -1432,53 +1496,75 @@
+     rw [hK_re_supp x hx.1, hK_im_supp x hx.2]
+     simp
+   -- g is absolutely integrable
+-  have hg_ai : ComplexAbsolutelyIntegrable g := by
+-    apply (ComplexAbsolutelyIntegrable.iff g).mpr
+-    exact ⟨hg_re_eq ▸ hg_re_ai, hg_im_eq ▸ hg_im_ai⟩
+-  refine ⟨g, hg_cont, hg_cs, ?_⟩
+-  -- Norm bound: PreL1.norm (f - g) ≤ ε
+-  show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
+-  have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by
+-    ext x; simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
+-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
+-  have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by
+-    ext x; simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+-      smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
+-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
+-  have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
+-      (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
+-    fun x => by
+-      simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
+-      rw [← EReal.coe_add]
+-      exact EReal.coe_le_coe_iff.mpr (by
+-        calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
+-            Complex.norm_le_abs_re_add_abs_im _
+-          _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
+-  have hfg_ai := hf.sub hg_ai
+-  have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
+-  have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
+-  have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-                                EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.mono hfg_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1) (AlmostAlways.ofAlways h_bound)
+-  have h_add : UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
+-      EReal.abs_fun (Complex.im_fun (f - g))) =
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
+-      UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) :=
+-    LowerUnsignedLebesgueIntegral.add hfg_re_ai.abs.1 hfg_im_ai.abs.1
+-      (hfg_re_ai.abs.1.add hfg_im_ai.abs.1)
+-  rw [h_add] at h_mono
+-  rw [show EReal.abs_fun (Complex.re_fun (f - g)) =
+-        EReal.abs_fun (Complex.re_fun f - g_re) from by rw [hfg_re],
+-      show EReal.abs_fun (Complex.im_fun (f - g)) =
+-        EReal.abs_fun (Complex.im_fun f - g_im) from by rw [hfg_im]] at h_mono
+-  calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
+-      ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
+-        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
+-    _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
+-    _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have hg_ai : ComplexAbsolutelyIntegrable g := by grind [ComplexAbsolutelyIntegrable.iff]
++  have s_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ ↑ε := by
++    intro h_mono
++    calc UnsignedLebesgueIntegral (EReal.abs_fun (f - g))
++        ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f - g_re)) +
++          UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f - g_im)) := h_mono
++      _ ≤ (↑(ε / 2) : EReal) + (↑(ε / 2) : EReal) := add_le_add hg_re_norm hg_im_norm
++      _ = (ε : EReal) := by rw [← EReal.coe_add]; congr 1; linarith
++  have h_add : ∀ (h_add_3 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)))) (h_add_2 : UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g)))) (h_add_1 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))), UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++        EReal.abs_fun (Complex.im_fun (f - g))) =
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g))) +
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_add_3 h_add_2 h_add_1
++    exact LowerUnsignedLebesgueIntegral.add h_add_3 h_add_2
++      h_add_1
++  have h_add_1_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_add_2_h1 : ∀ (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_im_ai
++    exact hfg_im_ai.abs.1
++  have h_add_3_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g))) := by
++    intro hfg_re_ai
++    exact hfg_re_ai.abs.1
++  have h_mono_h1 : ∀ (h_mono_3 : UnsignedMeasurable (EReal.abs_fun (f - g))) (h_mono_2 : UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g)))) (h_mono_1 : AlmostAlways fun x =>
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤
++        UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun (f - g)) +
++                                  EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro h_mono_3 h_mono_2 h_mono_1
++    exact LowerUnsignedLebesgueIntegral.mono h_mono_3
++      h_mono_2 h_mono_1
++  have h_mono_1_h1 : ∀ (h_bound : ∀ (x : EuclideanSpace' d),
++  EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x), AlmostAlways fun x => EReal.abs_fun (f - g) x ≤ (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x := by
++    intro h_bound
++    exact AlmostAlways.ofAlways h_bound
++  have h_mono_2_h1 : ∀ (hfg_re_ai : RealAbsolutelyIntegrable (Complex.re_fun (f - g))) (hfg_im_ai : RealAbsolutelyIntegrable (Complex.im_fun (f - g))), UnsignedMeasurable (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) := by
++    intro hfg_re_ai hfg_im_ai
++    exact hfg_re_ai.abs.1.add hfg_im_ai.abs.1
++  have h_mono_3_h1 : ∀ (hfg_ai : ComplexAbsolutelyIntegrable (f - g)), UnsignedMeasurable (EReal.abs_fun (f - g)) := by
++    intro hfg_ai
++    exact hfg_ai.abs.1
++  have s_2 : PreL1.norm (f - g) ≤ ↑ε := by
++    show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≤ (ε : EReal)
++    have hfg_re_1 : ∀ (x : EuclideanSpace' d), Complex.re_fun (f - g) x = (Complex.re_fun f - g_re) x := by
++      intro x
++      simp only [Complex.re_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
++  Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im]; ring
++    have hfg_re : Complex.re_fun (f - g) = Complex.re_fun f - g_re := by grind
++    have hfg_im_1 : ∀ (x : EuclideanSpace' d), Complex.im_fun (f - g) x = (Complex.im_fun f - g_im) x := by
++      intro x
++      simp only [Complex.im_fun, hg_def, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
++  smul_eq_mul, Real.complex_fun, Complex.sub_im, Complex.add_im, Complex.ofReal_im,
++  Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re]; ring
++    have hfg_im : Complex.im_fun (f - g) = Complex.im_fun f - g_im := by grind
++    have h_bound : ∀ x, EReal.abs_fun (f - g) x ≤
++        (EReal.abs_fun (Complex.re_fun (f - g)) + EReal.abs_fun (Complex.im_fun (f - g))) x :=
++      fun x => by
++        simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
++        rw [← EReal.coe_add]
++        exact EReal.coe_le_coe_iff.mpr (by
++          calc ‖(f - g) x‖ ≤ |((f - g) x).re| + |((f - g) x).im| :=
++              Complex.norm_le_abs_re_add_abs_im _
++            _ = ‖((f - g) x).re‖ + ‖((f - g) x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs])
++    have hfg_ai := hf.sub hg_ai
++    have hfg_re_ai := ComplexAbsolutelyIntegrable.re (f - g) hfg_ai
++    have hfg_im_ai := ComplexAbsolutelyIntegrable.im (f - g) hfg_ai
++    grind
++  grind
+ 
+ def UniformlyConvergesTo {X Y:Type*} [PseudoMetricSpace Y] (f: ℕ → X → Y) (g: X → Y) : Prop := ∀ ε>0, ∃ N, ∀ n ≥ N, ∀ x, dist (f n x) (g x) ≤ ε
+ 

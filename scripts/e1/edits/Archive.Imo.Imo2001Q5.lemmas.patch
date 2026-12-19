@@ -1,0 +1,10 @@
+--- a/Archive/Imo/Imo2001Q5.lean
++++ b/Archive/Imo/Imo2001Q5.lean
+@@ -223,7 +223,6 @@
+     rw [← eq_div_iff_mul_eq two_ne_zero, ← Real.cos_pi_div_three] at h
+     apply Real.injOn_cos ⟨s.x_pos.le, by bx⟩ ⟨by positivity, by bound⟩ at h
+     exact s.x_lt_pi_div_three.ne h
+-  have notleft : Real.cos (2 * y) * 2 ≠ 1 := by grind
+   have s_1_1 : Real.cos (3 * y + π / 6) = Real.cos (π / 2) → y = π / 9 := by
+     intro iden
+     apply Real.injOn_cos ⟨by unfold y; bx, by unfold y; bx⟩ ⟨by positivity, by bound⟩ at iden

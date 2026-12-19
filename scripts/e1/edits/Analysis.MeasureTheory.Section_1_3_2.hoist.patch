@@ -1,0 +1,396 @@
+--- a/Analysis/MeasureTheory/Section_1_3_2.lean
++++ b/Analysis/MeasureTheory/Section_1_3_2.lean
+@@ -1930,12 +1930,12 @@
+     ⌊2 * z⌋₊ ≥ 2 * ⌊z⌋₊ + 1 := by
+   have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := (Nat.div_add_mod _ _).symm
+   rw [hodd] at h_decomp
++  have hfloor := Nat.floor_le hz
++  have h1 : (2 * ⌊z⌋₊ : ℕ) ≤ ⌊2 * z⌋₊ := by
++    apply Nat.le_floor
++    simp only [Nat.cast_mul, Nat.cast_ofNat]
++    linarith
+   have h_div : ⌊2 * z⌋₊ / 2 ≥ ⌊z⌋₊ := by
+-    have h1 : (2 * ⌊z⌋₊ : ℕ) ≤ ⌊2 * z⌋₊ := by
+-      have hfloor := Nat.floor_le hz
+-      apply Nat.le_floor
+-      simp only [Nat.cast_mul, Nat.cast_ofNat]
+-      linarith
+     rw [mul_comm] at h1
+     exact (Nat.le_div_iff_mul_le (by norm_num : 0 < 2)).mpr h1
+   omega
+@@ -1945,14 +1945,20 @@
+     ⌊2 * z⌋₊ ≤ 2 * ⌊z⌋₊ := by
+   have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := (Nat.div_add_mod _ _).symm
+   rw [heven, add_zero] at h_decomp
++  have h5 : ∀ (this : z < ↑⌊z⌋₊ + 1) (h3 : ↑⌊2 * z⌋₊ ≤ 2 * z), (⌊2 * z⌋₊ : ℝ) < 2 * ⌊z⌋₊ + 2 := by
++    intro this h3
++    linarith
++  have h4 : ∀ (h2 : 2 * z < 2 * (↑⌊z⌋₊ + 1)) (h3 : ↑⌊2 * z⌋₊ ≤ 2 * z), (⌊2 * z⌋₊ : ℝ) < 2 * (↑⌊z⌋₊ + 1) := by
++    intro h2 h3
++    exact lt_of_le_of_lt h3 h2
++  have h3_h1 : (⌊2 * z⌋₊ : ℝ) ≤ 2 * z := Nat.floor_le (mul_nonneg (by norm_num) hz)
++  have h2_h1 : ∀ (this : z < ↑⌊z⌋₊ + 1), 2 * z < 2 * (⌊z⌋₊ + 1) := by
++    intro this
++    linarith
++  have h1 : ⌊2 * z⌋₊ < 2 * (⌊z⌋₊ + 1) := by
++    have := Nat.lt_floor_add_one z
++    exact_mod_cast (h5 this h3_h1)
+   have h_div : ⌊2 * z⌋₊ / 2 ≤ ⌊z⌋₊ := by
+-    have h1 : ⌊2 * z⌋₊ < 2 * (⌊z⌋₊ + 1) := by
+-      have := Nat.lt_floor_add_one z
+-      have h2 : 2 * z < 2 * (⌊z⌋₊ + 1) := by linarith
+-      have h3 : (⌊2 * z⌋₊ : ℝ) ≤ 2 * z := Nat.floor_le (mul_nonneg (by norm_num) hz)
+-      have h4 : (⌊2 * z⌋₊ : ℝ) < 2 * (↑⌊z⌋₊ + 1) := lt_of_le_of_lt h3 h2
+-      have h5 : (⌊2 * z⌋₊ : ℝ) < 2 * ⌊z⌋₊ + 2 := by linarith
+-      exact_mod_cast h5
+     omega
+   omega
+ 
+@@ -1964,37 +1970,45 @@
+   · have hyodd := h_mod ▸ hxodd
+     have hx_ge := floor_two_mul_odd_ge hx hxodd
+     have hy_ge := floor_two_mul_odd_ge hy hyodd
++    have h4_h1 : ∀ (this : x < ↑⌊x⌋₊ + 1) (h3 : ↑⌊2 * x⌋₊ ≤ 2 * x), (⌊2 * x⌋₊ : ℝ) < 2 * ⌊x⌋₊ + 2 := by
++      intro this h3
++      linarith
++    have h3_h1 : (⌊2 * x⌋₊ : ℝ) ≤ 2 * x := Nat.floor_le (mul_nonneg (by norm_num) hx)
++    have h2_h1 : ∀ (this : x < ↑⌊x⌋₊ + 1), 2 * x < 2 * (⌊x⌋₊ + 1) := by
++      intro this
++      linarith
+     have hx_lt : ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := by
+       have := Nat.lt_floor_add_one x
+-      have h2 : 2 * x < 2 * (⌊x⌋₊ + 1) := by linarith
+-      have h3 : (⌊2 * x⌋₊ : ℝ) ≤ 2 * x := Nat.floor_le (mul_nonneg (by norm_num) hx)
+-      have h4 : (⌊2 * x⌋₊ : ℝ) < 2 * ⌊x⌋₊ + 2 := by linarith
+-      exact_mod_cast h4
++      exact_mod_cast (h4_h1 this h3_h1)
++    have h4_h1 : ∀ (this : y < ↑⌊y⌋₊ + 1) (h3 : ↑⌊2 * y⌋₊ ≤ 2 * y), (⌊2 * y⌋₊ : ℝ) < 2 * ⌊y⌋₊ + 2 := by
++      intro this h3
++      linarith
++    have h3_h1 : (⌊2 * y⌋₊ : ℝ) ≤ 2 * y := Nat.floor_le (mul_nonneg (by norm_num) hy)
++    have h2_h1 : ∀ (this : y < ↑⌊y⌋₊ + 1), 2 * y < 2 * (⌊y⌋₊ + 1) := by
++      intro this
++      linarith
+     have hy_lt : ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
+       have := Nat.lt_floor_add_one y
+-      have h2 : 2 * y < 2 * (⌊y⌋₊ + 1) := by linarith
+-      have h3 : (⌊2 * y⌋₊ : ℝ) ≤ 2 * y := Nat.floor_le (mul_nonneg (by norm_num) hy)
+-      have h4 : (⌊2 * y⌋₊ : ℝ) < 2 * ⌊y⌋₊ + 2 := by linarith
+-      exact_mod_cast h4
++      exact_mod_cast (h4_h1 this h3_h1)
+     omega
+   · have hxeven : ⌊2 * x⌋₊ % 2 = 0 := Nat.mod_two_eq_zero_or_one (⌊2 * x⌋₊) |>.resolve_right hxodd
+     have hyeven := h_mod ▸ hxeven
+     have hx_le := floor_two_mul_even_le hx hxeven
+     have hy_le := floor_two_mul_even_le hy hyeven
++    have hfloor_h1 := Nat.floor_le hx
++    have h1_h1 : (2 * ⌊x⌋₊ : ℕ) ≤ ⌊2 * x⌋₊ := by
++      apply Nat.le_floor
++      simp only [Nat.cast_mul, Nat.cast_ofNat]
++      linarith
+     have hx_ge : ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ := by
+-      have h1 : (2 * ⌊x⌋₊ : ℕ) ≤ ⌊2 * x⌋₊ := by
+-        have hfloor := Nat.floor_le hx
+-        apply Nat.le_floor
+-        simp only [Nat.cast_mul, Nat.cast_ofNat]
+-        linarith
+-      exact h1
++      exact h1_h1
++    have hfloor_h1 := Nat.floor_le hy
++    have h1_h1 : (2 * ⌊y⌋₊ : ℕ) ≤ ⌊2 * y⌋₊ := by
++      apply Nat.le_floor
++      simp only [Nat.cast_mul, Nat.cast_ofNat]
++      linarith
+     have hy_ge : ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ := by
+-      have h1 : (2 * ⌊y⌋₊ : ℕ) ≤ ⌊2 * y⌋₊ := by
+-        have hfloor := Nat.floor_le hy
+-        apply Nat.le_floor
+-        simp only [Nat.cast_mul, Nat.cast_ofNat]
+-        linarith
+-      exact h1
++      exact h1_h1
+     omega
+ 
+ namespace Remark_1_3_10
+@@ -2048,13 +2062,16 @@
+   have hinv_ge_one : 1 ≤ x⁻¹ := Bound.one_le_inv₀ hx_pos (le_of_lt hx_lt)
+   have h_pow_exists := exists_nat_pow_near hinv_ge_one (by norm_num : (1:ℝ) < 2)
+   obtain ⟨n, hn_le, hn_lt⟩ := h_pow_exists
++  have h2n_pos : (0:ℝ) < 2^n := by positivity
+   have h_pow_unbounded : ∃ j : ℕ, 1 ≤ (2:ℝ)^(j+1) * x := by
+     use n
+-    have h2n_pos : (0:ℝ) < 2^n := by positivity
+     calc (1:ℝ) = x⁻¹ * x := (inv_mul_cancel₀ (ne_of_gt hx_pos)).symm
+       _ ≤ (2:ℝ)^(n+1) * x := by nlinarith
+   let j := Nat.find h_pow_unbounded
+   have hj_ge : 1 ≤ (2:ℝ)^(j+1) * x := Nat.find_spec h_pow_unbounded
++  have hj_sub : ∀ (hj_pos : 0 < j), j - 1 + 1 = j := by
++    intro hj_pos
++    exact Nat.sub_add_cancel hj_pos
+   have hj_lt : (2:ℝ)^(j+1) * x < 2 := by
+     by_cases hj0 : j = 0
+     · simp only [hj0, zero_add, pow_one]
+@@ -2064,8 +2081,7 @@
+       have hj_pred : j - 1 < j := Nat.sub_lt hj_pos Nat.one_pos
+       have := Nat.find_min h_pow_unbounded hj_pred
+       simp only [not_le] at this
+-      have hj_sub : j - 1 + 1 = j := Nat.sub_add_cancel hj_pos
+-      rw [hj_sub] at this
++      rw [(hj_sub hj_pos)] at this
+       calc (2:ℝ)^(j+1) * x = 2 * ((2:ℝ)^j * x) := by rw [pow_succ]; ring
+         _ < 2 * 1 := by nlinarith
+         _ = 2 := by ring
+@@ -2166,29 +2182,32 @@
+     (hxy : x < y) :
+     ∃ k, binaryDigit x (k + 1) < binaryDigit y (k + 1) ∧
+          ∀ j < k, binaryDigit x (j + 1) = binaryDigit y (j + 1) := by
++  have hxy_eq : ∀ (h_close : ∀ (n : ℕ), |x - y| < 1 / 2 ^ n), x = y := by
++    intro h_close
++    by_contra hne
++    have hpos : 0 < |x - y| := abs_pos.mpr (sub_ne_zero.mpr hne)
++    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hpos (by norm_num : (1:ℝ)/2 < 1)
++    have := h_close n
++    have h1 : (1:ℝ) / 2^n = (1/2)^n := by simp [div_eq_mul_inv]
++    linarith
++  have h_close_h1 : ∀ (h_floor_eq : ∀ (n : ℕ), ⌊2 ^ n * x⌋₊ = ⌊2 ^ n * y⌋₊), ∀ n, |x - y| < (1:ℝ) / (2:ℝ)^n := by
++    intro h_floor_eq
++    intro n
++    have hx_bounds := binaryDigit_partial_sum_le hx n
++    have hx_bounds' := binaryDigit_partial_sum_lt x n
++    have hy_bounds := binaryDigit_partial_sum_le hy n
++    have hy_bounds' := binaryDigit_partial_sum_lt y n
++    rw [h_floor_eq n] at hx_bounds hx_bounds'
++    rw [abs_lt]
++    constructor <;> linarith
++  have h_floor_eq_h1 : ∀ (h_all_eq : ∀ (j : ℕ), binaryDigit x (j + 1) = binaryDigit y (j + 1)), ∀ n, ⌊(2:ℝ)^n * x⌋₊ = ⌊(2:ℝ)^n * y⌋₊ := by
++    intro h_all_eq
++    intro n
++    exact floor_eq_of_binaryDigit_eq hx hy (fun j _ => h_all_eq j)
+   have h_exists_diff : ∃ j, binaryDigit x (j + 1) ≠ binaryDigit y (j + 1) := by
+     by_contra h_all_eq
+     push Not at h_all_eq
+-    have h_floor_eq : ∀ n, ⌊(2:ℝ)^n * x⌋₊ = ⌊(2:ℝ)^n * y⌋₊ := by
+-      intro n
+-      exact floor_eq_of_binaryDigit_eq hx hy (fun j _ => h_all_eq j)
+-    have h_close : ∀ n, |x - y| < (1:ℝ) / (2:ℝ)^n := by
+-      intro n
+-      have hx_bounds := binaryDigit_partial_sum_le hx n
+-      have hx_bounds' := binaryDigit_partial_sum_lt x n
+-      have hy_bounds := binaryDigit_partial_sum_le hy n
+-      have hy_bounds' := binaryDigit_partial_sum_lt y n
+-      rw [h_floor_eq n] at hx_bounds hx_bounds'
+-      rw [abs_lt]
+-      constructor <;> linarith
+-    have hxy_eq : x = y := by
+-      by_contra hne
+-      have hpos : 0 < |x - y| := abs_pos.mpr (sub_ne_zero.mpr hne)
+-      obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hpos (by norm_num : (1:ℝ)/2 < 1)
+-      have := h_close n
+-      have h1 : (1:ℝ) / 2^n = (1/2)^n := by simp [div_eq_mul_inv]
+-      linarith
+-    exact absurd hxy_eq (ne_of_lt hxy)
++    exact absurd (hxy_eq (h_close_h1 (h_floor_eq_h1 h_all_eq))) (ne_of_lt hxy)
+   let k := Nat.find h_exists_diff
+   have hk_diff : binaryDigit x (k + 1) ≠ binaryDigit y (k + 1) := Nat.find_spec h_exists_diff
+   have hk_first : ∀ j < k, binaryDigit x (j + 1) = binaryDigit y (j + 1) := by
+@@ -2229,6 +2248,8 @@
+   have h_term_x : fx k = 0 := by simp only [fx, hbx_zero, Nat.cast_zero, mul_zero, zero_mul]
+   have h_term_y : fy k = (2:ℝ) * (1/3:ℝ)^(k + 1) := by
+     simp only [fy, hby_one, Nat.cast_one, mul_one]
++  have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
++  have h_h1 : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+   have h_tail_x : ∑' j, fx (k + 1 + j) ≤ (1/3:ℝ)^(k + 1) := by
+     calc ∑' j, fx (k + 1 + j)
+         = ∑' j, (2 * binaryDigit x (k + 1 + j + 1) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1) := rfl
+@@ -2243,10 +2264,8 @@
+               _ ≤ 2 * 1 * (1/3:ℝ)^(k + 1 + j + 1) := by nlinarith
+               _ = 2 * (1/3:ℝ)^(k + 1 + j + 1) := by ring
+           · exact (binaryToTernary_summable x).comp_injective (fun j₁ j₂ h => by omega)
+-          · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-            exact (h.mul_left 2).comp_injective (fun j₁ j₂ h => by omega)
++          · exact (h_h1.mul_left 2).comp_injective (fun j₁ j₂ h_h1 => by omega)
+       _ = (1/3:ℝ)^(k + 1) := by
+-          have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+           calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+               = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
+                 congr 1; ext j; rw [← pow_add]; ring_nf
+@@ -2319,6 +2338,8 @@
+       funext j; simp only [add_comm j (k + 1)]
+     rw [h_split_d, h_split_e, h_first_eq, hdk0, hek2] at heq
+     simp only [Nat.cast_zero, zero_mul, Nat.cast_ofNat] at heq
++    have h1_h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
++    have h_h1 : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+     have h_tail_d_bound : ∑' j, (d (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1) ≤ (1/3:ℝ)^(k + 1) := by
+       calc ∑' j, (d (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+           ≤ ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1) := by
+@@ -2330,16 +2351,14 @@
+               · simp only [hdj0, Nat.cast_zero, zero_mul]; positivity
+               · simp only [hdj2, Nat.cast_ofNat]; exact le_rfl
+             · exact hsum_d.comp_injective (fun _ _ h => by omega)
+-            · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-              exact (h.mul_left 2).comp_injective (fun _ _ h => by omega)
++            · exact (h_h1.mul_left 2).comp_injective (fun _ _ h_h1 => by omega)
+         _ = (1/3:ℝ)^(k + 1) := by
+-            have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+             calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+                 = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
+                   congr 1; ext j; rw [← pow_add]; ring_nf
+               _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by
+                   rw [← tsum_mul_left]; congr 1; ext j; ring
+-              _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1]
++              _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1_h1]
+               _ = (1/3:ℝ)^(k + 1) := by field_simp; ring
+     have h_tail_e_nonneg : 0 ≤ ∑' j, (e (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1) := by
+       apply tsum_nonneg; intro j; positivity
+@@ -2365,6 +2384,8 @@
+       funext j; simp only [add_comm j (k + 1)]
+     rw [h_split_d, h_split_e, h_first_eq, hdk2, hek0] at heq
+     simp only [Nat.cast_zero, zero_mul, Nat.cast_ofNat] at heq
++    have h1_h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
++    have h_h1 : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+     have h_tail_e_bound : ∑' j, (e (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1) ≤ (1/3:ℝ)^(k + 1) := by
+       calc ∑' j, (e (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+           ≤ ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1) := by
+@@ -2376,16 +2397,14 @@
+               · simp only [hej0, Nat.cast_zero, zero_mul]; positivity
+               · simp only [hej2, Nat.cast_ofNat]; exact le_rfl
+             · exact hsum_e.comp_injective (fun _ _ h => by omega)
+-            · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-              exact (h.mul_left 2).comp_injective (fun _ _ h => by omega)
++            · exact (h_h1.mul_left 2).comp_injective (fun _ _ h_h1 => by omega)
+         _ = (1/3:ℝ)^(k + 1) := by
+-            have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+             calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+                 = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
+                   congr 1; ext j; rw [← pow_add]; ring_nf
+               _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by
+                   rw [← tsum_mul_left]; congr 1; ext j; ring
+-              _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1]
++              _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1_h1]
+               _ = (1/3:ℝ)^(k + 1) := by field_simp; ring
+     have h_tail_d_nonneg : 0 ≤ ∑' j, (d (k + 1 + j) : ℝ) * (1/3:ℝ)^(k + 1 + j + 1) := by
+       apply tsum_nonneg; intro j; positivity
+@@ -2548,6 +2567,9 @@
+     field_simp; ring_nf; simp
+   have h_tail_nonneg : 0 ≤ ∑' j, (d (n + j) : ℝ) * (1/3:ℝ)^(n + j + 1) := by
+     apply tsum_nonneg; intro j; positivity
++  have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
++  have h_h1 : Summable (fun j : ℕ => (1/3:ℝ)^j) :=
++   summable_geometric_of_lt_one (by norm_num) (by norm_num)
+   have h_tail_bound : ∑' j, (d (n + j) : ℝ) * (1/3:ℝ)^(n + j + 1) ≤ (1/3:ℝ)^n := by
+     calc ∑' j, (d (n + j) : ℝ) * (1/3:ℝ)^(n + j + 1)
+         ≤ ∑' j, (2:ℝ) * (1/3:ℝ)^(n + j + 1) := by
+@@ -2559,11 +2581,8 @@
+             · simp only [hdj0, Nat.cast_zero, zero_mul]; positivity
+             · simp only [hdj2, Nat.cast_ofNat]; exact le_refl _
+           · exact hsum.comp_injective (fun _ _ h => by omega)
+-          · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) :=
+-              summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-            exact (h.mul_left 2).comp_injective (fun _ _ h => by omega)
++          · exact (h_h1.mul_left 2).comp_injective (fun _ _ h_h1 => by omega)
+       _ = (1/3:ℝ)^n := by
+-          have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+           calc ∑' j, (2:ℝ) * (1/3:ℝ)^(n + j + 1)
+               = ∑' j, (2:ℝ) * ((1/3:ℝ)^(n + 1) * (1/3:ℝ)^j) := by
+                 congr 1; ext j; rw [← pow_add]; ring_nf
+@@ -2848,6 +2867,15 @@
+   binaryToTernary_props.zero_set_countable
+ 
+ lemma f_lifted_zero_set_measurable : LebesgueMeasurable {x : EuclideanSpace' 1 | f_lifted x = 0} := by
++  have hx_eq_h1 : ∀ (x : EuclideanSpace' 1) (r : ℝ) (hrx : Real.equiv_EuclideanSpace' r = x), EuclideanSpace'.equiv_Real x = r := by
++    intro x r hrx
++    rw [← hrx]; exact EuclideanSpace'.equiv_Real.apply_symm_apply r
++  have hx_eq : ∀ (x : EuclideanSpace' 1) (r : ℝ) (hrx : Real.equiv_EuclideanSpace' r = x), EuclideanSpace'.equiv_Real x = r := by
++    intro x r hrx
++    rw [← hrx]; exact EuclideanSpace'.equiv_Real.apply_symm_apply r
++  have hbinary_eq : ∀ (x : EuclideanSpace' 1) (hbinary : binaryToTernary (EuclideanSpace'.equiv_Real x) ≤ 0) (hbinary_nonneg : 0 ≤ binaryToTernary (EuclideanSpace'.equiv_Real x)), binaryToTernary (EuclideanSpace'.equiv_Real x) = 0 := by
++    intro x hbinary hbinary_nonneg
++    exact le_antisymm hbinary hbinary_nonneg
+   have h_decomp : {x : EuclideanSpace' 1 | f_lifted x = 0} =
+       (Real.equiv_EuclideanSpace' '' (Set.Icc 0 1)ᶜ) ∪
+       (Real.equiv_EuclideanSpace' '' (Set.Icc 0 1 ∩ {x | binaryToTernary x = 0})) := by
+@@ -2864,14 +2892,12 @@
+         rw [hmax] at this
+         exact this
+       have hbinary_nonneg := binaryToTernary_props.nonneg (EuclideanSpace'.equiv_Real x)
+-      have hbinary_eq : binaryToTernary (EuclideanSpace'.equiv_Real x) = 0 :=
+-        le_antisymm hbinary hbinary_nonneg
+       by_cases h_in : EuclideanSpace'.equiv_Real x ∈ Set.Icc 0 1
+       · right
+         use EuclideanSpace'.equiv_Real x
+         simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
+         constructor
+-        · exact ⟨h_in, hbinary_eq⟩
++        · exact ⟨h_in, (hbinary_eq x hbinary hbinary_nonneg)⟩
+         · exact EuclideanSpace'.equiv_Real.symm_apply_apply x
+       · left
+         use EuclideanSpace'.equiv_Real x
+@@ -2880,13 +2906,9 @@
+     · intro h
+       rcases h with ⟨r, hr, hrx⟩ | ⟨r, ⟨hr_in, hr_zero⟩, hrx⟩
+       · simp only [f_lifted]
+-        have hx_eq : EuclideanSpace'.equiv_Real x = r := by
+-          rw [← hrx]; exact EuclideanSpace'.equiv_Real.apply_symm_apply r
+-        rw [hx_eq, binaryToTernary_props.zero_outside r hr]; simp
++        rw [(hx_eq x r hrx), binaryToTernary_props.zero_outside r hr]; simp
+       · simp only [f_lifted]
+-        have hx_eq : EuclideanSpace'.equiv_Real x = r := by
+-          rw [← hrx]; exact EuclideanSpace'.equiv_Real.apply_symm_apply r
+-        rw [hx_eq, hr_zero]; simp
++        rw [(hx_eq_h1 x r hrx), hr_zero]; simp
+   rw [h_decomp]
+   apply LebesgueMeasurable.union
+   · apply IsOpen.measurable
+@@ -2972,12 +2994,12 @@
+     let t' := t.toReal
+     have ht_eq : t = (t' : EReal) := (EReal.coe_toReal ht_ne_top ht_ne_bot).symm
+     rw [ht_eq]
++    have h_h1 : (0:EReal) < t := ht_pos
+     have ht'_pos : 0 < t' := by
+-      have h : (0:EReal) < t := ht_pos
+-      rw [ht_eq, EReal.coe_pos] at h; exact h
++      rw [ht_eq, EReal.coe_pos] at h_h1; exact h_h1
++    have h_h1 : (t':EReal) < 1 := by rw [← ht_eq]; exact ht_lt_one
+     have ht'_lt_one : t' < 1 := by
+-      have h : (t':EReal) < 1 := by rw [← ht_eq]; exact ht_lt_one
+-      exact EReal.coe_lt_coe_iff.mp h
++      exact EReal.coe_lt_coe_iff.mp h_h1
+     let S : Set ℝ := {r ∈ Set.Icc (0:ℝ) 1 | binaryToTernary r ≤ t'}
+     have h_set_eq : {x : EuclideanSpace' 1 | EuclideanSpace'.equiv_Real x ∈ Set.Icc 0 1 ∧ f_lifted x ≤ ↑t'} =
+         Real.equiv_EuclideanSpace' '' S := by
+@@ -3153,21 +3175,21 @@
+       Countable.Lebesgue_measure Nat.one_pos (Set.Countable.image hVminusA_countable _)
+     have hVminusA_meas : LebesgueMeasurable (Real.equiv_EuclideanSpace' '' (VitaliSet \ A)) :=
+       IsNull.measurable hVminusA_null
++    have h_image_union : Real.equiv_EuclideanSpace' '' VitaliSet =
++        Real.equiv_EuclideanSpace' '' F ∪ Real.equiv_EuclideanSpace' '' (VitaliSet \ A) := by
++      ext x
++      simp only [Set.mem_image, Set.mem_union]
++      constructor
++      · intro ⟨r, hr, hrx⟩
++        rw [hV_decomp] at hr
++        rcases hr with ⟨hrV, hrA⟩ | ⟨hrV, hrA⟩
++        · left; exact ⟨r, ⟨hrV, hrA⟩, hrx⟩
++        · right; exact ⟨r, ⟨hrV, hrA⟩, hrx⟩
++      · intro h
++        rcases h with ⟨r, ⟨hrV, hrA⟩, hrx⟩ | ⟨r, ⟨hrV, hrA⟩, hrx⟩
++        · exact ⟨r, hrV, hrx⟩
++        · exact ⟨r, hrV, hrx⟩
+     have hV_meas : LebesgueMeasurable (Real.equiv_EuclideanSpace' '' VitaliSet) := by
+-      have h_image_union : Real.equiv_EuclideanSpace' '' VitaliSet =
+-          Real.equiv_EuclideanSpace' '' F ∪ Real.equiv_EuclideanSpace' '' (VitaliSet \ A) := by
+-        ext x
+-        simp only [Set.mem_image, Set.mem_union]
+-        constructor
+-        · intro ⟨r, hr, hrx⟩
+-          rw [hV_decomp] at hr
+-          rcases hr with ⟨hrV, hrA⟩ | ⟨hrV, hrA⟩
+-          · left; exact ⟨r, ⟨hrV, hrA⟩, hrx⟩
+-          · right; exact ⟨r, ⟨hrV, hrA⟩, hrx⟩
+-        · intro h
+-          rcases h with ⟨r, ⟨hrV, hrA⟩, hrx⟩ | ⟨r, ⟨hrV, hrA⟩, hrx⟩
+-          · exact ⟨r, hrV, hrx⟩
+-          · exact ⟨r, hrV, hrx⟩
+       rw [h_image_union]; exact LebesgueMeasurable.union hF_meas hVminusA_meas
+     exact VitaliSet.nonmeasurable hV_meas
+   case hF_sub_A => intro x hx; exact hx.2
