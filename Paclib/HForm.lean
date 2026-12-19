@@ -88,6 +88,8 @@ inductive Item where
   | step (idx : Nat)
   | have_ (head : String) (mP : MVarId)
   | final (g : MVarId)
+  /-- a `have … := t` with a term proof: the `by` blocks inside `t` (byte ranges), each with its goal -/
+  | haveTerm (txt : String) (a col : Nat) (bys : Array ((Nat × Nat) × MVarId))
   deriving Inhabited
 
 structure GInfo where
@@ -554,7 +556,11 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
   let col := colOf env.src a
   let ng := newGoals n
   if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[walk] {w} goals {ng.length} root {root}"
-  let alts := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) n.stx
+  let alts0 := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) n.stx
+  let altRs := alts0.filterMap rangeOf
+  let alts := alts0.filter fun x => match rangeOf x with
+    | some r => !(altRs.any fun r' => r' != r && r'.1 ≤ r.1 && r.2 ≤ r'.2)
+    | none => false
   if caseWords.contains w && !alts.isEmpty then
     -- `| c x => …` arms: the header of each arm and the goal its body starts on
     let some a0 := rangeOf alts[0]! | fail "arm without position"; return
@@ -596,7 +602,8 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
   else
     -- side goals of a rewrite are proved first and passed to the rule (the owner's rule 3): the
     -- rewrite is then folded into one call like any other
-    if ["rw", "rewrite", "rwa", "nth_rw", "nth_rewrite"].contains w && (txt.splitOn " at ").length == 1 && !ng.isEmpty then
+    if ["rw", "rewrite", "rwa", "nth_rw", "nth_rewrite"].contains w &&
+        ((txt.splitOn " at ").length == 1 || w == "rwa") && !ng.isEmpty then
       if ← sideRewrite g ng txt w col S B root then return
     -- `convert e`: one `simp`/`simpa` with this file's definitions unfolded, else its goals first
     if w == "convert" || w == "convert!" then
@@ -634,6 +641,8 @@ partial def sideRewrite (g : MVarId) (ng : List MVarId) (txt w : String) (col : 
   -- the main goal closed by `rfl` (all goals are side goals), or kept as the first goal
   for (main?, sides) in [(none, ng.toArray), (ng.head?, (ng.drop 1).toArray)] do
     if sides.isEmpty then continue
+    -- `rwa … at h`: the goal is closed by the rewritten `h`, so every goal left is a side goal
+    if main?.isSome && (txt.splitOn " at ").length > 1 then continue
     if let some m := main? then
       if !sameFVars gi.lctx (← info m).lctx then continue
     let args := " ".intercalate ((List.range sides.size).map fun j => s!"%S{base + j}%")
@@ -808,6 +817,13 @@ def ppLine (e : Expr) (binderTypes : Bool) : MetaM String := do
       |>.setBool `pp.mvars true) do
     return (← ppExpr e).pretty 100000
 
+/-- A `have`'s tactic proof that starts with haves or obtains, whose lines can join the outer proof. -/
+def flattenable (g : MVarId) : M Bool := do
+  let env ← read
+  let some (a, b, _) := env.first.get? g | return false
+  let w := firstWord (slice env.src a b)
+  return ["have", "haveI", "obtain", "let", "set", "cases", "rcases"].contains w
+
 /-- Peel the top of the proof: `intro`s, `have`s, `obtain`s, `let`s and `set`s stay; rewrites of
 the goal move into the final call; hypothesis rewrites become `have`s. -/
 partial def peel (g0 : MVarId) : M (Array Item) := do
@@ -822,6 +838,33 @@ partial def peel (g0 : MVarId) : M (Array Item) := do
     let w := firstWord txt
     let col := colOf env.src a
     let ng := newGoals n
+    -- a one-arm `cases e with | c x y => …`: `obtain ⟨x, y⟩ := e`, then the arm's body
+    if (w == "cases" || w == "rcases") && ng.isEmpty then
+      let alts0 := findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.inductionAlt) n.stx
+      -- this tactic's own arms, not those of a split inside an arm
+      let rs := alts0.filterMap rangeOf
+      let alts := alts0.filter fun x => match rangeOf x with
+        | some r => !(rs.any fun r' => r' != r && r'.1 ≤ r.1 && r.2 ≤ r'.2)
+        | none => false
+      if alts.size == 1 then
+        let alt := alts[0]!
+        let some a0 := rangeOf alt | break
+        let some rr := rangeOf alt.getArgs.back! | break
+        let some ag ← goalIn rr | break
+        let head := trimS (slice env.src a a0.1)
+        let e := trimS (String.ofList (head.toList.drop w.length))
+        let e := if e.endsWith "with" then trimS (String.ofList (e.toList.take (e.length - 4))) else e
+        -- `cases h : e` keeps an equation; not an `obtain`
+        if (e.splitOn " : ").length > 1 || e.isEmpty then break
+        let ai ← info ag
+        let fresh := ai.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc
+          else acc.push d) #[]
+        if fresh.any (·.userName.hasMacroScopes) then break
+        let names := fresh.toList.map (·.userName.toString)
+        items := items.push (.line s!"obtain ⟨{", ".intercalate names}⟩ := {e}" 0)
+        B := fresh.foldl (fun s d => s.insert d.fvarId) B
+        g := ag
+        continue
     let [g'] := ng | break
     let gi' ← info g'
     let fresh := gi'.lctx.foldl (fun acc d => if gi.lctx.contains d.fvarId then acc else acc.push d.fvarId) #[]
@@ -838,16 +881,66 @@ partial def peel (g0 : MVarId) : M (Array Item) := do
           | some pr =>
             match ← goalIn pr with
             | some mP =>
+              let hd := slice env.src a pr.1
+              let hd := if hd.endsWith " " then hd else hd ++ " "
+              -- the proof's own haves and obtains become lines of the outer proof (the hand
+              -- conversions of 2026-12-19, §24 item 1), when the names they bind are new here
+              if ← flattenable mP then
+                let saved ← get
+                let inner ← peel mP
+                let ok ← match inner.back? with
+                  | some (.final gF) => do
+                    let gFi ← info gF
+                    let mPi ← info mP
+                    let newNames := gFi.lctx.foldl (fun acc d =>
+                      if d.isImplementationDetail || mPi.lctx.contains d.fvarId then acc
+                      else acc.push d.userName) #[]
+                    let clash := newNames.any fun nm => nm.hasMacroScopes ||
+                      (gi.lctx.findFromUserName? nm).isSome
+                    let intros := inner.any fun it => match it with
+                      | .line t _ => ["intro", "intros", "rintro", "show"].contains (firstWord t)
+                      | _ => false
+                    pure (!clash && !intros && (← get).wraps.size == saved.wraps.size)
+                  | _ => pure false
+                if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+                  IO.eprintln s!"[flatten] {hd.take 40} ok {ok} items {inner.size} last {match inner.back? with | some (.final _) => "final" | _ => "other"}"
+                if ok then
+                  if let some (.final gF) := inner.back? then
+                    items := items ++ inner.pop
+                    items := items.push (.have_ hd gF)
+                    B := addB B; g := g'; continue
+                set saved
               let k0 := (← get).steps.size
               walk mP B B (root := true)
               let own := match (← get).roles.get? mP with | some (.step k) => some k | _ => none
               for k in [k0:(← get).steps.size] do
                 if some k != own then items := items.push (.step k)
-              let hd := slice env.src a pr.1
-              items := items.push (.have_ (if hd.endsWith " " then hd else hd ++ " ") mP)
+              items := items.push (.have_ hd mP)
             | none => items := items.push (.line txt col)
           | none => items := items.push (.line txt col)
-        else items := items.push (.line txt col)
+        else
+          -- a term proof whose `by` blocks are not one call: each block is walked like a goal
+          -- (`fun n => by match n with …` becomes `fun n => c n`, `c` a step with the split)
+          let bys := (findNodes (fun x => x.getKind == ``Lean.Parser.Term.byTactic) p).filterMap rangeOf
+          let outer := bys.filter fun r => !(bys.any fun r' => r' != r && r'.1 ≤ r.1 && r.2 ≤ r'.2)
+          if termProofOk env.src p || outer.isEmpty || (txt.splitOn "--").length > 1 then
+            items := items.push (.line txt col)
+          else
+            let mut acc : Array ((Nat × Nat) × MVarId) := #[]
+            let mut okAll := true
+            for r in outer do
+              match ← goalIn r with
+              | some bg => acc := acc.push (r, bg)
+              | none => okAll := false
+            if !okAll then items := items.push (.line txt col)
+            else
+              let k0 := (← get).steps.size
+              for (_, bg) in acc do
+                let bi ← info bg
+                let S := bi.lctx.foldl (fun s d => s.insert d.fvarId) B
+                walk bg S B
+              for k in [k0:(← get).steps.size] do items := items.push (.step k)
+              items := items.push (.haveTerm txt a col acc)
       | none => items := items.push (.line txt col)
       B := addB B; g := g'; continue
     if termBoundWords.contains w || haveWords.contains w || caseWords.contains w then break
@@ -855,7 +948,15 @@ partial def peel (g0 : MVarId) : M (Array Item) := do
     if sameFVars gi.lctx gi'.lctx then
       match ← tryMerge g g' txt with
       | some c => modify fun s => { s with wraps := s.wraps.push c }; g := g'; continue
-      | none => break
+      | none =>
+        -- `unfold d` and the like: the new goal is the old one unfolded, so `show T'` (§24 item 3)
+        let same ← inMeta (do
+          withLCtx gi.lctx (← localInstancesOf gi.lctx) do
+            try withTransparency .default (isDefEq gi.type gi'.type) catch _ => pure false)
+        if !same then break
+        let some ty ← ppPaste env.ctx gi'.lctx gi'.type (strict := true) | break
+        modify fun s => { s with wraps := s.wraps.push ("exact (show " ++ oneLine ty ++ " from %E)") }
+        g := g'; continue
     -- a rewrite of one hypothesis: `have h : T' := by simpa … using h`
     let gone := gi.lctx.foldl (fun acc d => if d.isImplementationDetail || gi'.lctx.contains d.fvarId then acc else acc.push d) #[]
     let new := fresh.filterMap fun f => (gi'.lctx.find? f).filter (!·.isImplementationDetail)
@@ -1100,6 +1201,13 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
           if !(st.steps[k]!.delta.isEmpty) then setFail "a have's proof needs hoisted variables"
           lines := lines.push (oneLine head ++ "by")
           lines := lines ++ ind (← stepBody k false)
+      | .haveTerm txt a col bys =>
+        let mut out := txt
+        for ((x, y), bg) in bys.qsort (fun p q => p.1.1 > q.1.1) do
+          let pre := String.Pos.Raw.extract out ⟨0⟩ ⟨x - a⟩
+          let post := String.Pos.Raw.extract out ⟨y - a⟩ ⟨out.utf8ByteSize⟩
+          out := pre ++ "(" ++ (← termOf 60 bg) ++ ")" ++ post
+        lines := lines ++ reindent out col 0
       | .final g =>
         if !st.wraps.isEmpty then
           let e0 ← match st.roles.getD g .trans with
@@ -1193,7 +1301,9 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
         else pp
       match pp with
       | some t => stepTys := stepTys.push (oneLine t)
-      | none => return Json.mkObj [("ok", false), ("why", "a step statement does not print")]
+      | none =>
+        let raw ← inMeta (withLCtx gi.lctx #[] (do return toString (← ppExpr ty)))
+        return Json.mkObj [("ok", false), ("why", s!"a step statement does not print: {trunc raw 300}")]
     let mut mergeTys : Std.HashMap MVarId String := {}
     let mut need : Array MVarId := #[]
     for (_, r) in st.roles do

@@ -513,6 +513,8 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
       -- the printed text must elaborate back to `e` (approved 2026-12-16: print coercions
       -- explicitly where the default printing does not round-trip)
       let roundTrips (s : String) : MetaM Bool := withoutModifyingState do
+       -- local instances (an `obtain ⟨enc⟩ := nonempty_encodable I`) are instances here too
+       withLCtx lctx (← localInstancesOf lctx) do
         match Parser.runParserCategory (← getEnv) `term s with
         | .error _ => return false
         | .ok stx =>
