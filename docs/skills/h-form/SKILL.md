@@ -81,7 +81,7 @@ count a theorem as converted by moving a proof that is not in H-form into an `e1
    the working copy:
    `PACLIB_SOURCE_ROOT=ROOT lake env .lake/build/bin/paclib hform --only FILE --out OUT.json MOD`.
 3. **Convert the rest by hand** with the patterns below. Edit the file, then compile it with
-   `lake env lean path/to/File.lean` and re-run the census. Keep a theorem's statement exactly as
+   `lake env lean path/to/File.lean` and re-run the scorer. Keep a theorem's statement exactly as
    it was.
 4. **Skip what is not easy.** Long case analyses, five-part `calc` proofs and proofs whose facts
    are hard to state are usually not worth it. Record each skipped theorem with a one-line reason.
