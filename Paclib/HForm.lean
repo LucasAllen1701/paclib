@@ -58,6 +58,9 @@ inductive Kind where
   /-- a case split: the tactic text up to its arms, then the arms (header for `| c =>` arms) -/
   | cases (head : String) (col : Nat) (arms : Array (Option String × MVarId))
   | other (head : String) (col : Nat) (subs : Array MVarId)
+  /-- a goal rewrite merged with the proof of the rewritten goal (`simpa only [R] using E`), as a
+  step of its own -/
+  | merged (cand : String) (child : MVarId)
   deriving Inhabited
 
 inductive Role where
@@ -76,6 +79,8 @@ structure Step where
   kind : Kind
   /-- the statement, when it is not the goal's (a rewritten hypothesis) -/
   ty? : Option Expr := none
+  /-- a term that gives the statement, so that it is never printed (`Finset.mem_image.mp h`) -/
+  term? : Option String := none
   deriving Inhabited
 
 inductive Item where
@@ -279,6 +284,24 @@ def rulesOf (t : String) : Option String :=
     | _ => none
   | _ => none
 
+/-- `rcases X with P <;> rcases Y with Q` as one split: `rcases And.intro X Y with ⟨P, Q⟩` (same
+goals, in the same order). Other texts are returned as they are. -/
+def pairSplit (t : String) : String :=
+  match (oneLineS t).splitOn "<;>" with
+  | [a, b] =>
+    let part (x : String) : Option (String × String) :=
+      let x := trimS x
+      let w := (x.splitOn " ").head!
+      if !(w == "rcases" || w == "obtain") then none else
+      match (String.ofList (x.toList.drop w.length)).splitOn " with " with
+      | [e, pat] => some (trimS e, trimS pat)
+      | _ => none
+    match part a, part b with
+    | some (e1, p1), some (e2, p2) => s!"rcases And.intro ({e1}) ({e2}) with ⟨{p1}, {p2}⟩"
+    | _, _ => t
+  | _ => t
+where oneLineS (s : String) : String := " ".intercalate ((s.splitOn "\n").map trimS |>.filter (· != ""))
+
 /-- One-call closes of a goal from the term `%E` of the goal a rewriting tactic `t` left. -/
 def mergeCands (t : String) : List String :=
   let t := oneLine t
@@ -372,9 +395,23 @@ def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (A
     let keep := (← closureOf gi.lctx seed)
     let lctx := gi.lctx.foldl (fun l d => if keep.contains d.fvarId || B.contains d.fvarId then l else l.erase d.fvarId) gi.lctx
     let mut hit : Option String := none
-    for c in cands do
-      let (ok, _) ← closes env.ctx lctx ty ("(" ++ c ++ ")") env.heartbeats
-      if ok then hit := some c; break
+    -- a statement that does not print, or prints proofs: give it by a term instead
+    let shown ← ppPaste env.ctx lctx ty (strict := true)
+    let awkward := shown.isNone || shown.any (fun t => (t.splitOn "by ").length > 1)
+    if awkward then
+      if let (some old, some rs) := (same, rulesOf tAt) then
+        let inner := String.ofList ((rs.toList.drop 1).take (rs.length - 2))
+        let rules := (inner.splitOn ",").map trimS |>.filter (· != "")
+        for r in rules.reverse do
+          if r.startsWith "←" then continue
+          for tm in [s!"({r}).mp {old.userName}", s!"({r}).1 {old.userName}"] do
+            if hit.isNone then
+              let (ok, _) ← closes env.ctx lctx ty ("(exact " ++ tm ++ ")") env.heartbeats
+              if ok then hit := some ("term:" ++ tm)
+    if hit.isNone then
+      for c in cands do
+        let (ok, _) ← closes env.ctx lctx ty ("(" ++ c ++ ")") env.heartbeats
+        if ok then hit := some c; break
     let some c := hit | return none
     found := found.push (d', ty, c, seed)
   let mut out : Array (FVarId × Nat) := #[]
@@ -382,7 +419,9 @@ def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (A
     let delta ← deltaSeed gi.lctx seed B
     let k := (← get).steps.size
     let name ← freshName
-    modify fun s => { s with steps := s.steps.push { g, name, delta, kind := .verb c 0, ty? := some ty } }
+    let term? := if c.startsWith "term:" then some (String.ofList (c.toList.drop 5)) else none
+    if term?.isSome && delta.any (fun f => (gi.lctx.find? f).any (·.isLet)) then return none
+    modify fun s => { s with steps := s.steps.push { g, name, delta, kind := .verb c 0, ty? := some ty, term? } }
     out := out.push (d'.fvarId, k)
   return some out
 
@@ -400,6 +439,7 @@ partial def mkStep (g : MVarId) (kind : Kind) (B : Std.HashSet FVarId) : M Unit 
       let ai ← info a
       let S' := ai.lctx.foldl (fun s d => if gi.lctx.contains d.fvarId then s else s.insert d.fvarId) S
       walk a S' B
+  | .merged _ ch => walk ch S B
   | .other _ _ subs =>
     for a in subs do
       let ai ← info a
@@ -474,6 +514,12 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
         if let some c ← tryMerge g g' txt then
           modify fun s => { s with roles := s.roles.insert g (.merge c g'), nMerge := s.nMerge + 1 }
           walk g' S B
+          return
+      -- not printable in place: still one call, as a step of its own
+      if sameFVars gi.lctx gi'.lctx && !(root || (← inlineOK g S)) then
+        if let some c ← tryMerge g g' txt then
+          modify fun s => { s with nMerge := s.nMerge + 1 }
+          mkStep g (.merged c g') B
           return
       -- a rewrite of one hypothesis: the new hypothesis is a hoisted step of its own
       if let some hs ← hypStep g g' txt B then
@@ -815,12 +861,13 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
       | .verb txt col => ls := ls ++ reindent (atStar txt) col 0
       | .struct => ls := ls.push ("exact " ++ (← termOf 60 s.g))
       | .cases head col arms =>
-        ls := ls ++ reindent head col 0
+        ls := ls ++ reindent (if arms.all (·.1.isNone) then pairSplit head else head) col 0
         for (hdr, a) in arms do
           let c ← closing a
           match hdr with
           | some h => ls := ls ++ glue (oneLine h ++ " ") c
           | none => ls := ls ++ glue "· " c
+      | .merged c ch => ls := ls ++ glue "" (c.replace "%E" (asc (← termOf 60 ch) ch))
       | .other head col subs =>
         ls := ls ++ reindent (atStar head) col 0
         if subs.size == 1 then ls := ls ++ glue "" (← closing subs[0]!)
@@ -833,6 +880,10 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
       let gi := infos.getD s.g default
       let _ := gi
       let tyS := stepTys[k]!
+      if let some tm := s.term? then
+        let names := s.delta.toList.map fun f => (gi.lctx.get! f).userName.toString
+        if names.isEmpty then return #[s!"have {s.name} := {tm}"]
+        return #[s!"have {s.name} : {tyS} := fun {" ".intercalate names} => {tm}"]
       return #[s!"have {s.name} : {tyS} := by"] ++ ind (← stepBody k true)
     let mut lines : Array String := #[]
     for it in items do
@@ -920,14 +971,22 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     let mut stepTys : Array String := #[]
     for s in st.steps do
       let gi ← info s.g
-      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type) (usedLetOnly := false)))
-      match ← ppPaste ctx gi.lctx ty (strict := true) with
+      -- a statement given by a term: only its binders are printed, the rest is `_`
+      let body := if s.term?.isSome then mkConst ``True else s.ty?.getD gi.type
+      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) body (usedLetOnly := false)))
+      let pp ← ppPaste ctx gi.lctx ty (strict := true)
+      let pp := if s.term?.isSome then pp.map fun t =>
+          if t.endsWith "True" then String.ofList (t.toList.take (t.length - 4)) ++ "_" else t
+        else pp
+      match pp with
       | some t => stepTys := stepTys.push (oneLine t)
       | none => return Json.mkObj [("ok", false), ("why", "a step statement does not print")]
     let mut mergeTys : Std.HashMap MVarId String := {}
     let mut need : Array MVarId := #[]
     for (_, r) in st.roles do
       if let .merge _ ch := r then need := need.push ch
+    for s in st.steps do
+      if let .merged _ ch := s.kind then need := need.push ch
     if let some (.final g) := items.back? then need := need.push g
     for ch in need do
       let gi ← info ch
