@@ -849,6 +849,20 @@ def bulletOneCall (src : String) (it : Syntax) : Bool :=
   (oneCall (seqItems src it) || (seqItems src it).size == 1 && splitThenCall (seqItems src it)[0]! ||
     armChainOk src (mainSeq it))
 
+/-- After leading `intro`s: a case split whose arms are one call each (`| c => call` arms,
+`split <;> call`, or one bullet per goal), the owner's rule (7) of 2026-12-18. -/
+def introsThenSplit (src : String) (items : Array Syntax) : Bool :=
+  let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+  let isIntroW (it : Syntax) := let w := firstWord (text it); w == "intro" || w == "intros" || w == "rintro"
+  let rest := items.toList.dropWhile isIntroW |>.toArray
+  match rest[0]? with
+  | none => false
+  | some it =>
+    let w := firstWord (text it)
+    splitWords.contains w &&
+      ((rest.size == 1 && (splitArmsOneCall src it || splitThenCall (text it))) ||
+       (rest.size ≥ 2 && !(((text it).splitOn "<;>").length > 1) && (rest.extract 1 rest.size).all (bulletOneCall src)))
+
 def stepProofOk (src : String) (stx : Syntax) : Bool :=
   match afterAssign? stx with
   | none => false
@@ -856,6 +870,7 @@ def stepProofOk (src : String) (stx : Syntax) : Bool :=
     if p.getKind == ``Lean.Parser.Term.byTactic then
       let items := seqItems src p
       oneCall items || oneCallStx src (mainSeq p) || (items.size == 1 && splitThenCall items[0]!) ||
+        introsThenSplit src (mainSeq p) ||
         (items.size == 1 && (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented) p)[0]?.any
           (fun sq => sq[0].getSepArgs.size == 1 && splitArmsOneCall src sq[0].getSepArgs[0]!))
     else (match rangeOf p with

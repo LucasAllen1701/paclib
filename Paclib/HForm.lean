@@ -65,6 +65,8 @@ inductive Role where
   | inline (txt : String)
   | merge (cand : String) (child : MVarId)
   | step (idx : Nat)
+  /-- a rewritten hypothesis `h'` of the goal `g'` left, proved by hoisted step `idx` -/
+  | hyp (g' : MVarId) (h' : FVarId) (idx : Nat)
   deriving Inhabited
 
 structure Step where
@@ -72,6 +74,8 @@ structure Step where
   name : String
   delta : Array FVarId
   kind : Kind
+  /-- the statement, when it is not the goal's (a rewritten hypothesis) -/
+  ty? : Option Expr := none
   deriving Inhabited
 
 inductive Item where
@@ -96,6 +100,8 @@ structure St where
   wraps : Array String := #[]
   nMerge : Nat := 0
   nInline : Nat := 0
+  hypOrder : Array MVarId := #[]
+  nHyp : Nat := 0
   fail : Option String := none
 
 structure Env where
@@ -104,6 +110,8 @@ structure Env where
   first : Std.HashMap MVarId (Nat × Nat × TacticInfo)
   nodes : Array (Nat × Nat × TacticInfo)
   heartbeats : Nat
+  /-- every name in a local context of this proof (new step names avoid them) -/
+  taken : Std.HashSet String := {}
 
 abbrev M := ReaderT Env (StateRefT St IO)
 
@@ -153,6 +161,13 @@ def goalChildren (g : MVarId) : M (Array MVarId) := do
 def newGoals (ti : TacticInfo) : List MVarId :=
   let rest := ti.goalsBefore.tail
   ti.goalsAfter.filter (!rest.contains ·)
+
+def freshName : M String := do
+  let env ← read
+  let mut k := (← get).steps.size + 1
+  let used := (← get).steps.map (·.name)
+  while env.taken.contains s!"c_{k}" || used.contains s!"c_{k}" do k := k + 1
+  return s!"c_{k}"
 
 def fail (msg : String) : M Unit := modify fun s => if s.fail.isNone then { s with fail := some msg } else s
 
@@ -207,6 +222,32 @@ def usedOf (g : MVarId) : M (Std.HashSet FVarId) := do
           for f in fs do
             if !used.contains f then used := used.insert f; changed := true
     return used
+
+/-- The variables and hypotheses of `lctx` that `seed` needs (closed under types and values), not
+in `base`, in context order. -/
+def deltaSeed (lctx : LocalContext) (seed : Array FVarId) (base : Std.HashSet FVarId) : M (Array FVarId) := do
+  let r ← inMeta do
+    let mut used : Std.HashSet FVarId := seed.foldl (fun s f => s.insert f) {}
+    let mut changed := true
+    while changed do
+      changed := false
+      for d in lctx do
+        if used.contains d.fvarId then
+          let mut fs := (collectFVars {} (← instantiateMVars d.type)).fvarIds
+          if let some val := d.value? then fs := fs ++ (collectFVars {} (← instantiateMVars val)).fvarIds
+          for f in fs do
+            if !used.contains f then used := used.insert f; changed := true
+    let mut out : Array FVarId := #[]
+    for d in lctx do
+      if d.isImplementationDetail || base.contains d.fvarId then continue
+      if used.contains d.fvarId then out := out.push d.fvarId
+    return out
+  let names : Array Name := r.map fun f => (lctx.get! f).userName
+  if names.any (fun n => n.hasMacroScopes || n.isInaccessibleUserName) then
+    fail s!"inaccessible name in a hoisted context: {names.toList}"
+  if names.toList.eraseDups.length != names.size then
+    fail s!"repeated name in a hoisted context: {names.toList}"
+  return r
 
 /-- A leaf can stay in the term when every hypothesis its proof uses is in scope there or is bound
 by the term itself (not put there by a `have`). -/
@@ -277,6 +318,31 @@ def goalIn (r : Nat × Nat) : M (Option MVarId) := do
     | none => best := some (a, b, ti)
   return best >>= fun (_, _, ti) => ti.goalsBefore.head?
 
+/-- `t at h` turned `h` into `h'`: a one-call proof of the new statement from the old hypothesis,
+as a hoisted step. -/
+def hypStep (g g' : MVarId) (t : String) (B : Std.HashSet FVarId) : M (Option (FVarId × Nat)) := do
+  let env ← read
+  let gi ← info g
+  let gi' ← info g'
+  let gone := gi.lctx.foldl (fun acc d => if d.isImplementationDetail || gi'.lctx.contains d.fvarId then acc else acc.push d) #[]
+  let new := gi'.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc else acc.push d) #[]
+  let #[d] := gone | return none
+  let #[d'] := new | return none
+  if d.userName != d'.userName || d.userName.hasMacroScopes then return none
+  let ty ← inMeta (instantiateMVars d'.type)
+  let nm := d.userName.toString
+  for c in mergeCands ((t.splitOn " at ").head!) do
+    let c' := c.replace "%E" nm
+    let (ok, _) ← closes env.ctx gi.lctx ty ("(" ++ c' ++ ")") env.heartbeats
+    if ok then
+      let seed := (collectFVars {} ty).fvarIds.push d.fvarId
+      let delta ← deltaSeed gi.lctx seed B
+      let k := (← get).steps.size
+      let name ← freshName
+      modify fun s => { s with steps := s.steps.push { g, name, delta, kind := .verb c' 0, ty? := some ty } }
+      return some (d'.fvarId, k)
+  return none
+
 mutual
 
 partial def mkStep (g : MVarId) (kind : Kind) (B : Std.HashSet FVarId) : M Unit := do
@@ -297,7 +363,8 @@ partial def mkStep (g : MVarId) (kind : Kind) (B : Std.HashSet FVarId) : M Unit 
       let S' := ai.lctx.foldl (fun s d => if gi.lctx.contains d.fvarId then s else s.insert d.fvarId) S
       walk a S' B
   let k := (← get).steps.size
-  modify fun s => { s with steps := s.steps.push { g, name := s!"c_{k + 1}", delta, kind },
+  let name ← freshName
+  modify fun s => { s with steps := s.steps.push { g, name, delta, kind },
                            roles := s.roles.insert g (.step k) }
 
 /-- Decide how goal `g` is proved in the new proof. `S`: what is in scope where its term is printed;
@@ -354,6 +421,12 @@ partial def walk (g : MVarId) (S B : Std.HashSet FVarId) (root := false) : M Uni
           modify fun s => { s with roles := s.roles.insert g (.merge c g'), nMerge := s.nMerge + 1 }
           walk g' S B
           return
+      -- a rewrite of one hypothesis: the new hypothesis is a hoisted step of its own
+      if let some (h', k) ← hypStep g g' txt B then
+        modify fun s => { s with roles := s.roles.insert g (.hyp g' h' k), hypOrder := s.hypOrder.push g,
+                                 nHyp := s.nHyp + 1, haveBound := s.haveBound.insert h' }
+        walk g' S B
+        return
     mkStep g (.other txt col ng.toArray) B
 
 end
@@ -487,7 +560,7 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
     for h : k in [0:st.steps.size] do
       let s := st.steps[k]
       let gi := infos.getD s.g default
-      let ty ← withLCtx gi.lctx #[] do mkForallFVars (s.delta.map mkFVar) gi.type
+      let ty ← withLCtx gi.lctx #[] do mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type)
       let f : FVarId := { name := Name.mkSimple s!"_hf_s{k}" }
       extra := extra.push (f, Name.mkSimple s.name, ty)
       stepF := stepF.push f
@@ -509,7 +582,15 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
         let gi := infos.getD g default
         let args := s.delta.filter fun f => !((gi.lctx.find? f).any (·.isLet))
         g.assign (mkAppN (mkFVar stepF[k]!) (args.map mkFVar))
-      | .trans => pure ()
+      | .trans | .hyp .. => pure ()
+    for g in st.hypOrder.reverse do
+      if let some (.hyp g' h' k) := st.roles.get? g then
+        let s := st.steps[k]!
+        let gi := infos.getD g default
+        let args := s.delta.filter fun f => !((gi.lctx.find? f).any (·.isLet))
+        let call := mkAppN (mkFVar stepF[k]!) (args.map mkFVar)
+        let e ← instantiateMVars (mkMVar g')
+        g.assign (e.replaceFVar (mkFVar h') call)
     let withExtra (l : LocalContext) : LocalContext :=
       extra.foldl (fun l (f, n, t) => l.mkLocalDecl f n t) l
     let asc (t : String) (g : MVarId) : String := match mergeTys.get? g with
@@ -597,7 +678,7 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
         match st.roles.getD mP .trans with
         | .inline txt => lines := lines ++ reindent (head ++ "by " ++ oneLine txt) 0 0
         | .merge c ch => lines := lines.push (oneLine head ++ "by " ++ c.replace "%E" (asc (← termOf 60 ch) ch))
-        | .trans => lines := lines.push (oneLine head ++ "by exact " ++ (← termOf 60 mP))
+        | .trans | .hyp .. => lines := lines.push (oneLine head ++ "by exact " ++ (← termOf 60 mP))
         | .step k =>
           if !(st.steps[k]!.delta.isEmpty) then setFail "a have's proof needs hoisted variables"
           lines := lines.push (oneLine head ++ "by")
@@ -607,7 +688,7 @@ def render (items : Array Item) (binderTypes : Bool) (stepTys : Array String)
           let e0 ← match st.roles.getD g .trans with
             | .inline txt => pure s!"(by {oneLine txt})"
             | .merge c ch => do pure s!"(by {c.replace "%E" (asc (← termOf 60 ch) ch)})"
-            | .trans => do pure (asc (← termOf 60 g) g)
+            | .trans | .hyp .. => do pure (asc (← termOf 60 g) g)
             | .step _ => do setFail "a goal rewrite before a split"; pure "_"
           let mut inner := e0
           for w in (st.wraps.toList.drop 1).reverse do
@@ -640,7 +721,11 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
   if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
     for (a, b, ti) in ns do
       IO.eprintln s!"[node] {a}-{b} {ti.stx.getKind} skip={skipNode src ti} goals={ti.goalsBefore.map (·.name)} after={ti.goalsAfter.map (·.name)} :: {(slice src a b).take 50}"
-  let env : Env := { src, ctx, first, nodes := ns, heartbeats }
+  let mut taken : Std.HashSet String := {}
+  for (g, _) in first do
+    let lc ← try ctx.runMetaM {} (do return (← g.getDecl).lctx) catch _ => pure {}
+    for d in lc do taken := taken.insert d.userName.toString
+  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken }
   let classicalTop := match (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented) root.stx)[0]? with
     | some sq => firstAtom (sq[0].getSepArgs[0]?.getD Syntax.missing) == "classical"
     | none => false
@@ -656,7 +741,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     let mut stepTys : Array String := #[]
     for s in st.steps do
       let gi ← info s.g
-      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) gi.type))
+      let ty ← inMeta (withLCtx gi.lctx #[] (mkForallFVars (s.delta.map mkFVar) (s.ty?.getD gi.type)))
       match ← ppPaste ctx gi.lctx ty with
       | some t => stepTys := stepTys.push (oneLine t)
       | none => return Json.mkObj [("ok", false), ("why", "a step statement does not print")]
