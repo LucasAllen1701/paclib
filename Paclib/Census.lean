@@ -493,7 +493,11 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
     (strict : Bool := false) : IO (Option String) := do
   try
     ctx.runMetaM lctx do
-      let render (extra : Options → Options) : MetaM (Option String) := do
+      -- strict (statements pasted as `have` types): `let` values keep their types
+      let letT : Options → Options := if strict && (e.find? (·.isLet)).isSome
+        then (fun o => o.setBool `pp.letVarTypes true) else id
+      let render (extra0 : Options → Options) : MetaM (Option String) := do
+        let extra := fun o => extra0 (letT o)
         let full ← withOptions (fun o => extra (o.setBool `pp.proofs true |>.setBool `pp.mvars mvars)) do
           return (← ppExpr e).pretty 100000
         let el ← withOptions (fun o => extra (o.setBool `pp.proofs false |>.setBool `pp.mvars mvars)) do

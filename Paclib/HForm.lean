@@ -901,6 +901,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     let st ← get
     let mut res : Json := Json.null
     let mut lastErr := ""
+    let mut allErrs : Array String := #[]
     if let some f := st.fail then
       return Json.mkObj [("ok", false), ("why", f)]
     -- statements of the steps and types of merged terms, printed so that they elaborate back
@@ -924,7 +925,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
     for (bt, src) in [(false, true), (false, false), (true, false)] do
       -- each rendering assigns placeholders, so each runs on a fresh metavariable context
       let r ← render items bt stepTys mergeTys (srcMode := src)
-      if let some f := r.fail then lastErr := f; continue
+      if let some f := r.fail then lastErr := f; allErrs := allErrs.push s!"[{bt},{src}] {f}"; continue
       let lines := (if classicalTop then #["classical"] else #[]) ++ r.lines
       let body := "\n".intercalate (lines.toList.map ("  " ++ ·))
       let (ok, err) ← closes ctx gi0.lctx gi0.type ("(\n" ++ body ++ ")") heartbeats
@@ -932,8 +933,12 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
         res := Json.mkObj [("ok", true), ("lines", toJson lines), ("binderTypes", bt)]
         break
       lastErr := err
+      allErrs := allErrs.push s!"[{bt},{src}] {trunc err 300}"
+      if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+        IO.eprintln s!"[attempt {bt},{src}] {trunc err 400}\n{body}"
       res := Json.mkObj [("ok", false), ("why", "check: " ++ err), ("lines", toJson lines)]
     if res.isNull then res := Json.mkObj [("ok", false), ("why", lastErr)]
+    res := res.setObjVal! "attempts" (toJson allErrs)
     let st ← get
     return res.setObjVal! "steps" (toJson st.steps.size) |>.setObjVal! "inline" (toJson st.nInline)
       |>.setObjVal! "merges" (toJson st.nMerge) |>.setObjVal! "wraps" (toJson st.wraps.size)
