@@ -493,6 +493,23 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - **Steps:** `have`, `obtain`, `let`, `set`, `intro`, and `rcases`/`rintro` without `|`. `choose`,
     `generalize` and `lift` are to be decided one at a time. For now `choose` counts as a step, and
     `generalize` and `lift` count as tactics on the goal.
+  - *Rules for steps 2, 3 and 6* (project owner, 2026-12-20):
+    - **Step 2, bullets that share a witness.** When bullets share a metavariable for a witness
+      (`refine ⟨?x, ?_, ?_⟩` or `use` with a `?_` witness, proving `∃ x, P x ∧ Q x`), each bullet that
+      uses the witness is generalized over it. The `Q` bullet becomes `have s : ∀ x, P x → Q x`, with
+      the goals of the other bullets about `x` as its hypotheses. The `P` bullet becomes its own
+      step. The witness `v` is filled in after the `show`, as `⟨v, hp, s v hp⟩`. When no other bullet
+      constrains `x`, the step is `∀ x, Q x`. When the generalized statement is false, the bullet
+      stays in the proof of the goal.
+    - **Step 3, rewrites of a hypothesis.** The new step is `h'`, and `h` is renamed to `h'` in
+      everything that follows. A rewrite that turns a hypothesis into `False` becomes
+      `have s : False := …`, and the proof of the goal uses `s.elim`. `at *` becomes one step per
+      hypothesis it rewrites.
+    - **Order of steps.** After hoisting, the steps are in dependency order, and a step's proof may
+      cite earlier steps by name. Step 7 removes the steps that nothing cites.
+    - **Step 6, `let` and `set`.** A `let` or `set` moves up to the highest point where everything
+      in its value is in scope. Its value is substituted for the variable only when the `let`
+      cannot be moved above a use.
   - **Printing statements back:** a step's statement is taken from the source text when there is
     one. Otherwise it is printed, checked to elaborate back to the same statement, and printed
     again with coercions, binder types and numerals explicit if it does not. Proofs whose statements
