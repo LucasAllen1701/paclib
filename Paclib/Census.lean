@@ -359,7 +359,7 @@ def closes (ctx : ContextInfo) (lctx : LocalContext) (type : Expr) (text : Strin
               let log ← Core.getMessageLog
               if log.hasErrors then
                 let m ← (log.toList.filter (·.severity == .error)).head!.toString
-                return (false, "error: " ++ trunc m 200)
+                return (false, "error: " ++ trunc m (if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then 3000 else 200))
               if !rest.isEmpty then return (false, "goals left")
               let v ← instantiateMVars g
               if v.hasSorry || v.hasExprMVar then return (false, "sorry or mvars")
@@ -947,6 +947,19 @@ partial def innerSeqs (stx : Syntax) (arm : Bool := false) (acc : Array (Syntax 
 def seqOf (sq : Syntax) : Array Syntax :=
   (if sq.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed then sq[1] else sq[0]).getSepArgs
 
+/-- The text of a tactic without its arms, bullets and `by` blocks. -/
+def ownText (src : String) (it : Syntax) : String := Id.run do
+  let some (a, b) := rangeOf it | return ""
+  let rs := ((it.getArgs.foldl (fun acc c => innerSeqs c false acc) #[]).filterMap fun (sq, _) => rangeOf sq).qsort
+    (fun p q => p.1 < q.1)
+  let mut out := ""
+  let mut pos := a
+  for (x, y) in rs do
+    if x < pos then continue
+    out := out ++ slice src pos x
+    pos := y
+  return out ++ slice src pos b
+
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
 sequence is an arm or a bullet, which must be one tactic. -/
 partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
@@ -961,9 +974,11 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
     let t := text it
     let w := firstWord t
     let last := i + 1 == items.size
-    if contextWords.contains w || ((w == "rcases") && unpackOnly t) then
+    -- `obtain` with `|` is a split (rule 2)
+    if (contextWords.contains w && !(w == "obtain" && !unpackOnly (ownText src it))) ||
+        ((w == "rcases") && unpackOnly t) then
       return some s!"nested step (line {line it})"
-    if !last && (atHyp t || w == "specialize") then
+    if !last && (atHyp (ownText src it) || w == "specialize") then
       return some s!"hypothesis rewrite in a proof (line {line it})"
     -- the sequences inside this tactic: its arms, bullets and `by` blocks
     let inner := (it.getArgs.foldl (fun acc c => innerSeqs c (["·", ".", "case", "case'", "next"].contains (firstAtom it)) acc) #[])
