@@ -12,7 +12,10 @@ for M in $(cat scripts/e1/batches/$B.txt); do
 import json, sys
 m, tag = sys.argv[1], sys.argv[2]
 hl = json.load(open(f"/tmp/v2-{tag}-{m}-before.json"))
-open(f"data/e1/hform/{m}.only", "w").write("".join(h["theorem"] + "\n" for h in hl if not h["hform"]))
+import os
+skip = set(os.environ.get("PACLIB_HF_SKIP", "").split())  # theorems that hang the metaprogram
+open(f"data/e1/hform/{m}.only", "w").write("".join(h["theorem"] + "\n" for h in hl
+    if not h["hform"] and h["theorem"] not in skip))
 PY
   if [ -s data/e1/hform/$M.only ]; then
     timeout 7200 python3 scripts/e1/hform.py $M 2>/tmp/v2-$TAG-$M.err | tail -1
