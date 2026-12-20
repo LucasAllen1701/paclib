@@ -1372,6 +1372,8 @@ abbrev Piece := String × Nat
 
 structure V2 where
   out : Array String := #[]
+  /-- values put in for local `let`s: dropped from `simp [...]` lists at the end -/
+  letVals : Array String := #[]
   names : Std.HashSet String := {}
   nSteps : Nat := 0
   nArms : Nat := 0
@@ -1441,7 +1443,13 @@ def replacedHyps (g g' : MVarId) : M (Array (LocalDecl × LocalDecl)) := do
   let gi' ← info g'
   let mut out := #[]
   for d' in gi'.lctx do
-    if d'.isImplementationDetail || gi.lctx.contains d'.fvarId then continue
+    if d'.isImplementationDetail then continue
+    -- a definitional change (`dsimp`, `unfold`, `simp only` with `rfl` lemmas) keeps the fvar
+    if let some d := gi.lctx.find? d'.fvarId then
+      let same ← inMeta (withLCtx gi'.lctx #[] (do
+        return (← instantiateMVars d.type) == (← instantiateMVars d'.type)))
+      if !same then out := out.push (d, d')
+      continue
     match gi.lctx.findFromUserName? d'.userName with
     | some d =>
       -- a hypothesis only moved (reverted and reintroduced) is not rewritten
@@ -1537,6 +1545,21 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
             else match body.splitOn " := " with
               | [p, e] => (trimS ((p.splitOn " : ").head!), trimS e)
               | _ => ("", "")
+          -- `let x : T := v` of something local: `v` is put in for `x` (rule 6)
+          if (w == "let" || w == "letI") && !((tt.splitOn " with ").length > 1) then
+            match body.splitOn " := " with
+            | lhs :: rhs :: rest =>
+              let rhs := " := ".intercalate (rhs :: rest)
+              let x := trimS ((lhs.splitOn " : ").head!)
+              let ty := (lhs.splitOn " : ").drop 1
+              if x.isEmpty || (x.splitOn " ").length > 1 then
+                fail s!"`{w}` with binders (`{trunc tt 60}`)"; return out
+              let v := substAll (trimS rhs) sub
+              let r := if ty.isEmpty then s!"({v})" else s!"({v} : {substAll (trimS (" : ".intercalate ty)) sub})"
+              sub := (x, r) :: sub
+              ref.modify fun s => { s with letVals := s.letVals.push r }
+              i := i + 1; continue
+            | _ => pure ()
           if !(w == "obtain" || w == "rcases") || pat.isEmpty || e.isEmpty then
             fail s!"`{w}` of something built inside a proof (`{trunc tt 60}`)"; return out
           let pat := String.map (fun c => if c == '-' then '_' else c) pat
@@ -1594,6 +1617,27 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       ref.modify fun s => { s with nHoist := s.nHoist + 1 }
       sub := (d'.userName.eraseMacroScopes.toString, appText nm gi.lctx delta sub) :: sub
       i := i + 1; continue
+    -- `t <;> rest` with a hypothesis rewrite in it: `t`, then `rest` on each goal, as bullets
+    -- (a later pass puts those in shape)
+    if it.getKind.toString.endsWith "tactic_<;>_»" && atHyp (ownText env.src it) && g?.isSome then
+      let mut t1 := it
+      while t1.getKind.toString.endsWith "tactic_<;>_»" do t1 := t1[0]
+      let some (a1, b1) := rangeOf t1 | fail "`<;>` without a range"; return out
+      let g := g?.get!
+      let node := env.nodes.find? fun (x, y, ti) => x == a1 && y == b1 && ti.goalsBefore.head? == some g
+      let some (_, _, n1) := node | fail "no node for the first tactic of `<;>`"; return out
+      let k := (newGoals n1).length
+      let restT := trimS (slice env.src b1 b)
+      let restT := oneLine (trimS (String.ofList (restT.toList.drop 3)))
+      let tgts := (((restT.splitOn " at ").drop 1).map fun x => ((trimS x).splitOn " ").head!)
+      if tgts.any (fun x => sub.any (·.1 == x)) then
+        fail "`<;>` rewrites a hypothesis already renamed"; return out
+      let t1T ← spliceV2 ref t1 B sub
+      out := out.push (t1T, col)
+      if k == 1 then out := out.push (substAll restT sub, col)
+      else for _ in [0:k] do out := out.push ("· " ++ substAll restT sub, col)
+      ref.modify fun s => { s with nArms := s.nArms + 1 }
+      i := i + 1; continue
     -- a tactic that rewrites hypotheses and leaves the goal open: a step per hypothesis
     if !last && (atHyp (ownText env.src it) || w == "specialize") && g?.isSome then
       let g := g?.get!
@@ -1638,6 +1682,26 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let tgts := (trimS atPart).splitOn " "
       if tgts.contains "⊢" || (tgts.contains "*" && !(← inMeta (withLCtx gi.lctx #[] (isDefEq gi.type gi'.type)))) then
         out := out.push (substAll tacHead subBefore ++ " at ⊢", col)
+      -- the rest uses a rewritten hypothesis without naming it (`lia`, `simp_all`, `assumption`):
+      -- the rest becomes a step over the new context, applied to the renamed hypotheses
+      let restItems := items.extract (i + 1) items.size
+      let restText := " ".intercalate (restItems.toList.map fun s =>
+        ((rangeOf s).map fun (x, y) => slice env.src x y).getD "")
+      let unnamed := pairs.filter fun (d, _) => substId restText d.userName.toString "\u0000" == restText
+      let used ← if unnamed.isEmpty || restItems.isEmpty then pure #[] else inMeta do
+        let v ← instantiateMVars (mkMVar g')
+        pure (collectFVars {} v).fvarIds
+      let implicit := unnamed.any fun (_, d') => used.contains d'.fvarId
+      if implicit then
+        let delta' ← deltaOf g' B
+        let subRest := sub.filter fun (x, _) => !(pairs.any (·.1.userName.toString == x))
+        let rest ← leafV2 ref restItems B (dropNames subRest gi'.lctx delta')
+        let some stmt ← stmtV2 gi'.lctx delta' gi'.type | fail "the rest after a hypothesis rewrite does not print"; return out
+        let nm ← freshV2 ref "s"
+        pushStep ref nm stmt (introText gi'.lctx delta') rest
+        ref.modify fun s => { s with nArms := s.nArms + 1 }
+        out := out.push (s!"exact {appText nm gi'.lctx delta' sub}", col)
+        return out
       i := i + 1; continue
     -- `subst h` of a rewritten `h`: `obtain rfl` from the step instead (the same variable goes)
     if w == "subst" then
@@ -1772,10 +1836,30 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
       | some s => if (s.splitOn "✝").length > 1 then #[] else #["show " ++ oneLine s]
       | none => #[]
     let st ← ref.get
-    let lines := (if classicalTop then #["classical"] else #[]) ++ st.out ++ showL ++ renderPieces leaf 0
     let gi0 ← info g0
-    let body := "\n".intercalate (lines.toList.map ("  " ++ ·))
-    let (ok, err) ← closes ctx gi0.lctx gi0.type ("(\n" ++ body ++ ")") heartbeats
+    let mut leafLs := renderPieces leaf 0
+    let mut lines := #[]
+    let mut ok := false
+    let mut err := ""
+    let mut body := ""
+    -- a tactic of the leaf may now close the goal early (a hoisted step found by `use`, `simp`,
+    -- `assumption`): drop the leaf's last tactics while Lean says "No goals"
+    repeat
+      lines := (if classicalTop then #["classical"] else #[]) ++ st.out ++ showL ++ leafLs
+      -- a `let` name in a `simp [...]` list unfolded it; its value needs no unfolding
+      lines := lines.map fun l => st.letVals.foldl (fun l r =>
+        ((((l.replace (", " ++ r ++ "]") "]").replace ("[" ++ r ++ ", ") "[").replace (", " ++ r ++ ",") ",").replace
+          ("[" ++ r ++ "]") "")) l
+      body := "\n".intercalate (lines.toList.map ("  " ++ ·))
+      (ok, err) ← closes ctx gi0.lctx gi0.type ("(\n" ++ body ++ ")") heartbeats
+      if ok || !((err.splitOn "No goals").length > 1) then break
+      -- the start of the last top-level tactic of the leaf
+      let starts := (List.range leafLs.size).filter fun k =>
+        let l := leafLs[k]!
+        !l.isEmpty && !l.startsWith " " && !l.startsWith "·" && !l.startsWith "|" && !l.startsWith "<;>"
+      match starts.getLast? with
+      | some k => if k == 0 then break else leafLs := leafLs.extract 0 k
+      | none => break
     if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[v2] {ok} {trunc err 300}\n{body}"
     let res := Json.mkObj [("ok", ok), ("lines", toJson lines), ("steps", toJson st.nSteps),
       ("arms", toJson st.nArms), ("hyps", toJson st.nHyps), ("hoisted", toJson st.nHoist)]

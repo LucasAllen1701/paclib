@@ -544,7 +544,9 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
       if strict then
         for f in [fun (o : Options) => ((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true,
                   fun (o : Options) => (((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true).setBool `pp.coercions.types true,
-                  fun (o : Options) => if big then o else (o.setBool `pp.analyze true).setBool `pp.numericTypes true] do
+                  fun (o : Options) => if big then o else (o.setBool `pp.analyze true).setBool `pp.numericTypes true,
+                  -- last resort: every argument shown (an implicit the elaborator cannot infer back)
+                  fun (o : Options) => if big then o else (o.setBool `pp.explicit true).setBool `pp.proofs false] do
           if let some t ← render f then
             if ← roundTrips t then return some t
         return none
