@@ -510,6 +510,11 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
     - **Step 6, `let` and `set`.** A `let` or `set` moves up to the highest point where everything
       in its value is in scope. Its value is substituted for the variable only when the `let`
       cannot be moved above a use.
+    - **Implicit uses (proposed 2026-12-20, in use until the owner says otherwise).** When the rest
+      of a proof uses a renamed hypothesis or a hoisted step without naming it (`lia`, `grind`,
+      `linarith`, `simp_all`), or names it where a tactic needs a local hypothesis (`at h`,
+      `subst h`, `fin_cases h`), the rest becomes a step `s : ∀ Δ, G` whose Δ holds the fact as a
+      hypothesis, and the proof ends `exact s … (h' x hx)`.
   - **Printing statements back:** a step's statement is taken from the source text when there is
     one. Otherwise it is printed, checked to elaborate back to the same statement, and printed
     again with coercions, binder types and numerals explicit if it does not. Proofs whose statements
