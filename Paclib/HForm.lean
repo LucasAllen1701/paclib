@@ -112,6 +112,9 @@ structure St where
   fail : Option String := none
   /-- goals proved first and used by a call: `%S{i}%` in a call's text is the term of goal `i` -/
   sideGoals : Array MVarId := #[]
+  /-- hypotheses and variables with inaccessible names in a step's context, and whether each is a
+  proof: a call passes `(by assumption)` for a proof and `_` for a variable -/
+  hidden : Std.HashMap FVarId Bool := {}
 
 structure Env where
   src : String
@@ -187,6 +190,12 @@ def freshName : M String := do
 
 def fail (msg : String) : M Unit := modify fun s => if s.fail.isNone then { s with fail := some msg } else s
 
+/-- A variable a step cannot name at its call: an inaccessible name, or one shadowed by a later
+hypothesis of the same name. -/
+def isHiddenIn (lctx : LocalContext) (f : FVarId) : Bool :=
+  let n := (lctx.get! f).userName
+  n.hasMacroScopes || n.isInaccessibleUserName || (lctx.findFromUserName? n).any (·.fvarId != f)
+
 /-- The variables and hypotheses of `g`'s context that its proof or statement needs and that are
 not in `base`, in context order. -/
 def deltaOf (g : MVarId) (base : Std.HashSet FVarId) (shadowOK : Bool := false) : M (Array FVarId) := do
@@ -214,10 +223,13 @@ def deltaOf (g : MVarId) (base : Std.HashSet FVarId) (shadowOK : Bool := false) 
     return out
   -- names must be usable by `intro` and distinct
   let names : Array Name := r.map fun f => (gi.lctx.get! f).userName
-  if names.any (fun n => n.hasMacroScopes || n.isInaccessibleUserName) then
-    fail s!"inaccessible name in a hoisted context: {names.toList}"
+  for f in r do
+    if isHiddenIn gi.lctx f then
+      let p ← inMeta (withLCtx gi.lctx {} (Meta.isProp (gi.lctx.get! f).type))
+      modify fun st => { st with hidden := st.hidden.insert f p }
   -- a shadowed hypothesis is fine where the call is made before the shadowing (`shadowOK`): it is
   -- bound as `_` and passed by its name
+  let names := (r.filter fun f => !isHiddenIn gi.lctx f).map fun f => (gi.lctx.get! f).userName
   if !shadowOK && names.toList.eraseDups.length != names.size then
     fail s!"repeated name in a hoisted context: {names.toList}"
   return r
@@ -261,8 +273,11 @@ def deltaSeed (lctx : LocalContext) (seed : Array FVarId) (base : Std.HashSet FV
       if used.contains d.fvarId then out := out.push d.fvarId
     return out
   let names : Array Name := r.map fun f => (lctx.get! f).userName
-  if names.any (fun n => n.hasMacroScopes || n.isInaccessibleUserName) then
-    fail s!"inaccessible name in a hoisted context: {names.toList}"
+  for f in r do
+    if isHiddenIn lctx f then
+      let p ← inMeta (withLCtx lctx {} (Meta.isProp (lctx.get! f).type))
+      modify fun st => { st with hidden := st.hidden.insert f p }
+  let names := (r.filter fun f => !isHiddenIn lctx f).map fun f => (lctx.get! f).userName
   if names.toList.eraseDups.length != names.size then
     fail s!"repeated name in a hoisted context: {names.toList}"
   return r
@@ -276,6 +291,20 @@ def inlineOK (g : MVarId) (S : Std.HashSet FVarId) : M Bool := do
 
 def oneLine (s : String) : String :=
   " ".intercalate ((s.splitOn "\n").map trimS |>.filter (· != ""))
+
+/-- One line, for text whose later lines may be the tactics of a `by` block: lines at the
+indentation of the first later line are separate tactics (`; `), deeper ones continue a line. -/
+def oneLineTac (s : String) : String :=
+  let ls := (s.splitOn "\n").filter (fun l => trimS l != "")
+  let ind (l : String) := (l.toList.takeWhile (· == ' ')).length
+  match ls with
+  | [] => ""
+  | l0 :: rest =>
+    let base := (rest.head?.map ind).getD 0
+    let (out, _) := rest.foldl (fun (acc, prev) l =>
+      let sep := if ind l == base && !(trimS prev).endsWith "by" && prev != l0 then "; " else " "
+      (acc ++ sep ++ trimS l, l)) (trimS l0, l0)
+    out
 
 def leafOneCall (src : String) (ti : TacticInfo) (txt : String) : Bool :=
   !((txt.splitOn "--").length > 1) && (oneCall #[txt] || oneCallStx src #[ti.stx])
@@ -1466,21 +1495,33 @@ def namedIn (lctx : LocalContext) (t : String) : Array FVarId :=
   lctx.foldl (fun acc d => if !d.isImplementationDetail && !d.userName.hasMacroScopes &&
     substId t d.userName.toString "\u0000" != t then acc.push d.fvarId else acc) #[]
 
+/-- The name a step's `intro` gives to the `k`-th variable of its context. -/
+def introName (lctx : LocalContext) (f : FVarId) (k : Nat) : String :=
+  let n := (lctx.get! f).userName
+  if isHiddenIn lctx f then s!"{n.eraseMacroScopes.toString.replace "✝" ""}_h{k}"
+  else n.toString
+
 /-- `(name a b)`, or `name` with no arguments. -/
-def appText (name : String) (lctx : LocalContext) (delta : Array FVarId) (sub : List (String × String) := []) : String :=
+def appText (name : String) (lctx : LocalContext) (delta : Array FVarId) (sub : List (String × String) := [])
+    (hidden : Std.HashMap FVarId Bool := {}) : String :=
   let args := delta.filter fun f => !((lctx.find? f).any (·.isLet))
   if args.isEmpty then name
   else "(" ++ name ++ " " ++ " ".intercalate ((List.range args.size).map fun k =>
     let n := (lctx.get! args[k]!).userName
-    -- shadowed by a later argument: the earlier hypothesis itself
-    if ((args.extract (k + 1) args.size).any fun f => (lctx.get! f).userName == n) then n.toString
+    if isHiddenIn lctx args[k]! then
+      if hidden.getD args[k]! true then "(by assumption)" else "_"
     else substAll n.toString sub) ++ ")"
 
 def introText (lctx : LocalContext) (delta : Array FVarId) : Option String :=
   if delta.isEmpty then none
   else some ("intro " ++ " ".intercalate ((List.range delta.size).map fun k =>
-    let n := (lctx.get! delta[k]!).userName
-    if ((delta.extract (k + 1) delta.size).any fun f => (lctx.get! f).userName == n) then "_" else n.toString))
+    introName lctx delta[k]! k))
+
+/-- The first binders of `e` renamed (inaccessible names get the names `introName` gives). -/
+def renameBinders : List Name → Expr → Expr
+  | n :: ns, .forallE _ t b bi => .forallE n t (renameBinders ns b) bi
+  | n :: ns, .letE _ t v b nd => .letE n t v (renameBinders ns b) nd
+  | _, e => e
 
 /-- The first `n` binders of `e` made explicit (the step is applied to its arguments). -/
 def explicitBinders : Nat → Expr → Expr
@@ -1493,6 +1534,7 @@ def stmtV2 (lctx : LocalContext) (delta : Array FVarId) (ty : Expr) : M (Option 
   let env ← read
   let e ← inMeta (withLCtx lctx #[] (do mkForallFVars (delta.map mkFVar) (← instantiateMVars ty) (usedLetOnly := false)))
   let e := explicitBinders delta.size e
+  let e := renameBinders ((List.range delta.size).map fun k => Name.mkSimple (introName lctx delta[k]! k)) e
   -- leftover mvars (instances, delayed assignments) are fine when the text prints back without them
   let r := (← ppPaste env.ctx lctx e (strict := true)).map oneLine
   let r := r.filter fun t => !(e.hasMVar && (t.splitOn "?").length > 1)
@@ -1504,7 +1546,8 @@ def stmtV2 (lctx : LocalContext) (delta : Array FVarId) (ty : Expr) : M (Option 
 `fin_cases x`, …), so that `x` cannot be replaced by a term? -/
 def needsName (t x : String) : Bool :=
   let ws := ["at", "subst", "fin_cases", "interval_cases", "induction", "cases", "rcases", "clear",
-    "revert", "specialize", "generalize", "set"]
+    "revert", "specialize", "generalize", "set", "contrapose", "contrapose!", "induction'", "cases'",
+    "rcases'", "rename_i", "replace", "subst_vars", "lift"]
   let toks := ((t.replace "\n" " ").replace "," " ").splitOn " " |>.filter (· != "")
   (List.range toks.length).any fun k => toks[k]! == x && k > 0 && (ws.contains toks[k-1]! ||
     -- `at h₁ h₂`: later targets of the same `at`
@@ -1553,11 +1596,17 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         let seed := fresh.foldl (fun acc d => acc ++ (collectFVars {} d.type).fvarIds ++
           ((d.value?.map fun v => (collectFVars {} v).fvarIds).getD #[])) #[]
         let seed := seed.filter (gi.lctx.contains ·) ++ namedIn gi.lctx (oneLine t)
+        -- local instances the term may use without naming them (`Finite ↑s` from a rewrite)
+        let insts ← inMeta (withLCtx gi.lctx {} do
+          gi.lctx.foldlM (init := #[]) fun acc d => do
+            if d.isImplementationDetail || B.contains d.fvarId then return acc
+            return if (← Meta.isClass? d.type).isSome then acc.push d.fvarId else acc)
+        let seed := seed ++ insts
         let delta ← deltaSeed gi.lctx seed B
         if !delta.isEmpty then
           -- `obtain PAT := E` of something local: the rest of the proof becomes a step over what it
           -- binds, and the proof ends `exact match E with | PAT => s …` (rules 2 and 4)
-          let tt := oneLine t
+          let tt := oneLineTac t
           let body := trimS (String.ofList (tt.toList.drop (firstWord tt).length))
           let (pat, e) := if w == "rcases" then
               match body.splitOn " with " with
@@ -1597,6 +1646,8 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
           let moved := gi.lctx.foldl (fun acc d => if d.isImplementationDetail || d.isLet ||
               gi'.lctx.contains d.fvarId || named d then acc else acc.push d) #[]
           let hasRfl := (pat.splitOn "rfl").length > 1
+          if hasRfl && moved.any (fun d => d.userName.hasMacroScopes) then
+            fail "`obtain … rfl` removes a variable with an inaccessible name"; return out
           let gone := if hasRfl then (moved.filter fun d => (gi'.lctx.findFromUserName? d.userName).isNone).toList else []
           let deps := if hasRfl then (moved.filter fun d => (gi'.lctx.findFromUserName? d.userName).isSome &&
               !d.userName.hasMacroScopes).toList else []
@@ -1608,7 +1659,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
           let ds := ", ".intercalate (gone.map (fun d => substAll d.userName.toString sub) ++
             deps.map (fun d => substAll d.userName.toString sub) ++ [e'])
           let ps := ", ".intercalate (gone.map (fun _ => "_") ++ deps.map (·.userName.toString) ++ [pat])
-          out := out.push (s!"exact match {ds} with | {ps} => {appText nm gi'.lctx delta' subNew}", col)
+          out := out.push (s!"exact match {ds} with | {ps} => {appText nm gi'.lctx delta' subNew (← get).hidden}", col)
           return out
         -- the names it binds must be new at the top
         if fresh.any (fun d => d.userName.hasMacroScopes) then fail s!"`{w}` binds an inaccessible name"; return out
@@ -1655,7 +1706,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let nm ← freshV2 ref (if d'.userName.hasMacroScopes then "this" else d'.userName.toString)
       pushStep ref nm stmt (introText gi.lctx delta) body
       ref.modify fun s => { s with nHoist := s.nHoist + 1 }
-      sub := (d'.userName.eraseMacroScopes.toString, appText nm gi.lctx delta sub) :: sub
+      sub := (d'.userName.eraseMacroScopes.toString, appText nm gi.lctx delta sub (← get).hidden) :: sub
       -- the rest uses the step without naming it (`lia`, `grind`), or where a tactic needs a name:
       -- the rest becomes a step taking the step's instance as a hypothesis (SPEC §8, implicit uses)
       let restItems := items.extract (i + 1) items.size
@@ -1673,12 +1724,13 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         let nm' ← freshV2 ref "s"
         pushStep ref nm' stmt (introText gi'.lctx delta') rest
         ref.modify fun s => { s with nArms := s.nArms + 1 }
-        out := out.push (s!"exact {appText nm' gi'.lctx delta' sub}", col)
+        out := out.push (s!"exact {appText nm' gi'.lctx delta' sub (← get).hidden}", col)
         return out
       i := i + 1; continue
     -- `t <;> rest` with a hypothesis rewrite in it: `t`, then `rest` on each goal, as bullets
     -- (a later pass puts those in shape)
-    if it.getKind.toString.endsWith "tactic_<;>_»" && atHyp (ownText env.src it) && g?.isSome then
+    if it.getKind.toString.endsWith "tactic_<;>_»" && g?.isSome &&
+        (atHyp (ownText env.src it) || ((oneLine (text it)).splitOn "<;> ·").length > 1) then
       let mut t1 := it
       while t1.getKind.toString.endsWith "tactic_<;>_»" do t1 := t1[0]
       let some (a1, b1) := rangeOf t1 | fail "`<;>` without a range"; return out
@@ -1686,14 +1738,24 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let node := env.nodes.find? fun (x, y, ti) => x == a1 && y == b1 && ti.goalsBefore.head? == some g
       let some (_, _, n1) := node | fail "no node for the first tactic of `<;>`"; return out
       let k := (newGoals n1).length
-      let restT := trimS (slice env.src b1 b)
-      let restT := oneLine (trimS (String.ofList (restT.toList.drop 3)))
+      -- where the part after the first `<;>` starts (a bullet keeps its lines)
+      let s0 := slice env.src b1 b
+      let skipWs (k : Nat) : Nat := Id.run do
+        let mut k := k
+        while k < b && (String.Pos.Raw.get env.src ⟨k⟩).isWhitespace do k := k + 1
+        return k
+      let restStart := skipWs (b1 + ((s0.splitOn "<;>").head!).utf8ByteSize + 3)
+      let restRaw := slice env.src restStart b
+      let bullet := restRaw.startsWith "·"
+      let restT := oneLine restRaw
       let tgts := (((restT.splitOn " at ").drop 1).map fun x => ((trimS x).splitOn " ").head!)
       if tgts.any (fun x => sub.any (·.1 == x)) then
         fail "`<;>` rewrites a hypothesis already renamed"; return out
       let t1T ← spliceV2 ref t1 B sub
       out := out.push (t1T, col)
-      if k == 1 then out := out.push (substAll restT sub, col)
+      if bullet then
+        for _ in [0:k] do out := out.push (substAll restRaw sub, colOf env.src restStart)
+      else if k == 1 then out := out.push (substAll restT sub, col)
       else for _ in [0:k] do out := out.push ("· " ++ substAll restT sub, col)
       ref.modify fun s => { s with nArms := s.nArms + 1 }
       i := i + 1; continue
@@ -1723,7 +1785,8 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
           (if hdr == "simp" || hdr == "norm_num" || hdr == "field_simp" || hdr == "push_cast" then
             [s!"simpa{(rules.replace " only" " only")} using {hn}"] else []) ++
           (if hdr == "simp_rw" then [s!"simpa only{rules} using {hn}"] else []) ++
-          [s!"{tacH}; exact {hn}"]
+          -- one tactic, so the step's proof rewrites nothing while its goal is open
+          [s!"{tacH} <;> exact {hn}"]
         let mut chosen := ""
         let mut lastErr := ""
         for c in cands do
@@ -1733,13 +1796,14 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         if chosen.isEmpty then fail s!"no proof of the rewritten `{hn}` ({trunc lastErr 150})"; return out
         let some stmt ← stmtV2 gi.lctx delta d'.type | fail s!"the rewritten `{hn}` does not print"; return out
         let nm ← freshV2 ref (hn ++ "'")
-        let body : Array Piece := (chosen.splitOn "; ").toArray.map (substAll · (dropNames sub gi.lctx delta), 0)
+        let body : Array Piece := #[(substAll chosen (dropNames sub gi.lctx delta), 0)]
         pushStep ref nm stmt (introText gi.lctx delta) body
         ref.modify fun s => { s with nHyps := s.nHyps + 1 }
-        sub := (hn, appText nm gi.lctx delta sub) :: sub
+        sub := (hn, appText nm gi.lctx delta sub (← get).hidden) :: sub
       -- the goal part stays
       let tgts := (trimS atPart).splitOn " "
-      if tgts.contains "⊢" || (tgts.contains "*" && !(← inMeta (withLCtx gi.lctx #[] (isDefEq gi.type gi'.type)))) then
+      if tgts.contains "⊢" || (tgts.contains "*" && !(← inMeta (withLCtx gi.lctx #[] (do
+          return (← instantiateMVars gi.type) == (← instantiateMVars gi'.type))))) then
         out := out.push (substAll tacHead subBefore ++ " at ⊢", col)
       -- the rest uses a rewritten hypothesis without naming it (`lia`, `simp_all`, `assumption`):
       -- the rest becomes a step over the new context, applied to the renamed hypotheses
@@ -1760,7 +1824,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         let nm ← freshV2 ref "s"
         pushStep ref nm stmt (introText gi'.lctx delta') rest
         ref.modify fun s => { s with nArms := s.nArms + 1 }
-        out := out.push (s!"exact {appText nm gi'.lctx delta' sub}", col)
+        out := out.push (s!"exact {appText nm gi'.lctx delta' sub (← get).hidden}", col)
         return out
       i := i + 1; continue
     -- `subst h` of a rewritten `h`: `obtain rfl` from the step instead (the same variable goes)
@@ -1804,7 +1868,7 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
             let nm ← freshV2 ref "s"
             pushStep ref nm stmt (introText gai.lctx delta) leaf
             ref.modify fun s => { s with nArms := s.nArms + 1 }
-            pure #[("exact " ++ appText nm gai.lctx delta sub, c)]
+            pure #[("exact " ++ appText nm gai.lctx delta sub (← get).hidden, c)]
       else leafV2 ref items B sub
     let ls := renderPieces body c
     let txt := match ls.toList with
