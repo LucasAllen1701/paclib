@@ -314,6 +314,9 @@ structure Result where
   lemmas : Array Name := #[]
   /-- a one-call tactic proof of the statement (`intros; grind [L]`), if found -/
   lemmaProof : Option String := none
+  /-- the shared variables the statement is closed over, and its conclusion (for A1) -/
+  outer : Array Expr := #[]
+  gt : Expr := default
 deriving Inhabited
 
 /-- Does the printed statement elaborate back to `t`? -/
@@ -470,7 +473,7 @@ def runPair (c1 c2 : Cand) : MetaM (Option Result) := do
     let lemmas := if ok then Census.lemmaConstsDeep env g else #[]
     return some { d1 := c1.decl, d2 := c2.decl, size1 := c1.size, size2 := c2.size, holes := st.holes,
                   statement := tk stmt 3000, ok, err, score, values := vals, roundTrip := rt, maxHyp,
-                  siblingsOk := sibOk, holeSizes, lt, lemmas }
+                  siblingsOk := sibOk, holeSizes, lt, lemmas, outer, gt }
 
 def runAll (env : Environment) (decls : Array Name) (minSize maxSize maxPairs : Nat)
     (top : Bool := false) : MetaM Json := do
