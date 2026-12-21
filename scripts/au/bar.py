@@ -30,6 +30,9 @@ EE = "CaseStudies.EuclidEuler.Original"
 BATCH1 = [EE, "Analysis.Misc.erdos_613", "Analysis.MeasureTheory.Section_1_3_1",
           "Analysis.MeasureTheory.Notation", "Archive.Imo.Imo2019Q2", "Archive.Imo.Imo2024Q5",
           "Archive.Wiedijk100Theorems.BallotProblem", "Compfiles.Imo2016P2", "Compfiles.Usa2020P2"]
+BATCH2 = ["Analysis.Section_11_8", "Analysis.MeasureTheory.Section_1_3_5", "Analysis.MeasureTheory.Section_1_1_1",
+          "Archive.Imo.Imo2001Q5", "Counterexamples.Phillips", "Counterexamples.AharoniKorman",
+          "Compfiles.Imo1990P5", "Compfiles.Usa2018P6"]
 
 
 def checks(mod, items):
@@ -95,7 +98,8 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
     rows, total = [], dict(lemmas=0, once=0, gold=0, goldHit=0)
-    for mod in a.mods or BATCH1:
+    byBatch = {}
+    for mod in a.mods or BATCH1 + BATCH2:
         p = f"data/a1/lemmas/{mod}.json"
         if not os.path.exists(p):
             print(f"{mod}: no results")
@@ -119,12 +123,22 @@ def main():
         total["once"] += r["once"]
         total["gold"] += r["gold"]
         total["goldHit"] += len(r["goldHit"])
+        b = byBatch.setdefault("batch 1" if mod in BATCH1 else "batch 2" if mod in BATCH2 else "other",
+                               dict(lemmas=0, once=0, gold=0, goldHit=0, routes={}))
+        b["lemmas"] += r["kept"]
+        b["once"] += r["once"]
+        b["gold"] += r["gold"]
+        b["goldHit"] += len(r["goldHit"])
+        for x in r["lemmas"]:
+            b["routes"][x["route"]] = b["routes"].get(x["route"], 0) + 1
         print(f"{mod}: gate {'ok' if r['gate'] else 'FAILED'}, H-form {r['hform'][0]} → {r['hform'][1]}, "
               f"lemmas {r['kept']} of {r['tried']} ({r['once']} used once), gold {len(r['goldHit'])} of {r['gold']}"
               + (f", criterion 2: {r['criterion2']}" if "criterion2" in r else ""), flush=True)
+    for k, v in byBatch.items():
+        print(k, json.dumps(v))
     print(json.dumps(total))
     if a.json:
-        json.dump(dict(rows=rows, total=total), open(a.json, "w"), indent=1, ensure_ascii=False)
+        json.dump(dict(rows=rows, total=total, byBatch=byBatch), open(a.json, "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":

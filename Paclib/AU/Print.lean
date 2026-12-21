@@ -122,7 +122,7 @@ def word (c : Name) : String :=
 
 def infixOps : List Name :=
   [``HPow.hPow, ``HMul.hMul, ``HAdd.hAdd, ``HSub.hSub, ``HDiv.hDiv, ``HMod.hMod, ``Dvd.dvd,
-   ``LE.le, ``LT.lt, ``Membership.mem, ``HasSubset.Subset]
+   ``LE.le, ``LT.lt, ``Membership.mem, ``HasSubset.Subset, ``Ne]
 
 /-- Words for `e`: its head and the heads of its explicit arguments, preorder, `d` levels deep. -/
 partial def words (env : Environment) (e : Expr) (d : Nat) : List String :=
@@ -130,6 +130,8 @@ partial def words (env : Environment) (e : Expr) (d : Nat) : List String :=
   if d == 0 then [] else
   match e with
   | .lit (.natVal n) => [match n with | 0 => "zero" | 1 => "one" | 2 => "two" | _ => toString n]
+  -- a predicate reads as its body (`{b ∈ S | b.dir ≠ x}.card` is `card_filter_ne`)
+  | .lam _ _ b _ => words env b d
   | _ =>
   match e.getAppFn.consumeMData with
   | .const c _ =>

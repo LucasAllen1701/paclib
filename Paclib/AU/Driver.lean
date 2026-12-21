@@ -42,8 +42,22 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
           if c1.size * 4 < c2.size || c2.size * 4 < c1.size then continue
           if c1.decl == c2.decl && (c1.e.occurs c2.e || c2.e.occurs c1.e || c1.e == c2.e) then continue
           if c1.kind == "sub" && c2.kind == "sub" && c1.decl == c2.decl then continue
-          if copyOnly && !(c1.kind == "theorem" && c2.kind == "theorem") then continue
+          if copyOnly && !(c1.kind == c2.kind && (c1.kind == "theorem" || c1.kind == "step")) then continue
           pairs := pairs.push (pairKindRank c1 c2, min c1.size c2.size, ids[a]!, ids[b]!)
+    -- sibling theorems also pair on a coarser key (the conclusion two levels deep), for route (c)
+    let mut thmKey : Std.HashMap String (Array Nat) := {}
+    for u in units do
+      if u.kind == "theorem" then
+        let k := skel env (conclusion u.type) 2
+        thmKey := thmKey.insert k ((thmKey.getD k #[]).push u.id)
+    for (_, ids) in thmKey.toList do
+      for a in [0:ids.size] do
+        for b in [a+1:ids.size] do
+          let c1 := units[ids[a]!]!
+          let c2 := units[ids[b]!]!
+          if key env c1 == key env c2 then continue
+          if c1.size * 4 < c2.size || c2.size * 4 < c1.size then continue
+          pairs := pairs.push (0, min c1.size c2.size, ids[a]!, ids[b]!)
     pairs := pairs.qsort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2.1 > y.2.1)
     let mut out : Array Cand := #[]
     let mut seen : Std.HashSet String := {}
@@ -53,6 +67,9 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
     let mut perRank : Std.HashMap Nat Nat := {}
     for (rk, _, _, _) in pairs do perRank := perRank.insert rk (perRank.getD rk 0 + 1)
     let mut stopped := false
+    -- step pairs replayed by route (c), at most this many per file
+    let mut copies := 0
+    let maxCopies := 150
     for (rk, _, ia, ib) in pairs do
       if tried ≥ maxPairs && rk > 0 then break
       -- a time budget: pairs are in order of promise, so the run stops where it is
@@ -67,6 +84,13 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
       let saved ← saveState
       let lim {α} (x : MetaM (Option α)) : MetaM (Option α) :=
         withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 }) (withCurrHeartbeats do
+          let saved ← saveState
+          tryCatchRuntimeEx x (fun e => do
+            trace s!"failed: {tk (← e.toMessageData.toString) 300}"
+            saved.restore; pure none))
+      -- route (c) replays whole proofs: each tactic has its own budget, and the replay a larger one
+      let limCopy {α} (x : MetaM (Option α)) : MetaM (Option α) :=
+        withTheReader Core.Context (fun c => { c with maxHeartbeats := 5000000 * 1000 }) (withCurrHeartbeats do
           let saved ← saveState
           tryCatchRuntimeEx x (fun e => do
             trace s!"failed: {tk (← e.toMessageData.toString) 300}"
@@ -87,11 +111,26 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
         if let (some d1, some d2) := (srcs[c1.decl]?, srcs[c2.decl]?) then
           let sc2 := scopes.getD c2.decl (.anonymous, [])
           if let some g ← lim (closurePair c1 c2) then
-            if let some o ← lim (copyRoute g c1 c2 d1 d2 sc sc2) then
+            if let some o ← limCopy (copyRoute g c1 c2 d1 d2 sc sc2) then
               let disp ← ppClosed o.stmt
               r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
                           proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
                           premises := o.facts + o.premises, roundTrip := true, shallow := o.shallow,
+                          nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
+                          source := some o.source, apps := o.apps, body := o.body,
+                          lifted := o.premises }
+      -- route (c) for steps: the first one's own proof
+      if c1.kind == "step" && c2.kind == "step" && r.all (·.proof == "") && copies < maxCopies then
+        if let some d1 := srcs[c1.decl]? then
+          let sc2 := scopes.getD c2.decl (.anonymous, [])
+          if let some g ← lim (closurePair c1 c2) then
+            copies := copies + 1
+            if let some o ← limCopy (copyStep g c1 c2 d1 lctx sc sc2) then
+              let disp ← ppClosed o.stmt
+              r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
+                          proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
+                          premises := (g.kinds.filter (· == "prem")).size + o.facts + o.premises,
+                          roundTrip := true, shallow := o.shallow,
                           nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
                           source := some o.source, apps := o.apps, body := o.body,
                           lifted := o.premises }

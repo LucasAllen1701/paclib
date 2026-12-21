@@ -172,7 +172,12 @@ partial def auCore (bound : Array Triple) (a b : Expr) (exp : Option (Expr × Ex
       return .letE n tg vg (body.abstract #[g]) nd
   | .proj s i e1, .proj s' i' e2 =>
     if s == s' && i == i' then return .proj s i (← au bound e1 e2) else mkHole bound a b exp
+  -- two different numerals: the hole is the whole numeral, not the raw literal inside it (a hole
+  -- on the literal prints as `OfNat.ofNat (OfNat.ofNat 2)`, which `grind` cannot read back)
   | .app .., .app .. =>
+    if a.isAppOfArity ``OfNat.ofNat 3 && b.isAppOfArity ``OfNat.ofNat 3 &&
+        a.appFn!.appArg!.consumeMData != b.appFn!.appArg!.consumeMData then
+      return ← mkHole bound a b exp
     let fa := a.getAppFn
     let fb := b.getAppFn
     let xs := a.getAppArgs

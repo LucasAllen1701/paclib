@@ -288,7 +288,7 @@ def termPair (c1 c2 : AUnit) : MetaM (Option Gen) := do
 β-redexes are reduced, and a natural-number literal that became a hole (`OfNat.ofNat x` with
 `x : ℕ`) is the hole itself. -/
 def tidyStmt (e : Expr) : MetaM Expr := do
-  let e ← instantiateMVars e
+  let e ← Core.betaReduce (← instantiateMVars e)
   let e ← Core.transform e (post := fun x => do
     let x := x.headBeta
     if x.isAppOf ``Function.comp && x.getAppNumArgs ≥ 6 then

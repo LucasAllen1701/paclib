@@ -71,13 +71,16 @@ def numSigBinders (ty : Expr) (names : Array Name) : Option Nat := Id.run do
     if ok then return some (v + k)
   return none
 
-/-- The tactics of a `by` block. -/
-def tacsOf (b : Syntax) : Option (Array Syntax) :=
-  if b.getKind != ``Parser.Term.byTactic then none else
-  let inner := b[1][0]
+/-- The tactics of a tactic sequence. -/
+def seqOf (seq : Syntax) : Option (Array Syntax) :=
+  let inner := seq[0]
   if inner.getKind == ``Parser.Tactic.tacticSeq1Indented then some inner[0].getSepArgs
   else if inner.getKind == ``Parser.Tactic.tacticSeqBracketed then some inner[1].getSepArgs
   else none
+
+/-- The tactics of a `by` block. -/
+def tacsOf (b : Syntax) : Option (Array Syntax) :=
+  if b.getKind != ``Parser.Term.byTactic then none else seqOf b[1]
 
 /-- The body of a declaration, when it is `:= by …`. -/
 def bodyTacs (stx : Syntax) : Option (Array Syntax) := do
@@ -151,7 +154,8 @@ def junkFact (xs : Array Expr) (t : Expr) : MetaM Bool := do
 
 /-- Facts about the values alone in the first instance's proof (`Dir.Y ≠ Dir.Z`): closed proofs
 whose statements mention a value. -/
-def valueFacts (e : Expr) (vals : Array (Expr × Expr)) (cap : Nat := 6) : MetaM (Array Expr) := do
+def valueFacts (e : Expr) (vals : Array (Expr × Expr)) (xs : Array Expr) (cap : Nat := 6) :
+    MetaM (Array Expr) := do
   let heads : Array Name := vals.filterMap fun (v, _) =>
     if v.isLambda then (lamBody v).getAppFn.constName? else none
   let mentions (t : Expr) : Bool :=
@@ -173,7 +177,7 @@ def valueFacts (e : Expr) (vals : Array (Expr × Expr)) (cap : Nat := 6) : MetaM
         if (← isProp t) && mentions t then
           let t ← instantiateMVars t
           let g ← gen vals t
-          if g != t && !(← out.anyM fun o => isDefEq o g) && !(← junkFact (vals.map (·.2)) g) then out := out.push g
+          if g != t && !(← out.anyM fun o => isDefEq o g) && !(← junkFact xs g) then out := out.push g
           continue
       catch _ => pure ()
     match s with
@@ -305,14 +309,41 @@ partial def replay (d : DeclSrc) (vals : Array (Expr × Expr)) (tacs : Array Syn
       k := k + 1
       continue
     let some (txt, col) := srcOf d t | throwError "no source"
+    -- `classical` takes the rest of the block: replay it inside
+    if t.getKind == ``Parser.Tactic.classical && goals.length == 1 then
+      if let some inner := seqOf t[1] then
+        let sub ← Tactic.classical (replay d vals inner goals.head!)
+        return (lines.push (indentBy col ++ "classical")) ++ sub
+    -- a bullet: its sequence on the main goal
+    if t.getKind == ``Lean.cdot then
+      if let some inner := seqOf t[1] then
+        let sub ← replay d vals inner goals.head!
+        lines := (lines.push (indentBy col ++ "·")) ++ sub
+        goals := goals.tail!
+        k := k + 1
+        continue
     if let some (id, tyS, valS) := haveParts t then
       let g0 := goals.head!
-      let (T', tyText) ← g0.withContext do
-        let T ← Term.elabType tyS
-        Term.synthesizeSyntheticMVarsNoPostponing
-        let T' ← gen vals (← instantiateMVars T)
-        let some s ← ppSrc T' (asType := true) | throwError "a step does not print back"
-        pure (T', s)
+      -- the step's statement, generalised; when it does not elaborate on the general goal (it
+      -- names a value's type) or does not print back, the rest is closed or lifted from here
+      let saved : Term.SavedState ← (saveState : TermElabM _)
+      let msgs ← Core.getMessageLog
+      Core.resetMessageLog
+      let stmt? ← tryCatchRuntimeEx (g0.withContext <| withHb 200000 <| Term.withoutErrToSorry do
+          let T ← Term.elabType tyS
+          Term.synthesizeSyntheticMVarsNoPostponing
+          let T ← instantiateMVars T
+          if T.hasSyntheticSorry || T.hasExprMVar || (← Core.getMessageLog).hasErrors then
+            return none
+          let T' ← gen vals T
+          let some s ← ppSrc T' (asType := true) | return none
+          return some (T', s))
+        (fun _ => pure none)
+      modifyThe Core.State fun st => { st with messages := msgs }
+      let some (T', tyText) := stmt? | do
+        trace s!"copy: step {id} does not carry over"
+        (saved.restore : TermElabM Unit)
+        return ← finishWith goals lines k col split
       let m ← g0.withContext (mkFreshExprSyntheticOpaqueMVar T')
       match tacsOf valS with
       | some ts =>
@@ -425,30 +456,58 @@ def noCopy {α : Type} (i : Nat) : MetaM (Option α) := do
   trace s!"copy: no ({i})"
   return none
 
+/-- The theorem's binders a value under binders is a function of, by name (`fun E E' i => E i`
+over the binders `E`, `E'`, `i`), when it is a function of them alone. -/
+def overBinders (v : Expr) (bs : Array Expr) : MetaM (Option (Array Expr)) := do
+  let mut e := v
+  let mut ys := #[]
+  while e.isLambda do
+    let n := e.bindingName!
+    let mut found := none
+    for b in bs do
+      if (← b.fvarId!.getDecl).userName == n then found := some b
+    let some b := found | return none
+    ys := ys.push b
+    e := e.bindingBody!
+  try
+    check (v.beta ys)
+    return some ys
+  catch _ => return none
+
 /-- Route (c) for a pair of sibling theorems whose statements anti-unify to `g`. -/
 def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) :
     MetaM (Option CopyOut) := do
-  unless g.kinds.all (· == "hole") && !g.xs.isEmpty do return (← noCopy 10)
+  unless g.kinds.all (· == "hole") && !g.xs.isEmpty && g.xs.size ≤ 4 do return (← noCopy 10)
   -- only the parameters: the shared context holds every binder of the file
   withLCtx (subLCtx g.lctx (g.xs.map (·.fvarId!))) {} do
   let env ← getEnv
-  let vals := g.v1.zip g.xs
-  for (v, x) in vals do
+  for x in g.xs do
     let t ← inferType x
     if t.isSort || (← isClass? t).isSome then return (← noCopy 14)
-    if v.isLambda && (lamBody v).getAppFn.isBVar then return (← noCopy 15)
-  -- the conclusion must not be a bare parameter
   let some n1 := (sigBinderNames d1.stx).bind (numSigBinders c1.type) | return (← noCopy 1)
   let some n2 := (sigBinderNames d2.stx).bind (numSigBinders c2.type) | return (← noCopy 2)
-  unless n1 == n2 do return (← noCopy 11)
   let some tacs := bodyTacs d1.stx | return (← noCopy 3)
   let col0 := ((tacs[0]?).bind (srcOf d1 ·)).map (·.2) |>.getD 2
-  let facts ← valueFacts c1.e vals
-  withLocalDeclsD (facts.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs => do
   forallBoundedTelescope g.concl n1 fun bs body => do
     if bs.size != n1 then return (← noCopy 16)
+    -- the conclusion must not be a bare parameter
     if let .fvar f := (conclusion body).getAppFn then
       if g.xs.any (·.fvarId! == f) then return (← noCopy 17)
+    -- each value with what replaces it: a closed value by its parameter; a value that is a
+    -- function of the theorem's binders (`E i`) by the parameter applied to them; any other
+    -- value under binders by matching its body
+    let mut vals : Array (Expr × Expr) := #[]
+    for (v, x) in g.v1.zip g.xs do
+      if !v.isLambda then
+        vals := vals.push (v, x)
+        continue
+      match ← overBinders v bs with
+      | some ys => vals := vals.push (v.beta ys, mkAppN x ys)
+      | none =>
+        -- a bound variable (`fun i j => j`) matches anything: left as it is in the steps
+        unless (lamBody v).getAppFn.isBVar do vals := vals.push (v, x)
+    let facts ← valueFacts c1.e vals g.xs
+    withLocalDeclsD (facts.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs => do
     let mv ← mkFreshExprSyntheticOpaqueMVar body
     let header := (g.xs ++ fs ++ bs).map (·.fvarId!)
     let (lines, st) ← withScope sc1 <| ((replay d1 vals tacs mv.mvarId!).run { header }).run'
@@ -484,7 +543,7 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     let name := nameFor env stmt
     let factTs ← fk.mapM inferType
     -- each instance: the lemma applied to its values, facts, binders and premises
-    let appFor (c : AUnit) (vs : Array Expr) (sc : DeclScope) : MetaM (Option String) :=
+    let appFor (c : AUnit) (vs : Array Expr) (sc : DeclScope) (ni : Nat) : MetaM (Option String) :=
       withLCtx {} {} <| withScope sc <| forallBoundedTelescope c.type n1 fun ys concl => do
         if ys.size != n1 then return (← noCopy 20)
         let sub (e : Expr) : Expr := e.replaceFVars (g.xs ++ bs) (vs ++ ys)
@@ -496,18 +555,183 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
         for F in factTs do
           let some p ← firstProof (sub F) [] | return (← noCopy 6)
           args := args.push s!"(by {p})"
-        for y in ys do
-          let dcl ← y.fvarId!.getDecl
-          if dcl.binderInfo.isInstImplicit then continue
-          args := args.push (← bname y)
+        -- the instance's binders: by name when they are in scope in its proof, else bound here
+        let mut lams := #[]
+        for j in [0:ys.size] do
+          let dcl ← ys[j]!.fvarId!.getDecl
+          if dcl.binderInfo.isInstImplicit then
+            if j ≥ ni then return (← noCopy 21)
+            continue
+          if j < ni then args := args.push (← bname ys[j]!)
+          else
+            let n := if accessible dcl.userName then dcl.userName.toString else s!"y{j}"
+            lams := lams.push n
+            args := args.push n
         for (P, rest) in st.prems do
           let some p ← firstProof (sub P) rest.toList | return (← noCopy 7)
           args := args.push s!"(by {p})"
-        return some (" ".intercalate (name :: args.toList))
-    let some a1 ← appFor c1 g.v1 sc1 | return (← noCopy 8)
-    let some a2 ← appFor c2 g.v2 sc2 | return (← noCopy 9)
+        -- binders in scope beyond the lemma's own: applied to the rest of its statement
+        if ni > n1 then
+          let extra ← forallBoundedTelescope concl (ni - n1) fun zs _ => zs.mapM bname
+          if extra.size != ni - n1 then return (← noCopy 22)
+          args := args ++ extra
+        let app := " ".intercalate (name :: args.toList)
+        return some (if lams.isEmpty then app else s!"fun {" ".intercalate lams.toList} => {app}")
+    let some a1 ← appFor c1 g.v1 sc1 n1 | return (← noCopy 8)
+    let some a2 ← appFor c2 g.v2 sc2 n2 | return (← noCopy 9)
     return some { stmt, source, body := body', name, apps := #[a1, a2], facts := fk.size,
                   premises := st.prems.size, calls := st.calls, shallow,
                   lemmas := instanceLemmas env c1.e c2.e }
+
+/-! ## Steps -/
+
+/-- The `have` tactics of a declaration, in order, with the top-level ones marked. -/
+partial def haveSteps (stx : Syntax) : Array (Name × Syntax × Bool) := Id.run do
+  let top : Array Syntax := ((bodyTacs stx).getD #[]).flatMap fun t =>
+    if t.getKind == ``Parser.Tactic.classical then (seqOf t[1]).getD #[t] else #[t]
+  let rec go (s : Syntax) (acc : Array (Name × Syntax × Bool)) : Array (Name × Syntax × Bool) :=
+    let acc := match haveParts s with
+      | some (id, _, v) => acc.push (id, v, top.contains s)
+      | none => acc
+    s.getArgs.foldl (fun a c => go c a) acc
+  return go stx #[]
+
+/-- The proof (value syntax) of a step unit in its declaration's source. -/
+def stepValue (d : DeclSrc) (u : AUnit) : Option Syntax :=
+  let all := haveSteps d.stx
+  let named := all.filter (·.1.toString == u.name)
+  if u.name == u.step then
+    (named.filter (·.2.2)).toList[u.stepOcc]? |>.map (·.2.1)
+  else if named.size == 1 then some named[0]!.2.1 else none
+
+/-- Route (c) for a pair of steps (in one theorem or two) whose closed statements anti-unify to
+`g`: the first step's own proof, replayed on the generalised statement. The lemma's binders are
+the generalisation's (shared variables, holes, paired hypotheses), named as the first instance's
+variables where a binder stands for one, so that its proof reads them by name. -/
+def copyStep (g : Gen) (c1 c2 : AUnit) (d1 : DeclSrc) (shared : LocalContext) (sc1 sc2 : DeclScope) :
+    MetaM (Option CopyOut) := do
+  if g.kinds.contains "let" || g.holes > 6 || g.xs.size > 16 then return (← noCopy 30)
+  let some valS := stepValue d1 c1 | return (← noCopy 31)
+  let tacs := (tacsOf valS).getD #[]
+  if tacs.size < 2 then return (← noCopy 32)
+  let env ← getEnv
+  -- the binders, named after the first instance's variables
+  let mut lctx := subLCtx g.lctx (g.xs.map (·.fvarId!))
+  let mut used : Std.HashSet Name := {}
+  for i in [0:g.xs.size] do
+    let v := g.v1[i]!
+    if g.kinds[i]! == "var" then used := used.insert (lctx.get! g.xs[i]!.fvarId!).userName
+    else if v.isFVar then
+      if let some dcl := shared.find? v.fvarId! then
+        if accessible dcl.userName && !used.contains dcl.userName then
+          lctx := lctx.setUserName g.xs[i]!.fvarId! dcl.userName
+          used := used.insert dcl.userName
+  withLCtx lctx {} do
+  for i in [0:g.xs.size] do
+    if g.kinds[i]! == "hole" then
+      let t ← inferType g.xs[i]!
+      if t.isSort || (← isClass? t).isSome then return (← noCopy 33)
+  -- values in terms of the binders: an instance variable a binder stands for is that binder
+  let fvVals := (List.range g.xs.size).toArray.filter fun i => g.v1[i]!.isFVar && g.kinds[i]! != "var"
+  let toHeader (e : Expr) : Expr :=
+    e.replaceFVars (fvVals.map (g.v1[·]!)) (fvVals.map (g.xs[·]!))
+  let mut vals : Array (Expr × Expr) := #[]
+  for i in [0:g.xs.size] do
+    if g.kinds[i]! != "hole" || g.v1[i]!.isFVar then continue
+    let v := toHeader g.v1[i]!
+    if v.isLambda && (lamBody v).getAppFn.isBVar then continue
+    vals := vals.push (v, g.xs[i]!)
+  let facts ← valueFacts c1.e vals g.xs
+  withLocalDeclsD (facts.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs => do
+  let body := g.concl
+  let mv ← mkFreshExprSyntheticOpaqueMVar body
+  let header := (g.xs ++ fs).map (·.fvarId!)
+  let (lines, st) ← withScope sc1 <| ((replay d1 vals tacs mv.mvarId!).run { header }).run'
+  if st.prems.size > 4 then return (← noCopy 34)
+  withLocalDeclsD (st.prems.mapIdx fun i (P, _) => (Name.mkSimple s!"hP{i}", fun _ => pure P)) fun ps => do
+  for p in ps do
+    if ← isDefEq (← inferType p) body then return (← noCopy 35)
+  let bname (y : Expr) : MetaM String := do
+    let n := (← y.fvarId!.getDecl).userName
+    return if accessible n then n.toString else "_"
+  -- a hypothesis that repeats an earlier one (`hN : 2 ≤ N` twice) is that one
+  let mut dups : Array (Expr × Expr) := #[]
+  for i in [0:g.xs.size] do
+    if g.kinds[i]! != "prem" then continue
+    let t ← inferType g.xs[i]!
+    for j in [0:i] do
+      if dups.any (·.1 == g.xs[j]!) then continue
+      if (← isProp (← inferType g.xs[j]!)) && (← isDefEq (← inferType g.xs[j]!) t) then
+        dups := dups.push (g.xs[i]!, g.xs[j]!)
+        break
+  let xs := g.xs.filter fun x => !dups.any (·.1 == x)
+  let col0 := ((tacs[0]?).bind (srcOf d1 ·)).map (·.2) |>.getD 2
+  let mkStmt (fk : Array Expr) : MetaM Expr := do
+    let e ← mkForallFVars (xs ++ fk ++ ps) body (usedLetOnly := false)
+    let e := e.replaceFVars (dups.map (·.1)) (dups.map (·.2))
+    tidyStmt (explicitAll e)
+  let mkText (fk : Array Expr) : MetaM String := do
+    let names ← (xs ++ fk ++ ps).mapM bname
+    let mut aliases := ""
+    for (a, b) in dups do
+      aliases := aliases ++ s!"  have {← bname a} := {← bname b}\n"
+    -- the step's own lines, moved to the lemma's indentation
+    let shift (l : String) : String :=
+      let cs := l.toList
+      let n := (cs.takeWhile (· == ' ')).length
+      indentBy (n + 2 - min n col0) ++ String.ofList (cs.drop n)
+    let phys := lines.toList.flatMap (·.splitOn "\n")
+    return "\n  intro " ++ " ".intercalate names.toList ++ "\n" ++ aliases ++
+      "\n".intercalate (phys.map shift) ++ "\n"
+  let proves (fk : Array Expr) : MetaM Bool := do
+    let t ← mkStmt fk
+    if t.hasFVar then return false
+    withLCtx {} {} <| withScope sc1 <| tryTac t (← mkText fk) 400000
+  trace s!"copy step: {st.prems.size} premises, {st.calls} calls; statement {← ppStr (← mkStmt fs) 600}\n{← mkText fs}"
+  unless ← proves fs do
+    if (← IO.getEnv "PACLIB_AU_TRACE").isSome then
+      let t ← mkStmt fs
+      unless t.hasFVar do
+        trace (← withLCtx {} {} <| withScope sc1 <| tacErrors t (← mkText fs))
+    return (← noCopy 36)
+  let mut fk := fs
+  for f in fs do
+    let fewer := fk.filter (· != f)
+    if ← proves fewer then fk := fewer
+  let stmt ← mkStmt fk
+  let body' ← mkText fk
+  let some source ← withLCtx {} {} <| withScope sc1 <| ppSrc stmt (asType := true) | return (← noCopy 37)
+  let shallow ← withLCtx {} {} <| withScope sc1 do
+    pure ((← tryTac stmt "intros; grind") || (← tryTac stmt "intros; simp"))
+  let name := nameFor env stmt
+  let factTs ← fk.mapM inferType
+  let instB ← g.xs.mapM fun x => do return (← x.fvarId!.getDecl).binderInfo.isInstImplicit
+  let appFor (u : AUnit) (vs : Array Expr) (sc : DeclScope) : MetaM (Option String) := do
+    let l := subLCtx shared u.scope
+    withLCtx l (← localInsts l) <| withScope sc do
+      let sub (e : Expr) : Expr := e.replaceFVars g.xs vs
+      let mut args := #[]
+      for i in [0:g.xs.size] do
+        if instB[i]! || dups.any (·.1 == g.xs[i]!) then continue
+        let v := vs[i]!
+        if g.kinds[i]! == "prem" then
+          let t ← if v.isFVar then ppSrc v else ppSrc v (maxLen := 400) (proofsShown := true)
+          let some t := t | return (← noCopy 38)
+          args := args.push (paren t)
+        else
+          let some t ← ppSrc v (maxLen := 300) | return (← noCopy 39)
+          args := args.push (paren t)
+      for F in factTs do
+        let some p ← firstProof (sub F) [] | return (← noCopy 40)
+        args := args.push s!"(by {p})"
+      for (P, rest) in st.prems do
+        let some p ← firstProof (sub P) rest.toList | return (← noCopy 41)
+        args := args.push s!"(by {p})"
+      return some (" ".intercalate (name :: args.toList))
+  let some a1 ← appFor c1 g.v1 sc1 | return (← noCopy 42)
+  let some a2 ← appFor c2 g.v2 sc2 | return (← noCopy 43)
+  return some { stmt, source, body := body', name, apps := #[a1, a2], facts := fk.size,
+                premises := st.prems.size, calls := st.calls, shallow,
+                lemmas := instanceLemmas env c1.e c2.e }
 
 end Paclib.AU

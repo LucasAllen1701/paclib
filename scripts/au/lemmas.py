@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""A1 piece 2: from candidate to lemma in the file (SPEC §8, A1).
+"""A1 pieces 2 and 3: from candidate to lemma in the file (SPEC §8, A1).
 
 Reads the antiunifier's report (`paclib au`, data/a1/MODULE.json) on the H-formalizer's output
 (the working copy .lake/e1/src/PATH.lean; its first state is saved to .lake/a1/in/PATH.lean and
-every run starts from there). For each candidate that is proved by one call, prints back, is not
-shallow and is non-trivial (its call uses at least two lemma constants):
+every run starts from there). For each candidate that is proved (by one call, or by route (c)),
+prints back, is not shallow and is non-trivial (its instances use at least two lemma constants):
 
 * candidates with the same statement are one lemma, with the instances of all of them;
 * lemmas are ranked as SPEC A1 decision 4 says: most instances, then fewer premises, then the
   shorter statement;
 * each lemma goes before the first declaration that has an instance:
-  `theorem NAME : STATEMENT := by intros; CALL`;
+  `theorem NAME : STATEMENT := by intros; CALL`, or, for route (c) (piece 3), the first
+  instance's own proof replayed on the general statement (`body` in the report);
 * each instance is rewritten to use it (decision 5): a step becomes `have s : T := L a₁ … aₙ`,
   a theorem `exact L a₁ … aₙ`, a calc line `_ = rhs := L a₁ … aₙ` (a core: `by rw [L a₁ …]`),
   a run of calc lines one line; `by grind [L]` and `by simp [L]` are the fallbacks;
