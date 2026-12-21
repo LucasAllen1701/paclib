@@ -1,0 +1,10 @@
+--- a/Archive/Wiedijk100Theorems/BallotProblem.lean
++++ b/Archive/Wiedijk100Theorems/BallotProblem.lean
+@@ -79,7 +79,6 @@
+   have s_1 : l ∈ countedSequence p q ↔ List.count 1 l = p ∧ List.count (-1) l = q ∧ l ⊆ [1, -1] := by
+     simp only [countedSequence, List.subset_def, mem_ofPred_eq, List.mem_cons (b := (1 : ℤ)),
+       List.mem_singleton]
+-  have s_2 : 1 ≠ -1 := by grind
+   show l ∈ countedSequence p q ↔ l ~ List.replicate p 1 ++ List.replicate q (-1); grind [List.perm_replicate_append_replicate]
+ 
+ @[simp]

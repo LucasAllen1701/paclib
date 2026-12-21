@@ -1,0 +1,138 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -41,22 +41,19 @@
+ abbrev Real.toEuclideanSpace' (x: ℝ) : EuclideanSpace' 1 := Real.equiv_EuclideanSpace' x
+ 
+ theorem EuclideanSpace'.norm_eq {n:ℕ} (x: EuclideanSpace' n) : ‖x‖ = √(∑ i, (x i)^2) := by
+-  convert EuclideanSpace.norm_eq x using 3 with i
+-  simp
++  show ‖x‖ = √(∑ i, x.ofLp i ^ 2); simp [EuclideanSpace.norm_eq]
+ 
+ /-- Each coordinate of a Euclidean vector is bounded by its norm. -/
+ lemma EuclideanSpace'.coord_le_norm {d : ℕ} (x : EuclideanSpace' d) (i : Fin d) :
+     |x i| ≤ ‖x‖ := by
+   have h1 : (x i)^2 ≤ ∑ j, (x j)^2 :=
+     Finset.single_le_sum (f := fun j => (x j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+-  rw [EuclideanSpace'.norm_eq, (Real.sqrt_sq_eq_abs _).symm]
+-  exact Real.sqrt_le_sqrt h1
++  show |x.ofLp i| ≤ ‖x‖; grind [EuclideanSpace'.norm_eq, Real.sqrt_le_sqrt, Real.sqrt_sq_eq_abs]
+ 
+ infix:100 " ⬝ " => inner ℝ
+ 
+ theorem EuclideanSpace'.dot_apply {n:ℕ} (x y: EuclideanSpace' n) : x ⬝ y = ∑ i, (x i)*(y i) := by
+-  convert PiLp.inner_apply x y using 2 with i
+-  simp [inner, mul_comm]
++  show inner ℝ x y = ∑ i, x.ofLp i * y.ofLp i; simp [PiLp.inner_apply, mul_comm]
+ 
+ #check top_add
+ #check add_top
+@@ -76,8 +73,8 @@
+     split
+     · rfl
+     next h =>
+-      have := Nat.sub_add_cancel (Nat.not_lt.mp h)
+-      simp only [this]
++      have h_a1 := Nat.sub_add_cancel (Nat.not_lt.mp h)
++      simp only [h_a1]
+   right_inv x := by
+     ext ⟨i, hi⟩
+     · simp [dite_eq_left hi]
+@@ -124,20 +121,20 @@
+       . have := hy hn.2; rwa [hyn', ←eq_top_iff] at this
+       have := hx hn.1
+       order
++    have h_h1 := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+     have : atTop.Tendsto (fun n ↦ x n * y ny) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_mul_const hyn').tendsto ⊤).comp hx_lim
+-      rw [ENNReal.top_mul hny.ne'] at h
+-      exact h
++      rw [ENNReal.top_mul hny.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use ny; intro n hn
+     gcongr; exact hy hn
+   obtain rfl | hy₀' := eq_top_or_lt_top y₀
+   . rw [mul_top (by order)]
++    have h_h1 := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+     have : atTop.Tendsto (fun n ↦ x nx * y n) (nhds ⊤) := by
+-      have h := ((ENNReal.continuous_const_mul ((hx_lt nx).trans_lt hx₀').ne).tendsto ⊤).comp hy_lim
+-      rw [ENNReal.mul_top hnx.ne'] at h
+-      exact h
++      rw [ENNReal.mul_top hnx.ne'] at h_h1
++      exact h_h1
+     apply tendsto_nhds_top_mono this
+     simp [EventuallyLE, eventually_atTop]
+     use nx; intro n hn
+@@ -150,10 +147,10 @@
+   have hyy₀' : y₀ = y₀' := by rw [coe_toNNReal]; order
+   have hxx' (n:ℕ) : x n = x' n := by rw [coe_toNNReal]; specialize hx_lt n; order
+   have hyy' (n:ℕ) : y n = y' n := by rw [coe_toNNReal]; specialize hy_lt n; order
+-  change atTop.Tendsto (fun n ↦ x n) (nhds x₀) at hx_lim
+-  change atTop.Tendsto (fun n ↦ y n) (nhds y₀) at hy_lim
++  have hx_lim : Tendsto (fun n => x n) atTop (nhds x₀) := by exact hx_lim
++  have hy_lim : Tendsto (fun n => y n) atTop (nhds y₀) := by exact hy_lim
+   simp [hxx', hyy', hxx₀', hyy₀',←coe_mul] at *
+-  solve_by_elim [Filter.Tendsto.mul]
++  show Tendsto (fun a => x' a * y' a) atTop (nhds (x₀' * y₀')); solve_by_elim [Filter.Tendsto.mul]
+ 
+ example : ∃ (x y:ℕ → ENNReal) (_hx: Antitone x) (_hy: Antitone y)
+  (x₀ y₀:ENNReal) (_hx_lim: atTop.Tendsto x (nhds x₀))
+@@ -188,30 +185,28 @@
+ /-- Exercise 0.0.1 -/
+ example {A:Type} {x : A → ENNReal} (hx: ∑' α, x α < ⊤) :
+   ∃ E: Set A, Countable E ∧ ∀ α ∉ E, x α = 0 := by
+-  refine ⟨{a | x a ≠ 0}, ?_, ?_⟩
+-  · exact Summable.countable_support_ennreal (ne_of_lt hx)
+-  · aesop
++  exact ⟨{a | x a ≠ 0}, (by exact Summable.countable_support_ennreal (ne_of_lt hx)), (by aesop)⟩
+ 
+ /-- Theorem 0.0.2 (Tonelli's theorem for series)  -/
+ theorem ENNReal.tsum_of_tsum (x: ℕ → ℕ → ENNReal) : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := by
+   -- This proof is written to largely follow the structure of the original text.
+-  refine' le_antisymm _ _
++  refine le_antisymm ?_ ?_
+   . rw [ENNReal.tsum_eq_iSup_sum]; apply iSup_le; intro F
+-    have : ∃ N, F ⊆ .range N ×ˢ .range N := by
+-      have _ : IsOrderBornology ℕ := {
+-        isBounded_iff_bddBelow_bddAbove s := by
+-          constructor
+-          . intro h; simp
+-            rw [Metric.isBounded_iff_subset_closedBall 0] at h
+-            choose N hN using h
+-            rw [bddAbove_def]; use ⌊ N ⌋₊
+-            intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
+-          grind [Metric.isBounded_of_bddAbove_of_bddBelow]
+-        }
++    have __h1 : IsOrderBornology ℕ := {
++      isBounded_iff_bddBelow_bddAbove s := by
++        constructor
++        . intro h; simp
++          rw [Metric.isBounded_iff_subset_closedBall 0] at h
++          choose N hN using h
++          rw [bddAbove_def]; use ⌊ N ⌋₊
++          intro n hn; specialize hN hn; simp [dist] at hN; exact Nat.le_floor hN
++        grind [Metric.isBounded_of_bddAbove_of_bddBelow]
++      }
++    have h_a7 : ∃ N, F ⊆ .range N ×ˢ .range N := by
+       choose N₁ hN₁ using bddAbove_def.mp F.finite_toSet.isBounded.image_fst.bddAbove
+       choose N₂ hN₂ using bddAbove_def.mp F.finite_toSet.isBounded.image_snd.bddAbove
+       use N₁ ⊔ N₂ + 1; intro ⟨ n, m ⟩ hnm; simp_all; grind
+-    choose N hN using this; calc
++    choose N hN using h_a7; calc
+       _ ≤ ∑ p ∈ .range N ×ˢ .range N, x p.1 p.2 := Finset.sum_le_sum_of_subset hN
+       _ = ∑ n ∈ .range N, ∑ m ∈ .range N, x n m := Finset.sum_product' _ _ _
+       _ ≤ ∑' n, ∑ m ∈ .range N, x n m := ENNReal.sum_le_tsum _
+@@ -225,9 +220,9 @@
+ 
+ /-- Theorem 0.0.2 -/
+ theorem ENNReal.tsum_of_tsum' (x: ℕ → ℕ → ENNReal) : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' m, ∑' n, x n m := by
+-  calc
+-    ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := ENNReal.tsum_of_tsum x
+-    _ = ∑' m, ∑' n, x n m := ENNReal.tsum_comm (f := x)
++  have hc_1 : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := ENNReal.tsum_of_tsum x
++  have hc_2 : (∑' n, ∑' m, x n m) = ∑' m, ∑' n, x n m := ENNReal.tsum_comm (f := x)
++  show ∑' (p : ℕ × ℕ), x p.1 p.2 = ∑' (m : ℕ) (n : ℕ), x n m; exact Trans.trans hc_1 hc_2
+ 
+ #check ENNReal.tsum_comm
+ 

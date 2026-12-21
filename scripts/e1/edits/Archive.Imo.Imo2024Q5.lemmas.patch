@@ -1,0 +1,18 @@
+--- a/Archive/Imo/Imo2024Q5.lean
++++ b/Archive/Imo/Imo2024Q5.lean
+@@ -253,7 +253,6 @@
+ 
+ lemma Path.one_lt_length_cells (p : Path N) : 1 < p.cells.length := by
+   by_contra hl
+-  have h : p.cells.length = 0 ∨ p.cells.length = 1 := by grind
+   grind [Imo2024Q5.Path.head_first_row, Imo2024Q5.Path.last_last_row]
+ 
+ /-- Remove the first cell from a path, if the second cell is also on the first row. -/
+@@ -375,7 +374,6 @@
+   have hdr : r ≤ ((List.dropWhile (fun c ↦ !decide (r ≤ c.1)) cells).head hd').1 := by
+     simpa using cells.head_dropWhile_not (fun c ↦ !decide (r ≤ c.1)) hd'
+   simp only [Adjacent, Nat.dist] at ha
+-  have hrm : N + 1 + (r : ℕ) = N + 2 + (r - 1) := by grind
+   simp only [Prod.ext_iff, Fin.ext_iff]
+   lia
+ 

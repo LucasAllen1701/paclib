@@ -1,0 +1,166 @@
+--- a/Compfiles/Usa2020P2.lean
++++ b/Compfiles/Usa2020P2.lean
+@@ -956,9 +956,7 @@
+ lemma e1_16  :
+     Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
+   intro a _ b _ h
+-  injection h with h1 h2
+-  have h3 : 2 * a.val = 2 * b.val := congrArg Fin.val h1
+-  exact Subtype.ext (by lia)
++  grind
+ 
+ theorem zPart_card : zPart.card = 1010 := by
+   have s_1 : Set.InjOn (fun t => zBeam ⟨2 * ↑t, zPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_16
+@@ -967,9 +965,7 @@
+ lemma e1_17  :
+     Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
+   intro a _ b _ h
+-  injection h with h1 h2
+-  have h3 : 2 * a.val + 1 = 2 * b.val + 1 := congrArg Fin.val h1
+-  exact Subtype.ext (by lia)
++  grind
+ 
+ theorem yPart_card : yPart.card = 1010 := by
+   have s_1 : Set.InjOn (fun t => yBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t, zPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_17
+@@ -978,9 +974,7 @@
+ lemma e1_18  :
+     Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach := by
+   intro a _ b _ h
+-  injection h with h1 h2
+-  have h3 : 2 * a.val + 1 = 2 * b.val + 1 := congrArg Fin.val h1
+-  exact Subtype.ext (by lia)
++  grind
+ 
+ theorem xPart_card : xPart.card = 1010 := by
+   have s_1 : Set.InjOn (fun t => xBeam ⟨2 * ↑t + 1, yPart._proof_2 t⟩ ⟨2 * ↑t + 1, yPart._proof_2 t⟩) ↑(Finset.range 1010).attach := e1_18
+@@ -1094,73 +1088,73 @@
+     ∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k := by
+   intro j k hj
+   obtain ⟨t, ht, hvj, hvk⟩ := of_mem_halfBeams_x hj
+-  refine ⟨?_, ?_, ?_, ?_⟩
+-  · -- face `y = 2t+1` rests on `zBeam (2t, 2t)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t, by lia⟩, ⟨2 * t, by lia⟩,
+-      by show 2 * t + 1 = j.val; lia, mem_halfBeams_z t ht⟩)
+-  · -- face `y = 2t+2`: boundary if `t = 1009`, else `zBeam (2t+2, 2t+2)`
+-    by_cases htop : t = 1009
+-    · subst htop
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t + 1), by lia⟩, ⟨2 * (t + 1), by lia⟩,
+-        by show 2 * (t + 1) = j.val + 1; lia, mem_halfBeams_z (t + 1) (by lia)⟩)
+-  · -- face `z = 2t+1` rests on `yBeam (2t+1, 2t)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t, by lia⟩,
+-      by show 2 * t + 1 = k.val; lia, mem_halfBeams_y t ht⟩)
+-  · -- face `z = 2t+2`: boundary if `t = 1009`, else `yBeam (2t+3, 2t+2)`
+-    by_cases htop : t = 1009
+-    · subst htop
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t + 1) + 1, by lia⟩, ⟨2 * (t + 1), by lia⟩,
+-        by show 2 * (t + 1) = k.val + 1; lia, mem_halfBeams_y (t + 1) (by lia)⟩)
++  have s_1_1_1 : ∃ i' j', j'.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) = j.val ∧ zBeam i' j' ∈ halfBeams := ⟨⟨2 * t, by lia⟩, ⟨2 * t, by lia⟩, by show 2 * t + 1 = j.val; lia, mem_halfBeams_z t ht⟩
++  have s_1_1 : (∃ j', j'.val + OfNat.ofNat (OfNat.ofNat 1) = j.val ∧ xBeam j' k ∈ halfBeams) ∨ ∃ i' j', j'.val + OfNat.ofNat (OfNat.ofNat 1) = j.val ∧ zBeam i' j' ∈ halfBeams := Or.inr s_1_1_1
++  have s_1 : j.val = OfNat.ofNat 0 ∨ (∃ j', j'.val + OfNat.ofNat 1 = j.val ∧ xBeam j' k ∈ halfBeams) ∨ ∃ i' j', j'.val + OfNat.ofNat 1 = j.val ∧ zBeam i' j' ∈ halfBeams := by
++    exact Or.inr s_1_1
++  have s_2_1 : ¬t = OfNat.ofNat 1009 → j.val + OfNat.ofNat (OfNat.ofNat 1) = OfNat.ofNat (OfNat.ofNat 2020) ∨ (∃ j', j'.val = j.val + OfNat.ofNat (OfNat.ofNat 1) ∧ xBeam j' k ∈ halfBeams) ∨ ∃ i' j', j'.val = j.val + OfNat.ofNat (OfNat.ofNat 1) ∧ zBeam i' j' ∈ halfBeams := by
++    intro htop
++    exact Or.inr (Or.inr ⟨⟨2 * (t + 1), by lia⟩, ⟨2 * (t + 1), by lia⟩,
++      by show 2 * (t + 1) = j.val + 1; lia, mem_halfBeams_z (t + 1) (by lia)⟩)
++  have s_2 : j.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ j', j'.val = j.val + OfNat.ofNat 1 ∧ xBeam j' k ∈ halfBeams) ∨ ∃ i' j', j'.val = j.val + OfNat.ofNat 1 ∧ zBeam i' j' ∈ halfBeams := by grind
++  have s_3_1_1 : ∃ i' k', k'.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) = k.val ∧ yBeam i' k' ∈ halfBeams := ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t, by lia⟩, by show 2 * t + 1 = k.val; lia, mem_halfBeams_y t ht⟩
++  have s_3_1 : (∃ k', k'.val + OfNat.ofNat (OfNat.ofNat 1) = k.val ∧ xBeam j k' ∈ halfBeams) ∨ ∃ i' k', k'.val + OfNat.ofNat (OfNat.ofNat 1) = k.val ∧ yBeam i' k' ∈ halfBeams := Or.inr s_3_1_1
++  have s_3 : k.val = OfNat.ofNat 0 ∨ (∃ k', k'.val + OfNat.ofNat 1 = k.val ∧ xBeam j k' ∈ halfBeams) ∨ ∃ i' k', k'.val + OfNat.ofNat 1 = k.val ∧ yBeam i' k' ∈ halfBeams := by
++    exact Or.inr s_3_1
++  have s_4_1 : ¬t = OfNat.ofNat 1009 → k.val + OfNat.ofNat (OfNat.ofNat 1) = OfNat.ofNat (OfNat.ofNat 2020) ∨ (∃ k', k'.val = k.val + OfNat.ofNat (OfNat.ofNat 1) ∧ xBeam j k' ∈ halfBeams) ∨ ∃ i' k', k'.val = k.val + OfNat.ofNat (OfNat.ofNat 1) ∧ yBeam i' k' ∈ halfBeams := by
++    intro htop
++    exact Or.inr (Or.inr ⟨⟨2 * (t + 1) + 1, by lia⟩, ⟨2 * (t + 1), by lia⟩,
++      by show 2 * (t + 1) = k.val + 1; lia, mem_halfBeams_y (t + 1) (by lia)⟩)
++  have s_4 : k.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ k', k'.val = k.val + OfNat.ofNat 1 ∧ xBeam j k' ∈ halfBeams) ∨ ∃ i' k', k'.val = k.val + OfNat.ofNat 1 ∧ yBeam i' k' ∈ halfBeams := by grind
++  exact ⟨s_1, s_2, s_3, s_4⟩
+ 
+ lemma e1_20  :
+     ∀ (i k : Fin 2020), yBeam i k ∈ halfBeams → ySupp halfBeams i k := by
+   intro i k hj
+   obtain ⟨t, ht, hvi, hvk⟩ := of_mem_halfBeams_y hj
+-  refine ⟨?_, ?_, ?_, ?_⟩
+-  · -- face `x = 2t+1` rests on `zBeam (2t, 2t)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t, by lia⟩, ⟨2 * t, by lia⟩,
+-      by show 2 * t + 1 = i.val; lia, mem_halfBeams_z t ht⟩)
+-  · -- face `x = 2t+2`: boundary if `t = 1009`, else `zBeam (2t+2, 2t+2)`
+-    by_cases htop : t = 1009
+-    · subst htop
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t + 1), by lia⟩, ⟨2 * (t + 1), by lia⟩,
+-        by show 2 * (t + 1) = i.val + 1; lia, mem_halfBeams_z (t + 1) (by lia)⟩)
+-  · -- face `z = 2t`: boundary if `t = 0`, else `xBeam (2t-1, 2t-1)`
+-    by_cases hbot : t = 0
+-    · subst hbot
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1) + 1, by lia⟩,
+-        by show 2 * (t - 1) + 1 + 1 = k.val; lia, mem_halfBeams_x (t - 1) (by lia)⟩)
+-  · -- face `z = 2t+1` rests on `xBeam (2t+1, 2t+1)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩,
+-      by show 2 * t + 1 = k.val + 1; lia, mem_halfBeams_x t ht⟩)
++  have s_1_1_1 : ∃ i' j', i'.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) = i.val ∧ zBeam i' j' ∈ halfBeams := ⟨⟨2 * t, by lia⟩, ⟨2 * t, by lia⟩, by show 2 * t + 1 = i.val; lia, mem_halfBeams_z t ht⟩
++  have s_1_1 : (∃ i', i'.val + OfNat.ofNat (OfNat.ofNat 1) = i.val ∧ yBeam i' k ∈ halfBeams) ∨ ∃ i' j', i'.val + OfNat.ofNat (OfNat.ofNat 1) = i.val ∧ zBeam i' j' ∈ halfBeams := Or.inr s_1_1_1
++  have s_1 : i.val = OfNat.ofNat 0 ∨ (∃ i', i'.val + OfNat.ofNat 1 = i.val ∧ yBeam i' k ∈ halfBeams) ∨ ∃ i' j', i'.val + OfNat.ofNat 1 = i.val ∧ zBeam i' j' ∈ halfBeams := by
++    exact Or.inr s_1_1
++  have s_2_1 : ¬t = OfNat.ofNat 1009 → i.val + OfNat.ofNat (OfNat.ofNat 1) = OfNat.ofNat (OfNat.ofNat 2020) ∨ (∃ i', i'.val = i.val + OfNat.ofNat (OfNat.ofNat 1) ∧ yBeam i' k ∈ halfBeams) ∨ ∃ i' j', i'.val = i.val + OfNat.ofNat (OfNat.ofNat 1) ∧ zBeam i' j' ∈ halfBeams := by
++    intro htop
++    exact Or.inr (Or.inr ⟨⟨2 * (t + 1), by lia⟩, ⟨2 * (t + 1), by lia⟩,
++      by show 2 * (t + 1) = i.val + 1; lia, mem_halfBeams_z (t + 1) (by lia)⟩)
++  have s_2 : i.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ i', i'.val = i.val + OfNat.ofNat 1 ∧ yBeam i' k ∈ halfBeams) ∨ ∃ i' j', i'.val = i.val + OfNat.ofNat 1 ∧ zBeam i' j' ∈ halfBeams := by grind
++  have s_3_1 : ¬t = OfNat.ofNat 0 → k.val = OfNat.ofNat (OfNat.ofNat 0) ∨ (∃ k', k'.val + OfNat.ofNat (OfNat.ofNat 1) = k.val ∧ yBeam i k' ∈ halfBeams) ∨ ∃ j' k', k'.val + OfNat.ofNat (OfNat.ofNat 1) = k.val ∧ xBeam j' k' ∈ halfBeams := by
++    intro hbot
++    exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1) + 1, by lia⟩,
++      by show 2 * (t - 1) + 1 + 1 = k.val; lia, mem_halfBeams_x (t - 1) (by lia)⟩)
++  have s_3 : k.val = OfNat.ofNat 0 ∨ (∃ k', k'.val + OfNat.ofNat 1 = k.val ∧ yBeam i k' ∈ halfBeams) ∨ ∃ j' k', k'.val + OfNat.ofNat 1 = k.val ∧ xBeam j' k' ∈ halfBeams := by grind
++  have s_4_1_1 : ∃ j' k', k'.val = k.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) ∧ xBeam j' k' ∈ halfBeams := ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩, by show 2 * t + 1 = k.val + 1; lia, mem_halfBeams_x t ht⟩
++  have s_4_1 : (∃ k', k'.val = k.val + OfNat.ofNat (OfNat.ofNat 1) ∧ yBeam i k' ∈ halfBeams) ∨ ∃ j' k', k'.val = k.val + OfNat.ofNat (OfNat.ofNat 1) ∧ xBeam j' k' ∈ halfBeams := Or.inr s_4_1_1
++  have s_4 : k.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ k', k'.val = k.val + OfNat.ofNat 1 ∧ yBeam i k' ∈ halfBeams) ∨ ∃ j' k', k'.val = k.val + OfNat.ofNat 1 ∧ xBeam j' k' ∈ halfBeams := by
++    exact Or.inr s_4_1
++  exact ⟨s_1, s_2, s_3, s_4⟩
+ 
+ lemma e1_21  :
+     ∀ (i j : Fin 2020), zBeam i j ∈ halfBeams → zSupp halfBeams i j := by
+   intro i j hj
+   obtain ⟨t, ht, hvi, hvj⟩ := of_mem_halfBeams_z hj
+-  refine ⟨?_, ?_, ?_, ?_⟩
+-  · -- face `x = 2t`: boundary if `t = 0`, else `yBeam (2t-1, 2t-2)`
+-    by_cases hbot : t = 0
+-    · subst hbot
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1), by lia⟩,
+-        by show 2 * (t - 1) + 1 + 1 = i.val; lia, mem_halfBeams_y (t - 1) (by lia)⟩)
+-  · -- face `x = 2t+1` rests on `yBeam (2t+1, 2t)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t, by lia⟩,
+-      by show 2 * t + 1 = i.val + 1; lia, mem_halfBeams_y t ht⟩)
+-  · -- face `y = 2t`: boundary if `t = 0`, else `xBeam (2t-1, 2t-1)`
+-    by_cases hbot : t = 0
+-    · subst hbot
+-      exact Or.inl (by lia)
+-    · exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1) + 1, by lia⟩,
+-        by show 2 * (t - 1) + 1 + 1 = j.val; lia, mem_halfBeams_x (t - 1) (by lia)⟩)
+-  · -- face `y = 2t+1` rests on `xBeam (2t+1, 2t+1)`
+-    exact Or.inr (Or.inr ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩,
+-      by show 2 * t + 1 = j.val + 1; lia, mem_halfBeams_x t ht⟩)
++  have s_1_1 : ¬t = OfNat.ofNat 0 → i.val = OfNat.ofNat (OfNat.ofNat 0) ∨ (∃ i', i'.val + OfNat.ofNat (OfNat.ofNat 1) = i.val ∧ zBeam i' j ∈ halfBeams) ∨ ∃ i' k', i'.val + OfNat.ofNat (OfNat.ofNat 1) = i.val ∧ yBeam i' k' ∈ halfBeams := by
++    intro hbot
++    exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1), by lia⟩,
++      by show 2 * (t - 1) + 1 + 1 = i.val; lia, mem_halfBeams_y (t - 1) (by lia)⟩)
++  have s_1 : i.val = OfNat.ofNat 0 ∨ (∃ i', i'.val + OfNat.ofNat 1 = i.val ∧ zBeam i' j ∈ halfBeams) ∨ ∃ i' k', i'.val + OfNat.ofNat 1 = i.val ∧ yBeam i' k' ∈ halfBeams := by grind
++  have s_2_1_1 : ∃ i' k', i'.val = i.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) ∧ yBeam i' k' ∈ halfBeams := ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t, by lia⟩, by show 2 * t + 1 = i.val + 1; lia, mem_halfBeams_y t ht⟩
++  have s_2_1 : (∃ i', i'.val = i.val + OfNat.ofNat (OfNat.ofNat 1) ∧ zBeam i' j ∈ halfBeams) ∨ ∃ i' k', i'.val = i.val + OfNat.ofNat (OfNat.ofNat 1) ∧ yBeam i' k' ∈ halfBeams := Or.inr s_2_1_1
++  have s_2 : i.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ i', i'.val = i.val + OfNat.ofNat 1 ∧ zBeam i' j ∈ halfBeams) ∨ ∃ i' k', i'.val = i.val + OfNat.ofNat 1 ∧ yBeam i' k' ∈ halfBeams := by
++    exact Or.inr s_2_1
++  have s_3_1 : ¬t = OfNat.ofNat 0 → j.val = OfNat.ofNat (OfNat.ofNat 0) ∨ (∃ j', j'.val + OfNat.ofNat (OfNat.ofNat 1) = j.val ∧ zBeam i j' ∈ halfBeams) ∨ ∃ j' k', j'.val + OfNat.ofNat (OfNat.ofNat 1) = j.val ∧ xBeam j' k' ∈ halfBeams := by
++    intro hbot
++    exact Or.inr (Or.inr ⟨⟨2 * (t - 1) + 1, by lia⟩, ⟨2 * (t - 1) + 1, by lia⟩,
++      by show 2 * (t - 1) + 1 + 1 = j.val; lia, mem_halfBeams_x (t - 1) (by lia)⟩)
++  have s_3 : j.val = OfNat.ofNat 0 ∨ (∃ j', j'.val + OfNat.ofNat 1 = j.val ∧ zBeam i j' ∈ halfBeams) ∨ ∃ j' k', j'.val + OfNat.ofNat 1 = j.val ∧ xBeam j' k' ∈ halfBeams := by grind
++  have s_4_1_1 : ∃ j' k', j'.val = j.val + OfNat.ofNat (OfNat.ofNat (OfNat.ofNat 1)) ∧ xBeam j' k' ∈ halfBeams := ⟨⟨2 * t + 1, by lia⟩, ⟨2 * t + 1, by lia⟩, by show 2 * t + 1 = j.val + 1; lia, mem_halfBeams_x t ht⟩
++  have s_4_1 : (∃ j', j'.val = j.val + OfNat.ofNat (OfNat.ofNat 1) ∧ zBeam i j' ∈ halfBeams) ∨ ∃ j' k', j'.val = j.val + OfNat.ofNat (OfNat.ofNat 1) ∧ xBeam j' k' ∈ halfBeams := Or.inr s_4_1_1
++  have s_4 : j.val + OfNat.ofNat 1 = OfNat.ofNat 2020 ∨ (∃ j', j'.val = j.val + OfNat.ofNat 1 ∧ zBeam i j' ∈ halfBeams) ∨ ∃ j' k', j'.val = j.val + OfNat.ofNat 1 ∧ xBeam j' k' ∈ halfBeams := by
++    exact Or.inr s_4_1
++  exact ⟨s_1, s_2, s_3, s_4⟩
+ 
+ theorem halfBeams_supp : Supp halfBeams := by
+   have s_1 : ∀ (j k : Fin 2020), xBeam j k ∈ halfBeams → xSupp halfBeams j k := e1_19

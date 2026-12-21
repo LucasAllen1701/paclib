@@ -1,0 +1,10 @@
+--- a/Compfiles/Usa2020P2.lean
++++ b/Compfiles/Usa2020P2.lean
+@@ -1171,7 +1171,6 @@
+       S.card = m} solution := by
+   have s_1 : solution ∈ {m : ℕ | ∃ (S : Finset (Beam 2020)), S.Nonempty ∧ DisjointBeams S ∧ Supp S ∧ S.card = m} := by
+     exact ⟨halfBeams, halfBeams_nonempty, halfBeams_disjoint, halfBeams_supp, halfBeams_card⟩
+-  have h_a1 : solution = 3030 := rfl
+   have s_2 : solution ∈ lowerBounds {m : ℕ | ∃ (S : Finset (Beam 2020)), S.Nonempty ∧ DisjointBeams S ∧ Supp S ∧ S.card = m} := by
+     intro m hm
+     obtain ⟨S, hne, -, hsupp, hm⟩ := hm

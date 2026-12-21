@@ -1,0 +1,56 @@
+--- a/Analysis/Misc/erdos_613.lean
++++ b/Analysis/Misc/erdos_613.lean
+@@ -454,13 +454,16 @@
+       exact this hx')
+ 
+   -- All edges from `apex` to `S` are present and blue, so we have a blue K_{1,5}.
++  have hy_in : ∀ (y : V) (hy' : y ∈ blueNeighbors color), y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0 := by
++    intro y hy'
++    simpa [blueNeighbors] using hy'
++  have hy'_h1 : ∀ (y : V) (hy : y ∈ S), y ∈ blueNeighbors color := by
++    intro y hy
++    exact hSsubset hy
+   have hstar : hasMonoStar G color 0 5 := by
+     refine ⟨apex, S, hScard, hapex_notin, ?_⟩
+     intro y hy
+-    have hy' : y ∈ blueNeighbors color := hSsubset hy
+-    have hy_in : y ∈ G.neighborFinset apex ∧ color (s(apex, y)) = 0 := by
+-      simpa [blueNeighbors] using hy'
+-    exact ⟨by simpa using hy_in.1, hy_in.2⟩
++    exact ⟨by simpa using (hy_in y (hy'_h1 y hy)).1, (hy_in y (hy'_h1 y hy)).2⟩
+ 
+   exact hNoBlueStar hstar
+ 
+@@ -571,9 +574,9 @@
+   -- If both blocks had ≤ 5, then the total would be ≤ 10 — contradiction.
+   by_contra h
+   push Not at h   -- h : (redBlock1 color).card ≤ 5 ∧ (redBlock2 color).card ≤ 5
++  have : (redBlock1 color).card + (redBlock2 color).card ≤ 5 + 5 := by
++    grind
+   have hle10 : (redNeighbors color).card ≤ 10 := by
+-    have : (redBlock1 color).card + (redBlock2 color).card ≤ 5 + 5 := by
+-      grind
+     simpa [hsum] using this
+   exact (Nat.not_succ_le_self 10) (le_trans h11 hle10)
+ 
+@@ -891,9 +894,9 @@
+     A1 i ∈ redBlock1 color := by
+   classical
+   -- First: `A1 i` is a red neighbor of `apex`.
++  have : A1 i ∈ G.neighborFinset apex := by simp
+   have hRN : A1 i ∈ redNeighbors color := by
+     -- `neighborFinset` membership + color=1
+-    have : A1 i ∈ G.neighborFinset apex := by simp
+     exact Finset.mem_filter.mpr ⟨this, by simpa⟩
+   -- Second: it's in block 1.
+   have hB : inBlock1 (A1 i) := by simp [inBlock1]
+@@ -906,8 +909,8 @@
+     (hRed : color (s(apex, A2 i)) = 1) :
+     A2 i ∈ redBlock2 color := by
+   classical
++  have : A2 i ∈ G.neighborFinset apex := by simp
+   have hRN : A2 i ∈ redNeighbors color := by
+-    have : A2 i ∈ G.neighborFinset apex := by simp
+     exact Finset.mem_filter.mpr ⟨this, by simpa⟩
+   have hB : inBlock2 (A2 i) := by simp [inBlock2]
+   simp [redBlock2, hRN, isA1, isB1]

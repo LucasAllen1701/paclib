@@ -1,0 +1,18 @@
+--- a/Analysis/Misc/erdos_613.lean
++++ b/Analysis/Misc/erdos_613.lean
+@@ -191,7 +191,6 @@
+ lemma degree_apex : G.degree apex = 15 := by
+   classical
+   -- Neighbors of `apex` are exactly all vertices ≠ `apex`.
+-  have hvne_h1 : ∀ (v : V) (this : G.Adj apex v), v ≠ apex := e1_1
+   have hN_1 : ∀ v ∈ G.neighborFinset apex, v ∈ Finset.univ.erase apex := by simp
+   have hN_2 : ∀ v ∈ Finset.univ.erase apex, v ∈ G.neighborFinset apex := by simp
+   have hN :
+@@ -1070,7 +1069,6 @@
+     refine ⟨A2 i, T, by simp [hTcard], hnotin, ?_⟩
+     intro y hy
+     exact ⟨hAdjAll hy, (hAllBlue hTri) hy⟩
+-  have s_2 : (¬∃ y ∈ T, color s(A2 i, y) = 1) → hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5 := by grind
+   show hasMonoTriangle G color 1 ∨ hasMonoStar G color 0 5; grind
+ 
+ /-! # Final step: no blue `K_{1,5}` ⇒ a red triangle -/

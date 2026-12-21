@@ -1,0 +1,183 @@
+--- a/Compfiles/Usa2014P4.lean
++++ b/Compfiles/Usa2014P4.lean
+@@ -119,12 +119,12 @@
+     Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))
+   have h2 : (-(p.1 - p.2) * (d.1 - d.2)) % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
+   have h1 : 0 ≤ (-(p.1 - p.2) * (d.1 - d.2)) % 3 := Int.emod_nonneg _ (by norm_num)
+-  refine ⟨i₀, i₀ + 3, by lia, by lia, ?_, ?_, ?_⟩
+-  · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+-  · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+-  · intro hcontra
+-    have := step_eq_of_eq hd p hcontra
+-    lia
++  have s_1 : shaded (step p d i₀) := by
++    unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
++  have s_2 : shaded (step p d (i₀ + 3)) := by
++    unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
++  have s_3 : step p d i₀ ≠ step p d (i₀ + 3) := by grind
++  exact ⟨i₀, i₀ + 3, by lia, by lia, s_1, s_2, s_3⟩
+ 
+ /-- Player `B` has a strategy preventing `A` from ever getting six consecutive
+ cells in a line: `B` always removes a counter on a shaded cell. -/
+@@ -208,27 +208,17 @@
+   induction h
+   case of_win s s' m w =>
+     obtain ⟨c₁, c₂, hne, hadj, h1, h2, rfl⟩ := m
+-    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by
+-      refine ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, ?_, ?_, rfl⟩
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h1 (hφ hxy ▸ hx)
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h2 (hφ hxy ▸ hx)
++    have m'_1 : φ c₁ ∉ Finset.image φ s := by grind
++    have m'_2 : φ c₂ ∉ Finset.image φ s := by grind
++    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by exact ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, m'_1, m'_2, rfl⟩
+     apply AForce.of_win m'
+     rw [← Finset.image_insert, ← Finset.image_insert]
+     exact hφ_win _ w
+   case of_step s s' m h ih =>
+     obtain ⟨c₁, c₂, hne, hadj, h1, h2, rfl⟩ := m
+-    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by
+-      refine ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, ?_, ?_, rfl⟩
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h1 (hφ hxy ▸ hx)
+-      · intro hmem
+-        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact h2 (hφ hxy ▸ hx)
++    have m'_1 : φ c₁ ∉ Finset.image φ s := by grind
++    have m'_2 : φ c₂ ∉ Finset.image φ s := by grind
++    have m' : AMove (s.image φ) (insert (φ c₁) (insert (φ c₂) (s.image φ))) := by exact ⟨φ c₁, φ c₂, fun h => hne (hφ h), (hφ_adj c₁ c₂).mpr hadj, m'_1, m'_2, rfl⟩
+     refine AForce.of_step m' ?_
+     intro t' ht'
+     obtain ⟨c', hc', rfl⟩ := ht'
+@@ -374,14 +364,19 @@
+ lemma winning_mirror {k : ℕ} {s : Finset Cell} (h : Winning k s) :
+     Winning k (s.image mirror) := by
+   obtain ⟨d, hd, p, hline⟩ := h
+-  apply winning_of_neg hd (p := mirror p)
+-  intro i hi
+-  have hneg : (-d : Cell) = (-d.1, -d.2) := rfl
+-  have e_1 : (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧ (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2 := by
++  have e : ∀ (i : ℕ) (hneg : -d = (-d.1, -d.2)) (e_1 : (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧
++  (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2), step (mirror p) (-d) i = mirror (step p d i) := by
++    intro i hneg e_1
++    grind
++  have e_1_h1 : ∀ (i : ℕ), (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧ (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2 := by
++    intro i
+     unfold step mirror
+     exact ⟨by ring, by ring⟩
+-  have e : step (mirror p) (-d) i = mirror (step p d i) := by grind
+-  grind
++  have hneg_h1 : (-d : Cell) = (-d.1, -d.2) := rfl
++  have s_1 : ∀ i < k, step (mirror p) (-d) i ∈ Finset.image mirror s := by
++    intro i hi
++    grind
++  exact winning_of_neg hd (p := mirror p) s_1
+ 
+ lemma AForce_image_mirror {k : ℕ} {s : Finset Cell} (h : AForce k s) :
+     AForce k (s.image mirror) :=
+@@ -438,26 +433,32 @@
+ /-- Completing the first five cells of row 0 wins immediately. -/
+ lemma win_now0 {s : Finset Cell} (h2 : (2, 0) ∉ s) (h3 : (3, 0) ∉ s)
+     (h0 : (0, 0) ∈ s) (h1 : x₀ ∈ s) (h4 : y₀ ∈ s) : AForce 5 s := by
+-  apply AForce.of_win (s' := insert (2, 0) (insert (3, 0) s))
+-  · exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
+-  · apply winning_row0 0
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h0)
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
+-    · exact Finset.mem_insert_self _ _
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
+-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
++  have s_1 : AMove s (insert (2, 0) (insert (3, 0) s)) := by
++    exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
++  have s_2_1 : (0 + 1, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
++  have s_2_2 : (0 + 2, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_self _ _
++  have s_2_3 : (0 + 3, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
++  have s_2_4 : (0 + 4, 0) ∈ insert (2, 0) (insert (3, 0) s) := by
++    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
++  have s_2 : Winning 5 (insert (2, 0) (insert (3, 0) s)) := by grind [Usa2014P4.winning_row0]
++  exact AForce.of_win (s' := insert (2, 0) (insert (3, 0) s)) s_1 s_2
+ 
+ /-- Completing the cells `(1, 0)` to `(5, 0)` of row 0 wins immediately. -/
+ lemma win_now1 {s : Finset Cell} (h2 : (2, 0) ∉ s) (h3 : (3, 0) ∉ s)
+     (h1 : x₀ ∈ s) (h4 : y₀ ∈ s) (h5 : (5, 0) ∈ s) : AForce 5 s := by
+-  apply AForce.of_win (s' := insert (2, 0) (insert (3, 0) s))
+-  · exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
+-  · apply winning_row0 1
++  have s_1 : AMove s (insert (2, 0) (insert (3, 0) s)) := by
++    exact ⟨(2, 0), (3, 0), by decide, by decide, h2, h3, rfl⟩
++  have s_2 : Winning 5 (insert (2, 0) (insert (3, 0) s)) := by
++    apply winning_row0 1
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1)
+     · exact Finset.mem_insert_self _ _
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h4)
+     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h5)
++  exact AForce.of_win (s' := insert (2, 0) (insert (3, 0) s)) s_1 s_2
+ 
+ /-- The endgame position with `x₀` completely surrounded and filled: whatever
+ counter `B` removes, `A` wins. -/
+@@ -1185,31 +1186,32 @@
+ lemma canonical_pair : AForce 5 ({(0, 0), (1, 0)}) := by
+   have m : AMove ({(0, 0), (1, 0)}) ({(0, 0), (1, 0), (4, 0), (5, 0)}) :=
+     ⟨(4, 0), (5, 0), by decide, by decide, by decide, by decide, by decide⟩
+-  apply AForce.of_step m
+-  intro t ht
+-  obtain ⟨c, hc, rfl⟩ := ht
+-  simp only [Finset.mem_insert, Finset.mem_singleton] at hc
+-  rcases hc with rfl | rfl | rfl | rfl
+-  · -- `B` removes `(0, 0)`: `A` completes `(1, 0)`–`(5, 0)` and wins.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (0, 0)
+-        = {(1, 0), (4, 0), (5, 0)} := by decide
+-    rw [e]
+-    apply win_now1 <;> decide
+-  · -- `B` removes `x₀`: the midgame invariant with `y₀` missing.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (1, 0)
+-        = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {y₀} := by decide
+-    rw [e]
+-    exact midphase 8 ∅ ∅ {y₀} (by decide) (by simp) (by simp) (Or.inr rfl)
+-  · -- `B` removes `y₀`: the midgame invariant with `x₀` missing.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (4, 0)
+-        = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {x₀} := by decide
+-    rw [e]
+-    exact midphase 8 ∅ ∅ {x₀} (by decide) (by simp) (by simp) (Or.inl rfl)
+-  · -- `B` removes `(5, 0)`: `A` completes `(0, 0)`–`(4, 0)` and wins.
+-    have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (5, 0)
+-        = {(0, 0), (1, 0), (4, 0)} := by decide
+-    rw [e]
+-    apply win_now0 <;> decide
++  have e_h1 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (5, 0)
++      = {(0, 0), (1, 0), (4, 0)} := by decide
++  have e_h2 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (4, 0)
++      = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {x₀} := by decide
++  have e_h3 : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (1, 0)
++      = {(0, 0), (5, 0)} ∪ ∅ ∪ ∅ ∪ {y₀} := by decide
++  have e : ({(0, 0), (1, 0), (4, 0), (5, 0)} : Finset Cell).erase (0, 0)
++      = {(1, 0), (4, 0), (5, 0)} := by decide
++  have s_1 : ∀ (t : Finset Cell), BMove {(0, 0), (1, 0), (4, 0), (5, 0)} t → AForce 5 t := by
++    intro t ht
++    obtain ⟨c, hc, rfl⟩ := ht
++    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
++    rcases hc with rfl | rfl | rfl | rfl
++    · -- `B` removes `(0, 0)`: `A` completes `(1, 0)`–`(5, 0)` and wins.
++      rw [e]
++      apply win_now1 <;> decide
++    · -- `B` removes `x₀`: the midgame invariant with `y₀` missing.
++      rw [e_h3]
++      exact midphase 8 ∅ ∅ {y₀} (by decide) (by simp) (by simp) (Or.inr rfl)
++    · -- `B` removes `y₀`: the midgame invariant with `x₀` missing.
++      rw [e_h2]
++      exact midphase 8 ∅ ∅ {x₀} (by decide) (by simp) (by simp) (Or.inl rfl)
++    · -- `B` removes `(5, 0)`: `A` completes `(0, 0)`–`(4, 0)` and wins.
++      rw [e_h1]
++      apply win_now0 <;> decide
++  exact AForce.of_step m s_1
+ 
+ /-- With two counters on adjacent cells, `A` wins (transport of the canonical
+ configuration along a grid symmetry). -/

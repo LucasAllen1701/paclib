@@ -1,4 +1,4 @@
-# paclib: Specification (DRAFT v0.5)
+# paclib: Specification (DRAFT v0.6)
 
 > **Patterns - Abstractions - Constructions**
 >
@@ -349,6 +349,180 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
 - **Result** (2026-12-12, [docs/C1.md](docs/C1.md)): **FAIL.** 78 of the 372 attempted groups (21.0%) got a compiling suggestion; 4 of the 24 files shrink by 10% or more (5 by 5% or more; median 0.43%); 30 of the 53 kept lemmas (57%) are mathematics or a proof technique. Gate met (16 patches, checked in CI). Recommendation: do not build the lemma-suggester tool.
 - **Review** (2026-12-13, [docs/reviews/C1-review.md](docs/reviews/C1-review.md)): every number recomputes and the gate holds in CI. "Not PASS" is robust: the file criterion (4 of 24 files ≥ 10%, one of them plumbing) fails on any reading. The FAIL itself is close to the line: about a third of the flagged groups have members that are already one-line proofs or corollaries of each other (flagger noise); leaving those out gives 31%, INCONCLUSIVE. The protocol forbade restructuring a proof around its new lemma, so the shrinks are a lower bound for "state a lemma, then rewrite" (Euclid–Euler: 2.9% under C1 against 42% by hand).
 - **Status: CLOSED (2026-12-13).** Decision by the project owner: C1 closes the **lemma-suggester line** (flag repeated structure, suggest one lemma per group) and the tool is not built. It does **not** close paclib, although the bar's FAIL branch reads "stop paclib". The project continues with a new direction, automating the `have`/`show` style of factoring that the Euclid–Euler clean-up used; it will get its own milestone and bar when specified. A copy-paste report built on the flagger remains possible (see [docs/C1.md](docs/C1.md) §9).
+
+### E1. Have-factoring (the `have`/`show` style, automated)
+- **What it tests.** Whether the factoring style of the Euclid–Euler clean-up can be done by a mechanical tool (no LLM in the rewrite loop): every proof becomes a flat chain of steps ending in a `show`, and facts that repeat across a file become lemmas found by anti-unification. Feasibility review: [docs/reviews/have-factoring-feasibility.md](docs/reviews/have-factoring-feasibility.md). Unlike M1–C1, **source size is not an objective**: a longer file in the target shape counts as a success (decided by the project owner, 2026-12-13).
+- **Target shape (H-form).** A proof is a sequence of *steps*, each `have h : T := …` or `obtain ⟨…⟩ : T := …` (also `set`/`let` for definitions), followed by one final `show T by …` or `exact …`. Rules:
+  - **Obtains outside haves** (project owner, 2026-12-15): every `obtain` sits in the main chain, never inside a step's proof, so a proof reads as a series of `have`/`obtain` steps followed by a `show`. An `obtain` that unpacks something built from an `intro` inside a step makes that step a lemma taking the unpacked parts as hypotheses. This is a target, not a hard rule: if it causes problems they are reported.
+  - **No nested steps:** no step's proof contains a `have`, `obtain`, `suffices` or `calc` block of its own. A nested step is hoisted into the main chain when it uses nothing the outer proof introduced; hoisted under a `∀` over those variables when it does; otherwise the outer step becomes a lemma (whose own proof is again in H-form).
+  - **`intro` is allowed** (`intro`, `rintro`) at the start of a step's proof and of the final `show`.
+  - **Each step is closed by one call:** after its optional `intro`, a single automation call with an optional lemma list (`grind`, `simp`/`simp only`/`simp_all`, `omega`, `ring`/`ring_nf`, `linarith`/`nlinarith`, `positivity`, `norm_num`, `decide`, `rw`, `aesop`), or a proof term of at most 100 characters (`exact t` or `:= t`). Where no single call closes a step, it is split at the original proof's intermediate goals.
+  - **Lemmas:** a step is lifted to a top-level lemma when its closure (the variables and hypotheses its proof actually uses) is at most 4 entries and it is used at least twice, or when it cannot be split into closable steps; otherwise it stays a step or is inlined. A shallow single-use step (closed by one automation call with no lemma list, from the context alone) is inlined.
+  - **Why inline shallow steps** (project owner, 2026-12-15): a proof is read as a dependency graph, with lemmas and steps as nodes and their uses as edges, like a blueprint graph radiating out from the main theorem; a step's own proof is a small graph whose leaves are lemmas and, ultimately, the axioms. The aim is proofs that humans can read and that machines can informalize. A node should be close enough to the nodes it uses that a reader can bridge the gap unaided, so steps that only signpost (closed by a lemma-free call) are inlined rather than kept, and a shorter proof is preferred.
+  - **Final line** (project owner, 2026-12-16): the final call is written `show T; <call>` on one line, with `T` the goal at that point, so the end of a proof stands out from its steps (`show T by …`, `show T from …` and `show T := …` do not parse as tactics in this Lean version).
+  - **Intro steps become lemmas** (project owner, 2026-12-16; narrowed the same day to steps that begin with an intro): a step whose proof starts with `intro`/`rintro` becomes a top-level lemma over the variables and hypotheses its proof uses, when they are few (at most 4) and the statement makes sense on its own; when an existing (Mathlib) lemma proves it directly, that lemma's name is used instead of a new one. Not every such step: a step whose closure is large stays a step.
+  - *Amendment* (project owner, 2026-12-16): criterion (5) of the bar (at most 50% of extracted lemmas used once) is not applied to lemmas lifted from intro steps, for the time being; it still applies to shared lemmas. To revisit: some lifted lemmas are poor, e.g. Euclid–Euler's `e1_6 : (2 ^ (k + 1) - 1) * x + (2 ^ (k + 1) - 1) * m = (2 ^ (k + 1) - 1) * σ 1 x → (2 ^ (k + 1) - 1) * σ 1 x = (2 ^ (k + 1) - 1) * (x + m)`, a one-line rewrite with nothing general about it.
+  - *Amendment* (project owner, 2026-12-16): a case split (`cases`/`rcases`/`induction`/`match`/`interval_cases`/`fin_cases`) whose every arm is closed by one call counts as one call, whether written with `| c => call` arms or as `split <;> call`. Arms longer than one call become steps, one per constructor, stated for that constructor (its arguments as ∀ variables, hypotheses about the split variable as premises), and the final line becomes `cases x <;> call [steps]`.
+  - *Amendment* (project owner, 2026-12-16, evening; replaces the per-constructor steps above): a proof by `cases` or `induction` has no separate final line. It ends with the `cases x with` / `induction n with` block itself, and each arm is one `refine` (or other one-call) term, so the block reads as several final lines, one per constructor:
+    ```lean
+    induction n with
+    | zero => refine …
+    | succ n ih => refine …
+    ```
+    The reason is motives: steps stated for each constructor ahead of the split, closed by `cases x <;> call [steps]`, run into motive problems. Steps that use `ih` or a constructor's arguments go inside their arm (approved with the proposals below, 2026-12-16).
+  - *Decisions on the batch-1 blocks* (project owner, 2026-12-16, on sections 1 and 2 of the blocks write-up). The final line is a `refine`/`exact` term that uses the proof-term forms of the splitting tactics, with `(by …)` sub-terms where needed:
+    1. A single call that is long or spans lines counts as one call, for now.
+    2. `constructor` with bullets: each bullet becomes a `have` above it, and the `constructor` folds into the final term as an anonymous constructor `⟨h₁, h₂⟩`.
+    3. `ext` then `constructor` with bullets: the same, with `ext` folded in as its proof-term form (`funext`, `Set.ext`, `Finset.ext`, …): `refine Set.ext fun x => ⟨h₁ x, h₂ x⟩`. The `ext` lemma is looked up per type from the elaborated proof.
+    4. `ext` then one `simp`: one `refine` with a `(by simp […])` sub-term, e.g. `refine funext fun x => by simp […]`.
+    5. `simp_rw [f]` then `split_ifs <;> … <;> …`: counts as a miss for now.
+    6. A rewrite chain `rw […]` counts as one automation call; a chain in the main chain becomes a `have` proved by it.
+    7. `use w₁, w₂` folds into the final term as `⟨w₁, w₂, …⟩`, the remaining goals becoming `have`s above it.
+    - For `use` and `constructor` bullets whose goals depend on a witness or on variables introduced inside the bullet, the `have` is stated as `∀ vars, hypotheses → conclusion`.
+  - *Decisions on the batch-1 blocks, sections 3 to 6* (project owner, 2026-12-16):
+    1. A calc inside a step's proof becomes haves in the usual way, and the nested haves are then hoisted in the usual way.
+    2. An intro step with its own haves should be lifted as a lemma over its variables (`∀ a b …`); the cap is raised (see *Approved proposals*).
+    3. Haves under other openers (`suffices`, `let`, `by_contra`, `cases`) move above the opener, with `∀`/premises added for what the opener introduced, and the opener folds into the final `refine`.
+    4. A single call that spans lines counts as one call (as in the sections 1–2 decisions).
+    5. A calc the calc pass could not split: read its relations from the syntax tree (or the elaborated type) instead of the text.
+    6. `t <;> u <;> v` chains are a miss for now, like `simp_rw` + `split_ifs` (see *Before shipping*).
+    7. `rw […] <;> · tac`: the bullet becomes a `have` above the `rw`, which then uses it.
+    8. Lemmas used once are fine for now; see how the new rules change this.
+    9. `(by grind)` inside a statement is acceptable for now; where possible, lift it to a `have` above.
+    10. Run time is not a concern unless it becomes prohibitive or expensive.
+  - *Approved proposals* (project owner, 2026-12-16):
+    - Lifted lemmas may close over up to about 8 variables and hypotheses (was 4); type variables become implicit binders.
+    - A step's statement is taken from the source text whenever the source has one. Otherwise it is printed with coercions explicit, and each printed statement is checked to compile before it is used.
+    - A `(by grind)` sub-term in a statement is lifted to a `have` above when its proof needs no variables bound inside the statement; otherwise `(by grind)` stays.
+  - *Have proofs and obtains* (project owner, 2026-12-17):
+    - **A step's proof has the same shape as the final line**: a `refine`/`exact` term using the proof-term forms of the splitting tactics (`fun` for `intro`, `⟨…⟩` for `constructor`/`use`, `funext`/`Set.ext` for `ext`, `h.elim` for `obtain`), with `(by …)` sub-terms of one call each. A short intro step stays a `have` (`fun x hx => by grind`); a long one is lifted as a lemma.
+    - **No `obtain` in the chain** (replaces *Obtains outside haves* above): after `obtain ⟨x, hx⟩ := h`, every later step that uses `x` is stated `∀ x, P x → …`, and the `obtain` moves into the final term as `h.elim fun x hx => …`. Equivalently, the part of the proof after the `obtain` is one lemma over `x` and `hx`, closed by `exact h.elim (lemma …)`. An `obtain` with alternatives (`h | h`) becomes `Or.elim`, under the cases rule.
+    - **`<;>` chains** (project owner, 2026-12-17): `t <;> u` means `t` followed by one bullet per goal of `t`, each running `u`. When the left side is a case split, it stays a split (one call when the tail is one call), and the tail is merged into one call where possible (`norm_num […] <;> decide` → one call). Only when that fails, or when the left side is not a split, is the chain expanded into bullets and handled by the bullet rules (`constructor <;> simp` → `⟨by simp, by simp⟩`).
+    - **`simp_rw [f]` + `split_ifs`** (project owner, 2026-12-17), cheapest first: (1) one call that does its own `if` splitting (`grind [f, …]`); (2) treat `split_ifs` as a case split and merge the leaf calls into one; (3) give the definition one lemma per piece (`f_zero`, `f_of_lt`, …, as Mathlib does for definitions by cases) and prove the goal from those with a split on the input.
+  - *Decisions on the run-3 blocks* (project owner, 2026-12-18; examples in the blocks write-up, section "Run 3"; numbered as in the owner's messages; 4, 5, 9 and the open parts of 13 were proposed by Claude and agreed by the owner the same day):
+    - (1) A single `rwa` or `simpa` (or any other single call) that spans lines counts as one call, as decided on 2026-12-16; the census is to accept it.
+    - (2) A `<;>` chain written over several lines (Imo2016P2 `row_block_count`: `interval_cases … <;> fin_cases c <;>` / `norm_num […] <;> decide`) is expanded into nested bullets, and the bullet rules take it from there. The proof may get much longer; the aim is an H-form and a method that works.
+    - (3) `rw […] <;> · tac` where the bullets close the rewrite's side goals: each bullet becomes a `have` above the `rw`, which then uses it. A variable or hypothesis that the bullet's proof uses but that is not available above the `rw` is added to the `have`'s statement under a `∀` (or as a premise).
+    - (4) A `calc` the calc pass could not split (Imo2016P2 `desc_block_count`, `desc_block_count'`, `balanced_of_fibers`): the pass split each calc line by searching the text for a relation with a space on each side, so it missed an `=` at the end of a line and split at the `∈` of `∑ x ∈ keys, …`. The left side, relation and right side are to be read from Lean's syntax tree, keeping their source text (as decided 2026-12-16, sections 3–6, item 5).
+    - (5) A rewrite of the goal before the work (steps follow it), as in the *Openers* rule:
+      - `unfold f`, or `simp_rw`/`rw` with only definitions: deleted, since the unfolded goal is the same goal up to definitions (`intro` sees through them); the final `show` line states the goal as it reads at that point.
+      - `rw [L₁, L₂]` with lemmas: first merge the lemmas into the final call (`simp [L₁, L₂, …]`); else the rest of the proof becomes a step `have h : G'` (`G'` the rewritten goal) and the final line is `show G; rwa [L₁, L₂]`. A `simp only [L]` rewrite is closed the same way by `simpa only [L] using h`. Cost: `G'` has to be printed and can be long.
+    - (6) `apply f` followed by long bullets: each bullet becomes a `have` above the `apply`, and the `apply` becomes `refine f …` (or `exact`) using them when it proves the goal.
+    - (7) `rcases` followed by bullets: each bullet becomes a `have` above the `rcases`, with `∀`s and implications added for what the `rcases` introduced, and the split closes with one call per arm.
+    - (8) `use w` and `ext x` followed by more openers: turn them into `refine` (`refine ⟨w, ?_⟩`, `refine funext fun x => ?_`, or the type's own ext lemma) and handle what follows with the other rules; this covers openers after openers.
+    - (9) The rest of the non-step tactics:
+      - `induction x` followed by `case c => …` arms is rewritten as `induction x with | c => …`, and the cases/induction rule applies.
+      - `by_cases h : p` joins the case splits; its long arms are handled by (7).
+      - `refine' f _ _` is read as `refine f ?_ ?_` and handled by (6).
+      - `obtain h | h := …` followed by bullets is handled by (7).
+      - `convert! L` followed by calls: first try one call, `simpa using L`; else the goals `convert` leaves become `have`s above it, as with `apply`.
+    - (10) A step whose proof is `ext`, `rw`, `simp` and so on: the step's own proof is put in H-form, and its `have`s are moved out above the step, under `∀`s for the variables and hypotheses that exist only inside the outer step (the nested-step rule).
+    - (11) A step closed by one call that spans lines is left as it is (as in (1)).
+    - (12) `refine`/`convert!` followed by a rewrite: the rewrite becomes a `have` whose proof is the rewrite, moved above the `refine`, with variables and hypotheses added where needed.
+    - (13) One-of-a-kind steps:
+      - `intro`, `refine ⟨…, ?_⟩`, `intro`, `exact`: one `refine fun … => ⟨…, fun … => ?_⟩` (or `exact` with the last term in place).
+      - `apply Finset.sum_congr rfl`, `intro`, then `apply` with bullets: the `intro` folds into the term as `fun … =>`, and (6) handles the bullets.
+      - `ext j`, `simp only […]`, `constructor` with bullets: one `refine` with the proof-term forms of `ext` and `constructor`, with the `simp only` as a `(by simp only […])` sub-term.
+      - `simp only […]`, `intro …`, `simp […]`: as in (5), the rest becomes `have h : G'` proved by `fun … => by simp […]`, and the step closes with `simpa only […] using h`.
+      - A two-call `(by simp only [L]; exact t)` sub-term becomes the one call `(by simpa only [L] using t)`; if that fails, the sub-term becomes a `have` above.
+      - `match n with` arms: left as they are in the final line, like `cases` and `induction`.
+      - A `haveI h : … := by rw […]; exact …` inside a term proof is treated as a normal `have` step.
+  - *Pipeline fixes after run 3* (project owner, 2026-12-18; questions 14 to 16 on the run-3 blocks):
+    1. The calc pass also handles a `calc` inside a step's proof or inside a case/induction arm (not only main-chain calcs), reading each line's left side, relation and right side from the syntax tree. The resulting `have`s are then hoisted by the usual rules, or stay in their arm when they use the arm's variables.
+    2. Unnamed hypotheses are named before hoisting (`by_contra!` → `by_contra! h`, `have := …` → `have h := …`), so the hoist pass no longer skips them ("anonymous `have` would be shadowed"). A nested `have` under `by_contra!`, `suffices`, `let` or `cases` is then hoisted with what the opener introduced as a premise, e.g. `have hx0 : (∀ n, x n ≤ 0) → x = 0` out of `by_contra!` in Notation `upward_continuous`.
+    3. The hoist pass runs again after each pass of the pipeline, so nested steps created by later passes are hoisted too.
+    4. **`let`s first** (project owner, 2026-12-18): a proof reads `let`/`set` definitions, then `have` steps, then the final `show`/`refine`. A `let` that uses only the theorem's variables (or earlier `let`s) moves to the top of the proof; one built from something the proof creates (a variable from an `obtain`) moves to the top of the part where that exists, which under *No `obtain` in the chain* is the top of the lemma over the obtained variables. A lifted lemma that uses a `let`/`set` local takes its definition as a hypothesis (`(hc : c = fun i => …)`), since the lemma sits outside the proof and cannot see the `let` (this is why run 3's lifts of Section_1_3_1 `RealSimpleFunction.pos` and `weightedMeasureSum_eq_of_eq` failed to compile). Turning such `let`s into top-level `def`s is left for later, with constructions. When a change is undone because the file stops compiling, the pass records the error.
+  - **The procedure is recursive** (project owner, 2026-12-18): a step's proof is a proof of its own goal in its own context, so it is put in H-form by the same procedure as a theorem's proof. For one proof: (1) prepare this level (name unnamed hypotheses, `let`s first, `use`/`ext` to `refine`, `refine'` to `refine`, `case` arms to `with |`); (2) reshape this level into steps and a final line (calcs, `<;>` chains, goal-splitting openers, goal rewrites), which can create new `have`s; (3) recurse into each step's proof; (4) flatten: hoist each step's own `have`s above it under `∀`s for what exists only inside it, or lift the step as a lemma; (5) close each step with one call and inline shallow steps; (6) write the final line. Reshaping is top-down and finishing is bottom-up; the recursion ends because each call works on a strictly smaller proof. Shared lemmas (anti-unification) run once over the whole file after every proof is in H-form. Every rule is written once, for "a proof", and applies at every depth (run 3's passes mostly looked at the main chain only). The procedure, step by step, is written up in the Claude Doc "E1: the procedure for putting a Lean proof in H-form".
+  - *Constructions* (project owner, 2026-12-17; future work, with the gold set): when a set of steps, lemmas or theorems share a subset of variables and hypotheses, that subset becomes a `structure` (a `class` only where instance search should find it), and the statements take it as one argument. In the terms of "patterns – abstractions – constructions": the final `refine` terms are the patterns, the statements are the abstractions, and the bundles of variables and hypotheses are the constructions. Batch-1 examples written by hand: Imo2019Q2's `Imo2019q2Cfg`, Usa2020P2's `Supp S`; Section_1_3_1's repeated `k, c, E, hmes` is one waiting to be named. Found by the same anti-unification as the gold set, applied to binder lists.
+  - *Gold set*: the gold lemmas generalise 2 or 3 sibling theorems, so finding them needs anti-unification of sibling statements and proofs, plus the hypotheses the shared proof uses. A separate piece of work, after the reshaping rules.
+  - *Before shipping* (project owner, 2026-12-16; none of these block E1's batches, all must be settled before anything ships):
+    - **Names.** Extracted lemmas are named `e1_N`, and hidden proof names (`zPart._proof_2`) can appear in statements. Find a method to give lemmas Mathlib-style names derived from their statements.
+    - **Long printed statements.** Statements that Lean prints can be much longer than what an author writes (erdos_613's `….toLeft.toLeft.toLeft.toLeft.card`). Break them up into smaller `have`s, and prefer the source text where there is one.
+    - **`<;>` chains.** `interval_cases … <;> fin_cases … <;> norm_num … <;> decide` and `simp_rw […]` + `split_ifs <;> … <;> …`: handling agreed 2026-12-17 (above); check the result before shipping.
+    - **`sorry` proofs.** Left out of the counts for now. A proof with `sorry` can be put in H-form too, with each `sorry` carried as a step's proof.
+    8. An opener before a step's call folds into the term as a `(by <opener>)` sub-term.
+    9. (Question, not a rule) A step proved by a case split with longer arms should become a lemma (Usa2020P2 `n_le_of_mem_nonZ`, step `step`).
+    10. `refine … ?_ …` followed by `rw`/`norm_num`: the `?_` goal becomes a `have` above the `refine` (preferred), its bound variables as ∀ binders, or the calls go into the term as a `(by …)` sub-term.
+  - **Calc blocks become steps** (project owner, 2026-12-16): every `calc` block, the final one included, becomes a series of `have` steps (one per line of the chain), then the final call combines them, even though some readers prefer `calc`.
+  - **Sets for long repeated terms** (project owner, 2026-12-16): a long expression that recurs in a proof (such as a witness given to `use`) is named once at the start with `set x := e with hx`.
+  - **Openers** (2026-12-16): a tactic that only reshapes the goal (`unfold`, `rw`, `simp`, `change`) moves into the final call; its effect on a hypothesis (`at h`) becomes a step. A tactic that splits the goal (`use`, `refine ⟨…⟩`, `constructor`, `apply f`, a case split, `ext`) turns each subgoal into a step and the final call assembles them (`exact ⟨…⟩`, `exact f h₁ h₂`, `exact h.elim b₁ b₂`, `exact funext h`).
+  - **Shared lemmas:** step and theorem statements within a file are anti-unified pairwise; holes of `Prop` type become hypotheses of the lemma. A generalization is *non-trivial* if it has at least 2 instances at different positions and its instances' proofs use at least 2 distinct lemma constants (so it is not one existing lemma, instantiated). Its proof is found by, in order: (a) abstracting one instance's proof term and re-checking it, (b) one automation call with the union of the instances' lemma constants, (c) re-running one instance's tactic script with the holes generalized. Which route worked is recorded.
+- **Corpus.** The 24 C1 files (`scripts/c1/files.txt`, M1d's pinned commits) and `CaseStudies/EuclidEuler/Original.lean` as calibration. **Gold set:** the 30 C1 lemmas kept with verdict *mathematics* or *proof technique* (`data/c1/*.json`).
+- **Stage A: census** (one working session; no rewriting). For each file: candidate propositions (theorem statements, `have`/`obtain` types, `calc` steps and compositions of up to 3 adjacent `calc` steps); pairwise anti-unification within the file; the non-trivial generalizations, with whether route (a) or (b) proves them; the nested steps and how each would be resolved (hoist, hoist under `∀`, lift); and, for every existing step and `calc` step, whether one automation call (`grind [L]`, then `simp [L]`, with `L` the lemma constants of its original proof, 400,000 heartbeats) closes it in its original context.
+  - **Stop rule** (E1 is reported as FAIL after Stage A) if any of: (1) on Euclid–Euler, no non-trivial generalization covers the σ step of both `Euclid` and `Euler` (`σ (2 ^ k * y)` in terms of `σ y`, under any sufficient hypothesis); (2) fewer than 6 of the 24 files have a non-trivial generalization proved by route (a) or (b); (3) fewer than 25% of existing steps are closed by one automation call.
+- **Stage B: prototype** (three working sessions), only if Stage A passes: flatten to H-form, lift and extract lemmas by the rules above, rewrite the call sites, inline shallow steps.
+- **Decision bar for E1** (fixed 2026-12-13, before any census code was written):
+  - *Gate:* every rewritten file compiles with every original statement unchanged (a Check file, as in C1), also in CI.
+  - *PASS* if all hold: (1) at least 90% of the theorems in the rewritten files are in H-form; (2) on Euclid–Euler, the tool produces `σ (2 ^ k) = mersenne (k + 1)` and `σ (2 ^ k * y) = mersenne (k + 1) * σ y` (any sufficient hypothesis); (3) it rediscovers at least 50% of the gold set (equivalent statements up to the form of the hypotheses, or a generalization of them); (4) in the project owner's blind review of the extracted lemmas (all of them, or a random 40), at least 50% are "would keep"; (5) at most 50% of extracted lemmas are used only once.
+  - *FAIL* if the Stage A stop rule triggers, or (2) fails, or the gold-set recall or the "would keep" share is under 25%.
+  - *INCONCLUSIVE* otherwise.
+  - Reported, not judged: file size before and after, characters per step, how many steps needed a split, which proof route each lemma used.
+  - *Amendment* (2026-12-13, during the Stage A run; decided by the project owner): `Analysis.MeasureTheory.Section_1_2_1`, the largest file, was left out after its census had run for over an hour; the stop rule is applied to the other 23 files.
+- **Stage A result** (2026-12-13, [docs/E1.md](docs/E1.md)): **stop rule not triggered; continue to Stage B.** (1) The σ step is found and proved on Euclid–Euler (`(2 ^ k).Coprime y → σ 1 (2 ^ k * y) = (2 ^ (k + 1) - 1) * σ 1 y`, by lifting `Euclid`'s proof); (2) 15 of 23 files have a proved, covered non-trivial generalization (14 counting only those a lemma-free `grind`/`simp` cannot prove); (3) 55.8% of 3,675 existing steps close with one `grind [L]`/`simp [L]` call. Risk for Stage B: only 6 of 22 C1 gold lemmas are touched by the census's generalizations, against a recall bar of 50%.
+  - *Correction* (2026-12-15): the first census over-counted nested steps (a `have`'s info node can span the rest of its block); rerun with the fix, numbers above unchanged in substance (docs/E1.md §3, item 8).
+- **Stage B** is done in pieces at the project owner's request (2026-12-15), checking usage after each: (1) hoisting nested steps; (2) one call per step; (3) shared lemmas; (4) the full run on the 23 files against the bar; (5) the owner's blind review and the write-up. Piece 1 done on Euclid–Euler (nested steps 20 → 0, statements unchanged; docs/E1.md §6). Piece 2 done on Euclid–Euler (H-form 2 → 5 of 8 proofs, statements unchanged; docs/E1.md §7). Piece 3 done on Euclid–Euler (one shared lemma, `σ (2 ^ k * y)` under coprimality, used by `Euclid` and `Euler`; `σ (2 ^ k) = mersenne (k + 1)` not produced; docs/E1.md §8). Piece 4 done (2026-12-15): the full run on the 23 files passes the gate (every file compiles, statements unchanged) but **fails the bar**: H-form 17.9% → 35.4% of 1,383 theorems (bar 90%); `σ (2 ^ k) = mersenne (k + 1)` not produced (criterion 2); gold-set recall 0 of 22 (FAIL floor 25%); 6 shared lemmas, none used once (docs/E1.md §9). **E1 verdict: FAIL** under the fixed bar; the blind review (piece 5) cannot change it. 
+- **E1 continued** (project owner, 2026-12-16): after the FAIL, the algorithm is developed further on the 23 files in three batches, mixed across the three corpora, with a pause after each piece to check usage. Batch 3 is held out: it is not looked at until the algorithm is frozen, and the bar is judged on it as well as on all 23 files. Batch 1 (development): Analysis.Misc.erdos_613, Analysis.MeasureTheory.Section_1_3_1, Analysis.MeasureTheory.Notation, Archive.Imo.Imo2019Q2, Archive.Imo.Imo2024Q5, Archive.Wiedijk100Theorems.BallotProblem, Compfiles.Imo2016P2, Compfiles.Usa2020P2. Batch 2 (check): Analysis.Section_11_8, Analysis.MeasureTheory.Section_1_3_5, Analysis.MeasureTheory.Section_1_1_1, Archive.Imo.Imo2001Q5, Counterexamples.Phillips, Counterexamples.AharoniKorman, Compfiles.Imo1990P5, Compfiles.Usa2018P6. Batch 3 (held out): Analysis.MeasureTheory.Section_1_3_2, Archive.Imo.Imo2024Q3, Counterexamples.GrothendieckPower, Compfiles.Imo2023P2, Compfiles.Imo2009P6, Compfiles.Usa2014P4, Compfiles.Imo2025P6. The bar itself is unchanged.
+- **H-form redefined** (project owner, 2026-12-20; replaces *Target shape (H-form)* and the
+  one-call rules above, which are kept as the **strict level**). H-form is now defined by the
+  procedure that produces it, applied until the proof no longer changes:
+  1. Recursively put the proof of every existing `have` into H-form.
+  2. Turn each bullet into a step `have s : [the bullet's goal] := [its proof]`. The arms of a
+     split (`cases`, `induction`, `rcases`/`obtain` with `|`, `match`, `by_cases`) are treated like
+     bullets: each arm becomes a step closed over its case variables and hypotheses, and the split
+     itself stays in the proof of the goal, each arm using its step.
+  3. A tactic that changes a hypothesis becomes a step `have s : [the changed hypothesis] := …`,
+     which adds a new hypothesis and leaves the old one. A tactic that changes hypotheses and the
+     goal together is split into one step per hypothesis and one tactic on the goal when it can be
+     (`simp at h ⊢`, `rw [R] at h ⊢`). When it cannot (`subst`, `cases h`, `simp_all`), it moves into
+     the proof of the goal.
+  4. Every tactic that can be written as `refine` with a proof term is (`intro`, `apply`, `exact`,
+     `ext`, `use`, `constructor`, `by_contra`, `obtain`, …). The goals it leaves are handled as
+     bullets.
+  5. Write `show [goal]` after the steps, and move the tactics that change the goal below the steps
+     into its proof, which may be any tactic proof. (Steps 4 and 5 are in this order to avoid
+     cycles.)
+  6. Hoist nested steps, adding to their statements the variables and hypotheses they need, so
+     that no step contains steps of its own.
+  7. Remove the steps that neither the proof of the goal nor another step uses.
+  8. Repeat until nothing changes.
+
+  The result reads: steps, then `show T` and a proof of `T`. A step's proof and the proof of the
+  goal are *leaf proofs*: tactics on the goal with no steps of their own, no tactic that rewrites a
+  hypothesis and leaves the goal open, and each arm or bullet a single tactic (after any `intro`s, which
+  are part of its `refine fun … =>` term).
+  - **Steps:** `have`, `obtain`, `let`, `set`, `intro`, and `rcases`/`rintro` without `|`. `choose`,
+    `generalize` and `lift` are to be decided one at a time. For now `choose` counts as a step, and
+    `generalize` and `lift` count as tactics on the goal.
+  - *Rules for steps 2, 3 and 6* (project owner, 2026-12-20):
+    - **Step 2, bullets that share a witness.** When bullets share a metavariable for a witness
+      (`refine ⟨?x, ?_, ?_⟩` or `use` with a `?_` witness, proving `∃ x, P x ∧ Q x`), each bullet that
+      uses the witness is generalized over it. The `Q` bullet becomes `have s : ∀ x, P x → Q x`, with
+      the goals of the other bullets about `x` as its hypotheses. The `P` bullet becomes its own
+      step. The witness `v` is filled in after the `show`, as `⟨v, hp, s v hp⟩`. When no other bullet
+      constrains `x`, the step is `∀ x, Q x`. When the generalized statement is false, the bullet
+      stays in the proof of the goal.
+    - **Step 3, rewrites of a hypothesis.** The new step is `h'`, and `h` is renamed to `h'` in
+      everything that follows. A rewrite that turns a hypothesis into `False` becomes
+      `have s : False := …`, and the proof of the goal uses `s.elim`. `at *` becomes one step per
+      hypothesis it rewrites.
+    - **Order of steps.** After hoisting, the steps are in dependency order, and a step's proof may
+      cite earlier steps by name. Step 7 removes the steps that nothing cites.
+    - **Step 6, `let` and `set`.** A `let` or `set` moves up to the highest point where everything
+      in its value is in scope. Its value is substituted for the variable only when the `let`
+      cannot be moved above a use.
+    - **Implicit uses (proposed 2026-12-20, in use until the owner says otherwise).** When the rest
+      of a proof uses a renamed hypothesis or a hoisted step without naming it (`lia`, `grind`,
+      `linarith`, `simp_all`), or names it where a tactic needs a local hypothesis (`at h`,
+      `subst h`, `fin_cases h`), the rest becomes a step `s : ∀ Δ, G` whose Δ holds the fact as a
+      hypothesis, and the proof ends `exact s … (h' x hx)`.
+  - **Printing statements back:** a step's statement is taken from the source text when there is
+    one. Otherwise it is printed, checked to elaborate back to the same statement, and printed
+    again with coercions, binder types and numerals explicit if it does not. Proofs whose statements
+    still do not print back are skipped and listed.
+  - **Scoring** (`scripts/e1/score.py`): both levels are reported. The scorer checks the shape
+    from the syntax. It does not require the `show` line, which the rewriter writes, and it does
+    not check step 7 (unused steps), which needs the elaborated proof.
+- **Status: OPEN (2026-12-15).** Stage A done; Stage B pieces 1–3 done.
 
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.

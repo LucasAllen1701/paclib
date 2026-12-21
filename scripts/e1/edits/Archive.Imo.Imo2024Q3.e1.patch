@@ -1,0 +1,136 @@
+--- a/Archive/Imo/Imo2024Q3.lean
++++ b/Archive/Imo/Imo2024Q3.lean
+@@ -208,7 +208,6 @@
+   induction i using Nat.strong_induction_on with | ind i ih
+   -- Let i be the first index where both `a i` and `a (i + 1)` are at least M.
+   rintro ⟨hi1, hi2⟩
+-  have hi : ∀ j < i, M a N ≤ a j → a (j + 1) < M a N := by simp_all
+   -- t is the set of indices before an appearance of the integer (a i).  For each j ∈ t, (a j)
+   -- is the (a i)th appearance of that value, so each such value before index i appears at least
+   -- M times before that index; since (a i) is the (at least) Mth appearance of that value, there
+@@ -216,22 +215,26 @@
+   -- those must be at least M.
+   let t : Finset ℕ := {j ∈ Finset.range i | a (j + 1) = a i}
+   let t' : Finset ℕ := {j ∈ Finset.range (i + 1) | a j = a i}
++  have a0_le : a 0 ≤ (Finset.range (N + 1)).sup a := Finset.le_sup (by simp)
+   have t_map_eq_t' : t.map ⟨(· + 1), add_left_injective 1⟩ = t' := by
+     refine map_add_one_range (a · = a i) i ?_
+     intro H
+     rw [← H, M] at hi1
+-    have a0_le : a 0 ≤ (Finset.range (N + 1)).sup a := Finset.le_sup (by simp)
+     lia
+   have card_t_eq_card_t' : #t = #t' := by simp [← t_map_eq_t', t]
+   have htM : ∀ j ∈ t, a j < M a N := by
+     intro j hj
+     simp only [t, Finset.mem_filter, Finset.mem_range] at hj
+     grind
++  have ai_le_sup : ∀ (i_in_range : i ∈ Finset.range (N + 1)), a i ≤ (Finset.range (N + 1)).sup a := by
++    intro i_in_range
++    exact Finset.le_sup i_in_range
++  have i_in_range_h1 : ∀ (HH : i < N), i ∈ Finset.range (N + 1) := by
++    intro HH
++    rw [Finset.mem_range]; lia
+   have N_le_i : N ≤ i := by
+     unfold M at hi1
+     by_contra! HH
+-    have i_in_range : i ∈ Finset.range (N + 1) := by rw [Finset.mem_range]; lia
+-    have ai_le_sup : a i ≤ (Finset.range (N + 1)).sup a := Finset.le_sup i_in_range
+     lia
+   have ht' : a (i + 1) = #t' := hc.apply_add_one_eq_card N_le_i
+   rw [← card_t_eq_card_t'] at ht'
+@@ -268,10 +271,10 @@
+ 
+ lemma infinite_setOfPred_apply_eq_anti {j k : ℕ} (hj : 0 < j) (hk : {i | a i = k}.Infinite)
+     (hjk : j ≤ k) : {i | a i = j}.Infinite := by
++  have hk0 : ({i | a i = k} \ {0}).Infinite := hk.sdiff (Set.finite_singleton _)
++  have hinj_h1 : Set.InjOn (· + 1) {i | a (i + 1) = k} := (add_left_injective _).injOn
+   have hk' : {i | a (i + 1) = k}.Infinite := by
+-    have hinj : Set.InjOn (· + 1) {i | a (i + 1) = k} := (add_left_injective _).injOn
+-    rw [← Set.infinite_image_iff hinj]
+-    have hk0 : ({i | a i = k} \ {0}).Infinite := hk.sdiff (Set.finite_singleton _)
++    rw [← Set.infinite_image_iff hinj_h1]
+     convert! hk0 using 1
+     ext i
+     simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff]
+@@ -565,13 +568,15 @@
+ 
+ lemma apply_sub_one_small_of_apply_big_of_N'_le {i : ℕ} (h : Big a (a i)) (hN' : N' a N ≤ i) :
+     Small a (a (i - 1)) := by
++  have := hc.N_lt_N'
+   have h0i : 1 ≤ i := by
+-    have := hc.N_lt_N'
++    lia
++  have hi' : ∀ (hi : ¬N' a N ≤ i - 1), i = N' a N := by
++    intro hi
+     lia
+   have h' : N' a N ≤ i - 1 := by
+     by_contra hi
+-    have hi' : i = N' a N := by lia
+-    exact hc.not_small_of_big (hi' ▸ h) hc.small_apply_N'
++    exact hc.not_small_of_big ((hi' hi) ▸ h) hc.small_apply_N'
+   exact (hc.small_or_big_of_N'_le h').elim id fun hb ↦
+     False.elim (hc.not_small_of_big h (Nat.sub_add_cancel h0i ▸
+       (hc.apply_add_one_small_of_apply_big_of_N'_le hb h')))
+@@ -749,26 +754,27 @@
+     simp only [J, Finset.mem_filter, Finset.mem_range, hj2s, true_and]
+     rw [hc.apply_eq_card (by lia), show j - 1 - 1 = j - 2 by lia]
+     exact Finset.card_le_card (Finset.filter_subset_filter _ (by simp))
++  have hjI' : ∀ (hjIf : #({u ∈ Finset.range i | a u = a (j - 2)}) + 1 ≤ a (i - 1)), a (j - 1) ≤ a (i - 1) := by
++    intro hjIf
++    calc a (j - 1) ≤ #{u ∈ Finset.range j | a u = a (j - 2)} :=
++          (Finset.mem_filter.mp hjJ).2
++      _ = #{u ∈ Finset.range i ∪ Finset.Ico i j | a u = a (j - 2)} := by rw [hiju]
++      _ ≤ #{u ∈ Finset.range i | a u = a (j - 2)} + #{u ∈ Finset.Ico i j | a u = a (j - 2)} := by
++          rw [Finset.filter_union]
++          exact Finset.card_union_le _ _
++      _ ≤ #{u ∈ Finset.range i | a u = a (j - 2)} + 1 := by
++          gcongr
++          exact hij1 _ (by rwa [Nat.lt_add_one_iff, ← Small] at hj2s)
++      _ ≤ a (i - 1) := hjIf
+   have hjI : a (j - 2) ∈ I := by
+     by_contra hjI
+     have hjIf := hjI
+     simp only [Finset.mem_filter, Finset.mem_range, hj2s, true_and, not_le, I,
+       Nat.lt_iff_add_one_le] at hjIf
+-    have hjI' : a (j - 1) ≤ a (i - 1) := by
+-      calc a (j - 1) ≤ #{u ∈ Finset.range j | a u = a (j - 2)} :=
+-            (Finset.mem_filter.mp hjJ).2
+-        _ = #{u ∈ Finset.range i ∪ Finset.Ico i j | a u = a (j - 2)} := by rw [hiju]
+-        _ ≤ #{u ∈ Finset.range i | a u = a (j - 2)} + #{u ∈ Finset.Ico i j | a u = a (j - 2)} := by
+-            rw [Finset.filter_union]
+-            exact Finset.card_union_le _ _
+-        _ ≤ #{u ∈ Finset.range i | a u = a (j - 2)} + 1 := by
+-            gcongr
+-            exact hij1 _ (by rwa [Nat.lt_add_one_iff, ← Small] at hj2s)
+-        _ ≤ a (i - 1) := hjIf
+     refine hjI (Finset.eq_of_subset_of_card_le (fun x hxI ↦ ?_) hIJc.symm.le ▸ hjJ)
+     simp only [Finset.mem_filter, I, J] at *
+     refine ⟨hxI.1, ?_⟩
+-    calc a (j - 1) ≤ a (i - 1) := hjI'
++    calc a (j - 1) ≤ a (i - 1) := (hjI' hjIf)
+       _ ≤ #{u ∈ Finset.range i | a u = x} := hxI.2
+       _ ≤ #{u ∈ Finset.range j | a u = x} :=
+         Finset.card_le_card (Finset.filter_subset_filter _ (by simp [hijlt.le]))
+@@ -960,6 +966,10 @@
+   have hlec : ∀ j ∈ Set.range (fun i ↦ p a (N' a N + 2 * (2 + i))), j ≤ c :=
+     fun _ hj ↦ le_csSup ⟨_, hk⟩ hj
+   obtain ⟨t, ht⟩ := Set.Nonempty.csSup_mem (Set.range_nonempty _) (BddAbove.finite ⟨2 * k a, hk⟩)
++  have hs : ∀ (u : ℕ), Small a (a (N' a N + 2 * (2 + t + u))) := by
++    intro u
++    rw [hc.small_apply_N'_add_iff_even]
++    simp
+   have heqc (u : ℕ) : p a (N' a N + 2 * (2 + t + u)) = c := by
+     induction u with
+     | zero => simpa using ht
+@@ -967,10 +977,7 @@
+       refine le_antisymm ?_ (ih ▸ ?_)
+       · simp only [Set.mem_range, forall_exists_index, forall_apply_eq_imp_iff] at hlec
+         exact add_assoc _ _ (u + 1) ▸ hlec (t + (u + 1))
+-      · have hs : Small a (a (N' a N + 2 * (2 + t + u))) := by
+-          rw [hc.small_apply_N'_add_iff_even]
+-          simp
+-        convert! hc.p_apply_le_p_apply_add_two (by lia) hs using 1
++      · convert! hc.p_apply_le_p_apply_add_two (by lia) (hs u) using 1
+   refine ⟨1 + t, c, fun n hn ↦ ?_⟩
+   rw [show n = 2 + t + (n - (2 + t)) by lia]
+   exact heqc _

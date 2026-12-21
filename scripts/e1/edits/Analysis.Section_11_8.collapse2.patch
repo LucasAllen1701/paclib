@@ -1,0 +1,133 @@
+--- a/Analysis/Section_11_8.lean
++++ b/Analysis/Section_11_8.lean
+@@ -67,38 +67,40 @@
+   (h : ∃ ε>0, .Ico x₀ (x₀+ε) ⊆ X) (hf: ContinuousWithinAt f X x₀) :
+   right_lim f x₀ = f x₀ := by
+   choose ε hε hX using h
+-  apply right_lim_def
+-  have hf : Filter.Tendsto f (nhdsWithin x₀ X) (nhds (f x₀)) := by rwa [ContinuousWithinAt.eq_1] at hf
+-  replace hf : (nhdsWithin x₀ (.Ioo x₀ (x₀ + ε))).Tendsto f  (nhds (f x₀)) :=
+-    tendsto_nhdsWithin_mono_left (Set.Ioo_subset_Ico_self.trans hX) hf
+-  rw [Convergesto.iff]
+-  convert hf using 1
++  have s_1 : Set.Ioo x₀ (x₀ + ε) ∩ Set.Ioi x₀ = Set.Ioo x₀ (x₀ + ε) := by
++    simp [Set.Ioo_subset_Ioi_self]
+   have h1 : .Ioo x₀ (x₀ + ε) ∈ nhdsWithin x₀ (.Ioi x₀) := by
+     convert inter_mem_nhdsWithin (t := .Ioo (x₀-ε) (x₀+ε)) _ _
+     . grind
+     apply Ioo_mem_nhds <;> linarith
+-  have s_1 : Set.Ioo x₀ (x₀ + ε) ∩ Set.Ioi x₀ = Set.Ioo x₀ (x₀ + ε) := by
+-    simp [Set.Ioo_subset_Ioi_self]
+-  grind [nhdsWithin_inter_of_mem]
++  have s_2 : Convergesto (Set.Ioi x₀) f (f x₀) x₀ := by
++    have hf : Filter.Tendsto f (nhdsWithin x₀ X) (nhds (f x₀)) := by rwa [ContinuousWithinAt.eq_1] at hf
++    replace hf : (nhdsWithin x₀ (.Ioo x₀ (x₀ + ε))).Tendsto f  (nhds (f x₀)) :=
++      tendsto_nhdsWithin_mono_left (Set.Ioo_subset_Ico_self.trans hX) hf
++    rw [Convergesto.iff]
++    convert hf using 1
++    grind [nhdsWithin_inter_of_mem]
++  exact right_lim_def s_2
+ 
+ /-- Left limits exist for continuous functions -/
+ theorem left_lim_of_continuous {X:Set ℝ} {f: ℝ → ℝ} {x₀:ℝ}
+   (h : ∃ ε>0, .Ioc (x₀-ε) x₀ ⊆ X) (hf: ContinuousWithinAt f X x₀) :
+   left_lim f x₀ = f x₀ := by
+   choose ε hε hX using h
+-  apply left_lim_def
+-  have hf : Filter.Tendsto f (nhdsWithin x₀ X) (nhds (f x₀)) := by rwa [ContinuousWithinAt.eq_1] at hf
+-  replace hf : (nhdsWithin x₀ (.Ioo (x₀ - ε) x₀)).Tendsto f (nhds (f x₀)) :=
+-    tendsto_nhdsWithin_mono_left (Set.Ioo_subset_Ioc_self.trans hX) hf
+-  rw [Convergesto.iff]
+-  convert hf using 1
++  have s_1 : Set.Ioo (x₀ - ε) x₀ ∩ Set.Iio x₀ = Set.Ioo (x₀ - ε) x₀ := by
++    simp [Set.Ioo_subset_Iio_self]
+   have h1 : .Ioo (x₀-ε) x₀ ∈ nhdsWithin x₀ (.Iio x₀) := by
+     convert inter_mem_nhdsWithin (t := .Ioo (x₀-ε) (x₀+ε)) _ _
+     . grind
+     apply Ioo_mem_nhds <;> linarith
+-  have s_1 : Set.Ioo (x₀ - ε) x₀ ∩ Set.Iio x₀ = Set.Ioo (x₀ - ε) x₀ := by
+-    simp [Set.Ioo_subset_Iio_self]
+-  grind [nhdsWithin_inter_of_mem]
++  have s_2 : Convergesto (Set.Iio x₀) f (f x₀) x₀ := by
++    have hf : Filter.Tendsto f (nhdsWithin x₀ X) (nhds (f x₀)) := by rwa [ContinuousWithinAt.eq_1] at hf
++    replace hf : (nhdsWithin x₀ (.Ioo (x₀ - ε) x₀)).Tendsto f (nhds (f x₀)) :=
++      tendsto_nhdsWithin_mono_left (Set.Ioo_subset_Ioc_self.trans hX) hf
++    rw [Convergesto.iff]
++    convert hf using 1
++    grind [nhdsWithin_inter_of_mem]
++  exact left_lim_def s_2
+ 
+ /-- No jump for continuous functions -/
+ theorem jump_of_continuous {X:Set ℝ} {f: ℝ → ℝ} {x₀:ℝ}
+@@ -115,9 +117,10 @@
+ /-- Right limits exist for monotone functions -/
+ theorem right_lim_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   Convergesto (.Ioi x₀) f (sInf (f '' .Ioi x₀)) x₀ := by
+-  rw [Convergesto.iff]
+-  apply (hf.monotoneOn _).tendsto_nhdsGT
+-  rw [bddBelow_def]; use f x₀; intro y hy; simp at hy; obtain ⟨ x, hx, rfl ⟩ := hy; apply hf; grind
++  have s_1 : Filter.Tendsto f (nhdsWithin x₀ (Set.Ioi x₀)) (nhds (sInf (f '' Set.Ioi x₀))) := by
++    apply (hf.monotoneOn _).tendsto_nhdsGT
++    rw [bddBelow_def]; use f x₀; intro y hy; simp at hy; obtain ⟨ x, hx, rfl ⟩ := hy; apply hf; grind
++  grind [Chapter9.Convergesto.iff]
+ 
+ theorem right_lim_of_monotone' {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   right_lim f x₀ = sInf (f '' .Ioi x₀) := right_lim_def (right_lim_of_monotone x₀ hf)
+@@ -125,20 +128,22 @@
+ /-- Left limits exist for monotone functions -/
+ theorem left_lim_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   Convergesto (.Iio x₀) f (sSup (f '' .Iio x₀)) x₀ := by
+-  rw [Convergesto.iff]
+-  apply (hf.monotoneOn _).tendsto_nhdsLT
+-  rw [bddAbove_def]; use f x₀; intro y hy; simp at hy; obtain ⟨ x, hx, rfl ⟩ := hy; apply hf; grind
++  have s_1 : Filter.Tendsto f (nhdsWithin x₀ (Set.Iio x₀)) (nhds (sSup (f '' Set.Iio x₀))) := by
++    apply (hf.monotoneOn _).tendsto_nhdsLT
++    rw [bddAbove_def]; use f x₀; intro y hy; simp at hy; obtain ⟨ x, hx, rfl ⟩ := hy; apply hf; grind
++  grind [Chapter9.Convergesto.iff]
+ 
+ theorem left_lim_of_monotone' {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   left_lim f x₀ = sSup (f '' .Iio x₀) := left_lim_def (left_lim_of_monotone x₀ hf)
+ 
+ theorem jump_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   0 ≤ jump f x₀  := by
+-  simp [jump, left_lim_of_monotone' x₀ hf, right_lim_of_monotone' x₀ hf]
+-  apply csSup_le (by simp); intro a ha
+-  apply le_csInf (by simp); intro b hb; simp at ha hb
+-  obtain ⟨ x, hx, rfl ⟩ := ha; obtain ⟨ y, hy, rfl ⟩ := hb
+-  apply hf; grind
++  have s_1 : sSup (f '' Set.Iio x₀) ≤ sInf (f '' Set.Ioi x₀) := by
++    apply csSup_le (by simp); intro a ha
++    apply le_csInf (by simp); intro b hb; simp at ha hb
++    obtain ⟨ x, hx, rfl ⟩ := ha; obtain ⟨ y, hy, rfl ⟩ := hb
++    apply hf; grind
++  grind [Chapter11.left_lim_of_monotone', Chapter11.right_lim_of_monotone']
+ 
+ theorem right_lim_le_left_lim_of_monotone {f:ℝ → ℝ} {a b:ℝ} (hab: a < b)
+   (hf: Monotone f) :
+@@ -388,7 +393,9 @@
+   : b ≤ a:= by
+     have ⟨ g, ⟨ ⟨ hmaj, hgp⟩, hgi ⟩ ⟩ := ha
+     have ⟨ h, ⟨ ⟨ hmin, hhp⟩, hhi ⟩ ⟩ := hb
+-    rw [←hgi, ←hhi]; apply hhp.RS_integ_mono hα _ hgp; intro _ hx; linarith [hmin _ hx, hmaj _ hx]
++    have s_1 : (fun x => PiecewiseConstantOn.RS_integ x I α) h ≤ (fun x => PiecewiseConstantOn.RS_integ x I α) g := by
++      apply hhp.RS_integ_mono hα _ hgp; intro _ hx; linarith [hmin _ hx, hmaj _ hx]
++    grind
+ 
+ lemma RS_integral_bound_below {f:ℝ → ℝ} {I: BoundedInterval} (h: BddOn f I)
+   {α:ℝ → ℝ} (hα: Monotone α) :
+@@ -412,10 +419,11 @@
+ lemma lower_RS_integral_le_upper {f:ℝ → ℝ} {I: BoundedInterval} (h: BddOn f I)
+   {α:ℝ → ℝ} (hα: Monotone α) :
+   lower_RS_integral f I α ≤ upper_RS_integral f I α := by
+-  apply csSup_le (RS_integral_bound_lower_nonempty h hα)
+-  intros
+-  apply le_csInf (RS_integral_bound_upper_nonempty h hα)
+-  intros; solve_by_elim [RS_integral_bound_lower_le_upper]
++  have s_1 : ∀ b ∈ (fun x => PiecewiseConstantOn.RS_integ x I α) '' {g | MinorizesOn g f I ∧ PiecewiseConstantOn g I}, b ≤ upper_RS_integral f I α := by
++    intros
++    apply le_csInf (RS_integral_bound_upper_nonempty h hα)
++    intros; solve_by_elim [RS_integral_bound_lower_le_upper]
++  exact csSup_le (RS_integral_bound_lower_nonempty h hα) s_1
+ 
+ lemma RS_upper_integral_le {f:ℝ → ℝ} {I: BoundedInterval} {M:ℝ} (h: ∀ x ∈ (I:Set ℝ), |f x| ≤ M)
+   {α:ℝ → ℝ} (hα: Monotone α) :

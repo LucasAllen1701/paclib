@@ -1,0 +1,29 @@
+--- a/Compfiles/Usa2018P6.lean
++++ b/Compfiles/Usa2018P6.lean
+@@ -476,6 +476,11 @@
+   rw [hσ x]
+   exact le_of_lt (mem_nums_iff.1 hx)
+ 
++/-- Extracted by E1 (shared by Usa2018P6.reps_four_distinct). -/
++lemma e1_3 : ∀ {n : ℕ} {x y : Fin n} (y1 y2 : Perm (Fin n)), Involutive ⇑y2 → IsSwitch y2 y1 → x ∈ nums y2 → y ∈ nums y2 → y2 x ≠ y1 y := by
++  intros
++  grind [Usa2018P6.denom_not_mem_nums, Usa2018P6.switch_mapsTo_nums]
++
+ /-- The pairs `(σ x, φ x)` for distinct representatives are pairwise disjoint. -/
+ lemma reps_four_distinct {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+     (hσ : Function.Involutive σ) (hφ : IsSwitch σ φ)
+@@ -483,12 +488,8 @@
+     σ x ≠ σ y ∧ σ x ≠ φ y ∧ φ x ≠ σ y ∧ φ x ≠ φ y := by
+   have hxn : x ∈ nums σ := (mem_reps.1 hx).1
+   have hyn : y ∈ nums σ := (mem_reps.1 hy).1
+-  have s_1 : σ x ≠ φ y := by
+-    intro h
+-    exact denom_not_mem_nums hσ hxn (h ▸ switch_mapsTo_nums hφ hyn)
+-  have s_2 : φ x ≠ σ y := by
+-    intro h
+-    exact denom_not_mem_nums hσ hyn (h.symm ▸ switch_mapsTo_nums hφ hxn)
++  have s_1 : σ x ≠ φ y := by grind [e1_3]
++  have s_2 : φ x ≠ σ y := by grind [e1_3]
+   exact ⟨fun h => hxy (σ.injective h), s_1, s_2, fun h => hxy (hφ.1.injective h)⟩
+ 
+ /-- The pairs `(x, σ x)` for distinct representatives are pairwise disjoint. -/

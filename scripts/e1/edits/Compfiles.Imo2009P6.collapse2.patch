@@ -1,0 +1,406 @@
+--- a/Compfiles/Imo2009P6.lean
++++ b/Compfiles/Imo2009P6.lean
+@@ -41,15 +41,18 @@
+     ∃ p : Equiv.Perm (Fin n),
+         ∀ i j, i < j → (a ∘ p) i < (a ∘ p) j := by
+   obtain ⟨p, hp⟩ := lemma1 n a
+-  refine ⟨p, ?_⟩
+-  intro i j hij
+-  have h0 := ne_of_lt hij
+-  have h2 := hp i j (le_of_lt hij)
+-  have h3_1 : i = j → False := by
++  have h3 : ∀ (i : Fin n) (j : Fin n) (h3_1 : i = j → False), p i ≠ p j := by
++    intro i j h3_1
++    simpa using h3_1
++  have h3_1_h1 : ∀ (i : Fin n) (j : Fin n) (h0 : i ≠ j), i = j → False := by
++    intro i j h0
+     intro hh
+     exact h0 hh
+-  have h3 : p i ≠ p j := by simpa using h3_1
+-  exact lt_of_le_of_ne h2 fun a ↦ h3 (ainj a)
++  have s_1_1 : ∀ (i j : Fin n), i < j → i ≠ j → a (p i) ≤ a (p j) → (a ∘ ⇑p) i < (a ∘ ⇑p) j := by
++    intro i j hij h0 h2
++    exact lt_of_le_of_ne h2 fun a ↦ (h3 i j (h3_1_h1 i j h0)) (ainj a)
++  have s_1 : ∀ (i j : Fin n), i < j → (a ∘ ⇑p) i < (a ∘ ⇑p) j := by grind
++  exact ⟨p, s_1⟩
+ 
+ def embedFinLE {m n : ℕ} (hmn : m ≤ n) : Fin m ↪ Fin n :=
+   ⟨fun x ↦ ⟨x, by lia⟩,
+@@ -259,13 +262,10 @@
+       let lastFull : Fin n := ⟨n - 1, by omega⟩
+       let small : Fin n1 → Fin n := fun i => ⟨i.val, by omega⟩
+       have hsmall_pos : ∀ i : Fin n1, 0 < a (small i) := fun i => apos (small i)
+-      have hlast_gt_small : ∀ i : Fin n1, a (small i) < a lastFull := by
+-        intro i
+-        have hlt : small i < lastFull := by
+-          change (small i).val < lastFull.val
+-          dsimp [small, lastFull, n1]
+-          exact i.isLt
++      have hlast_gt_small_1 : ∀ (i : Fin n1), small i < lastFull → a (small i) < a lastFull := by
++        intro i hlt
+         exact asorted (small i) lastFull hlt
++      have hlast_gt_small : ∀ i : Fin n1, a (small i) < a lastFull := by grind
+       have hs_eq : s = x + a lastFull := by grind [_root_.Imo2009P6.sum_init, _root_.Imo2009P6.sum_init_add_last]
+       have hchoose : ∃ r : Fin n1, x - a (small r) ∉ M ∧ s - a (small r) ∉ M := by
+         let Bad : Finset (Fin n1) := Finset.univ.filter fun i =>
+@@ -337,42 +337,42 @@
+       let restSmall : Fin m → Fin n := fun j => small (restEmb j)
+       let b : Fin m → ℤ := fun j => a (restSmall j)
+       have hmpos : 0 < m := by omega
++      have h' : ∀ (j : Fin m) (h : restEmb j = r), rCast.succAbove j = rCast := by
++        intro j h
++        exact Fin.ext (Fin.mk.inj_iff.mp h)
+       have hrest_ne : ∀ j, restEmb j ≠ r := by
+         intro j h
+-        have h' : rCast.succAbove j = rCast := Fin.ext (Fin.mk.inj_iff.mp h)
+-        exact Fin.succAbove_ne rCast j h'
++        exact Fin.succAbove_ne rCast j (h' j h)
+       have hrest_inj : Function.Injective restEmb := by
+         intro i j hij
+         apply Fin.succAbove_right_injective (p := rCast)
+         exact Fin.ext (Fin.mk.inj_iff.mp hij)
+-      have hrest_mono : ∀ {i j : Fin m}, i < j → restEmb i < restEmb j := by
++      have hs : ∀ (i : Fin m) (j : Fin m) (hij : i < j), rCast.succAbove i < rCast.succAbove j := by
+         intro i j hij
+-        have hs : rCast.succAbove i < rCast.succAbove j := (Fin.strictMono_succAbove rCast) hij
+-        change (restEmb i).val < (restEmb j).val
+-        dsimp [restEmb]
+-        exact hs
++        exact (Fin.strictMono_succAbove rCast) hij
++      have hrest_mono : ∀ {i j : Fin m}, i < j → restEmb i < restEmb j := by grind
++      have hrest_eq_h1 : ∀ (i : Fin m) (j : Fin m) (hsmall_eq : restSmall i = restSmall j), restEmb i = restEmb j := by
++        intro i j hsmall_eq
++        exact Fin.ext (Fin.mk.inj_iff.mp hsmall_eq)
++      have hsmall_eq_h1 : ∀ (i : Fin m) (j : Fin m) (hij : b i = b j), restSmall i = restSmall j := by
++        intro i j hij
++        exact ainj hij
+       have binj : b.Injective := by
+         intro i j hij
+-        have hsmall_eq : restSmall i = restSmall j := ainj hij
+-        have hrest_eq : restEmb i = restEmb j := Fin.ext (Fin.mk.inj_iff.mp hsmall_eq)
+-        exact hrest_inj hrest_eq
++        exact hrest_inj (hrest_eq_h1 i j (hsmall_eq_h1 i j hij))
+       have bpos : ∀ i, 0 < b i := fun i => apos (restSmall i)
+       have bsorted : ∀ i j, i < j → b i < b j :=
+         fun i j hij => asorted (restSmall i) (restSmall j) (hrest_mono hij)
+       have hsum_m1 : ∑ i : Fin (m + 1), a (smallM i) = x := by
+         simpa [x, smallM] using sum_init_of_eq (n := n) (k := m + 1) (by omega) a
+-      have hsum_rest : ∑ j : Fin m, b j = x - a (small r) := by
+-        have hsplit := Fin.sum_univ_succAbove (fun i : Fin (m + 1) => a (smallM i)) rCast
+-        rw [hsum_m1] at hsplit
+-        have hrval : smallM rCast = small r := by
+-          apply Fin.ext
+-          dsimp [smallM, small, rCast]
+-        have htail : (∑ i : Fin m, a (smallM (rCast.succAbove i))) = ∑ j : Fin m, b j := by
+-          apply Finset.sum_congr rfl
+-          intro j hj
+-          simp [b, restSmall, restEmb, smallM, small]
+-        rw [hrval, htail] at hsplit
++      have htail : (∑ i : Fin m, a (smallM (rCast.succAbove i))) = ∑ j : Fin m, b j := by grind
++      have hrval : smallM rCast = small r := by grind
++      have hsplit_h1 := Fin.sum_univ_succAbove (fun i : Fin (m + 1) => a (smallM i)) rCast
++      have hsum_rest_1_1 : x = a (small r) + ∑ j, b j → ∑ j, b j = x - a (small r) := by
++        intro hsplit_h1
+         omega
++      have hsum_rest_1 : x = a (smallM rCast) + ∑ i, a (smallM (rCast.succAbove i)) → ∑ j, b j = x - a (small r) := by simpa using hsum_rest_1_1
++      have hsum_rest : ∑ j : Fin m, b j = x - a (small r) := by grind
+       let t : ℤ := x - a (small r)
+       let M' := M.filter (fun z => z ≤ t)
+       have Mpos' : ∀ z ∈ M', 0 < z := by
+@@ -412,10 +412,7 @@
+           dsimp [M'']
+           rw [Finset.card_cons, Finset.card_cons]
+         omega
+-      have hM' : ∑ j : Fin m, b j ∉ M' := by
+-        rw [hsum_rest]
+-        intro ht
+-        exact hrx (Finset.mem_of_mem_filter _ ht)
++      have hM' : ∑ j : Fin m, b j ∉ M' := by grind
+       obtain ⟨p', hp'⟩ := ih m (by omega) hmpos b binj bpos bsorted M' Mpos' Mcard' hM'
+       let pSmallFun : Fin n1 → Fin n1 := fun i =>
+         if hi : i.val < m then restEmb (p' ⟨i.val, hi⟩) else r
+@@ -464,25 +461,12 @@
+         have hv := congrArg Fin.val hps
+         dsimp [restSmall, small] at hv ⊢
+         exact hv
+-      have hp_second : p secondLast = lastFull := by
+-        change p0 ((Equiv.swap secondLast lastFull) secondLast) = lastFull
+-        rw [Equiv.swap_apply_left]
+-        have hnlt : ¬ ((lastFull : Fin n) : ℕ) < n1 := by
+-          dsimp [lastFull, n1]
+-          omega
+-        exact extendPerm_apply_of_not_lt pSmall (Nat.sub_le n 1) lastFull hnlt
+-      have hp_last : p lastFull = small r := by
+-        change p0 ((Equiv.swap secondLast lastFull) lastFull) = small r
+-        rw [Equiv.swap_apply_right]
+-        have hlt : ((secondLast : Fin n) : ℕ) < n1 := by
+-          dsimp [secondLast, n1, m]
+-          omega
+-        rw [extendPerm_apply_of_lt pSmall (Nat.sub_le n 1) secondLast hlt]
+-        apply Fin.ext
+-        have hnot : ¬ (⟨secondLast.val, hlt⟩ : Fin n1).val < m := by
+-          dsimp [secondLast]
+-          omega
+-        exact Fin.mk.inj_iff.mp (hpSmall_last ⟨↑secondLast, hlt⟩ hnot)
++      have hp_second : p secondLast = lastFull := by grind
++      have hnot : ∀ (hlt : ↑secondLast < n1), ¬ (⟨secondLast.val, hlt⟩ : Fin n1).val < m := by grind
++      have hlt_h1 : ((secondLast : Fin n) : ℕ) < n1 := by grind
++      have hp_last_1_1 : p0 secondLast = small r := by grind
++      have hp_last_1 : p0 ((Equiv.swap secondLast lastFull) lastFull) = small r := by grind
++      have hp_last : p lastFull = small r := by grind
+       refine ⟨p, ?_⟩
+       intro i
+       by_cases hi_before : i.val < m
+@@ -503,6 +487,7 @@
+           simp [b, embM, embedFinLE]
+         have hnotM' : ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) ∉ M' := by
+           simpa [hprefix] using hp' i'
++        have hsum_perm_h1 : (∑ j : Fin m, b (p' j)) = ∑ j : Fin m, b j := Equiv.sum_comp p' b
+         have hle_t : ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) ≤ t := by
+           rw [hprefix]
+           have hsubset : Finset.filter (· ≤ i') Finset.univ ⊆ (Finset.univ : Finset (Fin m)) := by
+@@ -512,10 +497,9 @@
+               ∑ j ∈ Finset.filter (· ≤ i') Finset.univ, b (p' j) ≤ ∑ j : Fin m, b (p' j) := by
+             exact Finset.sum_le_sum_of_subset_of_nonneg hsubset
+               (fun z _ _ => le_of_lt (bpos (p' z)))
+-          have hsum_perm : (∑ j : Fin m, b (p' j)) = ∑ j : Fin m, b j := Equiv.sum_comp p' b
+           calc
+             ∑ j ∈ Finset.filter (· ≤ i') Finset.univ, b (p' j) ≤ ∑ j : Fin m, b (p' j) := hle_total
+-            _ = ∑ j : Fin m, b j := hsum_perm
++            _ = ∑ j : Fin m, b j := hsum_perm_h1
+             _ = t := by rw [hsum_rest]
+         intro hmem
+         exact hnotM' (Finset.mem_filter.mpr ⟨hmem, hle_t⟩)
+@@ -546,17 +530,10 @@
+             rw [hp_before (embM j) hjlt]
+             simp [b, embM, embedFinLE]
+           have hsum_perm : (∑ j : Fin m, b (p' j)) = ∑ j : Fin m, b j := Equiv.sum_comp p' b
+-          have hvalue : ∑ j ∈ Finset.filter (· ≤ secondLast) Finset.univ, a (p j) = s - a (small r) := by
+-            rw [hprefix_second, hsum_perm, hsum_rest]
+-            rw [hs_eq]
+-            omega
++          have hvalue : ∑ j ∈ Finset.filter (· ≤ secondLast) Finset.univ, a (p j) = s - a (small r) := by grind
+           rw [hvalue]
+           exact hrs
+-        · have hi_last : i = lastFull := by
+-            apply Fin.ext
+-            have hival_lt := i.isLt
+-            dsimp [lastFull, m] at hival_lt ⊢
+-            omega
++        · have hi_last : i = lastFull := by grind
+           subst hi_last
+           rw [prefix_last_perm a p lastFull (by dsimp [lastFull])]
+           exact hM
+@@ -565,10 +542,7 @@
+       -- so we use induction to reach x, then leap from x to s and win
+       obtain ⟨y, hy1, hy2⟩ := h2
+       let M' := M.filter (fun z ↦ z ≤ x)
+-      have hyM' : y ∉ M' := by
+-        intro hy
+-        rw [Finset.mem_filter] at hy
+-        lia
++      have hyM' : y ∉ M' := by grind
+       have h3 : M'.card ≤ n - 2 := by
+         let M'' := Finset.cons y M' hyM'
+         have h4 : M'' ⊆ M := by
+@@ -587,24 +561,19 @@
+         intro i
+         obtain hi1 | hi2 := Classical.em (i.val < n-1)
+         · let z := ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a j
++          have h50 : Finset.filter (fun x ↦ x ≤ i) Finset.univ ⊆
++                     Finset.filter (fun x ↦ ↑x < n - 1) Finset.univ := by grind
++          have h49 : ∀ i, 0 ≤ a i := by intro i; exact le_of_lt (apos i)
+           have h9 : z ≤ x := by
+-            have h49 : ∀ i, 0 ≤ a i := by intro i; exact le_of_lt (apos i)
+-            have h50 : Finset.filter (fun x ↦ x ≤ i) Finset.univ ⊆
+-                       Finset.filter (fun x ↦ ↑x < n - 1) Finset.univ := by
+-              intro x hx
+-              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+-              lia
+             exact Finset.sum_le_sum_of_subset_of_nonneg h50 fun i_1 a a ↦ h49 i_1
+           intro h10
+           change z ∈ M at h10
+-          have h11 : z ∈ M' := by
+-            rw [Finset.mem_filter]
+-            exact ⟨h10, h9⟩
++          have h11 : z ∈ M' := by grind
+           rw [Finset.card_eq_zero] at h7
+           have h12 := Finset.notMem_empty z
+           rw [h7] at h11
+           exact h12 h11
+-        · have h9 : i.val + 1 = n := by lia
++        · have h9 : i.val + 1 = n := by grind
+           have h10 : Finset.filter (fun x ↦ x ≤ i) Finset.univ =
+                       Finset.univ (α := Fin n) := by
+             ext x
+@@ -618,16 +587,10 @@
+       have ainj' : a'.Injective := init_injective ainj
+       have apos' : ∀ (i : Fin n'), 0 < a' i := init_pos apos
+       have asorted' : ∀ (i j : Fin n'), i < j → a' i < a' j := init_sorted asorted
+-      have Mpos' : (∀ m ∈ M', 0 < m) := by
+-        intro m hm
+-        rw [Finset.mem_filter] at hm
+-        exact Mpos m hm.1
+-      have hM' : ∑ i : Fin n', a' i ∉ M' := by
+-        have h14 : ∑ i : Fin n', a' i = x := by
+-          simpa [a', x, n'] using sum_init a
+-        rw [← h14] at h1
+-        rw [Finset.mem_filter]
+-        exact not_and_of_not_left _ h1
++      have Mpos' : (∀ m ∈ M', 0 < m) := by grind
++      have h14 : ∑ i : Fin n', a' i = x := by
++        simpa [a', x, n'] using sum_init a
++      have hM' : ∑ i : Fin n', a' i ∉ M' := by grind
+       obtain ⟨p', hp⟩ :=
+         ih n' (by lia) (by lia) a' ainj' apos' asorted' M' Mpos' (by lia) hM'
+       clear ih
+@@ -643,6 +606,10 @@
+                    ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) :=
+           (prefix_extendPerm a p' (Nat.sub_le n 1) i h30).symm
+         rw [h33] at h31
++        have h40 : (∑ j : Fin n', a' j) = x := by
++          simpa [a', x, n'] using sum_init a
++        have h39 : (∑ j : Fin n', a' (p' j)) = ∑ j : Fin n', a' j := Equiv.sum_comp p' a'
++        have pb' : p'.toFun.Bijective := EquivLike.bijective p'
+         have h34 : ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) ≤ x := by
+           rw [← h33]
+           have h36 : Finset.filter (· ≤ i') Finset.univ ⊆ Finset.univ := by
+@@ -654,10 +621,6 @@
+               (Finset.sum_le_sum_of_subset_of_nonneg h36 (by
+                 intro j hj1 hj2
+                 exact le_of_lt (apos' (p' j))))
+-          have pb' : p'.toFun.Bijective := EquivLike.bijective p'
+-          have h39 : (∑ j : Fin n', a' (p' j)) = ∑ j : Fin n', a' j := Equiv.sum_comp p' a'
+-          have h40 : (∑ j : Fin n', a' j) = x := by
+-            simpa [a', x, n'] using sum_init a
+           calc
+             ∑ j ∈ Finset.filter (· ≤ i') Finset.univ, a' (p' j) ≤
+                 ∑ j : Fin n', a' (p' j) := h38
+@@ -665,7 +628,7 @@
+             _ = x := h40
+         intro H
+         exact (h31 ⟨H, h34⟩).elim
+-      · have h31 : i.val = n' := by lia
++      · have h31 : i.val = n' := by grind
+         have h32 : ∑ j ∈ Finset.filter (fun x ↦ x ≤ i) Finset.univ, a (p j) =
+                    ∑ i : Fin n, a i := by
+           exact prefix_last_perm a p i (by omega)
+@@ -693,21 +656,10 @@
+       have Mpos' : ∀ m ∈ M', 0 < m := by
+         intro m hm
+         exact Mpos m (Finset.mem_of_mem_erase hm)
+-      have Mcard' : M'.card ≤ n' - 1 := by
+-        have hzcard : M'.card + 1 = M.card := Finset.card_erase_add_one hzM
+-        omega
++      have Mcard' : M'.card ≤ n' - 1 := by grind
+       have hsumx : ∑ i : Fin n', a' i = x := by
+         simpa [a', x, n'] using sum_init a
+-      have hM' : ∑ i : Fin n', a' i ∉ M' := by
+-        rw [hsumx]
+-        intro hx
+-        rw [Finset.mem_erase] at hx
+-        obtain ⟨hxne, hxM⟩ := hx
+-        have hxz : x ≤ z := Finset.le_max' M x hxM
+-        have hzx : z ≤ x := by
+-          by_contra hzx
+-          exact h2 ⟨z, not_le.mp hzx, hzM⟩
+-        exact hxne (le_antisymm hxz hzx)
++      have hM' : ∑ i : Fin n', a' i ∉ M' := by grind
+       obtain ⟨p', hp'⟩ := ih n' (by omega) hn'pos a' ainj' apos' asorted' M' Mpos' Mcard' hM'
+       let lastFull : Fin n := ⟨n - 1, by omega⟩
+       let p0 : Equiv.Perm (Fin n) := extendPerm p' (Nat.sub_le n 1)
+@@ -715,28 +667,14 @@
+       · obtain ⟨k, hk⟩ := hhit
+         let hitFull : Fin n := ⟨k.val, by omega⟩
+         let p : Equiv.Perm (Fin n) := (Equiv.swap hitFull lastFull).trans p0
+-        have hp_hit : p hitFull = lastFull := by
+-          change p0 ((Equiv.swap hitFull lastFull) hitFull) = lastFull
+-          rw [Equiv.swap_apply_left]
+-          have hnlt : ¬ ((lastFull : Fin n) : ℕ) < n' := by
+-            dsimp [lastFull, n']
+-            omega
+-          exact extendPerm_apply_of_not_lt p' (Nat.sub_le n 1) lastFull hnlt
++        have hp_hit : p hitFull = lastFull := by grind
+         let Sprev : Finset (Fin n') := Finset.filter (· < k) Finset.univ
++        have herase : (Finset.filter (· ≤ k) (Finset.univ : Finset (Fin n'))).erase k = Sprev := by grind
+         have hrec_decomp : z = ∑ j ∈ Sprev, a' (p' j) + a' (p' k) := by
+           have hkmem : k ∈ Finset.filter (· ≤ k) (Finset.univ : Finset (Fin n')) := by simp
+           have hsplit := Finset.sum_erase_add
+             (s := Finset.filter (· ≤ k) (Finset.univ : Finset (Fin n')))
+             (a := k) (f := fun j => a' (p' j)) hkmem
+-          have herase : (Finset.filter (· ≤ k) (Finset.univ : Finset (Fin n'))).erase k = Sprev := by
+-            ext q
+-            rw [Finset.mem_erase]
+-            simp only [Sprev, Finset.mem_filter, Finset.mem_univ, true_and]
+-            constructor
+-            · rintro ⟨hqne, hqle⟩
+-              exact lt_of_le_of_ne hqle hqne
+-            · intro hqlt
+-              exact ⟨ne_of_lt hqlt, le_of_lt hqlt⟩
+           rw [herase] at hsplit
+           omega
+         let P : Finset (Fin n) := Finset.filter (· ≤ hitFull) Finset.univ
+@@ -783,9 +721,7 @@
+             dsimp [n'] at hlt
+             omega
+           simpa [a', idxFull] using asorted idxFull lastFull hlt_fin
+-        have hhit_gt : z < ∑ j ∈ Finset.filter (· ≤ hitFull) Finset.univ, a (p j) := by
+-          rw [hprefix_hit, hrec_decomp]
+-          omega
++        have hhit_gt : z < ∑ j ∈ Finset.filter (· ≤ hitFull) Finset.univ, a (p j) := by grind
+         refine ⟨p, ?_⟩
+         intro i
+         by_cases hi_last : i = lastFull
+@@ -827,6 +763,7 @@
+               simp [a', emb, embedFinLE]
+             have hnotM' : ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) ∉ M' := by
+               simpa [hprefix] using hp' i'
++            have hposk := apos' (p' k)
+             have hlt_z : ∑ j ∈ Finset.filter (· ≤ i') Finset.univ, a' (p' j) < z := by
+               let Si : Finset (Fin n') := Finset.filter (· ≤ i') Finset.univ
+               let Sk : Finset (Fin n') := Finset.filter (· ≤ k) Finset.univ
+@@ -846,7 +783,6 @@
+               have hinsert : ∑ j ∈ insert k Si, a' (p' j) = a' (p' k) + ∑ j ∈ Si, a' (p' j) := by
+                 rw [Finset.sum_insert hknot]
+               rw [hinsert, hk] at hle
+-              have hposk := apos' (p' k)
+               change ∑ j ∈ Si, a' (p' j) < z
+               omega
+             intro hmem
+@@ -854,19 +790,13 @@
+               Finset.eq_of_mem_of_notMem_erase hmem hnotM'
+             rw [hprefix] at heqz
+             omega
+-          · have hle_hit_i : hitFull ≤ i := by
+-              change hitFull.val ≤ i.val
+-              dsimp [hitFull]
+-              omega
++          · have hle_hit_i : hitFull ≤ i := by grind
++            have hsubset_h1 : Finset.filter (· ≤ hitFull) Finset.univ ⊆
++                Finset.filter (· ≤ i) Finset.univ := by grind
+             have hprefix_ge :
+                 ∑ j ∈ Finset.filter (· ≤ hitFull) Finset.univ, a (p j) ≤
+                   ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) := by
+-              have hsubset : Finset.filter (· ≤ hitFull) Finset.univ ⊆
+-                  Finset.filter (· ≤ i) Finset.univ := by
+-                intro q hq
+-                simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
+-                exact le_trans hq hle_hit_i
+-              exact Finset.sum_le_sum_of_subset_of_nonneg hsubset
++              exact Finset.sum_le_sum_of_subset_of_nonneg hsubset_h1
+                 (fun q _ _ => le_of_lt (apos (p q)))
+             have hgtz : z < ∑ j ∈ Finset.filter (· ≤ i) Finset.univ, a (p j) := by
+               omega
+@@ -889,11 +819,7 @@
+             Finset.eq_of_mem_of_notMem_erase hmem hnotM'
+           apply hhit
+           exact ⟨i', by simpa [hprefix] using heqz⟩
+-        · have hi_last : i = lastFull := by
+-            apply Fin.ext
+-            have hival := i.isLt
+-            dsimp [lastFull, n'] at hival ⊢
+-            omega
++        · have hi_last : i = lastFull := by grind
+           subst hi_last
+           rw [prefix_last_perm a p lastFull (by dsimp [lastFull])]
+           exact hM

@@ -1,0 +1,467 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -77,21 +77,25 @@
+   Fin.ofNat 3 ((i : ℕ) + (j : ℕ) / 3)
+ 
+ lemma row_eq_product {n : ℕ} (r : Fin n) : row r = {r} ×ˢ Finset.univ := by
+-  ext p
+-  rcases p with ⟨i, j⟩
+-  simp [row, eq_comm]
++  have s_1 : ∀ (i j : Fin n), (i, j) ∈ row r ↔ (i, j) ∈ {r} ×ˢ Finset.univ := by
++    intro i j
++    simp [row, eq_comm]
++  grind
+ 
+ lemma map_filter_periodicColor (r : Fin n) (c : Letter) :
+     (Finset.univ.filter (fun j ↦ periodicColor r j = c)).map Fin.valEmbedding =
+       (Finset.range n).filter (fun j ↦ Fin.ofNat 3 ((r : ℕ) + j / 3) = c) := by
+-  ext j
+-  simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+-    Finset.mem_range, Fin.valEmbedding_apply]
+-  constructor
+-  · rintro ⟨a, ha, rfl⟩
++  have s_1_1_1 : ∀ (j : ℕ), (∃ a, periodicColor r a = c ∧ ↑a = j) → j < n ∧ Fin.ofNat 3 (↑r + j / 3) = c := by
++    intro j
++    rintro ⟨a, ha, rfl⟩
+     exact ⟨a.isLt, ha⟩
+-  · rintro ⟨hj, hc⟩
++  have s_1_1_2 : ∀ (j : ℕ), j < n ∧ Fin.ofNat 3 (↑r + j / 3) = c → ∃ a, periodicColor r a = c ∧ ↑a = j := by
++    intro j
++    rintro ⟨hj, hc⟩
+     exact ⟨⟨j, hj⟩, hc, rfl⟩
++  have s_1_1 : ∀ (j : ℕ), (∃ a, periodicColor r a = c ∧ ↑a = j) ↔ j < n ∧ Fin.ofNat 3 (↑r + j / 3) = c := by grind
++  have s_1 : ∀ (j : ℕ), j ∈ Finset.map Fin.valEmbedding {j | periodicColor r j = c} ↔ j ∈ {j ∈ Finset.range n | Fin.ofNat 3 (↑r + j / 3) = c} := by simp [s_1_1]
++  grind
+ 
+ lemma row_block_count (a : ℕ) (c : Letter) :
+     ((Finset.range 9).filter (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 := by
+@@ -111,18 +115,10 @@
+         ((Finset.disjoint_range_addLeftEmbedding (9 * k) (Finset.range 9)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih]
+-      have hdiv : ∀ (j : ℕ), (9 * k + j) / 3 = 3 * k + j / 3 := by
+-        intro j
+-        lia
++      have hdiv : ∀ (j : ℕ), (9 * k + j) / 3 = 3 * k + j / 3 := by grind
+       have hcolor : ∀ (j : ℕ), Fin.ofNat 3 (a + (9 * k + j) / 3) =
+-                  Fin.ofNat 3 (a + j / 3) := by
+-        intro j
+-        apply Fin.ext
+-        simp [Fin.ofNat, (hdiv j), Nat.add_mod]
+-      have hblock :
+-          (((Finset.range 9).map (addLeftEmbedding (9 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 := by
+-        rw [Finset.filter_map, Finset.card_map]
++                  Fin.ofNat 3 (a + j / 3) := by grind
++      have hblock_1 : (Finset.filter ((fun j => Fin.ofNat 3 (a + j / 3) = c) ∘ ⇑(addLeftEmbedding (9 * k))) (Finset.range 9)).card = 3 := by
+         calc
+           ((Finset.range 9).filter
+               ((fun j ↦ Fin.ofNat 3 (a + j / 3) = c) ∘ addLeftEmbedding (9 * k))).card =
+@@ -134,6 +130,9 @@
+               addLeftEmbedding_apply]
+             rw [(hcolor j)]
+           _ = 3 := row_block_count a c
++      have hblock :
++          (((Finset.range 9).map (addLeftEmbedding (9 * k))).filter
++            (fun j ↦ Fin.ofNat 3 (a + j / 3) = c)).card = 3 := by rwa [Finset.filter_map, Finset.card_map]
+       rw [hblock]
+       lia
+ 
+@@ -155,14 +154,8 @@
+         ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih]
+-      have hcolor : ∀ (j : ℕ), Fin.ofNat 3 (a + (3 * k + j)) = Fin.ofNat 3 (a + j) := by
+-        intro j
+-        apply Fin.ext
+-        simp [Fin.ofNat, Nat.add_mod]
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = 1 := by
+-        rw [Finset.filter_map, Finset.card_map]
++      have hcolor : ∀ (j : ℕ), Fin.ofNat 3 (a + (3 * k + j)) = Fin.ofNat 3 (a + j) := by grind
++      have hblock_1 : (Finset.filter ((fun j => Fin.ofNat 3 (a + j) = c) ∘ ⇑(addLeftEmbedding (3 * k))) (Finset.range 3)).card = 1 := by
+         calc
+           ((Finset.range 3).filter
+               ((fun j ↦ Fin.ofNat 3 (a + j) = c) ∘ addLeftEmbedding (3 * k))).card =
+@@ -174,24 +167,31 @@
+               addLeftEmbedding_apply]
+             rw [(hcolor j)]
+           _ = 1 := add_block_count a c
++      have hblock :
++          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
++            (fun j ↦ Fin.ofNat 3 (a + j) = c)).card = 1 := by rwa [Finset.filter_map, Finset.card_map]
+       rw [hblock]
+ 
+ lemma col_eq_product {n : ℕ} (k : Fin n) : col k = Finset.univ ×ˢ {k} := by
+-  ext p
+-  rcases p with ⟨i, j⟩
+-  simp [col, eq_comm]
++  have s_1 : ∀ (i j : Fin n), (i, j) ∈ col k ↔ (i, j) ∈ Finset.univ ×ˢ {k} := by
++    intro i j
++    simp [col, eq_comm]
++  grind
+ 
+ lemma map_filter_periodicColor_col (k : Fin n) (c : Letter) :
+     (Finset.univ.filter (fun i ↦ periodicColor i k = c)).map Fin.valEmbedding =
+       (Finset.range n).filter (fun i ↦ Fin.ofNat 3 (i + (k : ℕ) / 3) = c) := by
+-  ext i
+-  simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+-    Finset.mem_range, Fin.valEmbedding_apply]
+-  constructor
+-  · rintro ⟨a, ha, rfl⟩
++  have s_1_1_1 : ∀ (i : ℕ), (∃ a, periodicColor a k = c ∧ ↑a = i) → i < n ∧ Fin.ofNat 3 (i + ↑k / 3) = c := by
++    intro i
++    rintro ⟨a, ha, rfl⟩
+     exact ⟨a.isLt, ha⟩
+-  · rintro ⟨hi, hc⟩
++  have s_1_1_2 : ∀ (i : ℕ), i < n ∧ Fin.ofNat 3 (i + ↑k / 3) = c → ∃ a, periodicColor a k = c ∧ ↑a = i := by
++    intro i
++    rintro ⟨hi, hc⟩
+     exact ⟨⟨i, hi⟩, hc, rfl⟩
++  have s_1_1 : ∀ (i : ℕ), (∃ a, periodicColor a k = c ∧ ↑a = i) ↔ i < n ∧ Fin.ofNat 3 (i + ↑k / 3) = c := by grind
++  have s_1 : ∀ (i : ℕ), i ∈ Finset.map Fin.valEmbedding {i | periodicColor i k = c} ↔ i ∈ {i ∈ Finset.range n | Fin.ofNat 3 (i + ↑k / 3) = c} := by simp [s_1_1]
++  grind
+ 
+ lemma diagSum_card_eq (n s : ℕ) :
+     (diagSum (n := n) s).card = min n (s + 1) - (s + 1 - n) := calc
+@@ -230,7 +230,7 @@
+     refine ⟨?_, ?_⟩
+     · simp only [Finset.mem_Ico]
+       constructor <;> lia
+-    · have hsub : s - (p.2 : ℕ) = (p.1 : ℕ) := by lia
++    · have hsub : s - (p.2 : ℕ) = (p.1 : ℕ) := by grind
+       simpa [periodicColor, hsub] using hp.2
+   · intro p hp q hq hpq
+     simp only [Finset.mem_filter] at hp hq
+@@ -268,14 +268,14 @@
+         rw [← hc]
+         apply Fin.ext
+         have ha := Nat.div_add_mod a 3
+-        have hsub : a + 3 - j = 3 * (a / 3) + (a % 3 + 3 - j) := by lia
++        have hsub : a + 3 - j = 3 * (a / 3) + (a % 3 + 3 - j) := by grind
+         simp [Fin.ofNat, hsub, Nat.add_mod]
+       · rintro ⟨hj, hc⟩
+         refine ⟨hj, ?_⟩
+         rw [← hc]
+         apply Fin.ext
+         have ha := Nat.div_add_mod a 3
+-        have hsub : a + 3 - j = 3 * (a / 3) + (a % 3 + 3 - j) := by lia
++        have hsub : a + 3 - j = 3 * (a / 3) + (a % 3 + 3 - j) := by grind
+         simp [Fin.ofNat, hsub, Nat.add_mod]
+     _ = 1 := by
+       have ha : a % 3 < 3 := Nat.mod_lt _ (by lia)
+@@ -294,10 +294,7 @@
+       ext j
+       simp only [Finset.mem_filter, Finset.mem_range]
+       have hcolor (hj : j < 3) :
+-          Fin.ofNat 3 (a - j) = Fin.ofNat 3 (a + 3 - j) := by
+-        apply Fin.ext
+-        have hsub : a + 3 - j = (a - j) + 3 := by lia
+-        simp [Fin.ofNat, hsub]
++          Fin.ofNat 3 (a - j) = Fin.ofNat 3 (a + 3 - j) := by grind
+       constructor
+       · rintro ⟨hj, hc⟩
+         exact ⟨hj, by rw [← hcolor hj]; exact hc⟩
+@@ -311,18 +308,15 @@
+   induction k with
+   | zero => simp
+   | succ k ih =>
+-      have hAk : 3 * k ≤ A + 1 := by lia
++      have hAk : 3 * k ≤ A + 1 := by grind
+       rw [show 3 * (k + 1) = 3 * k + 3 by lia, Finset.range_add_eq_union,
+         Finset.filter_union]
+       rw [Finset.card_union_of_disjoint
+         ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih hAk]
+-      have hconst : 2 ≤ A - 3 * k + B + k := by lia
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (A - j + B + j / 3) = c)).card = 1 := by
+-        rw [Finset.filter_map, Finset.card_map]
++      have hconst : 2 ≤ A - 3 * k + B + k := by grind
++      have hblock_1 : (Finset.filter ((fun j => Fin.ofNat 3 (A - j + B + j / 3) = c) ∘ ⇑(addLeftEmbedding (3 * k))) (Finset.range 3)).card = 1 := by
+         calc
+           ((Finset.range 3).filter
+               ((fun j ↦ Fin.ofNat 3 (A - j + B + j / 3) = c) ∘
+@@ -346,18 +340,22 @@
+             · rintro ⟨hj, hc⟩
+               exact ⟨hj, by rw [hcolor hj]; exact hc⟩
+           _ = 1 := desc_block_count' (A - 3 * k + B + k) hconst c
++      have hblock :
++          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
++            (fun j ↦ Fin.ofNat 3 (A - j + B + j / 3) = c)).card = 1 := by rwa [Finset.filter_map, Finset.card_map]
+       rw [hblock]
+ 
+ lemma Ico_eq_map_range (a b : ℕ) :
+     Finset.Ico a b = (Finset.range (b - a)).map (addLeftEmbedding a) := by
+-  ext x
+-  simp only [Finset.mem_Ico, Finset.mem_map, Finset.mem_range,
+-    addLeftEmbedding_apply]
+-  constructor
+-  · intro hx
+-    exact ⟨x - a, by lia, by lia⟩
+-  · rintro ⟨y, hy, rfl⟩
+-    lia
++  have s_1_1 : ∀ (x : ℕ), a ≤ x ∧ x < b ↔ ∃ a_1 < b - a, a + a_1 = x := by
++    intro x
++    constructor
++    · intro hx
++      exact ⟨x - a, by lia, by lia⟩
++    · rintro ⟨y, hy, rfl⟩
++      lia
++  have s_1 : ∀ (x : ℕ), x ∈ Finset.Ico a b ↔ x ∈ Finset.map (addLeftEmbedding a) (Finset.range (b - a)) := by simp [s_1_1]
++  grind
+ 
+ lemma periodicColor_diagSum (n : ℕ) (h9 : 9 ∣ n) (s : ℕ)
+     (hs : 3 ∣ (diagSum (n := n) s).card) :
+@@ -375,7 +373,7 @@
+   · rw [Ico_eq_map_range, hlen]
+     simp
+   obtain ⟨q, hq⟩ := hlen3
+-  have hlohi : lo < hi := by lia
++  have hlohi : lo < hi := by grind
+   have hn3 : 3 ∣ n := dvd_trans (by norm_num) h9
+   obtain ⟨m, hm⟩ := hn3
+   have hhi : ∀ (hns : n ≤ s + 1), hi = n := by
+@@ -384,39 +382,35 @@
+   have hns_h1 : ∀ (hsn : ¬s + 1 ≤ n), n ≤ s + 1 := by
+     intro hsn
+     exact (Nat.lt_of_not_ge hsn).le
+-  have hlo3 : 3 ∣ lo := by
+-    by_cases hsn : s + 1 ≤ n
+-    · have : lo = 0 := by simp [lo, Nat.sub_eq_zero_of_le hsn]
+-      simp [this]
+-    · refine ⟨m - q, ?_⟩
+-      lia
++  have hlo3 : 3 ∣ lo := by grind
+   obtain ⟨u, hu⟩ := hlo3
+-  have hbound : 3 * q ≤ (s - lo) + 1 := by lia
+-  rw [Ico_eq_map_range, Finset.filter_map, Finset.card_map, hq]
+-  calc
+-    ((Finset.range (3 * q)).filter
+-        ((fun j ↦ Fin.ofNat 3 (s - j + j / 3) = c) ∘
+-          addLeftEmbedding lo)).card =
+-        ((Finset.range (3 * q)).filter
+-          (fun t ↦ Fin.ofNat 3 ((s - lo) - t + lo / 3 + t / 3) = c)).card := by
+-      apply congrArg Finset.card
+-      ext t
+-      simp only [Finset.mem_filter, Finset.mem_range, Function.comp_apply,
+-        addLeftEmbedding_apply]
+-      have hdiv : (lo + t) / 3 = lo / 3 + t / 3 := by lia
+-      have hsub : s - (lo + t) = (s - lo) - t := by lia
+-      have hcolor (ht : t < 3 * q) :
+-          Fin.ofNat 3 (s - (lo + t) + (lo + t) / 3) =
+-            Fin.ofNat 3 ((s - lo) - t + lo / 3 + t / 3) := by
+-        rw [hsub, hdiv]
+-        simp [Nat.add_assoc]
+-      constructor
+-      · rintro ⟨ht, hc⟩
+-        exact ⟨ht, by rw [← hcolor ht]; exact hc⟩
+-      · rintro ⟨ht, hc⟩
+-        exact ⟨ht, by rw [hcolor ht]; exact hc⟩
+-    _ = q := desc_periodic_count (s - lo) (lo / 3) c q hbound
+-    _ = (3 * q) / 3 := by lia
++  have hbound : 3 * q ≤ (s - lo) + 1 := by grind
++  have s_1 : (Finset.filter ((fun j => Fin.ofNat 3 (s - j + j / 3) = c) ∘ ⇑(addLeftEmbedding lo)) (Finset.range (3 * q))).card = 3 * q / 3 := by
++    calc
++      ((Finset.range (3 * q)).filter
++          ((fun j ↦ Fin.ofNat 3 (s - j + j / 3) = c) ∘
++            addLeftEmbedding lo)).card =
++          ((Finset.range (3 * q)).filter
++            (fun t ↦ Fin.ofNat 3 ((s - lo) - t + lo / 3 + t / 3) = c)).card := by
++        apply congrArg Finset.card
++        ext t
++        simp only [Finset.mem_filter, Finset.mem_range, Function.comp_apply,
++          addLeftEmbedding_apply]
++        have hdiv : (lo + t) / 3 = lo / 3 + t / 3 := by lia
++        have hsub : s - (lo + t) = (s - lo) - t := by lia
++        have hcolor (ht : t < 3 * q) :
++            Fin.ofNat 3 (s - (lo + t) + (lo + t) / 3) =
++              Fin.ofNat 3 ((s - lo) - t + lo / 3 + t / 3) := by
++          rw [hsub, hdiv]
++          simp [Nat.add_assoc]
++        constructor
++        · rintro ⟨ht, hc⟩
++          exact ⟨ht, by rw [← hcolor ht]; exact hc⟩
++        · rintro ⟨ht, hc⟩
++          exact ⟨ht, by rw [hcolor ht]; exact hc⟩
++      _ = q := desc_periodic_count (s - lo) (lo / 3) c q hbound
++      _ = (3 * q) / 3 := by lia
++  rwa [Ico_eq_map_range, Finset.filter_map, Finset.card_map, hq]
+ 
+ lemma diagDiff_card_eq_nonneg (n δ : ℕ) :
+     (diagDiff (n := n) (δ : ℤ)).card = n - δ := calc
+@@ -540,10 +534,7 @@
+         ((Finset.disjoint_range_addLeftEmbedding (3 * k) (Finset.range 3)).mono
+           (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+       rw [ih]
+-      have hblock :
+-          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
+-            (fun j ↦ Fin.ofNat 3 (A + j + j / 3) = c)).card = 1 := by
+-        rw [Finset.filter_map, Finset.card_map]
++      have hblock_1 : (Finset.filter ((fun j => Fin.ofNat 3 (A + j + j / 3) = c) ∘ ⇑(addLeftEmbedding (3 * k))) (Finset.range 3)).card = 1 := by
+         calc
+           ((Finset.range 3).filter
+               ((fun j ↦ Fin.ofNat 3 (A + j + j / 3) = c) ∘
+@@ -566,6 +557,9 @@
+             · rintro ⟨hj, hc⟩
+               exact ⟨hj, by rw [hcolor hj]; exact hc⟩
+           _ = 1 := add_block_count (A + 4 * k) c
++      have hblock :
++          (((Finset.range 3).map (addLeftEmbedding (3 * k))).filter
++            (fun j ↦ Fin.ofNat 3 (A + j + j / 3) = c)).card = 1 := by rwa [Finset.filter_map, Finset.card_map]
+       rw [hblock]
+ 
+ lemma periodicColor_diagDiff (n : ℕ) (h9 : 9 ∣ n) (d : ℤ)
+@@ -630,27 +624,17 @@
+   have hfilter :
+       ({r} ×ˢ (Finset.univ : Finset (Fin n))).filter
+           (fun p ↦ periodicColor p.1 p.2 = c) =
+-        {r} ×ˢ Finset.univ.filter (fun j ↦ periodicColor r j = c) := by
+-    ext p
+-    rcases p with ⟨i, j⟩
+-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_singleton,
+-      Finset.mem_univ, and_true]
+-    constructor
+-    · rintro ⟨hi, hc⟩
+-      subst i
+-      exact ⟨rfl, trivial, hc⟩
+-    · rintro ⟨hi, hc⟩
+-      subst i
+-      exact ⟨rfl, hc.2⟩
++        {r} ×ˢ Finset.univ.filter (fun j ↦ periodicColor r j = c) := by grind
+   rw [hfilter]
+   simp only [Finset.card_product, Finset.card_singleton, one_mul, Finset.card_univ,
+     Fintype.card_fin]
+   rw [← Finset.card_map Fin.valEmbedding,
+     map_filter_periodicColor]
+   obtain ⟨k, rfl⟩ := h9
+-  have hdiv : 9 * k / 3 = 3 * k := by lia
+-  rw [hdiv]
+-  exact row_periodic_count (r : ℕ) c k
++  have hdiv : 9 * k / 3 = 3 * k := by grind
++  have s_1 : {j ∈ Finset.range (9 * k) | Fin.ofNat 3 (↑r + j / 3) = c}.card = 3 * k := by
++    exact row_periodic_count (r : ℕ) c k
++  grind
+ 
+ lemma periodicColor_col {n : ℕ} (k : Fin n) (h9 : 9 ∣ n) :
+     Balanced periodicColor (col k) := by
+@@ -660,18 +644,7 @@
+   have hfilter :
+       ((Finset.univ : Finset (Fin n)) ×ˢ {k}).filter
+           (fun p ↦ periodicColor p.1 p.2 = c) =
+-        Finset.univ.filter (fun i ↦ periodicColor i k = c) ×ˢ {k} := by
+-    ext p
+-    rcases p with ⟨i, j⟩
+-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_singleton,
+-      Finset.mem_univ, true_and]
+-    constructor
+-    · rintro ⟨hj, hc⟩
+-      subst j
+-      exact ⟨hc, rfl⟩
+-    · rintro ⟨hc, hj⟩
+-      subst j
+-      exact ⟨rfl, hc⟩
++        Finset.univ.filter (fun i ↦ periodicColor i k = c) ×ˢ {k} := by grind
+   rw [hfilter]
+   simp only [Finset.card_product, Finset.card_singleton, mul_one, Finset.card_univ,
+     Fintype.card_fin]
+@@ -679,13 +652,8 @@
+     map_filter_periodicColor_col]
+   obtain ⟨q, rfl⟩ := h9
+   have hcount := add_periodic_count ((k : ℕ) / 3) c (3 * q)
+-  have hlen : 3 * (3 * q) = 9 * q := by lia
+-  rw [hlen] at hcount
+-  calc
+-    ((Finset.range (9 * q)).filter
+-        (fun i ↦ Fin.ofNat 3 (i + (k : ℕ) / 3) = c)).card = 3 * q := by
+-      simpa [Nat.add_comm] using hcount
+-    _ = 9 * q / 3 := by lia
++  have hlen : 3 * (3 * q) = 9 * q := by grind
++  grind
+ 
+ lemma exists_modTable_of_nine_dvd (n : ℕ) (h9 : 9 ∣ n) :
+     ∃ f : Fin n → Fin n → Letter, MODTable f := by
+@@ -722,9 +690,7 @@
+     Finset.card_eq_sum_card_fiberwise hmap
+   have hfiber (x : κ) (hx : x ∈ keys) :
+       (cells.filter (fun p ↦ g p = x)).card =
+-        3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
+-    obtain ⟨q, hq⟩ := (hbalanced x hx).three_dvd_card
+-    lia
++        3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by grind [Imo2016P2.Balanced.three_dvd_card]
+   have htotal'_1 : cells.card = ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card := htotal
+   have htotal'_2 : ∑ x ∈ keys, (cells.filter (fun p ↦ g p = x)).card = ∑ x ∈ keys, 3 * ((cells.filter (fun p ↦ g p = x)).card / 3) := by
+     apply Finset.sum_congr rfl
+@@ -874,20 +840,8 @@
+   have hsmod : s % 3 = 2 := by
+     simpa [Fin.ofNat] using congrArg Fin.val hs
+   have hsdiv := Nat.div_add_mod s 3
+-  have hsucc : s + 1 = 3 * (s / 3 + 1) := by lia
+-  rw [diagSum_card_eq]
+-  by_cases hsmall : s + 1 ≤ 3 * k
+-  · refine ⟨s / 3 + 1, ?_⟩
+-    rw [Nat.min_eq_right hsmall]
+-    have hsub : s + 1 - 3 * k = 0 := Nat.sub_eq_zero_of_le hsmall
+-    lia
+-  by_cases hlarge : 2 * (3 * k) ≤ s + 1
+-  · refine ⟨0, ?_⟩
+-    rw [Nat.min_eq_left (by lia)]
+-    lia
+-  · refine ⟨2 * k - (s / 3 + 1), ?_⟩
+-    rw [Nat.min_eq_left (by lia)]
+-    lia
++  have hsucc : s + 1 = 3 * (s / 3 + 1) := by grind
++  grind [Imo2016P2.diagSum_card_eq]
+ 
+ lemma three_dvd_diagDiff_card (k : ℕ) (d : ℤ) (hd : (3 : ℤ) ∣ d) :
+     3 ∣ (diagDiff (n := 3 * k) d).card := by
+@@ -914,22 +868,7 @@
+ 
+ lemma finMod_eq_iff_three_dvd_sub (i j : ℕ) :
+     Fin.ofNat 3 i = Fin.ofNat 3 j ↔ (3 : ℤ) ∣ (i : ℤ) - (j : ℤ) := by
+-  constructor
+-  · intro h
+-    have hmod : i % 3 = j % 3 := by
+-      simpa [Fin.ofNat] using congrArg Fin.val h
+-    have hi := Nat.div_add_mod i 3
+-    have hj := Nat.div_add_mod j 3
+-    refine ⟨(i / 3 : ℤ) - (j / 3 : ℤ), ?_⟩
+-    lia
+-  · rintro ⟨z, hz⟩
+-    apply Fin.ext
+-    simp only [Fin.val_ofNat]
+-    have hi := Nat.div_add_mod i 3
+-    have hj := Nat.div_add_mod j 3
+-    have himod := Nat.mod_lt i (by lia : 0 < 3)
+-    have hjmod := Nat.mod_lt j (by lia : 0 < 3)
+-    lia
++  grind
+ 
+ lemma univ_balanced_of_rows {n : ℕ} (f : Fin n → Fin n → Letter)
+     (hrows : ∀ r, Balanced f (row r)) :
+@@ -1042,9 +981,7 @@
+         (if p ∈ vitalDiffCells k then 1 else 0) =
+       1 + 3 * (if p ∈ centerCells k then 1 else 0) := by
+   have hsum : Fin.ofNat 3 ((p.1 : ℕ) + (p.2 : ℕ)) =
+-      Fin.ofNat 3 (p.1 : ℕ) + Fin.ofNat 3 (p.2 : ℕ) := by
+-    apply Fin.ext
+-    simp [Fin.ofNat, Nat.add_mod, Fin.val_add]
++      Fin.ofNat 3 (p.1 : ℕ) + Fin.ofNat 3 (p.2 : ℕ) := by grind
+   simp only [vitalRowCells, vitalColCells, vitalSumCells, vitalDiffCells, centerCells,
+     vitalIndices, Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and,
+     and_true]
+@@ -1071,10 +1008,7 @@
+     Finset.mul_sum, ← Finset.sum_add_distrib]
+   apply Finset.sum_congr rfl
+   intro p _
+-  by_cases hc : f p.1 p.2 = c
+-  · simp only [hc, and_true]
+-    simpa using vital_incidence_indicator k p
+-  · simp [hc]
++  grind [Imo2016P2.vital_incidence_indicator]
+ 
+ lemma colorCount_eq_of_balanced_card {n q : ℕ} (f : Fin n → Fin n → Letter)
+     (cells : Finset (Fin n × Fin n)) (c : Letter) (hbalanced : Balanced f cells)

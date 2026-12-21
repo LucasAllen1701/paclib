@@ -1,0 +1,19 @@
+--- a/Compfiles/Imo2016P2.lean
++++ b/Compfiles/Imo2016P2.lean
+@@ -401,11 +401,13 @@
+ lemma e1_13 (a : ℕ) (b : ℕ) :
+     ∀ (x : ℕ), a ≤ x ∧ x < b ↔ ∃ a_1 < b - a, a + a_1 = x := by
+   intro x
+-  constructor
+-  · intro hx
++  have s_1 : a ≤ x ∧ x < b → ∃ a_1 < b - a, a + a_1 = x := by
++    intro hx
+     exact ⟨x - a, by lia, by lia⟩
+-  · rintro ⟨y, hy, rfl⟩
++  have s_2 : (∃ a_1 < b - a, a + a_1 = x) → a ≤ x ∧ x < b := by
++    rintro ⟨y, hy, rfl⟩
+     lia
++  exact ⟨s_1, s_2⟩
+ 
+ lemma Ico_eq_map_range (a b : ℕ) :
+     Finset.Ico a b = (Finset.range (b - a)).map (addLeftEmbedding a) := by

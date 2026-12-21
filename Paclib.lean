@@ -9,3 +9,8 @@ import Paclib.Extract
 import Paclib.Compress
 import Paclib.Tactics
 import Paclib.Generalize
+import Paclib.Census
+import Paclib.Collapse
+import Paclib.Shape
+import Paclib.ProofAU
+import Paclib.HForm

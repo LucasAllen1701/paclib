@@ -1,0 +1,686 @@
+--- a/Counterexamples/AharoniKorman.lean
++++ b/Counterexamples/AharoniKorman.lean
+@@ -133,7 +133,7 @@
+ -/
+ lemma HollomOrder.trans :
+     (x y z : ℕ × ℕ × ℕ) → (h₁ : HollomOrder x y) → (h₂ : HollomOrder y z) → HollomOrder x z
+-  | _, _, _, .twice _, .twice _ => .twice (by lia)
++  | _, _, _, .twice _, .twice _ => .twice (by grind)
+   | _, _, _, .twice _, .within _ _ => .twice (by lia)
+   | _, _, _, .twice _, .next_min _ => .twice (by lia)
+   | _, _, _, .twice _, .next_add _ => .twice (by lia)
+@@ -175,14 +175,14 @@
+ 
+ lemma le_of_toHollom_le_toHollom {a b c d e f : ℕ} :
+     h(a, b, c) ≤ h(d, e, f) → f ≤ c
+-  | .twice _ => by lia
++  | .twice _ => by grind
+   | .within _ _ => by lia
+   | .next_add _ => by lia
+   | .next_min _ => by lia
+ 
+ lemma toHollom_le_toHollom {a b c d e f : ℕ} (h : (a, b) ≤ (d, e)) (hcf : f ≤ c) :
+     h(a, b, c) ≤ h(d, e, f) := by
+-  simp only [Prod.mk_le_mk] at h
++  have h : a ≤ d ∧ b ≤ e := by simpa only [Prod.mk_le_mk] using h
+   obtain rfl | rfl | hc : f = c ∨ f + 1 = c ∨ f + 2 ≤ c := by lia
+   · simpa using h
+   · exact .next_add (by lia)
+@@ -228,10 +228,11 @@
+   simp [level, Set.range, embed]
+ 
+ lemma level_isPWO {n : ℕ} : (level n).IsPWO := by
+-  rw [level_eq_range, ← Set.image_univ]
+-  refine Set.IsPWO.image_of_monotone ?_ (embed n).monotone
+-  rw [← Set.univ_prod_univ]
+-  exact .prod (.of_linearOrder _) (.of_linearOrder _)
++  have s_1 : (⇑(embed n) '' Set.univ).IsPWO := by
++    refine Set.IsPWO.image_of_monotone ?_ (embed n).monotone
++    rw [← Set.univ_prod_univ]
++    exact .prod (.of_linearOrder _) (.of_linearOrder _)
++  simpa [Hollom.level_eq_range] using s_1
+ 
+ /--
+ If `A` is a subset of `level n` and is an antichain, then `A` is finite.
+@@ -248,11 +249,12 @@
+ This corresponds to 5.8 (i) in the [hollom2025].
+ -/
+ lemma ordConnected_level {n : ℕ} : (level n).OrdConnected := by
+-  rw [Set.ordConnected_iff]
+-  simp only [level_eq, Set.mem_ofPred_eq, Set.subset_def, Set.mem_Icc, and_imp, Hollom.forall,
+-    Prod.forall, forall_eq, toHollom_le_toHollom_iff_fixed_right]
+-  intro a b c d ac bd e f g h1 h2
+-  exact le_antisymm (le_of_toHollom_le_toHollom h1) (le_of_toHollom_le_toHollom h2)
++  have s_1 : ∀ x ∈ level n, ∀ y ∈ level n, x ≤ y → Set.Icc x y ⊆ level n := by
++    simp only [level_eq, Set.mem_ofPred_eq, Set.subset_def, Set.mem_Icc, and_imp, Hollom.forall,
++      Prod.forall, forall_eq, toHollom_le_toHollom_iff_fixed_right]
++    intro a b c d ac bd e f g h1 h2
++    exact le_antisymm (le_of_toHollom_le_toHollom h1) (le_of_toHollom_le_toHollom h2)
++  rwa [Set.ordConnected_iff]
+ 
+ /-- The map from `(x, y, n)` to `x + y`. -/
+ @[pp_nodot] def line (x : Hollom) : ℕ := (ofHollom x).1 + (ofHollom x).2.1
+@@ -261,16 +263,19 @@
+ 
+ lemma line_injOn {C : Set Hollom} (n : ℕ) (hC : IsChain (· ≤ ·) C) (hCn : C ⊆ level n) :
+     C.InjOn line := by
+-  rw [Set.InjOn]
+-  intro x hx y hy h
+-  induction hCn hx using induction_on_level with | h a b =>
+-  induction hCn hy using induction_on_level with | h c d =>
+-  have := hC.total hx hy
+-  simp at *
+-  lia
++  have s_1 : ∀ ⦃x₁ : Hollom⦄, x₁ ∈ C → ∀ ⦃x₂ : Hollom⦄, x₂ ∈ C → line x₁ = line x₂ → x₁ = x₂ := by
++    intro x hx y hy h
++    induction hCn hx using induction_on_level with | h a b =>
++    induction hCn hy using induction_on_level with | h c d =>
++    have := hC.total hx hy
++    simp at *
++    lia
++  rwa [Set.InjOn]
+ 
+ lemma add_lt_add_of_lt {a b c d n : ℕ} (h : h(a, b, n) < h(c, d, n)) : a + b < c + d := by
+-  change embed n (a, b) < embed n (c, d) at h
++  have h_31 : (embed n) (a, b) < (embed n) (c, d) := by
++    change embed n (a, b) < embed n (c, d) at h
++    exact h
+   simp at *
+   lia
+ 
+@@ -290,9 +295,10 @@
+ 
+ lemma embed_image_Icc {a b c d n : ℕ} :
+     embed n '' Set.Icc (a, b) (c, d) = Set.Icc h(a, b, n) h(c, d, n) := by
+-  rw [OrderEmbedding.image_Icc, embed_apply, embed_apply]
+-  rw [← level_eq_range]
+-  exact ordConnected_level
++  have s_1_1 : (level n).OrdConnected := by
++    exact ordConnected_level
++  have s_1 : (Set.range ⇑(embed n)).OrdConnected := by grind [Hollom.level_eq_range]
++  rwa [OrderEmbedding.image_Icc, embed_apply, embed_apply]
+ 
+ private lemma no_strictly_decreasing {α : Type*} [Preorder α] [WellFoundedLT α] (f : ℕ → α) {n₀ : ℕ}
+     (hf : ∀ n ≥ n₀, f (n + 1) < f n) : False := by
+@@ -387,57 +393,58 @@
+ theorem exists_finite_intersection (hC : IsChain (· ≤ ·) C) :
+     ∃ᶠ n in atTop, (C ∩ level n).Finite := by
+   -- Begin by assuming `C ∩ level n` is infinite for all `n ≥ n₀`
+-  rw [frequently_atTop]
+-  intro n₀
+-  by_contra! hC'
+-  -- Define `m n` to be the smallest value of `min x y` as `(x, y, n)` ranges over `C`.
+-  let m (n : ℕ) : ℕ := sInf {min (ofHollom x).1 (ofHollom x).2.1 | x ∈ C ∩ level n}
+-  -- `m n` is well-defined above `n₀`, since the set in question is nonempty (it's infinite).
+-  have nonempty_mins (n : ℕ) (hn : n₀ ≤ n) :
+-      {min (ofHollom x).1 (ofHollom x).2.1 | x ∈ C ∩ level n}.Nonempty :=
+-    (hC' n hn).nonempty.image _
+-  -- We aim to show that `m n` is strictly decreasing above `n₀`, which is clearly a contradiction.
+-  suffices ∀ n ≥ n₀, m (n + 1) < m n from no_strictly_decreasing _ this
+-  intro n hn
+-  -- Take `n ≥ n₀`, and take `u, v` such that `min u v = m n` (which exists by definition).
+-  -- We aim to show `m (n + 1) < min u v`
+-  obtain ⟨u, v, huv, hmn⟩ : ∃ u v : ℕ, h(u, v, n) ∈ C ∧ min u v = m n := by
+-    simpa [m] using Nat.sInf_mem (nonempty_mins n hn)
+-  rw [← hmn]
+-  -- Consider the set of points `{(x, y, z) | x + y ≤ 2 * (u + v)}`.
+-  let D : Set Hollom := {x | (ofHollom x).1 + (ofHollom x).2.1 ≤ 2 * (u + v)}
+-  -- There are infinitely many points in `C ∩ level (n + 1)` that are not in `D`...
+-  have : ((C ∩ level (n + 1)) \ D).Infinite := by
+-    -- ...because there are finitely many points in `C ∩ level (n + 1) ∩ D`...
+-    have : (C ∩ level (n + 1) ∩ D).Finite := by
+-      -- (indeed, `level (n + 1) ∩ D` is finite)
+-      refine .subset (.image (embed (n + 1)) (triangle_finite (2 * (u + v)))) ?_
+-      simp +contextual [Set.subset_def, D, embed_apply]
+-    -- ...and `C ∩ level (n + 1)` is infinite (by assumption).
+-    specialize hC' (n + 1) (by lia)
+-    rw [← (C ∩ level (n + 1)).inter_union_sdiff D, Set.infinite_union] at hC'
+-    refine hC'.resolve_left ?_
+-    simpa using this
+-  -- In fact, we only need it to be nonempty, and find a point.
+-  obtain ⟨x, hxy⟩ := this.nonempty
+-  induction hxy.1.2 using induction_on_level with | h x y =>
+-  simp only [Set.mem_sdiff, Set.mem_inter_iff, toHollom_mem_level_iff, and_true, Set.mem_ofPred_eq,
+-    not_le, D] at hxy
+-  -- Take the point `(x, y, n + 1)` in `C` that avoids `D`. As `(u, v, n)` is also in the chain `C`,
+-  -- they must be comparable.
+-  obtain h3 | h3 := hC.total huv hxy.1
+-  -- We cannot have `(u, v, n) ≤ (x, y, n + 1)` by definition of the order.
+-  · simpa using le_of_toHollom_le_toHollom h3
+-  -- Whereas if `(x, y, n + 1) ≤ (u, v, n)`, as `2 * (u + v) < x + y`, we must have
+-  -- `min x y + 1 ≤ min u v`, which finishes the proof.
+-  · cases h3
+-    case twice => lia
+-    case next_add => lia
+-    case next_min h3 =>
+-      rw [← Nat.add_one_le_iff]
+-      refine h3.trans' ?_
+-      simp only [add_le_add_iff_right]
+-      exact Nat.sInf_le ⟨_, ⟨hxy.1, by simp⟩, by simp⟩
++  have s_1 : ∀ (a : ℕ), ∃ b, a ≤ b ∧ (C ∩ level b).Finite := by
++    intro n₀
++    by_contra! hC'
++    -- Define `m n` to be the smallest value of `min x y` as `(x, y, n)` ranges over `C`.
++    let m (n : ℕ) : ℕ := sInf {min (ofHollom x).1 (ofHollom x).2.1 | x ∈ C ∩ level n}
++    -- `m n` is well-defined above `n₀`, since the set in question is nonempty (it's infinite).
++    have nonempty_mins (n : ℕ) (hn : n₀ ≤ n) :
++        {min (ofHollom x).1 (ofHollom x).2.1 | x ∈ C ∩ level n}.Nonempty :=
++      (hC' n hn).nonempty.image _
++    -- We aim to show that `m n` is strictly decreasing above `n₀`, which is clearly a contradiction.
++    suffices ∀ n ≥ n₀, m (n + 1) < m n from no_strictly_decreasing _ this
++    intro n hn
++    -- Take `n ≥ n₀`, and take `u, v` such that `min u v = m n` (which exists by definition).
++    -- We aim to show `m (n + 1) < min u v`
++    obtain ⟨u, v, huv, hmn⟩ : ∃ u v : ℕ, h(u, v, n) ∈ C ∧ min u v = m n := by
++      simpa [m] using Nat.sInf_mem (nonempty_mins n hn)
++    rw [← hmn]
++    -- Consider the set of points `{(x, y, z) | x + y ≤ 2 * (u + v)}`.
++    let D : Set Hollom := {x | (ofHollom x).1 + (ofHollom x).2.1 ≤ 2 * (u + v)}
++    -- There are infinitely many points in `C ∩ level (n + 1)` that are not in `D`...
++    have : ((C ∩ level (n + 1)) \ D).Infinite := by
++      -- ...because there are finitely many points in `C ∩ level (n + 1) ∩ D`...
++      have : (C ∩ level (n + 1) ∩ D).Finite := by
++        -- (indeed, `level (n + 1) ∩ D` is finite)
++        refine .subset (.image (embed (n + 1)) (triangle_finite (2 * (u + v)))) ?_
++        simp +contextual [Set.subset_def, D, embed_apply]
++      -- ...and `C ∩ level (n + 1)` is infinite (by assumption).
++      specialize hC' (n + 1) (by lia)
++      rw [← (C ∩ level (n + 1)).inter_union_sdiff D, Set.infinite_union] at hC'
++      refine hC'.resolve_left ?_
++      simpa using this
++    -- In fact, we only need it to be nonempty, and find a point.
++    obtain ⟨x, hxy⟩ := this.nonempty
++    induction hxy.1.2 using induction_on_level with | h x y =>
++    simp only [Set.mem_sdiff, Set.mem_inter_iff, toHollom_mem_level_iff, and_true, Set.mem_ofPred_eq,
++      not_le, D] at hxy
++    -- Take the point `(x, y, n + 1)` in `C` that avoids `D`. As `(u, v, n)` is also in the chain `C`,
++    -- they must be comparable.
++    obtain h3 | h3 := hC.total huv hxy.1
++    -- We cannot have `(u, v, n) ≤ (x, y, n + 1)` by definition of the order.
++    · simpa using le_of_toHollom_le_toHollom h3
++    -- Whereas if `(x, y, n + 1) ≤ (u, v, n)`, as `2 * (u + v) < x + y`, we must have
++    -- `min x y + 1 ≤ min u v`, which finishes the proof.
++    · cases h3
++      case twice => lia
++      case next_add => lia
++      case next_min h3 =>
++        rw [← Nat.add_one_le_iff]
++        refine h3.trans' ?_
++        simp only [add_le_add_iff_right]
++        exact Nat.sInf_le ⟨_, ⟨hxy.1, by simp⟩, by simp⟩
++  rwa [frequently_atTop]
+ 
+ /-!  In this section we define spinal maps, and prove important properties about them.  -/
+ section SpinalMap
+@@ -514,8 +521,10 @@
+ 
+ lemma injOn_of_isChain {D : Set α} (hD : IsChain (· ≤ ·) D) : D.InjOn f := by
+   intro x hx y hy h
+-  by_contra! h'
+-  exact f.incomp_of_eq h h' (hD.total hx hy)
++  have s_1 : x ≠ y → False := by
++    intro h'
++    exact f.incomp_of_eq h h' (hD.total hx hy)
++  grind
+ 
+ end SpinalMap
+ 
+@@ -533,8 +542,8 @@
+     {α : Type*} [PartialOrder α] {C : Set α} (hC : IsChain (· ≤ ·) C) :
+     (∃ S, Setoid.IsPartition S ∧ ∀ A ∈ S, IsAntichain (· ≤ ·) A ∧ (A ∩ C).Nonempty) ↔
+       Nonempty (SpinalMap C) := by
+-  constructor
+-  · rintro ⟨S, ⟨hSemp, hS⟩, hSA⟩
++  have s_1 : (∃ S, Setoid.IsPartition S ∧ ∀ A ∈ S, IsAntichain (fun x1 x2 => x1 ≤ x2) A ∧ (A ∩ C).Nonempty) → Nonempty (SpinalMap C) := by
++    rintro ⟨S, ⟨hSemp, hS⟩, hSA⟩
+     simp only [ExistsUnique, and_imp, and_assoc] at hS
+     simp only [Set.Nonempty, Set.mem_inter_iff] at hSA
+     choose F hFS hFmem hFuniq using hS
+@@ -546,10 +555,12 @@
+       rintro y rfl
+       exact hFuniq (f y) (F y) (hFS y) (hGA _ _) ▸ hFmem _
+     exact ⟨⟨f, fun x ↦ hGC _ _, hfCid, hf⟩⟩
+-  · rintro ⟨f⟩
++  have s_2 : Nonempty (SpinalMap C) → ∃ S, Setoid.IsPartition S ∧ ∀ A ∈ S, IsAntichain (fun x1 x2 => x1 ≤ x2) A ∧ (A ∩ C).Nonempty := by
++    rintro ⟨f⟩
+     refine ⟨_, (Setoid.ker f).isPartition_classes, ?_⟩
+     rintro _ ⟨x, rfl⟩
+     exact ⟨f.fibre_antichain _, f x, by simp⟩
++  exact ⟨s_1, s_2⟩
+ 
+ variable {f : SpinalMap C}
+ 
+@@ -583,8 +594,9 @@
+ 
+ lemma image_chainBetween_isChain {a b c d n : ℕ} :
+     IsChain (· ≤ ·) ((chainBetween a b c d).image (embed n) : Set Hollom) := by
+-  rw [coe_image]
+-  apply chainBetween_isChain.image
++  have s_1 : IsChain (fun x1 x2 => x1 ≤ x2) (⇑(embed n) '' ↑(chainBetween a b c d)) := by
++    apply chainBetween_isChain.image
++  simp [s_1]
+ 
+ open Finset in
+ lemma card_chainBetween {a b c d : ℕ} (hac : a ≤ c) (hbd : b ≤ d) :
+@@ -599,9 +611,10 @@
+ 
+ lemma chainBetween_subset {a b c d : ℕ} :
+     chainBetween a b c d ⊆ Finset.Icc (a, b) (c, d) := by
+-  rw [chainBetween]
+-  split_ifs <;> simp [Finset.subset_iff]
+-  lia
++  have s_1 : (if a ≤ c ∧ b ≤ d then Ico (a, b) (a, d) ∪ Icc (a, d) (c, d) else ∅) ⊆ Icc (a, b) (c, d) := by
++    split_ifs <;> simp [Finset.subset_iff]
++    lia
++  rwa [chainBetween]
+ 
+ end make_chains
+ 
+@@ -611,8 +624,9 @@
+     Set.MapsTo f
+       ((Icc (a, b) (c, d)).image (embed n))
+       ((Icc (a, b) (c, d)).image (embed n)) := by
+-  simp only [coe_image, coe_Icc, embed_image_Icc]
+-  exact f.mapsTo_Icc_self hC hab hcd
++  have s_1 : Set.MapsTo (⇑f) (Set.Icc h(a, b, n) h(c, d, n)) (Set.Icc h(a, b, n) h(c, d, n)) := by
++    exact f.mapsTo_Icc_self hC hab hcd
++  simp [Hollom.embed_image_Icc, s_1]
+ 
+ open Classical Finset in
+ /--
+@@ -636,8 +650,9 @@
+   have f_inj : Set.InjOn f D := f.injOn_of_isChain image_chainBetween_isChain
+   have : #D = xh + yh + 1 - (xl + yl) := by
+     simp [D, Finset.card_image_of_injective, (embed n).injective, card_chainBetween hx hy]
+-  rw [← this]
+-  exact Finset.card_le_card_of_injOn f D_maps f_inj
++  have s_1 : #D ≤ #I := by
++    exact Finset.card_le_card_of_injOn f D_maps f_inj
++  grind
+ 
+ open Classical Finset in
+ /--
+@@ -657,9 +672,9 @@
+     simp only [coe_image, coe_Icc, int, embed_image_Icc]
+   have hI : IsChain (· ≤ ·) I := hC.mono (by simp [Set.subset_def, I])
+   have hIn : ↑I ⊆ level n := by simp +contextual [Set.subset_def, I, int, embed_apply]
+-  have : Set.MapsTo line int (Icc (xl + yl) (xh + yh)) := by
+-    rw [int_eq, coe_Icc]
++  have s_1 : Set.MapsTo line (Set.Icc h(xl, yl, n) h(xh, yh, n)) (Set.Icc (xl + yl) (xh + yh)) := by
+     exact line_mapsTo rfl
++  have : Set.MapsTo line int (Icc (xl + yl) (xh + yh)) := by rwa [int_eq, coe_Icc]
+   replace this : Set.MapsTo line I (Icc (xl + yl) (xh + yh)) := this.mono_left (filter_subset _ _)
+   refine le_antisymm ?_ (C_inter_Icc_large f hC hx hy hlo hhi)
+   rw [← Nat.card_Icc]
+@@ -697,9 +712,9 @@
+   let B : Finset Hollom :=
+     (chainBetween xl yl x y ∪ chainBetween (x + 1) (y + 1) xh yh).image (embed n)
+   -- The map `f` sends both these points into `int`, by the properties of spinal maps,
+-  have : f h(x + 1, y, n) ∈ int ∧ f h(x, y + 1, n) ∈ int := by
+-    rw [← mem_coe, ← mem_coe, int_eq]
++  have s_1 : f h(x + 1, y, n) ∈ Set.Icc h(xl, yl, n) h(xh, yh, n) ∧ f h(x, y + 1, n) ∈ Set.Icc h(xl, yl, n) h(xh, yh, n) := by
+     exact ⟨f.mapsTo_Icc_self hC hlo hhi ⟨h₁l, h₁h⟩, f.mapsTo_Icc_self hC hlo hhi ⟨h₂l, h₂h⟩⟩
++  have : f h(x + 1, y, n) ∈ int ∧ f h(x, y + 1, n) ∈ int := by grind
+   simp only [toHollom_le_toHollom_iff_fixed_right] at h₁l h₂l h₁h h₂h
+   -- and we can give an exact expression for `#B`, which is exactly one less than `#I`.
+   have cB : #B = xh + yh - (xl + yl) := by
+@@ -709,12 +724,11 @@
+     · simp [disjoint_left, chainBetween, *]
+       lia
+   -- It is easy to see that our chain `B` lives entirely within `int`
+-  have hB : B ⊆ int := by
+-    refine Finset.image_subset_image ?_
+-    rw [Finset.union_subset_iff]
+-    refine ⟨chainBetween_subset.trans ?_, chainBetween_subset.trans ?_⟩
+-    · exact Finset.Icc_subset_Icc_right (by simp [*])
+-    · exact Finset.Icc_subset_Icc_left (by simp [*])
++  have hB_1 : Icc (xl, yl) (x, y) ⊆ Icc (xl, yl) (xh, yh) := by
++    exact Finset.Icc_subset_Icc_right (by simp [*])
++  have hB_2 : Icc (x + 1, y + 1) (xh, yh) ⊆ Icc (xl, yl) (xh, yh) := by
++    exact Finset.Icc_subset_Icc_left (by simp [*])
++  have hB : B ⊆ int := by grind [Hollom.chainBetween_subset]
+   -- and thus `f` must map it to `I`
+   have f_maps : Set.MapsTo f B I := by
+     simp only [I, Finset.coe_filter]
+@@ -730,11 +744,10 @@
+     simp [chainBetween, *]
+     lia
+   -- Thus the image of `B` under `f` is all of `I`, except for exactly one element.
+-  have card_eq : (I \ B.image f).card = 1 := by
+-    rw [card_sdiff_of_subset, cI, card_image_of_injOn f_inj, cB]
+-    · lia
+-    · rw [← coe_subset, coe_image]
+-      exact f_maps.image_subset
++  have card_eq_1_1 : ⇑f '' ↑B ⊆ ↑I := by
++    exact f_maps.image_subset
++  have card_eq_1 : image (⇑f) B ⊆ I := by rwa [← coe_subset, coe_image]
++  have card_eq : (I \ B.image f).card = 1 := by grind
+   -- After applying `f`, both `(x + 1, y, n)` and `(x, y + 1, n)` are omitted from the image of `B`
+   -- under `f`: this follows from the fact that adding either to `B` would make it still a chain,
+   -- and `f` acts injectively on chains.
+@@ -774,12 +787,13 @@
+   induction k generalizing x y with
+   | zero => simp
+   | succ k ih =>
+-      have : f h(x + (k + 1), y, n) = f h(x + k, y + 1, n) := by
+-        simp only [← add_assoc] at h₁l h₁h ⊢
++      have s_1 : h(xl, yl, n) ≤ h(x + k + 1, y, n) → h(x + k + 1, y, n) ≤ h(xh, yh, n) → f h(x + k + 1, y, n) = f h(x + k, y + 1, n) := by
++        intro h₁l h₁h
+         refine apply_eq_of_line_eq_step f hC hlo hhi h₁l ?_ h₁h ?_
+         all_goals
+           simp only [toHollom_le_toHollom_iff_fixed_right] at h₁l h₁h h₂l h₂h ⊢
+           lia
++      have : f h(x + (k + 1), y, n) = f h(x + k, y + 1, n) := by grind
+       rw [this, ih, add_right_comm, add_assoc]
+       all_goals
+         simp only [toHollom_le_toHollom_iff_fixed_right] at h₁l h₁h h₂l h₂h ⊢
+@@ -854,13 +868,7 @@
+     Hollom.ext_iff]
+   -- After simplifying, direct calculations show the subset relation as required.
+   rintro k hak hbk _ _ _ f g hkf hkg rfl rfl rfl
+-  constructor
+-  · rintro c d n hcd rfl
+-    specialize hab c d hcd
+-    lia
+-  · intro hfg
+-    specialize hab _ _ hfg
+-    lia
++  grind
+ 
+ set_option backward.isDefEq.respectTransparency false in
+ lemma square_subset_R (h : (C ∩ level n).Finite) :
+@@ -871,8 +879,9 @@
+ 
+ lemma R_sdiff_infinite (h : (C ∩ level n).Finite) : (R n C \ (C ∩ level n)).Infinite := by
+   obtain ⟨a, ha⟩ := (square_subset_R h).exists
+-  refine ((Set.Ici_infinite _).image ?_).mono ha
+-  aesop (add safe unfold [Set.InjOn])
++  have s_1 : Set.InjOn (⇑(embed n)) (Set.Ici (a, a)) := by
++    aesop (add safe unfold [Set.InjOn])
++  exact ((Set.Ici_infinite _).image s_1).mono ha
+ 
+ lemma not_R_hits_same {x : Hollom} (hx : x ∈ R n C) (hx' : x ∉ C ∩ level n) :
+     f x ∉ C ∩ level n := by
+@@ -896,15 +905,17 @@
+ 
+ lemma x0y0_mem (h : (C ∩ level (n + 1)).Nonempty) :
+     embed (n + 1) (x0y0 n C) ∈ C := by
+-  rw [x0y0, dite_eq_left h]
+-  exact WellFounded.min_mem _ {x | embed (n + 1) x ∈ C} _
++  have s_1 : (embed (n + 1)) (x0y0._proof_2.min {x | (embed (n + 1)) x ∈ C} (x0y0._proof_1 n C h)) ∈ C := by
++    exact WellFounded.min_mem _ {x | embed (n + 1) x ∈ C} _
++  rwa [x0y0, dite_eq_left h]
+ 
+ lemma x0y0_min (z : ℕ × ℕ) (hC : IsChain (· ≤ ·) C) (h : embed (n + 1) z ∈ C) :
+     embed (n + 1) (x0y0 n C) ≤ embed (n + 1) z := by
+   have : (C ∩ level (n + 1)).Nonempty := ⟨_, h, by simp [level_eq_range]⟩
+-  refine hC.le_of_not_gt h (x0y0_mem this) ?_
+-  rw [x0y0, dite_eq_left this, OrderEmbedding.lt_iff_lt]
+-  exact wellFounded_lt.not_lt_min {x | embed (n + 1) x ∈ C} h
++  have s_1_1 : ¬z < x0y0._proof_2.min {x | (embed (n + 1)) x ∈ C} (x0y0._proof_1 n C this) := by
++    exact wellFounded_lt.not_lt_min {x | embed (n + 1) x ∈ C} h
++  have s_1 : ¬(embed (n + 1)) z < (embed (n + 1)) (x0y0 n C) := by rwa [x0y0, dite_eq_left this, OrderEmbedding.lt_iff_lt]
++  exact hC.le_of_not_gt h (x0y0_mem this) s_1
+ 
+ /--
+ Given a subset `C` of the Hollom partial order, and an index `n`, find the smallest element of
+@@ -953,33 +964,32 @@
+ -/
+ lemma square_subset_S_case_1 (h : (C ∩ level n).Finite) (h' : (C ∩ level (n + 1)).Finite) :
+     ∀ᶠ a in atTop, embed n '' Set.Ici (a, a) ⊆ S n C \ (C ∩ level n) := by
+-  rw [S, ite_eq_left h']
+-  -- Take a maximal pair `(b, c)` so that any `(d, e, n)` in `C` satisfies
+-  -- `(d, e, n) ≤ (b, c, n)`.
+-  obtain ⟨b, c, hab⟩ : ∃ b c, ∀ d e, h(d, e, n + 1) ∈ C → (d, e) ≤ (b, c) := by
+-    obtain ⟨⟨b, c⟩, hbc⟩ := (h'.image (fun t ↦ ((ofHollom t).1, (ofHollom t).2.1))).bddAbove
+-    use b, c
+-    intro d e hde
+-    simpa using hbc ⟨h(_, _, _), ⟨hde, by simp⟩, rfl⟩
+-  -- Using `a ≥ max b c`, we have that all elements of `{(x, y, n) | x ≥ a ∧ y ≥ a}` are comparable
+-  -- to all elements of `C ∩ level (n + 1)`.
+-  have : ∀ᶠ a in atTop, embed n '' .Ici (a, a) ⊆ {x | ∀ y ∈ C ∩ level (n + 1), x ≤ y ∨ y ≤ x} := by
+-    rw [eventually_atTop, level_eq]
+-    refine ⟨max b c, ?_⟩
+-    simp only [sup_le_iff, embed, RelEmbedding.coe_mk, Function.Embedding.coeFn_mk,
+-      Set.mem_inter_iff, Set.mem_ofPred_eq, and_imp, «forall», Prod.forall,
+-      Set.subset_def, Set.mem_image, Set.mem_Ici, Prod.exists, Prod.mk_le_mk, forall_exists_index,
+-      Prod.mk.injEq, Hollom.ext_iff]
+-    rintro d hbd hcd _ _ _ e f hde hdf rfl rfl rfl g h _ hgh rfl
+-    right
+-    apply toHollom_le_toHollom _ (by simp)
+-    have := hab _ _ hgh
+-    simp only [Prod.mk_le_mk] at this ⊢
+-    lia
+-  -- Combined with the fact that sufficiently large `a` have
+-  -- `{(x, y, n) | x ≥ a ∧ y ≥ a} ⊆ R \ (C ∩ level n)`, we can easily finish.
+-  filter_upwards [square_subset_R h, this] with a h₁ h₂
+-  exact fun x hx ↦ ⟨⟨(h₁ hx).1, h₂ hx⟩, (h₁ hx).2⟩
++  have s_1 : ∀ᶠ (a : ℕ) in atTop, ⇑(embed n) '' Set.Ici (a, a) ⊆ {x | x ∈ R n C ∧ ∀ y ∈ C ∩ level (n + 1), x ≤ y ∨ y ≤ x} \ (C ∩ level n) := by
++    obtain ⟨b, c, hab⟩ : ∃ b c, ∀ d e, h(d, e, n + 1) ∈ C → (d, e) ≤ (b, c) := by
++      obtain ⟨⟨b, c⟩, hbc⟩ := (h'.image (fun t ↦ ((ofHollom t).1, (ofHollom t).2.1))).bddAbove
++      use b, c
++      intro d e hde
++      simpa using hbc ⟨h(_, _, _), ⟨hde, by simp⟩, rfl⟩
++    -- Using `a ≥ max b c`, we have that all elements of `{(x, y, n) | x ≥ a ∧ y ≥ a}` are comparable
++    -- to all elements of `C ∩ level (n + 1)`.
++    have : ∀ᶠ a in atTop, embed n '' .Ici (a, a) ⊆ {x | ∀ y ∈ C ∩ level (n + 1), x ≤ y ∨ y ≤ x} := by
++      rw [eventually_atTop, level_eq]
++      refine ⟨max b c, ?_⟩
++      simp only [sup_le_iff, embed, RelEmbedding.coe_mk, Function.Embedding.coeFn_mk,
++        Set.mem_inter_iff, Set.mem_ofPred_eq, and_imp, «forall», Prod.forall,
++        Set.subset_def, Set.mem_image, Set.mem_Ici, Prod.exists, Prod.mk_le_mk, forall_exists_index,
++        Prod.mk.injEq, Hollom.ext_iff]
++      rintro d hbd hcd _ _ _ e f hde hdf rfl rfl rfl g h _ hgh rfl
++      right
++      apply toHollom_le_toHollom _ (by simp)
++      have := hab _ _ hgh
++      simp only [Prod.mk_le_mk] at this ⊢
++      lia
++    -- Combined with the fact that sufficiently large `a` have
++    -- `{(x, y, n) | x ≥ a ∧ y ≥ a} ⊆ R \ (C ∩ level n)`, we can easily finish.
++    filter_upwards [square_subset_R h, this] with a h₁ h₂
++    exact fun x hx ↦ ⟨⟨(h₁ hx).1, h₂ hx⟩, (h₁ hx).2⟩
++  rwa [S, ite_eq_left h']
+ 
+ /--
+ Assuming `C ∩ level n` is finite, and `C ∩ level (n + 1)` is infinite, that there exists cofinitely
+@@ -988,11 +998,12 @@
+ -/
+ lemma square_subset_S_case_2 (h : (C ∩ level n).Finite) (h' : (C ∩ level (n + 1)).Infinite) :
+     ∀ᶠ a in atTop, embed n '' Set.Ici (a, a) ⊆ S n C \ (C ∩ level n) := by
+-  rw [S, ite_eq_right h']
+-  filter_upwards [eventually_ge_atTop (x0 n C + 1), eventually_ge_atTop (y0 n C + 1),
+-    square_subset_R h] with a hax hay haR
+-  simp [Set.subset_def, embed_apply] at *
+-  grind
++  have s_1 : ∀ᶠ (a : ℕ) in atTop, ⇑(embed n) '' Set.Ici (a, a) ⊆ {x | x ∈ R n C ∧ max (x0 n C) (y0 n C) + 1 ≤ min x.ofHollom.1 x.ofHollom.2.1} \ (C ∩ level n) := by
++    filter_upwards [eventually_ge_atTop (x0 n C + 1), eventually_ge_atTop (y0 n C + 1),
++      square_subset_R h] with a hax hay haR
++    simp [Set.subset_def, embed_apply] at *
++    grind
++  rwa [S, ite_eq_right h']
+ 
+ theorem square_subset_S (h : (C ∩ level n).Finite) :
+     ∀ᶠ a in atTop, embed n '' Set.Ici (a, a) ⊆ S n C \ (C ∩ level n) :=
+@@ -1000,8 +1011,9 @@
+ 
+ lemma S_infinite (h : (C ∩ level n).Finite) : (S n C \ (C ∩ level n)).Infinite := by
+   obtain ⟨a, ha⟩ := (square_subset_S h).exists
+-  refine ((Set.Ici_infinite _).image ?_).mono ha
+-  aesop (add safe unfold Set.InjOn)
++  have s_1 : Set.InjOn (⇑(embed n)) (Set.Ici (a, a)) := by
++    aesop (add safe unfold Set.InjOn)
++  exact ((Set.Ici_infinite _).image s_1).mono ha
+ 
+ /--
+ Given `(a, b, n)` which is a lower bound on `C ∩ level n`, and assuming `C ∩ level n` is infinite,
+@@ -1022,11 +1034,13 @@
+   simp only [Set.subset_def, Set.mem_inter_iff, Set.mem_image, Set.mem_Iic, Prod.exists,
+     Prod.mk_le_mk, and_imp, «forall», toHollom_mem_level_iff, Prod.forall]
+   rintro x y n hxy rfl
+-  specialize hab x y (by simp [hxy])
+-  specialize hc h(x, y, n) (by simp [hxy])
+-  specialize hd h(x, y, n) (by simp [hxy])
+-  simp_all only [toHollom_le_toHollom_iff_fixed_right, true_and, not_le, and_true]
+-  exact ⟨_, _, ⟨hd.le, hc.le⟩, rfl⟩
++  have s_1 : h(a, b, n) ≤ h(x, y, n) → ∃ a b, (a ≤ d ∧ b ≤ c) ∧ (embed n) (a, b) = h(x, y, n) := by
++    intro hab
++    specialize hc h(x, y, n) (by simp [hxy])
++    specialize hd h(x, y, n) (by simp [hxy])
++    simp_all only [toHollom_le_toHollom_iff_fixed_right, true_and, not_le, and_true]
++    exact ⟨_, _, ⟨hd.le, hc.le⟩, rfl⟩
++  grind
+ 
+ /--
+ Given a point `x` in `S` which is not in `C ∩ level n`, its image under `f` cannot be in
+@@ -1071,10 +1085,15 @@
+         lia
+       -- ...and `(x0, y0, n + 1) ≤ j`.
+       have h0j : h(x0 n C, y0 n C, n + 1) ≤ j := hj'.trans' (by simp [ha, hb])
+-      have : line h(a, b, n + 1) = line h(x0 n C, a + b - x0 n C, n + 1) := by simp; lia
++      have s_1 : a + b = x0 n C + (a + b - x0 n C) := by grind
++      have : line h(a, b, n + 1) = line h(x0 n C, a + b - x0 n C, n + 1) := by simpa using s_1
+       -- Then we have `f(a, b, n + 1) = f(x0, a + b - x0, n + 1)` since they are at the same line
++      have s_3 : h(x0 n C, y0 n C, n + 1) ∈ C ∧ h(x0 n C, y0 n C, n + 1) ∈ level (n + 1) := ⟨x0_y0_mem h.nonempty, by simp⟩
++      have s_2 : h(x0 n C, y0 n C, n + 1) ≤ h(a, b, n + 1) := x0_y0_min hC hp.1
++      have s_1_1 : y0 n C ≤ a + b - x0 n C := by grind
++      have s_1 : h(x0 n C, y0 n C, n + 1) ≤ h(x0 n C, a + b - x0 n C, n + 1) := by simp [s_1_1]
+       have : f h(a, b, n + 1) = f h(x0 n C, a + b - x0 n C, n + 1) := apply_eq_of_line_eq f hC
+-        ⟨x0_y0_mem h.nonempty, by simp⟩ hjCn this (x0_y0_min hC hp.1) (by simp; lia) hj' hj
++        s_3 hjCn this s_2 s_1 hj' hj
+       -- so `f(x, y, n) = (a, b, n + 1) = f(a, b, n + 1) = f(x0, a + b - x0, n + 1)`
+       have : f h(x, y, n) = f h(x0 n C, a + b - x0 n C, n + 1) := by
+         rw [← this, ← hfp, f.eq_self_of_mem hp.1]
+@@ -1091,9 +1110,14 @@
+         simp only [toHollom_le_toHollom_iff_fixed_right] at hj
+         lia
+       have h0j : h(x0 n C, y0 n C, n + 1) ≤ j := hj'.trans' (by simp [ha, hb])
+-      have : line h(a, b, n + 1) = line h(a + b - y0 n C, y0 n C, n + 1) := by simp; lia
+-      have := apply_eq_of_line_eq f hC ⟨x0_y0_mem h.nonempty, by simp⟩ hjCn this
+-        (x0_y0_min hC hp.1) (by simp; lia) hj' hj
++      have s_1 : a + b = a + b - y0 n C + y0 n C := by grind
++      have : line h(a, b, n + 1) = line h(a + b - y0 n C, y0 n C, n + 1) := by simpa using s_1
++      have s_3 : h(x0 n C, y0 n C, n + 1) ∈ C ∧ h(x0 n C, y0 n C, n + 1) ∈ level (n + 1) := ⟨x0_y0_mem h.nonempty, by simp⟩
++      have s_2 : h(x0 n C, y0 n C, n + 1) ≤ h(a, b, n + 1) := x0_y0_min hC hp.1
++      have s_1_1 : x0 n C ≤ a + b - y0 n C := by grind
++      have s_1 : h(x0 n C, y0 n C, n + 1) ≤ h(a + b - y0 n C, y0 n C, n + 1) := by simp [s_1_1]
++      have := apply_eq_of_line_eq f hC s_3 hjCn this
++        s_2 s_1 hj' hj
+       have : f h(x, y, n) = f h(a + b - y0 n C, y0 n C, n + 1) := by
+         rw [← this, ← hfp, f.eq_self_of_mem hp.1]
+       exact f.not_le_of_eq this.symm (by simp) (.next_min (hx.2.trans' (by simp)))
+@@ -1103,43 +1127,43 @@
+     ∀ x ∈ S n C \ (C ∩ level n), f x ∈ C ∩ level (n - 1) := by
+   -- Clearly it must be mapped into `C`
+   intro x hx
+-  refine ⟨f.mem _, ?_⟩
+-  set p := f x with hp
+-  clear_value p
+-  induction S_subset_level hx.1 using induction_on_level with | h x y =>
+-  induction p with | h a b m =>
+-  -- Now write `(x, y, n)` for our given point, and suppose it is mapped to `(a, b, m)`.
+-  simp only [toHollom_mem_level_iff]
+-  -- We must have `m ≠ n`, as `(x, y, n) ∈ R` and no point of `R` can map to `C ∩ level n`
+-  have : m ≠ n := by
+-    rintro rfl
+-    have : f _ ∉ _ := not_R_hits_same (S_subset_R hx.1) hx.2
+-    simp only [Set.mem_inter_iff, SpinalMap.mem, true_and] at this
+-    simp [← hp] at this
+-  -- Furthermore, we must have `n + 1 ≠ m`, as `(x, y, n) ∈ S` and no point of `S` can map to
+-  -- `C ∩ level (n + 1)`.
+-  have : n + 1 ≠ m := by
+-    rintro rfl
+-    have : f _ ∉ _ := not_S_hits_next f hC hx.1 hx.2
+-    simp only [Set.mem_inter_iff, SpinalMap.mem, true_and] at this
+-    simp [← hp] at this
+-  -- Next `f (a, b, m) = (a, b, m) = f (x, y, n)`
+-  have hp' : f h(a, b, m) = f h(x, y, n) := by
+-    rw [hp, f.idempotent]
+-  -- But `(x, y, n) ≤ (a, b, m)` if `m + 2 ≤ n`, so this cannot hold
+-  have : ¬ m + 2 ≤ n := by
+-    intro h
+-    have := f.eq_of_le hp'.symm (.twice h)
+-    simp only [Prod.mk.injEq, Hollom.ext_iff] at this
++  have s_1_1 : ∀ (p : Hollom), p = f x → p ∈ level (n - 1) := by
++    intro p hp
++    induction S_subset_level hx.1 using induction_on_level with | h x y =>
++    induction p with | h a b m =>
++    -- Now write `(x, y, n)` for our given point, and suppose it is mapped to `(a, b, m)`.
++    simp only [toHollom_mem_level_iff]
++    -- We must have `m ≠ n`, as `(x, y, n) ∈ R` and no point of `R` can map to `C ∩ level n`
++    have : m ≠ n := by
++      rintro rfl
++      have : f _ ∉ _ := not_R_hits_same (S_subset_R hx.1) hx.2
++      simp only [Set.mem_inter_iff, SpinalMap.mem, true_and] at this
++      simp [← hp] at this
++    -- Furthermore, we must have `n + 1 ≠ m`, as `(x, y, n) ∈ S` and no point of `S` can map to
++    -- `C ∩ level (n + 1)`.
++    have : n + 1 ≠ m := by
++      rintro rfl
++      have : f _ ∉ _ := not_S_hits_next f hC hx.1 hx.2
++      simp only [Set.mem_inter_iff, SpinalMap.mem, true_and] at this
++      simp [← hp] at this
++    -- Next `f (a, b, m) = (a, b, m) = f (x, y, n)`
++    have hp' : f h(a, b, m) = f h(x, y, n) := by
++      rw [hp, f.idempotent]
++    -- But `(x, y, n) ≤ (a, b, m)` if `m + 2 ≤ n`, so this cannot hold
++    have : ¬ m + 2 ≤ n := by
++      intro h
++      have := f.eq_of_le hp'.symm (.twice h)
++      simp only [Prod.mk.injEq, Hollom.ext_iff] at this
++      lia
++    -- and `(a, b, m) ≤ (x, y, n)` if `n + 2 ≤ m`, so this cannot hold either
++    have : ¬ n + 2 ≤ m := by
++      intro h
++      have := f.eq_of_le hp' (.twice h)
++      simp only [Prod.mk.injEq, Hollom.ext_iff] at this
++      lia
++    -- So the only remaining option is that `m = n - 1`.
+     lia
+-  -- and `(a, b, m) ≤ (x, y, n)` if `n + 2 ≤ m`, so this cannot hold either
+-  have : ¬ n + 2 ≤ m := by
+-    intro h
+-    have := f.eq_of_le hp' (.twice h)
+-    simp only [Prod.mk.injEq, Hollom.ext_iff] at this
+-    lia
+-  -- So the only remaining option is that `m = n - 1`.
+-  lia
++  grind [Hollom.SpinalMap.mem]
+ 
+ open Finset in
+ /--
+@@ -1161,10 +1185,9 @@
+     _ ⊆ embed n '' Set.Ici (a, a) := Set.image_mono Set.Icc_subset_Ici_self
+     _ ⊆ S n C \ (C ∩ level n) := ha
+   -- ...and it has length `2a+1`.
+-  have card_F : #F = 2 * a + 1 := by
+-    rw [Finset.card_image_of_injective _ (embed n).injective,
++  have card_F_1 : 3 * a + a + 1 - (a + a) = 2 * a + 1 := by grind
++  have card_F : #F = 2 * a + 1 := by rwa [Finset.card_image_of_injective _ (embed n).injective,
+       card_chainBetween (by lia) (by simp)]
+-    lia
+   let T := {x ∈ C ∩ level (n - 1) | line x < 2 * a}
+   -- Therefore, the image of `F` is within `C ∩ level (n - 1)`, and each of its points must be
+   -- within `{(x, y, n - 1) | x + y < 2 * a}`. That is, the image of `F` under `f` is within `T`.
+@@ -1196,16 +1219,17 @@
+     rintro x ⟨_, hx⟩
+     simpa using hx
+   -- and it does so injectively, as `T` is a chain.
++  have line_inj_2 : IsChain (fun x1 x2 => x1 ≤ x2) T := hC.mono (by simp +contextual [Set.subset_def, T])
++  have line_inj_1 : T ⊆ level (n - 1) := by simp +contextual [Set.subset_def, T]
+   have line_inj : Set.InjOn line T :=
+     line_injOn (n - 1)
+-      (hC.mono (by simp +contextual [Set.subset_def, T]))
+-      (by simp +contextual [Set.subset_def, T])
++      line_inj_2
++      line_inj_1
+   -- Therefore `line ∘ f` sends `F` to `[0, 2a)` injectively
+   have line_F_mapsTo : Set.MapsTo (line ∘ f) F (range (2 * a)) := line_mapsTo.comp F_mapsTo
+   -- which is a contradiction by cardinality arguments.
+   have := card_le_card_of_injOn _ line_F_mapsTo (line_inj.comp F_inj F_mapsTo)
+-  simp only [Finset.card_range] at this
+-  lia
++  grind
+ 
+ /-- The Hollom partial order has no spinal maps. -/
+ theorem no_spinalMap (hC : IsChain (· ≤ ·) C) (f : SpinalMap C) : False := by

@@ -1,0 +1,153 @@
+--- a/CaseStudies/EuclidEuler/Original.lean
++++ b/CaseStudies/EuclidEuler/Original.lean
+@@ -38,21 +38,22 @@
+   have t : 0 < N := by
+     simp only [h₁, Order.lt_two_iff, _root_.zero_le, pow_pos,
+       mul_pos_iff_of_pos_left, mersenne_pos, lt_add_iff_pos_left, Order.lt_add_one_iff]
+-  have q : (σ 1) N = 2 * N := by calc
+-    (σ 1) N = (σ 1) (2 ^ k * mersenne (k + 1)) := by rw [h₁]
+-          _ = (σ 1) (2 ^ k) * (σ 1) (mersenne (k + 1)) :=  by
+-            have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-            simp only [IsMultiplicative, sigma_one, true_and] at t
+-            exact t r
+-          _ = (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) := by
+-            rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-            · simp only [Nat.add_one_sub_one, Nat.div_one]
+-            · simp only [Std.le_refl]
+-          _ = (2 ^ (k + 1) - 1) * 2 ^ (k + 1) := by
+-            rw [← pow_one (mersenne (k+1)), sigma_one_apply_prime_pow]
+-            · simp only [reduceAdd, geom_sum_two, succ_mersenne]
+-            · exact h₂
+-          _ = 2 * N := by rw [h₁, mersenne]; ring_nf
++  have t_h1 : IsMultiplicative (σ 1) := isMultiplicative_sigma
++  have q_1 : (σ 1) N = (σ 1) (2 ^ k * mersenne (k + 1)) := by rw [h₁]
++  have q_2 : (σ 1) (2 ^ k * mersenne (k + 1)) = (σ 1) (2 ^ k) * (σ 1) (mersenne (k + 1)) := by
++    simp only [IsMultiplicative, sigma_one, true_and] at t_h1
++    exact t_h1 r
++  have q_3 : (σ 1) (2 ^ k) * (σ 1) (mersenne (k + 1)) = (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) := by
++    rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
++    · simp only [Nat.add_one_sub_one, Nat.div_one]
++    · simp only [Std.le_refl]
++  have q_4 : (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) = (2 ^ (k + 1) - 1) * 2 ^ (k + 1) := by
++    rw [← pow_one (mersenne (k+1)), sigma_one_apply_prime_pow]
++    · simp only [reduceAdd, geom_sum_two, succ_mersenne]
++    · exact h₂
++  have q_5 : (2 ^ (k + 1) - 1) * 2 ^ (k + 1) = 2 * N := by rw [h₁, mersenne]; ring_nf
++  have q : (σ 1) N = 2 * N := by
++    exact Trans.trans q_1 (Trans.trans q_2 (Trans.trans q_3 (Trans.trans q_4 q_5)))
+   exact (perfect_definition N t).mpr q
+ 
+ lemma sum_of_non_zero_eq_zero_imp_empty (S : Finset ℕ) (hs : ∀ s ∈ S, s ≠ 0) (h : ∑ s ∈ S, s = 0) :
+@@ -103,66 +104,74 @@
+   have t₁ : x = N / 2 ^ k :=
+     Nat.eq_div_of_mul_eq_right (Ne.symm (NeZero.ne' (2 ^ k))) (_root_.id (Eq.symm j))
+   rw [perfect_definition N t] at p
++  have t_h1 : IsMultiplicative (σ 1) := isMultiplicative_sigma
++  have hq_1 : (2 ^ (k + 1)) * x = σ 1 (2 ^ k * x) := by grind => ring
++  have hq_2 : σ 1 (2 ^ k * x) = σ 1 (2 ^ k) * σ 1 x := by
++    simp only [IsMultiplicative, sigma_one, true_and] at t_h1
++    apply t_h1
++    apply Coprime.pow_left
++    rw [t₁]
++    exact coprime_dvd_padicValNat (by grind) prime_two
++  have hq_3 : σ 1 (2 ^ k) * σ 1 x = (2 ^ (k + 1) - 1) * σ 1 x := by
++    rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
++    · simp only [Nat.add_one_sub_one, Nat.div_one]
++    · simp only [Std.le_refl]
+   have hq : 2 ^ (k + 1) * x = (2 ^ (k + 1) - 1) * σ 1 x := by
+-    calc
+-      (2 ^ (k + 1)) * x = σ 1 (2 ^ k * x) := by grind => ring
+-      _ = σ 1 (2 ^ k) * σ 1 x := by
+-        have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-        simp only [IsMultiplicative, sigma_one, true_and] at t
+-        apply t
+-        apply Coprime.pow_left
+-        rw [t₁]
+-        exact coprime_dvd_padicValNat (by grind) prime_two
+-      _ = (2 ^ (k + 1) - 1) * σ 1 x := by
+-        rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-        · simp only [Nat.add_one_sub_one, Nat.div_one]
+-        · simp only [Std.le_refl]
++    exact Trans.trans hq_1 (Trans.trans hq_2 hq_3)
++  have q₂_h1 : 2 ^ (k + 1) - 1 ∣ 2 ^ (k + 1) * x := Dvd.intro ((σ 1) x) (Eq.symm hq)
++  have q₁ : (mersenne (padicValNat 2 N + 1)).Coprime (2 ^ (k + 1) : ℕ) := by
++    simp [mersenne]
++    grind [mersenne]
+   have r₁ : mersenne (padicValNat 2 N + 1) ∣ x := by
+-    have q₁ : (mersenne (padicValNat 2 N + 1)).Coprime (2 ^ (k + 1) : ℕ) := by
+-      simp [mersenne]
+-      grind [mersenne]
+-    have q₂ : 2 ^ (k + 1) - 1 ∣ 2 ^ (k + 1) * x := Dvd.intro ((σ 1) x) (Eq.symm hq)
+     rw [← Coprime.dvd_mul_right q₁, mul_comm, mersenne]
+-    exact q₂
++    exact q₂_h1
+   obtain ⟨m, r₁⟩ := r₁
+   have r₂ : m ∣ x := by
+     use mersenne (padicValNat 2 N + 1)
+     rw [mul_comm]
+     exact r₁
++  have q₁_h1 : ∀ (q₂ : 2 ^ 1 ∣ N), padicValNat 2 N + 1 > 1 := by
++    intro q₂
++    refine Nat.lt_add_of_pos_left ?_
++    rw [multiplicity_dvd_iff] at q₂
++    rcases q₂ with hl | hr
++    · grind only
++    · grind [padicValNat_def]
++  have q₂_h2 : 2 ∣ N := by exact even_iff_two_dvd.mp h
++  have q₀ : ∀ (r₁ : 1 * x = mersenne (padicValNat 2 N + 1) * x), 1 = mersenne (padicValNat 2 N + 1) := by
++    intro r₁
++    exact Nat.mul_right_cancel (by grind) r₁
+   have r₃ : m ≠ x := by
+     intro hm
+     rw [hm] at r₁
+     nth_rewrite 1 [←Nat.one_mul x] at r₁
+-    have q₀ : 1 = mersenne (padicValNat 2 N + 1) := Nat.mul_right_cancel (by grind) r₁
+-    have q₂ : 2 ∣ N := by exact even_iff_two_dvd.mp h
+-    rw [←Nat.pow_one 2] at q₂
+-    have q₁ : padicValNat 2 N + 1 > 1 := by
+-      refine Nat.lt_add_of_pos_left ?_
+-      rw [multiplicity_dvd_iff] at q₂
+-      rcases q₂ with hl | hr
+-      · grind only
+-      · grind [padicValNat_def]
++    rw [←Nat.pow_one 2] at q₂_h2
+     grind [one_lt_mersenne]
++  have hg : ∀ (g : 2 ^ (k + 1) = 2 ^ (k + 1) - 1 + 1), 2 ^ (k + 1) - 1 > 0 := by
++    intro g
++    grind
++  have gg : ∀ (m : ℕ) (r₁ : x = mersenne (padicValNat 2 N + 1) * m), x = (2 ^ (k + 1) - 1) * m := by
++    intro m r₁
++    exact Nat.add_right_cancel (congrFun (congrArg HAdd.hAdd r₁) N)
++  have g_h1 : 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 := by grind
+   have r₄ : σ 1 x = x + m := by
+-    have g : 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 := by grind
+-    nth_rewrite 1 [g] at hq
++    nth_rewrite 1 [g_h1] at hq
+     rw [add_mul, one_mul] at hq
+-    have gg : x = (2 ^ (k + 1) - 1) * m := by
+-      exact Nat.add_right_cancel (congrFun (congrArg HAdd.hAdd r₁) N)
+-    nth_rewrite 2 [gg] at hq
+-    have hg : 2 ^ (k + 1) - 1 > 0 := by grind
+-    rw [←Nat.mul_left_cancel_iff hg]
++    nth_rewrite 2 [(gg m r₁)] at hq
++    rw [←Nat.mul_left_cancel_iff (hg g_h1)]
+     rw [←hq, Nat.mul_add]
++  have k₀ : σ 1 x = ∑ s ∈ x.divisors, s := sigma_one_apply x
++  have q₀_h1 : ∀ (s : ℕ) (hs : s ∈ x.divisors), s ∣ x := by
++    intro s hs
++    grind
+   have r₅ : x.divisors = {x, m} := by
+     apply sum_of_subset_eq_set_imp_lsubset_eq_set
+     · refine Finset.insert_subset ?_ ?_
+       · refine mem_divisors.mpr ⟨Nat.dvd_refl x, hx⟩
+       · refine Finset.singleton_subset_iff.mpr (mem_divisors.mpr ⟨r₂, hx⟩)
+     · intro s hs
+-      have q₀ : s ∣ x := by grind
+-      exact ne_zero_of_dvd_ne_zero hx q₀
+-    · have k₀ : σ 1 x = ∑ s ∈ x.divisors, s := sigma_one_apply x
+-      rw [←k₀, r₄, Finset.sum_pair]
++      exact ne_zero_of_dvd_ne_zero hx (q₀_h1 s hs)
++    · rw [←k₀, r₄, Finset.sum_pair]
+       exact Ne.intro (_root_.id (Ne.symm r₃))
+   have c₂ : ∀ d : ℕ, d ∈ x.divisors → d = x ∨ d = m := by grind
+   have c₃ : 1 ∈ x.divisors := by grind [one_mem_divisors]

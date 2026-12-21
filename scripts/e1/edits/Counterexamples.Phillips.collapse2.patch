@@ -1,0 +1,17 @@
+--- a/Counterexamples/Phillips.lean
++++ b/Counterexamples/Phillips.lean
+@@ -461,9 +461,11 @@
+ theorem sierpinski_pathological_family (Hcont : #ℝ = ℵ₁) :
+     ∃ f : ℝ → Set ℝ, (∀ x, (univ \ f x).Countable) ∧ ∀ y, {x : ℝ | y ∈ f x}.Countable := by
+   obtain ⟨r, hr₁, hr₂⟩ := Cardinal.exists_rel_mk_fibers_lt ℝ
+-  refine ⟨fun x ↦ Set.ofPred (r x), ?_, ?_⟩
+-  · simpa [Hcont, ← Set.compl_eq_univ_sdiff] using! hr₁
+-  · simpa [Hcont] using hr₂
++  have s_1 : ∀ (x : ℝ), (univ \ (fun x => ofPred (r x)) x).Countable := by
++    simpa [Hcont, ← Set.compl_eq_univ_sdiff] using! hr₁
++  have s_2 : ∀ (y : ℝ), {x | y ∈ (fun x => ofPred (r x)) x}.Countable := by
++    simpa [Hcont] using hr₂
++  exact ⟨fun x ↦ Set.ofPred (r x), s_1, s_2⟩
+ 
+ /-- A family of sets in `ℝ` which only miss countably many points, but such that any point is
+ contained in only countably many of them. -/

@@ -1,0 +1,7 @@
+Analysis.MeasureTheory.Section_1_3_2
+Archive.Imo.Imo2024Q3
+Counterexamples.GrothendieckPower
+Compfiles.Imo2023P2
+Compfiles.Imo2009P6
+Compfiles.Usa2014P4
+Compfiles.Imo2025P6

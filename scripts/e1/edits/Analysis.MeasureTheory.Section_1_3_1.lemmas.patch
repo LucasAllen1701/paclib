@@ -1,0 +1,10 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -860,7 +860,6 @@
+   -- AlmostAlways P means IsNull { x | ¬ P x }, i.e., Lebesgue_outer_measure { x | ¬ P x } = 0
+   -- If ∀ x, P x, then { x | ¬ P x } = ∅
+   unfold AlmostAlways IsNull
+-  have h_empty : { x | ¬ P x } = ∅ := by grind
+   grind [Lebesgue_outer_measure.of_empty]
+ 
+ lemma AlmostAlways.mp {d:ℕ} {P Q: EuclideanSpace' d → Prop} (hP: AlmostAlways P) (himp: ∀ x, P x → Q x) : AlmostAlways Q := by

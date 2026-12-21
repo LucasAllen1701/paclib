@@ -1,0 +1,407 @@
+--- a/Compfiles/Usa2014P4.lean
++++ b/Compfiles/Usa2014P4.lean
+@@ -111,8 +111,7 @@
+ lemma two_shaded_of_line {d : Cell} (hd : d ∈ Dirs) (p : Cell) :
+     ∃ i j : ℕ, i < 6 ∧ j < 6 ∧
+       shaded (step p d i) ∧ shaded (step p d j) ∧ step p d i ≠ step p d j := by
+-  have hδ : d.1 - d.2 = 1 ∨ d.1 - d.2 = -1 ∨ d.1 - d.2 = 2 := by
+-    rw [mem_Dirs] at hd; rcases hd with rfl | rfl | rfl <;> norm_num
++  have hδ : d.1 - d.2 = 1 ∨ d.1 - d.2 = -1 ∨ d.1 - d.2 = 2 := by grind [Usa2014P4.mem_Dirs]
+   have e : ∀ i : ℕ, (step p d i).1 - (step p d i).2
+       = (p.1 - p.2) + (i : ℤ) * (d.1 - d.2) := fun i => by unfold step; ring
+   set i₀ := ((-((p.1 - p.2)) * (d.1 - d.2)) % 3).toNat with hi₀
+@@ -120,8 +119,7 @@
+     Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))
+   have h2 : (-(p.1 - p.2) * (d.1 - d.2)) % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
+   have h1 : 0 ≤ (-(p.1 - p.2) * (d.1 - d.2)) % 3 := Int.emod_nonneg _ (by norm_num)
+-  have hi₀lt : i₀ < 3 := by
+-    lia
++  have hi₀lt : i₀ < 3 := by grind
+   refine ⟨i₀, i₀ + 3, by lia, by lia, ?_, ?_, ?_⟩
+   · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+   · unfold shaded; rw [e]; rcases hδ with hδ | hδ | hδ <;> rw [hδ] at hi₀z ⊢ <;> lia
+@@ -143,18 +141,8 @@
+     obtain ⟨i, j, hi, hj, shi, shj, hneij⟩ := two_shaded_of_line hd p
+     have hmi := hline i hi
+     have hmj := hline j hj
+-    have hi' : step p d i = c₁ ∨ step p d i = c₂ := by
+-      rw [Finset.mem_insert, Finset.mem_insert] at hmi
+-      rcases hmi with h | h | h
+-      · exact Or.inl h
+-      · exact Or.inr h
+-      · exact (Ps _ h shi).elim
+-    have hj' : step p d j = c₁ ∨ step p d j = c₂ := by
+-      rw [Finset.mem_insert, Finset.mem_insert] at hmj
+-      rcases hmj with h | h | h
+-      · exact Or.inl h
+-      · exact Or.inr h
+-      · exact (Ps _ h shj).elim
++    have hi' : step p d i = c₁ ∨ step p d i = c₂ := by grind
++    have hj' : step p d j = c₁ ∨ step p d j = c₂ := by grind
+     rcases hi' with rfl | rfl <;> rcases hj' with hjj | hjj
+     · exact absurd hjj.symm hneij
+     · exact absurd ⟨shi, hjj ▸ shj⟩ (adj_not_both_shaded hadj)
+@@ -205,11 +193,11 @@
+   · exact ⟨d, hd, p, fun i hi => by lia⟩
+   · refine ⟨d, hd, step p (-d) k, fun i hi => ?_⟩
+     have hneg : (-d : Cell) = (-d.1, -d.2) := rfl
+-    have e : step (step p (-d) k) d i = step p (-d) (k - i) := by
+-      rw [hneg, Prod.ext_iff]
++    have e_1 : (step (step p (-d.1, -d.2) k) d i).1 = (step p (-d.1, -d.2) (k - i)).1 ∧ (step (step p (-d.1, -d.2) k) d i).2 = (step p (-d.1, -d.2) (k - i)).2 := by
+       unfold step
+       rw [Nat.cast_sub (by lia : i ≤ k)]
+       exact ⟨by ring, by ring⟩
++    have e : step (step p (-d) k) d i = step p (-d) (k - i) := by grind
+     rw [e]
+     exact h (k - i) (by lia)
+ 
+@@ -246,12 +234,7 @@
+     intro t' ht'
+     obtain ⟨c', hc', rfl⟩ := ht'
+     rw [Finset.mem_insert, Finset.mem_insert] at hc'
+-    have hc : ∃ c ∈ insert c₁ (insert c₂ s), φ c = c' := by
+-      rcases hc' with rfl | rfl | hmem
+-      · exact ⟨c₁, by simp, rfl⟩
+-      · exact ⟨c₂, by simp, rfl⟩
+-      · obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
+-        exact ⟨x, Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hx), hxy⟩
++    have hc : ∃ c ∈ insert c₁ (insert c₂ s), φ c = c' := by grind
+     obtain ⟨c, hc, rfl⟩ := hc
+     rw [← Finset.image_insert, ← Finset.image_insert, ← Finset.image_erase hφ]
+     exact ih _ ⟨c, hc, rfl⟩
+@@ -262,17 +245,18 @@
+ lemma rot_injective : Function.Injective rot := by
+   intro c d h
+   unfold rot at h
+-  rw [Prod.ext_iff] at h
++  have h : (-c.2, c.1 + c.2).1 = (-d.2, d.1 + d.2).1 ∧ (-c.2, c.1 + c.2).2 = (-d.2, d.1 + d.2).2 := by rwa [Prod.ext_iff] at h
+   obtain ⟨h1, h2⟩ := h
+-  have : c.2 = d.2 := by lia
+-  have : c.1 = d.1 := by lia
++  have : c.2 = d.2 := by grind
++  have : c.1 = d.1 := by grind
+   exact Prod.ext ‹_› ‹_›
+ 
+ lemma adj_rot {c d : Cell} : Adj (rot c) (rot d) ↔ Adj c d := by
+   have hset : offsets.image rot = offsets := by decide
++  have hlin_1 : ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2).1 = (rot (d.1 - c.1, d.2 - c.2)).1 ∧ ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2).2 = (rot (d.1 - c.1, d.2 - c.2)).2 := by
++    unfold rot; exact ⟨by ring, by ring⟩
+   have hlin : ((rot d).1 - (rot c).1, (rot d).2 - (rot c).2)
+-      = rot (d.1 - c.1, d.2 - c.2) := by
+-    rw [Prod.ext_iff]; unfold rot; exact ⟨by ring, by ring⟩
++      = rot (d.1 - c.1, d.2 - c.2) := by grind
+   unfold Adj
+   rw [hlin]
+   constructor
+@@ -285,26 +269,35 @@
+     exact Finset.mem_image.mpr ⟨_, h, rfl⟩
+ 
+ lemma step_rot (p d : Cell) (i : ℕ) : step (rot p) (rot d) i = rot (step p d i) := by
+-  rw [Prod.ext_iff]; unfold step rot; exact ⟨by ring, by ring⟩
++  have s_1 : (step (rot p) (rot d) i).1 = (rot (step p d i)).1 ∧ (step (rot p) (rot d) i).2 = (rot (step p d i)).2 := by
++    unfold step rot; exact ⟨by ring, by ring⟩
++  grind
+ 
+ lemma winning_rot {k : ℕ} {s : Finset Cell} (h : Winning k s) : Winning k (s.image rot) := by
+   obtain ⟨d, hd, p, hline⟩ := h
+-  rw [mem_Dirs] at hd
+-  rcases hd with rfl | rfl | rfl
+-  · refine ⟨(0, 1), by simp [Dirs], rot p, fun i hi => ?_⟩
+-    have h1 : (0, 1) = rot (1, 0) := by decide
++  have h1_h1 : (0, 1) = rot (1, 0) := by decide
++  have s_1 : (∀ i < k, step p (1, 0) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    refine ⟨(0, 1), by simp [Dirs], rot p, fun i hi => ?_⟩
++    rw [h1_h1, step_rot]
++    exact Finset.mem_image_of_mem rot (hline i hi)
++  have h2 : ∀ (i : ℕ) (h1 : -(1, -1) = rot (0, 1)), step (rot p) (-(1, -1)) i = rot (step p (0, 1) i) := by
++    intro i h1
+     rw [h1, step_rot]
++  have h1_h2 : (-(1, -1) : Cell) = rot (0, 1) := by decide
++  have s_2 : (∀ i < k, step p (0, 1) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    apply winning_of_neg (d := (1, -1)) (by simp [Dirs]) (p := rot p)
++    intro i hi
++    rw [(h2 i h1_h2)]
+     exact Finset.mem_image_of_mem rot (hline i hi)
+-  · apply winning_of_neg (d := (1, -1)) (by simp [Dirs]) (p := rot p)
+-    intro i hi
+-    have h1 : (-(1, -1) : Cell) = rot (0, 1) := by decide
+-    have h2 : step (rot p) (-(1, -1)) i = rot (step p (0, 1) i) := by rw [h1, step_rot]
+-    rw [h2]
++  have h1_h1 : (1, 0) = rot (1, -1) := by decide
++  have s_3 : (∀ i < k, step p (1, -1) i ∈ s) → Winning k (Finset.image rot s) := by
++    intro hline
++    refine ⟨(1, 0), by simp [Dirs], rot p, fun i hi => ?_⟩
++    rw [h1_h1, step_rot]
+     exact Finset.mem_image_of_mem rot (hline i hi)
+-  · refine ⟨(1, 0), by simp [Dirs], rot p, fun i hi => ?_⟩
+-    have h1 : (1, 0) = rot (1, -1) := by decide
+-    rw [h1, step_rot]
+-    exact Finset.mem_image_of_mem rot (hline i hi)
++  grind [Usa2014P4.mem_Dirs]
+ 
+ lemma AForce_image_rot {k : ℕ} {s : Finset Cell} (h : AForce k s) :
+     AForce k (s.image rot) :=
+@@ -329,14 +322,17 @@
+   lia
+ 
+ lemma adj_transl (t : Cell) {c d : Cell} : Adj (transl t c) (transl t d) ↔ Adj c d := by
++  have hlin_1 : ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2).1 = (d.1 - c.1, d.2 - c.2).1 ∧ ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2).2 = (d.1 - c.1, d.2 - c.2).2 := by
++    unfold transl; exact ⟨by ring, by ring⟩
+   have hlin : ((transl t d).1 - (transl t c).1, (transl t d).2 - (transl t c).2)
+-      = (d.1 - c.1, d.2 - c.2) := by
+-    rw [Prod.ext_iff]; unfold transl; exact ⟨by ring, by ring⟩
++      = (d.1 - c.1, d.2 - c.2) := by grind
+   unfold Adj
+   rw [hlin]
+ 
+ lemma step_transl (t p d : Cell) (i : ℕ) : step (transl t p) d i = transl t (step p d i) := by
+-  rw [Prod.ext_iff]; unfold step transl; exact ⟨by ring, by ring⟩
++  have s_1 : (step (transl t p) d i).1 = (transl t (step p d i)).1 ∧ (step (transl t p) d i).2 = (transl t (step p d i)).2 := by
++    unfold step transl; exact ⟨by ring, by ring⟩
++  grind
+ 
+ lemma winning_transl {k : ℕ} (t : Cell) {s : Finset Cell} (h : Winning k s) :
+     Winning k (s.image (transl t)) := by
+@@ -360,19 +356,17 @@
+ 
+ lemma adj_mirror {c d : Cell} : Adj (mirror c) (mirror d) ↔ Adj c d := by
+   have hset : offsets.image (fun v : Cell => (-v.1, -v.2)) = offsets := by decide
++  have hlin_1 : ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2).1 = (-(d.1 - c.1), -(d.2 - c.2)).1 ∧ ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2).2 = (-(d.1 - c.1), -(d.2 - c.2)).2 := by
++    unfold mirror; exact ⟨by ring, by ring⟩
+   have hlin : ((mirror d).1 - (mirror c).1, (mirror d).2 - (mirror c).2)
+-      = (-(d.1 - c.1), -(d.2 - c.2)) := by
+-    rw [Prod.ext_iff]; unfold mirror; exact ⟨by ring, by ring⟩
++      = (-(d.1 - c.1), -(d.2 - c.2)) := by grind
+   unfold Adj
+   rw [hlin]
+   constructor
+   · intro h
+     rw [← hset] at h
+     obtain ⟨w, hw, hwv⟩ := Finset.mem_image.mp h
+-    have : w = (d.1 - c.1, d.2 - c.2) := by
+-      rw [Prod.ext_iff] at hwv ⊢
+-      simp_all
+-      lia
++    have : w = (d.1 - c.1, d.2 - c.2) := by grind
+     rwa [this] at hw
+   · intro h
+     rw [← hset]
+@@ -384,12 +378,11 @@
+   apply winning_of_neg hd (p := mirror p)
+   intro i hi
+   have hneg : (-d : Cell) = (-d.1, -d.2) := rfl
+-  have e : step (mirror p) (-d) i = mirror (step p d i) := by
+-    rw [hneg, Prod.ext_iff]
++  have e_1 : (step (mirror p) (-d.1, -d.2) i).1 = (mirror (step p d i)).1 ∧ (step (mirror p) (-d.1, -d.2) i).2 = (mirror (step p d i)).2 := by
+     unfold step mirror
+     exact ⟨by ring, by ring⟩
+-  rw [e]
+-  exact Finset.mem_image_of_mem mirror (hline i hi)
++  have e : step (mirror p) (-d) i = mirror (step p d i) := by grind
++  grind
+ 
+ lemma AForce_image_mirror {k : ℕ} {s : Finset Cell} (h : AForce k s) :
+     AForce k (s.image mirror) :=
+@@ -789,23 +782,24 @@
+     rw [Prod.ext_iff]
+     exact ⟨by ring, by ring⟩
+   have hmid : mirror ∘ mirror = id := funext hm
+-  have hnn : (Nx.image mirror).image mirror = Nx := by
+-    rw [Finset.image_image]
++  have hnn_1 : Finset.image (mirror ∘ mirror) Nx = Nx := by
+     rw [hmid, Finset.image_id]
++  have hnn : (Nx.image mirror).image mirror = Nx := by grind
++  have himg_1_1_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ Finset.image mirror {(2, 0), x₀, y₀} := by
++    rw [show ({(2, 0), x₀, y₀} : Finset Cell).image mirror = {(3, 0), x₀, y₀} by decide]
++  have himg_1_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ ySlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by grind
++  have himg_1_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = {(0, 0), (5, 0)} ∪ Finset.image mirror xSlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by rwa [show (xSlots.image mirror) = ySlots by decide]
++  have himg_1 : {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} = Finset.image mirror {(0, 0), (5, 0)} ∪ Finset.image mirror xSlots ∪ Finset.image mirror (Finset.image mirror Nx) ∪ Finset.image mirror {(2, 0), x₀, y₀} := by rwa [show ({(0, 0), (5, 0)} : Finset Cell).image mirror = {(0, 0), (5, 0)} by decide]
+   have himg : ({(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} : Finset Cell)
+-      = (({(0, 0), (5, 0)} ∪ xSlots ∪ (Nx.image mirror) ∪ {(2, 0), x₀, y₀}).image mirror) := by
+-    rw [Finset.image_union, Finset.image_union, Finset.image_union]
+-    rw [show ({(0, 0), (5, 0)} : Finset Cell).image mirror = {(0, 0), (5, 0)} by decide]
+-    rw [show (xSlots.image mirror) = ySlots by decide]
+-    rw [hnn]
+-    rw [show ({(2, 0), x₀, y₀} : Finset Cell).image mirror = {(3, 0), x₀, y₀} by decide]
++      = (({(0, 0), (5, 0)} ∪ xSlots ∪ (Nx.image mirror) ∪ {(2, 0), x₀, y₀}).image mirror) := by rwa [Finset.image_union, Finset.image_union, Finset.image_union]
+   have h := Finset.image_subset_image hNx (f := mirror)
+   have hNx' : Nx.image mirror ⊆ ySlots := by
+     rwa [show (xSlots.image mirror) = ySlots by decide] at h
+-  rw [himg] at hc
++  have hc : c ∈ Finset.image mirror ({(0, 0), (5, 0)} ∪ xSlots ∪ Finset.image mirror Nx ∪ {(2, 0), x₀, y₀}) := by rwa [himg] at hc
+   obtain ⟨c₀, hc₀, rfl⟩ := Finset.mem_image.mp hc
+-  rw [himg, ← Finset.image_erase mirror_injective]
+-  exact AForce_image_mirror (endgame_x_Bturn (Nx.image mirror) hNx' _ ⟨c₀, hc₀, rfl⟩)
++  have s_1 : AForce 5 (Finset.image mirror (({(0, 0), (5, 0)} ∪ xSlots ∪ Finset.image mirror Nx ∪ {(2, 0), x₀, y₀}).erase c₀)) := by
++    exact AForce_image_mirror (endgame_x_Bturn (Nx.image mirror) hNx' _ ⟨c₀, hc₀, rfl⟩)
++  rwa [himg, ← Finset.image_erase mirror_injective]
+ 
+ set_option maxHeartbeats 3200000 in
+ /-- The midgame invariant: with `(0, 0)` and `(5, 0)` occupied, exactly one of
+@@ -858,9 +852,7 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         have e : insert y₀ (insert (3, 0) ({(0, 0), (5, 0)} ∪ Nx ∪ ySlots ∪ {x₀}))
+-            = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} := by
+-          simp only [Finset.insert_eq]
+-          ac_rfl
++            = {(0, 0), (5, 0)} ∪ ySlots ∪ Nx ∪ {(3, 0), x₀, y₀} := by grind
+         rw [e] at hc ⊢
+         exact endgame_y_Bturn Nx hNx _ ⟨c, hc, rfl⟩
+       · -- Pick a fresh neighbor slot `sy` of `y₀` and play `y₀`, `sy`.
+@@ -871,10 +863,8 @@
+         simp only [ySlots, Finset.mem_insert, Finset.mem_singleton] at hsy'
+         have hsyadj : Adj y₀ sy := by rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+         have hsyne : sy ≠ y₀ := by rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+-        have hsynbase0 : sy ≠ (0, 0) := by
+-          rcases hsy' with rfl | rfl | rfl | rfl <;> decide
+-        have hsynbase5 : sy ≠ (5, 0) := by
+-          rcases hsy' with rfl | rfl | rfl | rfl <;> decide
++        have hsynbase0 : sy ≠ (0, 0) := by grind
++        have hsynbase5 : sy ≠ (5, 0) := by grind
+         have h2_h1 : xSlots ∩ ySlots = ∅ := by decide
+         have hsynx : sy ∉ Nx := fun h => by
+           have h1 : sy ∈ xSlots ∩ ySlots := Finset.mem_inter.mpr ⟨hNx h, hsy⟩
+@@ -951,12 +941,7 @@
+         rcases hc with rfl | rfl | hc
+         · -- `B` removes `y₀` again: the loop continues with `sy` filled.
+           have e : (insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀}))).erase y₀
+-              = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {x₀} := by
+-            rw [Finset.erase_insert (by
+-              simp only [Finset.mem_insert, not_or]
+-              exact ⟨hsyne.symm, hymem⟩)]
+-            simp only [Finset.insert_eq]
+-            ac_rfl
++              = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {x₀} := by grind
+           rw [e]
+           apply ih (n - 1) (by lia) Nx (insert sy Ny) {x₀} _ hNx
+             (Finset.insert_subset hsy hNy) (Or.inl rfl)
+@@ -1010,15 +995,7 @@
+             have ex2_h1 : x₀ ≠ (5, 0) := by decide
+             have ex1_h1 : x₀ ≠ (0, 0) := by decide
+             have e : (insert y₀ (insert sy ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {x₀}))).erase x₀
+-                = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {y₀} := by
+-              rw [Finset.erase_insert_of_ne (by decide : y₀ ≠ x₀),
+-                Finset.erase_insert_of_ne hsynx₀,
+-                Finset.union_singleton,
+-                Finset.erase_insert (by
+-                  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or]
+-                  exact ⟨⟨⟨ex1_h1, ex2_h1⟩, ex3_h1⟩, ex4_h1⟩)]
+-              simp only [Finset.insert_eq]
+-              ac_rfl
++                = {(0, 0), (5, 0)} ∪ Nx ∪ (insert sy Ny) ∪ {y₀} := by grind
+             rw [e]
+             apply ih (n - 1) (by lia) Nx (insert sy Ny) {y₀} _ hNx
+               (Finset.insert_subset hsy hNy) (Or.inr rfl)
+@@ -1055,9 +1032,7 @@
+         intro t ht
+         obtain ⟨c, hc, rfl⟩ := ht
+         have e : insert x₀ (insert (2, 0) ({(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {y₀}))
+-            = {(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {(2, 0), x₀, y₀} := by
+-          simp only [Finset.insert_eq]
+-          ac_rfl
++            = {(0, 0), (5, 0)} ∪ xSlots ∪ Ny ∪ {(2, 0), x₀, y₀} := by grind
+         rw [e] at hc ⊢
+         exact endgame_x_Bturn Ny hNy _ ⟨c, hc, rfl⟩
+       · -- Pick a fresh neighbor slot `sx` of `x₀` and play `x₀`, `sx`.
+@@ -1068,10 +1043,8 @@
+         simp only [xSlots, Finset.mem_insert, Finset.mem_singleton] at hsx'
+         have hsxadj : Adj x₀ sx := by rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+         have hsxne : sx ≠ x₀ := by rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+-        have hsxnbase0 : sx ≠ (0, 0) := by
+-          rcases hsx' with rfl | rfl | rfl | rfl <;> decide
+-        have hsxnbase5 : sx ≠ (5, 0) := by
+-          rcases hsx' with rfl | rfl | rfl | rfl <;> decide
++        have hsxnbase0 : sx ≠ (0, 0) := by grind
++        have hsxnbase5 : sx ≠ (5, 0) := by grind
+         have h2_h1 : xSlots ∩ ySlots = ∅ := by decide
+         have hsxny : sx ∉ Ny := fun h => by
+           have h1 : sx ∈ xSlots ∩ ySlots := Finset.mem_inter.mpr ⟨hsx, hNy h⟩
+@@ -1148,12 +1121,7 @@
+         rcases hc with rfl | rfl | hc
+         · -- `B` removes `x₀` again: the loop continues with `sx` filled.
+           have e : (insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀}))).erase x₀
+-              = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {y₀} := by
+-            rw [Finset.erase_insert (by
+-              simp only [Finset.mem_insert, not_or]
+-              exact ⟨hsxne.symm, hxmem⟩)]
+-            simp only [Finset.insert_eq]
+-            ac_rfl
++              = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {y₀} := by grind
+           rw [e]
+           apply ih (n - 1) (by lia) (insert sx Nx) Ny {y₀} _
+             (Finset.insert_subset hsx hNx) hNy (Or.inr rfl)
+@@ -1207,15 +1175,7 @@
+             have ex2_h1 : y₀ ≠ (5, 0) := by decide
+             have ex1_h1 : y₀ ≠ (0, 0) := by decide
+             have e : (insert x₀ (insert sx ({(0, 0), (5, 0)} ∪ Nx ∪ Ny ∪ {y₀}))).erase y₀
+-                = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {x₀} := by
+-              rw [Finset.erase_insert_of_ne (by decide : x₀ ≠ y₀),
+-                Finset.erase_insert_of_ne hsxny₀,
+-                Finset.union_singleton,
+-                Finset.erase_insert (by
+-                  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or]
+-                  exact ⟨⟨⟨ex1_h1, ex2_h1⟩, ex3_h1⟩, ex4_h1⟩)]
+-              simp only [Finset.insert_eq]
+-              ac_rfl
++                = {(0, 0), (5, 0)} ∪ (insert sx Nx) ∪ Ny ∪ {x₀} := by grind
+             rw [e]
+             apply ih (n - 1) (by lia) (insert sx Nx) Ny {x₀} _
+               (Finset.insert_subset hsx hNx) hNy (Or.inl rfl)
+@@ -1257,7 +1217,7 @@
+ lemma adjacent_pair {P Q : Cell} (_hne : P ≠ Q) (hadj : Adj P Q) :
+     AForce 5 ({P, Q}) := by
+   unfold Adj at hadj
+-  rw [mem_offsets] at hadj
++  have hadj : (Q.1 - P.1, Q.2 - P.2) = (1, 0) ∨ (Q.1 - P.1, Q.2 - P.2) = (-1, 0) ∨ (Q.1 - P.1, Q.2 - P.2) = (0, 1) ∨ (Q.1 - P.1, Q.2 - P.2) = (0, -1) ∨ (Q.1 - P.1, Q.2 - P.2) = (1, -1) ∨ (Q.1 - P.1, Q.2 - P.2) = (-1, 1) := by rwa [mem_offsets] at hadj
+   have hrot : ∃ j : ℕ, rot^[j] (1, 0) = (Q.1 - P.1, Q.2 - P.2) := by
+     rcases hadj with h | h | h | h | h | h
+     · exact ⟨0, h.symm⟩
+@@ -1267,19 +1227,18 @@
+     · exact ⟨5, by rw [show rot^[5] (1, 0) = (1, -1) from rfl]; exact h.symm⟩
+     · exact ⟨2, by rw [show rot^[2] (1, 0) = (-1, 1) from rfl]; exact h.symm⟩
+   obtain ⟨j, hj⟩ := hrot
+-  have hQ : transl P (rot^[j] (1, 0)) = Q := by
+-    rw [hj]
++  have hQ_1 : transl P (Q.1 - P.1, Q.2 - P.2) = Q := by
+     unfold transl
+     rw [Prod.ext_iff]
+     exact ⟨by ring, by ring⟩
++  have hQ : transl P (rot^[j] (1, 0)) = Q := by grind
+   have hP' : transl P (0, 0) = P := by unfold transl; simp
+   have hz : rot^[j] (0, 0) = (0, 0) := Function.iterate_fixed (by decide) j
+   have himg : ({P, Q} : Finset Cell)
+       = (({(0, 0), (1, 0)} : Finset Cell).image (rot^[j])).image (transl P) := by
+     rw [Finset.image_insert, Finset.image_singleton, hz, Finset.image_insert,
+       Finset.image_singleton, hP', hQ]
+-  rw [himg]
+-  exact AForce_image_transl P (AForce_image_rotpow j canonical_pair)
++  grind [Usa2014P4.AForce_image_rotpow, Usa2014P4.AForce_image_transl, Usa2014P4.canonical_pair]
+ 
+ /-- `A` wins for `k = 5`, following the official solution: after two rounds a
+ pair of adjacent counters remains, from which the strategy above wins. -/
+@@ -1350,13 +1309,17 @@
+ determine solution : ℕ := 6
+ 
+ problem usa2014_p4 : IsLeast {k : ℕ | 0 < k ∧ ¬ ACanWin k} solution := by
+-  constructor
+-  · exact ⟨by norm_num, not_ACanWin_six⟩
+-  · rintro k ⟨_hk0, hk⟩
++  have s_1 : solution ∈ {k | 0 < k ∧ ¬ACanWin k} := by
++    exact ⟨by norm_num, not_ACanWin_six⟩
++  have hwin : ∀ (k : ℕ) (hlt : k < 6), ACanWin k := by
++    intro k hlt
++    exact AForce_mono (by lia : k ≤ 5) ACanWin_five
++  have s_2 : solution ∈ lowerBounds {k | 0 < k ∧ ¬ACanWin k} := by
++    rintro k ⟨_hk0, hk⟩
+     show 6 ≤ k
+     by_contra hlt
+     push Not at hlt
+-    have hwin : ACanWin k := AForce_mono (by lia : k ≤ 5) ACanWin_five
+-    exact hk hwin
++    exact hk (hwin k hlt)
++  exact ⟨s_1, s_2⟩
+ 
+ end Usa2014P4

@@ -1,0 +1,67 @@
+--- a/Counterexamples/AharoniKorman.lean
++++ b/Counterexamples/AharoniKorman.lean
+@@ -274,64 +274,6 @@
+   have h_30 : (embed n) (a, b) < (embed n) (c, d) := by
+     change embed n (a, b) < embed n (c, d) at h
+     exact h
+-  have h_29 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_30
+-  have h_28 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_29
+-  have h_27 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_28
+-  have h_26 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_27
+-  have h_25 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_26
+-  have h_24 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_25
+-  have h_23 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_24
+-  have h_22 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_23
+-  have h_21 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_22
+-  have h_20 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_21
+-  have h_19 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_20
+-  have h_18 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_19
+-  have h_17 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_18
+-  have h_16 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_17
+-  have h_15 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_16
+-  have h_14 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_15
+-  have h_13 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_14
+-  have h_12 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_13
+-  have h_11 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_12
+-  have h_10 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_11
+-  have h_9 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_10
+-  have h_8 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_9
+-  have h_7 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_8
+-  have h_6 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_7
+-  have h_5 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_6
+-  have h_4 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_5
+-  have h_3 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_4
+-  have h_2 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_3
+-  have h_1 : (embed n) (a, b) < (embed n) (c, d) := by
+-    exact h_2
+   simp at *
+   lia
+ 

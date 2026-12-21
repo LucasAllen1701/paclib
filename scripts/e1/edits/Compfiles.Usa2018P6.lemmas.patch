@@ -1,0 +1,84 @@
+--- a/Compfiles/Usa2018P6.lean
++++ b/Compfiles/Usa2018P6.lean
+@@ -493,13 +493,18 @@
+   · intro h
+     exact denom_not_mem_nums hσ hxn (h.symm ▸ hyn)
+ 
++/-- Extracted by E1 (shared by Usa2018P6.not_mem_four_of_mem_nums_rho, Usa2018P6.reps_four_distinct''). -/
++lemma e1_2 : ∀ {n : ℕ} {σ : Perm (Fin n)} (y1 : Perm (Fin n)), ∀ y2 ∈ reps σ y1, ↑y2 < ↑(y1 y2) := by
++  intros
++  grind [Usa2018P6.mem_reps]
++
+ /-- The pairs `(x, φ x)` for distinct representatives are pairwise disjoint. -/
+ lemma reps_four_distinct'' {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+     (hφ : IsSwitch σ φ)
+     {x y : Fin n} (hx : x ∈ reps σ φ) (hy : y ∈ reps σ φ) (hxy : x ≠ y) :
+     x ≠ y ∧ x ≠ φ y ∧ φ x ≠ y ∧ φ x ≠ φ y := by
+-  have hltx : x.val < (φ x).val := (mem_reps.1 hx).2.2
+-  have hlty : y.val < (φ y).val := (mem_reps.1 hy).2.2
++  have hltx : x.val < (φ x).val := by grind [e1_2]
++  have hlty : y.val < (φ y).val := by grind [e1_2]
+   refine ⟨hxy, ?_, ?_, fun h => hxy (hφ.1.injective h)⟩
+   · intro h
+     have h1 : φ x = y := (congrArg φ h).trans (hφ.1 y)
+@@ -705,7 +710,6 @@
+     rw [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at hl ⊢
+     rw [mul_comm ((σ x).val + 1 : ℚ) ((φ x).val + 1 : ℚ)]
+     exact hl.symm
+-  have s_1 : (∃ x ∈ reps σ φ, z = x ∨ z = σ x) → label (conjPerm σ φ * σ * conjPerm σ φ) ((newSwitch σ φ) z) = label (conjPerm σ φ * σ * conjPerm σ φ) z := by grind
+   have h1 : ∀ (hmove : ∀ x ∈ reps σ φ, z ≠ x ∧ z ≠ σ x), newSwitch σ φ z = z := by
+     intro hmove
+     exact newSwitch_apply_of_not_mem hmove
+@@ -748,7 +752,6 @@
+       (fun i hi j hj hij => reps_four_distinct'' hφ
+         ((Finset.mem_sort _).1 hi) ((Finset.mem_sort _).1 hj) hij)
+       x ((Finset.mem_sort _).2 hx), hφ.1 x]
+-  have s_1 : ∀ (z : Fin n), (∃ x ∈ reps σ φ, x = z ∨ φ x = z) → ↑(φ z) = ↑((List.map (fun x => Equiv.swap x (φ x)) ((reps σ φ).sort fun x1 x2 => x1 ≤ x2)).prod z) := by grind
+   have h3 : ∀ (z : Fin n) (hz : ∀ x ∈ reps σ φ, x ≠ z ∧ φ x ≠ z), (((reps σ φ).sort (· ≤ ·)).map fun x => Equiv.swap x (φ x)).prod z = z := by
+     intro z hz
+     exact list_prod_swap_apply_of_not_mem ((reps σ φ).sort (· ≤ ·)) (fun x => x)
+@@ -1014,7 +1017,6 @@
+   have s_1_1 : z ≠ a ∧ z ≠ σ a ∧ z ≠ b ∧ z ≠ σ b → (rho σ a b) ((rho σ a b) z) = z := by
+     intro hz
+     rw [(h1 hz), rho_apply_of_not_mem hσ (h2 hz), hσ z]
+-  have s_1 : ¬(z = a ∨ z = σ a ∨ z = b ∨ z = σ b) → (rho σ a b) ((rho σ a b) z) = z := by grind
+   grind [Usa2018P6.rho_apply_a, Usa2018P6.rho_apply_b, Usa2018P6.rho_apply_σa, Usa2018P6.rho_apply_σb]
+ 
+ lemma not_mem_four_of_mem_nums_rho {n : ℕ} {σ : Equiv.Perm (Fin n)}
+@@ -1504,8 +1506,6 @@
+   have hmod : Fintype.card {φ : Equiv.Perm (Fin n) // IsSwitch σ φ} ≡
+       Fintype.card {x // G x = x} [MOD 2] :=
+     card_modEq_of_involutive G hG_invol
+-  have h2 : ∀ (φ : { φ // IsSwitch σ φ }), Equiv.swap a b * (Equiv.swap a b * φ.1 * Equiv.swap a b) =
+-          φ.1 * Equiv.swap a b := by grind
+   have fixed_iff : ∀ φ : {φ : Equiv.Perm (Fin n) // IsSwitch σ φ},
+       G φ = φ ↔ Equiv.swap a b * φ.1 = φ.1 * Equiv.swap a b := by grind
+   have hequiv1 : {x // G x = x} ≃
+@@ -1926,13 +1926,11 @@
+     (hinv : Function.Involutive σ) :
+     Function.Involutive (Equiv.Perm.decomposeFin σ).2 ∧
+       (Equiv.Perm.decomposeFin σ).2 (partner σ h0) = partner σ h0 := by
+-  have h := hinv
+   grind [Usa2018P6.usa2018p6_aux.decomposeFin_eq_symm_partner, Usa2018P6.usa2018p6_aux.involutive_symm_succ]
+ 
+ theorem fpf_e {n : ℕ} (σ : Equiv.Perm (Fin (n + 2))) (h0 : σ 0 ≠ 0)
+     (hinv : Function.Involutive σ) (hfpf : ∀ x, σ x ≠ x) :
+     ∀ x : Fin (n + 1), x ≠ partner σ h0 → (Equiv.Perm.decomposeFin σ).2 x ≠ x := by
+-  have h := hfpf
+   grind [Usa2018P6.usa2018p6_aux.decomposeFin_eq_symm_partner, Usa2018P6.usa2018p6_aux.fpf_symm_succ, Usa2018P6.usa2018p6_aux.invol_decomposeFin_symm]
+ 
+ theorem card_e_le_one {n : ℕ} (σ : Equiv.Perm (Fin (n + 2))) (h0 : σ 0 ≠ 0)
+@@ -1956,13 +1954,10 @@
+   have h2 : (Finset.univ.filter fun x : Fin (n + 1) => x ≠ j ∧ extendPerm j τ x = x).card =
+       (Finset.univ.filter fun y : Fin n => τ y = y).card := by
+     rw [← card_fp_restrictPerm _ (extendPerm_apply_self j τ), restrictPerm_extendPerm]
+-  have s_1 : #{y | τ y = y} ≤ 1 := by
+-    exact hcard
+   rwa [card_fp_symm_succ _ _ (extendPerm_involutive j hτ) (extendPerm_apply_self j τ), h2]
+ 
+ theorem invol_e0 {n : ℕ} (σ : Equiv.Perm (Fin (n + 2))) (h0 : σ 0 = 0)
+     (hinv : Function.Involutive σ) : Function.Involutive (Equiv.Perm.decomposeFin σ).2 := by
+-  have h := hinv
+   grind [Usa2018P6.usa2018p6_aux.decomposeFin_eq_symm_zero, Usa2018P6.usa2018p6_aux.involutive_symm_zero]
+ 
+ theorem fpf_e0 {n : ℕ} (σ : Equiv.Perm (Fin (n + 2))) (h0 : σ 0 = 0)

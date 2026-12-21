@@ -10,3 +10,4 @@ here as they were delivered (they also hold the prompts that started the next mi
 | [M4a-review-and-next-corpus.md](M4a-review-and-next-corpus.md) | M4a; proposes M1d (less curated corpora) and its bar |
 | [M1d-review.md](M1d-review.md) | M1d; two measurement artifacts; proposes the M1 write-up and C1 and its bar |
 | [C1-review.md](C1-review.md) | C1 (lemma-suggester test) |
+| [have-factoring-feasibility.md](have-factoring-feasibility.md) | feasibility of automating the Euclid–Euler `have`/`show` factoring; proposes E1 |
