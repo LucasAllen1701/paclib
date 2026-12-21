@@ -43,6 +43,10 @@ structure Cand where
   source : Option String := none
   /-- for each instance, the lemma applied to its arguments, in source form -/
   apps : Array String := #[]
+  /-- piece 3, route (c): the lemma's proof (the text after `:= by`), and how many of its premises
+  were lifted from goals the replay could not close -/
+  body : String := ""
+  lifted : Nat := 0
 deriving Inhabited
 
 def ppStr (e : Expr) (cap : Nat := 200) : MetaM String := do
@@ -437,147 +441,5 @@ def finish (g : Gen) (c1 c2 : AUnit) (shared : LocalContext) (sc : DeclScope) : 
                 proof := pf.getD "", lemmas := used, holes := (keep.filter (g.kinds[·]! == "hole")).size,
                 premises := nprem, roundTrip := source.isSome, shallow,
                 nontrivial := used.size ≥ 2, values := vals, name, source, apps }
-
-def pairKindRank (a b : AUnit) : Nat :=
-  match a.kind, b.kind with
-  | "theorem", "theorem" => 0
-  | "step", "step" => 0
-  | "core", "core" => 0
-  | "chain", "chain" => 0
-  | "step", "sub" | "sub", "step" => 1
-  | _, _ => 2
-
-def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs : Nat)
-    (scopes : Std.HashMap Name DeclScope) (seconds : Nat := 900) : MetaM Json := do
-  let t0 ← IO.monoMsNow
-  let (units, lctx) ← collect env decls cfg
-  withLCtx lctx {} do
-    let mut byKey : Std.HashMap String (Array Nat) := {}
-    for u in units do
-      byKey := byKey.insert (key env u) ((byKey.getD (key env u) #[]).push u.id)
-    let mut pairs : Array (Nat × Nat × Nat × Nat) := #[]
-    for (_, ids) in byKey.toList do
-      for a in [0:ids.size] do
-        for b in [a+1:ids.size] do
-          let c1 := units[ids[a]!]!
-          let c2 := units[ids[b]!]!
-          -- sibling theorems pair with each other only
-          if (c1.kind == "theorem") != (c2.kind == "theorem") then continue
-          if c1.size * 4 < c2.size || c2.size * 4 < c1.size then continue
-          if c1.decl == c2.decl && (c1.e.occurs c2.e || c2.e.occurs c1.e || c1.e == c2.e) then continue
-          if c1.kind == "sub" && c2.kind == "sub" && c1.decl == c2.decl then continue
-          pairs := pairs.push (pairKindRank c1 c2, min c1.size c2.size, ids[a]!, ids[b]!)
-    pairs := pairs.qsort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2.1 > y.2.1)
-    let mut out : Array Cand := #[]
-    let mut seen : Std.HashSet String := {}
-    let mut tried := 0
-    let mut byRoute : Std.HashMap String Nat := {}
-    -- every structured pair (rank 0: theorems, steps, cores, chains) first, then sub-terms
-    let mut perRank : Std.HashMap Nat Nat := {}
-    for (rk, _, _, _) in pairs do perRank := perRank.insert rk (perRank.getD rk 0 + 1)
-    let mut stopped := false
-    for (rk, _, ia, ib) in pairs do
-      if tried ≥ maxPairs && rk > 0 then break
-      -- a time budget: pairs are in order of promise, so the run stops where it is
-      if (← IO.monoMsNow) - t0 > seconds * 1000 then stopped := true; break
-      if tried % 100 == 0 then
-        IO.eprintln s!"[au] {tried} of {pairs.size} pairs, {out.size} candidates, {((← IO.monoMsNow) - t0) / 1000} s"
-      tried := tried + 1
-      let c1 := units[ia]!
-      let c2 := units[ib]!
-      if (← IO.getEnv "PACLIB_AU_TRACE").isSome then
-        IO.eprintln s!"pair {tried}: {c1.decl} {c1.kind} {c1.name} {c1.size} / {c2.decl} {c2.kind} {c2.name} {c2.size}"
-      let saved ← saveState
-      let lim {α} (x : MetaM (Option α)) : MetaM (Option α) :=
-        withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 }) (withCurrHeartbeats do
-          let saved ← saveState
-          tryCatchRuntimeEx x (fun e => do
-            trace s!"failed: {tk (← e.toMessageData.toString) 300}"
-            saved.restore; pure none))
-      -- the lemma goes before the earlier instance's declaration, in its scope
-      let sc := scopes.getD c1.decl (.anonymous, [])
-      let viaFinish (g : Option Gen) : MetaM (Option Cand) := do
-        match g with
-        | some g => lim (finish g c1 c2 lctx sc)
-        | none => pure none
-      let mut r ← if c1.kind == "core" || c2.kind == "core" then pure none
-        else viaFinish (← lim (termPair c1 c2))
-      if r.all (·.proof == "") then
-        if let some c ← viaFinish (← lim (closurePair c1 c2)) then
-          if r.isNone || c.proof != "" then r := some c
-      saved.restore
-      if let some c := r then
-        byRoute := byRoute.insert c.route (byRoute.getD c.route 0 + 1)
-        -- the same statement from another pair is another pair of instances (kept for clusters)
-        unless seen.contains s!"{c.statement}|{c.u1}|{c.u2}" do
-          seen := seen.insert s!"{c.statement}|{c.u1}|{c.u2}"
-          out := out.push c
-    let unitJ (u : AUnit) : MetaM Json := do
-      return Json.mkObj [("decl", toJson u.decl.toString), ("kind", toJson u.kind),
-        ("name", toJson u.name), ("size", toJson u.size), ("type", toJson (← ppStr u.type 300)),
-        ("step", toJson u.step), ("stepOcc", toJson u.stepOcc),
-        ("line", match u.line with | some (i, n) => toJson [i, n] | none => Json.null),
-        ("width", toJson u.width), ("ofStep", toJson u.ofStep)]
-    let mut cj := #[]
-    for c in out do
-      cj := cj.push (Json.mkObj [
-        ("u1", ← unitJ units[c.u1]!), ("u2", ← unitJ units[c.u2]!), ("route", toJson c.route),
-        ("statement", toJson c.statement), ("proof", toJson c.proof),
-        ("lemmas", toJson (c.lemmas.map toString)), ("holes", toJson c.holes),
-        ("premises", toJson c.premises), ("roundTrip", toJson c.roundTrip),
-        ("shallow", toJson c.shallow), ("nontrivial", toJson c.nontrivial),
-        ("values", Json.arr (c.values.map fun (a, b) => Json.arr #[toJson a, toJson b])),
-        ("name", toJson c.name), ("source", match c.source with | some t => toJson t | none => Json.null),
-        ("apps", toJson c.apps)])
-    let count (k : String) := (units.filter (·.kind == k)).size
-    return Json.mkObj [
-      ("units", Json.mkObj [("theorem", toJson (count "theorem")), ("step", toJson (count "step")),
-                            ("sub", toJson (count "sub")), ("core", toJson (count "core")), ("chain", toJson (count "chain"))]),
-      ("pairs", toJson pairs.size), ("tried", toJson tried), ("stoppedByTime", toJson stopped),
-      ("seconds", toJson (((← IO.monoMsNow) - t0) / 1000)),
-      ("pairsByRank", toJson (perRank.toList.map fun (k, v) => (k, v))),
-      ("found", toJson (byRoute.toList.map fun (k, v) => (k, v))),
-      ("candidates", Json.arr cj)]
-
-/-- Elaborate the file, then compare the units of the given theorems (all of the file's own
-theorems when none are given). -/
-def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array Name)
-    (cfg : CollectCfg) (maxPairs : Nat) (seconds : Nat := 900) : IO Json := do
-  let src ← IO.FS.readFile path
-  let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat) |>.set `pp.maxSteps (4000 : Nat) |>.set `maxRecDepth (20000 : Nat)
-  let inputCtx := Parser.mkInputContext src path.toString
-  let (header, parserState, messages) ← Parser.parseHeader inputCtx
-  let (env, messages) ← processHeader header opts messages inputCtx (trustLevel := 1024)
-    (mainModule := module)
-  if messages.hasErrors then throw (IO.userError s!"failed to import the header of {path}")
-  let cmdState := Command.mkState env messages opts
-  let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
-  -- the namespace and `open`s each declaration was elaborated under
-  let mut scopes : Std.HashMap Name DeclScope := {}
-  let mut known : Std.HashSet Name := {}
-  repeat
-    let (done, st') ← (Frontend.processCommand { inputCtx }).run st
-    st := { st' with commandState := { st'.commandState with messages := {} } }
-    let sc := st.commandState.scopes.head!
-    for (n, _) in st.commandState.env.constants.map₂.toList do
-      unless known.contains n do
-        known := known.insert n
-        scopes := scopes.insert n (sc.currNamespace, sc.openDecls)
-    if done then break
-  let env := st.commandState.env
-  let decls := if !decls.isEmpty then decls else
-    env.constants.map₂.foldl (init := #[]) fun acc n ci =>
-      if ci matches .thmInfo _ && !n.isInternal && (declRangeExt.find? env n).isSome then acc.push n else acc
-  let full := decls.map fun d =>
-    if env.contains d then d else
-      (env.constants.map₂.foldl (init := none) fun acc n _ =>
-        if acc.isNone && n.toString.endsWith ("." ++ d.toString) then some n else acc).getD d
-  let coreCtx : Core.Context := { fileName := path.toString, fileMap := default, options := opts,
-                                  maxHeartbeats := 400000 * 1000, maxRecDepth := 20000 }
-  let (j, _) ← ((runAll env full cfg maxPairs scopes seconds).run' {} {}).toIO coreCtx { env }
-  -- declaration line ranges, for the rewriter
-  let ranges := full.filterMap fun d => (declRangeExt.find? env d).map fun r =>
-    (d.toString, Json.arr #[toJson r.range.pos.line, toJson r.range.endPos.line])
-  return j.setObjVal! "decls" (Json.mkObj ranges.toList)
 
 end Paclib.AU

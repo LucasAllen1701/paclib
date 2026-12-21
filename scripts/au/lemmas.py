@@ -232,7 +232,8 @@ def group(rep, tried=(), lemma_names=()):
             continue
         g = out.setdefault(c["source"], dict(source=c["source"], name=c["name"], proof=c["proof"],
                                              premises=c["premises"], route=c["route"],
-                                             lemmas=c["lemmas"], insts=[], keys=set()))
+                                             lemmas=c["lemmas"], body=c.get("body", ""),
+                                             insts=[], keys=set()))
         for u, app in zip((c["u1"], c["u2"]), c["apps"]):
             k = (u["decl"], u["kind"], u["step"], u["stepOcc"], tuple(u["line"] or ()), u["width"], u["ofStep"], u["type"])
             if k not in g["keys"]:
@@ -276,9 +277,13 @@ def plan(rep, f, gs, taken_names):
             used.append(i["span"])
         first = min(decl_lines(rep, f, i["u"]["decl"])[0] for i in live)
         decls = sorted({i["u"]["decl"].split(".")[-1] for i in live})
-        call = g["proof"].split("; ", 1)[1] if g["proof"].startswith("intros; ") else g["proof"]
-        text = (f"/-- Found by the antiunifier (A1): used by {', '.join(decls)}. -/\n"
-                f"theorem {name} : {g['source']} := by\n  intros\n  {call}\n\n").encode()
+        doc = f"/-- Found by the antiunifier (A1): used by {', '.join(decls)}. -/\n"
+        if g.get("body"):
+            # route (c): the first instance's own proof, replayed on the general statement
+            text = f"{doc}theorem {name} : {g['source']} := by{g['body']}\n".encode()
+        else:
+            call = g["proof"].split("; ", 1)[1] if g["proof"].startswith("intros; ") else g["proof"]
+            text = f"{doc}theorem {name} : {g['source']} := by\n  intros\n  {call}\n\n".encode()
         plans.append(dict(g=g, name=name, insts=insts, skip=False, at=decl_start_byte(f, first), text=text,
                           choice={id(i): 0 for i in live}))
     return plans
