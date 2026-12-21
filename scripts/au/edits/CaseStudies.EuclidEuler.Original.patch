@@ -1,0 +1,54 @@
+--- a/CaseStudies/EuclidEuler/Original.lean
++++ b/CaseStudies/EuclidEuler/Original.lean
+@@ -33,6 +33,16 @@
+   show p.Coprime (N / p ^ padicValNat p N)
+   show p.Coprime (N / p ^ padicValNat p N)
+   exact (Nat.Prime.coprime_iff_not_dvd h).mpr r₃
++
++/-- Found by the antiunifier (A1): used by Euclid, Euler. -/
++theorem sigma_one_two_pow : ∀ (x0 : ℕ), (σ 1) (2 ^ x0) = 2 ^ (x0 + 1) - 1 := by
++  intros
++  grind [_root_.ArithmeticFunction.sigma_one_apply_prime_pow, _root_.Nat.prime_two, _root_.Nat.geomSum_eq]
++
++/-- Found by the antiunifier (A1): used by Euclid, Euler. -/
++theorem sigma_one_two_pow_mul : ∀ (x0 x1 : ℕ), (2 ^ x0).Coprime x1 → (σ 1) (2 ^ x0 * x1) = (2 ^ (x0 + 1) - 1) * (σ 1) x1 := by
++  intros
++  grind [_root_.ArithmeticFunction.isMultiplicative_sigma, _root_.sigma_one_two_pow, _root_.ArithmeticFunction.IsMultiplicative]
+ 
+ lemma Euclid (N k : ℕ) (h₁ : N = 2 ^ k * mersenne (k + 1)) (h₂ : (mersenne (k + 1)).Prime)
+   : Perfect N := by
+@@ -44,14 +54,7 @@
+       mul_pos_iff_of_pos_left, mersenne_pos, lt_add_iff_pos_left, Order.lt_add_one_iff]
+   have q : (σ 1) N = 2 * N := by calc
+     (σ 1) N = (σ 1) (2 ^ k * mersenne (k + 1)) := by rw [h₁]
+-          _ = (σ 1) (2 ^ k) * (σ 1) (mersenne (k + 1)) :=  by
+-            have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-            simp only [IsMultiplicative, sigma_one, true_and] at t
+-            exact t r
+-          _ = (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) := by
+-            rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-            · simp only [Nat.add_one_sub_one, Nat.div_one]
+-            · simp only [Std.le_refl]
++          _ = (2 ^ (k + 1) - 1) * (σ 1) (mersenne (k + 1)) := sigma_one_two_pow_mul k (mersenne (k + 1)) r
+           _ = (2 ^ (k + 1) - 1) * 2 ^ (k + 1) := by
+             rw [← pow_one (mersenne (k+1)), sigma_one_apply_prime_pow]
+             · simp only [reduceAdd, geom_sum_two, succ_mersenne]
+@@ -144,17 +147,7 @@
+   have hq : 2 ^ (k + 1) * x = (2 ^ (k + 1) - 1) * σ 1 x := by
+     calc
+       (2 ^ (k + 1)) * x = σ 1 (2 ^ k * x) := by grind => ring
+-      _ = σ 1 (2 ^ k) * σ 1 x := by
+-        have t : IsMultiplicative (σ 1) := isMultiplicative_sigma
+-        simp only [IsMultiplicative, sigma_one, true_and] at t
+-        apply t
+-        apply Coprime.pow_left
+-        rw [t₁]
+-        exact coprime_dvd_padicValNat (by grind) prime_two
+-      _ = (2 ^ (k + 1) - 1) * σ 1 x := by
+-        rw [sigma_one_apply_prime_pow (prime_two), Nat.geomSum_eq]
+-        · simp only [Nat.add_one_sub_one, Nat.div_one]
+-        · simp only [Std.le_refl]
++      _ = (2 ^ (k + 1) - 1) * σ 1 x := sigma_one_two_pow_mul (padicValNat 2 N) x (by grind [_root_.Nat.Coprime.pow_left, _root_.coprime_dvd_padicValNat, _root_.Nat.prime_two])
+   have r₁ : mersenne (padicValNat 2 N + 1) ∣ x := by
+     have q₁ : (mersenne (padicValNat 2 N + 1)).Coprime (2 ^ (k + 1) : ℕ) := by
+       simp [mersenne]

@@ -516,10 +516,12 @@ unsafe def auMain (args : List String) : IO UInt32 := do
   let mut decls : Array Name := #[]
   let mut cfg : AU.CollectCfg := {}
   let mut maxPairs := 2000
+  let mut seconds := 900
   let mut rest := args
   while !rest.isEmpty do
     match rest with
     | "--out" :: f :: tl => out := some f; rest := tl
+    | "--seconds" :: n :: tl => seconds := n.toNat!; rest := tl
     | "--min" :: n :: tl => cfg := { cfg with minSub := n.toNat! }; rest := tl
     | "--max" :: n :: tl => cfg := { cfg with maxSub := n.toNat! }; rest := tl
     | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
@@ -529,11 +531,11 @@ unsafe def auMain (args : List String) : IO UInt32 := do
       rest := tl
     | [] => break
   let (some outF, some m) := (out, mod)
-    | IO.eprintln "usage: lake exe paclib au --out FILE [--pairs N] [--min N] [--max N] [-Dopt=v] MODULE DECL..."; return 1
+    | IO.eprintln "usage: lake exe paclib au --out FILE [--pairs N] [--seconds N] [--min N] [--max N] [-Dopt=v] MODULE DECL..."; return 1
   let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let j ← AU.run path m opts decls cfg maxPairs
+  let j ← AU.run path m opts decls cfg maxPairs seconds
   IO.FS.writeFile outF j.pretty
   IO.println s!"{m}: done"
   return 0

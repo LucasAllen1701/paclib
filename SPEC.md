@@ -538,7 +538,7 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - *FAIL* if (2) fails, or the gold-set recall or the "would keep" share is under 25%.
   - *INCONCLUSIVE* otherwise.
   - Reported, not judged: lemmas per file, instances per lemma, arity and statement length, the proof route of each lemma, pairs tried and proved, run time; gold-set recall per batch, and separately over the gold lemmas that are anti-unification instances at all (not mirror images or look-alikes).
-- **Status: OPEN (2026-12-21).** Bar fixed. Piece 1 done (units, pairing, two routes; both checks pass, see docs/A1.md §1); piece 2 next.
+- **Status: OPEN (2026-12-21).** Bar fixed. Piece 1 done (units, pairing, two routes; both checks pass, see docs/A1.md §1). Piece 2 done (lemmas inserted and used in the file; criterion (2) passes on Euclid–Euler; on batch 1 one lemma kept and gold-set recall 1 of 11, because the gold lemmas there are sibling families needing multi-call proofs; docs/A1.md §2); piece 3 next.
 
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.
