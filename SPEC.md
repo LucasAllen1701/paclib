@@ -1,4 +1,4 @@
-# paclib: Specification (DRAFT v0.6)
+# paclib: Specification (DRAFT v0.7)
 
 > **Patterns - Abstractions - Constructions**
 >
@@ -522,7 +522,23 @@ Each milestone has an exit criterion. Proof level comes first, then files, then 
   - **Scoring** (`scripts/e1/score.py`): both levels are reported. The scorer checks the shape
     from the syntax. It does not require the `show` line, which the rewriter writes, and it does
     not check step 7 (unused steps), which needs the elaborated proof.
-- **Status: OPEN (2026-12-15).** Stage A done; Stage B pieces 1–3 done.
+- **Status: H-formalizer done for now (2026-12-21).** The metaprogram alone puts 85–88% of the theorems of each batch's original files in H-form, held-out batch 3 included (docs/E1.md §32); the project owner judged 80–90% enough for now, with the `lean-h-form` skill for the rest. Shared lemmas (criteria (2)–(5) of the bar) move to A1.
+
+### A1. The antiunifier: abstractions
+- **What it tests.** Whether anti-unification over H-form proofs recovers the lemmas a careful person would extract. It is the second main tool beside the H-formalizer. Design: the Claude Doc "Antiunifier: design and plan" (2026-12-21), approved by the project owner the same day with all six recommendations; written up in docs/A1.md.
+- **Units.** A *closed step* is an H-form step `have s : T := p` lambda-lifted over its closure Γ (the variables and hypotheses its proof uses): the statement `∀ Γ, T` with its proof. Theorems (with their proofs) and final `show` lines are units too.
+- **Method.** Candidate pairs come from a `DiscrTree` over the units' conclusions. Each pair's statements and proofs are anti-unified together (the `Paclib/ProofAU.lean` algorithm): a difference becomes a hole, the same pair of values is the same hole, a difference under binders becomes a higher-order pattern hole, and a hole of `Prop` type becomes a hypothesis. When a leaf proof's elaborated term is too large to compare, the closed statements are anti-unified and the result is proved by re-running the leaf tactic. Each generalization is the least general one that covers its instances. It is tidied (beta, eta, unused parameters, hypotheses it can be proved without), proved in source by (a) an instance's leaf tactic, (b) one call with the instances' lemma constants, (c) the first instance's proof with its values replaced by parameters, or (d) the generalized proof term, and the route is recorded. Each instance step becomes `exact L v₁ … (by call) …` (`by grind [L]` as a fallback). A lemma is kept only if the file compiles, every original statement is unchanged, at least two instances use it, and its proof chains at least two lemma constants (not a rename of one existing lemma).
+- **Decisions** (project owner, 2026-12-21): (1) abstractions first, then a patterns census, then constructions, each with its own bar; (2) A1 is judged by E1's criteria (2)–(5), unchanged; (3) the input is the H-formalizer's output from the **original** files, not the hand-edited ones; (4) of overlapping candidates, keep the one with the most instances, then fewer hypotheses, then the shorter statement, with BALD depth (§5.10) as a tie-breaker once computed; (5) instances use a lemma as `exact L …` with explicit arguments; (6) lemmas get Mathlib-style names from their statements' head constants, from piece 2 on.
+- **Scopes.** Steps across proofs of one file (C1 "sequences"), sibling theorems (C1 "families"), then steps and lemmas across files (a shared file, §5.8).
+- **Corpus.** The 23 E1 files and Euclid–Euler, in E1's batches: batch 1 for development, batch 2 for checking, batch 3 held out (the antiunifier has not seen it). **Gold set:** the 22 distinct C1 lemmas kept with verdict *mathematics* or *proof technique* in those files (`data/c1/*.json`).
+- **Pieces**, with a pause after each: (1) units, pairing and the core on Euclid–Euler and Usa2020P2; (2) from candidate to lemma in the file, on batch 1; (3) n-ary clusters, sibling theorems and ranking, on batches 1 and 2; (4) across files; (5) the full run against the bar, batch 3 included, the blind review and the write-up.
+- **Decision bar for A1** (fixed 2026-12-21, before any antiunifier code was written):
+  - *Gate:* every rewritten file compiles with every original statement unchanged (a Check file, as in C1), also in CI, and no theorem leaves H-form.
+  - *PASS* if all hold: (2) on Euclid–Euler, the tool produces `σ (2 ^ k) = mersenne (k + 1)` and `σ (2 ^ k * y) = mersenne (k + 1) * σ y` (any sufficient hypothesis); (3) it rediscovers at least 50% of the gold set (equivalent statements up to the form of the hypotheses, or a generalization of them); (4) in the project owner's blind review of the extracted lemmas (all of them, or a random 40), at least 50% are "would keep"; (5) at most 50% of extracted lemmas are used only once.
+  - *FAIL* if (2) fails, or the gold-set recall or the "would keep" share is under 25%.
+  - *INCONCLUSIVE* otherwise.
+  - Reported, not judged: lemmas per file, instances per lemma, arity and statement length, the proof route of each lemma, pairs tried and proved, run time; gold-set recall per batch, and separately over the gold lemmas that are anti-unification instances at all (not mirror images or look-alikes).
+- **Status: OPEN (2026-12-21).** Bar fixed; piece 1 next.
 
 ### M2. Proof level: wake
 - **Status: DROPPED (2026-12-12).** M2 presupposed a learned library of reusable entries, and no corpus produced one ([docs/M1-summary.md](docs/M1-summary.md)). M3 depends on M2 and is dropped with it.
