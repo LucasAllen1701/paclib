@@ -389,6 +389,12 @@ def finish (g : Gen) (c1 c2 : AUnit) (shared : LocalContext) (sc : DeclScope) : 
       let rest ← (fewer.filter (· > i)).mapM fun j => inferType g.xs[j]!
       if ← occursIn g.xs[i]! (rest.push g.concl) then continue
       if ← tryTac (← mk fewer) p then keep := fewer
+  -- binders only a dropped premise used
+  for i' in [0:g.xs.size] do
+    let i := g.xs.size - 1 - i'
+    if !keep.contains i || g.kinds[i]! == "prem" then continue
+    let later ← (keep.filter (· > i)).mapM fun j => inferType g.xs[j]!
+    unless ← occursIn g.xs[i]! (later.push g.concl) do keep := keep.filter (· != i)
   let stmt ← mk keep
   let shallow := shallow0 || (← tryTac stmt "intros; grind") || (← tryTac stmt "intros; simp")
   let used := match pf with
