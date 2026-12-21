@@ -508,6 +508,36 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
+/-- A1: the antiunifier, piece 1 (`Paclib/AU/`). -/
+unsafe def auMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mod : Option Name := none
+  let mut decls : Array Name := #[]
+  let mut cfg : AU.CollectCfg := {}
+  let mut maxPairs := 2000
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--min" :: n :: tl => cfg := { cfg with minSub := n.toNat! }; rest := tl
+    | "--max" :: n :: tl => cfg := { cfg with maxSub := n.toNat! }; rest := tl
+    | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o
+      else if mod.isNone then mod := some (modName o) else decls := decls.push o.toName
+      rest := tl
+    | [] => break
+  let (some outF, some m) := (out, mod)
+    | IO.eprintln "usage: lake exe paclib au --out FILE [--pairs N] [--min N] [--max N] [-Dopt=v] MODULE DECL..."; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← AU.run path m opts decls cfg maxPairs
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -519,4 +549,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "shape" :: rest => shapeMain rest
   | "hform" :: rest => hformMain rest
   | "proofau" :: rest => proofauMain rest
+  | "au" :: rest => auMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1
