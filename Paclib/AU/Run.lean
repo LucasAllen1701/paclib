@@ -51,7 +51,8 @@ deriving Inhabited
 
 def ppStr (e : Expr) (cap : Nat := 200) : MetaM String := do
   if esize e (3001) > 3000 then return "‹large›"
-  try pure (tk (toString (← ppExpr e)) cap) catch _ => pure "?"
+  -- a heartbeat timeout is a runtime exception, which `try … catch` does not catch
+  tryCatchRuntimeEx (withCurrHeartbeats do pure (tk (toString (← ppExpr e)) cap)) fun _ => pure "?"
 
 /-- Lemma constants that are proof plumbing, not facts a call should be given. -/
 def plumbingLemma (n : Name) : Bool :=
