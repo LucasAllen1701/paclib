@@ -1,0 +1,45 @@
+--- a/Compfiles/Imo1990P5.lean
++++ b/Compfiles/Imo1990P5.lean
+@@ -866,26 +866,27 @@
+   show m ≠ 1990 ∧ BWins m
+   exact ⟨by lia, bw_le_11 (by lia) (by lia)⟩
+ 
++/-- Found by the antiunifier (A1): used by bwinsstart_3, bwinsstart_4, bwinsstart_5. -/
++theorem bwins_start : ∀ (x0 : ℕ), x0 ^ 2 ≤ 25 → (∀ (m : ℕ), x0 ≤ m → m ≤ x0 ^ 2 → m ≠ 1990 ∧ BWins m) → BWinsStart x0 := by
++  intro x0 hv0 hP0
++  intro m ⟨h₁, h₂⟩
++  have h25 : m ≤ 25 := by
++    grind
++  exact hP0 m (by assumption) (by assumption)
++
++/-- Found by the antiunifier (A1): used by bwinsstart_3, bwinsstart_4, bwinsstart_5. -/
++theorem bwins_start_2 : ∀ (x0 : ℕ), decide (x0 ^ 2 ≤ 25) = true → (∀ (m : ℕ), x0 ≤ m → 2 ≤ m) → BWinsStart x0 := by
++  intros
++  grind [_root_.Imo1990P5.bwins_start, _root_.Imo1990P5.bw_le_29]
++
+ theorem bwinsstart_3 : BWinsStart 3 := by
+-  intro m ⟨h₁, h₂⟩
+-  have h9 : m ≤ 9 := le_trans h₂ (by decide)
+-  show m ≠ 1990 ∧ BWins m
+-  show m ≠ 1990 ∧ BWins m
+-  exact ⟨by lia, bw_le_11 (by lia) (by lia)⟩
++  exact bwins_start_2 3 (Eq.refl true) (by grind [_root_.Nat.not_le_eq, _root_.Nat.Simproc.add_le_le])
+ 
+ theorem bwinsstart_4 : BWinsStart 4 := by
+-  intro m ⟨h₁, h₂⟩
+-  have h16 : m ≤ 16 := le_trans h₂ (by decide)
+-  show m ≠ 1990 ∧ BWins m
+-  show m ≠ 1990 ∧ BWins m
+-  exact ⟨by lia, bw_le_19 (by lia) (by lia)⟩
++  exact bwins_start_2 4 (Eq.refl true) (by grind [_root_.Nat.not_le_eq, _root_.Nat.Simproc.add_le_le])
+ 
+ theorem bwinsstart_5 : BWinsStart 5 := by
+-  intro m ⟨h₁, h₂⟩
+-  have h25 : m ≤ 25 := le_trans h₂ (by decide)
+-  show m ≠ 1990 ∧ BWins m
+-  show m ≠ 1990 ∧ BWins m
+-  exact ⟨by lia, bw_le_29 (by lia) (by lia)⟩
++  exact bwins_start_2 5 (Eq.refl true) (by grind [_root_.Nat.not_le_eq, _root_.Nat.Simproc.add_le_le])
+ 
+ /-! ### B does not win from 30, hence not from `n₀ ∈ {6, 7}` -/
+ 

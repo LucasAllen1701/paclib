@@ -1,0 +1,40 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -692,6 +692,13 @@
+ noncomputable def weightedMeasureSum {d k : ℕ} (c : Fin k → EReal) (E : Fin k → Set (EuclideanSpace' d)) : EReal :=
+   ∑ i, (c i) * Lebesgue_measure (E i)
+ 
++/-- Found by the antiunifier (A1): used by weightedMeasureSum_eq_of_eq. -/
++theorem disjoint_ite_eq_atom_empty_collection : ∀ (d k k' : ℕ) (E : Fin k → Set (EuclideanSpace' d)) (E' : Fin k' → Set (EuclideanSpace' d)) (x0 : ℕ) (x1 : Fin x0 → ℕ) (i : Fin x0) (i₁ i₂ : Fin (2 ^ (k + k'))), i₁ ≠ i₂ → atomMembership k k' (↑i₁) (x1 i) = true → atomMembership k k' (↑i₂) (x1 i) = true → Disjoint (if atomMembership k k' (↑i₁) (x1 i) = true then atom E E' i₁ else ∅) (if atomMembership k k' (↑i₂) (x1 i) = true then atom E E' i₂ else ∅) := by
++  intro d k k' E E' x0 x1
++  intro i i₁ i₂ hi h1 h2
++  simp only [h1, h2, ite_true]
++  exact atom_pairwiseDisjoint E E' (by trivial : i₁ ∈ Set.univ) (by trivial) hi
++
+ /-- Core lemma: Two representations of the same function give the same weighted measure sum.
+     This is the heart of Lemma 1.3.4 (Venn diagram argument). -/
+ lemma weightedMeasureSum_eq_of_eq {d k k' : ℕ}
+@@ -807,10 +814,7 @@
+     constructor
+     · exact (s_5 i x)
+     · exact (s_9 i x)
+-  have s_10 : ∀ (i : Fin k) (i₁ i₂ : Fin (2 ^ (k + k'))), i₁ ≠ i₂ → atomMembership k k' ↑i₁ ↑i = true → atomMembership k k' ↑i₂ ↑i = true → Disjoint (if atomMembership k k' ↑i₁ ↑i = true then atom E E' i₁ else ∅) (if atomMembership k k' ↑i₂ ↑i = true then atom E E' i₂ else ∅) := by
+-    intro i i₁ i₂ hi h1 h2
+-    simp only [h1, h2, ite_true]
+-    exact atom_pairwiseDisjoint E E' (by trivial : i₁ ∈ Set.univ) (by trivial) hi
++  have s_10 : ∀ (i : Fin k) (i₁ i₂ : Fin (2 ^ (k + k'))), i₁ ≠ i₂ → atomMembership k k' ↑i₁ ↑i = true → atomMembership k k' ↑i₂ ↑i = true → Disjoint (if atomMembership k k' ↑i₁ ↑i = true then atom E E' i₁ else ∅) (if atomMembership k k' ↑i₂ ↑i = true then atom E E' i₂ else ∅) := disjoint_ite_eq_atom_empty_collection d k k' E E' k (fun i => ↑i)
+   have s_11 : ∀ (i : Fin k) (i₁ i₂ : Fin (2 ^ (k + k'))), atomMembership k k' ↑i₁ ↑i = true → ¬atomMembership k k' ↑i₂ ↑i = true → Disjoint (if atomMembership k k' ↑i₁ ↑i = true then atom E E' i₁ else ∅) (if atomMembership k k' ↑i₂ ↑i = true then atom E E' i₂ else ∅) := by
+     intro i i₁ i₂ h1 h2
+     simp only [h1, h2, ite_true]
+@@ -911,10 +915,7 @@
+     constructor
+     · exact (s_18 i x)
+     · exact (s_22 i x)
+-  have s_23 : ∀ (i : Fin k') (i₁ i₂ : Fin (2 ^ (k + k'))), i₁ ≠ i₂ → atomMembership k k' (↑i₁) (k + ↑i) = true → atomMembership k k' (↑i₂) (k + ↑i) = true → Disjoint (if atomMembership k k' (↑i₁) (k + ↑i) = true then atom E E' i₁ else ∅) (if atomMembership k k' (↑i₂) (k + ↑i) = true then atom E E' i₂ else ∅) := by
+-    intro i i₁ i₂ hi h1 h2
+-    simp only [h1, h2, ite_true]
+-    exact atom_pairwiseDisjoint E E' (by trivial : i₁ ∈ Set.univ) (by trivial) hi
++  have s_23 : ∀ (i : Fin k') (i₁ i₂ : Fin (2 ^ (k + k'))), i₁ ≠ i₂ → atomMembership k k' (↑i₁) (k + ↑i) = true → atomMembership k k' (↑i₂) (k + ↑i) = true → Disjoint (if atomMembership k k' (↑i₁) (k + ↑i) = true then atom E E' i₁ else ∅) (if atomMembership k k' (↑i₂) (k + ↑i) = true then atom E E' i₂ else ∅) := disjoint_ite_eq_atom_empty_collection d k k' E E' k' (fun i => k + ↑i)
+   have s_24 : ∀ (i : Fin k') (i₁ i₂ : Fin (2 ^ (k + k'))), atomMembership k k' (↑i₁) (k + ↑i) = true → ¬atomMembership k k' (↑i₂) (k + ↑i) = true → Disjoint (if atomMembership k k' (↑i₁) (k + ↑i) = true then atom E E' i₁ else ∅) (if atomMembership k k' (↑i₂) (k + ↑i) = true then atom E E' i₂ else ∅) := by
+     intro i i₁ i₂ h1 h2
+     simp only [h1, h2, ite_true]

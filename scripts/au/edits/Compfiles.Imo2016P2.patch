@@ -5,7 +5,7 @@
      norm_num [Fin.ofNat, Nat.add_mod, h, Fin.ext_iff] <;> decide
  
 +/-- Found by the antiunifier (A1): used by add_periodic_count, row_periodic_count. -/
-+theorem card_filter_map : ∀ (x0 : ℕ) (x1 : ℕ → ℕ) (x2 : Fin 3) (x3 x4 : ℕ) (x5 : ℕ → ℕ → ℕ), (∀ (k x : ℕ), x ∈ Finset.range x3 → (Fin.ofNat 3 (x0 + x1 ((addLeftEmbedding (x3 * k)) x)) = x2 ↔ (fun x => Fin.ofNat 3 (x0 + x5 k x) = x2) x)) → (∀ (k j : ℕ), Fin.ofNat 3 (x0 + x5 k j) = Fin.ofNat 3 (x0 + x1 j)) → {j ∈ Finset.range x3 | Fin.ofNat 3 (x0 + x1 j) = x2}.card = x4 → ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (x3 * k)) (Finset.range x3) | Fin.ofNat 3 (x0 + x1 j) = x2}.card = x4 := by
++theorem card_filter_eq_map : ∀ (x0 : ℕ) (x1 : ℕ → ℕ) (x2 : Fin 3) (x3 x4 : ℕ) (x5 : ℕ → ℕ → ℕ), (∀ (k x : ℕ), x ∈ Finset.range x3 → (Fin.ofNat 3 (x0 + x1 ((addLeftEmbedding (x3 * k)) x)) = x2 ↔ Fin.ofNat 3 (x0 + x5 k x) = x2)) → (∀ (k j : ℕ), Fin.ofNat 3 (x0 + x5 k j) = Fin.ofNat 3 (x0 + x1 j)) → {j ∈ Finset.range x3 | Fin.ofNat 3 (x0 + x1 j) = x2}.card = x4 → ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (x3 * k)) (Finset.range x3) | Fin.ofNat 3 (x0 + x1 j) = x2}.card = x4 := by
 +  intros
 +  grind [_root_.Finset.filter_map, _root_.Finset.filter_congr]
 +
@@ -30,7 +30,7 @@
 -          addLeftEmbedding_apply]
 -        rw [(hcolor_1 k j)]
 -      _ = 3 := row_block_count a c
-+  have hblock_1 : ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (9 * k)) (Finset.range 9) | Fin.ofNat 3 (a + j / 3) = c}.card = 3 := card_filter_map a (fun j => j / 3) c 9 3 (fun k j => (9 * k + j) / 3) (fun k x a_1 => Iff.of_eq (congrFun' (congrArg Eq (Fin.ofNat.congr_simp 3 (a + (addLeftEmbedding (9 * k)) x / 3) (a + (9 * k + x) / 3) (congrArg (HAdd.hAdd a) (congrFun' (congrArg HDiv.hDiv (addLeftEmbedding_apply (9 * k) x)) 3)))) c)) (fun k j => hcolor_1 k j) (row_block_count a c)
++  have hblock_1 : ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (9 * k)) (Finset.range 9) | Fin.ofNat 3 (a + j / 3) = c}.card = 3 := card_filter_eq_map a (fun j => j / 3) c 9 3 (fun k j => (9 * k + j) / 3) (fun k x a_1 => Iff.of_eq (congrFun' (congrArg Eq (Fin.ofNat.congr_simp 3 (a + (addLeftEmbedding (9 * k)) x / 3) (a + (9 * k + x) / 3) (congrArg (HAdd.hAdd a) (congrFun' (congrArg HDiv.hDiv (addLeftEmbedding_apply (9 * k) x)) 3)))) c)) (fun k j => hcolor_1 k j) (row_block_count a c)
    have s : ∀ (k : ℕ), {j ∈ Finset.range (9 * k) | Fin.ofNat 3 (a + j / 3) = c}.card = 3 * k → {j ∈ Finset.range (9 * (k + 1)) | Fin.ofNat 3 (a + j / 3) = c}.card = 3 * (k + 1) := by
      intro k ih
      rw [show 9 * (k + 1) = 9 * k + 9 by lia, Finset.range_add_eq_union,
@@ -52,7 +52,7 @@
 -          addLeftEmbedding_apply]
 -        rw [(hcolor_1 k j)]
 -      _ = 1 := add_block_count a c
-+  have hblock_1 : ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (3 * k)) (Finset.range 3) | Fin.ofNat 3 (a + j) = c}.card = 1 := card_filter_map a (fun j => j) c 3 1 (fun k j => 3 * k + j) (fun k x a_1 => Iff.of_eq (congrFun' (congrArg Eq (Fin.ofNat.congr_simp 3 (a + (addLeftEmbedding (3 * k)) x) (a + (3 * k + x)) (congrArg (HAdd.hAdd a) (addLeftEmbedding_apply (3 * k) x)))) c)) (fun k j => hcolor_1 k j) (add_block_count a c)
++  have hblock_1 : ∀ (k : ℕ), {j ∈ Finset.map (addLeftEmbedding (3 * k)) (Finset.range 3) | Fin.ofNat 3 (a + j) = c}.card = 1 := card_filter_eq_map a (fun j => j) c 3 1 (fun k j => 3 * k + j) (fun k x a_1 => Iff.of_eq (congrFun' (congrArg Eq (Fin.ofNat.congr_simp 3 (a + (addLeftEmbedding (3 * k)) x) (a + (3 * k + x)) (congrArg (HAdd.hAdd a) (addLeftEmbedding_apply (3 * k) x)))) c)) (fun k j => hcolor_1 k j) (add_block_count a c)
    have s : ∀ (k : ℕ), {j ∈ Finset.range (3 * k) | Fin.ofNat 3 (a + j) = c}.card = k → {j ∈ Finset.range (3 * (k + 1)) | Fin.ofNat 3 (a + j) = c}.card = k + 1 := by
      intro k ih
      rw [show 3 * (k + 1) = 3 * k + 3 by lia, Finset.range_add_eq_union,

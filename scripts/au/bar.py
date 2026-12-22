@@ -11,8 +11,9 @@ file and in total:
   `σ (2 ^ k * y) = mersenne (k + 1) * σ y` (under coprimality) each follow from the kept lemmas by
   `simpa [mersenne] using L …` or a call with them;
 * gold-set recall (criterion 3, reported here): a C1 gold lemma of the file counts when a call
-  with the kept lemmas (`grind [L…]` or `simp [L…]`) proves its statement and the same call
-  without them does not (so a lemma the call proves alone is not counted).
+  with the kept lemmas (`grind [L…]` or `simp [L…]`, or `apply L <;> grind` for a lemma whose
+  premises have another form) proves its statement and the same call without them does not (so
+  a lemma the call proves alone is not counted).
 
 usage: bar.py [MODULE…] [--json FILE]
 """
@@ -70,8 +71,14 @@ def gold(mod, names):
             if names:
                 items.append(((g, tac, True), wrap(f"\ntheorem a1_gold_{g}_{tac} {hdr} := by {tac} [{', '.join(names)}]\n", ns)))
             items.append(((g, tac, False), wrap(f"\ntheorem a1_gold0_{g}_{tac} {hdr} := by {tac}\n", ns)))
+        # a lemma whose premises are in another form than the gold lemma's (piece 3): applied,
+        # with its premises left to a call
+        for i, n in enumerate(names):
+            items.append(((g, "apply", True, n), wrap(f"\ntheorem a1_gold_{g}_apply{i} {hdr} := by\n  apply {n} <;> first | grind | simp_all\n", ns)))
     ok = checks(mod, items) if names else set()
-    return {g: any((g, t, True) in ok and (g, t, False) not in ok for t in ("grind", "simp")) for g in golds}
+    return {g: any((g, t, True) in ok and (g, t, False) not in ok for t in ("grind", "simp")) or
+               (any(k[:3] == (g, "apply", True) for k in ok) and not any((g, t, False) in ok for t in ("grind", "simp")))
+            for g in golds}
 
 
 def criterion2(names):

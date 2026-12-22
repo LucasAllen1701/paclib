@@ -1,0 +1,71 @@
+--- a/Compfiles/Usa2018P6.lean
++++ b/Compfiles/Usa2018P6.lean
+@@ -1108,6 +1108,13 @@
+   · exact (s x hx h)
+   · exact (s_1 x hx h)
+ 
++/-- Found by the antiunifier (A1): used by flip2_label. -/
++theorem val_add_one_div_val : ∀ (n : ℕ) (σ φ : Perm (Fin n)) (x0 : Fin n → Fin n) (x1 : Perm (Fin n)) (x2 x3 : Fin n → Fin n) (x4 : Perm (Fin n)) (x5 : Fin n → Fin n), (∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(φ x) + (1 : ℚ)) * (↑↑(σ x) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) * (↑↑(σ (φ x)) + (1 : ℚ))) → (∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(x0 x) + (1 : ℚ)) * (↑↑(x4 (x5 x)) + (1 : ℚ)) = (↑↑(x3 x) + (1 : ℚ)) * (↑↑(x1 (x2 x)) + (1 : ℚ))) → ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(x0 x) + (1 : ℚ)) / (↑↑(x1 (x2 x)) + (1 : ℚ)) = (↑↑(x3 x) + (1 : ℚ)) / (↑↑(x4 (x5 x)) + (1 : ℚ)) := by
++  intro n σ φ x0 x1 x2 x3 x4 x5 hl'_1 hP0
++  intro x hl
++  rw [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at ⊢
++  exact hP0 x (by assumption)
++
+ /-- The new switching involution preserves labels of the flipped involution. -/
+ lemma flip2_label {n : ℕ} {σ φ : Equiv.Perm (Fin n)}
+     (hσ : Function.Involutive σ) (hφ : IsSwitch σ φ) {z : Fin n}
+@@ -1124,11 +1131,7 @@
+   have hl'_1 : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(φ x) + (1 : ℚ)) * (↑↑(σ x) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) * (↑↑(σ (φ x)) + (1 : ℚ)) := by
+     intro x hl
+     rwa [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at hl
+-  have s : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) := by
+-    intro x hl
+-    rw [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at ⊢
+-    rw [mul_comm ((σ x).val + 1 : ℚ) ((φ x).val + 1 : ℚ)]
+-    exact (hl'_1 x hl)
++  have s : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) := val_add_one_div_val n σ φ (fun x => σ x) σ (fun x => φ x) (fun x => x) φ (fun x => x) hl'_1 (by intro x hl; rw [mul_comm ((σ x).val + 1 : ℚ) ((φ x).val + 1 : ℚ)]; exact (hl'_1 x hl))
+   have s_1 : ∀ (x : Fin n), label σ (φ x) = label σ x → (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) := by
+     intro x hl
+     exact (s x (hl' x hl))
+@@ -1148,11 +1151,7 @@
+   have hl'_3 : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑(φ x) + (1 : ℚ)) * (↑↑(σ x) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) * (↑↑(σ (φ x)) + (1 : ℚ)) := by
+     intro x hl
+     rwa [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at hl
+-  have s_3 : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) = (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) := by
+-    intro x hl
+-    rw [div_eq_div_iff (val_add_one_pos _).ne' (val_add_one_pos _).ne'] at ⊢
+-    rw [mul_comm ((σ x).val + 1 : ℚ) ((φ x).val + 1 : ℚ)]
+-    exact (hl'_3 x hl).symm
++  have s_3 : ∀ (x : Fin n), (↑↑(φ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) = (↑↑x + (1 : ℚ)) / (↑↑(σ x) + (1 : ℚ)) → (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) = (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) := val_add_one_div_val n σ φ (fun x => x) φ (fun x => x) (fun x => σ x) σ (fun x => φ x) hl'_3 (by grind)
+   have s_4 : ∀ (x : Fin n), label σ (φ x) = label σ x → (↑↑x + (1 : ℚ)) / (↑↑(φ x) + (1 : ℚ)) = (↑↑(σ x) + (1 : ℚ)) / (↑↑(σ (φ x)) + (1 : ℚ)) := by
+     intro x hl
+     exact (s_3 x (hl'_2 x hl))
+@@ -1946,6 +1945,11 @@
+   · rw [restrictCompl_apply_of_not_mem hψ h hx,
+       restrictAb_apply_of_not_mem hψ h (perm_compl_of_perm_ab h x hx)]
+ 
++/-- Found by the antiunifier (A1): used by restrictAb_eq_one_or_c. -/
++theorem restrict_ab : ∀ (n : ℕ) (ψ : Perm (Fin n)) (a b : Fin n) (hψ : Involutive (α := Fin n) ⇑ψ) (h : ∀ (y : Fin n), Membership.mem (γ := Finset (Fin n)) {a, b} y → Membership.mem (α := Fin n) (γ := Finset (Fin n)) {a, b} (ψ y : Fin n)) (x0 : Fin n), Membership.mem (γ := Finset (Fin n)) {a, b} x0 → ψ x0 = x0 → ∀ (x : Fin n), x = x0 → Eq (α := Fin n) ((restrictAb hψ h) x : Fin n) ((1 : Perm (Fin n)) x : Fin n) := by
++  intros
++  grind [_root_.Usa2018P6.restrictAb_apply_of_mem, _root_.Equiv.Perm.one_apply]
++
+ /-- On a preserved pair `{a, b}`, an involution is either the identity or the swap. -/
+ lemma restrictAb_eq_one_or_c {n : ℕ} {ψ : Equiv.Perm (Fin n)}
+     {a b : Fin n} (hne : a ≠ b) (hψ : Function.Involutive ψ)
+@@ -1975,14 +1979,8 @@
+   have hx' : ∀ (x : Fin n), Membership.mem (γ := Finset (Fin n)) {a, b} x → x = a ∨ x = b := by
+     intro x hx
+     simpa only [Finset.mem_insert, Finset.mem_singleton] using hx
+-  have s_2 : ψ a = a → ∀ (x : Fin n), x = a → (restrictAb hψ h) x = (1 : Perm (Fin n)) x := by
+-    intro h1 x h2
+-    rw [h2, restrictAb_apply_of_mem hψ h (Finset.mem_insert_self a {b}), h1]
+-    exact (Equiv.Perm.one_apply a).symm
+-  have s_3 : ψ b = b → ∀ (x : Fin n), x = b → (restrictAb hψ h) x = (1 : Perm (Fin n)) x := by
+-    intro hb2 x h2
+-    rw [h2, restrictAb_apply_of_mem hψ h hbmem, hb2]
+-    exact (Equiv.Perm.one_apply b).symm
++  have s_2 : ψ a = a → ∀ (x : Fin n), x = a → (restrictAb hψ h) x = (1 : Perm (Fin n)) x := restrict_ab n ψ a b hψ h a (mem_insert_self a {b})
++  have s_3 : ψ b = b → ∀ (x : Fin n), x = b → (restrictAb hψ h) x = (1 : Perm (Fin n)) x := restrict_ab n ψ a b hψ h b hbmem
+   have s_4 : ψ a = a → ψ b = b → ∀ (x : Fin n), x = a ∨ x = b → (restrictAb hψ h) x = (1 : Perm (Fin n)) x := by
+     intro h1 hb2 x hx
+     cases hx with

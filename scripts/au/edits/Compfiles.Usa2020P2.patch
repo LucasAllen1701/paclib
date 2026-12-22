@@ -1,0 +1,155 @@
+--- a/Compfiles/Usa2020P2.lean
++++ b/Compfiles/Usa2020P2.lean
+@@ -792,89 +792,46 @@
+   rw [← h2_1]
+   exact Finset.sum_le_sum fun j _ => card_yLayer hn hy j (hall j)
+ 
+-theorem card_filter_ne_z {n : ℕ} (S : Finset (Beam n)) :
+-    (S.filter fun b => b.dir ≠ .Z).card =
+-      (S.filter fun b => b.dir = .X).card + (S.filter fun b => b.dir = .Y).card := by
+-  have hb1' : ∀ b ∈ {b ∈ S | b.dir = Dir.X}, b ∈ S ∧ b.dir = Dir.X := by
++/-- Found by the antiunifier (A1): used by card_filter_ne_x, card_filter_ne_y, card_filter_ne_z. -/
++theorem card_filter_ne : ∀ (x0 x1 x2 : Dir), ¬x1 = x2 → ∀ (n : ℕ) (S : Finset (Beam n)), (∀ b ∈ S, b.dir ≠ x0 ↔ b.dir = x1 ∨ b.dir = x2) → {b ∈ S | b.dir ≠ x0}.card = {b ∈ S | b.dir = x1}.card + {b ∈ S | b.dir = x2}.card := by
++  intro x0 x1 x2 hv0 n S hP0
++  have hb1' : ∀ b ∈ {b ∈ S | b.dir = x1}, b ∈ S ∧ b.dir = x1 := by
+     intro b hb1
+     rwa [Finset.mem_filter] at hb1
+-  have hb2' : ∀ b ∈ {b ∈ S | b.dir = Dir.Y}, b ∈ S ∧ b.dir = Dir.Y := by
++  have hb2' : ∀ b ∈ {b ∈ S | b.dir = x2}, b ∈ S ∧ b.dir = x2 := by
+     intro b hb2
+     rwa [Finset.mem_filter] at hb2
+-  have hb2'_1 : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.X → b ∈ S ∧ b.dir = Dir.Y → b ∈ S ∧ Dir.X = Dir.Y := by
++  have hb2'_1 : ∀ (b : Beam n), b ∈ S ∧ b.dir = x1 → b ∈ S ∧ b.dir = x2 → b ∈ S ∧ x1 = x2 := by
+     intro b hb1 hb2
+     rwa [hb1.2] at hb2
+-  have s : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.X → b ∈ S ∧ b.dir = Dir.Y → False := by
++  have s : ∀ (b : Beam n), b ∈ S ∧ b.dir = x1 → b ∈ S ∧ b.dir = x2 → False := by
+     intro b hb1 hb2
+-    exact absurd (hb2'_1 b hb1 hb2).2 (by decide)
+-  have disj : Disjoint (S.filter fun b => b.dir = .X) (S.filter fun b => b.dir = .Y) := by
++    grind
++  have disj : Disjoint ({b ∈ S | b.dir = x1}) ({b ∈ S | b.dir = x2}) := by
+     rw [Finset.disjoint_left]
+     intro b hb1 hb2
+     exact (s b (hb1' b hb1) (hb2' b hb2))
+-  show {b ∈ S | b.dir ≠ Dir.Z}.card = {b ∈ S | b.dir = Dir.X}.card + {b ∈ S | b.dir = Dir.Y}.card
+-  show {b ∈ S | b.dir ≠ Dir.Z}.card = {b ∈ S | b.dir = Dir.X}.card + {b ∈ S | b.dir = Dir.Y}.card
+   rw [← Finset.card_union_of_disjoint disj]
+   congr 1
+   rw [← Finset.filter_or]
+   apply Finset.filter_congr
+   intro b _
+-  cases h : b.dir <;> simp
++  exact hP0 b (by assumption)
++
++theorem card_filter_ne_z {n : ℕ} (S : Finset (Beam n)) :
++    (S.filter fun b => b.dir ≠ .Z).card =
++      (S.filter fun b => b.dir = .X).card + (S.filter fun b => b.dir = .Y).card := by
++  exact card_filter_ne Dir.Z Dir.X Dir.Y (by decide) n S (by intro b _; cases h : b.dir <;> simp)
+ 
+ theorem card_filter_ne_x {n : ℕ} (S : Finset (Beam n)) :
+     (S.filter fun b => b.dir ≠ .X).card =
+       (S.filter fun b => b.dir = .Y).card + (S.filter fun b => b.dir = .Z).card := by
+-  have hb1' : ∀ b ∈ {b ∈ S | b.dir = Dir.Y}, b ∈ S ∧ b.dir = Dir.Y := by
+-    intro b hb1
+-    rwa [Finset.mem_filter] at hb1
+-  have hb2' : ∀ b ∈ {b ∈ S | b.dir = Dir.Z}, b ∈ S ∧ b.dir = Dir.Z := by
+-    intro b hb2
+-    rwa [Finset.mem_filter] at hb2
+-  have hb2'_1 : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.Y → b ∈ S ∧ b.dir = Dir.Z → b ∈ S ∧ Dir.Y = Dir.Z := by
+-    intro b hb1 hb2
+-    rwa [hb1.2] at hb2
+-  have s : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.Y → b ∈ S ∧ b.dir = Dir.Z → False := by
+-    intro b hb1 hb2
+-    exact absurd (hb2'_1 b hb1 hb2).2 (by decide)
+-  have disj : Disjoint (S.filter fun b => b.dir = .Y) (S.filter fun b => b.dir = .Z) := by
+-    rw [Finset.disjoint_left]
+-    intro b hb1 hb2
+-    exact (s b (hb1' b hb1) (hb2' b hb2))
+-  show {b ∈ S | b.dir ≠ Dir.X}.card = {b ∈ S | b.dir = Dir.Y}.card + {b ∈ S | b.dir = Dir.Z}.card
+-  show {b ∈ S | b.dir ≠ Dir.X}.card = {b ∈ S | b.dir = Dir.Y}.card + {b ∈ S | b.dir = Dir.Z}.card
+-  rw [← Finset.card_union_of_disjoint disj]
+-  congr 1
+-  rw [← Finset.filter_or]
+-  apply Finset.filter_congr
+-  intro b _
+-  cases h : b.dir <;> simp
++  exact card_filter_ne Dir.X Dir.Y Dir.Z (by decide) n S (by intro b _; cases h : b.dir <;> simp)
+ 
+ theorem card_filter_ne_y {n : ℕ} (S : Finset (Beam n)) :
+     (S.filter fun b => b.dir ≠ .Y).card =
+       (S.filter fun b => b.dir = .Z).card + (S.filter fun b => b.dir = .X).card := by
+-  have hb1' : ∀ b ∈ {b ∈ S | b.dir = Dir.Z}, b ∈ S ∧ b.dir = Dir.Z := by
+-    intro b hb1
+-    rwa [Finset.mem_filter] at hb1
+-  have hb2' : ∀ b ∈ {b ∈ S | b.dir = Dir.X}, b ∈ S ∧ b.dir = Dir.X := by
+-    intro b hb2
+-    rwa [Finset.mem_filter] at hb2
+-  have hb2'_1 : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.Z → b ∈ S ∧ b.dir = Dir.X → b ∈ S ∧ Dir.Z = Dir.X := by
+-    intro b hb1 hb2
+-    rwa [hb1.2] at hb2
+-  have s : ∀ (b : Beam n), b ∈ S ∧ b.dir = Dir.Z → b ∈ S ∧ b.dir = Dir.X → False := by
+-    intro b hb1 hb2
+-    exact absurd (hb2'_1 b hb1 hb2).2 (by decide)
+-  have disj : Disjoint (S.filter fun b => b.dir = .Z) (S.filter fun b => b.dir = .X) := by
+-    rw [Finset.disjoint_left]
+-    intro b hb1 hb2
+-    exact (s b (hb1' b hb1) (hb2' b hb2))
+-  show {b ∈ S | b.dir ≠ Dir.Y}.card = {b ∈ S | b.dir = Dir.Z}.card + {b ∈ S | b.dir = Dir.X}.card
+-  show {b ∈ S | b.dir ≠ Dir.Y}.card = {b ∈ S | b.dir = Dir.Z}.card + {b ∈ S | b.dir = Dir.X}.card
+-  rw [← Finset.card_union_of_disjoint disj]
+-  congr 1
+-  rw [← Finset.filter_or]
+-  apply Finset.filter_congr
+-  intro b _
+-  cases h : b.dir <;> simp
++  exact card_filter_ne Dir.Y Dir.Z Dir.X (by decide) n S (by intro b _; cases h : b.dir <;> simp)
+ 
+ /-- If some beam is not a `zBeam`, every `z`-layer contains an `xBeam` or a
+ `yBeam`, hence `n ≤ Nx + Ny`. -/
+@@ -1305,6 +1262,12 @@
+   apply Finset.mem_union_right
+   exact mem_xPart t ht
+ 
++/-- Found by the antiunifier (A1): used by of_mem_halfBeams_x, of_mem_halfBeams_y, of_mem_halfBeams_z. -/
++theorem exists_and_mem_eq : ∀ x0 ∈ xPart, ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = x0 := by
++  intro x0
++  intro h
++  rwa [xPart, Finset.mem_image] at h
++
+ theorem of_mem_halfBeams_z {i j : Fin 2020} (h : zBeam i j ∈ halfBeams) :
+     ∃ t : ℕ, t < 1010 ∧ i.val = 2 * t ∧ j.val = 2 * t := by
+   have h' : (zBeam i j ∈ zPart ∨ zBeam i j ∈ yPart) ∨ zBeam i j ∈ xPart := by
+@@ -1329,9 +1292,7 @@
+   have s_3 : zBeam i j ∈ yPart → ∃ t < OfNat.ofNat 1010, i.val = OfNat.ofNat 2 * t ∧ j.val = OfNat.ofNat 2 * t := by
+     intro h
+     exact match (h'_2 h) with | ⟨_a, _, ha⟩ => (s_2 _a ha)
+-  have h'_3 : zBeam i j ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = zBeam i j := by
+-    intro h
+-    rwa [xPart, Finset.mem_image] at h
++  have h'_3 : zBeam i j ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = zBeam i j := exists_and_mem_eq (zBeam i j)
+   have s_4 : ∀ (_a : ↥(Finset.range (OfNat.ofNat 1010))), xBeam ⟨OfNat.ofNat 2 * _a.val + OfNat.ofNat 1, (by grind)⟩ ⟨OfNat.ofNat 2 * _a.val + OfNat.ofNat 1, (by grind)⟩ = zBeam i j → ∃ t < OfNat.ofNat 1010, i.val = OfNat.ofNat 2 * t ∧ j.val = OfNat.ofNat 2 * t := by
+     intro _a ha
+     cases ha
+@@ -1372,9 +1333,7 @@
+   have s_3 : yBeam i k ∈ yPart → ∃ t < OfNat.ofNat 1010, i.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 ∧ k.val = OfNat.ofNat 2 * t := by
+     intro h
+     exact match (h'_2 h) with | ⟨a, _, ha⟩ => (s_2 a ha)
+-  have h'_3 : yBeam i k ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = yBeam i k := by
+-    intro h
+-    rwa [xPart, Finset.mem_image] at h
++  have h'_3 : yBeam i k ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = yBeam i k := exists_and_mem_eq (yBeam i k)
+   have s_4 : ∀ (_a : ↥(Finset.range (OfNat.ofNat 1010))), xBeam ⟨OfNat.ofNat 2 * _a.val + OfNat.ofNat 1, (by grind)⟩ ⟨OfNat.ofNat 2 * _a.val + OfNat.ofNat 1, (by grind)⟩ = yBeam i k → ∃ t < OfNat.ofNat 1010, i.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 ∧ k.val = OfNat.ofNat 2 * t := by
+     intro _a ha
+     cases ha
+@@ -1413,9 +1372,7 @@
+   have s_3 : xBeam j k ∈ yPart → ∃ t < OfNat.ofNat 1010, j.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 ∧ k.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 := by
+     intro h
+     exact match (h'_2 h) with | ⟨_a, _, ha⟩ => (s_2 _a ha)
+-  have h'_3 : xBeam j k ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = xBeam j k := by
+-    intro h
+-    rwa [xPart, Finset.mem_image] at h
++  have h'_3 : xBeam j k ∈ xPart → ∃ a ∈ (Finset.range 1010).attach, xBeam ⟨2 * ↑a + 1, (by grind)⟩ ⟨2 * ↑a + 1, (by grind)⟩ = xBeam j k := exists_and_mem_eq (xBeam j k)
+   have s_4 : ∀ (a : ↥(Finset.range (OfNat.ofNat 1010))), xBeam ⟨OfNat.ofNat 2 * a.val + OfNat.ofNat 1, (by grind)⟩ ⟨OfNat.ofNat 2 * a.val + OfNat.ofNat 1, (by grind)⟩ = xBeam j k → ∃ t < OfNat.ofNat 1010, j.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 ∧ k.val = OfNat.ofNat 2 * t + OfNat.ofNat 1 := by
+     intro a ha
+     injection ha with h1 h2

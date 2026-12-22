@@ -107,7 +107,9 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
         if let some c ← viaFinish (← lim (closurePair c1 c2)) then
           if r.isNone || c.proof != "" then r := some c
       -- route (c): sibling theorems, by the first one's own proof
-      if c1.kind == "theorem" && c2.kind == "theorem" && r.all (·.proof == "") then
+      -- (the replay of a very large proof can exhaust memory: those are left out)
+      let copySized := c1.size ≤ 30000 && c2.size ≤ 30000
+      if c1.kind == "theorem" && c2.kind == "theorem" && r.all (·.proof == "") && copySized then
         if let (some d1, some d2) := (srcs[c1.decl]?, srcs[c2.decl]?) then
           let sc2 := scopes.getD c2.decl (.anonymous, [])
           if let some g ← lim (closurePair c1 c2) then
@@ -120,7 +122,7 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
                           source := some o.source, apps := o.apps, body := o.body,
                           lifted := o.premises }
       -- route (c) for steps: the first one's own proof
-      if c1.kind == "step" && c2.kind == "step" && r.all (·.proof == "") && copies < maxCopies then
+      if c1.kind == "step" && c2.kind == "step" && r.all (·.proof == "") && copies < maxCopies && copySized then
         if let some d1 := srcs[c1.decl]? then
           let sc2 := scopes.getD c2.decl (.anonymous, [])
           if let some g ← lim (closurePair c1 c2) then
