@@ -296,7 +296,8 @@ def collect (env : Environment) (decls : Array Name) (cfg : CollectCfg := {}) :
       let some v := Census.valueOf ci | continue
       modify fun (s : CollectSt) => { s with scope := #[], cur := none, occ := {} }
       push d "theorem" "" v ci.type
-      walk cfg d v (top := true)).run {}
+      -- a theorem whose walk runs out of heartbeats keeps the units found so far
+      tryCatchRuntimeEx (withCurrHeartbeats (walk cfg d v (top := true))) fun _ => pure ()).run {}
   return (st.units, st.lctx)
 
 /-! ## Pairing
