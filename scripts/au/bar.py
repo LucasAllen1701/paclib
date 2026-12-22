@@ -34,6 +34,9 @@ BATCH1 = [EE, "Analysis.Misc.erdos_613", "Analysis.MeasureTheory.Section_1_3_1",
 BATCH2 = ["Analysis.Section_11_8", "Analysis.MeasureTheory.Section_1_3_5", "Analysis.MeasureTheory.Section_1_1_1",
           "Archive.Imo.Imo2001Q5", "Counterexamples.Phillips", "Counterexamples.AharoniKorman",
           "Compfiles.Imo1990P5", "Compfiles.Usa2018P6"]
+# held out until piece 5
+BATCH3 = ["Analysis.MeasureTheory.Section_1_3_2", "Archive.Imo.Imo2024Q3", "Counterexamples.GrothendieckPower",
+          "Compfiles.Imo2023P2", "Compfiles.Imo2009P6", "Compfiles.Usa2014P4", "Compfiles.Imo2025P6"]
 
 
 def checks(mod, items):
@@ -102,6 +105,7 @@ def criterion2(names):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mods", nargs="*")
+    ap.add_argument("--all", action="store_true", help="batch 3 too (piece 5)")
     ap.add_argument("--json")
     a = ap.parse_args()
     rows, total = [], dict(lemmas=0, once=0, gold=0, goldHit=0)
@@ -109,7 +113,7 @@ def main():
     if os.path.exists("data/a1/cross-lemmas.json"):
         cross = [x for x in json.load(open("data/a1/cross-lemmas.json"))["lemmas"] if x["result"].startswith("kept")]
     byBatch = {}
-    for mod in a.mods or BATCH1 + BATCH2:
+    for mod in a.mods or BATCH1 + BATCH2 + (BATCH3 if a.all else []):
         p = f"data/a1/lemmas/{mod}.json"
         if not os.path.exists(p):
             print(f"{mod}: no results")
@@ -140,7 +144,7 @@ def main():
         total["once"] += r["once"]
         total["gold"] += r["gold"]
         total["goldHit"] += len(r["goldHit"])
-        b = byBatch.setdefault("batch 1" if mod in BATCH1 else "batch 2" if mod in BATCH2 else "other",
+        b = byBatch.setdefault("batch 1" if mod in BATCH1 else "batch 2" if mod in BATCH2 else "batch 3" if mod in BATCH3 else "other",
                                dict(lemmas=0, once=0, gold=0, goldHit=0, routes={}))
         b["lemmas"] += r["kept"]
         b["once"] += r["once"]

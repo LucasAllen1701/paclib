@@ -177,9 +177,10 @@ def compile_shared(name, text, mod):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mods", nargs="*")
+    ap.add_argument("--all", action="store_true", help="batch 3 too (piece 5)")
     ap.add_argument("--report")
     a = ap.parse_args()
-    mods = a.mods or bar.BATCH1 + bar.BATCH2
+    mods = a.mods or bar.BATCH1 + bar.BATCH2 + (bar.BATCH3 if a.all else [])
     shared_env()
     # every run starts from the files as piece 3 left them
     src_in = {}
