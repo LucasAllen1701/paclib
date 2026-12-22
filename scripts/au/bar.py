@@ -11,8 +11,9 @@ file and in total:
   `σ (2 ^ k * y) = mersenne (k + 1) * σ y` (under coprimality) each follow from the kept lemmas by
   `simpa [mersenne] using L …` or a call with them;
 * gold-set recall (criterion 3, reported here): a C1 gold lemma of the file counts when a call
-  with the kept lemmas (`grind [L…]` or `simp [L…]`) proves its statement and the same call
-  without them does not (so a lemma the call proves alone is not counted).
+  with the kept lemmas (`grind [L…]` or `simp [L…]`, or `apply L <;> grind` for a lemma whose
+  premises have another form) proves its statement and the same call without them does not (so
+  a lemma the call proves alone is not counted).
 
 usage: bar.py [MODULE…] [--json FILE]
 """
@@ -30,6 +31,9 @@ EE = "CaseStudies.EuclidEuler.Original"
 BATCH1 = [EE, "Analysis.Misc.erdos_613", "Analysis.MeasureTheory.Section_1_3_1",
           "Analysis.MeasureTheory.Notation", "Archive.Imo.Imo2019Q2", "Archive.Imo.Imo2024Q5",
           "Archive.Wiedijk100Theorems.BallotProblem", "Compfiles.Imo2016P2", "Compfiles.Usa2020P2"]
+BATCH2 = ["Analysis.Section_11_8", "Analysis.MeasureTheory.Section_1_3_5", "Analysis.MeasureTheory.Section_1_1_1",
+          "Archive.Imo.Imo2001Q5", "Counterexamples.Phillips", "Counterexamples.AharoniKorman",
+          "Compfiles.Imo1990P5", "Compfiles.Usa2018P6"]
 
 
 def checks(mod, items):
@@ -67,8 +71,14 @@ def gold(mod, names):
             if names:
                 items.append(((g, tac, True), wrap(f"\ntheorem a1_gold_{g}_{tac} {hdr} := by {tac} [{', '.join(names)}]\n", ns)))
             items.append(((g, tac, False), wrap(f"\ntheorem a1_gold0_{g}_{tac} {hdr} := by {tac}\n", ns)))
+        # a lemma whose premises are in another form than the gold lemma's (piece 3): applied,
+        # with its premises left to a call
+        for i, n in enumerate(names):
+            items.append(((g, "apply", True, n), wrap(f"\ntheorem a1_gold_{g}_apply{i} {hdr} := by\n  apply {n} <;> first | grind | simp_all\n", ns)))
     ok = checks(mod, items) if names else set()
-    return {g: any((g, t, True) in ok and (g, t, False) not in ok for t in ("grind", "simp")) for g in golds}
+    return {g: any((g, t, True) in ok and (g, t, False) not in ok for t in ("grind", "simp")) or
+               (any(k[:3] == (g, "apply", True) for k in ok) and not any((g, t, False) in ok for t in ("grind", "simp")))
+            for g in golds}
 
 
 def criterion2(names):
@@ -95,7 +105,8 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
     rows, total = [], dict(lemmas=0, once=0, gold=0, goldHit=0)
-    for mod in a.mods or BATCH1:
+    byBatch = {}
+    for mod in a.mods or BATCH1 + BATCH2:
         p = f"data/a1/lemmas/{mod}.json"
         if not os.path.exists(p):
             print(f"{mod}: no results")
@@ -119,12 +130,22 @@ def main():
         total["once"] += r["once"]
         total["gold"] += r["gold"]
         total["goldHit"] += len(r["goldHit"])
+        b = byBatch.setdefault("batch 1" if mod in BATCH1 else "batch 2" if mod in BATCH2 else "other",
+                               dict(lemmas=0, once=0, gold=0, goldHit=0, routes={}))
+        b["lemmas"] += r["kept"]
+        b["once"] += r["once"]
+        b["gold"] += r["gold"]
+        b["goldHit"] += len(r["goldHit"])
+        for x in r["lemmas"]:
+            b["routes"][x["route"]] = b["routes"].get(x["route"], 0) + 1
         print(f"{mod}: gate {'ok' if r['gate'] else 'FAILED'}, H-form {r['hform'][0]} → {r['hform'][1]}, "
               f"lemmas {r['kept']} of {r['tried']} ({r['once']} used once), gold {len(r['goldHit'])} of {r['gold']}"
               + (f", criterion 2: {r['criterion2']}" if "criterion2" in r else ""), flush=True)
+    for k, v in byBatch.items():
+        print(k, json.dumps(v))
     print(json.dumps(total))
     if a.json:
-        json.dump(dict(rows=rows, total=total), open(a.json, "w"), indent=1, ensure_ascii=False)
+        json.dump(dict(rows=rows, total=total, byBatch=byBatch), open(a.json, "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":

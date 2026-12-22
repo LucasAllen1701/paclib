@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""A1 piece 2: from candidate to lemma in the file (SPEC §8, A1).
+"""A1 pieces 2 and 3: from candidate to lemma in the file (SPEC §8, A1).
 
 Reads the antiunifier's report (`paclib au`, data/a1/MODULE.json) on the H-formalizer's output
 (the working copy .lake/e1/src/PATH.lean; its first state is saved to .lake/a1/in/PATH.lean and
-every run starts from there). For each candidate that is proved by one call, prints back, is not
-shallow and is non-trivial (its call uses at least two lemma constants):
+every run starts from there). For each candidate that is proved (by one call, or by route (c)),
+prints back, is not shallow and is non-trivial (its instances use at least two lemma constants):
 
 * candidates with the same statement are one lemma, with the instances of all of them;
 * lemmas are ranked as SPEC A1 decision 4 says: most instances, then fewer premises, then the
   shorter statement;
 * each lemma goes before the first declaration that has an instance:
-  `theorem NAME : STATEMENT := by intros; CALL`;
+  `theorem NAME : STATEMENT := by intros; CALL`, or, for route (c) (piece 3), the first
+  instance's own proof replayed on the general statement (`body` in the report);
 * each instance is rewritten to use it (decision 5): a step becomes `have s : T := L a₁ … aₙ`,
   a theorem `exact L a₁ … aₙ`, a calc line `_ = rhs := L a₁ … aₙ` (a core: `by rw [L a₁ …]`),
   a run of calc lines one line; `by grind [L]` and `by simp [L]` are the fallbacks;
@@ -232,7 +233,8 @@ def group(rep, tried=(), lemma_names=()):
             continue
         g = out.setdefault(c["source"], dict(source=c["source"], name=c["name"], proof=c["proof"],
                                              premises=c["premises"], route=c["route"],
-                                             lemmas=c["lemmas"], insts=[], keys=set()))
+                                             lemmas=c["lemmas"], body=c.get("body", ""),
+                                             insts=[], keys=set()))
         for u, app in zip((c["u1"], c["u2"]), c["apps"]):
             k = (u["decl"], u["kind"], u["step"], u["stepOcc"], tuple(u["line"] or ()), u["width"], u["ofStep"], u["type"])
             if k not in g["keys"]:
@@ -276,9 +278,13 @@ def plan(rep, f, gs, taken_names):
             used.append(i["span"])
         first = min(decl_lines(rep, f, i["u"]["decl"])[0] for i in live)
         decls = sorted({i["u"]["decl"].split(".")[-1] for i in live})
-        call = g["proof"].split("; ", 1)[1] if g["proof"].startswith("intros; ") else g["proof"]
-        text = (f"/-- Found by the antiunifier (A1): used by {', '.join(decls)}. -/\n"
-                f"theorem {name} : {g['source']} := by\n  intros\n  {call}\n\n").encode()
+        doc = f"/-- Found by the antiunifier (A1): used by {', '.join(decls)}. -/\n"
+        if g.get("body"):
+            # route (c): the first instance's own proof, replayed on the general statement
+            text = f"{doc}theorem {name} : {g['source']} := by{g['body']}\n".encode()
+        else:
+            call = g["proof"].split("; ", 1)[1] if g["proof"].startswith("intros; ") else g["proof"]
+            text = f"{doc}theorem {name} : {g['source']} := by\n  intros\n  {call}\n\n".encode()
         plans.append(dict(g=g, name=name, insts=insts, skip=False, at=decl_start_byte(f, first), text=text,
                           choice={id(i): 0 for i in live}))
     return plans
