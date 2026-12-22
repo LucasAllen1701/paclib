@@ -105,6 +105,9 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
     rows, total = [], dict(lemmas=0, once=0, gold=0, goldHit=0)
+    cross = []
+    if os.path.exists("data/a1/cross-lemmas.json"):
+        cross = [x for x in json.load(open("data/a1/cross-lemmas.json"))["lemmas"] if x["result"].startswith("kept")]
     byBatch = {}
     for mod in a.mods or BATCH1 + BATCH2:
         p = f"data/a1/lemmas/{mod}.json"
@@ -114,7 +117,14 @@ def main():
         d = json.load(open(p))
         kept = [x for x in d["lemmas"] if x["result"].startswith("kept")]
         names = [x["lemma"] for x in kept]
-        g = gold(mod, names)
+        # piece 4: the lemmas across files this file uses, and the gate after them
+        xs = [x["lemma"] for x in cross if any(u[0] == mod for u in x["uses"])]
+        cp = f"data/a1/cross/{mod}.json"
+        if xs and os.path.exists(cp):
+            c = json.load(open(cp))
+            d = dict(d, elabErrors=c["elabErrors"], statementsChanged=c["statementsChanged"],
+                     leftHForm=c["leftHForm"], hformAfter=c["hformAfter"], tacticTheorems=c["tacticTheorems"])
+        g = gold(mod, names + xs)
         r = dict(module=mod, gate=(d["elabErrors"] == 0 and not d["statementsChanged"] and not d["leftHForm"]),
                  elabErrors=d["elabErrors"], statementsChanged=d["statementsChanged"], leftHForm=d["leftHForm"],
                  hform=[d["hformBefore"], d["hformAfter"]], tacticTheorems=d["tacticTheorems"],
@@ -141,11 +151,19 @@ def main():
         print(f"{mod}: gate {'ok' if r['gate'] else 'FAILED'}, H-form {r['hform'][0]} → {r['hform'][1]}, "
               f"lemmas {r['kept']} of {r['tried']} ({r['once']} used once), gold {len(r['goldHit'])} of {r['gold']}"
               + (f", criterion 2: {r['criterion2']}" if "criterion2" in r else ""), flush=True)
+    if cross:
+        total["lemmas"] += len(cross)
+        byBatch["across files"] = dict(lemmas=len(cross), once=sum(1 for x in cross if len(x["uses"]) <= 1),
+                                       routes={})
+        for x in cross:
+            byBatch["across files"]["routes"][x["route"]] = byBatch["across files"]["routes"].get(x["route"], 0) + 1
+            print(f"across files: {x['lemma']} ({x['route']}), used by "
+                  + ", ".join(f"{u[0].split('.')[-1]}.{u[1]}" for u in x["uses"]))
     for k, v in byBatch.items():
         print(k, json.dumps(v))
     print(json.dumps(total))
     if a.json:
-        json.dump(dict(rows=rows, total=total, byBatch=byBatch), open(a.json, "w"), indent=1, ensure_ascii=False)
+        json.dump(dict(rows=rows, total=total, byBatch=byBatch, cross=cross), open(a.json, "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":

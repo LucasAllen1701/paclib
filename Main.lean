@@ -540,6 +540,46 @@ unsafe def auMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
+unsafe def auCrossMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut exp : Option System.FilePath := none
+  let mut units : Array System.FilePath := #[]
+  let mut batch : Array Name := #[]
+  let mut mod : Option Name := none
+  let mut opts : Options := {}
+  let mut cfg : AU.CollectCfg := {}
+  let mut maxPairs := 2000
+  let mut seconds := 600
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--export" :: f :: tl => exp := some f; rest := tl
+    | "--units" :: f :: tl => units := units.push f; rest := tl
+    | "--batch" :: f :: tl => batch := batch ++ (f.splitOn ",").toArray.map modName; rest := tl
+    | "--seconds" :: n :: tl => seconds := n.toNat!; rest := tl
+    | "--pairs" :: n :: tl => maxPairs := n.toNat!; rest := tl
+    | "--max" :: n :: tl => cfg := { cfg with maxSub := n.toNat! }; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mod := some (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some expF, some m) := (out, exp, mod)
+    | IO.eprintln "usage: lake exe paclib au-cross --out FILE --export FILE [--units FILE]... --batch M1,M2,... [--pairs N] [--seconds N] [-Dopt=v] MODULE"; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let mut earlier := #[]
+  for f in units do
+    match Json.parse (← IO.FS.readFile f) with
+    | .ok j => earlier := earlier.push j
+    | .error e => IO.eprintln s!"{f}: {e}"; return 1
+  let bs : Std.HashSet Name := (batch.push m).foldl (·.insert ·) {}
+  let j ← AU.crossFile bs m path opts cfg maxPairs seconds earlier expF
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -552,4 +592,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "hform" :: rest => hformMain rest
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
+  | "au-cross" :: rest => auCrossMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1
