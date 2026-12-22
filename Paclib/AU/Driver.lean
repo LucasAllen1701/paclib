@@ -21,6 +21,64 @@ def pairKindRank (a b : AUnit) : Nat :=
   | "step", "sub" | "sub", "step" => 1
   | _, _ => 2
 
+/-- The routes for one pair, in order: term, closure, and route (c) (sibling theorems, or steps
+when `stepCopy`). `sc` is the scope the lemma is printed in (term and closure routes), `sc1` and
+`sc2` the instances' scopes (route (c)). Also says whether a step pair was replayed. -/
+def tryRoutes (c1 c2 : AUnit) (lctx : LocalContext) (sc sc1 sc2 : DeclScope)
+    (d1? d2? : Option DeclSrc) (stepCopy : Bool) : MetaM (Option Cand × Bool) := do
+  let mut copied := false
+  let lim {α} (x : MetaM (Option α)) : MetaM (Option α) :=
+    withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 }) (withCurrHeartbeats do
+      let saved ← saveState
+      tryCatchRuntimeEx x (fun e => do
+        trace s!"failed: {tk (← e.toMessageData.toString) 300}"
+        saved.restore; pure none))
+  -- route (c) replays whole proofs: each tactic has its own budget, and the replay a larger one
+  let limCopy {α} (x : MetaM (Option α)) : MetaM (Option α) :=
+    withTheReader Core.Context (fun c => { c with maxHeartbeats := 5000000 * 1000 }) (withCurrHeartbeats do
+      let saved ← saveState
+      tryCatchRuntimeEx x (fun e => do
+        trace s!"failed: {tk (← e.toMessageData.toString) 300}"
+        saved.restore; pure none))
+  let viaFinish (g : Option Gen) : MetaM (Option Cand) := do
+    match g with
+    | some g => lim (finish g c1 c2 lctx sc)
+    | none => pure none
+  let mut r ← if c1.kind == "core" || c2.kind == "core" then pure none
+    else viaFinish (← lim (termPair c1 c2))
+  if r.all (·.proof == "") then
+    if let some c ← viaFinish (← lim (closurePair c1 c2)) then
+      if r.isNone || c.proof != "" then r := some c
+  -- route (c): sibling theorems, by the first one's own proof
+  -- (the replay of a very large proof can exhaust memory: those are left out)
+  let copySized := c1.size ≤ 30000 && c2.size ≤ 30000
+  if c1.kind == "theorem" && c2.kind == "theorem" && r.all (·.proof == "") && copySized then
+    if let (some d1, some d2) := (d1?, d2?) then
+      if let some g ← lim (closurePair c1 c2) then
+        if let some o ← limCopy (copyRoute g c1 c2 d1 d2 sc1 sc2) then
+          let disp ← ppClosed o.stmt
+          r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
+                      proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
+                      premises := o.facts + o.premises, roundTrip := true, shallow := o.shallow,
+                      nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
+                      source := some o.source, apps := o.apps, body := o.body,
+                      lifted := o.premises }
+  -- route (c) for steps: the first one's own proof
+  if c1.kind == "step" && c2.kind == "step" && r.all (·.proof == "") && stepCopy && copySized then
+    if let some d1 := d1? then
+      if let some g ← lim (closurePair c1 c2) then
+        copied := true
+        if let some o ← limCopy (copyStep g c1 c2 d1 lctx sc1 sc2) then
+          let disp ← ppClosed o.stmt
+          r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
+                      proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
+                      premises := (g.kinds.filter (· == "prem")).size + o.facts + o.premises,
+                      roundTrip := true, shallow := o.shallow,
+                      nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
+                      source := some o.source, apps := o.apps, body := o.body,
+                      lifted := o.premises }
+  return (r, copied)
+
 def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs : Nat)
     (scopes : Std.HashMap Name DeclScope) (seconds : Nat := 900)
     (srcs : Std.HashMap Name DeclSrc := {}) : MetaM Json := do
@@ -82,60 +140,10 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
       if (← IO.getEnv "PACLIB_AU_TRACE").isSome then
         IO.eprintln s!"pair {tried}: {c1.decl} {c1.kind} {c1.name} {c1.size} / {c2.decl} {c2.kind} {c2.name} {c2.size}"
       let saved ← saveState
-      let lim {α} (x : MetaM (Option α)) : MetaM (Option α) :=
-        withTheReader Core.Context (fun c => { c with maxHeartbeats := 200000 * 1000 }) (withCurrHeartbeats do
-          let saved ← saveState
-          tryCatchRuntimeEx x (fun e => do
-            trace s!"failed: {tk (← e.toMessageData.toString) 300}"
-            saved.restore; pure none))
-      -- route (c) replays whole proofs: each tactic has its own budget, and the replay a larger one
-      let limCopy {α} (x : MetaM (Option α)) : MetaM (Option α) :=
-        withTheReader Core.Context (fun c => { c with maxHeartbeats := 5000000 * 1000 }) (withCurrHeartbeats do
-          let saved ← saveState
-          tryCatchRuntimeEx x (fun e => do
-            trace s!"failed: {tk (← e.toMessageData.toString) 300}"
-            saved.restore; pure none))
-      -- the lemma goes before the earlier instance's declaration, in its scope
       let sc := scopes.getD c1.decl (.anonymous, [])
-      let viaFinish (g : Option Gen) : MetaM (Option Cand) := do
-        match g with
-        | some g => lim (finish g c1 c2 lctx sc)
-        | none => pure none
-      let mut r ← if c1.kind == "core" || c2.kind == "core" then pure none
-        else viaFinish (← lim (termPair c1 c2))
-      if r.all (·.proof == "") then
-        if let some c ← viaFinish (← lim (closurePair c1 c2)) then
-          if r.isNone || c.proof != "" then r := some c
-      -- route (c): sibling theorems, by the first one's own proof
-      -- (the replay of a very large proof can exhaust memory: those are left out)
-      let copySized := c1.size ≤ 30000 && c2.size ≤ 30000
-      if c1.kind == "theorem" && c2.kind == "theorem" && r.all (·.proof == "") && copySized then
-        if let (some d1, some d2) := (srcs[c1.decl]?, srcs[c2.decl]?) then
-          let sc2 := scopes.getD c2.decl (.anonymous, [])
-          if let some g ← lim (closurePair c1 c2) then
-            if let some o ← limCopy (copyRoute g c1 c2 d1 d2 sc sc2) then
-              let disp ← ppClosed o.stmt
-              r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
-                          proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
-                          premises := o.facts + o.premises, roundTrip := true, shallow := o.shallow,
-                          nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
-                          source := some o.source, apps := o.apps, body := o.body,
-                          lifted := o.premises }
-      -- route (c) for steps: the first one's own proof
-      if c1.kind == "step" && c2.kind == "step" && r.all (·.proof == "") && copies < maxCopies && copySized then
-        if let some d1 := srcs[c1.decl]? then
-          let sc2 := scopes.getD c2.decl (.anonymous, [])
-          if let some g ← lim (closurePair c1 c2) then
-            copies := copies + 1
-            if let some o ← limCopy (copyStep g c1 c2 d1 lctx sc sc2) then
-              let disp ← ppClosed o.stmt
-              r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
-                          proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
-                          premises := (g.kinds.filter (· == "prem")).size + o.facts + o.premises,
-                          roundTrip := true, shallow := o.shallow,
-                          nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
-                          source := some o.source, apps := o.apps, body := o.body,
-                          lifted := o.premises }
+      let sc2 := scopes.getD c2.decl (.anonymous, [])
+      let (r, copied) ← tryRoutes c1 c2 lctx sc sc sc2 srcs[c1.decl]? srcs[c2.decl]? (copies < maxCopies)
+      if copied then copies := copies + 1
       saved.restore
       if let some c := r then
         byRoute := byRoute.insert c.route (byRoute.getD c.route 0 + 1)
@@ -170,20 +178,29 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
       ("found", toJson (byRoute.toList.map fun (k, v) => (k, v))),
       ("candidates", Json.arr cj)]
 
-/-- Elaborate the file, then compare the units of the given theorems (all of the file's own
-theorems when none are given). -/
-def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array Name)
-    (cfg : CollectCfg) (maxPairs : Nat) (seconds : Nat := 900) : IO Json := do
+/-- A file elaborated, with what the antiunifier needs from it. -/
+structure FileRun where
+  env : Environment
+  /-- the namespace and `open`s each declaration was elaborated under -/
+  scopes : Std.HashMap Name DeclScope
+  srcs : Std.HashMap Name DeclSrc
+  /-- the file's own theorems -/
+  thms : Array Name
+  /-- the modules the header imports -/
+  imports : Array Name
+
+/-- Elaborate the file at `path` as module `module`. -/
+def elabFile (path : System.FilePath) (module : Name) (opts : Options) : IO FileRun := do
   let src ← IO.FS.readFile path
-  let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat) |>.set `pp.maxSteps (4000 : Nat) |>.set `maxRecDepth (20000 : Nat)
   let inputCtx := Parser.mkInputContext src path.toString
   let (header, parserState, messages) ← Parser.parseHeader inputCtx
   let (env, messages) ← processHeader header opts messages inputCtx (trustLevel := 1024)
     (mainModule := module)
-  if messages.hasErrors then throw (IO.userError s!"failed to import the header of {path}")
+  if messages.hasErrors then
+    let ms ← messages.toList.mapM (·.toString)
+    throw (IO.userError s!"failed to import the header of {path}: {String.intercalate "; " ms}")
   let cmdState := Command.mkState env messages opts
   let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
-  -- the namespace and `open`s each declaration was elaborated under
   let mut scopes : Std.HashMap Name DeclScope := {}
   let mut known : Std.HashSet Name := {}
   let mut srcs : Std.HashMap Name DeclSrc := {}
@@ -199,19 +216,34 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array
           srcs := srcs.insert n { stx := c, src, fileMap := inputCtx.fileMap }
     if done then break
   let env := st.commandState.env
-  let decls := if !decls.isEmpty then decls else
-    env.constants.map₂.foldl (init := #[]) fun acc n ci =>
-      if ci matches .thmInfo _ && !n.isInternal && (declRangeExt.find? env n).isSome then acc.push n else acc
+  let thms := env.constants.map₂.foldl (init := #[]) fun acc n ci =>
+    if ci matches .thmInfo _ && !n.isInternal && (declRangeExt.find? env n).isSome then acc.push n else acc
+  return { env, scopes, srcs, thms, imports := env.header.imports.map (·.module) }
+
+def auOpts (opts : Options) : Options :=
+  opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat) |>.set `pp.maxSteps (4000 : Nat)
+    |>.set `maxRecDepth (20000 : Nat)
+
+/-- Declaration line ranges, for the rewriter. -/
+def declRanges (env : Environment) (decls : Array Name) : Json :=
+  Json.mkObj (decls.filterMap fun d => (declRangeExt.find? env d).map fun r =>
+    (d.toString, Json.arr #[toJson r.range.pos.line, toJson r.range.endPos.line])).toList
+
+/-- Elaborate the file, then compare the units of the given theorems (all of the file's own
+theorems when none are given). -/
+def run (path : System.FilePath) (module : Name) (opts : Options) (decls : Array Name)
+    (cfg : CollectCfg) (maxPairs : Nat) (seconds : Nat := 900) : IO Json := do
+  let opts := auOpts opts
+  let fr ← elabFile path module opts
+  let env := fr.env
+  let decls := if !decls.isEmpty then decls else fr.thms
   let full := decls.map fun d =>
     if env.contains d then d else
       (env.constants.map₂.foldl (init := none) fun acc n _ =>
         if acc.isNone && n.toString.endsWith ("." ++ d.toString) then some n else acc).getD d
   let coreCtx : Core.Context := { fileName := path.toString, fileMap := default, options := opts,
                                   maxHeartbeats := 400000 * 1000, maxRecDepth := 20000 }
-  let (j, _) ← ((runAll env full cfg maxPairs scopes seconds srcs).run' {} {}).toIO coreCtx { env }
-  -- declaration line ranges, for the rewriter
-  let ranges := full.filterMap fun d => (declRangeExt.find? env d).map fun r =>
-    (d.toString, Json.arr #[toJson r.range.pos.line, toJson r.range.endPos.line])
-  return j.setObjVal! "decls" (Json.mkObj ranges.toList)
+  let (j, _) ← ((runAll env full cfg maxPairs fr.scopes seconds fr.srcs).run' {} {}).toIO coreCtx { env }
+  return j.setObjVal! "decls" (declRanges env full)
 
 end Paclib.AU
