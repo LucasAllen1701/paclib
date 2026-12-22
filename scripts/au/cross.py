@@ -44,6 +44,19 @@ def _load(name):
 
 
 L = _load("lemmas")
+
+_lean_args = work.lean_args
+
+
+def _lean_args_or_none(mod):
+    """A module outside the C1 sample (a test file) has no options."""
+    try:
+        return _lean_args(mod)
+    except SystemExit:
+        return []
+
+
+work.lean_args = _lean_args_or_none
 bar = _load("bar")
 
 ROOT = hoist.ROOT
@@ -320,6 +333,10 @@ def main():
         final = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         if final.encode() == src_in[m]:
             continue
+        inp = os.path.join(L.IN, rel)
+        if not os.path.exists(inp):
+            print(f"{m}: no H-formalizer input (not a corpus file), gate not checked")
+            continue
         rc0, e0, O, _ = work.extract(m, None, "/tmp/a1-cross-orig")
         rc1, e1, P, _ = work.extract(m, ROOT, "/tmp/a1-cross-new")
         hyg = lambda t: re.sub(r"\._@\.[^\s:()]*?\._hyg\.\d+", "", t)
@@ -330,7 +347,6 @@ def main():
         before_p = f"data/a1/lemmas/{m}.json"
         d = json.load(open(before_p)) if os.path.exists(before_p) else {}
         # H-form against the H-formalizer's output (the census piece 3 took first)
-        inp = os.path.join(L.IN, rel)
         hf = lambda c: {x["theorem"] for x in c["hformList"] if x["hform"]}
         shutil.copy(os.path.join(ROOT, rel), "/tmp/a1-cross-final.lean")
         shutil.copy(inp, os.path.join(ROOT, rel))

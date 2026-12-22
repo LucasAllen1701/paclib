@@ -163,7 +163,7 @@ def instance_edits(rep, f, u, app, name):
             if m:
                 st = f.byte_col(j, m.start())
                 return [(st, f.off(b), f":= by\n  {t}\n".encode()) for t in
-                        [f"exact {app}", f"grind [{name}]"]], ""
+                        [f"exact {app}", f"apply {app}", f"grind [{name}]"]], ""
         return [], "proof not found"
     steps, ind = main_steps(f, a, b)
     if u["step"]:

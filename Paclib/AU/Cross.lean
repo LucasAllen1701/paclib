@@ -4,23 +4,23 @@ import Paclib.AU.Ser
 /-!
 # A1, the antiunifier: across files (piece 4)
 
-The files are elaborated one after another in one process. Each file's theorems and steps whose
-statements (with the variables and hypotheses their proofs use) mention only imported constants
-are kept as *portable* units; constants of the file itself, or of another file of the run, make a
-unit local to its file. Each new file's portable units are paired with the earlier files' (same
-key as in a file, `Paclib.AU.key`; sibling theorems also on the coarser key), and the routes of
-a file (`tryRoutes`) run in the new file's environment, where the earlier unit's constants also
-exist.
+Each file of a cross-file run is elaborated in its own process (`paclib au-cross`, driven by
+`scripts/au/cross.py`), in a fixed order. Its theorems and steps whose statements (with the
+variables and hypotheses in scope) mention only imported constants are *portable*: constants of
+the file itself, or of another file of the run, make a unit local to its file. The process writes
+its portable units as JSON (`Paclib.AU.Ser`; a proof that mentions the file's own constants is
+replaced by a stand-in with the free variables and lemmas it uses), reads the earlier files'
+units, and pairs its own with theirs (same key as in a file, `Paclib.AU.key`; sibling theorems
+also on the coarser key). The routes of a file (`tryRoutes`) run in this file's environment,
+where the earlier unit's constants also exist. (One process for all files ran out of memory: a
+second import of Mathlib in one process is copied into memory again.)
 
 A lemma found this way goes into a new shared module, imported by the files of its instances. So
 that no file imports itself, a pair is only tried when none of the constants either statement
 mentions comes from a module that imports one of the two files (as `Section_1_3_4` imports
-`Section_1_3_1`). The report lists, per candidate, the modules its shared module needs, and per
-file, its header's imports with the files of the run each of them depends on; the rewriter
-(`scripts/au/cross.py`) writes the shared modules, the imports and the instances.
-
-All files share one local context and one name generator, so the free variables of the units of
-different files stay distinct.
+`Section_1_3_1`). The report lists, per candidate, the modules its shared module needs, and the
+modules that depend on files of the run; the rewriter (`scripts/au/cross.py`) writes the shared
+modules, the imports and the instances.
 -/
 
 namespace Paclib.AU
@@ -329,7 +329,8 @@ def crossFile (batch : Std.HashSet Name) (m : Name) (path : System.FilePath) (op
         for k in a.consts ++ b.consts do
           if let some n := modOf k then
             unless needs.contains n do needs := needs.push n
-        let opens := if c.route == "copy" then openLines sc1 else #[]
+        -- the `open`s of both instances: the text may use their notation (`σ`)
+        let opens := openLines sc1 ++ (openLines sc2).filter (!(openLines sc1).contains ·)
         j := some (Json.mkObj [
           ("u1", ← unitJ a), ("u2", ← unitJ b), ("route", toJson c.route),
           ("statement", toJson c.statement), ("proof", toJson c.proof),
