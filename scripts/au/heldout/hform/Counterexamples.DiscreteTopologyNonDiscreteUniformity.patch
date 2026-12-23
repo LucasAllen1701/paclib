@@ -1,0 +1,242 @@
+--- a/Counterexamples/DiscreteTopologyNonDiscreteUniformity.lean
++++ b/Counterexamples/DiscreteTopologyNonDiscreteUniformity.lean
+@@ -108,18 +108,24 @@
+       ← zpow_add₀ <| Nat.cast_ne_zero.mpr (ne_of_gt hd0), ← sub_eq_add_neg]
+     · exact h
+     all_goals exact Nat.cast_pos'.mpr hd0
+-  by_cases H : (m : ℤ) ≤ n
+-  · obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le (sub_nonneg.mpr H)
+-    rw [ha, ← mul_lt_mul_iff_of_pos_left (a := (d : ℝ)) <| Nat.cast_pos'.mpr hd0,
+-      mul_inv_cancel₀ <| Nat.cast_ne_zero.mpr (ne_of_gt hd0),
+-      ← abs_of_nonneg (a := (d : ℝ)) <| Nat.cast_nonneg' d, ← abs_mul,
+-      show |(d : ℝ) * (1 - |(d : ℝ)| ^ (a : ℤ))| = |(d : ℤ) * (1 - |(d : ℤ)| ^ a)| by norm_cast,
+-      ← Int.cast_one (R := ℝ), Int.cast_lt, Int.abs_lt_one_iff, Int.mul_eq_zero,
+-      sub_eq_zero, eq_comm (a := 1), pow_eq_one_iff_cases] at h
+-    simp only [Nat.cast_eq_zero, ne_of_gt hd0, Nat.abs_cast, Nat.cast_eq_one, ne_of_gt hd1,
+-      Int.reduceNeg, reduceCtorEq, false_and, or_self, or_false, false_or] at h
+-    rwa [h, Nat.cast_zero, sub_eq_zero, eq_comm] at ha
+-  · have h1 : (d : ℝ) ^ (n - m) ≤ 1 - (d : ℝ)⁻¹ := calc
++  have h' : ∀ (a : ℕ), n - m = ↑a → ↑d = (0 : ℤ) ∨ a = (0 : ℕ) ∨ |↑d| = (1 : ℤ) ∨ |↑d| = (-1 : ℤ) ∧ Even a := by
++    intro a ha
++    rwa [ha, ← mul_lt_mul_iff_of_pos_left (a := (d : ℝ)) <| Nat.cast_pos'.mpr hd0, mul_inv_cancel₀ <| Nat.cast_ne_zero.mpr (ne_of_gt hd0), ← abs_of_nonneg (a := (d : ℝ)) <| Nat.cast_nonneg' d, ← abs_mul, show |(d : ℝ) * (1 - |(d : ℝ)| ^ (a : ℤ))| = |(d : ℤ) * (1 - |(d : ℤ)| ^ a)| by norm_cast, ← Int.cast_one (R := ℝ), Int.cast_lt, Int.abs_lt_one_iff, Int.mul_eq_zero, sub_eq_zero, eq_comm (a := 1), pow_eq_one_iff_cases] at h
++  have h'_1 : ∀ (a : ℕ), ↑d = (0 : ℤ) ∨ a = (0 : ℕ) ∨ |↑d| = (1 : ℤ) ∨ |↑d| = (-1 : ℤ) ∧ Even a → a = (0 : ℕ) := by
++    intro a h
++    simpa only [Nat.cast_eq_zero, ne_of_gt hd0, Nat.abs_cast, Nat.cast_eq_one, ne_of_gt hd1, Int.reduceNeg, reduceCtorEq, false_and, or_self, or_false, false_or] using h
++  have s : ∀ (a : ℕ), ↑d = (0 : ℤ) ∨ a = (0 : ℕ) ∨ |↑d| = (1 : ℤ) ∨ |↑d| = (-1 : ℤ) ∧ Even a → n - m = ↑a → m = n := by
++    intro a h ha
++    rwa [(h'_1 a h), Nat.cast_zero, sub_eq_zero, eq_comm] at ha
++  have s_1 : ∀ (a : ℕ), n - m = ↑a → m = n := by
++    intro a ha
++    exact (s a (h' a ha) ha)
++  have s_2 : m ≤ n → m = n := by
++    intro H
++    exact match Int.eq_ofNat_of_zero_le (sub_nonneg.mpr H) with | ⟨a, ha⟩ => (s_1 a ha)
++  have h1_1 : ¬m ≤ n → HPow.hPow (α := ℝ) (↑d) (n - m) ≤ 1 - (↑d)⁻¹ := by
++    intro H
++    exact calc
+       (d : ℝ) ^ (n - m) ≤ (d : ℝ)⁻¹ := by
+         rw [← zpow_neg_one]
+         apply zpow_right_mono₀ <| Nat.one_le_cast.mpr hd0
+@@ -128,24 +134,46 @@
+         rw [inv_eq_one_div, one_sub_div <| Nat.cast_ne_zero.mpr (ne_of_gt hd0),
+           div_le_div_iff_of_pos_right <| Nat.cast_pos'.mpr hd0, le_sub_iff_add_le]
+         norm_cast
++  have s_3 : ¬m ≤ n → HPow.hPow (α := ℝ) (↑d) (n - m) ≤ 1 - (↑d)⁻¹ → m = n := by
++    intro H h1
+     linarith [sub_lt_of_abs_sub_lt_right (a := (1 : ℝ)) (b := d ^ (n - m)) (c := d⁻¹) h]
++  have s_4 : ¬m ≤ n → m = n := by
++    intro H
++    exact (s_3 H (h1_1 H))
++  show m = n
++  show m = n
++  by_cases H : (m : ℤ) ≤ n
++  · exact (s_2 H)
++  · exact (s_4 H)
+ 
+ lemma ball_eq_singleton {n : ℕ} : Metric.ball n ((2 : ℝ) ^ (-n - 1 : ℤ)) = {n} := by
++  have s : ∀ m ∈ ball n ((2 : ℝ) ^ (-↑n - (1 : ℤ))), Membership.mem (γ := Set ℕ) {n} m := by
++    intro m
++    zify [zpow_natCast, mem_ball, dist_def, mem_singleton_iff]
++    apply Int.eq_of_pow_sub_le one_lt_two
++  have s_1 : ∀ (m : ℕ), Membership.mem (γ := Set ℕ) {n} m → m ∈ ball n ((2 : ℝ) ^ (-↑n - (1 : ℤ))) := by
++    intro m
++    intro H
++    rw [H, mem_ball, dist_self]
++    apply zpow_pos two_pos
++  show ball n ((2 : ℝ) ^ (-↑n - (1 : ℤ))) = {n}
++  show ball n ((2 : ℝ) ^ (-↑n - (1 : ℤ))) = {n}
+   ext m
+   constructor
+-  · zify [zpow_natCast, mem_ball, dist_def, mem_singleton_iff]
+-    apply Int.eq_of_pow_sub_le one_lt_two
+-  · intro H
+-    rw [H, mem_ball, dist_self]
+-    apply zpow_pos two_pos
++  · exact (s m)
++  · exact (s_1 m)
+ 
+ 
+ theorem TopIsDiscrete : DiscreteTopology ℕ := by
++  show DiscreteTopology ℕ
++  show DiscreteTopology ℕ
+   apply discreteTopology_iff_isOpen_singleton.mpr
+   intro
+   simpa only [← ball_eq_singleton] using isOpen_ball
+ 
+ lemma idIsCauchy : CauchySeq (id : ℕ → ℕ) := by
++  show CauchySeq (α := ℕ) id
++  show CauchySeq (α := ℕ) id
+   rw [Metric.cauchySeq_iff]
+   refine fun ε ↦ Metric.cauchySeq_iff.mp
+     (@cauchySeq_of_le_geometric_two ℝ _ 1 (fun n ↦ 2 ^ (-n : ℤ)) fun n ↦ le_of_eq ?_) ε
+@@ -154,9 +182,10 @@
+   calc
+     |2 ^ (- n : ℤ) - 2 ^ (-1 : ℤ) * 2 ^ (- n : ℤ)|
+     _ = |(1 - (2 : ℝ)⁻¹) * 2 ^ (- n : ℤ)| := by rw [← one_sub_mul, zpow_neg_one]
+-    _ = |2⁻¹ * 2 ^ (-(n : ℤ))| := by congr; rw [inv_eq_one_div 2, sub_half 1]
++    _ = |2⁻¹ * 2 ^ (-(n : ℤ))| := by congr
++                                     rw [inv_eq_one_div 2, sub_half 1]
+     _ = 2⁻¹ / 2 ^ n := by rw [zpow_neg, abs_mul, abs_inv, abs_inv, inv_eq_one_div,
+-        Nat.abs_ofNat, one_div, zpow_natCast, abs_pow, ← div_eq_mul_inv, Nat.abs_ofNat]
++                          Nat.abs_ofNat, one_div, zpow_natCast, abs_pow, ← div_eq_mul_inv, Nat.abs_ofNat]
+ 
+ end Metric
+ 
+@@ -176,28 +205,47 @@
+ @[simp]
+ lemma fundamentalEntourage_ext (t : ℕ) (T : Set (ℕ × ℕ)) : fundamentalEntourage t = T ↔
+     T = (⋃ i : Icc 0 t, {((i : ℕ), (i : ℕ))}) ∪ Set.Ici (t, t) := by
++  show fundamentalEntourage t = T ↔ T = (⋃ (i : ↑(Icc 0 t)), {(↑i, ↑i)}) ∪ Ici (t, t)
++  show fundamentalEntourage t = T ↔ T = (⋃ (i : ↑(Icc 0 t)), {(↑i, ↑i)}) ∪ Ici (t, t)
+   simpa only [fundamentalEntourage] using eq_comm
+ 
+ lemma mem_range_fundamentalEntourage (S : Set (ℕ × ℕ)) :
+     S ∈ (range fundamentalEntourage) ↔ ∃ n, fundamentalEntourage n = S := by
++  show S ∈ range fundamentalEntourage ↔ ∃ n, fundamentalEntourage n = S
++  show S ∈ range fundamentalEntourage ↔ ∃ n, fundamentalEntourage n = S
+   simp only [Set.mem_range, Eq.symm]
+ 
+ lemma mem_fundamentalEntourage (n : ℕ) (P : ℕ × ℕ) : P ∈ fundamentalEntourage n ↔
+     (n ≤ P.1 ∧ n ≤ P.2) ∨ (P.1 = P.2) := by
+-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+-  · simp only [fundamentalEntourage, iUnion_singleton_eq_range, mem_union, mem_range,
+-      Subtype.exists, mem_Icc, zero_le, true_and, exists_prop', nonempty_prop, mem_Ici] at h
++  have h' : P ∈ fundamentalEntourage n → (∃ a ≤ n, (a, a) = P) ∨ (n, n) ≤ P := by
++    intro h
++    simpa only [fundamentalEntourage, iUnion_singleton_eq_range, mem_union, mem_range, Subtype.exists, mem_Icc, zero_le, true_and, exists_prop', nonempty_prop, mem_Ici] using h
++  have s : (∃ a ≤ n, (a, a) = P) → n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2 := by
++    intro h
++    apply Or.inr
++    rw [((h.choose_spec).2).symm]
++  have s_1 : (∃ a ≤ n, (a, a) = P) ∨ (n, n) ≤ P → n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2 := by
++    intro h
+     rcases h with h | h
+-    · apply Or.inr
+-      rw [((h.choose_spec).2).symm]
++    · exact (s h)
+     · exact Or.inl h
+-  · simp only [iUnion_singleton_eq_range, mem_union, mem_range, Subtype.exists, mem_Icc, zero_le,
++  have s_2 : P ∈ fundamentalEntourage n → n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2 := by
++    intro h
++    exact (s_1 (h' h))
++  have s_3 : n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2 → P ∈ fundamentalEntourage n := by
++    intro h
++    simp only [iUnion_singleton_eq_range, mem_union, mem_range, Subtype.exists, mem_Icc, zero_le,
+       true_and, exists_prop', nonempty_prop, mem_Ici, fundamentalEntourage]
+     rcases h with h | h
+     · exact Or.inr h
+     · cases le_total n P.1 with
+       | inl h_le => exact Or.inr ⟨h_le, h ▸ h_le⟩
+       | inr h_le => exact Or.inl ⟨P.1, ⟨h_le, congrArg _ h⟩⟩
++  show P ∈ fundamentalEntourage n ↔ n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2
++  show P ∈ fundamentalEntourage n ↔ n ≤ P.1 ∧ n ≤ P.2 ∨ P.1 = P.2
++  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
++  · exact (s_2 h)
++  · exact (s_3 h)
+ 
+ /-- The collection `fundamentalEntourage` satisfies the axioms to be a basis for a filter on
+ `ℕ × ℕ` and gives rise to a term in the relevant type. -/
+@@ -226,6 +274,8 @@
+ @[simp]
+ lemma mem_counterBasis_iff (S : Set (ℕ × ℕ)) :
+     S ∈ counterBasis ↔ S ∈ range fundamentalEntourage := by
++  show S ∈ counterBasis ↔ S ∈ range fundamentalEntourage
++  show S ∈ counterBasis ↔ S ∈ range fundamentalEntourage
+   dsimp [counterBasis]
+   rfl
+ 
+@@ -267,6 +317,8 @@
+ 
+ lemma HasBasis_counterUniformity :
+     (uniformity ℕ).HasBasis (fun _ ↦ True) fundamentalEntourage := by
++  show (uniformity ℕ).HasBasis (fun x => True) fundamentalEntourage
++  show (uniformity ℕ).HasBasis (fun x => True) fundamentalEntourage
+   change counterCoreUniformity.uniformity.HasBasis (fun _ ↦ True) fundamentalEntourage
+   simp only [Filter.hasBasis_iff, true_and]
+   intro T
+@@ -276,31 +328,52 @@
+ /-- A proof that the topology on `ℕ` induced by the "crude" uniformity `counterCoreUniformity`
+ (or by `counterUniformity` tout-court, since they are `defeq`) is discrete -/
+ theorem TopIsDiscrete' : DiscreteTopology ℕ := by
++  have this_1 : ∀ {t : SetRel ℕ ℕ}, t ∈ uniformity ℕ ↔ ∃ i, True ∧ ∀ (a b : ℕ), (a, b) ∈ fundamentalEntourage i → (a, b) ∈ t := by
++    exact @Filter.HasBasis.mem_uniformity_iff _ _ _ _ _ HasBasis_counterUniformity
++  have h' : ∀ (n : ℕ) (S : Set ℕ), (∀ {t : SetRel ℕ ℕ}, t ∈ uniformity ℕ ↔ ∃ i, True ∧ ∀ (a b : ℕ), (a, b) ∈ fundamentalEntourage i → (a, b) ∈ t) → (∃ t ∈ uniformity ℕ, (fun y => (y, n)) ⁻¹' t ⊆ S) → ∃ t, (∃ i, True ∧ ∀ (a b : ℕ), (a, b) ∈ fundamentalEntourage i → (a, b) ∈ t) ∧ (fun y => (y, n)) ⁻¹' t ⊆ S := by
++    intro n S this h
++    simpa only [this] using h
++  have s : ∀ (n : ℕ) (S : Set ℕ) (T : Set (ℕ × ℕ)), (fun y => (y, n)) ⁻¹' T ⊆ S → ∀ (i : ℕ), (∀ (a b : ℕ), (a, b) ∈ fundamentalEntourage i → (a, b) ∈ T) → n ∈ S := by
++    intro n S T h2 i h1
++    apply h2 (h1 _ _ _)
++    rw [mem_fundamentalEntourage]
++    aesop
++  have s_1 : ∀ (n : ℕ) (S : Set ℕ), (∀ {t : SetRel ℕ ℕ}, t ∈ uniformity ℕ ↔ ∃ i, True ∧ ∀ (a b : ℕ), (a, b) ∈ fundamentalEntourage i → (a, b) ∈ t) → (∃ t ∈ uniformity ℕ, (fun y => (y, n)) ⁻¹' t ⊆ S) → n ∈ S := by
++    intro n S this h
++    exact match (h' n S this h) with | ⟨T, ⟨⟨i, ⟨_, h1⟩⟩, h2⟩⟩ => (s n S T h2 i h1)
++  have s_2 : ∀ (n : ℕ), fundamentalEntourage (n + 1) ∈ uniformity ℕ := by
++    intro n
++    change fundamentalEntourage (n + 1) ∈ counterCoreUniformity.uniformity
++    exact @Filter.HasBasis.mem_of_mem (ℕ × ℕ) ℕ counterCoreUniformity.uniformity (fun _ ↦ True)
++      fundamentalEntourage (n + 1) HasBasis_counterUniformity trivial
++  have s_3 : ∀ (n : ℕ) (S : Set ℕ), n ∈ S → (fun y => (y, n)) ⁻¹' fundamentalEntourage (n + 1) ⊆ S := by
++    intro n S h
++    simp only [preimage_subset_iff, mem_fundamentalEntourage, add_le_iff_nonpos_right,
++      nonpos_iff_eq_zero, one_ne_zero, and_false, false_or]
++    exact fun _ a ↦ mem_of_eq_of_mem a h
++  have s_4 : ∀ (n : ℕ) (S : Set ℕ), n ∈ S → ∃ t ∈ uniformity ℕ, (fun y => (y, n)) ⁻¹' t ⊆ S := by
++    intro n S h
++    refine ⟨fundamentalEntourage (n + 1), ?_, ?_⟩
++    · exact (s_2 n)
++    · exact (s_3 n S h)
++  show DiscreteTopology ℕ
++  show DiscreteTopology ℕ
+   rw [discreteTopology_iff_nhds]
+   intro n
+   rw [nhds_eq_comap_uniformity']
+   apply Filter.ext
+   intro S
+   simp only [Filter.mem_comap, Filter.mem_pure]
+-  have := @Filter.HasBasis.mem_uniformity_iff _ _ _ _ _ HasBasis_counterUniformity
+   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+-  · simp_rw [this] at h
+-    obtain ⟨T, ⟨⟨i, ⟨-, h1⟩⟩, h2⟩⟩ := h
+-    apply h2 (h1 _ _ _)
+-    rw [mem_fundamentalEntourage]
+-    aesop
+-  · refine ⟨fundamentalEntourage (n + 1), ?_, ?_⟩
+-    · change fundamentalEntourage (n + 1) ∈ counterCoreUniformity.uniformity
+-      exact @Filter.HasBasis.mem_of_mem (ℕ × ℕ) ℕ counterCoreUniformity.uniformity (fun _ ↦ True)
+-        fundamentalEntourage (n + 1) HasBasis_counterUniformity trivial
+-    · simp only [preimage_subset_iff, mem_fundamentalEntourage, add_le_iff_nonpos_right,
+-        nonpos_iff_eq_zero, one_ne_zero, and_false, false_or]
+-      exact fun _ a ↦ mem_of_eq_of_mem a h
++  · exact (s_1 n S this_1 h)
++  · exact (s_4 n S h)
+ 
+ /- With respect to the above uniformity, the `atTop` filter is Cauchy; in particular, it is not of
+ the form `𝓟 {x}` for any `x`, although the topology is discrete. This implies in passing that this
+ uniformity is not discrete. -/
+ lemma atTopIsCauchy : Cauchy (atTop : Filter ℕ) := by
++  show Cauchy (α := ℕ) atTop
++  show Cauchy (α := ℕ) atTop
+   rw [HasBasis_counterUniformity.cauchy_iff]
+   refine ⟨atTop_neBot, fun i _ ↦ ?_⟩
+   simp_rw [mem_fundamentalEntourage, mem_atTop_sets]

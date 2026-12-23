@@ -33,13 +33,19 @@ DATA = "data/c1"
 WS = re.compile(r"\s+")
 
 
+HELDOUT = "scripts/au/heldout/files.txt"  # A1's held-out sample, same format
+
+
 def corpus_of(mod):
-    for line in open(FILES):
-        if line.strip() and not line.startswith("#"):
-            c, m = line.split()[:2]
-            if m == mod:
-                return c
-    sys.exit(f"{mod} is not in {FILES}")
+    for fn in (FILES, HELDOUT):
+        if not os.path.exists(fn):
+            continue
+        for line in open(fn):
+            if line.strip() and not line.startswith("#"):
+                c, m = line.split()[:2]
+                if m == mod:
+                    return c
+    sys.exit(f"{mod} is not in {FILES} or {HELDOUT}")
 
 
 def lean_args(mod):

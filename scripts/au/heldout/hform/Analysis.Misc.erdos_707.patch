@@ -1,0 +1,367 @@
+--- a/Analysis/Misc/erdos_707.lean
++++ b/Analysis/Misc/erdos_707.lean
+@@ -53,18 +53,26 @@
+ variable [Hypotheses]
+ 
+ lemma h1 : 1 ∈ B := by
++  show 1 ∈ B
++  show 1 ∈ B
+   convert (embed ⟨ 1, by grind ⟩).property
+   simp [h_embed]
+ 
+ lemma h2 : 2 ∈ B := by
++  show 2 ∈ B
++  show 2 ∈ B
+   convert (embed ⟨ 2, by grind ⟩).property
+   simp [h_embed]
+ 
+ lemma h4 : 4 ∈ B := by
++  show 4 ∈ B
++  show 4 ∈ B
+   convert (embed ⟨ 4, by grind ⟩).property
+   simp [h_embed]
+ 
+ lemma h8 : 8 ∈ B := by
++  show 8 ∈ B
++  show 8 ∈ B
+   convert (embed ⟨ 8, by grind ⟩).property
+   simp [h_embed]
+ 
+@@ -93,40 +101,92 @@
+   convert this <;> simp [h_embed]
+ 
+ lemma hodd : Odd N := by
++  show Odd N
++  show Odd N
+   rw [hN]
+   grind
+ 
+ lemma card_B : B.card = p + 1 := by
+-  have hnon : NeZero N := by rw [neZero_iff, hN]; grind
++  have hnon : NeZero N := by
++    rw [neZero_iff, hN]
++    grind
+   have := hdiff.card
+   have h1 := Finset.card_le_card_of_injective h_inj
+-  simp at h1
+-  replace : B.card * B.card = p^2 + p + B.card := by grind [hN]
+-  replace : (B.card:ℤ) * B.card = p^2 + p + B.card := by grind
+-  replace : ((B.card:ℤ) - (p + 1)) * (B.card + p) = 0 := by grind
+-  rw [mul_eq_zero] at this
+-  grind
++  have h1' : 4 ≤ B.card := by
++    simpa using h1
++  have this_1 : B.card * B.card = p ^ 2 + p + B.card := by
++    grind [hN]
++  have this_2 : Finset.card (α := ZMod N) B * Finset.card (α := ZMod N) B = p ^ 2 + p + Finset.card (α := ZMod N) B → HMul.hMul (α := ℤ) ↑(Finset.card (α := ZMod N) B) ↑(Finset.card (α := ZMod N) B) = HPow.hPow (α := ℤ) (↑p) 2 + ↑p + ↑(Finset.card (α := ZMod N) B) := by
++    intro this
++    grind
++  have this_3 : HMul.hMul (α := ℤ) ↑(Finset.card (α := ZMod N) B) ↑(Finset.card (α := ZMod N) B) = HPow.hPow (α := ℤ) (↑p) 2 + ↑p + ↑(Finset.card (α := ZMod N) B) → (↑(Finset.card (α := ZMod N) B) - (↑p + 1)) * HAdd.hAdd (α := ℤ) ↑(Finset.card (α := ZMod N) B) ↑p = 0 := by
++    intro this
++    grind
++  have this' : (↑B.card - (↑p + (1 : ℤ))) * (↑B.card + ↑p) = (0 : ℤ) → ↑B.card - (↑p + (1 : ℤ)) = (0 : ℤ) ∨ ↑B.card + ↑p = (0 : ℤ) := by
++    intro this
++    rwa [mul_eq_zero] at this
++  have s : (4 : ℕ) ≤ B.card → ↑B.card - (↑p + (1 : ℤ)) = (0 : ℤ) ∨ ↑B.card + ↑p = (0 : ℤ) → B.card = p + (1 : ℕ) := by
++    intro h1 this
++    grind
++  have s_1 : 4 ≤ Finset.card (α := ZMod N) B → (↑(Finset.card (α := ZMod N) B) - (↑p + 1)) * HAdd.hAdd (α := ℤ) ↑(Finset.card (α := ZMod N) B) ↑p = 0 → Finset.card (α := ZMod N) B = p + 1 := by
++    intro h1 this
++    exact (s h1 (this' this))
++  have s_2 : 4 ≤ Finset.card (α := ZMod N) B → HMul.hMul (α := ℤ) ↑(Finset.card (α := ZMod N) B) ↑(Finset.card (α := ZMod N) B) = HPow.hPow (α := ℤ) (↑p) 2 + ↑p + ↑(Finset.card (α := ZMod N) B) → Finset.card (α := ZMod N) B = p + 1 := by
++    intro h1 this
++    exact (s_1 h1 (this_3 this))
++  have s_3 : 4 ≤ B.card → B.card * B.card = p ^ 2 + p + B.card → B.card = p + 1 := by
++    intro h1 this
++    exact (s_2 h1 (this_2 this))
++  have s_4 : 4 ≤ B.card → B.card = p + 1 := by
++    intro h1
++    exact (s_3 h1 this_1)
++  show B.card = p + 1
++  show B.card = p + 1
++  exact (s_4 h1')
+ 
+ lemma odd_P : Odd p := by
++  have this_1 : p = 2 → B.card = 2 + 1 := by
++    intro this
++    exact this ▸ card_B
++  have h1_1 : Finset.card (α := ℕ) {1, 2, 4, 8} ≤ Finset.card (α := ZMod N) B := by
++    exact Finset.card_le_card_of_injective h_inj
++  have h1' : Finset.card (α := ℕ) {1, 2, 4, 8} ≤ Finset.card (α := ZMod N) B → 4 ≤ Finset.card (α := ZMod N) B := by
++    intro h1
++    simpa using h1
++  have s : B.card = 2 + 1 → 4 ≤ B.card → False := by
++    intro this h1
++    grind
++  have s_1 : Finset.card (α := ZMod N) B = 2 + 1 → Finset.card (α := ℕ) {1, 2, 4, 8} ≤ Finset.card (α := ZMod N) B → False := by
++    intro this h1
++    exact (s this (h1' h1))
++  have s_2 : B.card = 2 + 1 → False := by
++    intro this
++    exact (s_1 this h1_1)
++  show Odd p
++  show Odd p
+   apply Nat.Prime.odd_of_ne_two hp
+   by_contra!
+-  replace := this ▸ card_B
+-  have h1 := Finset.card_le_card_of_injective h_inj
+-  simp at h1
+-  grind
++  exact (s_2 (this_1 this))
+ 
+ lemma heven : Even B.card := by
++  show Even B.card
++  show Even B.card
+   rw [card_B]
+   grind [odd_P]
+ 
+ lemma mul_two_inj {x y: ZMod N} (h: 2 * x = 2 * y) : x = y := by
++  show x = y
++  show x = y
+   apply IsUnit.mul_left_cancel _ h
+   convert (ZMod.isUnit_prime_iff_not_dvd (n := N) Nat.prime_two).mpr _
+   exact Odd.not_two_dvd_nat hodd
+ 
+ lemma diff_uniq {a b c d:B} (ha: a ≠ b) (hsub: a.val-b.val = c.val-d.val) : a=c ∧ b=d := by
+   have := hdiff (a-b) (by grind)
+-  replace : (⟨ a, b ⟩: B × B) = ⟨ c, d ⟩ := by apply this.unique <;> grind
++  replace : (⟨ a, b ⟩: B × B) = ⟨ c, d ⟩ := by
++    apply this.unique <;> grind
++  show a = c ∧ b = d
++  show a = c ∧ b = d
+   grind
+ 
+ /--
+@@ -146,15 +206,38 @@
+     (hdiff (a-b.val) (by grind)).choose.2
+ 
+ lemma f_def {a:ZMod N} (ha: a ∉ B) (b:B) : a - b = f ha b - g ha b := by
++  show a - ↑b = ↑(f ha b) - ↑(g ha b)
++  show a - ↑b = ↑(f ha b) - ↑(g ha b)
+   convert (hdiff (a - b.val) (by grind)).choose_spec.1.symm <;> rfl
+ 
+ lemma f_def' {a:ZMod N} (ha: a ∉ B) (b c d:B) : a - b = c - d ↔ c = f ha b ∧ d = g ha b := by
++  have h' : a - b.val = c.val - d.val → (f ha b).val - (g ha b).val = c.val - d.val := by
++    intro h
++    rwa [f_def ha b] at h
++  have h'_1 : (f ha b).val - (g ha b).val = c.val - d.val → c.val - d.val = (f ha b).val - (g ha b).val := by
++    intro h
++    symm at h
++    exact h
++  have h'_2 : c.val - d.val = (f ha b).val - (g ha b).val → c.val - d.val = a - b.val := by
++    intro h
++    rwa [←f_def ha b] at h
++  have s : ↑c - ↑d = a - ↑b → c ≠ d := by
++    intro h
++    grind
++  have s_1 : c.val - d.val = (f ha b).val - (g ha b).val → c = f ha b ∧ d = g ha b := by
++    intro h
++    apply diff_uniq _ h
++    exact (s (h'_2 h))
++  have s_2 : (f ha b).val - (g ha b).val = c.val - d.val → c = f ha b ∧ d = g ha b := by
++    intro h
++    exact (s_1 (h'_1 h))
++  have s_3 : a - ↑b = ↑c - ↑d → c = f ha b ∧ d = g ha b := by
++    intro h
++    exact (s_2 (h' h))
++  show a - ↑b = ↑c - ↑d ↔ c = f ha b ∧ d = g ha b
++  show a - ↑b = ↑c - ↑d ↔ c = f ha b ∧ d = g ha b
+   constructor
+-  . intro h
+-    rw [f_def ha b] at h; symm at h
+-    apply diff_uniq _ h
+-    rw [←f_def ha b] at h
+-    grind
++  . exact s_3
+   rintro ⟨ rfl, rfl ⟩
+   exact f_def ha b
+ 
+@@ -162,13 +245,19 @@
+ lemma f_inv {a:ZMod N} (ha: a ∉ B) : Function.Involutive (f ha) := by
+   intro b
+   have h1 := f_def ha b
+-  replace h1 : a - (f ha b) = b - (g ha b) := by grind
+-  rw [f_def' ha] at h1
+-  rw [←h1.1]
++  replace h1 : a - (f ha b) = b - (g ha b) := by
++    grind
++  have h1' : b = f ha (f ha b) ∧ g ha b = g ha (f ha b) := by
++    rwa [f_def' ha] at h1
++  show f ha (f ha b) = b
++  show f ha (f ha b) = b
++  rw [←h1'.1]
+ 
+ /-- Fixed points of {lean}`f (a := a)` satisfy {lean}`2 * f ha b = a + g ha b`. -/
+ lemma f_fixed {a:ZMod N} {ha: a ∉ B} {b:B} (hb: f ha b = b): 2 * b.val = a + (g ha b).val := by
+   have := f_def ha b
++  show 2 * ↑b = a + ↑(g ha b)
++  show 2 * ↑b = a + ↑(g ha b)
+   grind
+ 
+ 
+@@ -221,11 +310,20 @@
+   simp_all
+ 
+ lemma two_mul_sub_one_notin {x:B} (hx: x.val ≠ 2) : 2 * (x.val - 1) ∉ B := by
++  have this_1 : ∀ (this : OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) ∈ B), x = ⟨OfNat.ofNat 2 * (x.val - OfNat.ofNat 1), this⟩ ∧ ⟨OfNat.ofNat 2, h2⟩ = x := by
++    intro this
++    exact diff_uniq (a:= x) (b := ⟨ 2,h2 ⟩) (c := ⟨_,this⟩) (d:=x) (by grind) (by grind)
++  have s : ∀ (this_h0 : OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) ∈ B), x = ⟨OfNat.ofNat 2 * (x.val - OfNat.ofNat 1), this_h0⟩ ∧ ⟨OfNat.ofNat 2, h2⟩ = x → False := by
++    intro this_h0 this
++    grind
++  show OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) ∉ B
++  show OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) ∉ B
+   by_contra! this
+-  replace := diff_uniq (a:= x) (b := ⟨ 2,h2 ⟩) (c := ⟨_,this⟩) (d:=x) (by grind) (by grind)
+-  grind
++  exact (s (by assumption) (this_1 this))
+ 
+ lemma first_fixed {x:B} (hx: x.val ≠ 2) : f (two_mul_sub_one_notin hx) x = x := by
++  show f (two_mul_sub_one_notin hx) x = x
++  show f (two_mul_sub_one_notin hx) x = x
+   convert ((f_def' (two_mul_sub_one_notin hx) x x ⟨ 2, h2⟩).mp ?_).1.symm
+   grind
+ 
+@@ -236,56 +334,117 @@
+ noncomputable def d (x:B) := if hx: x.val = 2 then ⟨ 2, h2 ⟩ else g (two_mul_sub_one_notin hx) (second_fixed hx).choose
+ 
+ lemma b_neq {x:B} (hx: x.val ≠ 2) : b x ≠ x := by
++  show b x ≠ x
++  show b x ≠ x
+   simp [b, hx]
+   convert (second_fixed hx).choose_spec.1
+ 
+ lemma bd_ident (x:B) : 2 * (b x).val = 2 * (x.val - 1) + (d x).val := by
+-  by_cases hx: x.val = 2
+-  · simp [b,d,hx]; ring
+-  · simp [b, d, hx]
++  have s : x.val = OfNat.ofNat 2 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + (d x).val := by
++    intro hx
++    simp [b,d,hx]
++    ring
++  have s_1 : ¬x.val = OfNat.ofNat 2 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + (d x).val := by
++    intro hx
++    simp [b, d, hx]
+     convert f_fixed _ using 2
+     convert (second_fixed hx).choose_spec.2
++  show OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + (d x).val
++  show OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + (d x).val
++  by_cases hx: x.val = 2
++  · exact (s hx)
++  · exact (s_1 hx)
+ 
+ lemma d_injective : Function.Injective d := by
+   intro x x' h
+   have h1 := bd_ident x
+   have h2 := bd_ident x'
+-  have h3 : 2 * ((b x).val - b x') = 2 * (x - x') := by grind
++  have h3 : 2 * ((b x).val - b x') = 2 * (x - x') := by
++    grind
+   replace h3 := (mul_two_inj h3).symm
++  have h3_1 : x ≠ x' → x = b x ∧ x' = b x' := by
++    intro this
++    exact diff_uniq this h3
++  have h4_1 : x.val ≠ OfNat.ofNat 2 → b x ≠ x := by
++    exact b_neq (x := x)
++  have h5_1 : x'.val ≠ OfNat.ofNat 2 → b x' ≠ x' := by
++    exact b_neq (x := x')
++  have s : x ≠ x' → x = b x ∧ x' = b x' → (x.val ≠ OfNat.ofNat 2 → b x ≠ x) → (x'.val ≠ OfNat.ofNat 2 → b x' ≠ x') → False := by
++    intro this h3 h4 h5
++    grind
++  have s_1 : x ≠ x' → x = b x ∧ x' = b x' → (x.val ≠ OfNat.ofNat 2 → b x ≠ x) → False := by
++    intro this h3 h4
++    exact (s this h3 h4 h5_1)
++  have s_2 : x ≠ x' → x = b x ∧ x' = b x' → False := by
++    intro this h3
++    exact (s_1 this h3 h4_1)
++  show x = x'
++  show x = x'
+   by_contra! this
+-  replace h3 := diff_uniq this h3
+-  have h4 := b_neq (x := x)
+-  have h5 := b_neq (x := x')
+-  grind
++  exact (s_2 this (h3_1 this))
+ 
+ lemma d_surjective : Function.Surjective d := Finite.surjective_of_injective d_injective
+ 
+ lemma d1_eq_4 : d ⟨ 1, h1 ⟩ = ⟨ 4, h4 ⟩ := by
+   obtain ⟨ x, hx ⟩ := d_surjective ⟨ 4, h4 ⟩
+   have := bd_ident x
+-  simp [hx] at this
+-  replace : 2 * (b x).val = 2 * (x.val + 1) := by grind
+-  replace := mul_two_inj this
+-  convert hx
+-  convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 2, h2 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
+-  . simp; convert h2_ne_1
+-  grind
++  have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 := by
++    simpa [hx] using this
++  have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 1) := by
++    intro this
++    grind
++  have this_2 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 1) → (b x).val = x.val + OfNat.ofNat 1 := by
++    intro this
++    exact mul_two_inj this
++  have s : (⟨2, h2⟩ : ↥B) ≠ ⟨1, h1⟩ := by
++    simp
++    convert h2_ne_1
++  have s_1 : (b x).val = x.val + OfNat.ofNat 1 → d ⟨OfNat.ofNat 1, h1⟩ = ⟨OfNat.ofNat 4, h4⟩ := by
++    intro this
++    convert hx
++    convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 2, h2 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
++    . exact s
++    grind
++  show d ⟨1, h1⟩ = ⟨4, h4⟩
++  show d ⟨1, h1⟩ = ⟨4, h4⟩
++  exact (s_1 (this_2 (this_1 this')))
+ 
+ lemma d1_eq_8 : d ⟨ 1, h1 ⟩ = ⟨ 8, h8 ⟩ := by
+   obtain ⟨ x, hx ⟩ := d_surjective ⟨ 8, h8 ⟩
+   have := bd_ident x
+-  simp [hx] at this
+-  replace : 2 * (b x).val = 2 * (x.val + 3) := by grind
+-  replace := mul_two_inj this
+-  convert hx
+-  convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 4, h4 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
+-  . simp; convert h4_ne_1
+-  grind
++  have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 := by
++    simpa [hx] using this
++  have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 3) := by
++    intro this
++    grind
++  have this_2 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 3) → (b x).val = x.val + OfNat.ofNat 3 := by
++    intro this
++    exact mul_two_inj this
++  have s : (⟨4, h4⟩ : ↥B) ≠ ⟨1, h1⟩ := by
++    simp
++    convert h4_ne_1
++  have s_1 : (b x).val = x.val + OfNat.ofNat 3 → d ⟨OfNat.ofNat 1, h1⟩ = ⟨OfNat.ofNat 8, h8⟩ := by
++    intro this
++    convert hx
++    convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 4, h4 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
++    . exact s
++    grind
++  show d ⟨1, h1⟩ = ⟨8, h8⟩
++  show d ⟨1, h1⟩ = ⟨8, h8⟩
++  exact (s_1 (this_2 (this_1 this')))
+ 
+ lemma contradiction : False := by
+   have := d1_eq_8
+-  rw [d1_eq_4] at this
+-  simp at this
+-  exact h4_ne_8 this
++  have this' : (⟨4, h4⟩ : ↥B) = ⟨8, h8⟩ := by
++    rwa [d1_eq_4] at this
++  have this'_1 : (⟨(4 : ZMod N), h4⟩ : ↥B) = ⟨(8 : ZMod N), h8⟩ → (4 : ZMod N) = (8 : ZMod N) := by
++    intro this
++    simpa using this
++  have s : (⟨4, h4⟩ : ↥B) = ⟨8, h8⟩ → False := by
++    intro this
++    exact h4_ne_8 (this'_1 this)
++  show False
++  show False
++  exact (s this')
+ 
+ end Mainstep

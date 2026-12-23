@@ -1,0 +1,222 @@
+--- a/Analysis/Section_3_1.lean
++++ b/Analysis/Section_3_1.lean
+@@ -136,7 +136,11 @@
+ /-- Axiom 3.1 (Sets are objects, iff lemma). -/
+ @[simp]
+ theorem SetTheory.Set.coe_eq_iff (X Y:Set) : (X: Object) = (Y: Object) ↔  X = Y :=
+-  ⟨ coe_eq, by rintro rfl; rfl ⟩
++  ⟨ coe_eq, by
++               rintro rfl
++               show set_to_object X = set_to_object X
++               show set_to_object X = set_to_object X
++               rfl ⟩
+ 
+ /-- Axiom 3.2 (Equality of sets).  The {attr}`@[ext]` tag allows the {tactic}`ext` tactic to work for sets. -/
+ @[ext]
+@@ -179,9 +183,13 @@
+   contradiction
+ 
+ theorem SetTheory.Set.nonempty_of_inhabited {X:Set} {x:Object} (h:x ∈ X) : X ≠ ∅ := by
++  have h' : X = ∅ → ∀ (x : Object), x ∉ X := by
++    intro h
++    rwa [eq_empty_iff_forall_notMem] at h
++  show X ≠ ∅
++  show X ≠ ∅
+   contrapose! h
+-  rw [eq_empty_iff_forall_notMem] at h
+-  exact h x
++  exact (h' h) x
+ 
+ instance SetTheory.Set.instSingleton : Singleton Object Set where
+   singleton := singleton
+@@ -214,11 +222,14 @@
+ 
+ @[simp]
+ theorem SetTheory.Set.mem_insert (a b: Object) (X: Set) : a ∈ insert b X ↔ a = b ∨ a ∈ X := by
++  show a ∈ insert b X ↔ a = b ∨ a ∈ X
++  show a ∈ insert b X ↔ a = b ∨ a ∈ X
+   simp only [insert, Insert.insert, mem_union, mem_singleton]
+ 
+ /-- Axiom 3.3(b) (pair).  Note: in some applications one may have to cast {lean (type := "Set")}`{a,b}`
+     to {name}`Set`. -/
+-theorem SetTheory.Set.pair_eq (a b:Object) : ({a,b}:Set) = {a} ∪ {b} := by rfl
++theorem SetTheory.Set.pair_eq (a b:Object) : ({a,b}:Set) = {a} ∪ {b} := by
++                                                                           rfl
+ 
+ /-- Axiom 3.3(b) (pair).  Note: in some applications one may have to cast {lean (type := "Set")}`{a,b}`
+     to {name}`Set`. -/
+@@ -321,7 +332,9 @@
+ /-- Example 3.1.10 -/
+ theorem SetTheory.Set.pair_union_pair (a b c:Object) :
+     ({a,b}:Set) ∪ {b,c} = {a,b,c} := by
+-  ext; simp only [mem_union, mem_pair, mem_triple]; tauto
++  ext
++  simp only [mem_union, mem_pair, mem_triple]
++  tauto
+ 
+ /-- Definition 3.1.14 (Subset). -/
+ instance SetTheory.Set.instSubset : HasSubset Set where
+@@ -340,9 +353,15 @@
+ /-- Now we can use {kw (of := «term_⊂_»)}`⊂` for a strict subset relationship between two {name}`Set`s. -/
+ example (X Y: Set) : X ⊂ Y ↔ X ⊆ Y ∧ X ≠ Y := by rfl
+ 
+-theorem SetTheory.Set.subset_def (X Y:Set) : X ⊆ Y ↔ ∀ x, x ∈ X → x ∈ Y := by rfl
+-
+-theorem SetTheory.Set.ssubset_def (X Y:Set) : X ⊂ Y ↔ (X ⊆ Y ∧ X ≠ Y) := by rfl
++theorem SetTheory.Set.subset_def (X Y:Set) : X ⊆ Y ↔ ∀ x, x ∈ X → x ∈ Y := by
++                                                                              show X ⊆ Y ↔ ∀ x ∈ X, x ∈ Y
++                                                                              show X ⊆ Y ↔ ∀ x ∈ X, x ∈ Y
++                                                                              rfl
++
++theorem SetTheory.Set.ssubset_def (X Y:Set) : X ⊂ Y ↔ (X ⊆ Y ∧ X ≠ Y) := by
++                                                                            show X ⊂ Y ↔ X ⊆ Y ∧ X ≠ Y
++                                                                            show X ⊂ Y ↔ X ⊆ Y ∧ X ≠ Y
++                                                                            rfl
+ 
+ /-- Remark 3.1.15 -/
+ theorem SetTheory.Set.subset_congr_left {A A' B:Set} (hAA':A = A') (hAB: A ⊆ B) : A' ⊆ B := by sorry
+@@ -420,7 +439,10 @@
+ def SetTheory.Set.subtype_mk (A:Set) {x:Object} (hx:x ∈ A) : A := ⟨ x, hx ⟩
+ 
+ @[simp]
+-lemma SetTheory.Set.subtype_mk_coe {A:Set} {x:Object} (hx:x ∈ A) : A.subtype_mk hx = x := by rfl
++lemma SetTheory.Set.subtype_mk_coe {A:Set} {x:Object} (hx:x ∈ A) : A.subtype_mk hx = x := by
++                                                                                             show ↑(A.subtype_mk hx) = x
++                                                                                             show ↑(A.subtype_mk hx) = x
++                                                                                             rfl
+ 
+ 
+ abbrev SetTheory.Set.specify (A:Set) (P: A → Prop) : Set := SetTheory.specify A P
+@@ -461,10 +483,19 @@
+ /-- Definition 3.1.22 (Intersections) -/
+ @[simp]
+ theorem SetTheory.Set.mem_inter (x:Object) (X Y:Set) : x ∈ (X ∩ Y) ↔ (x ∈ X ∧ x ∈ Y) := by
++  have h'_1 : x ∈ X ∩ Y → x ∈ X := by
++    intro h
++    exact specification_axiom h
++  have s : x ∈ X ∩ Y → x ∈ X ∧ x ∈ Y := by
++    intro h
++    simp [(h'_1 h)]
++    exact (specification_axiom' _ ⟨ x, (h'_1 h) ⟩).mp h
++  show x ∈ X ∩ Y ↔ x ∈ X ∧ x ∈ Y
++  show x ∈ X ∩ Y ↔ x ∈ X ∧ x ∈ Y
+   constructor
+-  . intro h; have h' := specification_axiom h; simp [h']
+-    exact (specification_axiom' _ ⟨ x, h' ⟩).mp h
+-  intro ⟨ hX, hY ⟩; exact (specification_axiom' (fun x ↦ x.val ∈ Y) ⟨ x,hX⟩).mpr hY
++  . exact s
++  intro ⟨ hX, hY ⟩
++  exact (specification_axiom' (fun x ↦ x.val ∈ Y) ⟨ x,hX⟩).mpr hY
+ 
+ instance SetTheory.Set.instSDiff : SDiff Set where
+   sdiff X Y := X.specify (fun x ↦ x.val ∉ Y)
+@@ -475,10 +506,19 @@
+ /-- Definition 3.1.26 (Difference sets) -/
+ @[simp]
+ theorem SetTheory.Set.mem_sdiff (x:Object) (X Y:Set) : x ∈ (X \ Y) ↔ (x ∈ X ∧ x ∉ Y) := by
++  have h'_1 : x ∈ X \ Y → x ∈ X := by
++    intro h
++    exact specification_axiom h
++  have s : x ∈ X \ Y → x ∈ X ∧ x ∉ Y := by
++    intro h
++    simp [(h'_1 h)]
++    exact (specification_axiom' _ ⟨ x, (h'_1 h) ⟩ ).mp h
++  show x ∈ X \ Y ↔ x ∈ X ∧ x ∉ Y
++  show x ∈ X \ Y ↔ x ∈ X ∧ x ∉ Y
+   constructor
+-  . intro h; have h' := specification_axiom h; simp [h']
+-    exact (specification_axiom' _ ⟨ x, h' ⟩ ).mp h
+-  intro ⟨ hX, hY ⟩; exact (specification_axiom' (fun x ↦ x.val ∉ Y) ⟨ x, hX⟩ ).mpr hY
++  . exact s
++  intro ⟨ hX, hY ⟩
++  exact (specification_axiom' (fun x ↦ x.val ∉ Y) ⟨ x, hX⟩ ).mpr hY
+ 
+ /-- Proposition 3.1.27(d) / Exercise 3.1.6 -/
+ theorem SetTheory.Set.inter_comm (A B:Set) : A ∩ B = B ∩ A := by sorry
+@@ -550,6 +590,8 @@
+ 
+ /-- Definition of disjointness (using the previous instances) -/
+ theorem SetTheory.Set.disjoint_iff (A B:Set) : Disjoint A B ↔ A ∩ B = ∅ := by
++  show Disjoint A B ↔ A ∩ B = ∅
++  show Disjoint A B ↔ A ∩ B = ∅
+   convert _root_.disjoint_iff
+ 
+ abbrev SetTheory.Set.replace (A:Set) {P: A → Object → Prop}
+@@ -618,10 +660,14 @@
+ 
+ @[simp]
+ lemma SetTheory.Object.ofnat_eq'' {n:Nat} : ((n:ℕ):Object) = (n: Object) := by
++  show (DFunLike.coe Set.nat_equiv.symm n).cast = n.val
++  show (DFunLike.coe Set.nat_equiv.symm n).cast = n.val
+   simp [Nat.cast, NatCast.natCast, Equiv.apply_symm_apply]
+ 
+ @[simp]
+ lemma SetTheory.Object.ofnat_eq''' {n:ℕ} {hn} : ((⟨(n:Object), hn⟩: nat): ℕ) = n := by
++  show Set.nat_equiv.symm ⟨↑n, hn⟩ = n
++  show Set.nat_equiv.symm ⟨↑n, hn⟩ = n
+   simp [Nat.cast, NatCast.natCast, Equiv.symm_apply_apply]
+ 
+ lemma SetTheory.Set.nat_coe_eq {n:ℕ} : (n:Nat) = OfNat.ofNat n := rfl
+@@ -652,7 +698,10 @@
+   simp
+ 
+ @[simp]
+-lemma SetTheory.Set.nat_coe_eq_iff {m n : ℕ} : (m:Object) = ofNat(n) ↔ m = n := by exact ofNat_inj' m n
++lemma SetTheory.Set.nat_coe_eq_iff {m n : ℕ} : (m:Object) = ofNat(n) ↔ m = n := by
++                                                                                   show (↑m : Object) = OfNat.ofNat n ↔ m = n
++                                                                                   show (↑m : Object) = OfNat.ofNat n ↔ m = n
++                                                                                   exact ofNat_inj' m n
+ 
+ example (n: ℕ) : (n: Object) = 2 ↔ n = 2 := by
+   simp
+@@ -660,6 +709,8 @@
+ @[simp]
+ theorem SetTheory.Object.natCast_inj (n m:ℕ) :
+     (n : Object) = (m : Object) ↔ n = m := by
++      show (↑n : Object) = (↑m : Object) ↔ n = m
++      show (↑n : Object) = (↑m : Object) ↔ n = m
+       simp [←ofnat_eq, Subtype.val_inj]
+ 
+ @[simp]
+@@ -676,8 +727,11 @@
+ 
+ @[simp]
+ lemma SetTheory.Set.nat_coe_eq_iff' {m: Nat} {n : ℕ} : (m:Object) = (ofNat(n):Object) ↔ (m:ℕ) = ofNat(n) := by
++  show m.val = OfNat.ofNat n ↔ DFunLike.coe nat_equiv.symm m = OfNat.ofNat n
++  show m.val = OfNat.ofNat n ↔ DFunLike.coe nat_equiv.symm m = OfNat.ofNat n
+   constructor <;> intro h <;> rw [show m = n by aesop]
+-  apply nat_equiv_coe_of_coe; rfl
++  apply nat_equiv_coe_of_coe
++  rfl
+ 
+ 
+ /-- Example 3.1.16 (simplified).  -/
+@@ -833,13 +887,25 @@
+ @[simp]
+ theorem SetTheory.Set.coe_inj' (X Y:Set) :
+     (X : _root_.Set Object) = (Y : _root_.Set Object) ↔ X = Y := by
++  have h_1 : {x | x ∈ X} = {x | x ∈ Y} → ∀ (x : Object), (x ∈ {x | x ∈ X}) = (x ∈ {x | x ∈ Y}) := by
++    intro h x
++    exact congr(x ∈ $h)
++  have s : {x | x ∈ X} = {x | x ∈ Y} → X = Y := by
++    intro h
++    apply ext
++    intro x
++    simpa using (h_1 h x)
++  show {x | x ∈ X} = {x | x ∈ Y} ↔ X = Y
++  show {x | x ∈ X} = {x | x ∈ Y} ↔ X = Y
+   constructor
+-  . intro h; apply ext; intro x
+-    replace h := congr(x ∈ $h); simpa using h
+-  rintro rfl; rfl
++  . exact s
++  rintro rfl
++  rfl
+ 
+ /-- Compatibility of the membership operation {kw (of := «term_∈_»)}`∈` -/
+ theorem SetTheory.Set.mem_coe (X:Set) (x:Object) : x ∈ (X : _root_.Set Object) ↔ x ∈ X := by
++  show x ∈ {x | x ∈ X} ↔ x ∈ X
++  show x ∈ {x | x ∈ X} ↔ x ∈ X
+   simp
+ 
+ /-- Compatibility of the emptyset -/

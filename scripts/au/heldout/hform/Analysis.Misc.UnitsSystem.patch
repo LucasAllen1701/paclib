@@ -1,0 +1,458 @@
+--- a/Analysis/Misc/UnitsSystem.lean
++++ b/Analysis/Misc/UnitsSystem.lean
+@@ -55,7 +55,10 @@
+   val : ℝ
+ 
+ theorem Scalar.val_injective (d : Dimensions) : Function.Injective (Scalar.val (d := d)) :=
+-  fun x y h => by aesop
++  fun x y h => by
++                  show x = y
++                  show x = y
++                  aesop
+ 
+ /- One has the option to `work in coordinates` in a given calculation by using `simp [←val_inj]` (or `simp [←cast_eq]` below, if casting is required).  Or one can adopt
+ a `coordinate-free` approach in which any tool directly accessing `val` is avoided.
+@@ -77,14 +80,23 @@
+ 
+ /-- This is a variant of {name}`Scalar.val_inj` that handles casts. -/
+ theorem Scalar.cast_eq {d d':Dimensions} (q: Scalar d) (q': Scalar d') (h: d = d' := by module)
+-  : q.val = q'.val ↔ q = q'.cast h := by aesop
++  : q.val = q'.val ↔ q = q'.cast h := by
++                                         show q.val = q'.val ↔ q = q'.cast h
++                                         show q.val = q'.val ↔ q = q'.cast h
++                                         aesop
+ 
+ theorem Scalar.cast_eq_symm {d d':Dimensions} (q: Scalar d) (q': Scalar d') (h: d = d' := by module)
+-  : q = q'.cast h ↔ q' = q.cast h.symm := by aesop
++  : q = q'.cast h ↔ q' = q.cast h.symm := by
++                                             show q = q'.cast h ↔ q' = q.cast (Eq.symm h)
++                                             show q = q'.cast h ↔ q' = q.cast (Eq.symm h)
++                                             aesop
+ 
+ @[simp]
+ theorem Scalar.cast_val {d d':Dimensions} (q: Scalar d) (h: d' = d := by module)
+-  : (q.cast h).val = q.val := by aesop
++  : (q.cast h).val = q.val := by
++                                 show (q.cast h).val = q.val
++                                 show (q.cast h).val = q.val
++                                 aesop
+ 
+ /-- The existing Mathlib method {name}`AddMonoidAlgebra.single` is perfect for embedding each type of
+ {name}`Scalar` into the formal graded ring {name}`Formal`. -/
+@@ -103,15 +115,20 @@
+ @[simp]
+ theorem Scalar.toFormal_inj {d: Dimensions} (q₁ q₂:Scalar d) :
+   (q₁:Formal) = (q₂:Formal) ↔ q₁ = q₂ := by
++  show q₁.toFormal = q₂.toFormal ↔ q₁ = q₂
++  show q₁.toFormal = q₂.toFormal ↔ q₁ = q₂
+   constructor
+   . simp [toFormal, ←val_inj]
+-  intro h; simp [h]
++  intro h
++  simp [h]
+ 
+ /-- Conveniently, casts from one scalar to another will automatically disappear when moving to
+ {name}`Formal`. -/
+ @[simp]
+ theorem Scalar.toFormal_cast {d d': Dimensions} (q:Scalar d) (h:d' = d := by module) :
+   ((q.cast h):Formal) = (q:Formal) := by
++  show (q.cast h).toFormal = q.toFormal
++  show (q.cast h).toFormal = q.toFormal
+   subst h
+   simp_all only [cast]
+ 
+@@ -124,10 +141,15 @@
+ /-- We will use the {name}`NeZero` class to tag some scalars as non-zero; this becomes relevant when
+ using such scalars as units.  One could also introduce API to tag some scalars as positive, but
+ we currently are not implementing this. -/
+-theorem Scalar.neZero_iff {d:Dimensions} (q:Scalar d) : NeZero q ↔ q.val ≠ 0 := by simp [_root_.neZero_iff, ←val_inj]
++theorem Scalar.neZero_iff {d:Dimensions} (q:Scalar d) : NeZero q ↔ q.val ≠ 0 := by
++                                                                                   show NeZero q ↔ q.val ≠ 0
++                                                                                   show NeZero q ↔ q.val ≠ 0
++                                                                                   simp [_root_.neZero_iff, ←val_inj]
+ 
+ @[simp, norm_cast]
+ theorem Scalar.toFormal_zero {d:Dimensions} : ((0:Scalar d):Formal) = 0 := by
++  show ↑(0 : Scalar d) = (0 : Formal)
++  show ↑(0 : Scalar d) = (0 : Formal)
+   simp only [toFormal, AddMonoidAlgebra.single, val_zero, Finsupp.single_zero]
+   rfl
+ 
+@@ -142,6 +164,8 @@
+ /-- Note how the {tactic}`simp` lemma is in the direction of pushing coercions inward. -/
+ @[simp,norm_cast]
+ theorem Scalar.toFormal_add {d:Dimensions} (q₁ q₂:Scalar d) : ((q₁ + q₂:Scalar d):Formal) = (q₁:Formal) + (q₂:Formal) := by
++  show (q₁ + q₂).toFormal = q₁.toFormal + q₂.toFormal
++  show (q₁ + q₂).toFormal = q₁.toFormal + q₂.toFormal
+   simp only [toFormal, val_add, AddMonoidAlgebra.single_add]
+ 
+ instance Scalar.instNeg {d:Dimensions} : Neg (Scalar d) where
+@@ -151,11 +175,17 @@
+ theorem Scalar.val_neg {d:Dimensions} (q:Scalar d) : (-q).val = -q.val := rfl
+ 
+ instance Scalar.instNeZero_neg {d:Dimensions} (q:Scalar d) [h:NeZero q] : NeZero (-q) := by
+-  rw [neZero_iff] at h ⊢
+-  simp [h]
++  have h' : q.val ≠ 0 := by
++    rwa [neZero_iff] at h
++  show NeZero (-q)
++  show NeZero (-q)
++  rw [neZero_iff] at ⊢
++  simp [h']
+ 
+ @[simp,norm_cast]
+ theorem Scalar.toFormal_neg {d:Dimensions} (q:Scalar d) : ((-q:Scalar d):Formal) = -(q:Formal) := by
++  show (-q).toFormal = -q.toFormal
++  show (-q).toFormal = -q.toFormal
+   simp only [toFormal, val_neg, AddMonoidAlgebra.single_neg]
+ 
+ instance Scalar.instSub {d:Dimensions} : Sub (Scalar d) where
+@@ -166,6 +196,8 @@
+ 
+ @[simp,norm_cast]
+ theorem Scalar.toFormal_sub {d:Dimensions} (q₁ q₂ :Scalar d) : ((q₁ - q₂ :Scalar d):Formal) = (q₁:Formal) - q₂ := by
++  show (q₁ - q₂).toFormal = q₁.toFormal - q₂.toFormal
++  show (q₁ - q₂).toFormal = q₁.toFormal - q₂.toFormal
+   simp only [toFormal, val_sub, AddMonoidAlgebra.single_sub]
+ 
+ instance Scalar.instSMul {α} {d:Dimensions} [SMul α ℝ] : SMul α (Scalar d) where
+@@ -194,10 +226,14 @@
+ theorem Scalar.coe_zero : ((0:ℝ):Scalar 0) = 0 := rfl
+ 
+ theorem Scalar.neZero_coe_iff {r:ℝ} : NeZero (r:Scalar 0) ↔ r ≠ 0 := by
++  show NeZero (ofReal r) ↔ r ≠ OfNat.ofNat 0
++  show NeZero (ofReal r) ↔ r ≠ OfNat.ofNat 0
+   simp [neZero_iff]
+ 
+ @[simp]
+ theorem Scalar.coe_inj {r s:ℝ} : (r:Scalar 0) = (s:Scalar 0) ↔ r = s := by
++  show ofReal r = ofReal s ↔ r = s
++  show ofReal r = ofReal s ↔ r = s
+   simp [ofReal]
+ 
+ @[norm_cast,simp]
+@@ -208,7 +244,10 @@
+ 
+ @[norm_cast,simp]
+ theorem Scalar.coe_sub (r s:ℝ) : ((r-s:ℝ):Scalar 0) = (r:Scalar 0) - (s:Scalar 0) := by
+-  simp [ofReal]; rfl
++  show ofReal (r - s) = ofReal r - ofReal s
++  show ofReal (r - s) = ofReal r - ofReal s
++  simp [ofReal]
++  rfl
+ 
+ /-- It is convenient to view the real numbers as a subring of the {name}`Formal` ring, thus identifying
+ {name}`Scalar` multiplication with ordinary multiplication. -/
+@@ -217,42 +256,61 @@
+ 
+ @[norm_cast,simp]
+ theorem Formal.coe_zero : ((0:ℝ):Formal) = 0 := by
++  show (Scalar.ofReal (OfNat.ofNat 0)).toFormal = OfNat.ofNat 0
++  show (Scalar.ofReal (OfNat.ofNat 0)).toFormal = OfNat.ofNat 0
+   simp
+ 
+ @[norm_cast,simp]
+ theorem Formal.coe_one : ((1:ℝ):Formal) = 1 := by
++  show (Scalar.ofReal (OfNat.ofNat 1)).toFormal = OfNat.ofNat 1
++  show (Scalar.ofReal (OfNat.ofNat 1)).toFormal = OfNat.ofNat 1
+   rfl
+ 
+ @[norm_cast,simp]
+ theorem Formal.coe_nat (n:ℕ) : ((n:ℝ):Formal) = (n:Formal) := by
++  show (Scalar.ofReal n.cast).toFormal = n.cast
++  show (Scalar.ofReal n.cast).toFormal = n.cast
+   rfl
+ 
+ @[norm_cast,simp]
+ theorem Formal.coe_int (n:ℤ) : ((n:ℝ):Formal) = (n:Formal) := by
++  show (Scalar.ofReal n.cast).toFormal = n.cast
++  show (Scalar.ofReal n.cast).toFormal = n.cast
+   rfl
+ 
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_smul {d:Dimensions} (c:ℝ) (q:Scalar d)
+   : ((c • q:Scalar d):Formal) = (c:Formal) * (q:Formal) := by
++  show (c • q).toFormal = (ofReal c).toFormal * q.toFormal
++  show (c • q).toFormal = (ofReal c).toFormal * q.toFormal
+   simp [toFormal, AddMonoidAlgebra.single_mul_single]
+ 
+ 
+ @[simp]
+ theorem Formal.smul_eq_mul (c:ℝ) (x:Formal) : c • x = (c:Formal) * x := by
++  show c • x = ↑↑c * x
++  show c • x = ↑↑c * x
+   ext n
+   simp [Scalar.toFormal]
+ 
+ @[simp]
+ theorem Formal.smul_eq_mul' (c:ℕ) (x:Formal) : c • x = (c:Formal) * x := by
++  show c • x = ↑c * x
++  show c • x = ↑c * x
+   simp
+ 
+ @[simp]
+ theorem Formal.smul_eq_mul'' (c:ℤ) (x:Formal) : c • x = (c:Formal) * x := by
++  show c • x = ↑c * x
++  show c • x = ↑c * x
+   exact zsmul_eq_mul x c
+ 
+ @[norm_cast,simp]
+ theorem Scalar.coe_mul (r s:ℝ) : ((r*s:ℝ):Scalar 0) = r • (s:Scalar 0) := by
+-  ext; simp [ofReal]
++  show ofReal (r * s) = r • ofReal s
++  show ofReal (r * s) = r • ofReal s
++  ext
++  simp [ofReal]
+ 
+ /-- We are finally able to view {lean}`Scalar d` as a vector space over {lean}`ℝ` as promised. -/
+ instance Scalar.instModule {d:Dimensions} : Module ℝ (Scalar d) where
+@@ -264,19 +322,29 @@
+   smul_zero c := by simp [←toFormal_inj]
+ 
+ @[simp]
+-theorem Scalar.val_smul' {d:Dimensions} (c:ℕ) (q:Scalar d) : (c • q).val = c * q.val := by simp [←Nat.cast_smul_eq_nsmul ℝ]
+-
+-@[simp]
+-theorem Scalar.val_smul'' {d:Dimensions} (c:ℤ) (q:Scalar d) : (c • q).val = c * q.val := by simp [←Int.cast_smul_eq_zsmul ℝ]
++theorem Scalar.val_smul' {d:Dimensions} (c:ℕ) (q:Scalar d) : (c • q).val = c * q.val := by
++                                                                                           show (c • q).val = ↑c * q.val
++                                                                                           show (c • q).val = ↑c * q.val
++                                                                                           simp [←Nat.cast_smul_eq_nsmul ℝ]
++
++@[simp]
++theorem Scalar.val_smul'' {d:Dimensions} (c:ℤ) (q:Scalar d) : (c • q).val = c * q.val := by
++                                                                                            show (c • q).val = ↑c * q.val
++                                                                                            show (c • q).val = ↑c * q.val
++                                                                                            simp [←Int.cast_smul_eq_zsmul ℝ]
+ 
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_smul' {d:Dimensions} (c:ℕ) (q:Scalar d)
+   : ((c • q:Scalar d):Formal) = (c:Formal) * (q:Formal) := by
++  show (c • q).toFormal = c.cast * q.toFormal
++  show (c • q).toFormal = c.cast * q.toFormal
+   simp [←Nat.cast_smul_eq_nsmul ℝ]
+ 
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_smul'' {d:Dimensions} (c:ℤ) (q:Scalar d)
+   : ((c • q:Scalar d):Formal) = (c:Formal) * (q:Formal) := by
++  show (c • q).toFormal = c.cast * q.toFormal
++  show (c • q).toFormal = c.cast * q.toFormal
+   simp [←Int.cast_smul_eq_zsmul ℝ]
+ 
+ /-- One can multiply a {lean}`Scalar d₁` and {lean}`Scalar d₂` quantities to obtain a {lean}`Scalar (d₁+d₂)` quantity,
+@@ -291,6 +359,8 @@
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_hMul {d₁ d₂:Dimensions} (q₁:Scalar d₁) (q₂:Scalar d₂) :
+   ((q₁ * q₂:Scalar _):Formal) = (q₁:Formal) * (q₂:Formal) := by
++  show (q₁ * q₂).toFormal = q₁.toFormal * q₂.toFormal
++  show (q₁ * q₂).toFormal = q₁.toFormal * q₂.toFormal
+   simp [toFormal, AddMonoidAlgebra.single_mul_single]
+ 
+ /-- Similarly, one can raise a {lean}`Scalar d` quantity to a natural number power {name}`n` to obtain a {lean}`Scalar (n • d)` quantity.  One could also implement exponentiation to an integer, but I have elected
+@@ -307,6 +377,8 @@
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_pow {d:Dimensions} (q:Scalar d) (n:ℕ) :
+   ((q ** n):Formal) = (q:Formal) ^ n := by
++  show (q**n).toFormal = q.toFormal ^ n
++  show (q**n).toFormal = q.toFormal ^ n
+   simp [toFormal, AddMonoidAlgebra.single_pow]
+ 
+ /-- We cannot use Mathlib's {name}`Inv` class here or the associated {kw (of := «term_⁻¹»)}`⁻¹` notation because {name}`Inv` requires the output to be of the same type as the input. -/
+@@ -317,23 +389,39 @@
+   q.inv.val = q.val⁻¹ := rfl
+ 
+ instance Scalar.instNeg_inv {d:Dimensions} (q:Scalar d) [h: NeZero q] : NeZero q.inv := by
+-  rw [neZero_iff] at h ⊢
+-  simp [h]
++  have h' : q.val ≠ 0 := by
++    rwa [neZero_iff] at h
++  show NeZero q.inv
++  show NeZero q.inv
++  rw [neZero_iff] at ⊢
++  simp [h']
+ 
+ @[simp]
+ theorem Scalar.mul_inv_self {d:Dimensions} (q:Scalar d) [h:NeZero q] : (q:Formal) * (q.inv:Formal) = 1 := by
+   obtain ⟨ v ⟩ := q
+-  simp [neZero_iff] at h
+-  simp [inv, toFormal, AddMonoidAlgebra.single_mul_single,← Formal.coe_one]
+-  congr; field_simp
++  have h' : ¬v = 0 := by
++    simpa [neZero_iff] using h
++  have s : ¬v = 0 → HMul.hMul (α := Formal) ↑{ val := v : Scalar d } ↑(inv { val := v : Scalar d }) = 1 := by
++    intro h
++    simp [inv, toFormal, AddMonoidAlgebra.single_mul_single,← Formal.coe_one]
++    congr
++    field_simp
++  show HMul.hMul (α := Formal) ↑{ val := v : Scalar d } ↑(inv { val := v : Scalar d }) = 1
++  show HMul.hMul (α := Formal) ↑{ val := v : Scalar d } ↑(inv { val := v : Scalar d }) = 1
++  exact (s h')
+ 
+ @[simp]
+ theorem Scalar.inv_mul_self {d:Dimensions} (q:Scalar d) [h:NeZero q] :  (q.inv:Formal) * (q:Formal) = 1 := by
++  show q.inv.toFormal * q.toFormal = OfNat.ofNat 1
++  show q.inv.toFormal * q.toFormal = OfNat.ofNat 1
+   rw [mul_comm, mul_inv_self]
+ 
+ @[simp]
+ theorem Scalar.inv_coe (r:ℝ) :  ((r:Scalar 0).inv:Formal) = ((r⁻¹:ℝ):Scalar 0) := by
+-  rw [←toFormal_cast _ (show 0 = -0 by module)]; congr
++  show (ofReal r).inv.toFormal = (ofReal r⁻¹).toFormal
++  show (ofReal r).inv.toFormal = (ofReal r⁻¹).toFormal
++  rw [←toFormal_cast _ (show 0 = -0 by module)]
++  congr
+ 
+ @[simp]
+ theorem Scalar.mul_inv {d₁ d₂:Dimensions} (q₁:Scalar d₁) (q₂:Scalar d₂) : (q₁ * q₂).inv = ((q₁.inv) * (q₂.inv)).cast := by
+@@ -354,8 +442,11 @@
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_hDiv {d₁ d₂:Dimensions} (q₁:Scalar d₁) (q₂:Scalar d₂) :
+   ((q₁ / q₂:Scalar _):Formal) = (q₁:Formal) * (q₂.inv:Formal) := by
++  show (q₁ / q₂).toFormal = q₁.toFormal * q₂.inv.toFormal
++  show (q₁ / q₂).toFormal = q₁.toFormal * q₂.inv.toFormal
+   simp [toFormal, AddMonoidAlgebra.single_mul_single]
+-  congr; module
++  congr
++  module
+ 
+ noncomputable instance Scalar.instHDiv' {d:Dimensions} : HDiv (Scalar d) ℝ  (Scalar d) where
+   hDiv q r := ⟨q.val / r⟩
+@@ -382,6 +473,8 @@
+ @[norm_cast,simp]
+ theorem Scalar.toFormal_hDiv' {d:Dimensions} (q:Scalar d) (r:ℝ) :
+   ((q / r:Scalar _):Formal) = (q:Formal) * ((r⁻¹:ℝ):Formal) := by
++  show (q / r).toFormal = q.toFormal * (ofReal r⁻¹).toFormal
++  show (q / r).toFormal = q.toFormal * (ofReal r⁻¹).toFormal
+   simp [toFormal, AddMonoidAlgebra.single_mul_single]
+   congr
+ 
+@@ -398,7 +491,10 @@
+   le x y := x.val ≤ y.val
+ 
+ theorem Scalar.val_le {d:Dimensions} (x y:Scalar d) :
+-  x ≤ y ↔ x.val ≤ y.val := by rfl
++  x ≤ y ↔ x.val ≤ y.val := by
++                              show x ≤ y ↔ x.val ≤ y.val
++                              show x ≤ y ↔ x.val ≤ y.val
++                              rfl
+ 
+ noncomputable instance Scalar.instLinearOrder (d:Dimensions) : LinearOrder (Scalar d) where
+   le_refl := by simp [val_le]
+@@ -409,15 +505,28 @@
+   toDecidableLE := Classical.decRel _
+ 
+ theorem Scalar.val_lt {d:Dimensions} (x y:Scalar d) :
+-  x < y ↔ x.val < y.val := by simp only [lt_iff_not_ge, val_le]
++  x < y ↔ x.val < y.val := by
++                              show x < y ↔ x.val < y.val
++                              show x < y ↔ x.val < y.val
++                              simp only [lt_iff_not_ge, val_le]
+ 
+ noncomputable instance Scalar.instPosSMulStrictMono (d:Dimensions) : PosSMulStrictMono ℝ (Scalar d) where
+   smul_lt_smul_of_pos_left {_a} ha {_b₁ _b₂} hb := by
+-    simp only [val_lt, val_smul, smul_eq_mul] at *; exact mul_lt_mul_of_pos_left hb ha
++    have hb' : _b₁.val < _b₂.val := by
++      simpa only [val_lt, val_smul, smul_eq_mul] using hb
++    show _a • _b₁ < _a • _b₂
++    show _a • _b₁ < _a • _b₂
++    simp only [val_lt, val_smul, smul_eq_mul] at ⊢
++    exact mul_lt_mul_of_pos_left hb' ha
+ 
+ noncomputable instance Scalar.instSMulPosStrictMono (d:Dimensions) : SMulPosStrictMono ℝ (Scalar d) where
+   smul_lt_smul_of_pos_right {_b} hb {_a₁ _a₂} ha := by
+-    simp only [val_lt, val_smul, smul_eq_mul] at *; exact mul_lt_mul_of_pos_right ha hb
++    have hb' : val (0 : Scalar d) < _b.val := by
++      simpa only [val_lt, val_smul, smul_eq_mul] using hb
++    show _a₁ • _b < _a₂ • _b
++    show _a₁ • _b < _a₂ • _b
++    simp only [val_lt, val_smul, smul_eq_mul] at ⊢
++    exact mul_lt_mul_of_pos_right ha hb'
+ 
+ noncomputable instance Scalar.instIsStrictOrderedModule (d:Dimensions) : IsStrictOrderedModule ℝ (Scalar d) where
+ 
+@@ -430,30 +539,44 @@
+ theorem StandardUnit.val_eq (d:Dimensions) : (StandardUnit d).val = 1 := rfl
+ 
+ instance StandardUnit.inst_NeZero (d:Dimensions) : NeZero (StandardUnit d) := by
++  show NeZero (StandardUnit d)
++  show NeZero (StandardUnit d)
+   simp [Scalar.neZero_iff]
+ 
+ @[simp]
+ theorem StandardUnit.mul (d₁ d₂:Dimensions) : StandardUnit d₁ * StandardUnit d₂ = StandardUnit (d₁+d₂) := by
++  show StandardUnit d₁ * StandardUnit d₂ = StandardUnit (d₁ + d₂)
++  show StandardUnit d₁ * StandardUnit d₂ = StandardUnit (d₁ + d₂)
+   simp [←Scalar.val_inj]
+ 
+ @[simp]
+ theorem StandardUnit.mul' (d₁ d₂:Dimensions) : (StandardUnit d₁:Formal) * (StandardUnit d₂:Formal) = StandardUnit (d₁+d₂) := by
++  show (StandardUnit d₁).toFormal * (StandardUnit d₂).toFormal = (StandardUnit (d₁ + d₂)).toFormal
++  show (StandardUnit d₁).toFormal * (StandardUnit d₂).toFormal = (StandardUnit (d₁ + d₂)).toFormal
+   rw [←Scalar.toFormal_hMul, mul]
+ 
+ @[simp]
+ theorem StandardUnit.pow (d:Dimensions) (n:ℕ) : StandardUnit d ** n = StandardUnit (n • d) := by
++  show StandardUnit d**n = StandardUnit (n • d)
++  show StandardUnit d**n = StandardUnit (n • d)
+   simp [←Scalar.val_inj]
+ 
+ @[simp]
+ theorem StandardUnit.pow' (d:Dimensions) (n:ℕ) : (StandardUnit d:Formal)^n = StandardUnit (n • d) := by
++  show (StandardUnit d).toFormal ^ n = (StandardUnit (n • d)).toFormal
++  show (StandardUnit d).toFormal ^ n = (StandardUnit (n • d)).toFormal
+   rw [←Scalar.toFormal_pow, pow]
+ 
+ @[simp]
+ theorem StandardUnit.inv (d:Dimensions) : (StandardUnit d).inv = StandardUnit (-d) := by
++  show (StandardUnit d).inv = StandardUnit (-d)
++  show (StandardUnit d).inv = StandardUnit (-d)
+   simp [←Scalar.val_inj]
+ 
+ @[simp]
+ theorem StandardUnit.div (d₁ d₂:Dimensions) : StandardUnit d₁ / StandardUnit d₂ = StandardUnit (d₁-d₂) := by
++  show StandardUnit d₁ / StandardUnit d₂ = StandardUnit (d₁ - d₂)
++  show StandardUnit d₁ / StandardUnit d₂ = StandardUnit (d₁ - d₂)
+   simp [←Scalar.val_inj]
+ 
+ /-- {lean}`unit.in q` is {lean}`q : Scalar d` measured in terms of {lean}`unit : Scalar d`. -/
+@@ -463,18 +586,33 @@
+ theorem Scalar.val_in (d:Dimensions) (unit q:Scalar d) : unit.in q = q.val / unit.val := rfl
+ 
+ theorem Scalar.in_def {d:Dimensions} (unit q:Scalar d) [h: NeZero unit] : q = (unit.in q) • unit := by
+-  simp [neZero_iff] at h
+-  simp [←val_inj]
+-  field_simp
++  have h' : ¬unit.val = 0 := by
++    simpa [neZero_iff] using h
++  have s : ¬unit.val = 0 → q = unit.in q • unit := by
++    intro h
++    simp [←val_inj]
++    field_simp
++  show q = unit.in q • unit
++  show q = unit.in q • unit
++  exact (s h')
+ 
+ @[simp]
+ theorem Scalar.in_smul {d:Dimensions} (c:ℝ) (unit q:Scalar d) : unit.in (c • q) = c * unit.in q := by
+-  simp; ring
++  show unit.in (c • q) = c * unit.in q
++  show unit.in (c • q) = c * unit.in q
++  simp
++  ring
+ 
+ theorem Scalar.in_inj {d:Dimensions} (unit q₁ q₂:Scalar d) [h: NeZero unit] : unit.in q₁ = unit.in q₂ ↔ q₁ = q₂ := by
+-  simp [neZero_iff] at h
+-  simp [←val_inj]
+-  field_simp
++  have h' : ¬unit.val = 0 := by
++    simpa [neZero_iff] using h
++  have s : ¬unit.val = 0 → (unit.in q₁ = unit.in q₂ ↔ q₁ = q₂) := by
++    intro h
++    simp [←val_inj]
++    field_simp
++  show unit.in q₁ = unit.in q₂ ↔ q₁ = q₂
++  show unit.in q₁ = unit.in q₂ ↔ q₁ = q₂
++  exact (s h')
+ 
+ 
+ 

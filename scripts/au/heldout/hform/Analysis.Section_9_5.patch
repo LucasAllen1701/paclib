@@ -1,0 +1,76 @@
+--- a/Analysis/Section_9_5.lean
++++ b/Analysis/Section_9_5.lean
+@@ -31,27 +31,45 @@
+ 
+ theorem right_limit.eq {X: Set ℝ} {f: ℝ → ℝ} {x₀:ℝ} {L:ℝ} (had: AdherentPt x₀ (X ∩ .Ioi x₀))
+   (h: (nhdsWithin x₀ (X ∩ .Ioi x₀)).Tendsto f (nhds L)) : RightLimitExists X f x₀ ∧ right_limit X f x₀ = L := by
+-  have h' : RightLimitExists X f x₀ := by use L
++  have h' : RightLimitExists X f x₀ := by
++    use L
++  have hne_1 : (nhdsWithin x₀ (X ∩ Set.Ioi x₀)).NeBot := by
++    rwa [←mem_closure_iff_nhdsWithin_neBot, closure_def']
++  have s : (nhdsWithin x₀ (X ∩ Set.Ioi x₀)).NeBot → Exists.choose (of_eq_true (eq_true h')) = L := by
++    intro hne
++    exact tendsto_nhds_unique h'.choose_spec h
++  show RightLimitExists X f x₀ ∧ right_limit X f x₀ = L
++  show RightLimitExists X f x₀ ∧ right_limit X f x₀ = L
+   simp [right_limit, h']
+-  have hne : (nhdsWithin x₀ (X ∩ .Ioi x₀)).NeBot := by
+-    rwa [←mem_closure_iff_nhdsWithin_neBot, closure_def']
+-  exact tendsto_nhds_unique h'.choose_spec h
++  exact (s hne_1)
+ 
+ theorem left_limit.eq {X: Set ℝ} {f: ℝ → ℝ} {x₀:ℝ} {L:ℝ} (had: AdherentPt x₀ (X ∩ .Iio x₀))
+   (h: (nhdsWithin x₀ (X ∩ .Iio x₀)).Tendsto f (nhds L)) : LeftLimitExists X f x₀ ∧ left_limit X f x₀ = L := by
+-  have h' : LeftLimitExists X f x₀ := by use L
++  have h' : LeftLimitExists X f x₀ := by
++    use L
++  have hne_1 : (nhdsWithin x₀ (X ∩ Set.Iio x₀)).NeBot := by
++    rwa [←mem_closure_iff_nhdsWithin_neBot, closure_def']
++  have s : (nhdsWithin x₀ (X ∩ Set.Iio x₀)).NeBot → Exists.choose (of_eq_true (eq_true h')) = L := by
++    intro hne
++    exact tendsto_nhds_unique h'.choose_spec h
++  show LeftLimitExists X f x₀ ∧ left_limit X f x₀ = L
++  show LeftLimitExists X f x₀ ∧ left_limit X f x₀ = L
+   simp [left_limit, h']
+-  have hne : (nhdsWithin x₀ (X ∩ .Iio x₀)).NeBot := by
+-    rwa [←mem_closure_iff_nhdsWithin_neBot, closure_def']
+-  exact tendsto_nhds_unique h'.choose_spec h
++  exact (s hne_1)
+ 
+ theorem right_limit.eq' {X: Set ℝ} {f: ℝ → ℝ} {x₀:ℝ} (h: RightLimitExists X f x₀) :
+   (nhdsWithin x₀ (X ∩ .Ioi x₀)).Tendsto f (nhds (right_limit X f x₀)) := by
+-  simp [right_limit, h]; exact h.choose_spec
++  show Filter.Tendsto f (nhdsWithin x₀ (X ∩ Set.Ioi x₀)) (nhds (right_limit X f x₀))
++  show Filter.Tendsto f (nhdsWithin x₀ (X ∩ Set.Ioi x₀)) (nhds (right_limit X f x₀))
++  simp [right_limit, h]
++  exact h.choose_spec
+ 
+ theorem left_limit.eq' {X: Set ℝ} {f: ℝ → ℝ} {x₀:ℝ} (h: LeftLimitExists X f x₀) :
+   (nhdsWithin x₀ (X ∩ .Iio x₀)).Tendsto f (nhds (left_limit X f x₀)) := by
+-  simp [left_limit, h]; exact h.choose_spec
++  show Filter.Tendsto f (nhdsWithin x₀ (X ∩ Set.Iio x₀)) (nhds (left_limit X f x₀))
++  show Filter.Tendsto f (nhdsWithin x₀ (X ∩ Set.Iio x₀)) (nhds (left_limit X f x₀))
++  simp [left_limit, h]
++  exact h.choose_spec
+ 
+ /-- Example 9.5.2.  The second part of this example is no longer operative as we assign "junk" values to our functions instead of leaving them undefined. -/
+ example : right_limit .univ Real.sign 0 = 1 := by sorry
+@@ -64,6 +82,8 @@
+   (hconv: Filter.atTop.Tendsto a (nhds x₀)) :
+   Filter.atTop.Tendsto (fun n ↦ f (a n)) (nhds (right_limit X f x₀)) := by
+   choose L hL using h
++  show Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds (right_limit X f x₀))
++  show Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds (right_limit X f x₀))
+   apply Convergesto.comp _ ha hconv
+   rwa [Convergesto.iff, (eq had hL).2]
+ 
+@@ -73,6 +93,8 @@
+   (hconv: Filter.atTop.Tendsto a (nhds x₀)) :
+   Filter.atTop.Tendsto (fun n ↦ f (a n)) (nhds (left_limit X f x₀)) := by
+   choose L hL using h
++  show Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds (left_limit X f x₀))
++  show Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds (left_limit X f x₀))
+   apply Convergesto.comp _ ha hconv
+   rwa [Convergesto.iff, (eq had hL).2]
+ 

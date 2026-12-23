@@ -1,0 +1,1400 @@
+--- a/Analysis/MeasureTheory/Section_1_3_4.lean
++++ b/Analysis/MeasureTheory/Section_1_3_4.lean
+@@ -18,59 +18,95 @@
+ def RealAbsolutelyIntegrable {d:ℕ} (f: EuclideanSpace' d → ℝ) : Prop := RealMeasurable f ∧ UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤
+ 
+ lemma ComplexAbsolutelyIntegrable.abs {d:ℕ} (f: EuclideanSpace' d → ℂ) (hf: ComplexAbsolutelyIntegrable f) : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) := by
++  have s : Unsigned (EReal.abs_fun f) := by
++    intro x
++    simp only [EReal.abs_fun]
++    exact EReal.coe_nonneg.mpr (norm_nonneg _)
++  obtain ⟨g, hg_simple, hg_conv⟩ := hf.1
++  have s_1 : ∀ (g : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo g f → PointwiseConvergesTo (fun n => EReal.abs_fun (g n)) (EReal.abs_fun f) := by
++    intro g hg_conv
++    intro x
++    simp only [EReal.abs_fun]
++    exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
++  have s_2 : ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.abs_fun f) := by
++    use fun n => EReal.abs_fun (g n)
++    constructor
++    · intro n
++      exact (hg_simple n).abs
++    · exact (s_1 g hg_conv)
++  have s_3 : UnsignedMeasurable (EReal.abs_fun f) := by
++    constructor
++    · -- Unsigned: ∀ x, EReal.abs_fun f x ≥ 0
++      exact s
++    · -- Exists approximating unsigned simple functions
++      exact s_2
++  show UnsignedAbsolutelyIntegrable (EReal.abs_fun f)
++  show UnsignedAbsolutelyIntegrable (EReal.abs_fun f)
+   constructor
+   · -- UnsignedMeasurable (EReal.abs_fun f)
+-    constructor
+-    · -- Unsigned: ∀ x, EReal.abs_fun f x ≥ 0
+-      intro x
+-      simp only [EReal.abs_fun]
+-      exact EReal.coe_nonneg.mpr (norm_nonneg _)
+-    · -- Exists approximating unsigned simple functions
+-      obtain ⟨g, hg_simple, hg_conv⟩ := hf.1
+-      use fun n => EReal.abs_fun (g n)
+-      constructor
+-      · intro n; exact (hg_simple n).abs
+-      · intro x
+-        simp only [EReal.abs_fun]
+-        exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
++    exact s_3
+   · exact hf.2
+ 
+ lemma RealAbsolutelyIntegrable.abs {d:ℕ} (f: EuclideanSpace' d → ℝ) (hf: RealAbsolutelyIntegrable f) : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) := by
++  have s : Unsigned (EReal.abs_fun f) := by
++    intro x
++    simp only [EReal.abs_fun]
++    exact EReal.coe_nonneg.mpr (norm_nonneg _)
++  obtain ⟨g, hg_simple, hg_conv⟩ := hf.1
++  have s_1 : ∀ (g : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo g f → PointwiseConvergesTo (fun n => EReal.abs_fun (g n)) (EReal.abs_fun f) := by
++    intro g hg_conv
++    intro x
++    simp only [EReal.abs_fun]
++    exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
++  have s_2 : ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.abs_fun f) := by
++    use fun n => EReal.abs_fun (g n)
++    constructor
++    · intro n
++      exact (hg_simple n).abs
++    · exact (s_1 g hg_conv)
++  have s_3 : UnsignedMeasurable (EReal.abs_fun f) := by
++    constructor
++    · exact s
++    · exact s_2
++  show UnsignedAbsolutelyIntegrable (EReal.abs_fun f)
++  show UnsignedAbsolutelyIntegrable (EReal.abs_fun f)
+   constructor
+   · -- UnsignedMeasurable (EReal.abs_fun f)
+-    constructor
+-    · intro x
+-      simp only [EReal.abs_fun]
+-      exact EReal.coe_nonneg.mpr (norm_nonneg _)
+-    · obtain ⟨g, hg_simple, hg_conv⟩ := hf.1
+-      use fun n => EReal.abs_fun (g n)
+-      constructor
+-      · intro n; exact (hg_simple n).abs
+-      · intro x
+-        simp only [EReal.abs_fun]
+-        exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
++    exact s_3
+   · exact hf.2
+ 
+ 
+ 
+ lemma RealAbsolutelyIntegrable.iff {d:ℕ} (f: EuclideanSpace' d → ℝ) : RealAbsolutelyIntegrable f ↔ ComplexAbsolutelyIntegrable (fun x ↦ (f x:ℂ)) := by
+-  constructor
+-  · intro ⟨hf_meas, hf_integ⟩
++  have s : UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun fun x => Complex.ofReal (f x)) < ⊤ := by
++    intro hf_integ
++    convert hf_integ using 2
++    funext x
++    simp only [EReal.abs_fun]
++    congr 1
++    rw [Complex.norm_real, Real.norm_eq_abs]
++  have s_1 : RealAbsolutelyIntegrable f → ComplexAbsolutelyIntegrable fun x => ↑(f x) := by
++    intro ⟨hf_meas, hf_integ⟩
+     constructor
+     · exact RealMeasurable.iff.mp hf_meas
+-    · convert hf_integ using 2
+-      funext x
+-      simp only [EReal.abs_fun]
+-      congr 1
+-      rw [Complex.norm_real, Real.norm_eq_abs]
+-  · intro ⟨hf_meas, hf_integ⟩
++    · exact (s hf_integ)
++  have s_2 : UnsignedLebesgueIntegral (EReal.abs_fun fun x => Complex.ofReal (f x)) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
++    intro hf_integ
++    convert hf_integ using 2
++    funext x
++    simp only [EReal.abs_fun]
++    congr 1
++    rw [Complex.norm_real, Real.norm_eq_abs]
++  have s_3 : (ComplexAbsolutelyIntegrable fun x => ↑(f x)) → RealAbsolutelyIntegrable f := by
++    intro ⟨hf_meas, hf_integ⟩
+     constructor
+     · exact RealMeasurable.iff.mpr hf_meas
+-    · convert hf_integ using 2
+-      funext x
+-      simp only [EReal.abs_fun]
+-      congr 1
+-      rw [Complex.norm_real, Real.norm_eq_abs]
++    · exact (s_2 hf_integ)
++  show RealAbsolutelyIntegrable f ↔ ComplexAbsolutelyIntegrable fun x => ↑(f x)
++  show RealAbsolutelyIntegrable f ↔ ComplexAbsolutelyIntegrable fun x => ↑(f x)
++  constructor
++  · exact s_1
++  · exact s_3
+ 
+ lemma ComplexAbsolutelyIntegrable.re {d:ℕ} (f: EuclideanSpace' d → ℂ) (hf: ComplexAbsolutelyIntegrable f) : RealAbsolutelyIntegrable (Complex.re_fun f) := by
+   have h_re_meas : RealMeasurable (Complex.re_fun f) := ComplexMeasurable.iff.mp hf.1 |>.1
+@@ -129,58 +165,89 @@
+     exact lt_of_le_of_lt h_mono hf.2
+ 
+ lemma ComplexAbsolutelyIntegrable.iff {d:ℕ} (f: EuclideanSpace' d → ℂ) : ComplexAbsolutelyIntegrable f ↔ RealAbsolutelyIntegrable (Complex.re_fun f) ∧ RealAbsolutelyIntegrable (Complex.im_fun f) := by
++  have h_cross_1 : ∀ (x : EuclideanSpace' d), 0 ≤ 2 * |(f x).re| * |(f x).im| := by
++    intro x
++    positivity
++  have s : ∀ (x : EuclideanSpace' d), 0 ≤ 2 * |(f x).re| * |(f x).im| → (f x).re ^ 2 + (f x).im ^ 2 ≤ (|(f x).re| + |(f x).im|) ^ 2 := by
++    intro x h_cross
++    calc (f x).re^2 + (f x).im^2
++        ≤ (f x).re^2 + 2 * |(f x).re| * |(f x).im| + (f x).im^2 := by linarith
++      _ = |(f x).re|^2 + 2 * |(f x).re| * |(f x).im| + |(f x).im|^2 := by rw [sq_abs, sq_abs]
++      _ = (|(f x).re| + |(f x).im|)^2 := by ring
++  have h1_1 : ∀ (x : EuclideanSpace' d), (f x).re ^ 2 + (f x).im ^ 2 ≤ (|(f x).re| + |(f x).im|) ^ 2 := by
++    intro x
++    exact (s x (h_cross_1 x))
++  have h2_1 : ∀ (x : EuclideanSpace' d), 0 ≤ |(f x).re| + |(f x).im| := by
++    intro x
++    positivity
++  have h_bound_1 : ∀ (x : EuclideanSpace' d), EReal.abs_fun f x ≤ (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) x := by
++    exact fun x => by
++      simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
++      apply EReal.coe_le_coe_iff.mpr
++      calc ‖f x‖ = Real.sqrt ((f x).re^2 + (f x).im^2) := Complex.norm_eq_sqrt_sq_add_sq (f x)
++        _ ≤ |((f x).re)| + |(f x).im| := by
++          calc Real.sqrt ((f x).re^2 + (f x).im^2)
++              ≤ Real.sqrt ((|(f x).re| + |(f x).im|)^2) := Real.sqrt_le_sqrt (h1_1 x)
++            _ = |(f x).re| + |(f x).im| := Real.sqrt_sq (h2_1 x)
++        _ = ‖(f x).re‖ + ‖(f x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs]
++  have s_1 : Unsigned (EReal.abs_fun f) := by
++    intro x
++    simp only [EReal.abs_fun]
++    exact EReal.coe_nonneg.mpr (norm_nonneg _)
++  have s_2 : ∀ (g : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo g f → PointwiseConvergesTo (fun n => EReal.abs_fun (g n)) (EReal.abs_fun f) := by
++    intro g hg_conv
++    intro x
++    simp only [EReal.abs_fun]
++    exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
++  have s_3 : ∀ (g : ℕ → EuclideanSpace' d → ℂ), (∀ (n : ℕ), ComplexSimpleFunction (g n)) → PointwiseConvergesTo g f → ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.abs_fun f) := by
++    intro g hg_simple hg_conv
++    use fun n => EReal.abs_fun (g n)
++    constructor
++    · intro n
++      exact (hg_simple n).abs
++    · exact (s_2 g hg_conv)
++  have s_4 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.abs_fun f) := by
++    intro hre him
++    exact match ComplexMeasurable.iff.mpr ⟨hre.1, him.1⟩ with | ⟨g, hg_simple, hg_conv⟩ => (s_3 g hg_simple hg_conv)
++  have s_5 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → UnsignedMeasurable (EReal.abs_fun f) := by
++    intro hre him
++    constructor
++    · exact s_1
++    · exact (s_4 hre him)
++  have h_mono_1 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → (∀ (x : EuclideanSpace' d), EReal.abs_fun f x ≤ (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) x) → UnsignedLebesgueIntegral (EReal.abs_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) := by
++    intro hre him h_bound
++    apply LowerUnsignedLebesgueIntegral.mono
++    · exact (s_5 hre him)
++    · exact hre.abs.1.add him.abs.1
++    · exact AlmostAlways.ofAlways h_bound
++  have h_add_1 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) = UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) := by
++    intro hre him
++    exact LowerUnsignedLebesgueIntegral.add hre.abs.1 him.abs.1
++      (UnsignedMeasurable.add hre.abs.1 him.abs.1)
++  have h_mono' : UnsignedLebesgueIntegral (EReal.abs_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) → UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) = UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) → UnsignedLebesgueIntegral (EReal.abs_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) + UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) := by
++    intro h_mono h_add
++    rwa [h_add] at h_mono
++  have s_6 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → UnsignedLebesgueIntegral (EReal.abs_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
++    intro hre him h_mono
++    calc UnsignedLebesgueIntegral (EReal.abs_fun f)
++        ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) +
++          UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) := (h_mono' h_mono (h_add_1 hre him))
++      _ < ⊤ := EReal.add_lt_top (lt_top_iff_ne_top.mp hre.2) (lt_top_iff_ne_top.mp him.2)
++  have s_7 : RealAbsolutelyIntegrable (Complex.re_fun f) → RealAbsolutelyIntegrable (Complex.im_fun f) → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
++    intro hre him
++    exact (s_6 hre him (h_mono_1 hre him h_bound_1))
++  have s_8 : RealAbsolutelyIntegrable (Complex.re_fun f) ∧ RealAbsolutelyIntegrable (Complex.im_fun f) → ComplexAbsolutelyIntegrable f := by
++    intro ⟨hre, him⟩
++    constructor
++    · exact ComplexMeasurable.iff.mpr ⟨hre.1, him.1⟩
++    · -- Use |f| ≤ |Re(f)| + |Im(f)| to bound the integral
++      exact (s_7 hre him)
++  show ComplexAbsolutelyIntegrable f ↔ RealAbsolutelyIntegrable (Complex.re_fun f) ∧ RealAbsolutelyIntegrable (Complex.im_fun f)
++  show ComplexAbsolutelyIntegrable f ↔ RealAbsolutelyIntegrable (Complex.re_fun f) ∧ RealAbsolutelyIntegrable (Complex.im_fun f)
+   constructor
+   · intro hf
+     exact ⟨ComplexAbsolutelyIntegrable.re f hf, ComplexAbsolutelyIntegrable.im f hf⟩
+-  · intro ⟨hre, him⟩
+-    constructor
+-    · exact ComplexMeasurable.iff.mpr ⟨hre.1, him.1⟩
+-    · -- Use |f| ≤ |Re(f)| + |Im(f)| to bound the integral
+-      have h_bound : ∀ x, EReal.abs_fun f x ≤
+-          (EReal.abs_fun (Complex.re_fun f) + EReal.abs_fun (Complex.im_fun f)) x := fun x => by
+-        simp only [EReal.abs_fun, Complex.re_fun, Complex.im_fun, Pi.add_apply]
+-        apply EReal.coe_le_coe_iff.mpr
+-        calc ‖f x‖ = Real.sqrt ((f x).re^2 + (f x).im^2) := Complex.norm_eq_sqrt_sq_add_sq (f x)
+-          _ ≤ |((f x).re)| + |(f x).im| := by
+-            have h1 : (f x).re^2 + (f x).im^2 ≤ (|(f x).re| + |(f x).im|)^2 := by
+-              have h_cross : 0 ≤ 2 * |(f x).re| * |(f x).im| := by positivity
+-              calc (f x).re^2 + (f x).im^2
+-                  ≤ (f x).re^2 + 2 * |(f x).re| * |(f x).im| + (f x).im^2 := by linarith
+-                _ = |(f x).re|^2 + 2 * |(f x).re| * |(f x).im| + |(f x).im|^2 := by rw [sq_abs, sq_abs]
+-                _ = (|(f x).re| + |(f x).im|)^2 := by ring
+-            have h2 : 0 ≤ |(f x).re| + |(f x).im| := by positivity
+-            calc Real.sqrt ((f x).re^2 + (f x).im^2)
+-                ≤ Real.sqrt ((|(f x).re| + |(f x).im|)^2) := Real.sqrt_le_sqrt h1
+-              _ = |(f x).re| + |(f x).im| := Real.sqrt_sq h2
+-          _ = ‖(f x).re‖ + ‖(f x).im‖ := by rw [Real.norm_eq_abs, Real.norm_eq_abs]
+-      -- Apply monotonicity and additivity of integral
+-      have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun f) ≤
+-                    UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) +
+-                                              EReal.abs_fun (Complex.im_fun f)) := by
+-        apply LowerUnsignedLebesgueIntegral.mono
+-        · constructor
+-          · intro x; simp only [EReal.abs_fun]; exact EReal.coe_nonneg.mpr (norm_nonneg _)
+-          · obtain ⟨g, hg_simple, hg_conv⟩ := ComplexMeasurable.iff.mpr ⟨hre.1, him.1⟩
+-            use fun n => EReal.abs_fun (g n)
+-            constructor
+-            · intro n; exact (hg_simple n).abs
+-            · intro x
+-              simp only [EReal.abs_fun]
+-              exact (continuous_coe_real_ereal.comp continuous_norm).continuousAt.tendsto.comp (hg_conv x)
+-        · exact hre.abs.1.add him.abs.1
+-        · exact AlmostAlways.ofAlways h_bound
+-      -- UnsignedLebesgueIntegral is defined as LowerUnsignedLebesgueIntegral
+-      have h_add : UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f) +
+-                                             EReal.abs_fun (Complex.im_fun f)) =
+-                   UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) +
+-                   UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) := by
+-        exact LowerUnsignedLebesgueIntegral.add hre.abs.1 him.abs.1
+-          (UnsignedMeasurable.add hre.abs.1 him.abs.1)
+-      rw [h_add] at h_mono
+-      calc UnsignedLebesgueIntegral (EReal.abs_fun f)
+-          ≤ UnsignedLebesgueIntegral (EReal.abs_fun (Complex.re_fun f)) +
+-            UnsignedLebesgueIntegral (EReal.abs_fun (Complex.im_fun f)) := h_mono
+-        _ < ⊤ := EReal.add_lt_top (lt_top_iff_ne_top.mp hre.2) (lt_top_iff_ne_top.mp him.2)
++  · exact s_8
+ 
+ noncomputable def UnsignedAbsolutelyIntegrable.integ {d:ℕ} (f: EuclideanSpace' d → EReal) (_: UnsignedAbsolutelyIntegrable f) : ℝ := (UnsignedLebesgueIntegral f).toReal
+ 
+@@ -190,70 +257,102 @@
+ 
+ 
+ lemma RealMeasurable.measurable_pos {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealMeasurable f) : UnsignedMeasurable (EReal.pos_fun f) := by
+-  constructor
+-  · -- Unsigned: ∀ x, EReal.pos_fun f x ≥ 0
++  have s : Unsigned (EReal.pos_fun f) := by
+     intro x
+     simp only [EReal.pos_fun]
+     exact EReal.coe_nonneg.mpr (le_max_right _ _)
++  obtain ⟨g, hg_simple, hg_conv⟩ := hf
++  have hcont_1 : Continuous fun (y : ℝ) => (max y (OfNat.ofNat 0)).toEReal := by
++    exact continuous_coe_real_ereal.comp (continuous_max.comp (continuous_id.prodMk continuous_const))
++  have s_1 : ∀ (g : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo g f → PointwiseConvergesTo (fun n => EReal.pos_fun (g n)) (EReal.pos_fun f) := by
++    intro g hg_conv
++    intro x
++    simp only [EReal.pos_fun]
++    exact hcont_1.continuousAt.tendsto.comp (hg_conv x)
++  have s_2 : ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.pos_fun f) := by
++    use fun n => EReal.pos_fun (g n)
++    constructor
++    · intro n
++      exact (hg_simple n).pos
++    · exact (s_1 g hg_conv)
++  show UnsignedMeasurable (EReal.pos_fun f)
++  show UnsignedMeasurable (EReal.pos_fun f)
++  constructor
++  · -- Unsigned: ∀ x, EReal.pos_fun f x ≥ 0
++    exact s
+   · -- Exists approximating unsigned simple functions
+-    obtain ⟨g, hg_simple, hg_conv⟩ := hf
+-    use fun n => EReal.pos_fun (g n)
+-    constructor
+-    · intro n; exact (hg_simple n).pos
+-    · intro x
+-      simp only [EReal.pos_fun]
+-      have hcont : Continuous (fun y : ℝ => (max y 0).toEReal) :=
+-        continuous_coe_real_ereal.comp (continuous_max.comp (continuous_id.prodMk continuous_const))
+-      exact hcont.continuousAt.tendsto.comp (hg_conv x)
++    exact s_2
+ 
+ lemma RealMeasurable.measurable_neg {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealMeasurable f) : UnsignedMeasurable (EReal.neg_fun f) := by
+-  constructor
+-  · -- Unsigned: ∀ x, EReal.neg_fun f x ≥ 0
++  have s : Unsigned (EReal.neg_fun f) := by
+     intro x
+     simp only [EReal.neg_fun]
+     exact EReal.coe_nonneg.mpr (le_max_right _ _)
++  obtain ⟨g, hg_simple, hg_conv⟩ := hf
++  have hcont_1 : Continuous fun (y : ℝ) => (max (-y) (OfNat.ofNat 0)).toEReal := by
++    exact continuous_coe_real_ereal.comp (continuous_max.comp (continuous_neg.prodMk continuous_const))
++  have s_1 : ∀ (g : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo g f → PointwiseConvergesTo (fun n => EReal.neg_fun (g n)) (EReal.neg_fun f) := by
++    intro g hg_conv
++    intro x
++    simp only [EReal.neg_fun]
++    exact hcont_1.continuousAt.tendsto.comp (hg_conv x)
++  have s_2 : ∃ g, (∀ (n : ℕ), UnsignedSimpleFunction (g n)) ∧ PointwiseConvergesTo g (EReal.neg_fun f) := by
++    use fun n => EReal.neg_fun (g n)
++    constructor
++    · intro n
++      exact (hg_simple n).neg
++    · exact (s_1 g hg_conv)
++  show UnsignedMeasurable (EReal.neg_fun f)
++  show UnsignedMeasurable (EReal.neg_fun f)
++  constructor
++  · -- Unsigned: ∀ x, EReal.neg_fun f x ≥ 0
++    exact s
+   · -- Exists approximating unsigned simple functions
+-    obtain ⟨g, hg_simple, hg_conv⟩ := hf
+-    use fun n => EReal.neg_fun (g n)
+-    constructor
+-    · intro n; exact (hg_simple n).neg
+-    · intro x
+-      simp only [EReal.neg_fun]
+-      have hcont : Continuous (fun y : ℝ => (max (-y) 0).toEReal) :=
+-        continuous_coe_real_ereal.comp (continuous_max.comp (continuous_neg.prodMk continuous_const))
+-      exact hcont.continuousAt.tendsto.comp (hg_conv x)
++    exact s_2
+ 
+ lemma RealAbsolutelyIntegrable.pos {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) : UnsignedAbsolutelyIntegrable (EReal.pos_fun f) := by
+-  constructor
+-  · exact hf.1.measurable_pos
+-  · -- UnsignedLebesgueIntegral (pos_fun f) ≤ UnsignedLebesgueIntegral (abs_fun f) < ⊤
+-    have h_le : ∀ x, EReal.pos_fun f x ≤ EReal.abs_fun f x := fun x => by
++  have h_le_1 : ∀ (x : EuclideanSpace' d), EReal.pos_fun f x ≤ EReal.abs_fun f x := by
++    exact fun x => by
+       simp only [EReal.pos_fun, EReal.abs_fun]
+       apply EReal.coe_le_coe_iff.mpr
+       rw [Real.norm_eq_abs, max_le_iff]
+       exact ⟨le_abs_self _, abs_nonneg _⟩
+-    have h_mono : UnsignedLebesgueIntegral (EReal.pos_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
+-      apply LowerUnsignedLebesgueIntegral.mono
+-      · exact hf.1.measurable_pos
+-      · exact hf.abs.1
+-      · exact AlmostAlways.ofAlways h_le
+-    exact lt_of_le_of_lt h_mono hf.2
++  have h_mono_1 : (∀ (x : EuclideanSpace' d), EReal.pos_fun f x ≤ EReal.abs_fun f x) → UnsignedLebesgueIntegral (EReal.pos_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
++    intro h_le
++    apply LowerUnsignedLebesgueIntegral.mono
++    · exact hf.1.measurable_pos
++    · exact hf.abs.1
++    · exact AlmostAlways.ofAlways h_le
++  have s : UnsignedLebesgueIntegral (EReal.pos_fun f) < ⊤ := by
++    exact lt_of_le_of_lt (h_mono_1 h_le_1) hf.2
++  show UnsignedAbsolutelyIntegrable (EReal.pos_fun f)
++  show UnsignedAbsolutelyIntegrable (EReal.pos_fun f)
++  constructor
++  · exact hf.1.measurable_pos
++  · -- UnsignedLebesgueIntegral (pos_fun f) ≤ UnsignedLebesgueIntegral (abs_fun f) < ⊤
++    exact s
+ 
+ lemma RealAbsolutelyIntegrable.neg {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) : UnsignedAbsolutelyIntegrable (EReal.neg_fun f) := by
+-  constructor
+-  · exact hf.1.measurable_neg
+-  · -- UnsignedLebesgueIntegral (neg_fun f) ≤ UnsignedLebesgueIntegral (abs_fun f) < ⊤
+-    have h_le : ∀ x, EReal.neg_fun f x ≤ EReal.abs_fun f x := fun x => by
++  have h_le_1 : ∀ (x : EuclideanSpace' d), EReal.neg_fun f x ≤ EReal.abs_fun f x := by
++    exact fun x => by
+       simp only [EReal.neg_fun, EReal.abs_fun]
+       apply EReal.coe_le_coe_iff.mpr
+       rw [Real.norm_eq_abs, max_le_iff]
+       exact ⟨neg_le_abs _, abs_nonneg _⟩
+-    have h_mono : UnsignedLebesgueIntegral (EReal.neg_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
+-      apply LowerUnsignedLebesgueIntegral.mono
+-      · exact hf.1.measurable_neg
+-      · exact hf.abs.1
+-      · exact AlmostAlways.ofAlways h_le
+-    exact lt_of_le_of_lt h_mono hf.2
++  have h_mono_1 : (∀ (x : EuclideanSpace' d), EReal.neg_fun f x ≤ EReal.abs_fun f x) → UnsignedLebesgueIntegral (EReal.neg_fun f) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) := by
++    intro h_le
++    apply LowerUnsignedLebesgueIntegral.mono
++    · exact hf.1.measurable_neg
++    · exact hf.abs.1
++    · exact AlmostAlways.ofAlways h_le
++  have s : UnsignedLebesgueIntegral (EReal.neg_fun f) < ⊤ := by
++    exact lt_of_le_of_lt (h_mono_1 h_le_1) hf.2
++  show UnsignedAbsolutelyIntegrable (EReal.neg_fun f)
++  show UnsignedAbsolutelyIntegrable (EReal.neg_fun f)
++  constructor
++  · exact hf.1.measurable_neg
++  · -- UnsignedLebesgueIntegral (neg_fun f) ≤ UnsignedLebesgueIntegral (abs_fun f) < ⊤
++    exact s
+ 
+ noncomputable def RealAbsolutelyIntegrable.integ {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) : ℝ := hf.pos.integ - hf.neg.integ
+ 
+@@ -266,38 +365,56 @@
+ noncomputable def ComplexLebesgueIntegral {d:ℕ} (f: EuclideanSpace' d → ℂ) : ℂ  := if hf: ComplexAbsolutelyIntegrable f then hf.integ else 0
+ 
+ lemma RealSimpleFunction.absolutelyIntegrable_iff' {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) : hf.AbsolutelyIntegrable ↔ RealAbsolutelyIntegrable f := by
+-  constructor
+-  · -- Forward: hf.AbsolutelyIntegrable → RealAbsolutelyIntegrable f
++  have s : hf.AbsolutelyIntegrable → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
++    intro hfi
++    rw [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
++    exact hfi
++  have s_1 : hf.AbsolutelyIntegrable → RealAbsolutelyIntegrable f := by
+     intro hfi
+     constructor
+     · -- RealMeasurable f: use constant sequence
+       exact ⟨fun _ => f, fun _ => hf, fun _ => tendsto_const_nhds⟩
+     · -- UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤
+-      rw [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
+-      exact hfi
+-  · -- Backward: RealAbsolutelyIntegrable f → hf.AbsolutelyIntegrable
++      exact (s hfi)
++  have s_2 : RealAbsolutelyIntegrable f → hf.AbsolutelyIntegrable := by
+     intro ⟨_, hf_integ⟩
+     rw [RealSimpleFunction.AbsolutelyIntegrable, ← LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
+     exact hf_integ
++  show hf.AbsolutelyIntegrable ↔ RealAbsolutelyIntegrable f
++  show hf.AbsolutelyIntegrable ↔ RealAbsolutelyIntegrable f
++  constructor
++  · -- Forward: hf.AbsolutelyIntegrable → RealAbsolutelyIntegrable f
++    exact s_1
++  · -- Backward: RealAbsolutelyIntegrable f → hf.AbsolutelyIntegrable
++    exact s_2
+ 
+ lemma ComplexSimpleFunction.absolutelyIntegrable_iff' {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) : hf.AbsolutelyIntegrable ↔ ComplexAbsolutelyIntegrable f := by
+-  constructor
+-  · -- Forward: hf.AbsolutelyIntegrable → ComplexAbsolutelyIntegrable f
++  have s : hf.AbsolutelyIntegrable → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
++    intro hfi
++    rw [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
++    exact hfi
++  have s_1 : hf.AbsolutelyIntegrable → ComplexAbsolutelyIntegrable f := by
+     intro hfi
+     constructor
+     · -- ComplexMeasurable f: use constant sequence
+       exact ⟨fun _ => f, fun _ => hf, fun _ => tendsto_const_nhds⟩
+     · -- UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤
+-      rw [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
+-      exact hfi
+-  · -- Backward: ComplexAbsolutelyIntegrable f → hf.AbsolutelyIntegrable
++      exact (s hfi)
++  have s_2 : ComplexAbsolutelyIntegrable f → hf.AbsolutelyIntegrable := by
+     intro ⟨_, hf_integ⟩
+     rw [ComplexSimpleFunction.AbsolutelyIntegrable, ← LowerUnsignedLebesgueIntegral.eq_simpleIntegral hf.abs]
+     exact hf_integ
++  show hf.AbsolutelyIntegrable ↔ ComplexAbsolutelyIntegrable f
++  show hf.AbsolutelyIntegrable ↔ ComplexAbsolutelyIntegrable f
++  constructor
++  · -- Forward: hf.AbsolutelyIntegrable → ComplexAbsolutelyIntegrable f
++    exact s_1
++  · -- Backward: ComplexAbsolutelyIntegrable f → hf.AbsolutelyIntegrable
++    exact s_2
+ 
+ lemma RealSimpleFunction.AbsolutelyIntegrable.integ_eq {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) (hfi: hf.AbsolutelyIntegrable) : hf.integ = (hf.absolutelyIntegrable_iff'.mp hfi).integ := by
+-  -- hf.integ = (hf.pos).integ.toReal - (hf.neg).integ.toReal
+-  -- (hf.absolutelyIntegrable_iff'.mp hfi).integ = (UnsignedLebesgueIntegral (pos_fun f)).toReal - (UnsignedLebesgueIntegral (neg_fun f)).toReal
++  show hf.integ = ((absolutelyIntegrable_iff' hf).mp hfi).integ
++  show hf.integ = ((absolutelyIntegrable_iff' hf).mp hfi).integ
+   simp only [RealSimpleFunction.integ, RealAbsolutelyIntegrable.integ, UnsignedAbsolutelyIntegrable.integ]
+   congr 1
+   · -- (hf.pos).integ.toReal = (UnsignedLebesgueIntegral (pos_fun f)).toReal
+@@ -330,77 +447,115 @@
+     simp only [heq]
+ 
+ theorem RealAbsolutelyIntegrable.add {d:ℕ} {f g: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) (hg: RealAbsolutelyIntegrable g) : RealAbsolutelyIntegrable (f + g) := by
+-  constructor
+-  · exact RealMeasurable.add hf.1 hg.1
+-  · -- Show ∫ |f + g| ≤ ∫ |f| + ∫ |g| < ∞
+-    have h_le : ∀ x, EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x := fun x => by
++  have h_le_1 : ∀ (x : EuclideanSpace' d), EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x := by
++    exact fun x => by
+       simp only [EReal.abs_fun, Pi.add_apply]
+       rw [← EReal.coe_add]
+       exact EReal.coe_le_coe_iff.mpr (norm_add_le (f x) (g x))
+-    have hf_abs := RealAbsolutelyIntegrable.abs f hf
+-    have hg_abs := RealAbsolutelyIntegrable.abs g hg
+-    have hfg_abs_meas : UnsignedMeasurable (EReal.abs_fun (f + g)) := by
+-      constructor
+-      · intro x; simp only [EReal.abs_fun]; exact EReal.coe_nonneg.mpr (norm_nonneg _)
+-      · obtain ⟨gf, hgf_simple, hgf_conv⟩ := hf.1
+-        obtain ⟨gg, hgg_simple, hgg_conv⟩ := hg.1
+-        use fun n => EReal.abs_fun (gf n + gg n)
+-        constructor
+-        · intro n; exact (RealSimpleFunction.add (hgf_simple n) (hgg_simple n)).abs
+-        · intro x
+-          simp only [EReal.abs_fun]
+-          have hcont : Continuous (fun y : ℝ => ‖y‖.toEReal) :=
+-            continuous_coe_real_ereal.comp continuous_norm
+-          have hconv : Filter.Tendsto (fun n => gf n x + gg n x) Filter.atTop (nhds (f x + g x)) :=
+-            Filter.Tendsto.add (hgf_conv x) (hgg_conv x)
+-          exact hcont.continuousAt.tendsto.comp hconv
+-    have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) ≤
+-                  UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) := by
+-      apply LowerUnsignedLebesgueIntegral.mono hfg_abs_meas (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
+-      exact AlmostAlways.ofAlways h_le
+-    have h_add : UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) =
+-                 UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
+-      apply LowerUnsignedLebesgueIntegral.add hf_abs.1 hg_abs.1 (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++  have hf_abs_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) := by
++    exact RealAbsolutelyIntegrable.abs f hf
++  have hg_abs_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun g) := by
++    exact RealAbsolutelyIntegrable.abs g hg
++  have s : Unsigned (EReal.abs_fun (f + g)) := by
++    intro x
++    simp only [EReal.abs_fun]
++    exact EReal.coe_nonneg.mpr (norm_nonneg _)
++  obtain ⟨gf, hgf_simple, hgf_conv⟩ := hf.1
++  obtain ⟨gg, hgg_simple, hgg_conv⟩ := hg.1
++  have hcont_1 : Continuous fun (y : ℝ) => ‖y‖.toEReal := by
++    exact continuous_coe_real_ereal.comp continuous_norm
++  have hconv_1 : ∀ (gf : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo gf f → ∀ (gg : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo gg g → ∀ (x : EuclideanSpace' d), Filter.Tendsto (fun n => gf n x + gg n x) Filter.atTop (nhds (f x + g x)) := by
++    intro gf hgf_conv gg hgg_conv x
++    exact Filter.Tendsto.add (hgf_conv x) (hgg_conv x)
++  have s_1 : ∀ (gf : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo gf f → ∀ (gg : ℕ → EuclideanSpace' d → ℝ), PointwiseConvergesTo gg g → PointwiseConvergesTo (fun n => EReal.abs_fun (gf n + gg n)) (EReal.abs_fun (f + g)) := by
++    intro gf hgf_conv gg hgg_conv
++    intro x
++    simp only [EReal.abs_fun]
++    exact hcont_1.continuousAt.tendsto.comp (hconv_1 gf hgf_conv gg hgg_conv x)
++  have s_2 : ∃ g_1, (∀ (n : ℕ), UnsignedSimpleFunction (g_1 n)) ∧ PointwiseConvergesTo g_1 (EReal.abs_fun (f + g)) := by
++    use fun n => EReal.abs_fun (gf n + gg n)
++    constructor
++    · intro n
++      exact (RealSimpleFunction.add (hgf_simple n) (hgg_simple n)).abs
++    · exact (s_1 gf hgf_conv gg hgg_conv)
++  have hfg_abs_meas_1 : UnsignedMeasurable (EReal.abs_fun (f + g)) := by
++    constructor
++    · exact s
++    · exact s_2
++  have h_mono_1 : (∀ (x : EuclideanSpace' d), EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x) → UnsignedAbsolutelyIntegrable (EReal.abs_fun f) → UnsignedAbsolutelyIntegrable (EReal.abs_fun g) → UnsignedMeasurable (EReal.abs_fun (f + g)) → UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) := by
++    intro h_le hf_abs hg_abs hfg_abs_meas
++    apply LowerUnsignedLebesgueIntegral.mono hfg_abs_meas (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++    exact AlmostAlways.ofAlways h_le
++  have h_add_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) → UnsignedAbsolutelyIntegrable (EReal.abs_fun g) → UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) = UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
++    intro hf_abs hg_abs
++    apply LowerUnsignedLebesgueIntegral.add hf_abs.1 hg_abs.1 (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++  have s_3 : UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) < ⊤ := by
+     calc UnsignedLebesgueIntegral (EReal.abs_fun (f + g))
+         ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
+-          rw [← h_add]; exact h_mono
++          rw [← (h_add_1 hf_abs_1 hg_abs_1)]
++          exact (h_mono_1 h_le_1 hf_abs_1 hg_abs_1 hfg_abs_meas_1)
+       _ < ⊤ := EReal.add_lt_top hf.2.ne_top hg.2.ne_top
++  show RealAbsolutelyIntegrable (f + g)
++  show RealAbsolutelyIntegrable (f + g)
++  constructor
++  · exact RealMeasurable.add hf.1 hg.1
++  · -- Show ∫ |f + g| ≤ ∫ |f| + ∫ |g| < ∞
++    exact s_3
+ 
+ theorem ComplexAbsolutelyIntegrable.add {d:ℕ} {f g: EuclideanSpace' d → ℂ} (hf: ComplexAbsolutelyIntegrable f) (hg: ComplexAbsolutelyIntegrable g) : ComplexAbsolutelyIntegrable (f + g) := by
+-  constructor
+-  · exact ComplexMeasurable.add hf.1 hg.1
+-  · have h_le : ∀ x, EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x := fun x => by
++  have h_le_1 : ∀ (x : EuclideanSpace' d), EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x := by
++    exact fun x => by
+       simp only [EReal.abs_fun, Pi.add_apply]
+       rw [← EReal.coe_add]
+       exact EReal.coe_le_coe_iff.mpr (norm_add_le (f x) (g x))
+-    have hf_abs := ComplexAbsolutelyIntegrable.abs f hf
+-    have hg_abs := ComplexAbsolutelyIntegrable.abs g hg
+-    have hfg_abs_meas : UnsignedMeasurable (EReal.abs_fun (f + g)) := by
+-      constructor
+-      · intro x; simp only [EReal.abs_fun]; exact EReal.coe_nonneg.mpr (norm_nonneg _)
+-      · obtain ⟨gf, hgf_simple, hgf_conv⟩ := hf.1
+-        obtain ⟨gg, hgg_simple, hgg_conv⟩ := hg.1
+-        use fun n => EReal.abs_fun (gf n + gg n)
+-        constructor
+-        · intro n; exact (ComplexSimpleFunction.add (hgf_simple n) (hgg_simple n)).abs
+-        · intro x
+-          simp only [EReal.abs_fun]
+-          have hcont : Continuous (fun y : ℂ => ‖y‖.toEReal) :=
+-            continuous_coe_real_ereal.comp continuous_norm
+-          have hconv : Filter.Tendsto (fun n => gf n x + gg n x) Filter.atTop (nhds (f x + g x)) :=
+-            Filter.Tendsto.add (hgf_conv x) (hgg_conv x)
+-          exact hcont.continuousAt.tendsto.comp hconv
+-    have h_mono : UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) ≤
+-                  UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) := by
+-      apply LowerUnsignedLebesgueIntegral.mono hfg_abs_meas (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
+-      exact AlmostAlways.ofAlways h_le
+-    have h_add : UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) =
+-                 UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
+-      apply LowerUnsignedLebesgueIntegral.add hf_abs.1 hg_abs.1 (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++  have hf_abs_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) := by
++    exact ComplexAbsolutelyIntegrable.abs f hf
++  have hg_abs_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun g) := by
++    exact ComplexAbsolutelyIntegrable.abs g hg
++  have s : Unsigned (EReal.abs_fun (f + g)) := by
++    intro x
++    simp only [EReal.abs_fun]
++    exact EReal.coe_nonneg.mpr (norm_nonneg _)
++  obtain ⟨gf, hgf_simple, hgf_conv⟩ := hf.1
++  obtain ⟨gg, hgg_simple, hgg_conv⟩ := hg.1
++  have hcont_1 : Continuous fun (y : ℂ) => ‖y‖.toEReal := by
++    exact continuous_coe_real_ereal.comp continuous_norm
++  have hconv_1 : ∀ (gf : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo gf f → ∀ (gg : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo gg g → ∀ (x : EuclideanSpace' d), Filter.Tendsto (fun n => gf n x + gg n x) Filter.atTop (nhds (f x + g x)) := by
++    intro gf hgf_conv gg hgg_conv x
++    exact Filter.Tendsto.add (hgf_conv x) (hgg_conv x)
++  have s_1 : ∀ (gf : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo gf f → ∀ (gg : ℕ → EuclideanSpace' d → ℂ), PointwiseConvergesTo gg g → PointwiseConvergesTo (fun n => EReal.abs_fun (gf n + gg n)) (EReal.abs_fun (f + g)) := by
++    intro gf hgf_conv gg hgg_conv
++    intro x
++    simp only [EReal.abs_fun]
++    exact hcont_1.continuousAt.tendsto.comp (hconv_1 gf hgf_conv gg hgg_conv x)
++  have s_2 : ∃ g_1, (∀ (n : ℕ), UnsignedSimpleFunction (g_1 n)) ∧ PointwiseConvergesTo g_1 (EReal.abs_fun (f + g)) := by
++    use fun n => EReal.abs_fun (gf n + gg n)
++    constructor
++    · intro n
++      exact (ComplexSimpleFunction.add (hgf_simple n) (hgg_simple n)).abs
++    · exact (s_1 gf hgf_conv gg hgg_conv)
++  have hfg_abs_meas_1 : UnsignedMeasurable (EReal.abs_fun (f + g)) := by
++    constructor
++    · exact s
++    · exact s_2
++  have h_mono_1 : (∀ (x : EuclideanSpace' d), EReal.abs_fun (f + g) x ≤ (EReal.abs_fun f + EReal.abs_fun g) x) → UnsignedAbsolutelyIntegrable (EReal.abs_fun f) → UnsignedAbsolutelyIntegrable (EReal.abs_fun g) → UnsignedMeasurable (EReal.abs_fun (f + g)) → UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) ≤ UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) := by
++    intro h_le hf_abs hg_abs hfg_abs_meas
++    apply LowerUnsignedLebesgueIntegral.mono hfg_abs_meas (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++    exact AlmostAlways.ofAlways h_le
++  have h_add_1 : UnsignedAbsolutelyIntegrable (EReal.abs_fun f) → UnsignedAbsolutelyIntegrable (EReal.abs_fun g) → UnsignedLebesgueIntegral (EReal.abs_fun f + EReal.abs_fun g) = UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
++    intro hf_abs hg_abs
++    apply LowerUnsignedLebesgueIntegral.add hf_abs.1 hg_abs.1 (UnsignedMeasurable.add hf_abs.1 hg_abs.1)
++  have s_3 : UnsignedLebesgueIntegral (EReal.abs_fun (f + g)) < ⊤ := by
+     calc UnsignedLebesgueIntegral (EReal.abs_fun (f + g))
+         ≤ UnsignedLebesgueIntegral (EReal.abs_fun f) + UnsignedLebesgueIntegral (EReal.abs_fun g) := by
+-          rw [← h_add]; exact h_mono
++          rw [← (h_add_1 hf_abs_1 hg_abs_1)]
++          exact (h_mono_1 h_le_1 hf_abs_1 hg_abs_1 hfg_abs_meas_1)
+       _ < ⊤ := EReal.add_lt_top hf.2.ne_top hg.2.ne_top
++  show ComplexAbsolutelyIntegrable (f + g)
++  show ComplexAbsolutelyIntegrable (f + g)
++  constructor
++  · exact ComplexMeasurable.add hf.1 hg.1
++  · exact s_3
+ 
+ theorem RealAbsolutelyIntegrable.sub {d:ℕ} {f g: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) (hg: RealAbsolutelyIntegrable g) : RealAbsolutelyIntegrable (f - g) := by
+   constructor
+@@ -575,12 +730,20 @@
+       exact Ne.lt_top h_ne_top
+ 
+ theorem RealAbsolutelyIntegrable.of_neg {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealAbsolutelyIntegrable f) : RealAbsolutelyIntegrable (-f) := by
+-  have h : -f = (-1 : ℝ) • f := by funext x; simp [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
++  have h : -f = (-1 : ℝ) • f := by
++    funext x
++    simp [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
++  show RealAbsolutelyIntegrable (-f)
++  show RealAbsolutelyIntegrable (-f)
+   rw [h]
+   exact hf.smul (-1)
+ 
+ theorem ComplexAbsolutelyIntegrable.of_neg {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexAbsolutelyIntegrable f) : ComplexAbsolutelyIntegrable (-f) := by
+-  have h : -f = (-1 : ℂ) • f := by funext x; simp [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
++  have h : -f = (-1 : ℂ) • f := by
++    funext x
++    simp [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
++  show ComplexAbsolutelyIntegrable (-f)
++  show ComplexAbsolutelyIntegrable (-f)
+   rw [h]
+   exact hf.smul (-1)
+ 
+@@ -792,8 +955,11 @@
+ -- Helper: integral of the zero simple function is zero
+ lemma UnsignedSimpleFunction.integ_zero {d:ℕ} :
+     let h_simple : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal) := by
++      show UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal)
++      show UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal)
+       use 0, fun i => Fin.elim0 i, fun i => Fin.elim0 i
+-      exact ⟨fun i => Fin.elim0 i, by funext x; simp [Finset.univ_eq_empty]⟩
++      exact ⟨fun i => Fin.elim0 i, by funext x
++                                      simp [Finset.univ_eq_empty]⟩
+     h_simple.integ = 0 := by
+   -- Use integral_eq with k=0 to compute the integral
+   have h_simple : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal) := by
+@@ -810,17 +976,30 @@
+ -- Helper: integral of unsigned measurable function is nonnegative
+ lemma UnsignedLebesgueIntegral.nonneg {d:ℕ} {f: EuclideanSpace' d → EReal} (hf: UnsignedMeasurable f) :
+     0 ≤ UnsignedLebesgueIntegral f := by
++  have h_simple_1 : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal) := by
++    use 0, fun i => Fin.elim0 i, fun i => Fin.elim0 i
++    exact ⟨fun i => Fin.elim0 i, by funext x
++                                    simp [Finset.univ_eq_empty]⟩
++  have s : ∀ (x : EuclideanSpace' d), (0 : EuclideanSpace' d → EReal) x ≤ f x := by
++    intro x
++    simp only [Pi.zero_apply]
++    exact hf.1 x
++  have this_1 : ∀ (h_simple : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal)), h_simple.integ = (0 : EReal) := by
++    intro h_simple
++    exact UnsignedSimpleFunction.integ_zero
++  have s_1 : ∀ (h_simple : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal)), (0 : EReal) = h_simple.integ := by
++    intro h_simple
++    rw [(this_1 h_simple)]
++  show 0 ≤ UnsignedLebesgueIntegral f
++  show 0 ≤ UnsignedLebesgueIntegral f
+   simp only [UnsignedLebesgueIntegral, LowerUnsignedLebesgueIntegral]
+   apply le_csSup_of_le ⟨⊤, fun _ _ => le_top⟩ _ (le_refl 0)
+   use 0
+-  have h_simple : UnsignedSimpleFunction (0 : EuclideanSpace' d → EReal) := by
+-    use 0, fun i => Fin.elim0 i, fun i => Fin.elim0 i
+-    exact ⟨fun i => Fin.elim0 i, by funext x; simp [Finset.univ_eq_empty]⟩
+-  use h_simple; intro x
+-  constructor
+-  · simp only [Pi.zero_apply]; exact hf.1 x
+-  · have : h_simple.integ = 0 := UnsignedSimpleFunction.integ_zero
+-    rw [this]
++  use h_simple_1
++  intro x
++  constructor
++  · exact (s x)
++  · exact (s_1 h_simple_1)
+ 
+ noncomputable instance PreL1.inst_seminormedAddCommGroup {d:ℕ} : SeminormedAddCommGroup (PreL1 d) := {
+   norm F := F.integrable.norm
+@@ -943,47 +1122,65 @@
+ noncomputable def ComplexAbsolutelyIntegrable.toL1 {d:ℕ} {f:EuclideanSpace' d → ℂ} (hf: ComplexAbsolutelyIntegrable f) : L1 d := SeparationQuotient.mk hf.to_PreL1
+ 
+ theorem L1.dist_eq {d:ℕ} (f g: EuclideanSpace' d → ℂ) (hf: ComplexAbsolutelyIntegrable f) (hg: ComplexAbsolutelyIntegrable g) : dist hf.toL1 hg.toL1 = (hf.sub hg).norm := by
++  show dist hf.toL1 hg.toL1 = (ComplexAbsolutelyIntegrable.sub hf hg).norm
++  show dist hf.toL1 hg.toL1 = (ComplexAbsolutelyIntegrable.sub hf hg).norm
+   simp only [ComplexAbsolutelyIntegrable.toL1]
+   rw [SeparationQuotient.dist_mk, dist_eq_norm]
+-  simp only [ComplexAbsolutelyIntegrable.norm, UnsignedAbsolutelyIntegrable.integ, Norm.norm]; rfl
++  simp only [ComplexAbsolutelyIntegrable.norm, UnsignedAbsolutelyIntegrable.integ, Norm.norm]
++  rfl
+ 
+ theorem L1.dist_eq_zero {d:ℕ} (f g: EuclideanSpace' d → ℂ) (hf: ComplexAbsolutelyIntegrable f) (hg: ComplexAbsolutelyIntegrable g) : dist hf.toL1 hg.toL1 = 0 ↔ AlmostEverywhereEqual f g := by
++  have h_finite_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) < ⊤ := by
++    exact (hf.sub hg).2
++  have h_nonneg_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≥ 0 := by
++    exact UnsignedLebesgueIntegral.nonneg (hf.sub hg).abs.1
++  have h_ne_top_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≠ ⊤ := by
++    intro h_finite
++    exact ne_of_lt h_finite
++  have h_nonneg' : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≥ (0 : EReal) → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = ⊥ → ⊥ ≥ (0 : EReal) := by
++    intro h_nonneg h_eq_bot
++    rwa [h_eq_bot] at h_nonneg
++  have h_ne_bot_1 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≥ 0 → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≠ ⊥ := by
++    intro h_nonneg
++    intro h_eq_bot
++    exact not_le.mpr EReal.bot_lt_zero (h_nonneg' h_nonneg h_eq_bot)
++  have h_meas_1 : UnsignedMeasurable (EReal.abs_fun (f - g)) := by
++    exact (hf.sub hg).abs.1
++  have s : ∀ (x : EuclideanSpace' d), ¬‖(f - g) x‖.toEReal = OfNat.ofNat 0 → ¬f x = g x := by
++    intro x
++    intro h hfg
++    apply h
++    simp only [Pi.sub_apply, hfg, sub_self, norm_zero, EReal.coe_zero]
++  have this_1 : ∀ (x : EuclideanSpace' d), ‖(f - g) x‖.toEReal = OfNat.ofNat 0 → ‖(f - g) x‖.toEReal = OfNat.ofNat 0 := by
++    intro x heq
++    exact heq
++  have h_norm_zero_1 : ∀ (x : EuclideanSpace' d), ‖(f - g) x‖.toEReal = OfNat.ofNat 0 → ‖(f - g) x‖ = OfNat.ofNat 0 := by
++    intro x heq
++    exact EReal.coe_eq_zero.mp (this_1 x heq)
++  have s_1 : ∀ (x : EuclideanSpace' d), ¬f x = g x → ¬‖(f - g) x‖.toEReal = OfNat.ofNat 0 := by
++    intro x
++    intro h heq
++    apply h
++    exact sub_eq_zero.mp (norm_eq_zero.mp (h_norm_zero_1 x heq))
++  have h_sets_eq_1 : {x | ¬EReal.abs_fun (f - g) x = 0} = {x | ¬f x = g x} := by
++    ext x
++    simp only [Set.mem_ofPred_eq, EReal.abs_fun]
++    constructor
++    · exact (s x)
++    · exact (s_1 x)
++  have s_2 : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≥ 0 → (UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = 0 ∨ UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = ⊤ ∨ UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = ⊥ ↔ AlmostEverywhereEqual f g) := by
++    intro h_finite h_nonneg
++    simp only [(h_ne_top_1 h_finite), (h_ne_bot_1 h_nonneg), or_false]
++    rw [show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = h_meas_1.integ from rfl]
++    rw [UnsignedLebesgueIntegral.eq_zero_aeZero h_meas_1]
++    unfold AlmostEverywhereEqual AlmostAlways
++    rw [h_sets_eq_1]
++  show dist hf.toL1 hg.toL1 = 0 ↔ AlmostEverywhereEqual f g
++  show dist hf.toL1 hg.toL1 = 0 ↔ AlmostEverywhereEqual f g
+   rw [L1.dist_eq]
+   simp only [ComplexAbsolutelyIntegrable.norm, UnsignedAbsolutelyIntegrable.integ]
+   rw [EReal.toReal_eq_zero_iff]
+-  -- Eliminate ⊤ and ⊥ cases
+-  have h_finite : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) < ⊤ := (hf.sub hg).2
+-  have h_nonneg : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≥ 0 :=
+-    UnsignedLebesgueIntegral.nonneg (hf.sub hg).abs.1
+-  have h_ne_top : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≠ ⊤ := ne_of_lt h_finite
+-  have h_ne_bot : UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) ≠ ⊥ := by
+-    intro h_eq_bot
+-    rw [h_eq_bot] at h_nonneg
+-    exact not_le.mpr EReal.bot_lt_zero h_nonneg
+-  simp only [h_ne_top, h_ne_bot, or_false]
+-  -- Now goal: UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = 0 ↔ AlmostEverywhereEqual f g
+-  have h_meas : UnsignedMeasurable (EReal.abs_fun (f - g)) := (hf.sub hg).abs.1
+-  rw [show UnsignedLebesgueIntegral (EReal.abs_fun (f - g)) = h_meas.integ from rfl]
+-  rw [UnsignedLebesgueIntegral.eq_zero_aeZero h_meas]
+-  -- Goal: AlmostAlways (fun x ↦ EReal.abs_fun (f - g) x = 0) ↔ AlmostEverywhereEqual f g
+-  unfold AlmostEverywhereEqual AlmostAlways
+-  -- Goal: IsNull {x | ¬EReal.abs_fun (f - g) x = 0} ↔ IsNull {x | ¬f x = g x}
+-  -- Show the sets are equal
+-  have h_sets_eq : {x | ¬EReal.abs_fun (f - g) x = 0} = {x | ¬f x = g x} := by
+-    ext x
+-    simp only [Set.mem_ofPred_eq, EReal.abs_fun]
+-    -- Goal: ¬‖(f - g) x‖.toEReal = 0 ↔ ¬f x = g x
+-    constructor
+-    · intro h hfg
+-      apply h
+-      simp only [Pi.sub_apply, hfg, sub_self, norm_zero, EReal.coe_zero]
+-    · intro h heq
+-      apply h
+-      have h_norm_zero : ‖(f - g) x‖ = 0 := by
+-        have : (‖(f - g) x‖ : EReal) = 0 := heq
+-        exact EReal.coe_eq_zero.mp this
+-      exact sub_eq_zero.mp (norm_eq_zero.mp h_norm_zero)
+-  rw [h_sets_eq]
++  exact (s_2 h_finite_1 h_nonneg_1)
+ 
+ /-- Exercise 1.3.19 (Integration is linear) -/
+ noncomputable def L1.integ {d:ℕ} : L1 d →ₗ[ℂ] ℂ := {
+@@ -1051,36 +1248,53 @@
+ -- Helper: |∫f| ≤ ∫|f| for real absolutely integrable functions
+ lemma RealAbsolutelyIntegrable.abs_integ_le {d:ℕ} {f: EuclideanSpace' d → ℝ}
+     (hf: RealAbsolutelyIntegrable f) : |hf.integ| ≤ hf.abs.integ := by
++  have h_pos_nonneg_1 : 0 ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal := by
++    exact EReal.toReal_nonneg (UnsignedLebesgueIntegral.nonneg hf.pos.1)
++  have h_neg_nonneg_1 : 0 ≤ (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := by
++    exact EReal.toReal_nonneg (UnsignedLebesgueIntegral.nonneg hf.neg.1)
++  have h_abs_ineq_1 : 0 ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal → 0 ≤ (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal → |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal| ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal + (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := by
++    intro h_pos_nonneg h_neg_nonneg
++    rw [abs_le]
++    constructor <;> linarith
++  have h_eq_pointwise_1 : ∀ (x : EuclideanSpace' d), EReal.pos_fun f x + EReal.neg_fun f x = EReal.abs_fun f x := by
++    exact fun x => by
++      simp only [EReal.pos_fun, EReal.neg_fun, EReal.abs_fun, ← EReal.coe_add]
++      congr 1
++      rw [max_zero_add_max_neg_zero_eq_abs_self, Real.norm_eq_abs]
++  have h_eq_fun_1 : (∀ (x : EuclideanSpace' d), EReal.pos_fun f x + EReal.neg_fun f x = EReal.abs_fun f x) → EReal.pos_fun f + EReal.neg_fun f = EReal.abs_fun f := by
++    intro h_eq_pointwise
++    exact funext h_eq_pointwise
++  have h_sum_1 : (∀ (x : EuclideanSpace' d), EReal.pos_fun f x + EReal.neg_fun f x = EReal.abs_fun f x) → UnsignedLebesgueIntegral (EReal.pos_fun f) + UnsignedLebesgueIntegral (EReal.neg_fun f) = UnsignedLebesgueIntegral (EReal.abs_fun f) := by
++    intro h_eq_pointwise
++    rw [← (h_eq_fun_1 h_eq_pointwise)]
++    symm
++    apply LowerUnsignedLebesgueIntegral.add hf.pos.1 hf.neg.1
++    rw [(h_eq_fun_1 h_eq_pointwise)]
++    exact hf.abs.1
++  have h_pos_ne_top_1 : UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ := by
++    exact hf.pos.2.ne_top
++  have h_neg_ne_top_1 : UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ := by
++    exact hf.neg.2.ne_top
++  have h_pos_ne_bot_1 : UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ := by
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hf.pos.1))
++  have h_neg_ne_bot_1 : UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ := by
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hf.neg.1))
++  have s : 0 ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal → 0 ≤ (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal → |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal| ≤ (UnsignedLebesgueIntegral (EReal.abs_fun f)).toReal := by
++    intro h_pos_nonneg h_neg_nonneg
++    calc |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal -
++          (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal|
++        ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal +
++          (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := (h_abs_ineq_1 h_pos_nonneg h_neg_nonneg)
++      _ = (UnsignedLebesgueIntegral (EReal.pos_fun f) + UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := by
++          rw [EReal.toReal_add h_pos_ne_top_1 h_pos_ne_bot_1 h_neg_ne_top_1 h_neg_ne_bot_1]
++      _ = (UnsignedLebesgueIntegral (EReal.abs_fun f)).toReal := by rw [(h_sum_1 h_eq_pointwise_1)]
++  have s_1 : 0 ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal → |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal| ≤ (UnsignedLebesgueIntegral (EReal.abs_fun f)).toReal := by
++    intro h_pos_nonneg
++    exact (s h_pos_nonneg h_neg_nonneg_1)
++  show |hf.integ| ≤ UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun f) (abs f hf)
++  show |hf.integ| ≤ UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun f) (abs f hf)
+   simp only [RealAbsolutelyIntegrable.integ, UnsignedAbsolutelyIntegrable.integ]
+-  have h_pos_nonneg := EReal.toReal_nonneg (UnsignedLebesgueIntegral.nonneg hf.pos.1)
+-  have h_neg_nonneg := EReal.toReal_nonneg (UnsignedLebesgueIntegral.nonneg hf.neg.1)
+-  -- |a - b| ≤ a + b when a, b ≥ 0
+-  have h_abs_ineq : |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal -
+-                     (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal| ≤
+-                    (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal +
+-                    (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := by
+-    rw [abs_le]; constructor <;> linarith
+-  -- pos_fun + neg_fun = abs_fun pointwise
+-  have h_eq_pointwise : ∀ x, EReal.pos_fun f x + EReal.neg_fun f x = EReal.abs_fun f x := fun x => by
+-    simp only [EReal.pos_fun, EReal.neg_fun, EReal.abs_fun, ← EReal.coe_add]
+-    congr 1; rw [max_zero_add_max_neg_zero_eq_abs_self, Real.norm_eq_abs]
+-  have h_sum : UnsignedLebesgueIntegral (EReal.pos_fun f) + UnsignedLebesgueIntegral (EReal.neg_fun f) =
+-               UnsignedLebesgueIntegral (EReal.abs_fun f) := by
+-    have h_eq_fun : EReal.pos_fun f + EReal.neg_fun f = EReal.abs_fun f := funext h_eq_pointwise
+-    rw [← h_eq_fun]; symm
+-    apply LowerUnsignedLebesgueIntegral.add hf.pos.1 hf.neg.1
+-    rw [h_eq_fun]; exact hf.abs.1
+-  have h_pos_ne_top := hf.pos.2.ne_top
+-  have h_neg_ne_top := hf.neg.2.ne_top
+-  have h_pos_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hf.pos.1))
+-  have h_neg_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hf.neg.1))
+-  calc |(UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal -
+-        (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal|
+-      ≤ (UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal +
+-        (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := h_abs_ineq
+-    _ = (UnsignedLebesgueIntegral (EReal.pos_fun f) + UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal := by
+-        rw [EReal.toReal_add h_pos_ne_top h_pos_ne_bot h_neg_ne_top h_neg_ne_bot]
+-    _ = (UnsignedLebesgueIntegral (EReal.abs_fun f)).toReal := by rw [h_sum]
++  exact (s_1 h_pos_nonneg_1)
+ 
+ -- Helper: ∫|Re(f)| ≤ ∫|f| for complex absolutely integrable functions
+ lemma ComplexAbsolutelyIntegrable.re_abs_integ_le {d:ℕ} {f: EuclideanSpace' d → ℂ}
+@@ -1098,47 +1312,83 @@
+ lemma Real.pos_neg_add_identity (a b : ℝ) :
+     max (a + b) 0 + max (-a) 0 + max (-b) 0 =
+     max a 0 + max b 0 + max (-(a + b)) 0 := by
+-  rcases le_or_gt a 0 with ha | ha <;> rcases le_or_gt b 0 with hb | hb
+-  · have hab : a + b ≤ 0 := add_nonpos ha hb
+-    rw [max_eq_right hab, max_eq_right ha, max_eq_right hb,
++  have hab_1 : a ≤ 0 → b ≤ 0 → a + b ≤ 0 := by
++    intro ha hb
++    exact add_nonpos ha hb
++  have s : a ≤ 0 → b ≤ 0 → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb
++    rw [max_eq_right (hab_1 ha hb), max_eq_right ha, max_eq_right hb,
+         max_eq_left (neg_nonneg.mpr ha), max_eq_left (neg_nonneg.mpr hb),
++        max_eq_left (neg_nonneg.mpr (hab_1 ha hb))]
++    ring
++  have s_1 : a ≤ 0 → 0 < b → a + b ≤ 0 → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb hab
++    rw [max_eq_right hab, max_eq_right ha, max_eq_left (le_of_lt hb),
++        max_eq_left (neg_nonneg.mpr ha), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
+         max_eq_left (neg_nonneg.mpr hab)]
+     ring
+-  · rcases le_or_gt (a + b) 0 with hab | hab
+-    · rw [max_eq_right hab, max_eq_right ha, max_eq_left (le_of_lt hb),
+-          max_eq_left (neg_nonneg.mpr ha), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
+-          max_eq_left (neg_nonneg.mpr hab)]
+-      ring
+-    · rw [max_eq_left (le_of_lt hab), max_eq_right ha, max_eq_left (le_of_lt hb),
+-          max_eq_left (neg_nonneg.mpr ha), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
+-          max_eq_right (neg_nonpos.mpr (le_of_lt hab))]
+-      ring
+-  · rcases le_or_gt (a + b) 0 with hab | hab
+-    · rw [max_eq_right hab, max_eq_left (le_of_lt ha), max_eq_right hb,
+-          max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_left (neg_nonneg.mpr hb),
+-          max_eq_left (neg_nonneg.mpr hab)]
+-      ring
+-    · rw [max_eq_left (le_of_lt hab), max_eq_left (le_of_lt ha), max_eq_right hb,
+-          max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_left (neg_nonneg.mpr hb),
+-          max_eq_right (neg_nonpos.mpr (le_of_lt hab))]
+-      ring
+-  · have hab : 0 < a + b := add_pos ha hb
+-    rw [max_eq_left (le_of_lt hab), max_eq_left (le_of_lt ha), max_eq_left (le_of_lt hb),
+-        max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
++  have s_2 : a ≤ 0 → 0 < b → 0 < a + b → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb hab
++    rw [max_eq_left (le_of_lt hab), max_eq_right ha, max_eq_left (le_of_lt hb),
++        max_eq_left (neg_nonneg.mpr ha), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
+         max_eq_right (neg_nonpos.mpr (le_of_lt hab))]
+     ring
++  have s_3 : a ≤ 0 → 0 < b → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb
++    rcases le_or_gt (a + b) 0 with hab | hab
++    · exact (s_1 ha hb hab)
++    · exact (s_2 ha hb hab)
++  have s_4 : 0 < a → b ≤ 0 → a + b ≤ 0 → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb hab
++    rw [max_eq_right hab, max_eq_left (le_of_lt ha), max_eq_right hb,
++        max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_left (neg_nonneg.mpr hb),
++        max_eq_left (neg_nonneg.mpr hab)]
++    ring
++  have s_5 : 0 < a → b ≤ 0 → 0 < a + b → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb hab
++    rw [max_eq_left (le_of_lt hab), max_eq_left (le_of_lt ha), max_eq_right hb,
++        max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_left (neg_nonneg.mpr hb),
++        max_eq_right (neg_nonpos.mpr (le_of_lt hab))]
++    ring
++  have s_6 : 0 < a → b ≤ 0 → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb
++    rcases le_or_gt (a + b) 0 with hab | hab
++    · exact (s_4 ha hb hab)
++    · exact (s_5 ha hb hab)
++  have hab_2 : 0 < a → 0 < b → 0 < a + b := by
++    intro ha hb
++    exact add_pos ha hb
++  have s_7 : 0 < a → 0 < b → max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0 := by
++    intro ha hb
++    rw [max_eq_left (le_of_lt (hab_2 ha hb)), max_eq_left (le_of_lt ha), max_eq_left (le_of_lt hb),
++        max_eq_right (neg_nonpos.mpr (le_of_lt ha)), max_eq_right (neg_nonpos.mpr (le_of_lt hb)),
++        max_eq_right (neg_nonpos.mpr (le_of_lt (hab_2 ha hb)))]
++    ring
++  show max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0
++  show max (a + b) 0 + max (-a) 0 + max (-b) 0 = max a 0 + max b 0 + max (-(a + b)) 0
++  rcases le_or_gt a 0 with ha | ha <;> rcases le_or_gt b 0 with hb | hb
++  · exact (s ha hb)
++  · exact (s_3 ha hb)
++  · exact (s_6 ha hb)
++  · exact (s_7 ha hb)
+ 
+ lemma EReal.pos_neg_add_identity {X: Type*} (f g : X → ℝ) :
+     EReal.pos_fun (f + g) + EReal.neg_fun f + EReal.neg_fun g =
+     EReal.pos_fun f + EReal.pos_fun g + EReal.neg_fun (f + g) := by
++  have h_1 : ∀ (x : X), max (f x + g x) 0 + max (-f x) 0 + max (-g x) 0 = max (f x) 0 + max (g x) 0 + max (-(f x + g x)) 0 := by
++    intro x
++    exact Real.pos_neg_add_identity (f x) (g x)
++  show pos_fun (f + g) + neg_fun f + neg_fun g = pos_fun f + pos_fun g + neg_fun (f + g)
++  show pos_fun (f + g) + neg_fun f + neg_fun g = pos_fun f + pos_fun g + neg_fun (f + g)
+   funext x
+   simp only [EReal.pos_fun, EReal.neg_fun, Pi.add_apply]
+-  have h := Real.pos_neg_add_identity (f x) (g x)
+-  simp only [← EReal.coe_add, h]
++  simp only [← EReal.coe_add, (h_1 x)]
+ 
+ -- Key lemmas about pos_fun and neg_fun under scaling
+ lemma EReal.pos_fun_smul_nonneg {X: Type*} (f: X → ℝ) (c: ℝ) (hc: 0 ≤ c) :
+     EReal.pos_fun (c • f) = (c : EReal) • EReal.pos_fun f := by
++  show pos_fun (c • f) = c.toEReal • pos_fun f
++  show pos_fun (c • f) = c.toEReal • pos_fun f
+   funext x
+   simp only [EReal.pos_fun, Pi.smul_apply, smul_eq_mul]
+   congr 1
+@@ -1146,6 +1396,8 @@
+ 
+ lemma EReal.neg_fun_smul_nonneg {X: Type*} (f: X → ℝ) (c: ℝ) (hc: 0 ≤ c) :
+     EReal.neg_fun (c • f) = (c : EReal) • EReal.neg_fun f := by
++  show neg_fun (c • f) = c.toEReal • neg_fun f
++  show neg_fun (c • f) = c.toEReal • neg_fun f
+   funext x
+   simp only [EReal.neg_fun, Pi.smul_apply, smul_eq_mul]
+   congr 1
+@@ -1154,140 +1406,238 @@
+ 
+ lemma EReal.pos_fun_smul_neg {X: Type*} (f: X → ℝ) (c: ℝ) (hc: c < 0) :
+     EReal.pos_fun (c • f) = ((-c) : EReal) • EReal.neg_fun f := by
++  have hnc_1 : 0 ≤ -c := by
++    exact neg_nonneg.mpr (le_of_lt hc)
++  show pos_fun (c • f) = -c.toEReal • neg_fun f
++  show pos_fun (c • f) = -c.toEReal • neg_fun f
+   funext x
+   simp only [EReal.pos_fun, EReal.neg_fun, Pi.smul_apply, smul_eq_mul]
+-  have hnc : 0 ≤ -c := neg_nonneg.mpr (le_of_lt hc)
+   congr 1
+   rw [show c * f x = (-c) * (-f x) from by ring]
+-  rw [← mul_zero (-c), (mul_max_of_nonneg (-f x) 0 hnc).symm, mul_zero]
++  rw [← mul_zero (-c), (mul_max_of_nonneg (-f x) 0 hnc_1).symm, mul_zero]
+ 
+ lemma EReal.neg_fun_smul_neg {X: Type*} (f: X → ℝ) (c: ℝ) (hc: c < 0) :
+     EReal.neg_fun (c • f) = ((-c) : EReal) • EReal.pos_fun f := by
++  have hnc_1 : 0 ≤ -c := by
++    exact neg_nonneg.mpr (le_of_lt hc)
++  show neg_fun (c • f) = -c.toEReal • pos_fun f
++  show neg_fun (c • f) = -c.toEReal • pos_fun f
+   funext x
+   simp only [EReal.pos_fun, EReal.neg_fun, Pi.smul_apply, smul_eq_mul]
+-  have hnc : 0 ≤ -c := neg_nonneg.mpr (le_of_lt hc)
+   congr 1
+   rw [show -(c * f x) = (-c) * f x from by ring]
+-  rw [← mul_zero (-c), (mul_max_of_nonneg (f x) 0 hnc).symm, mul_zero]
++  rw [← mul_zero (-c), (mul_max_of_nonneg (f x) 0 hnc_1).symm, mul_zero]
+ 
+ -- Helper: scalar multiplication linearity for real integral
+ lemma RealAbsolutelyIntegrable.integ_smul' {d:ℕ} {f: EuclideanSpace' d → ℝ}
+     (hf: RealAbsolutelyIntegrable f) (c: ℝ) : (hf.smul c).integ = c * hf.integ := by
++  have h_pos_1 : OfNat.ofNat 0 ≤ c → EReal.pos_fun (c • f) = c.toEReal • EReal.pos_fun f := by
++    intro hc
++    exact EReal.pos_fun_smul_nonneg f c hc
++  have h_neg_1 : OfNat.ofNat 0 ≤ c → EReal.neg_fun (c • f) = c.toEReal • EReal.neg_fun f := by
++    intro hc
++    exact EReal.neg_fun_smul_nonneg f c hc
++  have h_pos_scale_1 : OfNat.ofNat 0 ≤ c → EReal.pos_fun (c • f) = c.toEReal • EReal.pos_fun f → UnsignedLebesgueIntegral (EReal.pos_fun (c • f)) = c.toEReal * UnsignedLebesgueIntegral (EReal.pos_fun f) := by
++    intro hc h_pos
++    simp only [UnsignedLebesgueIntegral, h_pos]
++    exact LowerUnsignedLebesgueIntegral.hom hf.pos.1 hc
++  have h_neg_scale_1 : OfNat.ofNat 0 ≤ c → EReal.neg_fun (c • f) = c.toEReal • EReal.neg_fun f → UnsignedLebesgueIntegral (EReal.neg_fun (c • f)) = c.toEReal * UnsignedLebesgueIntegral (EReal.neg_fun f) := by
++    intro hc h_neg
++    simp only [UnsignedLebesgueIntegral, h_neg]
++    exact LowerUnsignedLebesgueIntegral.hom hf.neg.1 hc
++  have s : 0 ≤ c → (UnsignedLebesgueIntegral (EReal.pos_fun (c • f))).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun (c • f))).toReal = c * ((UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal) := by
++    intro hc
++    rw [(h_pos_scale_1 hc (h_pos_1 hc)), (h_neg_scale_1 hc (h_neg_1 hc)), EReal.toReal_mul, EReal.toReal_mul, EReal.toReal_coe]
++    ring
++  have hc' : ¬0 ≤ c → c < 0 := by
++    intro hc
++    push Not at hc
++    exact hc
++  have h_pos_2 : c < OfNat.ofNat 0 → EReal.pos_fun (c • f) = -c.toEReal • EReal.neg_fun f := by
++    intro hc
++    exact EReal.pos_fun_smul_neg f c hc
++  have h_neg_2 : c < OfNat.ofNat 0 → EReal.neg_fun (c • f) = -c.toEReal • EReal.pos_fun f := by
++    intro hc
++    exact EReal.neg_fun_smul_neg f c hc
++  have hnc_1 : c < 0 → 0 ≤ -c := by
++    intro hc
++    exact neg_nonneg.mpr (le_of_lt hc)
++  have h_pos_scale_2 : EReal.pos_fun (c • f) = -c.toEReal • EReal.neg_fun f → OfNat.ofNat 0 ≤ -c → UnsignedLebesgueIntegral (EReal.pos_fun (c • f)) = -c.toEReal * UnsignedLebesgueIntegral (EReal.neg_fun f) := by
++    intro h_pos hnc
++    simp only [UnsignedLebesgueIntegral, h_pos]
++    exact LowerUnsignedLebesgueIntegral.hom hf.neg.1 hnc
++  have h_neg_scale_2 : EReal.neg_fun (c • f) = -c.toEReal • EReal.pos_fun f → OfNat.ofNat 0 ≤ -c → UnsignedLebesgueIntegral (EReal.neg_fun (c • f)) = -c.toEReal * UnsignedLebesgueIntegral (EReal.pos_fun f) := by
++    intro h_neg hnc
++    simp only [UnsignedLebesgueIntegral, h_neg]
++    exact LowerUnsignedLebesgueIntegral.hom hf.pos.1 hnc
++  have this_1 : -c.toEReal = (-c).toEReal := by
++    exact rfl
++  have s_1 : ¬0 ≤ c → (UnsignedLebesgueIntegral (EReal.pos_fun (c • f))).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun (c • f))).toReal = c * ((UnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (UnsignedLebesgueIntegral (EReal.neg_fun f)).toReal) := by
++    intro hc
++    rw [(h_pos_scale_2 (h_pos_2 (hc' hc)) (hnc_1 (hc' hc))), (h_neg_scale_2 (h_neg_2 (hc' hc)) (hnc_1 (hc' hc)))]
++    simp only [EReal.toReal_mul, this_1, EReal.toReal_coe]
++    ring
++  show (smul hf c).integ = c * hf.integ
++  show (smul hf c).integ = c * hf.integ
+   simp only [RealAbsolutelyIntegrable.integ, UnsignedAbsolutelyIntegrable.integ]
+   by_cases hc : 0 ≤ c
+   · -- Case c ≥ 0
+-    have h_pos : EReal.pos_fun (c • f) = (c : EReal) • EReal.pos_fun f := EReal.pos_fun_smul_nonneg f c hc
+-    have h_neg : EReal.neg_fun (c • f) = (c : EReal) • EReal.neg_fun f := EReal.neg_fun_smul_nonneg f c hc
+-    have h_pos_scale : UnsignedLebesgueIntegral (EReal.pos_fun (c • f)) = c * UnsignedLebesgueIntegral (EReal.pos_fun f) := by
+-      simp only [UnsignedLebesgueIntegral, h_pos]
+-      exact LowerUnsignedLebesgueIntegral.hom hf.pos.1 hc
+-    have h_neg_scale : UnsignedLebesgueIntegral (EReal.neg_fun (c • f)) = c * UnsignedLebesgueIntegral (EReal.neg_fun f) := by
+-      simp only [UnsignedLebesgueIntegral, h_neg]
+-      exact LowerUnsignedLebesgueIntegral.hom hf.neg.1 hc
+-    rw [h_pos_scale, h_neg_scale, EReal.toReal_mul, EReal.toReal_mul, EReal.toReal_coe]
+-    ring
++    exact (s hc)
+   · -- Case c < 0
+-    push Not at hc
+-    have h_pos : EReal.pos_fun (c • f) = ((-c) : EReal) • EReal.neg_fun f := EReal.pos_fun_smul_neg f c hc
+-    have h_neg : EReal.neg_fun (c • f) = ((-c) : EReal) • EReal.pos_fun f := EReal.neg_fun_smul_neg f c hc
+-    have hnc : 0 ≤ -c := neg_nonneg.mpr (le_of_lt hc)
+-    have h_pos_scale : UnsignedLebesgueIntegral (EReal.pos_fun (c • f)) = (-c) * UnsignedLebesgueIntegral (EReal.neg_fun f) := by
+-      simp only [UnsignedLebesgueIntegral, h_pos]
+-      exact LowerUnsignedLebesgueIntegral.hom hf.neg.1 hnc
+-    have h_neg_scale : UnsignedLebesgueIntegral (EReal.neg_fun (c • f)) = (-c) * UnsignedLebesgueIntegral (EReal.pos_fun f) := by
+-      simp only [UnsignedLebesgueIntegral, h_neg]
+-      exact LowerUnsignedLebesgueIntegral.hom hf.pos.1 hnc
+-    rw [h_pos_scale, h_neg_scale]
+-    have : (-↑c : EReal) = ↑(-c) := rfl
+-    simp only [EReal.toReal_mul, this, EReal.toReal_coe]
+-    ring
++    exact (s_1 hc)
+ 
+ -- Helper: addition linearity for real integral
+ lemma RealAbsolutelyIntegrable.integ_add' {d:ℕ} {f g: EuclideanSpace' d → ℝ}
+     (hf: RealAbsolutelyIntegrable f) (hg: RealAbsolutelyIntegrable g) :
+     (hf.add hg).integ = hf.integ + hg.integ := by
++  have h_id_1 : EReal.pos_fun (f + g) + EReal.neg_fun f + EReal.neg_fun g = EReal.pos_fun f + EReal.pos_fun g + EReal.neg_fun (f + g) := by
++    exact EReal.pos_neg_add_identity f g
++  have hpos_fg_1 : UnsignedMeasurable (EReal.pos_fun (f + g)) := by
++    exact (hf.add hg).pos.1
++  have hneg_fg_1 : UnsignedMeasurable (EReal.neg_fun (f + g)) := by
++    exact (hf.add hg).neg.1
++  have hpos_f_1 : UnsignedMeasurable (EReal.pos_fun f) := by
++    exact hf.pos.1
++  have hneg_f_1 : UnsignedMeasurable (EReal.neg_fun f) := by
++    exact hf.neg.1
++  have hpos_g_1 : UnsignedMeasurable (EReal.pos_fun g) := by
++    exact hg.pos.1
++  have hneg_g_1 : UnsignedMeasurable (EReal.neg_fun g) := by
++    exact hg.neg.1
++  have hpos_fg_ne_top_1 : UnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ := by
++    exact (hf.add hg).pos.2.ne_top
++  have hneg_fg_ne_top_1 : UnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ := by
++    exact (hf.add hg).neg.2.ne_top
++  have hpos_f_ne_top_1 : UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ := by
++    exact hf.pos.2.ne_top
++  have hneg_f_ne_top_1 : UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ := by
++    exact hf.neg.2.ne_top
++  have hpos_g_ne_top_1 : UnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ := by
++    exact hg.pos.2.ne_top
++  have hneg_g_ne_top_1 : UnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊤ := by
++    exact hg.neg.2.ne_top
++  have hpos_fg_ne_bot_1 : UnsignedMeasurable (EReal.pos_fun (f + g)) → UnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ := by
++    intro hpos_fg
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_fg))
++  have hneg_fg_ne_bot_1 : UnsignedMeasurable (EReal.neg_fun (f + g)) → UnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ := by
++    intro hneg_fg
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_fg))
++  have hpos_f_ne_bot_1 : UnsignedMeasurable (EReal.pos_fun f) → UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ := by
++    intro hpos_f
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_f))
++  have hneg_f_ne_bot_1 : UnsignedMeasurable (EReal.neg_fun f) → UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ := by
++    intro hneg_f
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_f))
++  have hpos_g_ne_bot_1 : UnsignedMeasurable (EReal.pos_fun g) → UnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ := by
++    intro hpos_g
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_g))
++  have hneg_g_ne_bot_1 : UnsignedMeasurable (EReal.neg_fun g) → UnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊥ := by
++    intro hneg_g
++    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_g))
++  have hpos_fg_ne_top' : UnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ := by
++    intro hpos_fg_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hpos_fg_ne_top
++  have hneg_fg_ne_top' : UnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ := by
++    intro hneg_fg_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hneg_fg_ne_top
++  have hpos_f_ne_top' : UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ := by
++    intro hpos_f_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hpos_f_ne_top
++  have hneg_f_ne_top' : UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ := by
++    intro hneg_f_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hneg_f_ne_top
++  have hpos_g_ne_top' : UnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ := by
++    intro hpos_g_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hpos_g_ne_top
++  have hneg_g_ne_top' : UnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊤ := by
++    intro hneg_g_ne_top
++    simpa only [UnsignedLebesgueIntegral] using hneg_g_ne_top
++  have hpos_fg_ne_bot' : UnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ := by
++    intro hpos_fg_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hpos_fg_ne_bot
++  have hneg_fg_ne_bot' : UnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ := by
++    intro hneg_fg_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hneg_fg_ne_bot
++  have hpos_f_ne_bot' : UnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ := by
++    intro hpos_f_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hpos_f_ne_bot
++  have hneg_f_ne_bot' : UnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ := by
++    intro hneg_f_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hneg_f_ne_bot
++  have hpos_g_ne_bot' : UnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ := by
++    intro hpos_g_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hpos_g_ne_bot
++  have hneg_g_ne_bot' : UnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊥ := by
++    intro hneg_g_ne_bot
++    simpa only [UnsignedLebesgueIntegral] using hneg_g_ne_bot
++  have h_lhs_add1_1 : UnsignedMeasurable (EReal.pos_fun (f + g)) → UnsignedMeasurable (EReal.neg_fun f) → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f) = LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) := by
++    intro hpos_fg hneg_f
++    exact LowerUnsignedLebesgueIntegral.add hpos_fg hneg_f
++                         (UnsignedMeasurable.add hpos_fg hneg_f)
++  have h_lhs_add2_1 : UnsignedMeasurable (EReal.pos_fun (f + g)) → UnsignedMeasurable (EReal.neg_fun f) → UnsignedMeasurable (EReal.neg_fun g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f + EReal.neg_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g) := by
++    intro hpos_fg hneg_f hneg_g
++    exact LowerUnsignedLebesgueIntegral.add
++                         (UnsignedMeasurable.add hpos_fg hneg_f) hneg_g
++                         (UnsignedMeasurable.add (UnsignedMeasurable.add hpos_fg hneg_f) hneg_g)
++  have h_rhs_add1_1 : UnsignedMeasurable (EReal.pos_fun f) → UnsignedMeasurable (EReal.pos_fun g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) := by
++    intro hpos_f hpos_g
++    exact LowerUnsignedLebesgueIntegral.add hpos_f hpos_g
++                         (UnsignedMeasurable.add hpos_f hpos_g)
++  have h_rhs_add2_1 : UnsignedMeasurable (EReal.neg_fun (f + g)) → UnsignedMeasurable (EReal.pos_fun f) → UnsignedMeasurable (EReal.pos_fun g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g + EReal.neg_fun (f + g)) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) := by
++    intro hneg_fg hpos_f hpos_g
++    exact LowerUnsignedLebesgueIntegral.add
++                         (UnsignedMeasurable.add hpos_f hpos_g) hneg_fg
++                         (UnsignedMeasurable.add (UnsignedMeasurable.add hpos_f hpos_g) hneg_fg)
++  have h_integ_eq_1 : EReal.pos_fun (f + g) + EReal.neg_fun f + EReal.neg_fun g = EReal.pos_fun f + EReal.pos_fun g + EReal.neg_fun (f + g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f) = LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f + EReal.neg_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g) + EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) → LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g + EReal.neg_fun (f + g)) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f + EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) := by
++    intro h_id h_lhs_add1 h_lhs_add2 h_rhs_add1 h_rhs_add2
++    rw [← h_lhs_add1, ← h_lhs_add2, ← h_rhs_add1, ← h_rhs_add2, h_id]
++  have h1_1 : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g) = LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal := by
++    intro h_integ_eq
++    rw [h_integ_eq]
++  have hsum1_ne_top_1 : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ := by
++    intro hpos_fg_ne_top hneg_f_ne_top
++    exact EReal.add_ne_top hpos_fg_ne_top hneg_f_ne_top
++  have hsum1_ne_bot_1 : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ := by
++    intro hpos_fg_ne_bot hneg_f_ne_bot
++    exact EReal.add_ne_bot_iff.mpr ⟨hpos_fg_ne_bot, hneg_f_ne_bot⟩
++  have hsum2_ne_top_1 : LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ := by
++    intro hpos_f_ne_top hpos_g_ne_top
++    exact EReal.add_ne_top hpos_f_ne_top hpos_g_ne_top
++  have hsum2_ne_bot_1 : LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ := by
++    intro hpos_f_ne_bot hpos_g_ne_bot
++    exact EReal.add_ne_bot_iff.mpr ⟨hpos_f_ne_bot, hpos_g_ne_bot⟩
++  have h1' : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal := by
++    intro hpos_fg_ne_top hneg_f_ne_top hneg_g_ne_top hpos_fg_ne_bot hneg_f_ne_bot hneg_g_ne_bot h1 hsum1_ne_top hsum1_ne_bot
++    rwa [EReal.toReal_add hsum1_ne_top hsum1_ne_bot hneg_g_ne_top hneg_g_ne_bot, EReal.toReal_add hpos_fg_ne_top hpos_fg_ne_bot hneg_f_ne_top hneg_f_ne_bot] at h1
++  have h1'_1 : LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.pos_fun g)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal := by
++    intro hneg_fg_ne_top hpos_f_ne_top hpos_g_ne_top hneg_fg_ne_bot hpos_f_ne_bot hpos_g_ne_bot h1 hsum2_ne_top hsum2_ne_bot
++    rwa [EReal.toReal_add hsum2_ne_top hsum2_ne_bot hneg_fg_ne_top hneg_fg_ne_bot, EReal.toReal_add hpos_f_ne_top hpos_f_ne_bot hpos_g_ne_top hpos_g_ne_bot] at h1
++  have s : (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.pos_fun g)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + ((LowerUnsignedLebesgueIntegral (EReal.pos_fun g)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal) := by
++    intro h1
++    linarith
++  have s_1 : LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + ((LowerUnsignedLebesgueIntegral (EReal.pos_fun g)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal) := by
++    intro hneg_fg_ne_top hpos_f_ne_top hpos_g_ne_top hneg_fg_ne_bot hpos_f_ne_bot hpos_g_ne_bot h1 hsum2_ne_top hsum2_ne_bot
++    exact (s (h1'_1 hneg_fg_ne_top hpos_f_ne_top hpos_g_ne_top hneg_fg_ne_bot hpos_f_ne_bot hpos_g_ne_bot h1 hsum2_ne_top hsum2_ne_bot))
++  have s_2 : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊤ → LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun f) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.pos_fun g) ≠ ⊥ → LowerUnsignedLebesgueIntegral (EReal.neg_fun g) ≠ ⊥ → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) + LowerUnsignedLebesgueIntegral (EReal.neg_fun f) + LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) + LowerUnsignedLebesgueIntegral (EReal.pos_fun g) + LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal → (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g))).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal = (LowerUnsignedLebesgueIntegral (EReal.pos_fun f)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun f)).toReal + ((LowerUnsignedLebesgueIntegral (EReal.pos_fun g)).toReal - (LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal) := by
++    intro hpos_fg_ne_top hneg_fg_ne_top hpos_f_ne_top hneg_f_ne_top hpos_g_ne_top hneg_g_ne_top hpos_fg_ne_bot hneg_fg_ne_bot hpos_f_ne_bot hneg_f_ne_bot hpos_g_ne_bot hneg_g_ne_bot h1
++    exact (s_1 hneg_fg_ne_top hpos_f_ne_top hpos_g_ne_top hneg_fg_ne_bot hpos_f_ne_bot hpos_g_ne_bot (h1' hpos_fg_ne_top hneg_f_ne_top hneg_g_ne_top hpos_fg_ne_bot hneg_f_ne_bot hneg_g_ne_bot h1 (hsum1_ne_top_1 hpos_fg_ne_top hneg_f_ne_top) (hsum1_ne_bot_1 hpos_fg_ne_bot hneg_f_ne_bot)) (hsum2_ne_top_1 hpos_f_ne_top hpos_g_ne_top) (hsum2_ne_bot_1 hpos_f_ne_bot hpos_g_ne_bot))
++  show (add hf hg).integ = hf.integ + hg.integ
++  show (add hf hg).integ = hf.integ + hg.integ
+   simp only [RealAbsolutelyIntegrable.integ, UnsignedAbsolutelyIntegrable.integ]
+-
+-  have h_id := EReal.pos_neg_add_identity f g
+-
+-  -- Measurability
+-  have hpos_fg := (hf.add hg).pos.1
+-  have hneg_fg := (hf.add hg).neg.1
+-  have hpos_f := hf.pos.1
+-  have hneg_f := hf.neg.1
+-  have hpos_g := hg.pos.1
+-  have hneg_g := hg.neg.1
+-
+-  -- Finiteness: ne_top
+-  have hpos_fg_ne_top := (hf.add hg).pos.2.ne_top
+-  have hneg_fg_ne_top := (hf.add hg).neg.2.ne_top
+-  have hpos_f_ne_top := hf.pos.2.ne_top
+-  have hneg_f_ne_top := hf.neg.2.ne_top
+-  have hpos_g_ne_top := hg.pos.2.ne_top
+-  have hneg_g_ne_top := hg.neg.2.ne_top
+-
+-  -- Nonnegativity → not bot
+-  have hpos_fg_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_fg))
+-  have hneg_fg_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_fg))
+-  have hpos_f_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_f))
+-  have hneg_f_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_f))
+-  have hpos_g_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hpos_g))
+-  have hneg_g_ne_bot := ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (UnsignedLebesgueIntegral.nonneg hneg_g))
+-
+-  simp only [UnsignedLebesgueIntegral] at *
+-
+-  -- Apply integral additivity to the pointwise identity
+-  have h_lhs_add1 := LowerUnsignedLebesgueIntegral.add hpos_fg hneg_f
+-                       (UnsignedMeasurable.add hpos_fg hneg_f)
+-  have h_lhs_add2 := LowerUnsignedLebesgueIntegral.add
+-                       (UnsignedMeasurable.add hpos_fg hneg_f) hneg_g
+-                       (UnsignedMeasurable.add (UnsignedMeasurable.add hpos_fg hneg_f) hneg_g)
+-  have h_rhs_add1 := LowerUnsignedLebesgueIntegral.add hpos_f hpos_g
+-                       (UnsignedMeasurable.add hpos_f hpos_g)
+-  have h_rhs_add2 := LowerUnsignedLebesgueIntegral.add
+-                       (UnsignedMeasurable.add hpos_f hpos_g) hneg_fg
+-                       (UnsignedMeasurable.add (UnsignedMeasurable.add hpos_f hpos_g) hneg_fg)
+-
+-  -- From the identity, integrals are equal
+-  have h_integ_eq : LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) +
+-                    LowerUnsignedLebesgueIntegral (EReal.neg_fun f) +
+-                    LowerUnsignedLebesgueIntegral (EReal.neg_fun g) =
+-                    LowerUnsignedLebesgueIntegral (EReal.pos_fun f) +
+-                    LowerUnsignedLebesgueIntegral (EReal.pos_fun g) +
+-                    LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g)) := by
+-    rw [← h_lhs_add1, ← h_lhs_add2, ← h_rhs_add1, ← h_rhs_add2, h_id]
+-
+-  -- Convert to Real arithmetic
+-  have h1 : (LowerUnsignedLebesgueIntegral (EReal.pos_fun (f + g)) +
+-             LowerUnsignedLebesgueIntegral (EReal.neg_fun f) +
+-             LowerUnsignedLebesgueIntegral (EReal.neg_fun g)).toReal =
+-            (LowerUnsignedLebesgueIntegral (EReal.pos_fun f) +
+-             LowerUnsignedLebesgueIntegral (EReal.pos_fun g) +
+-             LowerUnsignedLebesgueIntegral (EReal.neg_fun (f + g))).toReal := by
+-    rw [h_integ_eq]
+-
+-  -- Expand toReal_add using the finiteness conditions
+-  have hsum1_ne_top := EReal.add_ne_top hpos_fg_ne_top hneg_f_ne_top
+-  have hsum1_ne_bot := EReal.add_ne_bot_iff.mpr ⟨hpos_fg_ne_bot, hneg_f_ne_bot⟩
+-  have hsum2_ne_top := EReal.add_ne_top hpos_f_ne_top hpos_g_ne_top
+-  have hsum2_ne_bot := EReal.add_ne_bot_iff.mpr ⟨hpos_f_ne_bot, hpos_g_ne_bot⟩
+-
+-  rw [EReal.toReal_add hsum1_ne_top hsum1_ne_bot hneg_g_ne_top hneg_g_ne_bot,
+-      EReal.toReal_add hpos_fg_ne_top hpos_fg_ne_bot hneg_f_ne_top hneg_f_ne_bot] at h1
+-  rw [EReal.toReal_add hsum2_ne_top hsum2_ne_bot hneg_fg_ne_top hneg_fg_ne_bot,
+-      EReal.toReal_add hpos_f_ne_top hpos_f_ne_bot hpos_g_ne_top hpos_g_ne_bot] at h1
+-
+-  linarith
++  simp only [UnsignedLebesgueIntegral] at ⊢
++  exact (s_2 (hpos_fg_ne_top' hpos_fg_ne_top_1) (hneg_fg_ne_top' hneg_fg_ne_top_1) (hpos_f_ne_top' hpos_f_ne_top_1) (hneg_f_ne_top' hneg_f_ne_top_1) (hpos_g_ne_top' hpos_g_ne_top_1) (hneg_g_ne_top' hneg_g_ne_top_1) (hpos_fg_ne_bot' (hpos_fg_ne_bot_1 hpos_fg_1)) (hneg_fg_ne_bot' (hneg_fg_ne_bot_1 hneg_fg_1)) (hpos_f_ne_bot' (hpos_f_ne_bot_1 hpos_f_1)) (hneg_f_ne_bot' (hneg_f_ne_bot_1 hneg_f_1)) (hpos_g_ne_bot' (hpos_g_ne_bot_1 hpos_g_1)) (hneg_g_ne_bot' (hneg_g_ne_bot_1 hneg_g_1)) (h1_1 (h_integ_eq_1 h_id_1 (h_lhs_add1_1 hpos_fg_1 hneg_f_1) (h_lhs_add2_1 hpos_fg_1 hneg_f_1 hneg_g_1) (h_rhs_add1_1 hpos_f_1 hpos_g_1) (h_rhs_add2_1 hneg_fg_1 hpos_f_1 hpos_g_1))))
+ 
+ -- Helper: subtraction linearity for real integral
+ lemma RealAbsolutelyIntegrable.integ_sub' {d:ℕ} {f g: EuclideanSpace' d → ℝ}
+     (hf: RealAbsolutelyIntegrable f) (hg: RealAbsolutelyIntegrable g) :
+     (hf.sub hg).integ = hf.integ - hg.integ := by
+-  -- f - g = f + (-1) • g pointwise
+-  have heq : f - g = f + (-1 : ℝ) • g := by funext x; simp [sub_eq_add_neg]
+-  -- The integral depends only on function values
++  have heq : f - g = f + (-1 : ℝ) • g := by
++    funext x
++    simp [sub_eq_add_neg]
+   have h_integ_eq : (hf.sub hg).integ = (hf.add (hg.smul (-1 : ℝ))).integ := by
+     simp only [RealAbsolutelyIntegrable.integ, UnsignedAbsolutelyIntegrable.integ, heq]
++  show (sub hf hg).integ = hf.integ - hg.integ
++  show (sub hf hg).integ = hf.integ - hg.integ
+   rw [h_integ_eq, RealAbsolutelyIntegrable.integ_add' (hf := hf) (hg := hg.smul _),
+       RealAbsolutelyIntegrable.integ_smul' (hf := hg)]
+   ring
+@@ -1356,14 +1706,19 @@
+ lemma ComplexAbsolutelyIntegrable.abs_smul_unit {d:ℕ} {f: EuclideanSpace' d → ℂ}
+     (hf: ComplexAbsolutelyIntegrable f) (c: ℂ) (hc: ‖c‖ = 1) :
+     (hf.smul c).abs.integ = hf.abs.integ := by
++  show UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun (c • f)) (abs (c • f) (smul hf c)) = UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun f) (abs f hf)
++  show UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun (c • f)) (abs (c • f) (smul hf c)) = UnsignedAbsolutelyIntegrable.integ (EReal.abs_fun f) (abs f hf)
+   simp only [UnsignedAbsolutelyIntegrable.integ]
+-  congr 1; congr 1
++  congr 1
++  congr 1
+   funext x
+   simp only [EReal.abs_fun, Pi.smul_apply, smul_eq_mul, norm_mul, hc, one_mul]
+ 
+ -- Helper: integ.re = re.integ for complex absolutely integrable functions
+ lemma ComplexAbsolutelyIntegrable.integ_re_eq_re_integ {d:ℕ} {f: EuclideanSpace' d → ℂ}
+     (hf: ComplexAbsolutelyIntegrable f) : hf.integ.re = hf.re.integ := by
++  show hf.integ.re = (re f hf).integ
++  show hf.integ.re = (re f hf).integ
+   simp only [ComplexAbsolutelyIntegrable.integ, Complex.add_re, Complex.mul_re,
+              Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+   ring

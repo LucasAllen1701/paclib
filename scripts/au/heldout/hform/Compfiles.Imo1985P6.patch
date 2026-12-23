@@ -1,0 +1,450 @@
+--- a/Compfiles/Imo1985P6.lean
++++ b/Compfiles/Imo1985P6.lean
+@@ -40,13 +40,20 @@
+   (h₁ : ∀ n x, 0 < n → f (n + 1) x = f n x * (f n x + 1 / n)) :
+   ∀ n x, 0 < n ∧ 0 < x → 0 < f n x := by
+   rintro n x ⟨hn, hx⟩
++  have s : 0 < f (Nat.succ 0) x := by
++    rw [h₀]
++    exact hx
++  have s_1 : ∀ (m : ℕ), Nat.succ 0 ≤ m → 0 < f m x → 0 < f (m + 1) x := by
++    intro m hm ih
++    rw [h₁ m x (Nat.zero_lt_of_lt hm)]
++    positivity
++  show 0 < f n x
++  show 0 < f n x
+   induction n, hn using Nat.le_induction with
+   | base =>
+-      rw [h₀]
+-      exact hx
++      exact s
+   | succ m hm ih =>
+-      rw [h₁ m x (Nat.zero_lt_of_lt hm)]
+-      positivity
++      exact (s_1 m hm ih)
+ 
+ lemma aux_2
+   (f : ℕ → NNReal → ℝ)
+@@ -55,6 +62,21 @@
+   (h₃ : ∀ n x, 0 < n → 0 ≤ f n x) :
+   ∀ n x y, 0 < n → x < y → f n x < f n y := by
+   intro n x y hn hxy
++  have pos_n_1 : ∀ (n : ℕ), 0 < n.succ := by
++    intro n
++    exact Nat.succ_pos _
++  have IH_1 : ∀ (n : ℕ), (∀ m < n + 1 + 1, 0 < m → f m x < f m y) → 0 < n.succ → f n.succ x < f n.succ y := by
++    intro n ih pos_n
++    exact ih n.succ (Nat.lt_succ_self _) pos_n
++  have s : ∀ (n : ℕ), (∀ m < n + 1 + 1, 0 < m → f m x < f m y) → f (n + 1 + 1) x < f (n + 1 + 1) y := by
++    intro n ih
++    rw [h₁ n.succ x (pos_n_1 n), h₁ n.succ y (pos_n_1 n)]
++    refine mul_lt_mul (IH_1 n ih (pos_n_1 n)) ?_ ?_ ?_
++    · apply add_le_add (le_of_lt (IH_1 n ih (pos_n_1 n))) le_rfl
++    · exact add_pos_of_nonneg_of_pos (h₃ _ _ (pos_n_1 n)) (by positivity)
++    · exact h₃ _ _ (pos_n_1 n)
++  show f n x < f n y
++  show f n x < f n y
+   induction n using Nat.strong_induction_on with
+   | ind n ih =>
+     cases n with
+@@ -63,13 +85,7 @@
+       cases n with
+       | zero => simpa [h₀] using hxy
+       | succ n =>
+-        have pos_n : 0 < n.succ := Nat.succ_pos _
+-        have IH := ih n.succ (Nat.lt_succ_self _) pos_n
+-        rw [h₁ n.succ x pos_n, h₁ n.succ y pos_n]
+-        refine mul_lt_mul IH ?_ ?_ ?_
+-        · apply add_le_add (le_of_lt IH) le_rfl
+-        · exact add_pos_of_nonneg_of_pos (h₃ _ _ pos_n) (by positivity)
+-        · exact h₃ _ _ pos_n
++        exact (s n ih)
+ 
+ lemma aux_3
+   (f : ℕ → NNReal → ℝ)
+@@ -83,18 +99,24 @@
+     obtain hx_gt | hx_eq := lt_or_eq_of_le hx₁
+     · exact le_of_lt (h₄ n 1 x (Nat.zero_lt_of_lt hn₀) hx_gt)
+     · rw [hx_eq]
++  have s : ↑1 < f (Nat.succ 1) 1 := by
++    rw [h₁ 1 1 (by norm_num), h₀]
++    norm_num
++  have s_1 : ∀ (n : ℕ), Nat.succ 1 ≤ n → ↑1 < f n 1 → ↑1 < f (n + 1) 1 := by
++    intro m hm₀ hm₁
++    rw [h₁ m 1 (by lia)]
++    refine one_lt_mul_of_lt_of_le hm₁ ?_
++    nth_rw 1 [← add_zero 1]
++    refine add_le_add ?_ ?_
++    · exact le_of_lt hm₁
++    · exact Nat.one_div_cast_nonneg m
+   have g₂₁: f 1 1 < f n 1 := by
+     rw [h₀]
+     refine Nat.le_induction ?_ ?_ n hn₀
+-    · rw [h₁ 1 1 (by norm_num), h₀]
+-      norm_num
+-    · intro m hm₀ hm₁
+-      rw [h₁ m 1 (by lia)]
+-      refine one_lt_mul_of_lt_of_le hm₁ ?_
+-      nth_rw 1 [← add_zero 1]
+-      refine add_le_add ?_ ?_
+-      · exact le_of_lt hm₁
+-      · exact Nat.one_div_cast_nonneg m
++    · exact s
++    · exact s_1
++  show 1 < f n x
++  show 1 < f n x
+   refine lt_of_lt_of_le ?_ g₂₀
+   exact (lt_iff_lt_of_cmp_eq_cmp (congrFun (congrArg cmp (h₀ 1)) (f n 1))).mp g₂₁
+ 
+@@ -107,6 +129,8 @@
+     (hf₀ : f₀ = fun n x => (f n x).toNNReal) :
+     ∀ (n : ℕ), 0 < n → StrictMono (f₀ n) := by
+   intro n hn x y hxy
++  show f₀ n x < f₀ n y
++  show f₀ n x < f₀ n y
+   rw [hf₀]
+   exact (Real.toNNReal_lt_toNNReal_iff_of_nonneg (h₃ n x hn)).mpr (h₄ n x y hn hxy)
+ 
+@@ -121,14 +145,24 @@
+   intro n x y hn₀ hn₁
+   have hf₃: ∀ n y, fi n y = Function.invFun (f₀ n) y := by
+     exact fun n y => congrFun (congrFun hfi n) y
++  have hmo₃_1 : ∀ (n : ℕ), 0 < n → Function.Injective (f₀ n) := by
++    exact fun n a => StrictMono.injective (hmo₂ n a)
++  have hn₂_1 : (∀ (n : ℕ), 0 < n → Function.Injective (f₀ n)) → Function.invFun (f₀ n) ∘ f₀ n = id := by
++    intro hmo₃
++    exact Function.invFun_comp (hmo₃ n hn₀)
++  have hn₂' : Function.invFun (f₀ n) ∘ f₀ n = id → (fun x => Function.invFun (f₀ n) (f₀ n x)) = id := by
++    intro hn₂
++    rwa [Function.comp_def (Function.invFun (f₀ n)) (f₀ n)] at hn₂
++  have hn₃_1 : (fun x => Function.invFun (f₀ n) (f₀ n x)) = id → (fun x => Function.invFun (f₀ n) (f₀ n x)) x = id x := by
++    intro hn₂
++    exact (NNReal.eq (congrArg NNReal.toReal (congrFun hn₂.symm x))).symm
++  have s : Function.invFun (f₀ n) ∘ f₀ n = id → Function.invFun (f₀ n) (f₀ n x) = x := by
++    intro hn₂
++    exact hmo₁ n hn₀ (congrArg (f n) (hn₃_1 (hn₂' hn₂)))
++  show fi n y = x
++  show fi n y = x
+   rw [← hn₁, hf₃]
+-  have hmo₃: ∀ n, 0 < n → Function.Injective (f₀ n) := by
+-    exact fun n a => StrictMono.injective (hmo₂ n a)
+-  have hn₂: (Function.invFun (f₀ n)) ∘ (f₀ n) = id := Function.invFun_comp (hmo₃ n hn₀)
+-  rw [Function.comp_def (Function.invFun (f₀ n)) (f₀ n)] at hn₂
+-  have hn₃ : (fun x => Function.invFun (f₀ n) (f₀ n x)) x = id x :=
+-    (NNReal.eq (congrArg NNReal.toReal (congrFun hn₂.symm x))).symm
+-  exact hmo₁ n hn₀ (congrArg (f n) hn₃)
++  exact (s (hn₂_1 hmo₃_1))
+ 
+ lemma aux_6
+   (f : ℕ → NNReal → ℝ)
+@@ -138,17 +172,27 @@
+   (hf₀ : f₀ = fun n x => (f n x).toNNReal) :
+   ∀ (n : ℕ), 0 < n → Continuous (f₀ n) := by
+   intro n hn₀
++  have this_1 : f 1 = fun x => ↑x := by
++    exact funext h₀
++  have s : Continuous (f (Nat.succ 0)) := by
++    rw [this_1]
++    exact NNReal.continuous_coe
++  have this_2 : ∀ (d : ℕ), Nat.succ 0 ≤ d → f (d + 1) = fun x => f d x * (f d x + 1 / ↑d) := by
++    intro d hd_pos
++    exact funext (h₁ d · hd_pos)
++  have s_1 : ∀ (d : ℕ), Nat.succ 0 ≤ d → Continuous (f d) → Continuous (f (d + 1)) := by
++    intro d hd_pos hd_cont
++    rw [(this_2 d hd_pos)]
++    fun_prop
++  show Continuous (f₀ n)
++  show Continuous (f₀ n)
+   rw [hf₀]
+   apply Continuous.comp continuous_real_toNNReal
+   induction n, hn₀ using Nat.le_induction with
+   | base =>
+-      have : f 1 = fun x => ↑x := funext h₀
+-      rw [this]
+-      exact NNReal.continuous_coe
++      exact s
+   | succ d hd_pos hd_cont =>
+-      have : f (d + 1) = fun x => f d x * (f d x + 1 / d) := funext (h₁ d · hd_pos)
+-      rw [this]
+-      fun_prop
++      exact (s_1 d hd_pos hd_cont)
+ 
+ lemma aux_7
+   (f : ℕ → NNReal → ℝ)
+@@ -364,45 +408,63 @@
+     rw [hsn₀]
+     decide
+   let nb : ↑sn := ⟨2, hnb₀⟩
++  have g₁_1 : NNReal.HolderConjugate 2 2 := by
++    exact NNReal.HolderConjugate.two_two
++  have hnb₁_1 : nb.val = OfNat.ofNat 2 := by
++    exact rfl
++  let x := fi 2 2⁻¹
++  have hx₀_1 : let x : NNReal := fi 2 2⁻¹; x = fi 2 2⁻¹ := by
++    intro x
++    rfl
++  have g₃_1 : Function.RightInverse (fi 2) (f₀ 2) := by
++    exact hmo₇ 2 (by lia)
++  have hx₁_1 : let x : NNReal := fi 2 2⁻¹; x = fi 2 2⁻¹ → f₀ 2 x = 2⁻¹ := by
++    intro x hx₀
++    rw [hx₀]
++    exact g₃_1 2⁻¹
++  have hc₁_1 : let x : NNReal := fi 2 2⁻¹; x ≤ 0 → x = 0 := by
++    intro x hx₁
++    exact nonpos_iff_eq_zero.mp hx₁
++  have hc₃_1 : let x : NNReal := fi 2 2⁻¹; x = 0 → f₀ 2 x = 0 := by
++    intro x hc₁
++    rw [hc₁, hf₂ 2 0 (by lia), h₁ 1 0 (by lia), h₀ 0]
++    norm_cast
++    rw [zero_mul]
++    exact Real.toNNReal_zero
++  have s : NNReal.HolderConjugate 2 2 → let x : NNReal := fi 2 2⁻¹; x = fi 2 2⁻¹ → f₀ 2 x = 2⁻¹ → 0 < fi 2 2⁻¹ := by
++    intro g₁ x hx₀ hx₁
++    rw [← hx₀]
++    contrapose! hx₁
++    rw [(hc₃_1 (hc₁_1 hx₁))]
++    exact Ne.symm (NNReal.HolderTriple.inv_ne_zero g₁)
+   have g₀: 0 < fb nb := by
+-    have g₁: (2:NNReal).HolderConjugate (2:NNReal) := NNReal.HolderConjugate.two_two
+     rw [hfb₀]
+     simp
+-    have hnb₁: nb.val = 2 := rfl
+-    rw [hnb₁]
++    rw [hnb₁_1]
+     norm_cast
+-    rw [NNReal.HolderConjugate.one_sub_inv g₁]
+-    let x := fi 2 2⁻¹
+-    have hx₀: x = fi 2 2⁻¹ := by rfl
+-    have hx₁: f₀ 2 x = 2⁻¹ := by
+-      rw [hx₀]
+-      have g₃: Function.RightInverse (fi 2) (f₀ 2) := hmo₇ 2 (by lia)
+-      exact g₃ 2⁻¹
+-    rw [← hx₀]
+-    contrapose! hx₁
+-    have hc₁: x = 0 := nonpos_iff_eq_zero.mp hx₁
+-    have hc₃: f₀ 2 x = 0 := by
+-      rw [hc₁, hf₂ 2 0 (by lia), h₁ 1 0 (by lia), h₀ 0]
+-      norm_cast
+-      rw [zero_mul]
+-      exact Real.toNNReal_zero
+-    rw [hc₃]
+-    exact Ne.symm (NNReal.HolderTriple.inv_ne_zero g₁)
++    rw [NNReal.HolderConjugate.one_sub_inv g₁_1]
++    exact (s g₁_1 hx₀_1 (hx₁_1 hx₀_1))
++  have s_1 : fb nb ∈ sb := by
++    rw [hsb₀]
++    exact Set.mem_range_self nb
++  have s_2 : ↑(fb nb) ∈ sbr := by
++    rw [hsbr]
++    simp
++    use fb ↑nb
++    constructor
++    · exact s_1
++    · exact congrFun hfr (fb ↑nb)
+   have g₁: ∃ x, 0 < x ∧ x ∈ sbr := by
+     use (fb nb).toReal
+     constructor
+     · exact g₀
+-    · rw [hsbr]
+-      simp
+-      use fb ↑nb
+-      constructor
+-      · rw [hsb₀]
+-        exact Set.mem_range_self nb
+-      · exact congrFun hfr (fb ↑nb)
++    · exact s_2
+   obtain ⟨x, hx₀, hx₁⟩ := g₁
+   have hx₂: br ∈ upperBounds sbr := by
+     refine (isLUB_le_iff hbr₀).mp ?_
+     exact Preorder.le_refl br
++  show 0 < br
++  show 0 < br
+   exact lt_of_le_of_lt' (hx₂ hx₁) hx₀
+ 
+ 
+@@ -814,53 +876,83 @@
+   have hsd₁: Nonempty ↑sd := by
+     rw [hsd]
+     exact Set.nonempty_Ici_subtype
+-  refine tendsto_atTop_nhds.mpr ?_
+-  intro U hU₀ hU₁
+-  have hU₂: U ∈ nhds 0 := IsOpen.mem_nhds hU₁ hU₀
+-  apply mem_nhds_iff_exists_Ioo_subset.mp at hU₂
+-  obtain ⟨l, u, hl₀, hl₁⟩ := hU₂
+-  have hl₂: 0 < u := (Set.mem_Ioo.mpr hl₀).2
+-  let nd := 2 + Nat.ceil (1/u)
+-  have hnd₀: nd ∈ sd := by
++  have hU₂_1 : ∀ (U : Set ℝ), 0 ∈ U → IsOpen U → U ∈ nhds 0 := by
++    intro U hU₀ hU₁
++    exact IsOpen.mem_nhds hU₁ hU₀
++  have hU₂' : ∀ U ∈ nhds 0, ∃ (l : ℝ) (u : ℝ), 0 ∈ Set.Ioo l u ∧ Set.Ioo l u ⊆ U := by
++    intro U hU₂
++    apply mem_nhds_iff_exists_Ioo_subset.mp at hU₂
++    exact hU₂
++  have hl₂_1 : ∀ (l u : ℝ), 0 ∈ Set.Ioo l u → 0 < u := by
++    intro l u hl₀
++    exact (Set.mem_Ioo.mpr hl₀).2
++  have hnd₀_1 : ∀ (u : ℝ), let nd : ℕ := 2 + ⌈1 / u⌉₊; nd ∈ sd := by
++    intro u nd
+     rw [hsd]
+     refine Set.mem_Ici.mpr ?_
+     exact Nat.le_add_right 2 ⌈1 / u⌉₊
+-  use ⟨nd, hnd₀⟩
+-  intro n hn₀
+-  refine (IsOpen.mem_nhds_iff hU₁).mp ?_
+-  refine mem_nhds_iff.mpr ?_
+-  use Set.Ioo l u
+-  refine ⟨hl₁, isOpen_Ioo, Set.mem_Ioo.mpr ?_⟩
+-  constructor
+-  · refine lt_trans ?_ (hd₁ n a b ha₀)
++  have s : ∀ (l u : ℝ), 0 ∈ Set.Ioo l u → ∀ (n : ↑sd), l < fd a b n := by
++    intro l u hl₀ n
++    refine lt_trans ?_ (hd₁ n a b ha₀)
+     exact (Set.mem_Ioo.mp hl₀).1
+-  · have hn₁: fd a b n < 1 / n := by
+-      rw [hfd₁]
+-      have ha₂: 1 - 1 / n < f n a := (ha₁ n).1.1
+-      have hb₁: f n b < 1 := (ha₁ n).2.2
+-      refine sub_lt_iff_lt_add.mpr ?_
+-      refine lt_trans hb₁ ?_
+-      exact sub_lt_iff_lt_add'.mp ha₂
+-    have hn₂: (1:ℝ) / n ≤ 1 / nd := by
+-      refine one_div_le_one_div_of_le ?_ ?_
+-      · positivity
+-      · exact Nat.cast_le.mpr hn₀
+-    refine lt_of_lt_of_le hn₁ ?_
+-    refine le_trans hn₂ ?_
++  have ha₂_1 : ∀ (n : ↑sd), 1 - 1 / ↑↑n < f (↑n) a := by
++    intro n
++    exact (ha₁ n).1.1
++  have hb₁_1 : ∀ (n : ↑sd), f (↑n) b < 1 := by
++    intro n
++    exact (ha₁ n).2.2
++  have hn₁_1 : ∀ (n : ↑sd), fd a b n < 1 / ↑↑n := by
++    intro n
++    rw [hfd₁]
++    refine sub_lt_iff_lt_add.mpr ?_
++    refine lt_trans (hb₁_1 n) ?_
++    exact sub_lt_iff_lt_add'.mp (ha₂_1 n)
++  have hn₂_1 : ∀ (u : ℝ), (0 : ℝ) < u → let nd : ℕ := (2 : ℕ) + ⌈(1 : ℝ) / u⌉₊; ∀ (hnd₀ : nd ∈ sd) (n : ↑sd), ⟨nd, hnd₀⟩ ≤ n → (1 : ℝ) / ↑↑n ≤ (1 : ℝ) / ↑nd := by
++    intro u hl₂ nd hnd₀ n hn₀
++    refine one_div_le_one_div_of_le ?_ ?_
++    · positivity
++    · exact Nat.cast_le.mpr hn₀
++  have hl₃_1 : ∀ (u : ℝ), 0 < u → u * (2 + 1 / u) ≤ u * ↑(2 + ⌈1 / u⌉₊) := by
++    intro u hl₂
++    refine (mul_le_mul_iff_right₀ hl₂).mpr ?_
++    rw [Nat.cast_add 2 _, Nat.cast_two]
++    refine add_le_add_right ?_ 2
++    exact Nat.le_ceil (1 / u)
++  have s_1 : ∀ (u : ℝ), 0 < u → let nd : ℕ := 2 + ⌈1 / u⌉₊; 1 ≤ u * ↑nd := by
++    intro u hl₂ nd
++    refine le_trans ?_ (hl₃_1 u hl₂)
++    rw [mul_add, mul_one_div u u, div_self (ne_of_gt hl₂)]
++    refine le_of_lt ?_
++    refine sub_lt_iff_lt_add.mp ?_
++    rw [sub_self 1]
++    exact mul_pos hl₂ two_pos
++  have s_2 : ∀ (u : ℝ), 0 < u → let nd : ℕ := 2 + ⌈1 / u⌉₊; ∀ (hnd₀ : nd ∈ sd) (n : ↑sd), ⟨nd, hnd₀⟩ ≤ n → fd a b n < u := by
++    intro u hl₂ nd hnd₀ n hn₀
++    refine lt_of_lt_of_le (hn₁_1 n) ?_
++    refine le_trans (hn₂_1 u hl₂ hnd₀ n hn₀) ?_
+     refine div_le_of_le_mul₀ ?_ ?_ ?_
+     · exact Nat.cast_nonneg' nd
+     · exact le_of_lt hl₂
+-    · have hl₃: u * (2 + 1 / u) ≤ u * ↑((2:ℕ) + ⌈(1:ℝ) / u⌉₊) := by
+-        refine (mul_le_mul_iff_right₀ hl₂).mpr ?_
+-        rw [Nat.cast_add 2 _, Nat.cast_two]
+-        refine add_le_add_right ?_ 2
+-        exact Nat.le_ceil (1 / u)
+-      refine le_trans ?_ hl₃
+-      rw [mul_add, mul_one_div u u, div_self (ne_of_gt hl₂)]
+-      refine le_of_lt ?_
+-      refine sub_lt_iff_lt_add.mp ?_
+-      rw [sub_self 1]
+-      exact mul_pos hl₂ two_pos
++    · exact (s_1 u hl₂)
++  have s_3 : ∀ (U : Set ℝ), IsOpen U → ∀ (l u : ℝ), 0 ∈ Set.Ioo l u → Set.Ioo l u ⊆ U → ∃ N, ∀ (n : ↑sd), N ≤ n → fd a b n ∈ U := by
++    intro U hU₁ l u hl₀ hl₁
++    use ⟨(2 + Nat.ceil (1/u)), (hnd₀_1 u)⟩
++    intro n hn₀
++    refine (IsOpen.mem_nhds_iff hU₁).mp ?_
++    refine mem_nhds_iff.mpr ?_
++    use Set.Ioo l u
++    refine ⟨hl₁, isOpen_Ioo, Set.mem_Ioo.mpr ?_⟩
++    constructor
++    · exact (s l u hl₀ n)
++    · exact (s_2 u (hl₂_1 l u hl₀) (hnd₀_1 u) n hn₀)
++  have s_4 : ∀ (U : Set ℝ), IsOpen U → U ∈ nhds 0 → ∃ N, ∀ (n : ↑sd), N ≤ n → fd a b n ∈ U := by
++    intro U hU₁ hU₂
++    exact match (hU₂' U hU₂) with | ⟨l, u, hl₀, hl₁⟩ => (s_3 U hU₁ l u hl₀ hl₁)
++  show Filter.Tendsto (fd a b) Filter.atTop (nhds 0)
++  show Filter.Tendsto (fd a b) Filter.atTop (nhds 0)
++  refine tendsto_atTop_nhds.mpr ?_
++  intro U hU₀ hU₁
++  exact (s_4 U hU₁ (hU₂_1 U hU₀ hU₁))
+ 
+ lemma aux_unique
+   (f : ℕ → NNReal → ℝ)
+@@ -1217,23 +1309,45 @@
+   have h₂: ∃! a, ∀ (n : ℕ), 0 < n → 0 < fn n a ∧ fn n a < fn (n + 1) a ∧ fn (n + 1) a < 1 := by
+     exact imo_1985_p6_nnreal fn (fun x ↦ h₀ ↑x) fun n x ↦ h₁ n ↑x
+   obtain ⟨a, ha₀, ha₁⟩ := h₂
++  have s : ∀ (y : ℝ), (fun a => ∀ (n : ℕ), OfNat.ofNat 0 < n → OfNat.ofNat 0 < f n a ∧ f n a < f (n + OfNat.ofNat 1) a ∧ f (n + OfNat.ofNat 1) a < OfNat.ofNat 1) y → OfNat.ofNat 0 ≤ y → y.toNNReal = a.toReal.toNNReal := by
++    intro y hy₀ hy₂
++    rw [Real.toNNReal_coe]
++    refine ha₁ y.toNNReal ?_
++    intro n hn₀
++    rw [hfn₁ n _ hn₀ zero_le, hfn₁ (n + 1) _ (by lia) zero_le]
++    rw [Real.coe_toNNReal y hy₂]
++    exact hy₀ n hn₀
++  have s_1 : ∀ (y : ℝ), (fun a => ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1) y → 0 ≤ y → y = ↑a := by
++    intro y hy₀ hy₂
++    refine (Real.toNNReal_eq_toNNReal_iff hy₂ ?_).mp ?_
++    · exact NNReal.zero_le_coe
++    · exact (s y hy₀ hy₂)
++  have hy₂' : ∀ (y : ℝ), ¬0 ≤ y → y < 0 := by
++    intro y hy₂
++    push Not at hy₂
++    exact hy₂
++  have hy₃_1 : ∀ y < 0, f 1 y < 0 := by
++    intro y hy₂
++    rw [h₀]
++    exact hy₂
++  have hy₄_1 : ∀ (y : ℝ), (fun a => ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1) y → 0 < f 1 y := by
++    intro y hy₀
++    exact (hy₀ 1 (by decide)).1
++  have s_2 : ∀ (y : ℝ), f 1 y < 0 → 0 < f 1 y → False := by
++    intro y hy₃ hy₄
++    order
++  have s_3 : ∀ (y : ℝ), (fun a => ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1) y → f 1 y < 0 → False := by
++    intro y hy₀ hy₃
++    exact (s_2 y hy₃ (hy₄_1 y hy₀))
++  have s_4 : ∀ (y : ℝ), (fun a => ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1) y → ¬0 ≤ y → y = ↑a := by
++    intro y hy₀ hy₂
++    exfalso
++    exact (s_3 y hy₀ (hy₃_1 y (hy₂' y hy₂)))
++  show ∃! a, ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1
++  show ∃! a, ∀ (n : ℕ), 0 < n → 0 < f n a ∧ f n a < f (n + 1) a ∧ f (n + 1) a < 1
+   refine ⟨a, ha₀, fun y hy₀ ↦ ?_⟩
+   by_cases hy₂: 0 ≤ y
+-  · refine (Real.toNNReal_eq_toNNReal_iff hy₂ ?_).mp ?_
+-    · exact NNReal.zero_le_coe
+-    · rw [Real.toNNReal_coe]
+-      refine ha₁ y.toNNReal ?_
+-      intro n hn₀
+-      rw [hfn₁ n _ hn₀ zero_le, hfn₁ (n + 1) _ (by lia) zero_le]
+-      rw [Real.coe_toNNReal y hy₂]
+-      exact hy₀ n hn₀
+-  · exfalso
+-    push Not at hy₂
+-    have hy₃: f 1 y < 0 := by
+-      rw [h₀]
+-      exact hy₂
+-    have hy₄: 0 < f 1 y := by
+-      exact (hy₀ 1 (by decide)).1
+-    order
++  · exact (s_1 y hy₀ hy₂)
++  · exact (s_4 y hy₀ hy₂)
+ 
+ end Imo1985P6

@@ -1,0 +1,29 @@
+--- a/Analysis/Section_9_10.lean
++++ b/Analysis/Section_9_10.lean
+@@ -16,6 +16,8 @@
+ 
+ /-- Definition 9.10.1 (Infinite adherent point).  We use {lean}`¬ BddAbove X` as our notation for `+∞` being an adherent point -/
+ theorem BddAbove.unbounded_iff (X:Set ℝ) : ¬ BddAbove X ↔ ∀ M, ∃ x ∈ X, x > M := by
++  show ¬BddAbove X ↔ ∀ (M : ℝ), ∃ x ∈ X, x > M
++  show ¬BddAbove X ↔ ∀ (M : ℝ), ∃ x ∈ X, x > M
+   simp [bddAbove_def]
+ 
+ theorem BddAbove.unbounded_iff' (X:Set ℝ) : ¬ BddAbove X ↔ sSup ((fun x:ℝ ↦ (x:EReal)) '' X) = ⊤ := by
+@@ -27,6 +29,8 @@
+   obtain ⟨_, ⟨x, hx, rfl⟩, hMx⟩ := h; exact ⟨x, hx, EReal.coe_lt_coe_iff.mp hMx⟩
+ 
+ theorem BddBelow.unbounded_iff (X:Set ℝ) : ¬ BddBelow X ↔ ∀ M, ∃ x ∈ X, x < M := by
++  show ¬BddBelow X ↔ ∀ (M : ℝ), ∃ x ∈ X, x < M
++  show ¬BddBelow X ↔ ∀ (M : ℝ), ∃ x ∈ X, x < M
+   simp [bddBelow_def]
+ 
+ theorem BddBelow.unbounded_iff' (X:Set ℝ) : ¬ BddBelow X ↔ sInf ((fun x:ℝ ↦ (x:EReal)) '' X) = ⊥ := by
+@@ -38,6 +42,8 @@
+ 
+ /-- Definition 9.10.13 (Limit at infinity) -/
+ theorem Filter.Tendsto.AtTop.iff {X: Set ℝ} (f:ℝ → ℝ) (L:ℝ) : Filter.Tendsto f (.atTop ⊓ .principal X) (nhds L) ↔ ∀ ε > (0:ℝ), ∃ M, ∀ x ∈ X ∩ .Ici M, |f x - L| < ε := by
++  show Filter.Tendsto f (Filter.atTop ⊓ Filter.principal X) (nhds L) ↔ ∀ ε > 0, ∃ M, ∀ x ∈ X ∩ Set.Ici M, |f x - L| < ε
++  show Filter.Tendsto f (Filter.atTop ⊓ Filter.principal X) (nhds L) ↔ ∀ ε > 0, ∃ M, ∀ x ∈ X ∩ Set.Ici M, |f x - L| < ε
+   rw [LinearOrderedAddCommGroup.tendsto_nhds]
+   peel with ε hε
+   simp [Filter.eventually_inf_principal]
