@@ -1,0 +1,55 @@
+--- a/Analysis/MeasureTheory/Section_1_1_3.lean
++++ b/Analysis/MeasureTheory/Section_1_1_3.lean
+@@ -156,6 +156,12 @@
+   rw [TaggedPartition.uniform_norm]
+   exact (s_2 this_1)
+ 
++theorem TaggedPartition.delta_nonneg {I : BoundedInterval} {n : ℕ} (P : TaggedPartition I n) (i : Fin n) :
++    0 ≤ P.delta i := by
++  unfold TaggedPartition.delta
++  have h_x_lt : P.x i.castSucc < P.x i.succ := P.x_mono Fin.castSucc_lt_succ
++  linarith
++
+ /-- The filter {name}`TaggedPartition.nhds_zero` is non-trivial when the interval has positive length. -/
+ theorem TaggedPartition.nhds_zero_neBot (I: BoundedInterval) (hI: I = Icc I.a I.b) (hab: I.a < I.b) :
+     Filter.NeBot (TaggedPartition.nhds_zero I) := by
+@@ -179,11 +185,7 @@
+       simp [iSup]
+     · have h_n_pos : n > 0 := Nat.pos_of_ne_zero h_n_zero
+       let i0 : Fin n := ⟨0, h_n_pos⟩
+-      have h_delta_nonneg : 0 ≤ P.delta i0 := by
+-        unfold TaggedPartition.delta
+-        have h_lt : i0.castSucc < i0.succ := Fin.castSucc_lt_succ
+-        have h_x_lt : P.x i0.castSucc < P.x i0.succ := P.x_mono h_lt
+-        linarith
++      have h_delta_nonneg : 0 ≤ P.delta i0 := P.delta_nonneg i0
+       have h_bdd : BddAbove (Set.range P.delta) := Set.Finite.bddAbove (Set.finite_range P.delta)
+       have h_le_sup : P.delta i0 ≤ iSup P.delta := le_ciSup h_bdd i0
+       linarith
+@@ -412,12 +414,7 @@
+         -- Construct Fin n element for index 0
+         have h_fin_zero : 0 < n := h_n_pos
+         let i0 : Fin n := Fin.mk 0 h_fin_zero
+-        have h_delta_nonneg : 0 ≤ P.delta i0 := by
+-          unfold TaggedPartition.delta
+-          -- Show P.x i0.castSucc ≤ P.x i0.succ using strict monotonicity
+-          have h_lt : i0.castSucc < i0.succ := Fin.castSucc_lt_succ
+-          have h_x_lt : P.x i0.castSucc < P.x i0.succ := P.x_mono h_lt
+-          linarith
++        have h_delta_nonneg : 0 ≤ P.delta i0 := P.delta_nonneg i0
+         -- Show 0 ≤ iSup by showing 0 ≤ some element in the range
+         -- The range is bounded above since Fin n is finite
+         have h_bdd : BddAbove (Set.range P.delta) := by
+@@ -473,11 +470,7 @@
+         · have h_n_pos : n > 0 := Nat.pos_of_ne_zero h_n_empty
+           have h_fin_zero : 0 < n := h_n_pos
+           let i0 : Fin n := Fin.mk 0 h_fin_zero
+-          have h_delta_nonneg : 0 ≤ P.delta i0 := by
+-            unfold TaggedPartition.delta
+-            have h_lt : i0.castSucc < i0.succ := Fin.castSucc_lt_succ
+-            have h_x_lt : P.x i0.castSucc < P.x i0.succ := P.x_mono h_lt
+-            linarith
++          have h_delta_nonneg : 0 ≤ P.delta i0 := P.delta_nonneg i0
+           have h_bdd : BddAbove (Set.range P.delta) := by
+             have h_finite : (Set.range P.delta).Finite := Set.finite_range P.delta
+             exact Set.Finite.bddAbove h_finite

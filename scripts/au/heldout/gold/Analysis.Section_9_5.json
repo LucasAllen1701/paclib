@@ -1,0 +1,27 @@
+{
+ "module": "Analysis.Section_9_5",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Chapter9.right_limit.eq",
+    "Chapter9.left_limit.eq"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (right_limit/left_limit, Ioi/Iio); one statement for both needs that definition as a hypothesis. The shared steps are one call each"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Chapter9.right_limit.eq'",
+    "Chapter9.left_limit.eq'"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (right_limit/left_limit); one statement for both needs that definition as a hypothesis; two calls each"
+  }
+ ]
+}

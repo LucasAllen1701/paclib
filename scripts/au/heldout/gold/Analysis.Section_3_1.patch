@@ -1,0 +1,57 @@
+--- a/Analysis/Section_3_1.lean
++++ b/Analysis/Section_3_1.lean
+@@ -480,22 +480,21 @@
+ -- Now we can use the `X ∩ Y` notation for an intersection of two `Set`s.
+ example (X Y: Set) : X ∩ Y = X.specify (fun x ↦ x.val ∈ Y) := rfl
+ 
+-/-- Definition 3.1.22 (Intersections) -/
+-@[simp]
+-theorem SetTheory.Set.mem_inter (x:Object) (X Y:Set) : x ∈ (X ∩ Y) ↔ (x ∈ X ∧ x ∈ Y) := by
+-  have h'_1 : x ∈ X ∩ Y → x ∈ X := by
++theorem SetTheory.Set.mem_specify_val (x:Object) (X:Set) (Q : Object → Prop) :
++    x ∈ X.specify (fun y ↦ Q y.val) ↔ (x ∈ X ∧ Q x) := by
++  have h'_1 : x ∈ X.specify (fun y ↦ Q y.val) → x ∈ X := by
+     intro h
+     exact specification_axiom h
+-  have s : x ∈ X ∩ Y → x ∈ X ∧ x ∈ Y := by
+-    intro h
+-    simp [(h'_1 h)]
+-    exact (specification_axiom' _ ⟨ x, (h'_1 h) ⟩).mp h
+-  show x ∈ X ∩ Y ↔ x ∈ X ∧ x ∈ Y
+-  show x ∈ X ∩ Y ↔ x ∈ X ∧ x ∈ Y
+   constructor
+-  . exact s
++  . intro h
++    exact ⟨h'_1 h, (specification_axiom' (fun y ↦ Q y.val) ⟨ x, (h'_1 h) ⟩).mp h⟩
+   intro ⟨ hX, hY ⟩
+-  exact (specification_axiom' (fun x ↦ x.val ∈ Y) ⟨ x,hX⟩).mpr hY
++  exact (specification_axiom' (fun y ↦ Q y.val) ⟨ x, hX⟩).mpr hY
++
++/-- Definition 3.1.22 (Intersections) -/
++@[simp]
++theorem SetTheory.Set.mem_inter (x:Object) (X Y:Set) : x ∈ (X ∩ Y) ↔ (x ∈ X ∧ x ∈ Y) := by
++  exact mem_specify_val x X (· ∈ Y)
+ 
+ instance SetTheory.Set.instSDiff : SDiff Set where
+   sdiff X Y := X.specify (fun x ↦ x.val ∉ Y)
+@@ -506,19 +505,7 @@
+ /-- Definition 3.1.26 (Difference sets) -/
+ @[simp]
+ theorem SetTheory.Set.mem_sdiff (x:Object) (X Y:Set) : x ∈ (X \ Y) ↔ (x ∈ X ∧ x ∉ Y) := by
+-  have h'_1 : x ∈ X \ Y → x ∈ X := by
+-    intro h
+-    exact specification_axiom h
+-  have s : x ∈ X \ Y → x ∈ X ∧ x ∉ Y := by
+-    intro h
+-    simp [(h'_1 h)]
+-    exact (specification_axiom' _ ⟨ x, (h'_1 h) ⟩ ).mp h
+-  show x ∈ X \ Y ↔ x ∈ X ∧ x ∉ Y
+-  show x ∈ X \ Y ↔ x ∈ X ∧ x ∉ Y
+-  constructor
+-  . exact s
+-  intro ⟨ hX, hY ⟩
+-  exact (specification_axiom' (fun x ↦ x.val ∉ Y) ⟨ x, hX⟩ ).mpr hY
++  exact mem_specify_val x X (· ∉ Y)
+ 
+ /-- Proposition 3.1.27(d) / Exercise 3.1.6 -/
+ theorem SetTheory.Set.inter_comm (A B:Set) : A ∩ B = B ∩ A := by sorry

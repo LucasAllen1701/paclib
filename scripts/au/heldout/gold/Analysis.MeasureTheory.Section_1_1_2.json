@@ -1,0 +1,38 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_1_2",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Jordan_outer_le_self",
+    "JordanMeasurable.nonneg"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "Jordan_outer_le_self and JordanMeasurable.nonneg prove different facts in different ways"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Jordan_inner_measure_nonneg",
+    "Jordan_outer_measure_nonneg"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "inner and outer nonnegativity share only the nonnegativity of each elementary measure, which is already IsElementary.measure_nonneg"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "JordanMeasurable.eq_inner",
+    "JordanMeasurable.eq_outer"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "eq_inner is rfl, eq_outer one grind"
+  }
+ ]
+}

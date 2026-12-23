@@ -1,0 +1,75 @@
+{
+ "module": "Archive.Imo.Imo2024Q2",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.ab_add_one_dvd_b_add_one",
+    "Imo2024Q2.Condition.ab_add_one_dvd_a_pow_large_n_add_b",
+    "Imo2024Q2.Condition.ab_add_one_dvd_b_pow_large_n_add_a",
+    "Imo2024Q2.Condition.ab_add_one_dvd_a_pow_large_n_0_add_b"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "four divisibility facts with four different proofs"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.a_pos",
+    "Imo2024Q2.Condition.b_pos",
+    "Imo2024Q2.Condition.g_pos",
+    "Imo2024Q2.Condition.N_pos"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each is one projection of the hypothesis"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.N_le_large_n",
+    "Imo2024Q2.Condition.N_le_large_n_0"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (large_n/large_n_0); one statement for both needs that definition as a hypothesis"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.a_eq_one",
+    "Imo2024Q2.Condition.b_eq_one"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "b_eq_one is already one call to a_eq_one by symmetry"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.symm_large_n",
+    "Imo2024Q2.Condition.symm_large_n_0"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (large_n/large_n_0); one statement for both needs that definition as a hypothesis"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2024Q2.Condition.dvd_large_n_sub_neg_one",
+    "Imo2024Q2.Condition.dvd_large_n_0_sub_zero"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each is one simp call"
+  }
+ ]
+}

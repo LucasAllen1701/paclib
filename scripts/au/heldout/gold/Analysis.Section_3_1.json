@@ -1,0 +1,73 @@
+{
+ "module": "Analysis.Section_3_1",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Set.mem_union",
+    "Chapter3.SetTheory.Set.mem_inter",
+    "Chapter3.SetTheory.Set.mem_sdiff"
+   ],
+   "verdict": "merge",
+   "lemma": "SetTheory.Set.mem_specify_val",
+   "reason": "mem_inter and mem_sdiff have the same proof; the predicate on y.val (∈ Y or ∉ Y) becomes a parameter"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Set.nat_coe_eq_iff",
+    "Chapter3.SetTheory.Set.nat_equiv_inj",
+    "Chapter3.SetTheory.Object.natCast_inj"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one term or one call"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Set.ofNat_inj",
+    "Chapter3.SetTheory.Set.ofNat_inj'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "ofNat_inj is one convert, ofNat_inj' a simp only and rfl"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Object.ofnat_eq''",
+    "Chapter3.SetTheory.Set.nat_equiv_coe_of_coe'"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one term or one call"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Set.nat_equiv_coe_of_coe",
+    "Chapter3.SetTheory.Set.nat_equiv_coe_of_coe''"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one term or one call"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Chapter3.SetTheory.Object.ofnat_eq'",
+    "Chapter3.SetTheory.Object.ofnat_eq"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one term or one call"
+  }
+ ]
+}

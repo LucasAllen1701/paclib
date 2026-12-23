@@ -1,0 +1,51 @@
+{
+ "module": "Analysis.Misc.erdos_707",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Mainstep.h1",
+    "Mainstep.h2",
+    "Mainstep.h4",
+    "Mainstep.h8"
+   ],
+   "verdict": "merge",
+   "lemma": "mem_B_of_mem",
+   "reason": "the four memberships h1, h2, h4, h8 differ only in the number; it becomes a parameter with its membership in {1, 2, 4, 8} as a hypothesis, supplied by decide"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Mainstep.d1_eq_4",
+    "Mainstep.d1_eq_8"
+   ],
+   "verdict": "merge",
+   "lemma": "d1_eq_of",
+   "reason": "d1_eq_4 and d1_eq_8 differ in the target, the witness and an offset; the arithmetic facts linking them are hypotheses each instance proves by norm_num"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Mainstep.h4_ne_1",
+    "Mainstep.h2_ne_1"
+   ],
+   "verdict": "merge",
+   "lemma": "cast_ne_of_mem",
+   "reason": "h2_ne_1 and h4_ne_1 (and h4_ne_8) differ only in the two numbers"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Mainstep.hodd",
+    "Mainstep.odd_P"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "hodd and odd_P share only the shape Odd _; their proofs have no step in common"
+  }
+ ]
+}

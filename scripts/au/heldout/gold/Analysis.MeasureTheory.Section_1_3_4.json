@@ -1,0 +1,38 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_3_4",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "EReal.pos_fun_smul_neg",
+    "EReal.neg_fun_smul_neg"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "pos_fun and neg_fun are different functions, so the members have no common statement; the shared core is one rw call"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "EReal.pos_fun_smul_nonneg",
+    "EReal.neg_fun_smul_nonneg"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "as group 0, for nonnegative c"
+  },
+  {
+   "group": 2,
+   "kind": "sequence",
+   "instances": [
+    "RealAbsolutelyIntegrable.iff",
+    "RealAbsolutelyIntegrable.iff"
+   ],
+   "verdict": "merge",
+   "lemma": "EReal.abs_fun_ofReal",
+   "reason": "both directions of RealAbsolutelyIntegrable.iff prove that |f| of the complexified function is |f|; that equality is the lemma"
+  }
+ ]
+}

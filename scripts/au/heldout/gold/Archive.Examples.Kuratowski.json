@@ -1,0 +1,27 @@
+{
+ "module": "Archive.Examples.Kuratowski",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Topology.ClosureCompl.nodup_theClosedSix_fourteenSet",
+    "Topology.ClosureCompl.nodup_theFourteen_fourteenSet"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the two Nodup proofs share nothing"
+  },
+  {
+   "group": 1,
+   "kind": "sequence",
+   "instances": [
+    "Topology.ClosureCompl.nonempty_of_mem_theClosedSix_fourteenSet",
+    "Topology.ClosureCompl.not_eq_univ_of_mem_theClosedSix_fourteenSet"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "the repeated part is one rw unfolding theClosedSix of fourteenSet"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "module": "Archive.Imo.Imo1972Q5",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "imo1972_q5",
+    "imo1972_q5'"
+   ],
+   "verdict": "merge",
+   "lemma": "two_mul_norm_mul_le",
+   "reason": "both proofs bound 2(‖f x‖‖g y‖) by 2k with the same calc from the functional equation; the bound k and its proof become parameters"
+  }
+ ]
+}

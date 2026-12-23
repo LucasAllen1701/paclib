@@ -1,0 +1,27 @@
+{
+ "module": "Counterexamples.DiscreteTopologyNonDiscreteUniformity",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "TopIsDiscrete",
+    "TopIsDiscrete'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the two discreteness proofs use different uniform structures and different arguments"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "idIsCauchy",
+    "idIsCauchy'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "idIsCauchy is a geometric-series calc, idIsCauchy' one term for another uniformity"
+  }
+ ]
+}

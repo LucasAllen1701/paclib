@@ -1,0 +1,222 @@
+{
+ "module": "Analysis.Misc.UnitsSystem",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_add",
+    "UnitsSystem.Scalar.toFormal_add",
+    "UnitsSystem.Scalar.val_sub",
+    "UnitsSystem.Scalar.toFormal_sub"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.toFormal_smul'",
+    "UnitsSystem.Scalar.toFormal_smul",
+    "UnitsSystem.Scalar.toFormal_smul''"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.toFormal_hDiv'",
+    "UnitsSystem.Scalar.toFormal_hDiv''",
+    "UnitsSystem.Scalar.toFormal_hDiv'''"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "toFormal_hDiv'' and toFormal_hDiv''' are already one call to toFormal_hDiv'"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_neg",
+    "UnitsSystem.Scalar.toFormal_neg",
+    "UnitsSystem.Scalar.val_inv"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Formal.smul_eq_mul",
+    "UnitsSystem.Formal.smul_eq_mul'",
+    "UnitsSystem.Formal.smul_eq_mul''"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "three different proofs (ext then simp, simp, zsmul_eq_mul)"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_hMul",
+    "UnitsSystem.Scalar.toFormal_hMul",
+    "UnitsSystem.Scalar.val_hDiv"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.coe_add",
+    "UnitsSystem.Scalar.coe_sub",
+    "UnitsSystem.Scalar.coe_mul"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "different proofs: coe_add is rfl, coe_sub is simp then rfl, coe_mul is ext then simp"
+  },
+  {
+   "group": 7,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.mul_inv_self",
+    "UnitsSystem.Scalar.inv_mul_self"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "inv_mul_self is proved from mul_inv_self; nothing repeats"
+  },
+  {
+   "group": 8,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_inj",
+    "UnitsSystem.Scalar.toFormal_inj"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "val_inj is one term; toFormal_inj has its own four-call proof"
+  },
+  {
+   "group": 9,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_zero",
+    "UnitsSystem.Scalar.toFormal_zero"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "val_zero is rfl, toFormal_zero unfolds and simp only; nothing repeats"
+  },
+  {
+   "group": 10,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_smul'",
+    "UnitsSystem.Scalar.val_smul''"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 11,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.StandardUnit.mul",
+    "UnitsSystem.StandardUnit.div"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 12,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_le",
+    "UnitsSystem.Scalar.val_lt"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 13,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.cast_val",
+    "UnitsSystem.Scalar.toFormal_cast"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "cast_val is aesop, toFormal_cast is subst then simp_all"
+  },
+  {
+   "group": 14,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Formal.coe_zero",
+    "UnitsSystem.Formal.coe_one"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 15,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Formal.coe_nat",
+    "UnitsSystem.Formal.coe_int"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 16,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_hDiv'",
+    "UnitsSystem.Scalar.val_pow"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 17,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.val_hDiv''",
+    "UnitsSystem.Scalar.val_hDiv'''"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  },
+  {
+   "group": 18,
+   "kind": "family",
+   "instances": [
+    "UnitsSystem.Scalar.coe_val",
+    "UnitsSystem.StandardUnit.val_eq"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "simp-lemma API: each member is proved by rfl or one simp call"
+  }
+ ]
+}
