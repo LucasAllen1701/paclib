@@ -1,0 +1,2319 @@
+--- a/Compfiles/Imo2026P3.lean
++++ b/Compfiles/Imo2026P3.lean
+@@ -92,8 +92,24 @@
+ length). -/
+ theorem pieceLengths_sum (S : Finset ℝ) (_hS : ↑S ⊆ Set.Ioo (0 : ℝ) 1) :
+     (pieceLengths S).sum = 1 := by
+-  have tele : ∀ l : List ℝ,
+-      (List.zipWith (fun a b => b - a) l l.tail).sum = l.getLastD 0 - l.headD 0 := by
++  have eq_1 : ∀ (x y : ℝ) (ys : List ℝ), List.zipWith (fun a b => b - a) (x :: y :: ys) (x :: y :: ys).tail = (y - x) :: List.zipWith (fun a b => b - a) (y :: ys) (y :: ys).tail := by
++    intro x y ys
++    exact rfl
++  have h1_1 : ∀ (x y : ℝ) (ys : List ℝ), (x :: y :: ys).getLastD 0 = (y :: ys).getLastD 0 := by
++    intro x y ys
++    simp only [List.getLastD_cons]
++  have h2_1 : ∀ (x y : ℝ) (ys : List ℝ), (x :: y :: ys).headD 0 = x := by
++    intro x y ys
++    exact rfl
++  have h3_1 : ∀ (y : ℝ) (ys : List ℝ), (y :: ys).headD 0 = y := by
++    intro y ys
++    exact rfl
++  have s : ∀ (x y : ℝ) (ys : List ℝ), (List.zipWith (fun a b => b - a) (y :: ys) (y :: ys).tail).sum = (y :: ys).getLastD 0 - (y :: ys).headD 0 → (List.zipWith (fun a b => b - a) (x :: y :: ys) (x :: y :: ys).tail).sum = (x :: y :: ys).getLastD 0 - (x :: y :: ys).headD 0 := by
++    intro x y ys ih
++    rw [(eq_1 x y ys), List.sum_cons, ih]
++    rw [(h1_1 x y ys), (h2_1 x y ys), (h3_1 y ys)]
++    ring
++  have tele : ∀ l : List ℝ, (List.zipWith (fun a b => b - a) l l.tail).sum = l.getLastD 0 - l.headD 0 := by
+     intro l
+     induction l with
+     | nil => simp
+@@ -101,20 +117,14 @@
+       cases xs with
+       | nil => simp
+       | cons y ys =>
+-        have eq : List.zipWith (fun a b => b - a) (x :: y :: ys) (x :: y :: ys).tail
+-            = (y - x) :: List.zipWith (fun a b => b - a) (y :: ys) (y :: ys).tail := rfl
+-        rw [eq, List.sum_cons, ih]
+-        have h1 : (x :: y :: ys).getLastD 0 = (y :: ys).getLastD 0 := by
+-          simp only [List.getLastD_cons]
+-        have h2 : (x :: y :: ys).headD 0 = x := rfl
+-        have h3 : (y :: ys).headD 0 = y := rfl
+-        rw [h1, h2, h3]
+-        ring
++        exact (s x y ys ih)
+   have h0 : ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).getLastD 0 = 1 := List.getLastD_concat
+   have hh : ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).headD 0 = 0 := rfl
+   have h : pieceLengths S = List.zipWith (fun a b => b - a)
+       ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1])
+       (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := rfl
++  show (pieceLengths S).sum = 1
++  show (pieceLengths S).sum = 1
+   rw [h, tele, h0, hh]
+   ring
+ 
+@@ -124,6 +134,8 @@
+   have h : pieceLengths S = List.zipWith (fun a b => b - a)
+       ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1])
+       (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := rfl
++  show (pieceLengths S).length = S.card + 1
++  show (pieceLengths S).length = S.card + 1
+   rw [h, List.length_zipWith]
+   simp [Finset.length_sort]
+ 
+@@ -222,43 +234,78 @@
+ 
+ lemma pairwise_scanl_lt (l : List ℝ) (a : ℝ)
+     (hpos : ∀ x ∈ l, 0 < x) : (l.scanl (· + ·) a).Pairwise (· < ·) := by
++  have hx_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ x_1 ∈ x :: xs, 0 < x_1) → 0 < x := by
++    intro x xs hpos
++    exact hpos x List.mem_cons_self
++  have htailpos_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ x_1 ∈ x :: xs, 0 < x_1) → ∀ z ∈ xs, 0 < z := by
++    intro x xs hpos
++    exact fun z hz => hpos z (List.mem_cons_of_mem _ hz)
++  have hyge_1 : ∀ (x : ℝ) (xs : List ℝ) (a : ℝ), (∀ z ∈ xs, 0 < z) → ∀ y ∈ List.scanl (fun x1 x2 => x1 + x2) (a + x) xs, a + x ≤ y := by
++    intro x xs a htailpos y hy
++    exact scanl_mem_ge xs (a + x) (fun z hz => (htailpos z hz).le) hy
++  have s : ∀ (x a : ℝ), 0 < x → ∀ (y : ℝ), a + x ≤ y → a < y := by
++    intro x a hx y hyge
++    linarith
++  have s_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), (∀ x ∈ xs, 0 < x) → List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) a xs)) → ∀ (a : ℝ), (∀ x_1 ∈ x :: xs, 0 < x_1) → 0 < x → (∀ a' ∈ List.scanl (fun x1 x2 => x1 + x2) (a + x) xs, a < a') ∧ List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) := by
++    intro x xs ih a hpos hx
++    refine ⟨?_, ih (a := a + x) (htailpos_1 x xs hpos)⟩
++    intro y hy
++    exact (s x a hx y (hyge_1 x xs a (htailpos_1 x xs hpos) y hy))
++  have s_2 : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), (∀ x ∈ xs, 0 < x) → List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) a xs)) → ∀ (a : ℝ), (∀ x_1 ∈ x :: xs, 0 < x_1) → List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) a (x :: xs)) := by
++    intro x xs ih a hpos
++    rw [List.scanl_cons, List.pairwise_cons]
++    exact (s_1 x xs ih a hpos (hx_1 x xs hpos))
++  show List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) a l)
++  show List.Pairwise (fun x1 x2 => x1 < x2) (List.scanl (fun x1 x2 => x1 + x2) a l)
+   induction l generalizing a with
+   | nil => simp
+   | cons x xs ih =>
+-      rw [List.scanl_cons, List.pairwise_cons]
+-      have hx : 0 < x := hpos x List.mem_cons_self
+-      have htailpos : ∀ z ∈ xs, 0 < z :=
+-        fun z hz => hpos z (List.mem_cons_of_mem _ hz)
+-      refine ⟨?_, ih (a := a + x) htailpos⟩
+-      intro y hy
+-      have hyge : a + x ≤ y :=
+-        scanl_mem_ge xs (a + x) (fun z hz => (htailpos z hz).le) hy
+-      linarith
++      exact (s_2 x xs ih a hpos)
+ 
+ lemma zipWith_scanl_tail (l : List ℝ) (a : ℝ) :
+     List.zipWith (fun x y => y - x) (l.scanl (· + ·) a)
+       (l.scanl (· + ·) a).tail = l := by
++  have hq_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a xs) (List.scanl (fun x1 x2 => x1 + x2) a xs).tail = xs) → ∀ (a : ℝ), List.scanl (fun x1 x2 => x1 + x2) (a + x) xs = (a + x) :: (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail := by
++    intro x xs ih a
++    cases xs <;> simp [List.scanl_cons]
++  have ih'_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a xs) (List.scanl (fun x1 x2 => x1 + x2) a xs).tail = xs) → ∀ (a : ℝ), List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail = xs := by
++    intro x xs ih a
++    exact ih (a := a + x)
++  have ih'' : ∀ (x : ℝ) (xs : List ℝ) (a : ℝ), List.scanl (fun x1 x2 => x1 + x2) (a + x) xs = (a + x) :: (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail → List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail = xs → List.zipWith (fun x y => y - x) ((a + x) :: (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail) ((a + x) :: (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail).tail = xs := by
++    intro x xs a hq ih'
++    rwa [hq] at ih'
++  have s : ∀ (x : ℝ) (xs : List ℝ) (a : ℝ), List.scanl (fun x1 x2 => x1 + x2) (a + x) xs = (a + x) :: (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail → List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs).tail = xs → List.zipWith (fun x y => y - x) (a :: List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) (List.scanl (fun x1 x2 => x1 + x2) (a + x) xs) = x :: xs := by
++    intro x xs a hq ih'
++    rw [hq] at ⊢
++    simp only [List.zipWith_cons_cons, List.cons.injEq]
++    exact ⟨by ring, (ih'' x xs a hq ih')⟩
++  have s_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a xs) (List.scanl (fun x1 x2 => x1 + x2) a xs).tail = xs) → ∀ (a : ℝ), List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a (x :: xs)) (List.scanl (fun x1 x2 => x1 + x2) a (x :: xs)).tail = x :: xs := by
++    intro x xs ih a
++    rw [List.scanl_cons]
++    simp only [List.tail_cons]
++    exact (s x xs a (hq_1 x xs ih a) (ih'_1 x xs ih a))
++  show List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a l) (List.scanl (fun x1 x2 => x1 + x2) a l).tail = l
++  show List.zipWith (fun x y => y - x) (List.scanl (fun x1 x2 => x1 + x2) a l) (List.scanl (fun x1 x2 => x1 + x2) a l).tail = l
+   induction l generalizing a with
+   | nil => simp
+   | cons x xs ih =>
+-      rw [List.scanl_cons]
+-      simp only [List.tail_cons]
+-      have hq : xs.scanl (· + ·) (a + x) =
+-          (a + x) :: (xs.scanl (· + ·) (a + x)).tail := by
+-        cases xs <;> simp [List.scanl_cons]
+-      have ih' := ih (a := a + x)
+-      rw [hq] at ih' ⊢
+-      simp only [List.zipWith_cons_cons, List.cons.injEq]
+-      exact ⟨by ring, ih'⟩
++      exact (s_1 x xs ih a)
+ 
+ lemma scanl_zipWith_diff (l : List ℝ) (a : ℝ) :
+     (List.zipWith (fun x y => y - x) (a :: l) l).scanl (· + ·) a = a :: l := by
++  have hax_1 : ∀ (x a : ℝ), a + (x - a) = x := by
++    intro x a
++    ring
++  have s : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), List.scanl (fun x1 x2 => x1 + x2) a (List.zipWith (fun x y => y - x) (a :: xs) xs) = a :: xs) → ∀ (a : ℝ), List.scanl (fun x1 x2 => x1 + x2) a (List.zipWith (fun x y => y - x) (a :: x :: xs) (x :: xs)) = a :: x :: xs := by
++    intro x xs ih a
++    rw [List.zipWith_cons_cons, List.scanl_cons]
++    rw [(hax_1 x a), ih]
++  show List.scanl (fun x1 x2 => x1 + x2) a (List.zipWith (fun x y => y - x) (a :: l) l) = a :: l
++  show List.scanl (fun x1 x2 => x1 + x2) a (List.zipWith (fun x y => y - x) (a :: l) l) = a :: l
+   induction l generalizing a with
+   | nil => simp
+   | cons x xs ih =>
+-      rw [List.zipWith_cons_cons, List.scanl_cons]
+-      have hax : a + (x - a) = x := by ring
+-      rw [hax, ih]
++      exact (s x xs ih a)
+ 
+ lemma zipWith_diff_pos_of_pairwise : ∀ q : List ℝ,
+     q.Pairwise (· < ·) →
+@@ -289,74 +336,104 @@
+   have hs1 : ∀ x ∈ s, x < (1 : ℝ) := by
+     intro x hx
+     exact (hS (Finset.mem_sort (· ≤ ·) |>.mp hx)).2
++  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := by
++    intro y hy
++    simpa using hy
++  have s_1 : ∀ x ∈ 0 :: s, ∀ y ∈ [1], y = 1 → x < y := by
++    intro x hx y hy hy1
++    subst y
++    rcases List.mem_cons.mp hx with rfl | hx
++    · norm_num
++    · exact hs1 x hx
+   have hq : q.Pairwise (· < ·) := by
+     unfold q
+     rw [List.pairwise_append, List.pairwise_cons]
+     refine ⟨⟨h0s, hslt⟩, by simp, ?_⟩
+     intro x hx y hy
+-    have hy1 : y = 1 := by simpa using hy
+-    subst y
+-    rcases List.mem_cons.mp hx with rfl | hx
+-    · norm_num
+-    · exact hs1 x hx
++    exact (s_1 x hx y hy (hy1_1 y hy))
++  show ∀ x ∈ pieceLengths S, 0 < x
++  show ∀ x ∈ pieceLengths S, 0 < x
+   exact zipWith_diff_pos_of_pairwise q hq
+ 
+ lemma foldl_add_init (l : List ℝ) (a : ℝ) :
+     List.foldl (· + ·) a l = a + l.sum := by
++  have s : ∀ (x : ℝ) (xs : List ℝ), (∀ (a : ℝ), List.foldl (fun x1 x2 => x1 + x2) a xs = a + xs.sum) → ∀ (a : ℝ), List.foldl (fun x1 x2 => x1 + x2) a (x :: xs) = a + (x :: xs).sum := by
++    intro x xs ih a
++    rw [List.foldl_cons, ih, List.sum_cons]
++    ring
++  show List.foldl (fun x1 x2 => x1 + x2) a l = a + l.sum
++  show List.foldl (fun x1 x2 => x1 + x2) a l = a + l.sum
+   induction l generalizing a with
+   | nil => simp
+   | cons x xs ih =>
+-      rw [List.foldl_cons, ih, List.sum_cons]
+-      ring
++      exact (s x xs ih a)
+ 
+ lemma scanl_last_eq_sum (l : List ℝ) (a : ℝ)
+     (hscan : l.scanl (· + ·) a ≠ []) :
+     (l.scanl (· + ·) a).getLast hscan = a + l.sum := by
++  show (List.scanl (fun x1 x2 => x1 + x2) a l).getLast hscan = a + l.sum
++  show (List.scanl (fun x1 x2 => x1 + x2) a l).getLast hscan = a + l.sum
+   rw [List.getLast_scanl, foldl_add_init]
+ 
+ lemma interiorPartialSums_pairwise (l : List ℝ)
+     (hpos : ∀ x ∈ l, 0 < x) :
+     (interiorPartialSums l).Pairwise (· < ·) := by
++  show List.Pairwise (fun x1 x2 => x1 < x2) (interiorPartialSums l)
++  show List.Pairwise (fun x1 x2 => x1 < x2) (interiorPartialSums l)
+   exact ((pairwise_scanl_lt l 0 hpos).sublist (List.tail_sublist _)).sublist
+     (List.dropLast_sublist _)
+ 
+ lemma sort_cutsOfLengths (l : List ℝ) (hpos : ∀ x ∈ l, 0 < x) :
+     (cutsOfLengths l).sort (· ≤ ·) = interiorPartialSums l := by
++  show ((cutsOfLengths l).sort fun x1 x2 => x1 ≤ x2) = interiorPartialSums l
++  show ((cutsOfLengths l).sort fun x1 x2 => x1 ≤ x2) = interiorPartialSums l
+   apply (List.toFinset_sort (· ≤ ·) ?_).2
+   · exact (interiorPartialSums_pairwise l hpos).imp fun h => h.le
+   · exact (interiorPartialSums_pairwise l hpos).nodup
+ 
+ lemma boundaryList_eq_scanl (l : List ℝ) (hne : l ≠ []) (hsum : l.sum = 1) :
+     (0 : ℝ) :: interiorPartialSums l ++ [1] = l.scanl (· + ·) 0 := by
++  have hneScan_1 : ∀ (x : ℝ) (xs : List ℝ), List.scanl (fun x1 x2 => x1 + x2) (0 + x) xs ≠ [] := by
++    intro x xs
++    simp
++  have hlast_1 : ∀ (x : ℝ) (xs : List ℝ), (x :: xs).sum = 1 → ∀ (hneScan : List.scanl (fun x1 x2 => x1 + x2) (0 + x) xs ≠ []), (List.scanl (fun x1 x2 => x1 + x2) (0 + x) xs).getLast hneScan = 1 := by
++    intro x xs hsum hneScan
++    rw [scanl_last_eq_sum]
++    simpa [List.sum_cons] using hsum
++  have s : ∀ (x : ℝ) (xs : List ℝ), (x :: xs).sum = 1 → 0 :: interiorPartialSums (x :: xs) ++ [1] = List.scanl (fun x1 x2 => x1 + x2) 0 (x :: xs) := by
++    intro x xs hsum
++    unfold interiorPartialSums
++    rw [List.scanl_cons]
++    simp only [List.tail_cons]
++    rw [List.cons_append]
++    congr 1
++    calc
++      (xs.scanl (· + ·) (0 + x)).dropLast ++ [1] =
++          (xs.scanl (· + ·) (0 + x)).dropLast ++
++            [(xs.scanl (· + ·) (0 + x)).getLast (hneScan_1 x xs)] := by rw [(hlast_1 x xs hsum (hneScan_1 x xs))]
++      _ = xs.scanl (· + ·) (0 + x) := List.dropLast_append_getLast (hneScan_1 x xs)
++  show 0 :: interiorPartialSums l ++ [1] = List.scanl (fun x1 x2 => x1 + x2) 0 l
++  show 0 :: interiorPartialSums l ++ [1] = List.scanl (fun x1 x2 => x1 + x2) 0 l
+   cases l with
+   | nil => contradiction
+   | cons x xs =>
+-      unfold interiorPartialSums
+-      rw [List.scanl_cons]
+-      simp only [List.tail_cons]
+-      have hneScan : xs.scanl (· + ·) (0 + x) ≠ [] := by simp
+-      have hlast : (xs.scanl (· + ·) (0 + x)).getLast hneScan = 1 := by
+-        rw [scanl_last_eq_sum]
+-        simpa [List.sum_cons] using hsum
+-      rw [List.cons_append]
+-      congr 1
+-      calc
+-        (xs.scanl (· + ·) (0 + x)).dropLast ++ [1] =
+-            (xs.scanl (· + ·) (0 + x)).dropLast ++
+-              [(xs.scanl (· + ·) (0 + x)).getLast hneScan] := by rw [hlast]
+-        _ = xs.scanl (· + ·) (0 + x) := List.dropLast_append_getLast hneScan
++      exact (s x xs hsum)
+ 
+ lemma pieceLengths_cutsOfLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1) :
+     pieceLengths (cutsOfLengths l) = l := by
++  show pieceLengths (cutsOfLengths l) = l
++  show pieceLengths (cutsOfLengths l) = l
+   unfold pieceLengths
+   rw [sort_cutsOfLengths l hpos, boundaryList_eq_scanl l hne hsum]
+   exact zipWith_scanl_tail l 0
+ 
+ lemma interiorPartialSums_pieceLengths (S : Finset ℝ) :
+     interiorPartialSums (pieceLengths S) = S.sort (· ≤ ·) := by
++  let t : List ℝ := S.sort (· ≤ ·) ++ [1]
++  show interiorPartialSums (pieceLengths S) = S.sort fun x1 x2 => x1 ≤ x2
++  show interiorPartialSums (pieceLengths S) = S.sort fun x1 x2 => x1 ≤ x2
+   unfold interiorPartialSums pieceLengths
+-  let t : List ℝ := S.sort (· ≤ ·) ++ [1]
+   change ((List.zipWith (fun a b => b - a) ((0 : ℝ) :: t) t).scanl
+     (· + ·) 0).tail.dropLast = S.sort (· ≤ ·)
+   rw [scanl_zipWith_diff t 0, List.tail_cons]
+@@ -364,6 +441,8 @@
+ 
+ lemma cutsOfLengths_pieceLengths (S : Finset ℝ) :
+     cutsOfLengths (pieceLengths S) = S := by
++  show cutsOfLengths (pieceLengths S) = S
++  show cutsOfLengths (pieceLengths S) = S
+   unfold cutsOfLengths
+   rw [interiorPartialSums_pieceLengths, Finset.sort_toFinset]
+ 
+@@ -376,27 +455,43 @@
+   obtain ⟨hpLeft, -, hpCross⟩ := List.pairwise_append.mp hp
+   have hzpos : 0 < z := (List.pairwise_cons.mp hpLeft).1 z hz
+   have hzone : z < 1 := hpCross z (List.mem_cons_of_mem _ hz) 1 (by simp)
++  show z ∈ Set.Ioo 0 1
++  show z ∈ Set.Ioo 0 1
+   exact ⟨hzpos, hzone⟩
+ 
+ lemma card_cutsOfLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) :
+     (cutsOfLengths l).card + 1 = l.length := by
++  have hlen_1 : 0 < l.length := by
++    exact List.length_pos_iff.mpr hne
++  have s : 0 < l.length → l.length + 1 - 1 - 1 + 1 = l.length := by
++    intro hlen
++    lia
++  show (cutsOfLengths l).card + 1 = l.length
++  show (cutsOfLengths l).card + 1 = l.length
+   unfold cutsOfLengths
+   rw [List.toFinset_card_of_nodup (interiorPartialSums_pairwise l hpos).nodup]
+   unfold interiorPartialSums
+   rw [List.length_dropLast, List.length_tail, List.length_scanl]
+-  have hlen : 0 < l.length := List.length_pos_iff.mpr hne
+-  lia
++  exact (s hlen_1)
+ 
+ lemma admissible_cutsOfLengths (n : ℕ) (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1)
+     (hlen : l.length ≤ n + 1) : AdmissibleMark n (cutsOfLengths l) := by
++  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := by
++    exact card_cutsOfLengths l hne hpos
++  have s : (cutsOfLengths l).card + 1 = l.length → (cutsOfLengths l).card ≤ n := by
++    intro hcard
++    lia
++  have s_1 : (cutsOfLengths l).card ≤ n := by
++    exact (s hcard_1)
++  show AdmissibleMark n (cutsOfLengths l)
++  show AdmissibleMark n (cutsOfLengths l)
+   constructor
+   · intro z hz
+     exact mem_interiorPartialSums_Ioo l hne hpos hsum
+       (by simpa [cutsOfLengths] using hz)
+-  · have hcard := card_cutsOfLengths l hne hpos
+-    lia
++  · exact s_1
+ 
+ lemma exists_reply_of_refinement (n : ℕ) (A : Finset ℝ) (l : List ℝ)
+     (hne : l ≠ []) (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1)
+@@ -405,27 +500,43 @@
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B = firstPlayerShare l := by
+   let B := cutsOfLengths l \ A
+-  refine ⟨B, ?_, ?_, ?_⟩
+-  · constructor
+-    · intro z hz
+-      have hzCuts : z ∈ cutsOfLengths l := (Finset.mem_sdiff.mp hz).1
+-      exact mem_interiorPartialSums_Ioo l hne hpos hsum
+-        (by simpa [cutsOfLengths] using hzCuts)
++  have hzCuts_1 : ∀ z ∈ ↑B, z ∈ cutsOfLengths l := by
++    intro z hz
++    exact (Finset.mem_sdiff.mp hz).1
++  have s : SetLike.coe B ⊆ Set.Ioo (OfNat.ofNat 0) (OfNat.ofNat 1) := by
++    intro z hz
++    exact mem_interiorPartialSums_Ioo l hne hpos hsum
++      (by simpa [cutsOfLengths] using (hzCuts_1 z hz))
++  have s_1 : AdmissibleMark n B := by
++    constructor
++    · exact s
+     · simpa [B, Finset.card_sdiff, Finset.inter_eq_left.mpr hsub]
+         using hnew
+-  · exact Finset.sdiff_disjoint.symm
+-  · unfold L
++  have s_2 : L A B = firstPlayerShare l := by
++    unfold L
+     rw [show A ∪ B = cutsOfLengths l from Finset.union_sdiff_of_subset hsub]
+     rw [pieceLengths_cutsOfLengths l hne hpos hsum]
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
++  refine ⟨B, ?_, ?_, ?_⟩
++  · exact s_1
++  · exact Finset.sdiff_disjoint.symm
++  · exact s_2
+ 
+ lemma exists_reply_of_refinement_length (n : ℕ) (A : Finset ℝ) (l : List ℝ)
+     (hne : l ≠ []) (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1)
+     (hsub : A ⊆ cutsOfLengths l) (hlen : l.length ≤ A.card + n + 1) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B = firstPlayerShare l := by
++  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := by
++    exact card_cutsOfLengths l hne hpos
++  have s : (cutsOfLengths l).card + 1 = l.length → (cutsOfLengths l).card - A.card ≤ n := by
++    intro hcard
++    lia
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
+   apply exists_reply_of_refinement n A l hne hpos hsum hsub
+-  have hcard := card_cutsOfLengths l hne hpos
+-  lia
++  exact (s hcard_1)
+ 
+ lemma exists_reply_of_piece_refinement (n : ℕ) (A : Finset ℝ) (l : List ℝ)
+     (hne : l ≠ []) (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1)
+@@ -433,6 +544,8 @@
+     (hlen : l.length ≤ A.card + n + 1) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B = firstPlayerShare l := by
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = firstPlayerShare l
+   apply exists_reply_of_refinement_length n A l hne hpos hsum
+   · simpa [cutsOfLengths_pieceLengths] using href
+   · exact hlen
+@@ -456,45 +569,79 @@
+ lemma evenSum_zipIdx_offset' (l : List ℝ) (n m : ℕ) (h : n % 2 = m % 2) :
+     ((l.zipIdx n).filter (fun p => p.2 % 2 = 0)).map Prod.fst
+       = ((l.zipIdx m).filter (fun p => p.2 % 2 = 0)).map Prod.fst := by
++  have h'_1 : ∀ (n m : ℕ), n % 2 = m % 2 → (n + 1) % 2 = (m + 1) % 2 := by
++    intro n m h
++    lia
++  have hm_1 : ∀ (n m : ℕ), n % 2 = m % 2 → n % 2 = 0 → m % 2 = 0 := by
++    intro n m h hn
++    lia
++  have s : ∀ (a : ℝ) (l : List ℝ), (∀ (n m : ℕ), n % 2 = m % 2 → List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx m))) → ∀ (n m : ℕ), n % 2 = m % 2 → (n + 1) % 2 = (m + 1) % 2 → n % 2 = 0 → List.map Prod.fst (if decide ((a, n).2 % 2 = 0) = true then (a, n) :: List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (n + 1)) else List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (n + 1))) = List.map Prod.fst (if decide ((a, m).2 % 2 = 0) = true then (a, m) :: List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (m + 1)) else List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (m + 1))) := by
++    intro a l ih n m h h' hn
++    simp [hn, (hm_1 n m h hn)]
++    exact ih (n + 1) (m + 1) h'
++  have hm_2 : ∀ (n m : ℕ), n % 2 = m % 2 → ¬n % 2 = 0 → ¬m % 2 = 0 := by
++    intro n m h hn
++    lia
++  have s_1 : ∀ (a : ℝ) (l : List ℝ), (∀ (n m : ℕ), n % 2 = m % 2 → List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx m))) → ∀ (n m : ℕ), n % 2 = m % 2 → (n + 1) % 2 = (m + 1) % 2 → ¬n % 2 = 0 → List.map Prod.fst (if decide ((a, n).2 % 2 = 0) = true then (a, n) :: List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (n + 1)) else List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (n + 1))) = List.map Prod.fst (if decide ((a, m).2 % 2 = 0) = true then (a, m) :: List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (m + 1)) else List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx (m + 1))) := by
++    intro a l ih n m h h' hn
++    simp [hn, (hm_2 n m h hn)]
++    exact ih (n + 1) (m + 1) h'
++  have s_2 : ∀ (a : ℝ) (l : List ℝ), (∀ (n m : ℕ), n % 2 = m % 2 → List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx m))) → ∀ (n m : ℕ), n % 2 = m % 2 → List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) ((a :: l).zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) ((a :: l).zipIdx m)) := by
++    intro a l ih n m h
++    rw [List.zipIdx_cons, List.zipIdx_cons, List.filter_cons, List.filter_cons]
++    by_cases hn : n % 2 = 0
++    · exact (s a l ih n m h (h'_1 n m h) hn)
++    · exact (s_1 a l ih n m h (h'_1 n m h) hn)
++  show List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx m))
++  show List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx n)) = List.map Prod.fst (List.filter (fun p => decide (p.2 % 2 = 0)) (l.zipIdx m))
+   induction l generalizing n m with
+   | nil => simp
+   | cons a l ih =>
+-    rw [List.zipIdx_cons, List.zipIdx_cons, List.filter_cons, List.filter_cons]
+-    have h' : (n + 1) % 2 = (m + 1) % 2 := by lia
+-    by_cases hn : n % 2 = 0
+-    · have hm : m % 2 = 0 := by lia
+-      simp [hn, hm]
+-      exact ih (n + 1) (m + 1) h'
+-    · have hm : ¬ m % 2 = 0 := by lia
+-      simp [hn, hm]
+-      exact ih (n + 1) (m + 1) h'
++    exact (s_2 a l ih n m h)
+ 
+ lemma evenSum_cons2 (x y : ℝ) (t : List ℝ) :
+     evenSum (x :: y :: t) = x + evenSum t := by
++  have h0_1 : 0 % 2 = 0 := by
++    simp
++  have h1_1 : ¬1 % 2 = 0 := by
++    simp
++  show evenSum (x :: y :: t) = x + evenSum t
++  show evenSum (x :: y :: t) = x + evenSum t
+   unfold evenSum
+   rw [List.zipIdx_cons, List.zipIdx_cons]
+   simp only [List.filter_cons]
+-  have h0 : ((0 : ℕ) % 2 = 0) := by simp
+-  have h1 : ¬ ((1 : ℕ) % 2 = 0) := by simp
+-  simp [h1]
++  simp [h1_1]
+   rw [evenSum_zipIdx_offset' t 2 0 (by simp)]
+ 
+ lemma evenSum_nil : evenSum [] = 0 := rfl
+ 
+ lemma evenSum_singleton (x : ℝ) : evenSum [x] = x := by
++  show evenSum [x] = x
++  show evenSum [x] = x
+   unfold evenSum
+   simp [List.zipIdx_cons]
+ 
+ /-- For any list, `2 * evenSum - sum = surplus`.  No sortedness needed. -/
+ lemma two_mul_evenSum_sub_sum : ∀ l : List ℝ, 2 * evenSum l - l.sum = surplus l := by
+   intro l
++  have s : ∀ (x : ℝ), 2 * evenSum [x] - [x].sum = surplus [x] := by
++    intro x
++    simp [evenSum_singleton, surplus]
++    ring
++  have this_1 : ∀ (t : List ℝ), 2 * evenSum t - t.sum = surplus t → 2 * evenSum t - t.sum = surplus t := by
++    intro t ih
++    exact ih
++  have s_1 : ∀ (x y : ℝ) (t : List ℝ), 2 * evenSum t - t.sum = surplus t → 2 * evenSum (x :: y :: t) - (x :: y :: t).sum = surplus (x :: y :: t) := by
++    intro x y t ih
++    rw [List.sum_cons, List.sum_cons, evenSum_cons2, surplus]
++    linarith [(this_1 t ih)]
++  show 2 * evenSum l - l.sum = surplus l
++  show 2 * evenSum l - l.sum = surplus l
+   induction l using surplus.induct with
+   | case1 => simp [evenSum_nil, surplus]
+-  | case2 x => simp [evenSum_singleton, surplus]; ring
++  | case2 x => exact (s x)
+   | case3 x y t ih =>
+-    rw [List.sum_cons, List.sum_cons, evenSum_cons2, surplus]
+-    have := ih
+-    linarith [this]
++    exact (s_1 x y t ih)
+ 
+ /-- `firstPlayerShare` of a list equals `evenSum` of its decreasing sort. -/
+ lemma firstPlayerShare_eq_evenSum (l : List ℝ) :
+@@ -508,6 +655,8 @@
+     (List.mergeSort_perm _ _).trans (h.trans (List.mergeSort_perm _ _).symm)
+   have hp1 : (l₁.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := List.pairwise_mergeSort' _ _
+   have hp2 : (l₂.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := List.pairwise_mergeSort' _ _
++  show firstPlayerShare l₁ = firstPlayerShare l₂
++  show firstPlayerShare l₁ = firstPlayerShare l₂
+   rw [firstPlayerShare_eq_evenSum, firstPlayerShare_eq_evenSum,
+     hperm.eq_of_pairwise' hp1 hp2]
+ 
+@@ -520,15 +669,24 @@
+ lemma even_zip_sum_pairDup_aux (xs : List ℝ) (n : ℕ) (hn : n % 2 = 0) :
+     ((((pairDup xs).zipIdx n).filter (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum
+       = xs.sum := by
++  have hn2_1 : ∀ (n : ℕ), n % 2 = 0 → (n + 1 + 1) % 2 = 0 := by
++    intro n hn
++    lia
++  have hn1_1 : ∀ (n : ℕ), n % 2 = 0 → (n + 1) % 2 ≠ 0 := by
++    intro n hn
++    lia
++  have s : ∀ (x : ℝ) (xs : List ℝ), (∀ (n : ℕ), n % 2 = 0 → (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum) → ∀ (n : ℕ), n % 2 = 0 → (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup (x :: xs)).zipIdx n))).sum = (x :: xs).sum := by
++    intro x xs ih n hn
++    simp [pairDup, List.zipIdx_cons, hn, (hn1_1 n hn)]
++    change ((((pairDup xs).zipIdx (n + 1 + 1)).filter
++      (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum = xs.sum
++    exact ih (n + 1 + 1) (hn2_1 n hn)
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
+   induction xs generalizing n with
+   | nil => simp [pairDup]
+   | cons x xs ih =>
+-      have hn2 : (n + 1 + 1) % 2 = 0 := by lia
+-      have hn1 : (n + 1) % 2 ≠ 0 := by lia
+-      simp [pairDup, List.zipIdx_cons, hn, hn1]
+-      change ((((pairDup xs).zipIdx (n + 1 + 1)).filter
+-        (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum = xs.sum
+-      exact ih (n + 1 + 1) hn2
++      exact (s x xs ih n hn)
+ 
+ lemma even_zip_sum_pairDup (xs : List ℝ) :
+     ((((pairDup xs).zipIdx).filter (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum
+@@ -538,69 +696,108 @@
+ lemma odd_zip_sum_pairDup_aux (xs : List ℝ) (n : ℕ) (hn : n % 2 = 1) :
+     ((((pairDup xs).zipIdx n).filter (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum
+       = xs.sum := by
++  have hn1_1 : ∀ (n : ℕ), n % 2 = 1 → (n + 1) % 2 = 0 := by
++    intro n hn
++    lia
++  have hn2_1 : ∀ (n : ℕ), n % 2 = 1 → (n + 1 + 1) % 2 = 1 := by
++    intro n hn
++    lia
++  have s : ∀ (x : ℝ) (xs : List ℝ), (∀ (n : ℕ), n % 2 = 1 → (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum) → ∀ (n : ℕ), n % 2 = 1 → (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup (x :: xs)).zipIdx n))).sum = (x :: xs).sum := by
++    intro x xs ih n hn
++    simp [pairDup, List.zipIdx_cons, hn, (hn1_1 n hn)]
++    change ((((pairDup xs).zipIdx (n + 1 + 1)).filter
++      (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum = xs.sum
++    exact ih (n + 1 + 1) (hn2_1 n hn)
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
+   induction xs generalizing n with
+   | nil => simp [pairDup]
+   | cons x xs ih =>
+-      have hn1 : (n + 1) % 2 = 0 := by lia
+-      have hn2 : (n + 1 + 1) % 2 = 1 := by lia
+-      simp [pairDup, List.zipIdx_cons, hn, hn1]
+-      change ((((pairDup xs).zipIdx (n + 1 + 1)).filter
+-        (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum = xs.sum
+-      exact ih (n + 1 + 1) hn2
++      exact (s x xs ih n hn)
+ 
+ lemma zip_sum_pairDup_aux (xs : List ℝ) (n : ℕ) :
+     ((((pairDup xs).zipIdx n).filter (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum
+       = xs.sum := by
++  have hn'_1 : ¬n % 2 = 0 → n % 2 = 1 := by
++    intro hn
++    lia
++  have s : ¬n % 2 = 0 → (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum := by
++    intro hn
++    exact odd_zip_sum_pairDup_aux xs n (hn'_1 hn)
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) ((pairDup xs).zipIdx n))).sum = xs.sum
+   by_cases hn : n % 2 = 0
+   · exact even_zip_sum_pairDup_aux xs n hn
+-  · have hn' : n % 2 = 1 := by lia
+-    exact odd_zip_sum_pairDup_aux xs n hn'
++  · exact (s hn)
+ 
+ lemma length_pairDup (xs : List ℝ) : (pairDup xs).length = 2 * xs.length := by
++  have s : ∀ (x : ℝ) (xs : List ℝ), (pairDup xs).length = 2 * xs.length → (pairDup (x :: xs)).length = 2 * (x :: xs).length := by
++    intro x xs ih
++    rw [show pairDup (x :: xs) = x :: x :: pairDup xs by rfl]
++    simp [ih]
++    lia
++  show (pairDup xs).length = 2 * xs.length
++  show (pairDup xs).length = 2 * xs.length
+   induction xs with
+   | nil => simp [pairDup]
+   | cons x xs ih =>
+-      rw [show pairDup (x :: xs) = x :: x :: pairDup xs by rfl]
+-      simp [ih]
+-      lia
++      exact (s x xs ih)
+ 
+ lemma even_zip_sum_pairs_singleton_pairs (xs ys : List ℝ) (r : ℝ) :
+     (((((pairDup xs) ++ r :: pairDup ys).zipIdx).filter
+       (fun p => p.2 % 2 = 0)).map (fun p => p.1)).sum = xs.sum + r + ys.sum := by
++  have heven_1 : (pairDup xs).length % 2 = 0 := by
++    rw [length_pairDup]
++    lia
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) (pairDup xs ++ r :: pairDup ys).zipIdx)).sum = xs.sum + r + ys.sum
++  show (List.map (fun p => p.1) (List.filter (fun p => decide (p.2 % 2 = 0)) (pairDup xs ++ r :: pairDup ys).zipIdx)).sum = xs.sum + r + ys.sum
+   rw [List.zipIdx_append]
+   simp only [List.filter_append, List.map_append, List.sum_append]
+   rw [zip_sum_pairDup_aux]
+-  have heven : (pairDup xs).length % 2 = 0 := by
+-    rw [length_pairDup]
+-    lia
+-  simp [heven]
++  simp [heven_1]
+   rw [zip_sum_pairDup_aux]
+   ring
+ 
+ lemma pairwise_pairDup {xs : List ℝ} (hxs : xs.Pairwise (· ≥ ·)) :
+     (pairDup xs).Pairwise (· ≥ ·) := by
++  have hxs' : ∀ (x : ℝ) (xs : List ℝ), List.Pairwise (fun x1 x2 => x1 ≥ x2) (x :: xs) → (∀ a' ∈ xs, x ≥ a') ∧ List.Pairwise (fun x1 x2 => x1 ≥ x2) xs := by
++    intro x xs hxs
++    rwa [List.pairwise_cons] at hxs
++  have hz' : ∀ (xs : List ℝ), ∀ z ∈ pairDup xs, ∃ a ∈ xs, z ∈ [a, a] := by
++    intro xs z hz
++    simpa only [pairDup, List.mem_flatMap] using hz
++  have hzw_1 : ∀ (z w : ℝ), z ∈ [w, w] → z = w := by
++    intro z w hz
++    simpa using hz
++  have s : ∀ (x : ℝ) (xs : List ℝ), (∀ a' ∈ xs, x ≥ a') ∧ List.Pairwise (fun x1 x2 => x1 ≥ x2) xs → ∀ (z w : ℝ), w ∈ xs → z ∈ [w, w] → x ≥ z := by
++    intro x xs hxs z w hw hz
++    rw [(hzw_1 z w hz)]
++    exact hxs.1 w hw
++  have hxdup_1 : ∀ (x : ℝ) (xs : List ℝ), (∀ a' ∈ xs, x ≥ a') ∧ List.Pairwise (fun x1 x2 => x1 ≥ x2) xs → ∀ z ∈ pairDup xs, x ≥ z := by
++    intro x xs hxs
++    intro z hz
++    exact match (hz' xs z hz) with | ⟨w, hw, hz⟩ => (s x xs hxs z w hw hz)
++  have s_1 : ∀ (x : ℝ) (xs : List ℝ), (List.Pairwise (fun x1 x2 => x1 ≥ x2) xs → List.Pairwise (fun x1 x2 => x1 ≥ x2) (pairDup xs)) → List.Pairwise (fun x1 x2 => x1 ≥ x2) (x :: xs) → List.Pairwise (fun x1 x2 => x1 ≥ x2) (pairDup (x :: xs)) := by
++    intro x xs ih hxs
++    change (x :: x :: pairDup xs).Pairwise (· ≥ ·)
++    rw [List.pairwise_cons, List.pairwise_cons]
++    exact ⟨by
++      intro z hz
++      cases List.mem_cons.mp hz with
++      | inl hzx => simp [hzx]
++      | inr hzrest => exact (hxdup_1 x xs (hxs' x xs hxs)) z hzrest,
++      (hxdup_1 x xs (hxs' x xs hxs)), ih (hxs' x xs hxs).2⟩
++  show List.Pairwise (fun x1 x2 => x1 ≥ x2) (pairDup xs)
++  show List.Pairwise (fun x1 x2 => x1 ≥ x2) (pairDup xs)
+   induction xs with
+   | nil => simp [pairDup]
+   | cons x xs ih =>
+-      rw [List.pairwise_cons] at hxs
+-      have hxdup : ∀ z ∈ pairDup xs, x ≥ z := by
+-        intro z hz
+-        simp only [pairDup, List.mem_flatMap] at hz
+-        obtain ⟨w, hw, hz⟩ := hz
+-        have hzw : z = w := by simpa using hz
+-        rw [hzw]
+-        exact hxs.1 w hw
+-      change (x :: x :: pairDup xs).Pairwise (· ≥ ·)
+-      rw [List.pairwise_cons, List.pairwise_cons]
+-      exact ⟨by
+-        intro z hz
+-        cases List.mem_cons.mp hz with
+-        | inl hzx => simp [hzx]
+-        | inr hzrest => exact hxdup z hzrest,
+-        hxdup, ih hxs.2⟩
++      exact (s_1 x xs ih hxs)
+ 
+ lemma firstPlayerShare_pairDup_of_pairwise (xs : List ℝ)
+     (hxs : xs.Pairwise (· ≥ ·)) : firstPlayerShare (pairDup xs) = xs.sum := by
++  show firstPlayerShare (pairDup xs) = xs.sum
++  show firstPlayerShare (pairDup xs) = xs.sum
+   unfold firstPlayerShare
+   rw [List.mergeSort_eq_self (r := (· ≥ ·)) (pairwise_pairDup hxs)]
+   exact even_zip_sum_pairDup xs
+@@ -608,6 +805,8 @@
+ lemma firstPlayerShare_pairs_singleton_pairs (xs ys : List ℝ) (r : ℝ)
+     (hsorted : (pairDup xs ++ r :: pairDup ys).Pairwise (· ≥ ·)) :
+     firstPlayerShare (pairDup xs ++ r :: pairDup ys) = xs.sum + r + ys.sum := by
++  show firstPlayerShare (pairDup xs ++ r :: pairDup ys) = xs.sum + r + ys.sum
++  show firstPlayerShare (pairDup xs ++ r :: pairDup ys) = xs.sum + r + ys.sum
+   unfold firstPlayerShare
+   rw [List.mergeSort_eq_self (r := (· ≥ ·)) hsorted]
+   exact even_zip_sum_pairs_singleton_pairs xs ys r
+@@ -618,11 +817,16 @@
+ 
+ /-- Geometric sum of powers of two over `range m`. -/
+ lemma geom_two (m : ℕ) : ∑ j ∈ range m, (2 : ℝ) ^ j = 2 ^ m - 1 := by
++  have s : ∀ (m : ℕ), ∑ j ∈ range m, (2 : ℝ) ^ j = (2 : ℝ) ^ m - (1 : ℝ) → ∑ j ∈ range (m + (1 : ℕ)), (2 : ℝ) ^ j = (2 : ℝ) ^ (m + (1 : ℕ)) - (1 : ℝ) := by
++    intro m ih
++    rw [sum_range_succ, ih]
++    ring
++  show ∑ j ∈ range m, (2 : ℝ) ^ j = (2 : ℝ) ^ m - (1 : ℝ)
++  show ∑ j ∈ range m, (2 : ℝ) ^ j = (2 : ℝ) ^ m - (1 : ℝ)
+   induction m with
+   | zero => simp
+   | succ m ih =>
+-    rw [sum_range_succ, ih]
+-    ring
++    exact (s m ih)
+ 
+ /-- The discrete punchline: a signed sum of distinct powers of two, with at
+ least one nonzero sign, has absolute value at least one. -/
+@@ -636,65 +840,94 @@
+   obtain ⟨a, ha, hmax⟩ := supp.exists_max_image p hsupp_ne
+   have hsa : s a ≠ 0 := (mem_filter.mp ha).2
+   have hsa1 : |s a| = 1 := by
+-    rcases hs a with h | h | h <;> simp [h] at hsa ⊢
++    rcases hs a with h | h | h
++    · simp [h] at hsa ⊢
++    · simp [h] at hsa ⊢
++    · simp [h] at hsa ⊢
+   have hp2_pos : ∀ j, (0 : ℝ) < 2 ^ j := fun j => pow_pos (by norm_num) j
+-  -- split off the dominant term
+-  have hsplit : ∑ i, s i * 2 ^ p i
+-      = s a * 2 ^ p a + ∑ i ∈ univ.erase a, s i * 2 ^ p i := by
++  have hsplit : ∑ i, s i * 2 ^ p i = s a * 2 ^ p a + ∑ i ∈ univ.erase a, s i * 2 ^ p i := by
+     rw [← add_sum_erase univ _ (mem_univ a)]
+-  -- the rest is supported on `supp.erase a`
+-  have hrest0 : ∑ i ∈ univ.erase a, s i * 2 ^ p i
+-      = ∑ i ∈ supp.erase a, s i * 2 ^ p i := by
++  have hi' : ∀ i ∈ supp.erase a, i ≠ a ∧ i ∈ supp := by
++    intro i hi
++    rwa [mem_erase] at hi
++  have s_1 : supp.erase a ⊆ univ.erase a := by
++    intro i hi
++    rw [mem_erase] at ⊢
++    exact ⟨(hi' i hi).1, mem_univ i⟩
++  have hni' : ∀ i ∉ supp.erase a, ¬i ≠ a ∨ ¬(i ∈ univ ∧ s i ≠ 0) := by
++    intro i hni
++    rwa [mem_erase, hsupp, mem_filter, not_and_or] at hni
++  have s_2 : ∀ (i : ι), ¬(i ∈ univ ∧ s i ≠ 0) → s i = 0 := by
++    intro i h
++    by_contra h0
++    exact h ⟨mem_univ i, h0⟩
++  have hsi_1 : ∀ i ∈ univ.erase a, ¬i ≠ a ∨ ¬(i ∈ univ ∧ s i ≠ 0) → s i = 0 := by
++    intro i hi hni
++    rcases hni with h | h
++    · exact absurd (mem_erase.mp hi).1 h
++    · exact (s_2 i h)
++  have s_3 : ∀ i ∈ univ.erase a, ¬i ≠ a ∨ ¬(i ∈ univ ∧ s i ≠ 0) → s i * 2 ^ p i = 0 := by
++    intro i hi hni
++    rw [(hsi_1 i hi hni)]
++    simp
++  have s_4 : ∀ x ∈ univ.erase a, x ∉ supp.erase a → s x * 2 ^ p x = 0 := by
++    intro i hi hni
++    exact (s_3 i hi (hni' i hni))
++  have hrest0 : ∑ i ∈ univ.erase a, s i * 2 ^ p i = ∑ i ∈ supp.erase a, s i * 2 ^ p i := by
+     symm
+     apply sum_subset
+-    · intro i hi
+-      rw [mem_erase] at hi ⊢
+-      exact ⟨hi.1, mem_univ i⟩
+-    · intro i hi hni
+-      rw [mem_erase, hsupp, mem_filter, not_and_or] at hni
+-      have hsi : s i = 0 := by
+-        rcases hni with h | h
+-        · exact absurd (mem_erase.mp hi).1 h
+-        · by_contra h0
+-          exact h ⟨mem_univ i, h0⟩
+-      rw [hsi]
+-      simp
+-  -- bound the rest by the geometric sum of smaller powers
++    · exact s_1
++    · exact s_4
++  have hsi1_1 : ∀ (i : ι), |s i| ≤ 1 := by
++    intro i
++    rcases hs i with h | h | h <;> simp [h]
++  have h1_1 : |∑ i ∈ supp.erase a, s i * 2 ^ p i| ≤ ∑ i ∈ supp.erase a, 2 ^ p i := by
++    refine (abs_sum_le_sum_abs _ _).trans ?_
++    apply sum_le_sum
++    intro i hi
++    rw [abs_mul, abs_of_pos (hp2_pos _)]
++    exact (mul_le_iff_le_one_left (hp2_pos (p i))).mpr (hsi1_1 i)
++  have hj' : ∀ j ∈ image p (supp.erase a), ∃ a_1 ∈ supp.erase a, p a_1 = j := by
++    intro j hj
++    rwa [mem_image] at hj
++  have hi'_1 : ∀ i ∈ supp.erase a, i ≠ a ∧ i ∈ supp := by
++    intro i hi
++    rwa [mem_erase] at hi
++  have hle_1 : ∀ (i : ι), i ≠ a ∧ i ∈ supp → p i ≤ p a := by
++    intro i hi
++    exact hmax i hi.2
++  have hne_1 : ∀ (i : ι), i ≠ a ∧ i ∈ supp → p i ≠ p a := by
++    intro i hi
++    exact fun h => hi.1 (hp h)
++  have s_5 : ∀ (i : ι), p i ≤ p a → p i ≠ p a → p i < p a := by
++    intro i hle hne
++    lia
++  have s_6 : ∀ (i : ι), i ≠ a ∧ i ∈ supp → p i ≤ p a → p i < p a := by
++    intro i hi hle
++    exact (s_5 i hle (hne_1 i hi))
++  have s_7 : ∀ i ∈ supp.erase a, p i ∈ range (p a) := by
++    intro i hi
++    rw [mem_range]
++    exact (s_6 i (hi'_1 i hi) (hle_1 i (hi'_1 i hi)))
++  have hsub_1 : image p (supp.erase a) ⊆ range (p a) := by
++    intro j hj
++    exact match j, (hj' j hj) with | _, ⟨i, hi, rfl⟩ => (s_7 i hi)
+   have hrest_le : |∑ i ∈ supp.erase a, s i * 2 ^ p i| ≤ 2 ^ p a - 1 := by
+-    have h1 : |∑ i ∈ supp.erase a, s i * 2 ^ p i|
+-        ≤ ∑ i ∈ supp.erase a, 2 ^ p i := by
+-      refine (abs_sum_le_sum_abs _ _).trans ?_
+-      apply sum_le_sum
+-      intro i hi
+-      have hsi1 : |s i| ≤ 1 := by
+-        rcases hs i with h | h | h <;> simp [h]
+-      rw [abs_mul, abs_of_pos (hp2_pos _)]
+-      exact (mul_le_iff_le_one_left (hp2_pos (p i))).mpr hsi1
+-    refine h1.trans ?_
++    refine h1_1.trans ?_
+     rw [← sum_image (fun x _ y _ h => hp h)]
+-    have hsub : (supp.erase a).image p ⊆ range (p a) := by
+-      intro j hj
+-      rw [mem_image] at hj
+-      obtain ⟨i, hi, rfl⟩ := hj
+-      rw [mem_erase] at hi
+-      rw [mem_range]
+-      have hle : p i ≤ p a := hmax i hi.2
+-      have hne : p i ≠ p a := fun h => hi.1 (hp h)
+-      lia
+-    refine (sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ => le_of_lt (hp2_pos j))).trans
++    refine (sum_le_sum_of_subset_of_nonneg hsub_1 (fun j _ _ => le_of_lt (hp2_pos j))).trans
+       ?_
+     rw [geom_two]
+-  -- assemble
+   have hT : |s a * 2 ^ p a| = 2 ^ p a := by
+     rw [abs_mul, hsa1, abs_of_pos (hp2_pos _), one_mul]
+-  have key : |s a * 2 ^ p a|
+-      ≤ |∑ i, s i * 2 ^ p i| + |∑ i ∈ supp.erase a, s i * 2 ^ p i| := by
+-    have h1 : s a * 2 ^ p a
+-        = (∑ i, s i * 2 ^ p i) - ∑ i ∈ supp.erase a, s i * 2 ^ p i := by
+-      rw [hsplit, ← hrest0]
+-      ring
+-    rw [h1, sub_eq_add_neg, ← abs_neg (∑ i ∈ supp.erase a, s i * 2 ^ p i)]
++  have h1_2 : s a * 2 ^ p a = ∑ i, s i * 2 ^ p i - ∑ i ∈ supp.erase a, s i * 2 ^ p i := by
++    rw [hsplit, ← hrest0]
++    ring
++  have key : |s a * 2 ^ p a| ≤ |∑ i, s i * 2 ^ p i| + |∑ i ∈ supp.erase a, s i * 2 ^ p i| := by
++    rw [h1_2, sub_eq_add_neg, ← abs_neg (∑ i ∈ supp.erase a, s i * 2 ^ p i)]
+     exact abs_add_le _ _
++  show 1 ≤ |∑ i, s i * 2 ^ p i|
++  show 1 ≤ |∑ i, s i * 2 ^ p i|
+   linarith [key, hrest_le, hT, hp2_pos (p a)]
+ 
+ 
+@@ -708,45 +941,75 @@
+ 
+ lemma codex_list_geom_two (m : ℕ) :
+     ((List.range m).map fun i => (2 : ℝ) ^ i).sum = 2 ^ m - 1 := by
++  have s : ∀ (m : ℕ), (List.map (fun i => (2 : ℝ) ^ i) (List.range m)).sum = (2 : ℝ) ^ m - (1 : ℝ) → (List.map (fun i => (2 : ℝ) ^ i) (List.range (m + (1 : ℕ)))).sum = (2 : ℝ) ^ (m + (1 : ℕ)) - (1 : ℝ) := by
++    intro m ih
++    rw [List.range_succ, List.map_append, List.sum_append, ih]
++    simp
++    ring
++  show (List.map (fun i => (2 : ℝ) ^ i) (List.range m)).sum = (2 : ℝ) ^ m - (1 : ℝ)
++  show (List.map (fun i => (2 : ℝ) ^ i) (List.range m)).sum = (2 : ℝ) ^ m - (1 : ℝ)
+   induction m with
+   | zero => simp
+   | succ m ih =>
+-      rw [List.range_succ, List.map_append, List.sum_append, ih]
+-      simp
+-      ring
++      exact (s m ih)
+ 
+ lemma codex_sum_map_div (l : List ℝ) (d : ℝ) :
+     (l.map fun x => x / d).sum = l.sum / d := by
++  have s : ∀ (x : ℝ) (xs : List ℝ), (List.map (fun x => x / d) xs).sum = xs.sum / d → (List.map (fun x => x / d) (x :: xs)).sum = (x :: xs).sum / d := by
++    intro x xs ih
++    rw [List.map_cons, List.sum_cons, List.sum_cons, ih]
++    ring
++  show (List.map (fun x => x / d) l).sum = l.sum / d
++  show (List.map (fun x => x / d) l).sum = l.sum / d
+   induction l with
+   | nil => simp
+   | cons x xs ih =>
+-      rw [List.map_cons, List.sum_cons, List.sum_cons, ih]
+-      ring
++      exact (s x xs ih)
+ 
+ lemma codexDenom_pos (n : ℕ) : 0 < codexDenom n := by
++  have hpow_1 : (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) := by
++    exact one_lt_pow₀ (by norm_num) (by lia)
++  have s : (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) → (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ) := by
++    intro hpow
++    linarith
++  show 0 < codexDenom n
++  show 0 < codexDenom n
+   unfold codexDenom
+-  have hpow : (1 : ℝ) < 2 ^ (n + 1) := by
+-    exact one_lt_pow₀ (by norm_num) (by lia)
+-  linarith
++  exact (s hpow_1)
+ 
+ lemma codexDyadicWeights_pos (n : ℕ) :
+     ∀ x ∈ codexDyadicWeights n, 0 < x := by
+   intro x hx
+-  simp only [codexDyadicWeights, List.mem_map, List.mem_range] at hx
+-  obtain ⟨i, -, rfl⟩ := hx
+-  exact div_pos (pow_pos (by norm_num) _) (codexDenom_pos n)
++  have hx' : ∃ a < n + 1, 2 ^ a / codexDenom n = x := by
++    simpa only [codexDyadicWeights, List.mem_map, List.mem_range] using hx
++  have s : ∀ (i : ℕ), 0 < 2 ^ i / codexDenom n := by
++    intro i
++    exact div_pos (pow_pos (by norm_num) _) (codexDenom_pos n)
++  show 0 < x
++  show 0 < x
++  exact match x, hx' with | _, ⟨i, _, rfl⟩ => (s i)
+ 
+ lemma codexDyadicWeights_length (n : ℕ) :
+     (codexDyadicWeights n).length = n + 1 := by
++  show (codexDyadicWeights n).length = n + 1
++  show (codexDyadicWeights n).length = n + 1
+   simp [codexDyadicWeights]
+ 
+ lemma codexDyadicWeights_ne_nil (n : ℕ) : codexDyadicWeights n ≠ [] := by
+   intro h
+   have := congrArg List.length h
+-  rw [codexDyadicWeights_length] at this
+-  simp at this
++  have this' : n + 1 = List.length (α := ℝ) [] := by
++    rwa [codexDyadicWeights_length] at this
++  have s : n + 1 = List.length (α := ℝ) [] → False := by
++    intro this
++    simp at this
++  show False
++  show False
++  exact (s this')
+ 
+ lemma codexDyadicWeights_sum (n : ℕ) : (codexDyadicWeights n).sum = 1 := by
++  show (codexDyadicWeights n).sum = 1
++  show (codexDyadicWeights n).sum = 1
+   unfold codexDyadicWeights
+   rw [show (List.range (n + 1)).map (fun i => (2 : ℝ) ^ i / codexDenom n) =
+       ((List.range (n + 1)).map fun i => (2 : ℝ) ^ i).map
+@@ -759,12 +1022,16 @@
+   cutsOfLengths (codexDyadicWeights n)
+ 
+ lemma codexLowerCuts_admissible (n : ℕ) : AdmissibleMark n (codexLowerCuts n) := by
++  show AdmissibleMark n (codexLowerCuts n)
++  show AdmissibleMark n (codexLowerCuts n)
+   exact admissible_cutsOfLengths n (codexDyadicWeights n)
+     (codexDyadicWeights_ne_nil n) (codexDyadicWeights_pos n)
+     (codexDyadicWeights_sum n) (by rw [codexDyadicWeights_length])
+ 
+ lemma codexLowerCuts_pieces (n : ℕ) :
+     pieceLengths (codexLowerCuts n) = codexDyadicWeights n := by
++  show pieceLengths (codexLowerCuts n) = codexDyadicWeights n
++  show pieceLengths (codexLowerCuts n) = codexDyadicWeights n
+   exact pieceLengths_cutsOfLengths (codexDyadicWeights n)
+     (codexDyadicWeights_ne_nil n) (codexDyadicWeights_pos n)
+     (codexDyadicWeights_sum n)
+@@ -790,17 +1057,27 @@
+     (src dst : E → V) (hcard : Fintype.card E < Fintype.card V) :
+     ∃ s : V → ZMod 3, s ≠ 0 ∧ ∀ e, s (src e) + s (dst e) = 0 := by
+   let T := incidence src dst
+-  have hrank : Module.finrank (ZMod 3) (E → ZMod 3) <
+-      Module.finrank (ZMod 3) (V → ZMod 3) := by
++  have hrank : Module.finrank (ZMod 3) (E → ZMod 3) < Module.finrank (ZMod 3) (V → ZMod 3) := by
+     simpa only [Module.finrank_pi] using hcard
+   have hker : LinearMap.ker T ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt hrank
+   obtain ⟨s, hsT, hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
++  have hTs_1 : T s = 0 := by
++    exact LinearMap.mem_ker.mp hsT
++  have this_1 : T s = (0 : E → ZMod (3 : ℕ)) → ∀ (e : E), T s e = (0 : E → ZMod (3 : ℕ)) e := by
++    intro hTs e
++    exact congrFun hTs e
++  have this' : ∀ (e : E), T s e = (0 : E → ZMod (3 : ℕ)) e → s (src e) + s (dst e) = (0 : ZMod (3 : ℕ)) := by
++    intro e this
++    change s (src e) + s (dst e) = 0 at this
++    exact this
++  have s_1 : ∀ (e : E), T s e = (0 : E → ZMod (3 : ℕ)) e → s (src e) + s (dst e) = (0 : ZMod (3 : ℕ)) := by
++    intro e this
++    exact (this' e this)
++  show ∃ (s : V → ZMod 3), s ≠ 0 ∧ ∀ (e : E), s (src e) + s (dst e) = 0
++  show ∃ (s : V → ZMod 3), s ≠ 0 ∧ ∀ (e : E), s (src e) + s (dst e) = 0
+   refine ⟨s, hs0, ?_⟩
+-  have hTs : T s = 0 := LinearMap.mem_ker.mp hsT
+   intro e
+-  have := congrFun hTs e
+-  change s (src e) + s (dst e) = 0 at this
+-  exact this
++  exact (s_1 e (this_1 hTs_1 e))
+ 
+ def sign3 (z : ZMod 3) : ℝ :=
+   if z = 0 then 0 else if z = 1 then 1 else -1
+@@ -813,6 +1090,8 @@
+     · simp [sign3, h0, h1]
+ 
+ theorem sign3_ne_zero {z : ZMod 3} (hz : z ≠ 0) : sign3 z ≠ 0 := by
++  show sign3 z ≠ 0
++  show sign3 z ≠ 0
+   simp only [sign3, hz, ite_false]
+   split <;> norm_num
+ 
+@@ -828,14 +1107,19 @@
+ 
+ theorem sign3_add_eq_zero {x y : ZMod 3} (h : x + y = 0) :
+     sign3 x + sign3 y = 0 := by
+-  have hy : y = -x := by linear_combination h
++  have hy : y = -x := by
++    linear_combination h
++  have hm0_1 : (-1 : ZMod (3 : ℕ)) ≠ (0 : ZMod (3 : ℕ)) := by
++    decide
++  have hm1_1 : (-1 : ZMod (3 : ℕ)) ≠ (1 : ZMod (3 : ℕ)) := by
++    decide
++  show sign3 x + sign3 y = 0
++  show sign3 x + sign3 y = 0
+   rw [hy]
+-  have hm0 : (-1 : ZMod 3) ≠ 0 := by decide
+-  have hm1 : (-1 : ZMod 3) ≠ 1 := by decide
+   rcases zmod3_cases x with rfl | rfl | rfl
+   · simp [sign3]
+-  · simp [sign3, hm0, hm1]
+-  · simp [sign3, hm0, hm1]
++  · simp [sign3, hm0_1, hm1_1]
++  · simp [sign3, hm0_1, hm1_1]
+ 
+ theorem exists_real_signing {V E : Type*} [Fintype V] [Fintype E]
+     (src dst : E → V) (hcard : Fintype.card E < Fintype.card V) :
+@@ -844,15 +1128,22 @@
+       (∃ v, s v ≠ 0) ∧
+       ∀ e, s (src e) + s (dst e) = 0 := by
+   obtain ⟨t, ht0, htE⟩ := exists_mod3_kernel src dst hcard
++  have h' : (¬∃ v, t v ≠ 0) → ∀ (v : V), t v = 0 := by
++    intro h
++    push Not at h
++    exact h
+   have htne : ∃ v, t v ≠ 0 := by
+     by_contra h
+-    push Not at h
+     apply ht0
+     funext v
+-    exact h v
++    exact (h' h) v
++  obtain ⟨v, hv⟩ := htne
++  have s : ∃ v, (fun v => sign3 (t v)) v ≠ 0 := by
++    exact ⟨v, sign3_ne_zero hv⟩
++  show ∃ (s : V → ℝ), (∀ (v : V), s v = 0 ∨ s v = 1 ∨ s v = -1) ∧ (∃ (v : V), s v ≠ 0) ∧ ∀ (e : E), s (src e) + s (dst e) = 0
++  show ∃ (s : V → ℝ), (∀ (v : V), s v = 0 ∨ s v = 1 ∨ s v = -1) ∧ (∃ (v : V), s v ≠ 0) ∧ ∀ (e : E), s (src e) + s (dst e) = 0
+   refine ⟨fun v => sign3 (t v), (fun v => sign3_cases (t v)), ?_, ?_⟩
+-  · obtain ⟨v, hv⟩ := htne
+-    exact ⟨v, sign3_ne_zero hv⟩
++  · exact s
+   · exact fun e => sign3_add_eq_zero (htE e)
+ 
+ end CodexMod3
+@@ -876,10 +1167,15 @@
+ 
+ theorem length_pairUp : ∀ l : List α, (pairUp l).length = l.length / 2 := by
+   intro l
++  have s : ∀ (a b : α) (t : List α), (pairUp t).length = t.length / 2 → (pairUp (a :: b :: t)).length = (a :: b :: t).length / 2 := by
++    intro a b t ih
++    simp only [pairUp, List.length_cons, ih]
++    lia
++  show (pairUp l).length = l.length / 2
++  show (pairUp l).length = l.length / 2
+   induction l using pairUp.induct with
+   | case1 a b t ih =>
+-      simp only [pairUp, List.length_cons, ih]
+-      lia
++      exact (s a b t ih)
+   | case2 l h =>
+       cases l with
+       | nil => simp [pairUp]
+@@ -892,8 +1188,14 @@
+     (l.map f).sum = ((pairUp l).map (fun p => f p.1 + f p.2)).sum +
+       (unpaired l).elim 0 f := by
+   intro l
++  have s : ∀ (a b : α) (t : List α), (List.map f t).sum = (List.map (fun p => f p.1 + f p.2) (pairUp t)).sum + (unpaired t).elim 0 f → (List.map f (a :: b :: t)).sum = (List.map (fun p => f p.1 + f p.2) (pairUp (a :: b :: t))).sum + (unpaired (a :: b :: t)).elim 0 f := by
++    intro a b t ih
++    simp [pairUp, unpaired, ih]
++    ring
++  show (List.map f l).sum = (List.map (fun p => f p.1 + f p.2) (pairUp l)).sum + (unpaired l).elim 0 f
++  show (List.map f l).sum = (List.map (fun p => f p.1 + f p.2) (pairUp l)).sum + (unpaired l).elim 0 f
+   induction l using pairUp.induct with
+-  | case1 a b t ih => simp [pairUp, unpaired, ih]; ring
++  | case1 a b t ih => exact (s a b t ih)
+   | case2 l h =>
+       cases l with
+       | nil => simp [pairUp, unpaired]
+@@ -906,8 +1208,14 @@
+     surplus l = ((pairUp l).map (fun p => p.1 - p.2)).sum +
+       (unpaired l).getD 0 := by
+   intro l
++  have s : ∀ (a b : ℝ) (t : List ℝ), surplus t = (List.map (fun p => p.1 - p.2) (pairUp t)).sum + (unpaired t).getD 0 → surplus (a :: b :: t) = (List.map (fun p => p.1 - p.2) (pairUp (a :: b :: t))).sum + (unpaired (a :: b :: t)).getD 0 := by
++    intro a b t ih
++    simp [surplus, pairUp, unpaired, ih]
++    ring
++  show surplus l = (List.map (fun p => p.1 - p.2) (pairUp l)).sum + (unpaired l).getD 0
++  show surplus l = (List.map (fun p => p.1 - p.2) (pairUp l)).sum + (unpaired l).getD 0
+   induction l using pairUp.induct with
+-  | case1 a b t ih => simp [surplus, pairUp, unpaired, ih]; ring
++  | case1 a b t ih => exact (s a b t ih)
+   | case2 l h =>
+       cases l with
+       | nil => simp [surplus, pairUp, unpaired]
+@@ -918,13 +1226,20 @@
+ 
+ theorem pairUp_rel {R : α → α → Prop} {l : List α} (h : l.Pairwise R) :
+     ∀ p ∈ pairUp l, R p.1 p.2 := by
++  have h' : ∀ (a b : α) (t : List α), List.Pairwise R (a :: b :: t) → (∀ a' ∈ b :: t, R a a') ∧ List.Pairwise R (b :: t) := by
++    intro a b t h
++    rwa [List.pairwise_cons] at h
++  have s : ∀ (a b : α) (t : List α), (List.Pairwise R t → ∀ p ∈ pairUp t, R p.1 p.2) → List.Pairwise R (a :: b :: t) → ∀ p ∈ pairUp (a :: b :: t), R p.1 p.2 := by
++    intro a b t ih h
++    simp only [pairUp, List.mem_cons]
++    rintro p (rfl | hp)
++    · exact (h' a b t h).1 b (by simp)
++    · exact ih (h' a b t h).2.tail p hp
++  show ∀ p ∈ pairUp l, R p.1 p.2
++  show ∀ p ∈ pairUp l, R p.1 p.2
+   induction l using pairUp.induct with
+   | case1 a b t ih =>
+-      rw [List.pairwise_cons] at h
+-      simp only [pairUp, List.mem_cons]
+-      rintro p (rfl | hp)
+-      · exact h.1 b (by simp)
+-      · exact ih h.2.tail p hp
++      exact (s a b t ih h)
+   | case2 l hshape =>
+       cases l with
+       | nil => simp [pairUp]
+@@ -936,6 +1251,8 @@
+ theorem pairUp_map (f : α → β) : ∀ l : List α,
+     pairUp (l.map f) = (pairUp l).map (fun p => (f p.1, f p.2)) := by
+   intro l
++  show pairUp (List.map f l) = List.map (fun p => (f p.1, f p.2)) (pairUp l)
++  show pairUp (List.map f l) = List.map (fun p => (f p.1, f p.2)) (pairUp l)
+   induction l using pairUp.induct with
+   | case1 a b t ih => simp [pairUp, ih]
+   | case2 l hshape =>
+@@ -949,6 +1266,8 @@
+ theorem unpaired_map (f : α → β) : ∀ l : List α,
+     unpaired (l.map f) = (unpaired l).map f := by
+   intro l
++  show unpaired (List.map f l) = Option.map f (unpaired l)
++  show unpaired (List.map f l) = Option.map f (unpaired l)
+   induction l using pairUp.induct with
+   | case1 a b t ih => simpa [unpaired] using ih
+   | case2 l hshape =>
+@@ -962,6 +1281,15 @@
+ theorem mem_of_unpaired_eq_some {a : α} : ∀ {l : List α},
+     unpaired l = some a → a ∈ l := by
+   intro l
++  have h' : ∀ (b : α), unpaired [b] = some a → b = a := by
++    intro b h
++    simpa [unpaired] using h
++  have s : ∀ (b : α), unpaired [b] = some a → a ∈ [b] := by
++    intro b
++    intro h
++    simp [(h' b h)]
++  show unpaired l = some a → a ∈ l
++  show unpaired l = some a → a ∈ l
+   induction l using pairUp.induct with
+   | case1 b c t ih =>
+       intro h
+@@ -972,9 +1300,7 @@
+       | cons b t =>
+           cases t with
+           | nil =>
+-              intro h
+-              simp [unpaired] at h
+-              simp [h]
++              exact (s b)
+           | cons c u => exact (hshape b c u rfl).elim
+ 
+ def labelWeight [DecidableEq ι] (l : List (ℝ × ι)) (v : ι) : ℝ :=
+@@ -983,37 +1309,54 @@
+ theorem labelWeight_cons [DecidableEq ι] (z : ℝ × ι) (t : List (ℝ × ι)) (v : ι) :
+     labelWeight (z :: t) v =
+       (if z.2 = v then z.1 else 0) + labelWeight t v := by
++  show labelWeight (z :: t) v = (if z.2 = v then z.1 else 0) + labelWeight t v
++  show labelWeight (z :: t) v = (if z.2 = v then z.1 else 0) + labelWeight t v
+   by_cases h : z.2 = v <;> simp [labelWeight, h]
+ 
+ theorem labelWeight_perm [DecidableEq ι] {l₁ l₂ : List (ℝ × ι)}
+     (h : l₁.Perm l₂) (v : ι) : labelWeight l₁ v = labelWeight l₂ v := by
++  show labelWeight l₁ v = labelWeight l₂ v
++  show labelWeight l₁ v = labelWeight l₂ v
+   unfold labelWeight
+   exact ((h.filter (fun z => z.2 = v)).map Prod.fst).sum_eq
+ 
+ theorem labelWeight_scale [DecidableEq ι] (D : ℝ) : ∀ l : List (ℝ × ι), ∀ v,
+     labelWeight (l.map (fun z => (D * z.1, z.2))) v = D * labelWeight l v := by
+   intro l
++  have s : ∀ (z : ℝ × ι) (t : List (ℝ × ι)), (∀ (v : ι), labelWeight (List.map (fun z => (D * z.1, z.2)) t) v = D * labelWeight t v) → ∀ (v : ι), labelWeight (List.map (fun z => (D * z.1, z.2)) (z :: t)) v = D * labelWeight (z :: t) v := by
++    intro z t ih
++    intro v
++    rw [List.map_cons, labelWeight_cons, labelWeight_cons, ih]
++    by_cases h : z.2 = v <;> simp [h]
++    ring
++  show ∀ (v : ι), labelWeight (List.map (fun z => (D * z.1, z.2)) l) v = D * labelWeight l v
++  show ∀ (v : ι), labelWeight (List.map (fun z => (D * z.1, z.2)) l) v = D * labelWeight l v
+   induction l with
+   | nil => simp [labelWeight]
+   | cons z t ih =>
+-      intro v
+-      rw [List.map_cons, labelWeight_cons, labelWeight_cons, ih]
+-      by_cases h : z.2 = v <;> simp [h]
+-      ring
++      exact (s z t ih)
+ 
+ theorem surplus_scale (D : ℝ) : ∀ l : List ℝ,
+     surplus (l.map (fun x => D * x)) = D * surplus l := by
+   intro l
++  have s : ∀ (x y : ℝ) (t : List ℝ), surplus (List.map (fun x => D * x) t) = D * surplus t → surplus (List.map (fun x => D * x) (x :: y :: t)) = D * surplus (x :: y :: t) := by
++    intro x y t ih
++    simp [surplus, ih]
++    ring
++  show surplus (List.map (fun x => D * x) l) = D * surplus l
++  show surplus (List.map (fun x => D * x) l) = D * surplus l
+   induction l using surplus.induct with
+   | case1 => simp [surplus]
+   | case2 x => simp [surplus]
+-  | case3 x y t ih => simp [surplus, ih]; ring
++  | case3 x y t ih => exact (s x y t ih)
+ 
+ theorem sum_sign_labelWeight {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (s : ι → ℝ) : ∀ l : List (ℝ × ι),
+     (∑ v, s v * labelWeight l v) =
+       (l.map (fun z => s z.2 * z.1)).sum := by
+   intro l
++  show ∑ v, s v * labelWeight l v = (List.map (fun z => s z.2 * z.1) l).sum
++  show ∑ v, s v * labelWeight l v = (List.map (fun z => s z.2 * z.1) l).sum
+   induction l with
+   | nil => simp [labelWeight]
+   | cons z t ih =>
+@@ -1038,6 +1381,8 @@
+ theorem fin_sum_get_map {α M : Type*} [AddCommMonoid M]
+     (l : List α) (f : α → M) :
+     (∑ i : Fin l.length, f (l.get i)) = (l.map f).sum := by
++  show ∑ i, f (l.get i) = (List.map f l).sum
++  show ∑ i, f (l.get i) = (List.map f l).sum
+   rw [← List.sum_ofFn]
+   exact congrArg List.sum (List.ofFn_getElem_eq_map l f)
+ 
+@@ -1047,6 +1392,8 @@
+       ((pairUp l).map
+         (fun p => s p.1.2 * p.1.1 + s p.2.2 * p.2.1)).sum +
+       (unpaired l).elim 0 (fun z => s z.2 * z.1) := by
++  show ∑ v, s v * labelWeight l v = (List.map (fun p => s p.1.2 * p.1.1 + s p.2.2 * p.2.1) (pairUp l)).sum + (unpaired l).elim 0 fun z => s z.2 * z.1
++  show ∑ v, s v * labelWeight l v = (List.map (fun p => s p.1.2 * p.1.1 + s p.2.2 * p.2.1) (pairUp l)).sum + (unpaired l).elim 0 fun z => s z.2 * z.1
+   rw [sum_sign_labelWeight]
+   exact pairUp_sum (fun z => s z.2 * z.1) l
+ 
+@@ -1072,54 +1419,69 @@
+     CodexMod3.exists_real_signing src dst hcardP
+   let rem : ℝ := (unpaired l).elim 0 (fun z => s z.2 * z.1)
+   let r : ℝ := (unpaired (l.map Prod.fst)).getD 0
+-  have hfull : (∑ v, s v * labelWeight l v) =
+-      (∑ e, (s (src e) * x e + s (dst e) * y e)) + rem := by
+-    have hpair := sum_sign_weight_pairUp s l
++  have hpair_1 : ∑ v, s v * labelWeight l v = (List.map (fun p => s p.1.2 * p.1.1 + s p.2.2 * p.2.1) (pairUp l)).sum + (unpaired l).elim 0 fun z => s z.2 * z.1 := by
++    exact sum_sign_weight_pairUp s l
++  have hfull : (∑ v, s v * labelWeight l v) = (∑ e, (s (src e) * x e + s (dst e) * y e)) + rem := by
+     calc
+       (∑ v, s v * labelWeight l v) =
+           (P.map (fun q => s q.1.2 * q.1.1 + s q.2.2 * q.2.1)).sum + rem := by
+-            simpa [P, rem] using hpair
++            simpa [P, rem] using hpair_1
+       _ = (∑ e : Fin P.length,
+           (fun q => s q.1.2 * q.1.1 + s q.2.2 * q.2.1) (P.get e)) + rem := by
+             congr 1
+             exact (fin_sum_get_map P
+               (fun q => s q.1.2 * q.1.1 + s q.2.2 * q.2.1)).symm
+       _ = (∑ e, (s (src e) * x e + s (dst e) * y e)) + rem := by rfl
+-  have hedge_bound :
+-      |∑ e, (s (src e) * x e + s (dst e) * y e)| ≤
+-        ∑ e, |x e - y e| := by
++  have he'_1 : ∀ (e : Fin P.length), s (dst e) = -s (src e) := by
++    intro e
++    linarith [hsedge e]
++  have hedge_bound : |∑ e, (s (src e) * x e + s (dst e) * y e)| ≤ ∑ e, |x e - y e| := by
+     calc
+       |∑ e, (s (src e) * x e + s (dst e) * y e)| =
+           |∑ e, s (src e) * (x e - y e)| := by
+             congr 1
+             apply Finset.sum_congr rfl
+             intro e _
+-            have he' : s (dst e) = -s (src e) := by linarith [hsedge e]
+-            rw [he']
++            rw [(he'_1 e)]
+             ring
+       _ ≤ ∑ e, |s (src e) * (x e - y e)| := Finset.abs_sum_le_sum_abs _ _
+       _ ≤ ∑ e, |x e - y e| := by
+         apply Finset.sum_le_sum
+         intro e _
+         rcases hs (src e) with h | h | h <;> rw [h] <;> simp [abs_sub_comm]
++  have hzmem_1 : ∀ (z : ℝ × ι), unpaired l = some z → z ∈ l := by
++    intro z hu
++    exact mem_of_unpaired_eq_some hu
++  have hz0_1 : ∀ z ∈ l, 0 ≤ z.1 := by
++    intro z hzmem
++    exact hnonneg z hzmem
++  have s_1 : ∀ (z : ℝ × ι), 0 ≤ z.1 → s z.2 = 0 → |s z.2 * z.1| ≤ z.1 := by
++    intro z hz0 h
++    rw [h]
++    simpa using hz0
++  have s_2 : ∀ (z : ℝ × ι), 0 ≤ z.1 → s z.2 = 1 → |s z.2 * z.1| ≤ z.1 := by
++    intro z hz0 h
++    rw [h]
++    simp [abs_of_nonneg hz0]
++  have s_3 : ∀ (z : ℝ × ι), 0 ≤ z.1 → s z.2 = -1 → |s z.2 * z.1| ≤ z.1 := by
++    intro z hz0 h
++    rw [h]
++    simp [abs_of_nonneg hz0]
++  have s_4 : ∀ (z : ℝ × ι), unpaired l = some z → |rem| ≤ r := by
++    intro z hu
++    dsimp [rem, r]
++    rw [hu, Option.elim_some, unpaired_map, hu]
++    simp only [Option.map_some, Option.getD_some]
++    rcases hs z.2 with h | h | h
++    · exact (s_1 z (hz0_1 z (hzmem_1 z hu)) h)
++    · exact (s_2 z (hz0_1 z (hzmem_1 z hu)) h)
++    · exact (s_3 z (hz0_1 z (hzmem_1 z hu)) h)
+   have hrem_bound : |rem| ≤ r := by
+     cases hu : unpaired l with
+     | none => simp [rem, r, unpaired_map, hu]
+     | some z =>
+-        have hzmem : z ∈ l := mem_of_unpaired_eq_some hu
+-        have hz0 : 0 ≤ z.1 := hnonneg z hzmem
+-        dsimp [rem, r]
+-        rw [hu, Option.elim_some, unpaired_map, hu]
+-        simp only [Option.map_some, Option.getD_some]
+-        rcases hs z.2 with h | h | h
+-        · rw [h]
+-          simpa using hz0
+-        · rw [h]
+-          simp [abs_of_nonneg hz0]
+-        · rw [h]
+-          simp [abs_of_nonneg hz0]
+-  have hbound : |∑ v, s v * labelWeight l v| ≤
+-      (∑ e, |x e - y e|) + r := by
++        exact (s_4 z hu)
++  have hbound : |∑ v, s v * labelWeight l v| ≤ (∑ e, |x e - y e|) + r := by
+     rw [hfull]
+     exact (abs_add_le _ _).trans (add_le_add hedge_bound hrem_bound)
+   have hspow : ∀ i, s i = 1 ∨ s i = -1 ∨ s i = 0 := fun i => or_rotate.mp (hs i)
+@@ -1127,25 +1489,35 @@
+   have hsumpow :
+       (∑ i, s i * labelWeight l i) = ∑ i, s i * 2 ^ p i :=
+     Finset.sum_congr rfl fun i _ => by rw [hweight]
+-  rw [hsumpow] at hbound
+-  have hedge_nonneg : ∀ q ∈ P, 0 ≤ q.1.1 - q.2.1 := by
++  have hbound' : |∑ i, s i * 2 ^ p i| ≤ ∑ e, |x e - y e| + r := by
++    rwa [hsumpow] at hbound
++  have hedge_nonneg_1 : ∀ q ∈ P, 0 ≤ q.1.1 - q.2.1 := by
+     intro q hq
+     exact sub_nonneg.mpr (pairUp_rel hsorted q (by simpa [P] using hq))
+-  have hright : (∑ e, |x e - y e|) + r = surplus (l.map Prod.fst) := by
++  have habs_1 : (∀ q ∈ P, 0 ≤ q.1.1 - q.2.1) → (List.map (fun q => |q.1.1 - q.2.1|) P).sum = (List.map (fun q => q.1.1 - q.2.1) P).sum := by
++    intro hedge_nonneg
++    apply congrArg List.sum
++    exact List.map_congr_left fun z hz => abs_of_nonneg (hedge_nonneg z hz)
++  have hsur_1 : surplus (List.map Prod.fst l) = (List.map (fun p => p.1 - p.2) (pairUp (List.map Prod.fst l))).sum + (unpaired (List.map Prod.fst l)).getD 0 := by
++    exact surplus_eq_pairUp (l.map Prod.fst)
++  have hright_1 : (∀ q ∈ P, 0 ≤ q.1.1 - q.2.1) → ∑ e, |x e - y e| + r = surplus (List.map Prod.fst l) := by
++    intro hedge_nonneg
+     rw [show (∑ e, |x e - y e|) =
+         (P.map (fun q => |q.1.1 - q.2.1|)).sum by
+       simpa [x, y] using
+         (fin_sum_get_map P (fun q => |q.1.1 - q.2.1|))]
+-    have habs : (P.map (fun q => |q.1.1 - q.2.1|)).sum =
+-        (P.map (fun q => q.1.1 - q.2.1)).sum := by
+-      apply congrArg List.sum
+-      exact List.map_congr_left fun z hz => abs_of_nonneg (hedge_nonneg z hz)
+-    rw [habs]
+-    have hsur := surplus_eq_pairUp (l.map Prod.fst)
++    rw [(habs_1 hedge_nonneg)]
+     simpa [pairUp_map, unpaired_map, P, r, List.map_map,
+-      Function.comp_def] using hsur.symm
+-  rw [hright] at hbound
+-  exact hpunch.trans hbound
++      Function.comp_def] using hsur_1.symm
++  have hbound'_1 : |∑ i, s i * 2 ^ p i| ≤ ∑ e, |x e - y e| + r → ∑ e, |x e - y e| + r = surplus (List.map Prod.fst l) → |∑ i, s i * 2 ^ p i| ≤ surplus (List.map Prod.fst l) := by
++    intro hbound hright
++    rwa [hright] at hbound
++  have s_5 : |∑ i, s i * 2 ^ p i| ≤ ∑ e, |x e - y e| + r → 1 ≤ |∑ i, s i * 2 ^ p i| → 1 ≤ surplus (List.map Prod.fst l) := by
++    intro hbound hpunch
++    exact hpunch.trans (hbound'_1 hbound (hright_1 hedge_nonneg_1))
++  show 1 ≤ surplus (List.map Prod.fst l)
++  show 1 ≤ surplus (List.map Prod.fst l)
++  exact (s_5 hbound' hpunch)
+ 
+ 
+ open scoped BigOperators List
+@@ -1153,11 +1525,18 @@
+ 
+ lemma sort_sublist_sort_of_subset {S T : Finset ℝ} (hST : S ⊆ T) :
+     S.sort (· ≤ ·) <+ T.sort (· ≤ ·) := by
++  have hx' : ∀ x ∈ S.sort fun x1 x2 => x1 ≤ x2, x ∈ S := by
++    intro x hx
++    rwa [Finset.mem_sort] at hx
++  have s : (S.sort fun x1 x2 => x1 ≤ x2) <+~ T.sort fun x1 x2 => x1 ≤ x2 := by
++    apply List.subperm_of_subset (Finset.sort_nodup S (· ≤ ·))
++    intro x hx
++    rw [Finset.mem_sort] at ⊢
++    exact hST (hx' x hx)
++  show (S.sort fun x1 x2 => x1 ≤ x2) <+ T.sort fun x1 x2 => x1 ≤ x2
++  show (S.sort fun x1 x2 => x1 ≤ x2) <+ T.sort fun x1 x2 => x1 ≤ x2
+   apply List.sublist_of_subperm_of_sortedLE
+-  · apply List.subperm_of_subset (Finset.sort_nodup S (· ≤ ·))
+-    intro x hx
+-    rw [Finset.mem_sort] at hx ⊢
+-    exact hST hx
++  · exact s
+   · exact (Finset.pairwise_sort S (· ≤ ·)).sortedLE
+   · exact (Finset.pairwise_sort T (· ≤ ·)).sortedLE
+ 
+@@ -1166,20 +1545,29 @@
+ 
+ lemma labelWeight_append [DecidableEq ι] (l₁ l₂ : List (ℝ × ι)) (v : ι) :
+     labelWeight (l₁ ++ l₂) v = labelWeight l₁ v + labelWeight l₂ v := by
++  show labelWeight (l₁ ++ l₂) v = labelWeight l₁ v + labelWeight l₂ v
++  show labelWeight (l₁ ++ l₂) v = labelWeight l₁ v + labelWeight l₂ v
+   simp [labelWeight]
+ 
+ lemma labelWeight_same_block [DecidableEq ι] (l : List ℝ) (i v : ι) :
+     labelWeight (l.map fun x => (x, i)) v = if i = v then l.sum else 0 := by
++  have s : ∀ (x : ℝ) (t : List ℝ), (labelWeight (List.map (fun x => (x, i)) t) v = if i = v then t.sum else 0) → labelWeight (List.map (fun x => (x, i)) (x :: t)) v = if i = v then (x :: t).sum else 0 := by
++    intro x t ih
++    rw [List.map_cons, labelWeight_cons, ih, List.sum_cons]
++    by_cases h : i = v <;> simp [h]
++  show labelWeight (List.map (fun x => (x, i)) l) v = if i = v then l.sum else 0
++  show labelWeight (List.map (fun x => (x, i)) l) v = if i = v then l.sum else 0
+   induction l with
+   | nil => simp [labelWeight]
+   | cons x t ih =>
+-      rw [List.map_cons, labelWeight_cons, ih, List.sum_cons]
+-      by_cases h : i = v <;> simp [h]
++      exact (s x t ih)
+ 
+ lemma labelWeight_flatMap_blocks [DecidableEq ι] (l : List ι)
+     (b : ι → List ℝ) (v : ι) :
+     labelWeight (l.flatMap fun i => (b i).map fun x => (x, i)) v =
+       (l.map fun i => if i = v then (b i).sum else 0).sum := by
++  show labelWeight (List.flatMap (fun i => List.map (fun x => (x, i)) (b i)) l) v = (List.map (fun i => if i = v then (b i).sum else 0) l).sum
++  show labelWeight (List.flatMap (fun i => List.map (fun x => (x, i)) (b i)) l) v = (List.map (fun i => if i = v then (b i).sum else 0) l).sum
+   induction l with
+   | nil => simp [labelWeight]
+   | cons i t ih =>
+@@ -1188,6 +1576,8 @@
+ 
+ lemma labelWeight_taggedBlocks {N : ℕ} (b : Fin N → List ℝ) (v : Fin N) :
+     labelWeight (taggedBlocks b) v = (b v).sum := by
++  show labelWeight (taggedBlocks b) v = (b v).sum
++  show labelWeight (taggedBlocks b) v = (b v).sum
+   rw [taggedBlocks, labelWeight_flatMap_blocks]
+   rw [← List.sum_toFinset _ (List.nodup_finRange N)]
+   simp
+@@ -1198,6 +1588,8 @@
+ lemma intervalBlock_sum {N : ℕ} (r : ℕ → ℝ) (f : ℕ → ℕ) (i : Fin N)
+     (hf : f i ≤ f (i + 1)) :
+     (intervalBlock r f i).sum = r (f (i + 1)) - r (f i) := by
++  show (intervalBlock r f i).sum = r (f (↑i + 1)) - r (f ↑i)
++  show (intervalBlock r f i).sum = r (f (↑i + 1)) - r (f ↑i)
+   unfold intervalBlock
+   rw [← List.sum_toFinset _ (List.nodup_range')]
+   rw [List.toFinset_range'_1, Nat.add_sub_of_le hf]
+@@ -1208,31 +1600,46 @@
+ 
+ lemma blockIndices_eq_range' (f : ℕ → ℕ) (hf : Monotone f) (N : ℕ) :
+     blockIndices f N = List.range' (f 0) (f N - f 0) := by
++  have h0N_1 : ∀ (N : ℕ), f 0 ≤ f N := by
++    intro N
++    exact hf (Nat.zero_le N)
++  have hNN_1 : ∀ (N : ℕ), f N ≤ f (N + 1) := by
++    intro N
++    exact hf (Nat.le_succ N)
++  have s : ∀ (N : ℕ), f 0 ≤ f N → f N ≤ f (N + 1) → List.range' (f 0) (f N - f 0) ++ List.range' (f N) (f (N + 1) - f N) = List.range' (f 0) (f (N + 1) - f 0) := by
++    intro N h0N hNN
++    calc
++      List.range' (f 0) (f N - f 0) ++
++          List.range' (f N) (f (N + 1) - f N) =
++          List.range' (f 0) (f N - f 0) ++
++            List.range' (f 0 + (f N - f 0)) (f (N + 1) - f N) := by
++              rw [Nat.add_sub_of_le h0N]
++      _ = List.range' (f 0)
++            ((f N - f 0) + (f (N + 1) - f N)) := by
++              simp
++      _ = List.range' (f 0) (f (N + 1) - f 0) := by congr 2
++                                                    lia
++  have s_1 : ∀ (N : ℕ), blockIndices f N = List.range' (f 0) (f N - f 0) → blockIndices f (N + 1) = List.range' (f 0) (f (N + 1) - f 0) := by
++    intro N ih
++    rw [blockIndices, List.range_succ, List.flatMap_append]
++    simp only [List.flatMap_singleton]
++    rw [show (List.range N).flatMap
++        (fun i => List.range' (f i) (f (i + 1) - f i)) = blockIndices f N by rfl,
++      ih]
++    exact (s N (h0N_1 N) (hNN_1 N))
++  show blockIndices f N = List.range' (f 0) (f N - f 0)
++  show blockIndices f N = List.range' (f 0) (f N - f 0)
+   induction N with
+   | zero => simp [blockIndices]
+   | succ N ih =>
+-      rw [blockIndices, List.range_succ, List.flatMap_append]
+-      simp only [List.flatMap_singleton]
+-      rw [show (List.range N).flatMap
+-          (fun i => List.range' (f i) (f (i + 1) - f i)) = blockIndices f N by rfl,
+-        ih]
+-      have h0N : f 0 ≤ f N := hf (Nat.zero_le N)
+-      have hNN : f N ≤ f (N + 1) := hf (Nat.le_succ N)
+-      calc
+-        List.range' (f 0) (f N - f 0) ++
+-            List.range' (f N) (f (N + 1) - f N) =
+-            List.range' (f 0) (f N - f 0) ++
+-              List.range' (f 0 + (f N - f 0)) (f (N + 1) - f N) := by
+-                rw [Nat.add_sub_of_le h0N]
+-        _ = List.range' (f 0)
+-              ((f N - f 0) + (f (N + 1) - f N)) := by
+-                simp
+-        _ = List.range' (f 0) (f (N + 1) - f 0) := by congr 2; lia
++      exact (s_1 N ih)
+ 
+ lemma map_fst_tagged_intervalBlocks {N : ℕ} (r : ℕ → ℝ) (f : ℕ → ℕ)
+     (hf : Monotone f) :
+     (taggedBlocks (intervalBlock r f : Fin N → List ℝ)).map Prod.fst =
+       (List.range' (f 0) (f N - f 0)).map fun j => r (j + 1) - r j := by
++  show List.map (α := ℝ × Fin N) Prod.fst (taggedBlocks (intervalBlock r f)) = List.map (fun j => r (j + 1) - r j) (List.range' (f 0) (f N - f 0))
++  show List.map (α := ℝ × Fin N) Prod.fst (taggedBlocks (intervalBlock r f)) = List.map (fun j => r (j + 1) - r j) (List.range' (f 0) (f N - f 0))
+   unfold taggedBlocks intervalBlock
+   rw [List.map_flatMap]
+   simp only [List.map_map]
+@@ -1256,48 +1663,70 @@
+ 
+ lemma indexedDiffs_getD (q : List ℝ) {i : ℕ} (hi : i < q.length - 1) :
+     (indexedDiffs q).getD i 0 = q.getD (i + 1) 0 - q.getD i 0 := by
+-  have hidx : i < (indexedDiffs q).length := by simp [indexedDiffs, hi]
++  have hidx : i < (indexedDiffs q).length := by
++    simp [indexedDiffs, hi]
++  show (indexedDiffs q).getD i 0 = q.getD (i + 1) 0 - q.getD i 0
++  show (indexedDiffs q).getD i 0 = q.getD (i + 1) 0 - q.getD i 0
+   rw [List.getD_eq_getElem (hn := hidx)]
+   simp [indexedDiffs]
+ 
+ lemma zipWith_tail_diff_eq_indexedDiffs (q : List ℝ) :
+     List.zipWith (fun a b => b - a) q q.tail = indexedDiffs q := by
+-  apply List.ext_getElem
+-  · simp [indexedDiffs, List.length_zipWith]
+-  · intro i h₁ h₂
++  have s : ∀ (i : ℕ) (h₁ : i < (List.zipWith (fun a b => b - a) q q.tail).length) (h₂ : i < (indexedDiffs q).length), (List.zipWith (fun a b => b - a) q q.tail)[i] = (indexedDiffs q)[i] := by
++    intro i h₁ h₂
+     simp only [indexedDiffs, List.getElem_map, List.getElem_range]
+     simp only [List.getElem_zipWith, List.getElem_tail]
+     rw [List.getD_eq_getElem, List.getD_eq_getElem]
++  show List.zipWith (fun a b => b - a) q q.tail = indexedDiffs q
++  show List.zipWith (fun a b => b - a) q q.tail = indexedDiffs q
++  apply List.ext_getElem
++  · simp [indexedDiffs, List.length_zipWith]
++  · exact s
+ 
+ noncomputable def boundaryPoints (S : Finset ℝ) : List ℝ :=
+   (0 : ℝ) :: S.sort (· ≤ ·) ++ [1]
+ 
+ lemma boundaryPoints_length (S : Finset ℝ) :
+     (boundaryPoints S).length = S.card + 2 := by
++  show (boundaryPoints S).length = #S + 2
++  show (boundaryPoints S).length = #S + 2
+   simp [boundaryPoints, Finset.length_sort]
+ 
+ lemma boundaryPoints_pairwise (S : Finset ℝ)
+     (hS : ↑S ⊆ Set.Ioo (0 : ℝ) 1) :
+     (boundaryPoints S).Pairwise (· < ·) := by
++  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := by
++    intro y hy
++    simpa using hy
++  have s : ∀ x ∈ 0 :: S.sort fun x1 x2 => x1 ≤ x2, ∀ y ∈ [1], y = 1 → x < y := by
++    intro x hx y hy hy1
++    subst y
++    rcases List.mem_cons.mp hx with rfl | hx
++    · norm_num
++    · exact (hS ((Finset.mem_sort (· ≤ ·)).mp hx)).2
++  have s_1 : ∀ a ∈ 0 :: S.sort fun x1 x2 => x1 ≤ x2, ∀ b ∈ [1], a < b := by
++    intro x hx y hy
++    exact (s x hx y hy (hy1_1 y hy))
++  show List.Pairwise (fun x1 x2 => x1 < x2) (boundaryPoints S)
++  show List.Pairwise (fun x1 x2 => x1 < x2) (boundaryPoints S)
+   unfold boundaryPoints
+   rw [List.pairwise_append, List.pairwise_cons]
+   refine ⟨⟨?_, Finset.sortedLT_sort S |>.pairwise⟩, by simp, ?_⟩
+   · intro x hx
+     exact (hS ((Finset.mem_sort (· ≤ ·)).mp hx)).1
+-  · intro x hx y hy
+-    have hy1 : y = 1 := by simpa using hy
+-    subst y
+-    rcases List.mem_cons.mp hx with rfl | hx
+-    · norm_num
+-    · exact (hS ((Finset.mem_sort (· ≤ ·)).mp hx)).2
++  · exact s_1
+ 
+ lemma boundaryPoints_sublist {S T : Finset ℝ} (hST : S ⊆ T) :
+     boundaryPoints S <+ boundaryPoints T := by
++  show boundaryPoints S <+ boundaryPoints T
++  show boundaryPoints S <+ boundaryPoints T
+   unfold boundaryPoints
+   exact ((sort_sublist_sort_of_subset hST).append (List.Sublist.refl [1])).cons_cons 0
+ 
+ lemma pieceLengths_eq_indexedDiffs_boundaryPoints (S : Finset ℝ) :
+     pieceLengths S = indexedDiffs (boundaryPoints S) := by
++  show pieceLengths S = indexedDiffs (boundaryPoints S)
++  show pieceLengths S = indexedDiffs (boundaryPoints S)
+   unfold pieceLengths boundaryPoints
+   exact zipWith_tail_diff_eq_indexedDiffs _
+ 
+@@ -1307,13 +1736,18 @@
+ lemma clippedEmbedding_mono {N M : ℕ} (e : Fin (N + 1) ↪o Fin (M + 1)) :
+     Monotone (clippedEmbedding e) := by
+   intro a b hab
++  show clippedEmbedding e a ≤ clippedEmbedding e b
++  show clippedEmbedding e a ≤ clippedEmbedding e b
+   apply e.monotone
+   simp only [Fin.mk_le_mk]
+   lia
+ 
+ lemma clippedEmbedding_of_le {N M : ℕ} (e : Fin (N + 1) ↪o Fin (M + 1))
+     {j : ℕ} (hj : j ≤ N) :
+-    clippedEmbedding e j = (e ⟨j, by lia⟩).val := by
++    clippedEmbedding e j = (e ⟨j, by
++                                     show j < N + 1
++                                     show j < N + 1
++                                     lia⟩).val := by
+   simp [clippedEmbedding, Nat.min_eq_left hj]
+ 
+ theorem exists_tagged_piece_refinement {S T : Finset ℝ}
+@@ -1437,16 +1871,20 @@
+     (codexDyadicWeights_ne_nil n) (codexDyadicWeights_pos n)
+   have h' : (codexLowerCuts n).card + 1 = n + 1 := by
+     simpa [codexLowerCuts, codexDyadicWeights_length] using h
++  show #(codexLowerCuts n) = n
++  show #(codexLowerCuts n) = n
+   lia
+ 
+ lemma codexLowerCuts_piece_getD (n : ℕ) (i : Fin (n + 1)) :
+     (pieceLengths (codexLowerCuts n)).getD i.val 0 =
+       (2 : ℝ) ^ i.val / codexDenom n := by
+-  rw [codexLowerCuts_pieces]
+-  have hi : i.val < (codexDyadicWeights n).length := by
++  have hi_1 : ↑i < (codexDyadicWeights n).length := by
+     rw [codexDyadicWeights_length]
+     exact i.isLt
+-  rw [List.getD_eq_getElem (hn := hi)]
++  show (pieceLengths (codexLowerCuts n)).getD i.val (OfNat.ofNat 0) = OfNat.ofNat 2 ^ i.val / codexDenom n
++  show (pieceLengths (codexLowerCuts n)).getD i.val (OfNat.ofNat 0) = OfNat.ofNat 2 ^ i.val / codexDenom n
++  rw [codexLowerCuts_pieces]
++  rw [List.getD_eq_getElem (hn := hi_1)]
+   simp [codexDyadicWeights]
+ 
+ theorem codex_lower_bound_complete (n : ℕ) (_hn : 0 < n) :
+@@ -1562,17 +2000,24 @@
+   exact div_pos (hpos z hz) (by norm_num)
+ 
+ lemma bisectLengths_sum (l : List ℝ) : (bisectLengths l).sum = l.sum := by
++  have s : ∀ (x : ℝ) (xs : List ℝ), (bisectLengths xs).sum = xs.sum → (bisectLengths (x :: xs)).sum = (x :: xs).sum := by
++    intro x xs ih
++    rw [bisectLengths_cons, List.sum_cons, List.sum_cons, ih, List.sum_cons]
++    ring
++  show (bisectLengths l).sum = l.sum
++  show (bisectLengths l).sum = l.sum
+   induction l with
+   | nil => simp [bisectLengths, pairDup]
+   | cons x xs ih =>
+-      rw [bisectLengths_cons, List.sum_cons, List.sum_cons, ih, List.sum_cons]
+-      ring
++      exact (s x xs ih)
+ 
+ lemma sum_map_half (l : List ℝ) :
+     (l.map fun x => x / 2).sum = l.sum / 2 := codex_sum_map_div l 2
+ 
+ lemma bisectLengths_length (l : List ℝ) :
+     (bisectLengths l).length = 2 * l.length := by
++  show (bisectLengths l).length = 2 * l.length
++  show (bisectLengths l).length = 2 * l.length
+   rw [bisectLengths, length_pairDup, List.length_map]
+ 
+ lemma scanl_mem_bisectLengths (l : List ℝ) (a : ℝ) {z : ℝ}
+@@ -1593,34 +2038,62 @@
+     (_hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1) {z : ℝ}
+     (hzfull : z ∈ l.scanl (· + ·) 0) (hzIoo : z ∈ Set.Ioo (0 : ℝ) 1) :
+     z ∈ interiorPartialSums l := by
+-  rw [← boundaryList_eq_scanl l hne hsum] at hzfull
+-  rcases List.mem_append.mp hzfull with hzleft | hzright
+-  · rcases List.mem_cons.mp hzleft with rfl | hz
++  have hzfull' : z ∈ 0 :: interiorPartialSums l ++ [1] := by
++    rwa [← boundaryList_eq_scanl l hne hsum] at hzfull
++  have s : z ∈ 0 :: interiorPartialSums l ++ [1] → z ∈ Set.Ioo 0 1 → z ∈ 0 :: interiorPartialSums l → z ∈ interiorPartialSums l := by
++    intro hzfull hzIoo hzleft
++    rcases List.mem_cons.mp hzleft with rfl | hz
+     · exact (lt_irrefl 0 hzIoo.1).elim
+     · exact hz
+-  · have hz1 : z = 1 := by simpa using hzright
++  have hz1_1 : z ∈ [1] → z = 1 := by
++    intro hzright
++    simpa using hzright
++  have s_1 : z ∈ 0 :: interiorPartialSums l ++ [1] → z ∈ Set.Ioo 0 1 → z ∈ [1] → z = 1 → z ∈ interiorPartialSums l := by
++    intro hzfull hzIoo hzright hz1
+     subst z
+     exact (lt_irrefl 1 hzIoo.2).elim
++  have s_2 : z ∈ 0 :: interiorPartialSums l ++ [1] → z ∈ Set.Ioo 0 1 → z ∈ [1] → z ∈ interiorPartialSums l := by
++    intro hzfull hzIoo hzright
++    exact (s_1 hzfull hzIoo hzright (hz1_1 hzright))
++  show z ∈ interiorPartialSums l
++  show z ∈ interiorPartialSums l
++  rcases List.mem_append.mp hzfull' with hzleft | hzright
++  · exact (s hzfull' hzIoo hzleft)
++  · exact (s_2 hzfull' hzIoo hzright)
+ 
+ lemma cutsOfLengths_subset_bisectLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1) :
+     cutsOfLengths l ⊆ cutsOfLengths (bisectLengths l) := by
+   intro z hz
+-  have hzint : z ∈ interiorPartialSums l := by simpa [cutsOfLengths] using hz
++  have hzint : z ∈ interiorPartialSums l := by
++    simpa [cutsOfLengths] using hz
+   have hzIoo := mem_interiorPartialSums_Ioo l hne hpos hsum hzint
+   have hzTail : z ∈ (l.scanl (· + ·) 0).tail := by
+     exact List.mem_of_mem_dropLast hzint
+   have hzfull : z ∈ l.scanl (· + ·) 0 := List.mem_of_mem_tail hzTail
+   have hbpos : ∀ x ∈ bisectLengths l, 0 < x := bisectLengths_pos hpos
++  have h_1 : bisectLengths l = [] → (bisectLengths l).sum = [].sum := by
++    intro hb
++    exact congrArg List.sum hb
++  have h' : (bisectLengths l).sum = [].sum → (1 : ℝ) = [].sum := by
++    intro h
++    rwa [bisectLengths_sum, hsum] at h
++  have s : (1 : ℝ) = [].sum → False := by
++    intro h
++    simp at h
++  have s_1 : (bisectLengths l).sum = [].sum → False := by
++    intro h
++    exact (s (h' h))
+   have hbne : bisectLengths l ≠ [] := by
+     intro hb
+-    have h := congrArg List.sum hb
+-    rw [bisectLengths_sum, hsum] at h
+-    simp at h
+-  have hbsum : (bisectLengths l).sum = 1 := by rw [bisectLengths_sum, hsum]
++    exact (s_1 (h_1 hb))
++  have hbsum : (bisectLengths l).sum = 1 := by
++    rw [bisectLengths_sum, hsum]
+   have hzfull' := scanl_mem_bisectLengths l 0 hzfull
+   have hzint' := mem_interiorPartialSums_of_mem_scanl_Ioo
+     (bisectLengths l) hbne hbpos hbsum hzfull' hzIoo
++  show z ∈ cutsOfLengths (bisectLengths l)
++  show z ∈ cutsOfLengths (bisectLengths l)
+   simpa [cutsOfLengths] using hzint'
+ 
+ lemma firstPlayerShare_bisectLengths (l : List ℝ) :
+@@ -1631,6 +2104,8 @@
+   have hpdup : List.Perm (pairDup h) (pairDup hs) := by
+     unfold pairDup
+     exact hp.flatMap_right fun a => [a, a]
++  show firstPlayerShare (bisectLengths l) = l.sum / 2
++  show firstPlayerShare (bisectLengths l) = l.sum / 2
+   calc
+     firstPlayerShare (bisectLengths l) = firstPlayerShare (pairDup hs) := by
+       apply firstPlayerShare_congr
+@@ -1646,19 +2121,39 @@
+     (hA : AdmissibleMark n A) (hsmall : A.card < n) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = 1 / 2 := by
+   let p := pieceLengths A
++  have this_1 : p = [] → p.length = List.length (α := ℝ) [] := by
++    intro h
++    exact congrArg List.length h
++  have this' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := by
++    intro this
++    rwa [pieceLengths_length] at this
++  have s : #A + 1 = List.length (α := ℝ) [] → False := by
++    intro this
++    simp at this
++  have s_1 : p.length = List.length (α := ℝ) [] → False := by
++    intro this
++    exact (s (this' this))
+   have hpne : p ≠ [] := by
+     intro h
+-    have := congrArg List.length h
+-    rw [pieceLengths_length] at this
+-    simp at this
++    exact (s_1 (this_1 h))
+   have hppos : ∀ x ∈ p, 0 < x :=
+     pieceLengths_pos A hA.1
+   have hpsum : p.sum = 1 := pieceLengths_sum A hA.1
++  have h_1 : bisectLengths p = [] → (bisectLengths p).sum = [].sum := by
++    intro hb
++    exact congrArg List.sum hb
++  have h' : (bisectLengths p).sum = [].sum → (1 : ℝ) = [].sum := by
++    intro h
++    rwa [bisectLengths_sum, hpsum] at h
++  have s_2 : (1 : ℝ) = [].sum → False := by
++    intro h
++    simp at h
++  have s_3 : (bisectLengths p).sum = [].sum → False := by
++    intro h
++    exact (s_2 (h' h))
+   have hbne : bisectLengths p ≠ [] := by
+     intro hb
+-    have h := congrArg List.sum hb
+-    rw [bisectLengths_sum, hpsum] at h
+-    simp at h
++    exact (s_3 (h_1 hb))
+   obtain ⟨B, hBadm, hdisj, hL⟩ := exists_reply_of_piece_refinement n A
+     (bisectLengths p) hbne
+     (bisectLengths_pos hppos) (by rw [bisectLengths_sum, hpsum])
+@@ -1668,6 +2163,8 @@
+       dsimp [p]
+       rw [pieceLengths_length]
+       lia)
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = 1 / 2
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = 1 / 2
+   refine ⟨B, hBadm, hdisj, ?_⟩
+   rw [hL, firstPlayerShare_bisectLengths, hpsum]
+ 
+@@ -1856,50 +2353,97 @@
+     (hhiPerm.append hloPerm).trans hpartition
+   have hhipw : hi.Pairwise (· ≥ ·) := List.pairwise_mergeSort' (· ≥ ·) H
+   have hlopw : lo.Pairwise (· ≥ ·) := List.pairwise_mergeSort' (· ≥ ·) L
++  have hxH_1 : ∀ x ∈ hi, x ∈ H := by
++    intro x hx
++    exact hhiPerm.mem_iff.mp hx
++  have hxH'_1 : ∀ x ∈ H, x ∈ xs ∧ r ≤ x := by
++    intro x hxH
++    simpa [H] using hxH
+   have hhi : ∀ x ∈ hi, r ≤ x := by
+     intro x hx
+-    have hxH : x ∈ H := hhiPerm.mem_iff.mp hx
+-    have hxH' : x ∈ xs ∧ r ≤ x := by simpa [H] using hxH
+-    exact hxH'.2
++    exact (hxH'_1 x (hxH_1 x hx)).2
++  have hxL_1 : ∀ x ∈ lo, x ∈ L := by
++    intro x hx
++    exact hloPerm.mem_iff.mp hx
++  have hxL'_1 : ∀ x ∈ L, x ∈ xs ∧ x < r := by
++    intro x hxL
++    simpa [L] using hxL
+   have hlo : ∀ x ∈ lo, x ≤ r := by
+     intro x hx
+-    have hxL : x ∈ L := hloPerm.mem_iff.mp hx
+-    have hxL' : x ∈ xs ∧ x < r := by simpa [L] using hxL
+-    exact hxL'.2.le
++    exact (hxL'_1 x (hxL_1 x hx)).2.le
++  have hz'_1 : ∀ z ∈ pairDup hi, ∃ a ∈ hi, z ∈ [a, a] := by
++    intro z hz
++    simpa only [pairDup, List.mem_flatMap] using hz
++  have hz'_2 : ∀ (z x : ℝ), z ∈ [x, x] → z = x := by
++    intro z x hz
++    simpa using hz
++  have s : ∀ (z x : ℝ), x ∈ hi → z ∈ [x, x] → z = x → r ≤ z := by
++    intro z x hx hz hz'
++    subst z
++    exact hhi x hx
++  have s_1 : ∀ (z x : ℝ), x ∈ hi → z ∈ [x, x] → r ≤ z := by
++    intro z x hx hz
++    exact (s z x hx hz (hz'_2 z x hz))
+   have hpairHi : ∀ z ∈ pairDup hi, r ≤ z := by
+     intro z hz
+-    simp only [pairDup, List.mem_flatMap] at hz
+-    obtain ⟨x, hx, hz⟩ := hz
+-    have hz' : z = x := by simpa using hz
++    exact match (hz'_1 z hz) with | ⟨x, hx, hz⟩ => (s_1 z x hx hz)
++  have hz'_3 : ∀ z ∈ pairDup lo, ∃ a ∈ lo, z ∈ [a, a] := by
++    intro z hz
++    simpa only [pairDup, List.mem_flatMap] using hz
++  have hz'_4 : ∀ (z x : ℝ), z ∈ [x, x] → z = x := by
++    intro z x hz
++    simpa using hz
++  have s_2 : ∀ (z x : ℝ), x ∈ lo → z ∈ [x, x] → z = x → z ≤ r := by
++    intro z x hx hz hz'
+     subst z
+-    exact hhi x hx
++    exact hlo x hx
++  have s_3 : ∀ (z x : ℝ), x ∈ lo → z ∈ [x, x] → z ≤ r := by
++    intro z x hx hz
++    exact (s_2 z x hx hz (hz'_4 z x hz))
+   have hpairLo : ∀ z ∈ pairDup lo, z ≤ r := by
+     intro z hz
+-    simp only [pairDup, List.mem_flatMap] at hz
+-    obtain ⟨x, hx, hz⟩ := hz
+-    have hz' : z = x := by simpa using hz
+-    subst z
+-    exact hlo x hx
++    exact match (hz'_3 z hz) with | ⟨x, hx, hz⟩ => (s_3 z x hx hz)
++  have s_4 : List.Pairwise (fun x1 x2 => x1 ≥ x2) (r :: pairDup lo) := by
++    rw [List.pairwise_cons]
++    exact ⟨hpairLo, pairwise_pairDup hlopw⟩
++  have s_5 : ∀ a ∈ pairDup hi, ∀ b ∈ r :: pairDup lo, a ≥ b := by
++    intro x hx y hy
++    rcases List.mem_cons.mp hy with rfl | hy
++    · exact hpairHi x hx
++    · exact (hpairLo y hy).trans (hpairHi x hx)
+   have hsorted : (pairDup hi ++ r :: pairDup lo).Pairwise (· ≥ ·) := by
+     rw [List.pairwise_append]
+     refine ⟨pairwise_pairDup hhipw, ?_, ?_⟩
+-    · rw [List.pairwise_cons]
+-      exact ⟨hpairLo, pairwise_pairDup hlopw⟩
+-    · intro x hx y hy
+-      rcases List.mem_cons.mp hy with rfl | hy
+-      · exact hpairHi x hx
+-      · exact (hpairLo y hy).trans (hpairHi x hx)
++    · exact s_4
++    · exact s_5
+   have hdup : (pairDup (hi ++ lo)).Perm (pairDup xs) := by
+     unfold pairDup
+     exact hhiloperm.flatMap_right fun a => [a, a]
++  have h₁_1 : pairDup xs ++ [r] ~ pairDup (hi ++ lo) ++ [r] := by
++    exact hdup.symm.append_right [r]
++  have h₂_1 : pairDup (hi ++ lo) ++ [r] = pairDup hi ++ (pairDup lo ++ [r]) := by
++    simp [pairDup, List.flatMap_append, List.append_assoc]
++  have h₁' : pairDup xs ++ [r] ~ pairDup (hi ++ lo) ++ [r] → pairDup (hi ++ lo) ++ [r] = pairDup hi ++ (pairDup lo ++ [r]) → pairDup xs ++ [r] ~ pairDup hi ++ (pairDup lo ++ [r]) := by
++    intro h₁ h₂
++    rwa [h₂] at h₁
++  have s_6 : pairDup xs ++ [r] ~ pairDup (hi ++ lo) ++ [r] → pairDup xs ++ [r] ~ pairDup hi ++ r :: pairDup lo := by
++    intro h₁
++    exact (h₁' h₁ h₂_1).trans (List.perm_append_comm.append_left (pairDup hi))
+   have harrange : (pairDup xs ++ [r]).Perm (pairDup hi ++ r :: pairDup lo) := by
+-    have h₁ : (pairDup xs ++ [r]).Perm (pairDup (hi ++ lo) ++ [r]) :=
+-      hdup.symm.append_right [r]
+-    have h₂ : pairDup (hi ++ lo) ++ [r] =
+-        pairDup hi ++ (pairDup lo ++ [r]) := by
+-      simp [pairDup, List.flatMap_append, List.append_assoc]
+-    rw [h₂] at h₁
+-    exact h₁.trans (List.perm_append_comm.append_left (pairDup hi))
++    exact (s_6 h₁_1)
++  have hsum_1 : (hi ++ lo).sum = xs.sum := by
++    exact hhiloperm.sum_eq
++  have hsum' : (hi ++ lo).sum = xs.sum → hi.sum + lo.sum = xs.sum := by
++    intro hsum
++    rwa [List.sum_append] at hsum
++  have s_7 : hi.sum + lo.sum = xs.sum → hi.sum + r + lo.sum = xs.sum + r := by
++    intro hsum
++    linarith
++  have s_8 : (hi ++ lo).sum = xs.sum → hi.sum + r + lo.sum = xs.sum + r := by
++    intro hsum
++    exact (s_7 (hsum' hsum))
++  show firstPlayerShare (pairDup xs ++ [r]) = xs.sum + r
++  show firstPlayerShare (pairDup xs ++ [r]) = xs.sum + r
+   calc
+     firstPlayerShare (pairDup xs ++ [r]) =
+         firstPlayerShare (pairDup hi ++ r :: pairDup lo) :=
+@@ -1907,9 +2451,7 @@
+     _ = hi.sum + r + lo.sum :=
+       firstPlayerShare_pairs_singleton_pairs hi lo r hsorted
+     _ = xs.sum + r := by
+-      have hsum := hhiloperm.sum_eq
+-      rw [List.sum_append] at hsum
+-      linarith
++      exact (s_8 hsum_1)
+ 
+ theorem firstPlayerShare_pairDup (xs : List ℝ) :
+     firstPlayerShare (pairDup xs) = xs.sum := by
+@@ -1918,6 +2460,8 @@
+   have hdup : (pairDup s).Perm (pairDup xs) := by
+     unfold pairDup
+     exact hsperm.flatMap_right fun a => [a, a]
++  show firstPlayerShare (pairDup xs) = xs.sum
++  show firstPlayerShare (pairDup xs) = xs.sum
+   calc
+     firstPlayerShare (pairDup xs) = firstPlayerShare (pairDup s) :=
+       firstPlayerShare_congr hdup.symm
+@@ -1927,15 +2471,21 @@
+ 
+ lemma pairDup_perm_append_self (xs : List ℝ) :
+     (pairDup xs).Perm (xs ++ xs) := by
++  have h₁_1 : ∀ (x : ℝ) (tail : List ℝ), pairDup tail ~ tail ++ tail → x :: x :: pairDup tail ~ x :: x :: (tail ++ tail) := by
++    intro x tail ih
++    exact (ih.cons x).cons x
++  have s : ∀ (x : ℝ) (tail : List ℝ), pairDup tail ~ tail ++ tail → pairDup (x :: tail) ~ x :: tail ++ x :: tail := by
++    intro x tail ih
++    change (x :: x :: pairDup tail).Perm ((x :: tail) ++ x :: tail)
++    exact (h₁_1 x tail ih).trans (by
++      apply List.Perm.cons
++      exact List.perm_middle.symm)
++  show pairDup xs ~ xs ++ xs
++  show pairDup xs ~ xs ++ xs
+   induction xs with
+   | nil => simp [pairDup]
+   | cons x tail ih =>
+-      change (x :: x :: pairDup tail).Perm ((x :: tail) ++ x :: tail)
+-      have h₁ : (x :: x :: pairDup tail).Perm (x :: x :: (tail ++ tail)) :=
+-        (ih.cons x).cons x
+-      exact h₁.trans (by
+-        apply List.Perm.cons
+-        exact List.perm_middle.symm)
++      exact (s x tail ih)
+ 
+ 
+ /-! ## Xiang Yu's reply
+@@ -1953,82 +2503,141 @@
+ 
+ lemma Refines.trans {s t u : Multiset ℝ} (h : Refines s t) (h' : Refines t u) :
+     Refines s u := by
++  show Refines s u
++  show Refines s u
+   induction h with
+   | refl => exact h'
+   | cut ha hb _ ih => exact .cut ha hb (ih h')
+ 
+ lemma Refines.add_right {s t : Multiset ℝ} (h : Refines s t) (u : Multiset ℝ) :
+     Refines (s + u) (t + u) := by
++  have s_1 : ∀ (s_h0 t_h1 : Multiset ℝ) (a_h2 b_h3 : ℝ), 0 < a_h2 → 0 < b_h3 → Refines (a_h2 ::ₘ b_h3 ::ₘ s_h0 + u) (t_h1 + u) → Refines ((a_h2 + b_h3) ::ₘ s_h0 + u) (t_h1 + u) := by
++    intro s_h0 t_h1 a_h2 b_h3 ha hb ih
++    rw [Multiset.cons_add]
++    exact .cut ha hb (by simpa only [Multiset.cons_add] using ih)
++  show Refines (s + u) (t + u)
++  show Refines (s + u) (t + u)
+   induction h with
+   | refl s => exact .refl _
+   | cut ha hb _ ih =>
+-    rw [Multiset.cons_add]
+-    exact .cut ha hb (by simpa only [Multiset.cons_add] using ih)
++    exact (s_1 _ _ _ _ ha hb ih)
+ 
+ lemma Refines.add {s t s' t' : Multiset ℝ} (h : Refines s t) (h' : Refines s' t') :
+     Refines (s + s') (t + t') :=
+-  (h.add_right s').trans (by simpa only [add_comm] using h'.add_right t)
++  (h.add_right s').trans (by
++                             show Refines (t + s') (t + t')
++                             show Refines (t + s') (t + t')
++                             simpa only [add_comm] using h'.add_right t)
+ 
+ lemma Refines.sum_eq {s t : Multiset ℝ} (h : Refines s t) : t.sum = s.sum := by
++  have s_1 : ∀ (s_h0 t_h1 : Multiset ℝ) (a_h2 b_h3 : ℝ), t_h1.sum = (a_h2 ::ₘ b_h3 ::ₘ s_h0).sum → t_h1.sum = ((a_h2 + b_h3) ::ₘ s_h0).sum := by
++    intro s_h0 t_h1 a_h2 b_h3 ih
++    rw [ih]
++    simp [add_assoc]
++  show t.sum = s.sum
++  show t.sum = s.sum
+   induction h with
+   | refl => rfl
+-  | cut _ _ _ ih => rw [ih]; simp [add_assoc]
++  | cut _ _ _ ih => exact (s_1 _ _ _ _ ih)
+ 
+ lemma Refines.pos {s t : Multiset ℝ} (h : Refines s t) (hs : ∀ x ∈ s, 0 < x) :
+     ∀ x ∈ t, 0 < x := by
+-  induction h with
+-  | refl => exact hs
+-  | cut ha hb _ ih =>
+-    refine ih fun x hx ↦ ?_
+-    simp only [Multiset.mem_cons] at hx hs
++  have hx' : ∀ (s_h0 : Multiset ℝ) (a_h1 b_h2 x : ℝ), x ∈ a_h1 ::ₘ b_h2 ::ₘ s_h0 → x = a_h1 ∨ x = b_h2 ∨ x ∈ s_h0 := by
++    intro s_h0 a_h1 b_h2 x hx
++    simpa only [Multiset.mem_cons] using hx
++  have hs' : ∀ (s_h0 : Multiset ℝ) (a_h1 b_h2 : ℝ), (∀ x ∈ (a_h1 + b_h2) ::ₘ s_h0, 0 < x) → ∀ (x : ℝ), x = a_h1 + b_h2 ∨ x ∈ s_h0 → 0 < x := by
++    intro s_h0 a_h1 b_h2 hs
++    simpa only [Multiset.mem_cons] using hs
++  have s_1 : ∀ (s_h0 t_h1 : Multiset ℝ) (a_h2 b_h3 : ℝ), 0 < a_h2 → 0 < b_h3 → Refines (a_h2 ::ₘ b_h3 ::ₘ s_h0) t_h1 → ((∀ x ∈ a_h2 ::ₘ b_h3 ::ₘ s_h0, 0 < x) → ∀ x ∈ t_h1, 0 < x) → ∀ (x : ℝ), x = a_h2 ∨ x = b_h3 ∨ x ∈ s_h0 → (∀ (x : ℝ), x = a_h2 + b_h3 ∨ x ∈ s_h0 → 0 < x) → 0 < x := by
++    intro s_h0 t_h1 a_h2 b_h3 ha hb a_h6 ih x hx hs
+     rcases hx with rfl | rfl | hx
+     · exact ha
+     · exact hb
+     · exact hs x (.inr hx)
++  have s_2 : ∀ (s_h0 t_h1 : Multiset ℝ) (a_h2 b_h3 : ℝ), 0 < a_h2 → 0 < b_h3 → Refines (a_h2 ::ₘ b_h3 ::ₘ s_h0) t_h1 → ((∀ x ∈ a_h2 ::ₘ b_h3 ::ₘ s_h0, 0 < x) → ∀ x ∈ t_h1, 0 < x) → (∀ x ∈ (a_h2 + b_h3) ::ₘ s_h0, 0 < x) → ∀ x ∈ t_h1, 0 < x := by
++    intro s_h0 t_h1 a_h2 b_h3 ha hb a_h6 ih hs
++    refine ih fun x hx ↦ ?_
++    exact (s_1 _ _ _ _ ha hb (by assumption) ih x (hx' _ _ _ x hx) (hs' _ _ _ hs))
++  show ∀ x ∈ t, 0 < x
++  show ∀ x ∈ t, 0 < x
++  induction h with
++  | refl => exact hs
++  | cut ha hb _ ih =>
++    exact (s_2 _ _ _ _ ha hb (by assumption) ih hs)
+ 
+ /-- Cutting the piece `a` into `b` and `a - b`. -/
+ lemma Refines.cut_sub {a b : ℝ} (hb : 0 < b) (hab : b < a) (s : Multiset ℝ) :
+     Refines (a ::ₘ s) (b ::ₘ (a - b) ::ₘ s) := by
+   have := Refines.cut hb (sub_pos.mpr hab) (.refl (b ::ₘ (a - b) ::ₘ s))
++  show Refines (a ::ₘ s) (b ::ₘ (a - b) ::ₘ s)
++  show Refines (a ::ₘ s) (b ::ₘ (a - b) ::ₘ s)
+   rwa [add_sub_cancel] at this
+ 
+ /-- Every piece can be cut in half. -/
+ lemma Refines.bisect (o : Multiset ℝ) (ho : ∀ x ∈ o, 0 < x) :
+     Refines o (o.map (· / 2) + o.map (· / 2)) := by
++  have ha_1 : ∀ (a : ℝ) (o : Multiset ℝ), (∀ x ∈ a ::ₘ o, 0 < x) → 0 < a := by
++    intro a o ho
++    exact ho a (Multiset.mem_cons_self a o)
++  have h1_1 : ∀ (a : ℝ) (o : Multiset ℝ), ((∀ x ∈ o, 0 < x) → Refines o (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) → (∀ x ∈ a ::ₘ o, 0 < x) → 0 < a → Refines (a ::ₘ 0 + o) (a / 2 ::ₘ (a - a / 2) ::ₘ 0 + (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) := by
++    intro a o ih ho ha
++    exact (Refines.cut_sub (half_pos ha) (half_lt_self ha) 0).add
++      (ih fun x hx ↦ ho x (Multiset.mem_cons_of_mem hx))
++  have h1' : ∀ (a : ℝ) (o : Multiset ℝ), Refines (a ::ₘ 0 + o) (a / 2 ::ₘ (a - a / 2) ::ₘ 0 + (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) → Refines (a ::ₘ 0 + o) (a / 2 ::ₘ a / 2 ::ₘ 0 + (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) := by
++    intro a o h1
++    rwa [sub_half] at h1
++  have s : ∀ (a : ℝ) (o : Multiset ℝ), Multiset.map (fun x => x / 2) (a ::ₘ o) + Multiset.map (fun x => x / 2) (a ::ₘ o) = a / 2 ::ₘ a / 2 ::ₘ 0 + (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o) := by
++    intro a o
++    rw [Multiset.map_cons]
++    simp only [← Multiset.singleton_add, add_zero]
++    abel
++  have s_1 : ∀ (a : ℝ) (o : Multiset ℝ), Refines (a ::ₘ 0 + o) (a / 2 ::ₘ (a - a / 2) ::ₘ 0 + (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) → Refines (a ::ₘ o) (Multiset.map (fun x => x / 2) (a ::ₘ o) + Multiset.map (fun x => x / 2) (a ::ₘ o)) := by
++    intro a o h1
++    convert (h1' a o h1) using 1
++    · simp
++    · exact (s a o)
++  have s_2 : ∀ (a : ℝ) (o : Multiset ℝ), ((∀ x ∈ o, 0 < x) → Refines o (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)) → (∀ x ∈ a ::ₘ o, 0 < x) → Refines (a ::ₘ o) (Multiset.map (fun x => x / 2) (a ::ₘ o) + Multiset.map (fun x => x / 2) (a ::ₘ o)) := by
++    intro a o ih ho
++    exact (s_1 a o (h1_1 a o ih ho (ha_1 a o ho)))
++  show Refines o (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)
++  show Refines o (Multiset.map (fun x => x / 2) o + Multiset.map (fun x => x / 2) o)
+   induction o using Multiset.induction with
+   | empty => exact .refl _
+   | cons a o ih =>
+-    have ha : 0 < a := ho a (Multiset.mem_cons_self a o)
+-    have h1 := (Refines.cut_sub (half_pos ha) (half_lt_self ha) 0).add
+-      (ih fun x hx ↦ ho x (Multiset.mem_cons_of_mem hx))
+-    rw [sub_half] at h1
+-    convert h1 using 1
+-    · simp
+-    · rw [Multiset.map_cons]; simp only [← Multiset.singleton_add, add_zero]; abel
++    exact (s_2 a o ih ho)
+ 
+ /-- The partial sums of a list, excluding the last one. -/
+ lemma dropLast_scanl_cons (c x : ℝ) (l : List ℝ) :
+     ((x :: l).scanl (· + ·) c).dropLast = c :: (l.scanl (· + ·) (c + x)).dropLast := by
++  show (List.scanl (fun x1 x2 => x1 + x2) c (x :: l)).dropLast = c :: (List.scanl (fun x1 x2 => x1 + x2) (c + x) l).dropLast
++  show (List.scanl (fun x1 x2 => x1 + x2) c (x :: l)).dropLast = c :: (List.scanl (fun x1 x2 => x1 + x2) (c + x) l).dropLast
+   rw [List.scanl_cons, List.dropLast_cons_of_ne_nil (by simp)]
+ 
+ /-- Cutting a piece of the stick in two only adds a cut point. -/
+ lemma cutsOfLengths_subset_cut (u v : List ℝ) (a b : ℝ) :
+     cutsOfLengths (u ++ (a + b) :: v) ⊆ cutsOfLengths (u ++ a :: b :: v) := by
+-  have key : ∀ c : ℝ, List.Sublist ((u ++ (a + b) :: v).scanl (· + ·) c).dropLast
+-      ((u ++ a :: b :: v).scanl (· + ·) c).dropLast := by
++  have s : ∀ (c : ℝ), (List.scanl (fun x1 x2 => x1 + x2) c ([] ++ (a + b) :: v)).dropLast <+ (List.scanl (fun x1 x2 => x1 + x2) c ([] ++ a :: b :: v)).dropLast := by
++    intro c
++    simp only [List.nil_append, dropLast_scanl_cons, add_assoc]
++    exact .cons_cons _ (.cons _ (.refl _))
++  have s_1 : ∀ (x : ℝ) (u : List ℝ), (∀ (c : ℝ), (List.scanl (fun x1 x2 => x1 + x2) c (u ++ (a + b) :: v)).dropLast <+ (List.scanl (fun x1 x2 => x1 + x2) c (u ++ a :: b :: v)).dropLast) → ∀ (c : ℝ), (List.scanl (fun x1 x2 => x1 + x2) c (x :: u ++ (a + b) :: v)).dropLast <+ (List.scanl (fun x1 x2 => x1 + x2) c (x :: u ++ a :: b :: v)).dropLast := by
++    intro x u ih
++    intro c
++    simp only [List.cons_append, dropLast_scanl_cons]
++    exact .cons_cons _ (ih _)
++  have key : ∀ c : ℝ, List.Sublist ((u ++ (a + b) :: v).scanl (· + ·) c).dropLast ((u ++ a :: b :: v).scanl (· + ·) c).dropLast := by
+     induction u with
+     | nil =>
+-      intro c
+-      simp only [List.nil_append, dropLast_scanl_cons, add_assoc]
+-      exact .cons_cons _ (.cons _ (.refl _))
++      exact s
+     | cons x u ih =>
+-      intro c
+-      simp only [List.cons_append, dropLast_scanl_cons]
+-      exact .cons_cons _ (ih _)
++      exact (s_1 x u ih)
+   intro z hz
+-  simp only [cutsOfLengths, interiorPartialSums, List.mem_toFinset, ← List.tail_dropLast]
+-    at hz ⊢
+-  exact (key 0).tail.subset hz
++  have hz' : z ∈ (List.scanl (fun x1 x2 => x1 + x2) 0 (u ++ (a + b) :: v)).dropLast.tail := by
++    simpa only [cutsOfLengths, interiorPartialSums, List.mem_toFinset, ← List.tail_dropLast] using hz
++  show z ∈ cutsOfLengths (u ++ a :: b :: v)
++  show z ∈ cutsOfLengths (u ++ a :: b :: v)
++  simp only [cutsOfLengths, interiorPartialSums, List.mem_toFinset, ← List.tail_dropLast] at ⊢
++  exact (key 0).tail.subset hz'
+ 
+ /-- A refinement of multisets of pieces can be carried out on the stick. -/
+ lemma Refines.exists_list {s t : Multiset ℝ} (h : Refines s t) :
+@@ -2224,6 +2833,8 @@
+     0 < (2 : ℝ) ^ (n + 1) - 1 := by
+   have hpow : (1 : ℝ) < 2 ^ (n + 1) :=
+     one_lt_pow₀ (by norm_num) (by lia)
++  show (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)
++  show (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)
+   linarith
+ 
+ lemma upper_answer_identity (n : ℕ) :
+@@ -2231,39 +2842,62 @@
+       (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+   have hD : (2 : ℝ) ^ (n + 1) - 1 ≠ 0 :=
+     ne_of_gt (upper_denom_pos n)
+-  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by ring
++  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by
++    ring
++  show ((1 : ℝ) + (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))) / (2 : ℝ) = (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
++  show ((1 : ℝ) + (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))) / (2 : ℝ) = (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
+   field_simp [hD]
+   nlinarith
+ 
+ lemma half_le_upper_answer (n : ℕ) :
+     (1 : ℝ) / 2 ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
++  have hrecip_1 : (0 : ℝ) < (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)) := by
++    exact one_div_pos.mpr (upper_denom_pos n)
++  have s : (0 : ℝ) < (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)) → (1 / 2 : ℝ) ≤ ((1 : ℝ) + (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))) / (2 : ℝ) := by
++    intro hrecip
++    linarith
++  show (1 / 2 : ℝ) ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
++  show (1 / 2 : ℝ) ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
+   rw [← upper_answer_identity]
+-  have hrecip : 0 < 1 / ((2 : ℝ) ^ (n + 1) - 1) :=
+-    one_div_pos.mpr (upper_denom_pos n)
+-  linarith
++  exact (s hrecip_1)
+ 
+ theorem exists_hard_reply (n : ℕ) (A : Finset ℝ)
+     (hA : AdmissibleMark n A) (hcard : A.card = n) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+   let p := pieceLengths A
++  have hlen_1 : p = [] → p.length = List.length (α := ℝ) [] := by
++    intro hnil
++    exact congrArg List.length hnil
++  have hlen' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := by
++    intro hlen
++    rwa [show p.length = A.card + 1 by exact pieceLengths_length A] at hlen
++  have s : #A + 1 = List.length (α := ℝ) [] → False := by
++    intro hlen
++    simp at hlen
++  have s_1 : p.length = List.length (α := ℝ) [] → False := by
++    intro hlen
++    exact (s (hlen' hlen))
+   have hpne : p ≠ [] := by
+     intro hnil
+-    have hlen := congrArg List.length hnil
+-    rw [show p.length = A.card + 1 by
+-      exact pieceLengths_length A] at hlen
+-    simp at hlen
++    exact (s_1 (hlen_1 hnil))
+   have hppos : ∀ x ∈ p, 0 < x := pieceLengths_pos A hA.1
+   have hpsum : p.sum = 1 := pieceLengths_sum A hA.1
+   obtain ⟨l, hlne, hlpos, hlsum, hlcuts, hllen, hlshare⟩ :=
+     exists_close_refinement p hpne hppos hpsum
+   have hplen : p.length = n + 1 := by
+     rw [pieceLengths_length A, hcard]
++  have hllen' : l.length ≤ 2 * (n + 1) - 1 := by
++    rwa [hplen] at hllen
++  have s_2 : l.length ≤ 2 * (n + 1) - 1 → l.length ≤ #A + n + 1 := by
++    intro hllen
++    lia
+   have hreplyLen : l.length ≤ A.card + n + 1 := by
+-    rw [hplen] at hllen
+-    lia
++    exact (s_2 hllen')
+   obtain ⟨B, hBadm, hdisj, hL⟩ :=
+     exists_reply_of_piece_refinement n A l hlne hlpos hlsum hlcuts hreplyLen
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+   refine ⟨B, hBadm, hdisj, ?_⟩
+   rw [hL]
+   apply hlshare.trans_eq
+@@ -2275,14 +2909,30 @@
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+   intro A hA
+-  by_cases hsmall : A.card < n
+-  · obtain ⟨B, hBadm, hdisj, hL⟩ := exists_bisect_reply n A hA hsmall
++  have s : ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → L A B = 1 / 2 → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1) := by
++    intro B hBadm hdisj hL
+     refine ⟨B, hBadm, hdisj, ?_⟩
+     rw [hL]
+     exact half_le_upper_answer n
+-  · have hcardle : A.card ≤ n := hA.2
+-    have hcard : A.card = n := by lia
+-    exact exists_hard_reply n A hA hcard
++  have s_1 : #A < n → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1) := by
++    intro hsmall
++    exact match exists_bisect_reply n A hA hsmall with | ⟨B, hBadm, hdisj, hL⟩ => (s B hBadm hdisj hL)
++  have hcardle_1 : #A ≤ n := by
++    exact hA.2
++  have hcard_1 : ¬#A < n → #A ≤ n → #A = n := by
++    intro hsmall hcardle
++    lia
++  have s_2 : ¬#A < n → #A ≤ n → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1) := by
++    intro hsmall hcardle
++    exact exists_hard_reply n A hA (hcard_1 hsmall hcardle)
++  have s_3 : ¬#A < n → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1) := by
++    intro hsmall
++    exact (s_2 hsmall hcardle_1)
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  show ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  by_cases hsmall : A.card < n
++  · exact (s_1 hsmall)
++  · exact (s_3 hsmall)
+ 
+ /-- Auxiliary form of the lower bound, declared before `V_eq` so that the main
+ reduction can refer to it.  Its content is identical to `lower_bound`. -/
+@@ -2290,6 +2940,8 @@
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+   exact codex_lower_bound_complete n hn
+ 
+ /-- Auxiliary form of the upper bound, declared before `V_eq` so that the main
+@@ -2298,6 +2950,8 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+   exact codex_upper_bound_aux n hn
+ 
+ /-- **Lower bound.** Liu Bang has an admissible marking `A` such that for every
+@@ -2307,6 +2961,8 @@
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+   exact lower_bound_aux n hn
+ 
+ /-- **Upper bound / optimality.** For every admissible marking `A` of Liu Bang,
+@@ -2316,6 +2972,8 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+   exact upper_bound_aux n hn
+ 
+ /-! **Main statement.** For every positive integer `n`, Liu Bang's guaranteed value equals `2^n / (2^(n+1) - 1)`. -/

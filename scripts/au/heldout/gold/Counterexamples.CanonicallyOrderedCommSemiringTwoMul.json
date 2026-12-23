@@ -1,0 +1,16 @@
+{
+ "module": "Counterexamples.CanonicallyOrderedCommSemiringTwoMul",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Counterexample.ExL.add_L",
+    "Counterexample.ExL.mul_L"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "add_L and mul_L compute with + and * by different case splits (mul_L also splits on a)"
+  }
+ ]
+}

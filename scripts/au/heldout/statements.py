@@ -18,7 +18,9 @@ for p in sorted(glob.glob("scripts/au/heldout/gold/*.json")):
             continue
         if src is None:
             src = open(".lake/heldout/gold/" + d["module"].replace(".", "/") + ".lean", encoding="utf-8").read()
-        m = re.search(DECL.format(re.escape(g["lemma"])), src, re.M)
+        # the lemma may be declared inside its namespace, under its last component
+        m = re.search(DECL.format(re.escape(g["lemma"])), src, re.M) or \
+            re.search(DECL.format(re.escape(g["lemma"].split(".")[-1])), src, re.M)
         assert m, (d["module"], g["lemma"])
         end = src.index(":=", m.start())
         g["statement"] = " ".join(src[m.start():end].split())
