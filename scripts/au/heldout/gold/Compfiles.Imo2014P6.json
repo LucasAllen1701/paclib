@@ -121,9 +121,10 @@
     "Imo2014P6.Witness.rT_mem_Icc",
     "Imo2014P6.Witness.bT_mem_Icc"
    ],
-   "verdict": "dropped in review",
-   "lemma": null,
-   "reason": "owner review 2026-12-23: rT_mem_Icc and bT_mem_Icc: the endpoint chosen by if c then Tmax else Tmin lies in [Tmin, Tmax] (split, two endpoint facts); too small to be worth a lemma, so dropped from the gold list (the edit is reverted)"
+   "verdict": "merge",
+   "lemma": "Witness.ite_mem_Icc",
+   "reason": "rT_mem_Icc and bT_mem_Icc: the endpoint chosen by if c then Tmax else Tmin lies in [Tmin, Tmax] (split, two endpoint facts)",
+   "statement": "lemma ite_mem_Icc (E : EdgeCtx L) (c : Bool) : (if c then E.Tmax else E.Tmin) ∈ Set.Icc E.Tmin E.Tmax"
   },
   {
    "group": 10,

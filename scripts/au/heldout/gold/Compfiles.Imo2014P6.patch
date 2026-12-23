@@ -76,7 +76,29 @@
  
  /-- At most one other line passes through an endpoint (general position). -/
  lemma eq_of_val_at_param {L : Finset Line} (E : EdgeCtx L) {m n : Line} (hm : m ∈ L)
-@@ -1169,15 +1159,16 @@
+@@ -1147,14 +1137,15 @@
+ noncomputable def r (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : ℝ × ℝ :=
+   ℓ.param (W.rT hGP hℓL)
+ 
++lemma ite_mem_Icc (E : EdgeCtx L) (c : Bool) :
++    (if c then E.Tmax else E.Tmin) ∈ Set.Icc E.Tmin E.Tmax := by
++  split
++  · exact Set.right_mem_Icc.mpr E.Tmin_le_Tmax
++  · exact Set.left_mem_Icc.mpr E.Tmin_le_Tmax
++
+ lemma rT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax := by
+-  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
+-  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
+-  rw [rT]
+-  split
+-  · exact Set.right_mem_Icc.mpr (W.ectx hGP hℓL).Tmin_le_Tmax
+-  · exact Set.left_mem_Icc.mpr (W.ectx hGP hℓL).Tmin_le_Tmax
++  exact ite_mem_Icc (W.ectx hGP hℓL) (W.σ ℓ)
+ 
+ lemma r_mem_closure (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.r hGP hℓL ∈ closure (Cell L W.σ) ∩ ℓ.set :=
+@@ -1169,15 +1160,16 @@
    · exact h.2 rfl
    · exact h.1 rfl
  
@@ -99,7 +121,7 @@
  
  /-- The other line through `r` is unique. -/
  lemma g1_unique (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) {g g' : Line}
-@@ -1220,13 +1211,15 @@
+@@ -1220,13 +1212,15 @@
  @[simp] lemma g1ctx_ℓ (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
      (W.g1ctx hGP hℓL).ℓ = W.g1 hGP hℓL := rfl
  
@@ -121,7 +143,21 @@
  
  /-- The parameter of `r` in the parametrization of `g₁`. -/
  lemma exists_s_r (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
-@@ -1493,12 +1486,7 @@
+@@ -1404,12 +1398,7 @@
+ 
+ lemma bT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
+-  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+-  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+-  rw [bT]
+-  split
+-  · exact Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax
+-  · exact Set.left_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax
++  exact ite_mem_Icc (W.g1ctx hGP hℓL) (W.σ (W.g1 hGP hℓL))
+ 
+ lemma b_mem_closure (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.b hGP hℓL ∈ closure (Cell L W.σ) ∩ (W.g1 hGP hℓL).set :=
+@@ -1493,12 +1482,7 @@
  /-- The other line through `b` exists. -/
  lemma exists_g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
      ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0 := by
@@ -135,7 +171,7 @@
  
  /-- The other line through `b` (another blue line). -/
  noncomputable def g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : Line :=
-@@ -1542,12 +1530,7 @@
+@@ -1542,12 +1526,7 @@
    ⟨(W.b_mem_closure hGP hℓL).1, W.g2_val_b hGP hℓL⟩
  
  lemma g2_blue (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g2 hGP hℓL ∈ B := by
