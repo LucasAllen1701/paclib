@@ -39,6 +39,29 @@ structure DeclSrc where
 
 def findKind (s : Syntax) (k : SyntaxNodeKind) : Option Syntax := s.find? (·.getKind == k)
 
+/-- The `set_option … in` prefixes of a declaration's command, outermost first: the option, its
+value, and the prefix's text. -/
+partial def declOptions (stx : Syntax) : Array (Name × DataValue × String) :=
+  if stx.getKind == ``Lean.Parser.Command.in then
+    let o := stx[0]
+    let rest := declOptions stx[2]
+    if o.getKind == ``Lean.Parser.Command.set_option then
+      let n := o[1].getId
+      let v := ((o[o.getNumArgs - 1].reprint.getD "").trimAscii).toString
+      let dv : DataValue :=
+        if v == "true" then .ofBool true else if v == "false" then .ofBool false
+        else match v.toNat? with
+          | some k => .ofNat k
+          | none => .ofString ((v.dropPrefix "\"").dropSuffix "\"").toString
+      #[(n, dv, s!"set_option {n} {v} in")] ++ rest
+    else rest
+  else #[]
+
+/-- Run under a declaration's `set_option … in` prefixes. -/
+def withDeclOptions {α : Type} (os : Array (Name × DataValue × String)) (k : MetaM α) : MetaM α :=
+  if os.isEmpty then k else
+    withOptions (fun o => os.foldl (fun o (n, v, _) => o.insert n v) o) k
+
 /-- The names of the binders before the colon (`.anonymous` for `[C]` and `_`). -/
 def sigBinderNames (stx : Syntax) : Option (Array Name) := do
   let sig ← findKind stx ``Parser.Command.declSig
@@ -496,20 +519,54 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     -- each value with what replaces it: a closed value by its parameter; a value that is a
     -- function of the theorem's binders (`E i`) by the parameter applied to them; any other
     -- value under binders by matching its body
+    -- A2, binders before the colon: a parameter whose value is a function of the theorem's
+    -- binders (`fun V Pt … => cfg.A`) is lowered to a plain parameter after those binders, so the
+    -- lemma reads `∀ V Pt … (x0 : Pt)` rather than `∀ (x0 : (V : Type) → … → Pt)`
+    let mut lowerAt : Array (Expr × Array Nat) := #[]
+    for (v, x) in g.v1.zip g.xs do
+      if v.isLambda then
+        if let some ys ← overBinders v bs then
+          if !ys.isEmpty then
+            lowerAt := lowerAt.push (x, ys.filterMap fun y => bs.idxOf? y)
+    let lowTys ← lowerAt.mapM fun (x, is) => do
+      return (x.fvarId!, ← instantiateForall (← inferType x) (is.map (bs[·]!)))
+    withLocalDeclsD (lowTys.mapIdx fun i (f, ty) => (Name.mkSimple s!"x{i}'", fun _ => pure ty)) fun lows => do
+    let lowOf (x : Expr) : Option (Expr × Array Expr) := Id.run do
+      for i in [0:lowerAt.size] do
+        if lowerAt[i]!.1 == x then return some (lows[i]!, lowerAt[i]!.2.map (bs[·]!))
+      return none
+    let body := body.replace fun e =>
+      match lowOf e.getAppFn with
+      | some (l, ys) => if e.getAppArgs == ys then some l else none
+      | none => none
     let mut vals : Array (Expr × Expr) := #[]
     for (v, x) in g.v1.zip g.xs do
       if !v.isLambda then
         vals := vals.push (v, x)
         continue
       match ← overBinders v bs with
-      | some ys => vals := vals.push (v.beta ys, mkAppN x ys)
+      | some ys => vals := vals.push (v.beta ys, (lowOf x).map (·.1) |>.getD (mkAppN x ys))
       | none =>
         -- a bound variable (`fun i j => j`) matches anything: left as it is in the steps
         unless (lamBody v).getAppFn.isBVar do vals := vals.push (v, x)
-    let facts ← valueFacts c1.e vals g.xs
+    -- the lemma's binders in dependency order: plain parameters, the theorem's binders, the lowered
+    -- parameters, each as early as its type allows
+    let plain := g.xs.filter fun x => (lowOf x).isNone
+    let pref := plain ++ bs ++ lows
+    let mut order : Array Expr := #[]
+    let mut left := pref
+    while !left.isEmpty do
+      let mut picked := none
+      for c in left do
+        let ty ← instantiateMVars (← inferType c)
+        if !ty.hasAnyFVar (fun f => left.any (·.fvarId! == f)) then picked := some c; break
+      let some c := picked | return (← noCopy 23)
+      order := order.push c
+      left := left.filter (· != c)
+    let facts ← valueFacts c1.e vals (plain ++ lows)
     withLocalDeclsD (facts.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs => do
     let mv ← mkFreshExprSyntheticOpaqueMVar body
-    let header := (g.xs ++ fs ++ bs).map (·.fvarId!)
+    let header := (order ++ fs).map (·.fvarId!)
     let (lines, st) ← withScope sc1 <| ((replay d1 vals tacs mv.mvarId!).run { header }).run'
     if st.prems.size > 4 then return (← noCopy 18)
     withLocalDeclsD (st.prems.mapIdx fun i (P, _) => (Name.mkSimple s!"hP{i}", fun _ => pure P)) fun ps => do
@@ -519,9 +576,9 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
       let n := (← y.fvarId!.getDecl).userName
       return if accessible n then n.toString else "_"
     let mkStmt (fk : Array Expr) : MetaM Expr := do
-      tidyStmt (explicitAll (← mkForallFVars (g.xs ++ fk ++ bs ++ ps) body))
+      tidyStmt (explicitAll (← mkForallFVars (order ++ fk ++ ps) body))
     let mkText (fk : Array Expr) : MetaM String := do
-      let names ← (g.xs ++ fk ++ bs ++ ps).mapM bname
+      let names ← (order ++ fk ++ ps).mapM bname
       return "\n" ++ indentBy col0 ++ "intro " ++ " ".intercalate names.toList ++ "\n" ++
         "\n".intercalate lines.toList ++ "\n"
     let proves (fk : Array Expr) : MetaM Bool := do
@@ -546,27 +603,37 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     let appFor (c : AUnit) (vs : Array Expr) (sc : DeclScope) (ni : Nat) : MetaM (Option String) :=
       withLCtx {} {} <| withScope sc <| forallBoundedTelescope c.type n1 fun ys concl => do
         if ys.size != n1 then return (← noCopy 20)
-        let sub (e : Expr) : Expr := e.replaceFVars (g.xs ++ bs) (vs ++ ys)
+        -- each lowered parameter's value: the instance's value at its own binders
+        let lowVs := lowerAt.map fun (x, is) =>
+          match g.xs.idxOf? x with
+          | some i => (vs[i]!).beta (is.map (ys[·]!))
+          | none => x
+        let sub (e : Expr) : Expr := e.replaceFVars (g.xs ++ bs ++ lows) (vs ++ ys ++ lowVs)
         unless ← isDefEq (sub body) concl do return (← noCopy 13)
         let mut args := #[]
-        for v in vs do
-          let some t ← ppSrc v (maxLen := 300) | return (← noCopy 5)
-          args := args.push (paren t)
+        -- the instance's binders: by name when they are in scope in its proof, else bound here
+        let mut lams := #[]
+        for o in order do
+          if let some j := bs.idxOf? o then
+            let dcl ← ys[j]!.fvarId!.getDecl
+            if dcl.binderInfo.isInstImplicit then
+              if j ≥ ni then return (← noCopy 21)
+              continue
+            if j < ni then args := args.push (← bname ys[j]!)
+            else
+              let n := if accessible dcl.userName then dcl.userName.toString else s!"y{j}"
+              lams := lams.push n
+              args := args.push n
+          else
+            let v := if let some i := lows.idxOf? o then lowVs[i]! else
+              match g.xs.idxOf? o with
+              | some i => vs[i]!
+              | none => o
+            let some t ← ppSrc v (maxLen := 300) | return (← noCopy 5)
+            args := args.push (paren t)
         for F in factTs do
           let some p ← firstProof (sub F) [] | return (← noCopy 6)
           args := args.push s!"(by {p})"
-        -- the instance's binders: by name when they are in scope in its proof, else bound here
-        let mut lams := #[]
-        for j in [0:ys.size] do
-          let dcl ← ys[j]!.fvarId!.getDecl
-          if dcl.binderInfo.isInstImplicit then
-            if j ≥ ni then return (← noCopy 21)
-            continue
-          if j < ni then args := args.push (← bname ys[j]!)
-          else
-            let n := if accessible dcl.userName then dcl.userName.toString else s!"y{j}"
-            lams := lams.push n
-            args := args.push n
         for (P, rest) in st.prems do
           let some p ← firstProof (sub P) rest.toList | return (← noCopy 7)
           args := args.push s!"(by {p})"

@@ -47,6 +47,8 @@ structure Cand where
   were lifted from goals the replay could not close -/
   body : String := ""
   lifted : Nat := 0
+  /-- A2: the `set_option … in` prefixes the lemma needs (those of its instances' declarations) -/
+  options : Array String := #[]
 deriving Inhabited
 
 def ppStr (e : Expr) (cap : Nat := 200) : MetaM String := do

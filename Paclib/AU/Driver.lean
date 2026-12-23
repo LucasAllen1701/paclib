@@ -21,6 +21,19 @@ def pairKindRank (a b : AUnit) : Nat :=
   | "step", "sub" | "sub", "step" => 1
   | _, _ => 2
 
+/-- The tactic calls of a route (c) proof: its top-level lines, less the opening `intro` and the
+`have a := b` aliases (A2's filter: a merge is worth a lemma when its proof takes two or more
+calls, whatever lemmas they name). -/
+def bodyCalls (body : String) : Nat := Id.run do
+  let ls := (body.splitOn "\n").filter (·.trimAscii.toString != "")
+  let ind (l : String) := (l.toList.takeWhile (· == ' ')).length
+  let some m := (ls.map ind).min? | return 0
+  let top := ls.filter fun l => ind l == m
+  let isAlias (s : String) := s.startsWith "have " && !(s.splitOn ":=")[1]!.trimAscii.toString.contains ' '
+  return (top.filter fun l =>
+    let s := l.trimAscii.toString
+    !(s.startsWith "intro " || s == "intro" || (s.splitOn ":=").length == 2 && isAlias s)).length
+
 /-- The routes for one pair, in order: term, closure, and route (c) (sibling theorems, or steps
 when `stepCopy`). `sc` is the scope the lemma is printed in (term and closure routes), `sc1` and
 `sc2` the instances' scopes (route (c)). Also says whether a step pair was replayed. -/
@@ -62,7 +75,7 @@ def tryRoutes (c1 c2 : AUnit) (lctx : LocalContext) (sc sc1 sc2 : DeclScope)
           r := some { u1 := c1.id, u2 := c2.id, route := "copy", statement := tk disp 3000,
                       proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
                       premises := o.facts + o.premises, roundTrip := true, shallow := o.shallow,
-                      nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
+                      nontrivial := o.lemmas.size ≥ 2 || bodyCalls o.body ≥ 2, values := #[], name := o.name,
                       source := some o.source, apps := o.apps, body := o.body,
                       lifted := o.premises }
   -- route (c) for steps: the first one's own proof
@@ -76,7 +89,7 @@ def tryRoutes (c1 c2 : AUnit) (lctx : LocalContext) (sc sc1 sc2 : DeclScope)
                       proof := "(copy)", lemmas := o.lemmas, holes := g.holes,
                       premises := (g.kinds.filter (· == "prem")).size + o.facts + o.premises,
                       roundTrip := true, shallow := o.shallow,
-                      nontrivial := o.lemmas.size ≥ 2, values := #[], name := o.name,
+                      nontrivial := o.lemmas.size ≥ 2 || bodyCalls o.body ≥ 2, values := #[], name := o.name,
                       source := some o.source, apps := o.apps, body := o.body,
                       lifted := o.premises }
   return (r, copied)
@@ -219,7 +232,13 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
       let saved ← saveState
       let sc := scopes.getD c1.decl (.anonymous, [])
       let sc2 := scopes.getD c2.decl (.anonymous, [])
-      let (r, copied) ← tryRoutes c1 c2 lctx sc sc sc2 srcs[c1.decl]? srcs[c2.decl]? (copies < maxCopies)
+      -- the instances' `set_option … in` prefixes (A2): the replay needs them, and so does the lemma
+      let os := ((srcs[c1.decl]?.map (declOptions ·.stx)).getD #[]) ++
+        (((srcs[c2.decl]?.map (declOptions ·.stx)).getD #[]).filter fun (n, _, _) =>
+          !((srcs[c1.decl]?.map (declOptions ·.stx)).getD #[]).any (·.1 == n))
+      let (r, copied) ← withDeclOptions os <|
+        tryRoutes c1 c2 lctx sc sc sc2 srcs[c1.decl]? srcs[c2.decl]? (copies < maxCopies)
+      let r := r.map fun c => { c with options := os.map (·.2.2) }
       if copied then copies := copies + 1
       saved.restore
       if let some c := r then
@@ -244,7 +263,7 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
         ("shallow", toJson c.shallow), ("nontrivial", toJson c.nontrivial),
         ("values", Json.arr (c.values.map fun (a, b) => Json.arr #[toJson a, toJson b])),
         ("name", toJson c.name), ("source", match c.source with | some t => toJson t | none => Json.null),
-        ("apps", toJson c.apps), ("body", toJson c.body), ("lifted", toJson c.lifted)])
+        ("apps", toJson c.apps), ("body", toJson c.body), ("lifted", toJson c.lifted), ("options", toJson c.options)])
     let count (k : String) := (units.filter (·.kind == k)).size
     return Json.mkObj [
       ("units", Json.mkObj [("theorem", toJson (count "theorem")), ("step", toJson (count "step")),

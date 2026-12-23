@@ -580,6 +580,29 @@ unsafe def auCrossMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
+/-- A2: the goals before runs of tactics, stated on their own (`Paclib.AU.Runs`).
+`REQS` is a JSON array of `{"id", "start"}` (byte positions in the module's source). -/
+unsafe def runsMain (args : List String) : IO UInt32 := do
+  let mut opts : Options := {}
+  let mut pos : Array String := #[]
+  for a in args do
+    if a.startsWith "-D" then opts := parseOpt opts a else pos := pos.push a
+  let #[m, reqF, outF] := pos
+    | IO.eprintln "usage: lake exe paclib runs [-Dopt=v] MODULE REQS.json OUT.json"; return 1
+  let m := modName m
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← IO.ofExcept (Json.parse (← IO.FS.readFile reqF))
+  let reqs := (j.getArr?.toOption.getD #[]).filterMap fun r =>
+    match r.getObjValAs? String "id", r.getObjValAs? Nat "start" with
+    | .ok i, .ok s => some (i, s)
+    | _, _ => none
+  let out ← AU.runGoals path m (AU.auOpts opts) reqs
+  IO.FS.writeFile outF out.pretty
+  IO.println s!"{m}: {reqs.size} runs"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -593,4 +616,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
   | "au-cross" :: rest => auCrossMain rest
+  | "runs" :: rest => runsMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

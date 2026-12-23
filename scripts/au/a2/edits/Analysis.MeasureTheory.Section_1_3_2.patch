@@ -1,63 +1,301 @@
 --- a/Analysis/MeasureTheory/Section_1_3_2.lean
 +++ b/Analysis/MeasureTheory/Section_1_3_2.lean
-@@ -1980,6 +1980,14 @@
+@@ -1980,6 +1980,12 @@
      _ = (1/3:ℝ)^k := by field_simp
                          ring
  
-+/-- Found by the antiunifier (A1): used by floor_two_mul_eq_of_mod_eq, floor_two_mul_odd_ge. -/
-+theorem two_mul_floor_le_floor : ∀ (z : ℝ), ↑⌊z⌋₊ ≤ z → ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
-+  intro z hfloor_1
++/-- Found by the antiunifier (A2, repeated runs): used by floor_two_mul_eq_of_mod_eq, floor_two_mul_odd_ge. -/
++theorem two_mul_floor_le_floor {z : ℝ} (hfloor_1 : ↑⌊z⌋₊ ≤ z) : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
 +  intro hfloor
 +  apply Nat.le_floor
 +  simp only [Nat.cast_mul, Nat.cast_ofNat]
 +  linarith
-+
  /-- Helper: if ⌊2z⌋₊ % 2 = 1 then ⌊2z⌋₊ ≥ 2⌊z⌋₊ + 1 -/
  lemma floor_two_mul_odd_ge {z : ℝ} (hz : 0 ≤ z) (hodd : ⌊2 * z⌋₊ % 2 = 1) :
      ⌊2 * z⌋₊ ≥ 2 * ⌊z⌋₊ + 1 := by
-@@ -1988,11 +1996,7 @@
-     rwa [hodd] at h_decomp
+@@ -1989,10 +1995,7 @@
    have hfloor_1 : ↑⌊z⌋₊ ≤ z := by
      exact Nat.floor_le hz
--  have s : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
+   have s : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
 -    intro hfloor
 -    apply Nat.le_floor
 -    simp only [Nat.cast_mul, Nat.cast_ofNat]
 -    linarith
-+  have s : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := two_mul_floor_le_floor z hfloor_1
++    apply two_mul_floor_le_floor <;> assumption
    have h1_1 : 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
      exact (s hfloor_1)
    have h1' : 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ → ⌊z⌋₊ * 2 ≤ ⌊2 * z⌋₊ := by
-@@ -2124,22 +2128,14 @@
-     exact floor_two_mul_even_le hy hyeven
+@@ -2125,10 +2128,7 @@
    have hfloor_1 : ↑⌊x⌋₊ ≤ x := by
      exact Nat.floor_le hx
--  have s_9 : ↑⌊x⌋₊ ≤ x → 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := by
+   have s_9 : ↑⌊x⌋₊ ≤ x → 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := by
 -    intro hfloor
 -    apply Nat.le_floor
 -    simp only [Nat.cast_mul, Nat.cast_ofNat]
 -    linarith
-+  have s_9 : ↑⌊x⌋₊ ≤ x → 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := two_mul_floor_le_floor x hfloor_1
++    apply two_mul_floor_le_floor <;> assumption
    have h1_1 : 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := by
      exact (s_9 hfloor_1)
    have hx_ge_2 : ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ := by
-     exact h1_1
+@@ -2136,10 +2136,7 @@
    have hfloor_2 : ↑⌊y⌋₊ ≤ y := by
      exact Nat.floor_le hy
--  have s_10 : ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
+   have s_10 : ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
 -    intro hfloor
 -    apply Nat.le_floor
 -    simp only [Nat.cast_mul, Nat.cast_ofNat]
 -    linarith
-+  have s_10 : ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := two_mul_floor_le_floor y hfloor_2
++    apply two_mul_floor_le_floor <;> assumption
    have h1_2 : 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
      exact (s_10 hfloor_2)
    have hy_ge_2 : ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ := by
-@@ -3915,6 +3911,12 @@
+@@ -2257,6 +2254,12 @@
+     · simp only [Nat.cast_one]; linarith
+   exact ⟨j, by simp only [binaryDigit, ite_eq_left hx_Ico, h_floor_eq]⟩
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by binaryDigit_partial_sum_le, non_dyadic_eq_binary_sum. -/
++theorem floor_div_pow_le {x : ℝ} (hx : x ∈ Set.Ico 0 1) (n : ℕ) : ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x := by
++  have h2n_pos : (0:ℝ) < 2^n := by
++    positivity
++  rw [div_le_iff₀ h2n_pos, mul_comm]
++  exact Nat.floor_le (mul_nonneg hx.1 (le_of_lt h2n_pos))
+ /-- The partial sum bounds x from below: Sₙ(x) ≤ x -/
+ lemma binaryDigit_partial_sum_le {x : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (n : ℕ) :
+     (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n ≤ x := by
+@@ -2264,8 +2267,7 @@
+     positivity
+   show ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x
+   show ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x
+-  rw [div_le_iff₀ h2n_pos, mul_comm]
+-  exact Nat.floor_le (mul_nonneg hx.1 (le_of_lt h2n_pos))
++  apply floor_div_pow_le <;> assumption
+ 
+ /-- The partial sum bounds x from above: x < Sₙ(x) + 2^(-n) -/
+ lemma binaryDigit_partial_sum_lt (x : ℝ) (n : ℕ) :
+@@ -2406,6 +2408,10 @@
+   | succ n ih =>
+     exact (s_1 n ih heq)
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by binaryDigit_first_diff. -/
++theorem lt_div_add_div {x : ℝ} : ∀ (n : ℕ), x < ↑⌊2 ^ n * x⌋₊ / 2 ^ n + 1 / 2 ^ n := by
++  intro n
++  exact binaryDigit_partial_sum_lt x n
+ /-- For x, y ∈ \[0,1) with x < y, there exists a first position k where bₖ(x) < bₖ(y). -/
+ lemma binaryDigit_first_diff {x y : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (hy : y ∈ Set.Ico (0:ℝ) 1)
+     (hxy : x < y) :
+@@ -2423,14 +2429,12 @@
+     intro n
+     exact binaryDigit_partial_sum_le hx n
+   have hx_bounds'_1 : ∀ (n : ℕ), x < ↑⌊2 ^ n * x⌋₊ / 2 ^ n + 1 / 2 ^ n := by
+-    intro n
+-    exact binaryDigit_partial_sum_lt x n
++    apply lt_div_add_div <;> assumption
+   have hy_bounds_1 : ∀ (n : ℕ), ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ y := by
+     intro n
+     exact binaryDigit_partial_sum_le hy n
+   have hy_bounds'_1 : ∀ (n : ℕ), y < ↑⌊2 ^ n * y⌋₊ / 2 ^ n + 1 / 2 ^ n := by
+-    intro n
+-    exact binaryDigit_partial_sum_lt y n
++    apply lt_div_add_div <;> assumption
+   have hx_bounds'_2 : (∀ (n : ℕ), ⌊2 ^ n * x⌋₊ = ⌊2 ^ n * y⌋₊) → ∀ (n : ℕ), ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x → ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ x := by
+     intro h_floor_eq n hx_bounds
+     rwa [h_floor_eq n] at hx_bounds
+@@ -2529,6 +2533,20 @@
+   · exact ⟨k, h, hk_first⟩
+   · exact (s_11 h)
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by binaryToTernary_lt_of_digit_lt, mem_CantorSet_of_ternary_02. -/
++theorem summable_two_mul_pow_unconditional : ∀ (k x0' : ℕ), Summable fun i => (2 : ℝ) * (1 / 3 : ℝ) ^ (x0' + i + (1 : ℕ)) := by
++  intro k x0'
++  have h : Summable fun j => (1 / 3 : ℝ) ^ j := summable_geometric_of_lt_one (by norm_num) (by norm_num)
++  exact (h.mul_left 2).comp_injective (fun j₁ j₂ h => by omega)
++
++/-- Found by the antiunifier (A2, repeated runs): used by binaryToTernary_lt_of_digit_lt. -/
++theorem binaryToTernary_lt_of_digit_lt_aux (k : ℕ) (fx : ℕ → ℝ) (hsum_x : Summable fx) : ∑' (j : ℕ), fx j = ∑ j ∈ Finset.range k, fx j + fx k + ∑' (j : ℕ), fx (k + 1 + j) := by
++  rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_x, Finset.sum_range_succ]
++  congr 1
++  congr 1
++  ext j
++  congr 1
++  omega
+ /-- Monotonicity: if digits agree up to k and bₖ(x) < bₖ(y), then g(x) < g(y). -/
+ lemma binaryToTernary_lt_of_digit_lt {x y : ℝ}
+     (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1) (k : ℕ)
+@@ -2564,8 +2582,7 @@
+               _ ≤ 2 * 1 * (1/3:ℝ)^(k + 1 + j + 1) := by nlinarith
+               _ = 2 * (1/3:ℝ)^(k + 1 + j + 1) := by ring
+           · exact (binaryToTernary_summable x).comp_injective (fun j₁ j₂ h => by omega)
+-          · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) := summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-            exact (h.mul_left 2).comp_injective (fun j₁ j₂ h => by omega)
++          · exact summable_two_mul_pow_unconditional k (k + 1)
+       _ = (1/3:ℝ)^(k + 1) := by
+           have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+           calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+@@ -2580,25 +2597,40 @@
+   have hsum_x : Summable fx := binaryToTernary_summable x
+   have hsum_y : Summable fy := binaryToTernary_summable y
+   have h_split_x : ∑' j, fx j = ∑ j ∈ Finset.range k, fx j + fx k + ∑' j, fx (k + 1 + j) := by
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_x, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    ext j
+-    congr 1
+-    omega
++    apply binaryToTernary_lt_of_digit_lt_aux <;> assumption
+   have h_split_y : ∑' j, fy j = ∑ j ∈ Finset.range k, fy j + fy k + ∑' j, fy (k + 1 + j) := by
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_y, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    ext j
+-    congr 1
+-    omega
++    apply binaryToTernary_lt_of_digit_lt_aux <;> assumption
+   rw [h_split_x, h_split_y, h_first_eq, h_term_x, h_term_y]
+   have h3pos : (0:ℝ) < (1/3)^(k + 1) := by positivity
+   linarith
+ 
+ /-! # Helper lemmas for injectivity proof -/
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by ternary_02_expansion_unique. -/
++theorem ternary_02_expansion_unique_aux {d : ℕ → ℕ} (hsum_d : Summable fun j => ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ))) (k : ℕ) : ∑' (j : ℕ), ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(d k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
++  rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ]
++  congr 1
++  congr 1
++  funext j
++  simp only [add_comm j (k + 1)]
++/-- Found by the antiunifier (A2, repeated runs): used by ternary_02_expansion_unique. -/
++theorem ternary_02_expansion_unique_aux_2 (k : ℕ) : ∑' (j : ℕ), (2 : ℝ) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) = (1 / 3 : ℝ) ^ (k + (1 : ℕ)) := by
++  have h1_1 : ∑' (n : ℕ), (1 / 3 : ℝ) ^ n = ((1 : ℝ) - (1 / 3 : ℝ))⁻¹ := by
++    exact tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
++  calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
++      = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
++        congr 1
++        ext j
++        rw [← pow_add]
++        ring_nf
++    _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by
++        rw [← tsum_mul_left]
++        congr 1
++        ext j
++        ring
++    _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1_1]
++    _ = (1/3:ℝ)^(k + 1) := by field_simp
++                              ring
+ /-- Ternary \{0,2\} expansions are unique. -/
+ lemma ternary_02_expansion_unique {d e : ℕ → ℕ}
+     (hd : ∀ j, d j ∈ ({0, 2} : Set ℕ))
+@@ -2641,18 +2673,10 @@
+     rw [hk_eq j (Finset.mem_range.mp hj)]
+   have h_split_d_1 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; ∑' (j : ℕ), ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(d k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    funext j
+-    simp only [add_comm j (k + 1)]
++    apply ternary_02_expansion_unique_aux <;> assumption
+   have h_split_e_1 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; ∑' (j : ℕ), ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(e k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_e, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    funext j
+-    simp only [add_comm j (k + 1)]
++    apply ternary_02_expansion_unique_aux <;> assumption
+   have heq' : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; d k = (0 : ℕ) → e k = (2 : ℕ) → ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) → ∑' (j : ℕ), ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(d k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) → ∑' (j : ℕ), ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(e k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) → ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(0 : ℕ) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(2 : ℕ) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k hdk0 hek2 h_first_eq h_split_d h_split_e
+     rwa [h_split_d, h_split_e, h_first_eq, hdk0, hek2] at heq
+@@ -2701,20 +2725,7 @@
+           · exact hsum_d.comp_injective (fun _ _ h => by omega)
+           · exact (s_5 h_exists)
+       _ = (1/3:ℝ)^(k + 1) := by
+-          calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+-              = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
+-                congr 1
+-                ext j
+-                rw [← pow_add]
+-                ring_nf
+-            _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by
+-                rw [← tsum_mul_left]
+-                congr 1
+-                ext j
+-                ring
+-            _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1_1]
+-            _ = (1/3:ℝ)^(k + 1) := by field_simp
+-                                      ring
++          apply ternary_02_expansion_unique_aux_2 <;> assumption
+   have h_tail_e_nonneg_1 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; (0 : ℝ) ≤ ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+     apply tsum_nonneg
+@@ -2748,18 +2759,10 @@
+     rw [hk_eq j (Finset.mem_range.mp hj)]
+   have h_split_d_2 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; ∑' (j : ℕ), ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(d k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_d, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    funext j
+-    simp only [add_comm j (k + 1)]
++    apply ternary_02_expansion_unique_aux <;> assumption
+   have h_split_e_2 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; ∑' (j : ℕ), ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(e k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+-    rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_e, Finset.sum_range_succ]
+-    congr 1
+-    congr 1
+-    funext j
+-    simp only [add_comm j (k + 1)]
++    apply ternary_02_expansion_unique_aux <;> assumption
+   have heq'_2 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; d k = (2 : ℕ) → e k = (0 : ℕ) → ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) → ∑' (j : ℕ), ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(d j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(d k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) → ∑' (j : ℕ), ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(e k) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) → ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(2 : ℕ) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) = ∑ j ∈ Finset.range k, ↑(e j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) + ↑(0 : ℕ) * (1 / 3 : ℝ) ^ (k + (1 : ℕ)) + ∑' (j : ℕ), ↑(e (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k hdk2 hek0 h_first_eq h_split_d h_split_e
+     rwa [h_split_d, h_split_e, h_first_eq, hdk2, hek0] at heq
+@@ -2808,20 +2811,7 @@
+           · exact hsum_e.comp_injective (fun _ _ h => by omega)
+           · exact (s_17 h_exists)
+       _ = (1/3:ℝ)^(k + 1) := by
+-          calc ∑' j, (2:ℝ) * (1/3:ℝ)^(k + 1 + j + 1)
+-              = ∑' j, (2:ℝ) * ((1/3:ℝ)^(k + 2) * (1/3:ℝ)^j) := by
+-                congr 1
+-                ext j
+-                rw [← pow_add]
+-                ring_nf
+-            _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * ∑' j, (1/3:ℝ)^j := by
+-                rw [← tsum_mul_left]
+-                congr 1
+-                ext j
+-                ring
+-            _ = (2:ℝ) * (1/3:ℝ)^(k + 2) * (1 - 1/3)⁻¹ := by rw [h1_2]
+-            _ = (1/3:ℝ)^(k + 1) := by field_simp
+-                                      ring
++          apply ternary_02_expansion_unique_aux_2 <;> assumption
+   have h_tail_d_nonneg_1 : ∀ (h_exists : ∃ k, d k ≠ e k), let k : ℕ := Nat.find h_exists; (0 : ℝ) ≤ ∑' (j : ℕ), ↑(d (k + (1 : ℕ) + j)) * (1 / 3 : ℝ) ^ (k + (1 : ℕ) + j + (1 : ℕ)) := by
+     intro h_exists k
+     apply tsum_nonneg
+@@ -2945,8 +2935,7 @@
+   have h_floor_to_x : Filter.Tendsto (fun n => (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n) Filter.atTop (nhds x) := by
+     have h_lower : ∀ n, (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n ≤ x := fun n => by
+       have h2n_pos : (0:ℝ) < 2^n := by positivity
+-      rw [div_le_iff₀ h2n_pos, mul_comm]
+-      exact Nat.floor_le (mul_nonneg hx.1 (le_of_lt h2n_pos))
++      apply floor_div_pow_le <;> assumption
+     have h_upper : ∀ n, x < (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n + (1:ℝ) / (2:ℝ)^n := fun n => by
+       have h2n_pos : (0:ℝ) < 2^n := by positivity
+       have := Nat.lt_floor_add_one ((2:ℝ)^n * x)
+@@ -3039,9 +3028,7 @@
+             · simp only [hdj0, Nat.cast_zero, zero_mul]; positivity
+             · simp only [hdj2, Nat.cast_ofNat]; exact le_refl _
+           · exact hsum.comp_injective (fun _ _ h => by omega)
+-          · have h : Summable (fun j : ℕ => (1/3:ℝ)^j) :=
+-              summable_geometric_of_lt_one (by norm_num) (by norm_num)
+-            exact (h.mul_left 2).comp_injective (fun _ _ h => by omega)
++          · exact summable_two_mul_pow_unconditional n n
+       _ = (1/3:ℝ)^n := by
+           have h1 := tsum_geometric_of_lt_one (r := (1/3:ℝ)) (by norm_num) (by norm_num)
+           calc ∑' j, (2:ℝ) * (1/3:ℝ)^(n + j + 1)
+@@ -3915,6 +3902,12 @@
    · exact s_1
    · exact s_5
  
-+/-- Found by the antiunifier (A1): used by iff. -/
++/-- Found by the antiunifier (A2): used by iff. -/
 +theorem tendsto_comp_of_real_at_top_nhds : ∀ (d : ℕ) (x0 : EuclideanSpace' d → ℝ) (g_re : ℕ → EuclideanSpace' d → ℝ) (x : EuclideanSpace' d), Filter.Tendsto (fun n => g_re n x) Filter.atTop (nhds (x0 x)) → Filter.Tendsto (Complex.ofReal ∘ fun n => g_re n x) Filter.atTop (nhds ↑(x0 x)) := by
 +  intro d x0
 +  intro g_re x h_re
@@ -66,7 +304,7 @@
  theorem ComplexMeasurable.iff {d:ℕ} {f: EuclideanSpace' d → ℂ} : ComplexMeasurable f ↔ RealMeasurable (Complex.re_fun f) ∧ RealMeasurable (Complex.im_fun f) := by
    have s : ∀ (g : ℕ → EuclideanSpace' d → ℂ), (∀ (n : ℕ), ComplexSimpleFunction (g n)) → PointwiseConvergesTo g f → RealMeasurable (Complex.re_fun f) := by
      intro g hg_simple hg_conv
-@@ -3941,12 +3943,8 @@
+@@ -3941,12 +3934,8 @@
    have h_im'_1 : ∀ (g_im : ℕ → EuclideanSpace' d → ℝ) (x : EuclideanSpace' d), Filter.Tendsto (fun n => g_im n x) Filter.atTop (nhds (Complex.im_fun f x)) → Filter.Tendsto (fun n => g_im n x) Filter.atTop (nhds (f x).im) := by
      intro g_im x h_im
      simpa only [Complex.im_fun] using h_im

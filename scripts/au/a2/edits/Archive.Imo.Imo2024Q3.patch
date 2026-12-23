@@ -1,0 +1,30 @@
+--- a/Archive/Imo/Imo2024Q3.lean
++++ b/Archive/Imo/Imo2024Q3.lean
+@@ -826,6 +826,11 @@
+ 
+ /-! ### The main lemmas leading to the required result -/
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by apply_add_one_eq_card_small_le_card_eq. -/
++theorem zero_lt {a : ℕ → ℕ} {N : ℕ} (hc : Condition a N) {i : ℕ} ⦃t : ℕ⦄ (ht : Small a t ∧ a i ≤ #({j ∈ Finset.range i | a j = t})) : 0 < t := by
++  by_contra! h0
++  simp only [nonpos_iff_eq_zero] at h0
++  simp [h0, hc.apply_ne_zero] at ht
+ /-- Lemma 1 from the informal solution. -/
+ lemma apply_add_one_eq_card_small_le_card_eq {i : ℕ} (hi : N' a N < i) (hib : Big a (a i)) :
+     a (i + 1) = #{m ∈ Finset.range (k a + 1) | a i ≤ #{j ∈ Finset.range i | a j = m}} := by
+@@ -863,13 +868,9 @@
+     simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq, Nat.lt_add_one_iff] at ht hu
+     rw [← Small] at ht hu
+     have ht0 : 0 < t := by
+-      by_contra! h0
+-      simp only [nonpos_iff_eq_zero] at h0
+-      simp [h0, hc.apply_ne_zero] at ht
++      apply zero_lt <;> assumption
+     have hu0 : 0 < u := by
+-      by_contra! h0
+-      simp only [nonpos_iff_eq_zero] at h0
+-      simp [h0, hc.apply_ne_zero] at hu
++      apply zero_lt <;> assumption
+     rw [← hc.infinite_setOfPred_apply_eq_iff_small ht0] at ht
+     rw [← hc.infinite_setOfPred_apply_eq_iff_small hu0] at hu
+     simp only [add_left_inj] at htu
