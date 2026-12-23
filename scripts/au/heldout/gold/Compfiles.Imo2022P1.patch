@@ -1,0 +1,129 @@
+--- a/Compfiles/Imo2022P1.lean
++++ b/Compfiles/Imo2022P1.lean
+@@ -1280,6 +1280,15 @@
+     · exact hi
+     · lia
+ 
++lemma List.exists_replicate_get_segments {α : Type u} [DecidableEq α] (l : List α)
++  (i : Fin (List.segments l).length) : ∃ n : ℕ, ∃ a : α, (List.segments l).get i = List.replicate n a := by
++    simp only [List.segments]
++    apply List.exists_replicate_of_isChain_beq
++    · apply @List.isChain_of_mem_splitBy _ _ _ l
++      apply List.get_mem
++    · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
++      apply List.get_mem
++
+ lemma List.some_get_eq_head?_get?_segments_blockIndex {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : some (l.get k) = (List.segments l)[List.blockIndex l k]?.bind (fun x ↦ x.head?) := by
+     have h_lt := List.blockIndex_lt l k
+@@ -1322,13 +1331,8 @@
+       rw [List.length_flatten, List.map_take]
+       exact hi.left.right
+     rw [List.getElem?_append_left h_left, List.getElem?_append_right h_right]
+-    have h_rep : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨blockIndex l k, h_lt⟩ = List.replicate n i := by
+-      simp only [List.segments]
+-      apply List.exists_replicate_of_isChain_beq
+-      · apply @List.isChain_of_mem_splitBy _ _ _ l
+-        apply List.get_mem
+-      · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-        apply List.get_mem
++    have h_rep : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨blockIndex l k, h_lt⟩ = List.replicate n i :=
++      List.exists_replicate_get_segments l _
+     rcases h_rep with ⟨n, i, hni⟩
+     rw [hni, List.head?_replicate, List.getElem?_replicate]
+     have hn : ((segments l).get ⟨blockIndex l k, h_lt⟩).length = n := by
+@@ -1368,20 +1372,10 @@
+       rw [List.get_eq_getElem? (List.segments l) ⟨b, hb⟩]
+       rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
+     rw [← h_geta, ← h_getb, Option.bind_some, Option.bind_some]
+-    have h_repa : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨a, ha⟩ = List.replicate n i := by
+-      simp only [List.segments]
+-      apply List.exists_replicate_of_isChain_beq
+-      · apply @List.isChain_of_mem_splitBy _ _ _ l
+-        apply List.get_mem
+-      · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-        apply List.get_mem
+-    have h_repb : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨b, hb⟩ = List.replicate n i := by
+-      simp only [List.segments]
+-      apply List.exists_replicate_of_isChain_beq
+-      · apply @List.isChain_of_mem_splitBy _ _ _ l
+-        apply List.get_mem
+-      · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-        apply List.get_mem
++    have h_repa : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨a, ha⟩ = List.replicate n i :=
++      List.exists_replicate_get_segments l _
++    have h_repb : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨b, hb⟩ = List.replicate n i :=
++      List.exists_replicate_get_segments l _
+     rcases h_repa with ⟨na, ia, hnia⟩
+     rcases h_repb with ⟨nb, ib, hnib⟩
+     rw [hnia, hnib, List.head?_replicate, List.head?_replicate]
+@@ -1798,6 +1792,15 @@
+     · exact s
+     · exact (s_1 i hi)
+ 
++lemma List.chainLeft_ne_zero {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
++  (hne : List.take (List.blockIndex l k) (List.blocks l) ≠ []) : (List.chainLeft l k).val ≠ 0 := by
++    rw [List.chainLeft_eq, Nat.ne_zero_iff_zero_lt]
++    apply List.sum_pos
++    · intro x hx
++      apply List.zero_lt_of_mem_blocks l
++      apply List.mem_of_mem_take hx
++    · exact hne
++
+ lemma Row.blocks_operationOneBased_eq_rotate_one_blocks_of
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+   {blocks : List ℕ} (h_blocks : Even blocks.length) (hc : c.blocks = blocks) (hk : indexInBlock blocks (k - 1) = blocks.length - 1)
+@@ -1823,15 +1826,8 @@
+     rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.sub_add_cancel h_block_length, List.drop_length, List.blocks] at h
+     rw [List.map_eq_nil_iff, List.segments, List.splitBy_eq_nil] at h
+     rw [h, List.append_nil]
+-    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 := by
+-      rw [List.chainLeft_eq, Nat.ne_zero_iff_zero_lt]
+-      apply List.sum_pos
+-      · intro x hx
+-        apply List.zero_lt_of_mem_blocks (List.ofFn c)
+-        apply List.mem_of_mem_take hx
+-      · rw [← List.length_eq_zero_iff.ne, List.length_take]
+-        rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.ne_zero_iff_zero_lt, lt_min_iff]
+-        lia
++    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 :=
++      List.chainLeft_ne_zero _ _ (by rw [← List.length_eq_zero_iff.ne, List.length_take]; rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.ne_zero_iff_zero_lt, lt_min_iff]; lia)
+     have h_blocks' : ¬Even (blocks.length - 1) := by
+       rw [Nat.not_even_iff_odd, Nat.odd_sub h_block_length]
+       norm_num
+@@ -1928,15 +1924,8 @@
+     have h_ofFn_c : (List.ofFn c) ≠ [] := by
+       rw [List.ne_nil_iff_length_pos, List.length_ofFn]
+       lia
+-    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 := by
+-      rw [List.chainLeft_eq, Nat.ne_zero_iff_zero_lt]
+-      apply List.sum_pos
+-      · intro x hx
+-        apply List.zero_lt_of_mem_blocks (List.ofFn c)
+-        apply List.mem_of_mem_take hx
+-      · rw [← List.length_eq_zero_iff.ne, List.length_take]
+-        rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.ne_zero_iff_zero_lt, lt_min_iff]
+-        lia
++    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 :=
++      List.chainLeft_ne_zero _ _ (by rw [← List.length_eq_zero_iff.ne, List.length_take]; rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.ne_zero_iff_zero_lt, lt_min_iff]; lia)
+     have h_blocks' : Even (blocks.length - 1) := by
+       rw [Nat.even_sub (by lia)]
+       norm_num
+@@ -1978,15 +1967,8 @@
+       lia
+     have h_blocks := List.blockIndex_lt (List.ofFn c) ⟨k - 1, h_mk⟩
+     rw [List.blockIndex, Fin.val_mk, hc] at h_blocks
+-    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 := by
+-      rw [List.chainLeft_eq, Nat.ne_zero_iff_zero_lt]
+-      apply List.sum_pos
+-      · intro x hx
+-        apply List.zero_lt_of_mem_blocks (List.ofFn c)
+-        apply List.mem_of_mem_take hx
+-      · rw [← List.length_eq_zero_iff.ne, List.length_take]
+-        rw [List.blockIndex, hc, Fin.val_mk, min_eq_left_of_lt h_blocks]
+-        lia
++    have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 :=
++      List.chainLeft_ne_zero _ _ (by rw [← List.length_eq_zero_iff.ne, List.length_take]; rw [List.blockIndex, hc, Fin.val_mk, min_eq_left_of_lt h_blocks]; lia)
+     have h_chainRight : (List.chainRight (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ (List.ofFn c).length - 1 := by
+       rw [← (@Nat.add_left_inj _ _ 1).ne, List.chainRight_succ_eq, Nat.sub_add_cancel (by lia)]
+       simp only [← List.sum_blocks]

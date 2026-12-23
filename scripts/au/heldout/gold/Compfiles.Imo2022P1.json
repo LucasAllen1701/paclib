@@ -1,0 +1,372 @@
+{
+ "module": "Compfiles.Imo2022P1",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2022P1.Row.chainLeft_eq_chainLeft_ofFn",
+    "Imo2022P1.Row.chainRight_eq_chainRight_ofFn"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (chainLeft/chainRight, min'/max'); one statement for both needs that definition as a hypothesis"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2022P1.List.blocks_take",
+    "Imo2022P1.List.blocks_drop"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the members differ in a constant whose definition the proof unfolds (take/drop with their map and chain lemmas); one statement for both needs that definition as a hypothesis"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2022P1.List.chainLeft_le",
+    "Imo2022P1.List.chainLeft_le_chainRight"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "chainLeft_le_chainRight is proved from chainLeft_le and le_chainRight"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2022P1.Coin.flip_eq_iff",
+    "Imo2022P1.Coin.flip_eq_iff'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "flip_eq_iff' is proved from flip_eq_iff"
+  },
+  {
+   "group": 4,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.some_get_eq_head?_get?_segments_blockIndex",
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of",
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of"
+   ],
+   "verdict": "merge",
+   "lemma": "List.exists_replicate_get_segments",
+   "reason": "three proofs that a segment is a replicate list, differing only in the segment index"
+  },
+  {
+   "group": 5,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainLeft_eq",
+    "Imo2022P1.List.chainRight_succ_eq"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "rewriting get through some_get_eq_head?_get?_segments_blockIndex inside two long proofs; no stated fact"
+  },
+  {
+   "group": 6,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.blocks_operationOneBased_eq_rotate_one_blocks_of",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_odd_last",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_middle"
+   ],
+   "verdict": "merge",
+   "lemma": "List.chainLeft_ne_zero",
+   "reason": "three proofs that chainLeft is nonzero, differing only in the proof that the taken blocks are nonempty, which stays at each use"
+  },
+  {
+   "group": 7,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of",
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "ne_nil_of_mem_splitBy then get_mem, two calls, part of group 12"
+  },
+  {
+   "group": 8,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.blocks_operation_left_getLast?",
+    "Imo2022P1.List.blocks_operation_right_head?"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "a positivity side goal inside two calc proofs (sum_pos with membership); no stated fact"
+  },
+  {
+   "group": 9,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.blocks_operationOneBased_eq_blocks_of",
+    "Imo2022P1.Row.blocks_operationOneBased_eq_rotate_one_blocks_of",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_odd_last"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding operationOneBased and blocks at the start of three proofs"
+  },
+  {
+   "group": 10,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.blocks_semi_inj_helper",
+    "Imo2022P1.blocks_semi_inj_helper"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "rewriting a hypothesis with beq_eq_false_iff_ne and flip_eq_iff, then simpa"
+  },
+  {
+   "group": 11,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.blocks_operationOneBased_eq_rotate_one_blocks_of",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_odd_last"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "the nonempty side goal of sum_pos, specific to each proof"
+  },
+  {
+   "group": 12,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of",
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "a length side goal inside one proof, twice"
+  },
+  {
+   "group": 13,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainLeft_eq",
+    "Imo2022P1.List.chainRight_succ_eq",
+    "Imo2022P1.List.blocks_operation_middle_getLast?"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding blockIndex through max'_eq_iff at a hypothesis"
+  },
+  {
+   "group": 14,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainLeft_eq",
+    "Imo2022P1.List.chainRight_succ_eq"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one rw"
+  },
+  {
+   "group": 15,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainLeft_eq",
+    "Imo2022P1.List.chainRight_succ_eq"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "positivity of a sum of blocks inside two proofs (sum_pos with membership); no stated fact"
+  },
+  {
+   "group": 16,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.imo2022_p1",
+    "Imo2022P1.imo2022_p1"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "ceilDiv arithmetic inside the main theorem, twice"
+  },
+  {
+   "group": 17,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.blocks_eq_iff",
+    "Imo2022P1.Row.blocks_eq_iff"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one rw"
+  },
+  {
+   "group": 18,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.segments_getElem?_map_eq",
+    "Imo2022P1.segments_getElem?_map_eq"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one have of an existing lemma"
+  },
+  {
+   "group": 19,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.chainLeft_eq_chainLeft_ofFn",
+    "Imo2022P1.List.chainLeft_le"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "a membership side goal of min'_le: simp only, rintro, rw"
+  },
+  {
+   "group": 20,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.chainRight_eq_chainRight_ofFn",
+    "Imo2022P1.List.le_chainRight"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "the same for max'"
+  },
+  {
+   "group": 21,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of",
+    "Imo2022P1.List.head?_get?_segments_blockIndex_ne_of"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "some (l.get ⟨a, _⟩) = l[a]?: two rw calls"
+  },
+  {
+   "group": 22,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.some_get_eq_head?_get?_segments_blockIndex",
+    "Imo2022P1.List.some_get_eq_head?_get?_segments_blockIndex"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding blockIndex through max'_eq_iff at a hypothesis"
+  },
+  {
+   "group": 23,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainLeft_eq",
+    "Imo2022P1.List.blocks_operation_left_getLast?"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one rw"
+  },
+  {
+   "group": 24,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.chainRight_succ_eq",
+    "Imo2022P1.List.blocks_operation_right_head?"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "a nonempty side goal specific to each proof"
+  },
+  {
+   "group": 25,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_odd_last",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_middle"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "List.ofFn c ≠ []: two calls"
+  },
+  {
+   "group": 26,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.blocks_operation_right_head?",
+    "Imo2022P1.List.blocks_operation_middle_getLast?"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding blockIndex through max'_eq_iff"
+  },
+  {
+   "group": 27,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.blocks_operation_left_getLast?",
+    "Imo2022P1.List.blocks_operation_middle_getLast?"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "rewriting through some_get_eq_head?_bind_get?_segments_blockIndex"
+  },
+  {
+   "group": 28,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.sum_take_blockIndex_blocks_le",
+    "Imo2022P1.List.lt_sum_take_succ_blockIndex_blocks"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding blockIndex through max'_eq_iff at a hypothesis"
+  },
+  {
+   "group": 29,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.splitBy_append'",
+    "Imo2022P1.List.length_blocks_append_lt_of"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "a ≠ [] from a membership in getLast?: three short calls"
+  },
+  {
+   "group": 30,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.Row.blocks_operationOneBased_eq_rotate_one_blocks_of",
+    "Imo2022P1.Row.length_blocks_operationOneBased_lt_of_odd_last"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "a list identity after splitBy_eq_nil, specific to each proof"
+  },
+  {
+   "group": 31,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.splitBy_append'",
+    "Imo2022P1.List.length_blocks_append_lt_of"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "b ≠ [] from a membership in head?: three short calls"
+  },
+  {
+   "group": 32,
+   "kind": "sequence",
+   "instances": [
+    "Imo2022P1.List.length_move",
+    "Imo2022P1.List.count_move"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "a + (b + 1 - a) = b + 1 by Nat.add_sub_cancel' and abel"
+  }
+ ]
+}
