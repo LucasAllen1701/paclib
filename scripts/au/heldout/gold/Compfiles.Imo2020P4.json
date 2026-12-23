@@ -21,7 +21,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.rel_of_linked",
-   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity (this group: the A and B members)"
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity (this group: the A and B members)",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
   },
   {
    "group": 2,
@@ -44,7 +45,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.false_of_min_neighbors",
-   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is"
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
   },
   {
    "group": 4,
@@ -57,7 +59,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.rel_of_linked",
-   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity; the occurrence in linked_of_graph_reachable builds a linkage instead and stays"
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity; the occurrence in linked_of_graph_reachable builds a linkage instead and stays",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
   },
   {
    "group": 5,
@@ -69,7 +72,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.false_of_min_neighbors",
-   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is"
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
   },
   {
    "group": 6,
@@ -81,7 +85,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.false_of_min_neighbors",
-   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is"
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
   },
   {
    "group": 7,
@@ -93,7 +98,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.rel_of_linked",
-   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity"
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
   },
   {
    "group": 8,
@@ -105,7 +111,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.rel_of_linked",
-   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity"
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
   },
   {
    "group": 9,
@@ -117,7 +124,8 @@
    ],
    "verdict": "merge",
    "lemma": "Company.rel_of_linked",
-   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity"
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
   },
   {
    "group": 10,

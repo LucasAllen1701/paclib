@@ -111,7 +111,8 @@
    ],
    "verdict": "merge",
    "lemma": "tileable_four_mul_three_mul",
-   "reason": "three cases of tileable_of_conditions prove that a 4p × 3l rectangle is tileable the same way"
+   "reason": "three cases of tileable_of_conditions prove that a 4p × 3l rectangle is tileable the same way",
+   "statement": "lemma tileable_four_mul_three_mul (p l : ℕ) : Tileable (rect (4 * p) (3 * l))"
   },
   {
    "group": 10,
@@ -133,7 +134,8 @@
    ],
    "verdict": "merge",
    "lemma": "image_add_eq_image_sub_add",
-   "reason": "four proofs that translating by t equals translating by t - t₁ and then t₁, in pair_general"
+   "reason": "four proofs that translating by t equals translating by t - t₁ and then t₁, in pair_general",
+   "statement": "lemma image_add_eq_image_sub_add (σ : Finset (ℤ × ℤ)) (t t₁ : ℤ × ℤ) : σ.image (· + t) = (σ.image (· + (t - t₁))).image (· + t₁)"
   },
   {
    "group": 12,

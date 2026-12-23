@@ -21,7 +21,8 @@
    ],
    "verdict": "merge",
    "lemma": "aux_unique_lt",
-   "reason": "the two cases x < y and y < x of aux_unique repeat the same argument with x and y swapped (fd tends to infinity and to 0, contradiction); merged into aux_unique_lt, called once per case with the arguments swapped"
+   "reason": "the two cases x < y and y < x of aux_unique repeat the same argument with x and y swapped (fd tends to infinity and to 0, contradiction); merged into aux_unique_lt, called once per case with the arguments swapped",
+   "statement": "lemma aux_unique_lt (f : ℕ → NNReal → ℝ) (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n)) (hmo₀ : ∀ (n : ℕ), 0 < n → StrictMono (f n)) (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x) (x y : NNReal) (hy₁ : x < y) (hx₀ : ∀ (n : ℕ), 0 < n → 0 < f n x ∧ f n x < f (n + 1) x ∧ f (n + 1) x < 1) (hy₀ : ∀ (n : ℕ), 0 < n → 0 < f n y ∧ f n y < f (n + 1) y ∧ f (n + 1) y < 1) : False"
   },
   {
    "group": 2,
@@ -43,7 +44,8 @@
    ],
    "verdict": "merge",
    "lemma": "aux_unique_lt",
-   "reason": "same repetition as group 1 (the x < y / y < x cases of aux_unique); covered by the same lemma"
+   "reason": "same repetition as group 1 (the x < y / y < x cases of aux_unique); covered by the same lemma",
+   "statement": "lemma aux_unique_lt (f : ℕ → NNReal → ℝ) (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n)) (hmo₀ : ∀ (n : ℕ), 0 < n → StrictMono (f n)) (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x) (x y : NNReal) (hy₁ : x < y) (hx₀ : ∀ (n : ℕ), 0 < n → 0 < f n x ∧ f n x < f (n + 1) x ∧ f (n + 1) x < 1) (hy₀ : ∀ (n : ℕ), 0 < n → 0 < f n y ∧ f n y < f (n + 1) y ∧ f (n + 1) y < 1) : False"
   },
   {
    "group": 4,
@@ -54,7 +56,8 @@
    ],
    "verdict": "merge",
    "lemma": "aux_unique_lt",
-   "reason": "same repetition as group 1; covered by the same lemma"
+   "reason": "same repetition as group 1; covered by the same lemma",
+   "statement": "lemma aux_unique_lt (f : ℕ → NNReal → ℝ) (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n)) (hmo₀ : ∀ (n : ℕ), 0 < n → StrictMono (f n)) (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x) (x y : NNReal) (hy₁ : x < y) (hx₀ : ∀ (n : ℕ), 0 < n → 0 < f n x ∧ f n x < f (n + 1) x ∧ f (n + 1) x < 1) (hy₀ : ∀ (n : ℕ), 0 < n → 0 < f n y ∧ f n y < f (n + 1) y ∧ f (n + 1) y < 1) : False"
   },
   {
    "group": 5,

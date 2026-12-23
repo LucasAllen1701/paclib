@@ -1,0 +1,27 @@
+{
+ "module": "Archive.Wiedijk100Theorems.FriendshipGraphs",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Theorems100.Friendship.adjMatrix_sq_of_ne",
+    "Theorems100.Friendship.adjMatrix_pow_three_of_not_adj"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "adjMatrix_pow_three_of_not_adj is proved from adjMatrix_sq_of_ne"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Theorems100.Friendship.existsPolitician_of_degree_le_one",
+    "Theorems100.Friendship.existsPolitician_of_degree_le_two"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "existsPolitician_of_degree_le_two is casework that calls existsPolitician_of_degree_le_one"
+  }
+ ]
+}

@@ -55,7 +55,8 @@
    ],
    "verdict": "merge",
    "lemma": "List.exists_replicate_get_segments",
-   "reason": "three proofs that a segment is a replicate list, differing only in the segment index"
+   "reason": "three proofs that a segment is a replicate list, differing only in the segment index",
+   "statement": "lemma List.exists_replicate_get_segments {α : Type u} [DecidableEq α] (l : List α) (i : Fin (List.segments l).length) : ∃ n : ℕ, ∃ a : α, (List.segments l).get i = List.replicate n a"
   },
   {
    "group": 5,
@@ -78,7 +79,8 @@
    ],
    "verdict": "merge",
    "lemma": "List.chainLeft_ne_zero",
-   "reason": "three proofs that chainLeft is nonzero, differing only in the proof that the taken blocks are nonempty, which stays at each use"
+   "reason": "three proofs that chainLeft is nonzero, differing only in the proof that the taken blocks are nonempty, which stays at each use",
+   "statement": "lemma List.chainLeft_ne_zero {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length) (hne : List.take (List.blockIndex l k) (List.blocks l) ≠ []) : (List.chainLeft l k).val ≠ 0"
   },
   {
    "group": 7,

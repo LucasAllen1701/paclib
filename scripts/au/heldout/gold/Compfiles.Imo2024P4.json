@@ -157,7 +157,8 @@
    ],
    "verdict": "merge",
    "lemma": "not_affineIndependent_of_mem_line",
-   "reason": "a point on line ab is not affinely independent with a and b (collinear_insert_of_mem_affineSpan_pair, then collinear_iff_not_affineIndependent_set); used by A_notMem_BC and X_ne_P"
+   "reason": "a point on line ab is not affinely independent with a and b (collinear_insert_of_mem_affineSpan_pair, then collinear_iff_not_affineIndependent_set); used by A_notMem_BC and X_ne_P",
+   "statement": "lemma not_affineIndependent_of_mem_line {p a b : Pt} (h : p ∈ line[ℝ, a, b]) : ¬AffineIndependent ℝ ![p, a, b]"
   }
  ]
 }

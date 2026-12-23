@@ -1,0 +1,61 @@
+--- a/Compfiles/Imo2026P3.lean
++++ b/Compfiles/Imo2026P3.lean
+@@ -2061,6 +2061,12 @@
+   · exact (s hzfull' hzIoo hzleft)
+   · exact (s_2 hzfull' hzIoo hzright)
+ 
++lemma bisectLengths_ne_nil (l : List ℝ) (hsum : l.sum = 1) : bisectLengths l ≠ [] := by
++  intro hb
++  have h := congrArg List.sum hb
++  rw [bisectLengths_sum, hsum] at h
++  simp at h
++
+ lemma cutsOfLengths_subset_bisectLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1) :
+     cutsOfLengths l ⊆ cutsOfLengths (bisectLengths l) := by
+@@ -2072,21 +2078,7 @@
+     exact List.mem_of_mem_dropLast hzint
+   have hzfull : z ∈ l.scanl (· + ·) 0 := List.mem_of_mem_tail hzTail
+   have hbpos : ∀ x ∈ bisectLengths l, 0 < x := bisectLengths_pos hpos
+-  have h_1 : bisectLengths l = [] → (bisectLengths l).sum = [].sum := by
+-    intro hb
+-    exact congrArg List.sum hb
+-  have h' : (bisectLengths l).sum = [].sum → (1 : ℝ) = [].sum := by
+-    intro h
+-    rwa [bisectLengths_sum, hsum] at h
+-  have s : (1 : ℝ) = [].sum → False := by
+-    intro h
+-    simp at h
+-  have s_1 : (bisectLengths l).sum = [].sum → False := by
+-    intro h
+-    exact (s (h' h))
+-  have hbne : bisectLengths l ≠ [] := by
+-    intro hb
+-    exact (s_1 (h_1 hb))
++  have hbne : bisectLengths l ≠ [] := bisectLengths_ne_nil l hsum
+   have hbsum : (bisectLengths l).sum = 1 := by
+     rw [bisectLengths_sum, hsum]
+   have hzfull' := scanl_mem_bisectLengths l 0 hzfull
+@@ -2139,21 +2131,7 @@
+   have hppos : ∀ x ∈ p, 0 < x :=
+     pieceLengths_pos A hA.1
+   have hpsum : p.sum = 1 := pieceLengths_sum A hA.1
+-  have h_1 : bisectLengths p = [] → (bisectLengths p).sum = [].sum := by
+-    intro hb
+-    exact congrArg List.sum hb
+-  have h' : (bisectLengths p).sum = [].sum → (1 : ℝ) = [].sum := by
+-    intro h
+-    rwa [bisectLengths_sum, hpsum] at h
+-  have s_2 : (1 : ℝ) = [].sum → False := by
+-    intro h
+-    simp at h
+-  have s_3 : (bisectLengths p).sum = [].sum → False := by
+-    intro h
+-    exact (s_2 (h' h))
+-  have hbne : bisectLengths p ≠ [] := by
+-    intro hb
+-    exact (s_3 (h_1 hb))
++  have hbne : bisectLengths p ≠ [] := bisectLengths_ne_nil p hpsum
+   obtain ⟨B, hBadm, hdisj, hL⟩ := exists_reply_of_piece_refinement n A
+     (bisectLengths p) hbne
+     (bisectLengths_pos hppos) (by rw [bisectLengths_sum, hpsum])

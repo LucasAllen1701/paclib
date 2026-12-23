@@ -10,7 +10,8 @@
    ],
    "verdict": "merge",
    "lemma": "two_mul_norm_mul_le",
-   "reason": "both proofs bound 2(‖f x‖‖g y‖) by 2k with the same calc from the functional equation; the bound k and its proof become parameters"
+   "reason": "both proofs bound 2(‖f x‖‖g y‖) by 2k with the same calc from the functional equation; the bound k and its proof become parameters",
+   "statement": "theorem two_mul_norm_mul_le (f g : ℝ → ℝ) (hf1 : ∀ x, ∀ y, f (x + y) + f (x - y) = 2 * f x * g y) (k : ℝ) (hk : ∀ x, ‖f x‖ ≤ k) (x y : ℝ) : 2 * (‖f x‖ * ‖g y‖) ≤ 2 * k"
   }
  ]
 }

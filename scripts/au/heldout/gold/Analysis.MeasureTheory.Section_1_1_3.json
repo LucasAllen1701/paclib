@@ -32,7 +32,8 @@
    ],
    "verdict": "merge",
    "lemma": "TaggedPartition.delta_nonneg",
-   "reason": "three proofs of 0 ≤ P.delta i0 by unfolding delta and strict monotonicity of the partition points"
+   "reason": "three proofs of 0 ≤ P.delta i0 by unfolding delta and strict monotonicity of the partition points",
+   "statement": "theorem TaggedPartition.delta_nonneg {I : BoundedInterval} {n : ℕ} (P : TaggedPartition I n) (i : Fin n) : 0 ≤ P.delta i"
   }
  ]
 }

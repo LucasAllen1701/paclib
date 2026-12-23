@@ -32,7 +32,8 @@
    ],
    "verdict": "merge",
    "lemma": "A₂_ne_of_mem",
-   "reason": "instances A₂_ne_B and A₂_ne_C only: if A₂ = X then Sbtw A A₁ X, so A, Y, X, A₁ are collinear and so are A, B, C. Each instance passes the membership fact from sbtw_B_A₁_C and a (by simp) subset. The other 7 members (A₁_ne_B, A₂_ne_A, A₂_ne_P, B₂_ne_B, B₂_ne_Q, B₂_ne_A₂, Q₁_ne_A₂) have different arguments or are one call"
+   "reason": "instances A₂_ne_B and A₂_ne_C only: if A₂ = X then Sbtw A A₁ X, so A, Y, X, A₁ are collinear and so are A, B, C. Each instance passes the membership fact from sbtw_B_A₁_C and a (by simp) subset. The other 7 members (A₁_ne_B, A₂_ne_A, A₂_ne_P, B₂_ne_B, B₂_ne_Q, B₂_ne_A₂, Q₁_ne_A₂) have different arguments or are one call",
+   "statement": "theorem A₂_ne_of_mem {X Y : Pt} (hY : Y ∈ line[ℝ, X, cfg.A₁]) (hsub : ({cfg.A, cfg.B, cfg.C} : Set Pt) ⊆ {cfg.A, Y, X, cfg.A₁}) : cfg.A₂ ≠ X"
   },
   {
    "group": 2,
@@ -161,7 +162,8 @@
    ],
    "verdict": "merge",
    "lemma": "not_collinear_of_two_zsmul_oangle_eq_CBA",
-   "reason": "an angle equal to ∡CBA (doubled) means C, X, Y are not collinear, because A, B, C are not; used by the step hn in A₁_ne_B and by not_collinear_CA₂A₁, each passing its angle equality"
+   "reason": "an angle equal to ∡CBA (doubled) means C, X, Y are not collinear, because A, B, C are not; used by the step hn in A₁_ne_B and by not_collinear_CA₂A₁, each passing its angle equality",
+   "statement": "theorem not_collinear_of_two_zsmul_oangle_eq_CBA [Module.Oriented ℝ V (Fin 2)] {X Y : Pt} (h : (2 : ℤ) • ∡ cfg.C X Y = (2 : ℤ) • ∡ cfg.C cfg.B cfg.A) : ¬Collinear ℝ ({cfg.C, X, Y} : Set Pt)"
   }
  ]
 }

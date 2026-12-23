@@ -12,7 +12,8 @@
    ],
    "verdict": "merge",
    "lemma": "mem_B_of_mem",
-   "reason": "the four memberships h1, h2, h4, h8 differ only in the number; it becomes a parameter with its membership in {1, 2, 4, 8} as a hypothesis, supplied by decide"
+   "reason": "the four memberships h1, h2, h4, h8 differ only in the number; it becomes a parameter with its membership in {1, 2, 4, 8} as a hypothesis, supplied by decide",
+   "statement": "lemma mem_B_of_mem (n : ℕ) (hn : n ∈ ({1, 2, 4, 8} : Finset ℕ)) : (n : ZMod N) ∈ B"
   },
   {
    "group": 1,
@@ -23,7 +24,8 @@
    ],
    "verdict": "merge",
    "lemma": "d1_eq_of",
-   "reason": "d1_eq_4 and d1_eq_8 differ in the target, the witness and an offset; the arithmetic facts linking them are hypotheses each instance proves by norm_num"
+   "reason": "d1_eq_4 and d1_eq_8 differ in the target, the witness and an offset; the arithmetic facts linking them are hypotheses each instance proves by norm_num",
+   "statement": "lemma d1_eq_of {t a : ZMod N} (ht : t ∈ B) (ha : a ∈ B) (hne : a ≠ 1) (c : ZMod N) (htc : t = 2 * c + 2) (hac : a - 1 = c) : d ⟨1, h1⟩ = ⟨t, ht⟩"
   },
   {
    "group": 2,
@@ -34,7 +36,8 @@
    ],
    "verdict": "merge",
    "lemma": "cast_ne_of_mem",
-   "reason": "h2_ne_1 and h4_ne_1 (and h4_ne_8) differ only in the two numbers"
+   "reason": "h2_ne_1 and h4_ne_1 (and h4_ne_8) differ only in the two numbers",
+   "statement": "lemma cast_ne_of_mem (m n : ℕ) (hm : m ∈ ({1, 2, 4, 8} : Finset ℕ)) (hn : n ∈ ({1, 2, 4, 8} : Finset ℕ)) (h : m ≠ n) : (m : ZMod N) ≠ (n : ZMod N)"
   },
   {
    "group": 3,

@@ -11,7 +11,8 @@
    ],
    "verdict": "merge",
    "lemma": "SetTheory.Set.mem_specify_val",
-   "reason": "mem_inter and mem_sdiff have the same proof; the predicate on y.val (∈ Y or ∉ Y) becomes a parameter"
+   "reason": "mem_inter and mem_sdiff have the same proof; the predicate on y.val (∈ Y or ∉ Y) becomes a parameter",
+   "statement": "theorem SetTheory.Set.mem_specify_val (x:Object) (X:Set) (Q : Object → Prop) : x ∈ X.specify (fun y ↦ Q y.val) ↔ (x ∈ X ∧ Q x)"
   },
   {
    "group": 1,

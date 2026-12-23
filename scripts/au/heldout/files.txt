@@ -24,3 +24,9 @@ compfiles Compfiles.Imo1985P6 7936 27764 6
 compfiles Compfiles.Imo2024P4 7640 17443 13
 compfiles Compfiles.Imo2017P5 7604 16727 2
 compfiles Compfiles.Imo2020P4 7425 18009 12
+# Step 3 extension (docs/A1.md §6): the 24 files gave 17 gold merges, so rank 17 of each corpus with one (sample.py data/c1 17 17).
+archive Archive.Wiedijk100Theorems.FriendshipGraphs 812 5237 2
+compfiles Compfiles.Imo2026P3 7022 56621 11
+# Rank 17 gave 1 more gold merge (18), so rank 18 (sample.py data/c1 18 18).
+archive Counterexamples.CanonicallyOrderedCommSemiringTwoMul 738 1994 1
+compfiles Compfiles.Imo2014P6 6625 48686 17

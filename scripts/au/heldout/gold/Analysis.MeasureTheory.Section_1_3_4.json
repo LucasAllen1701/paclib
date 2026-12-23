@@ -32,7 +32,8 @@
    ],
    "verdict": "merge",
    "lemma": "EReal.abs_fun_ofReal",
-   "reason": "both directions of RealAbsolutelyIntegrable.iff prove that |f| of the complexified function is |f|; that equality is the lemma"
+   "reason": "both directions of RealAbsolutelyIntegrable.iff prove that |f| of the complexified function is |f|; that equality is the lemma",
+   "statement": "lemma EReal.abs_fun_ofReal {d:ℕ} (f: EuclideanSpace' d → ℝ) : EReal.abs_fun (fun x => Complex.ofReal (f x)) = EReal.abs_fun f"
   }
  ]
 }
