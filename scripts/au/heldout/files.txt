@@ -1,0 +1,26 @@
+# A1 held-out sample, fixed by rule (scripts/au/heldout/sample.py) before any gold lemma was written.
+# corpus module flaggedChars proofChars groups
+analysis Analysis.Misc.erdos_707 1338 5127 4
+analysis Analysis.Misc.UnitsSystem 1170 1768 19
+analysis Analysis.MeasureTheory.Section_1_3_4 1053 3267 3
+analysis Analysis.Section_3_1 782 1932 6
+analysis Analysis.MeasureTheory.Section_1_1_2 728 6667 3
+analysis Analysis.MeasureTheory.Section_1_1_3 564 16872 3
+analysis Analysis.Section_9_5 529 529 2
+analysis Analysis.Section_9_10 512 618 2
+archive Archive.Imo.Imo2024Q2 2001 2964 6
+archive Archive.Imo.Imo1985Q2 1867 1867 1
+archive Archive.Imo.Imo1972Q5 1746 1746 1
+archive Counterexamples.DiscreteTopologyNonDiscreteUniformity 1622 4788 2
+archive Archive.Imo.Imo2013Q5 1306 6455 1
+archive Archive.Robbins 1116 7811 5
+archive Archive.Imo.Imo1982Q1 1101 1553 2
+archive Archive.Examples.Kuratowski 1021 3682 2
+compfiles Compfiles.Imo2022P1 10433 62378 33
+compfiles Compfiles.Imo2004P3 8244 31731 14
+compfiles Compfiles.Imo2023P3 8138 27457 3
+compfiles Compfiles.Imo2019P2 7937 10006 13
+compfiles Compfiles.Imo1985P6 7936 27764 6
+compfiles Compfiles.Imo2024P4 7640 17443 13
+compfiles Compfiles.Imo2017P5 7604 16727 2
+compfiles Compfiles.Imo2020P4 7425 18009 12
