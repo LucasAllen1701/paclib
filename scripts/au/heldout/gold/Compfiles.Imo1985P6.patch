@@ -1,0 +1,226 @@
+--- a/Compfiles/Imo1985P6.lean
++++ b/Compfiles/Imo1985P6.lean
+@@ -954,15 +954,14 @@
+   intro U hU₀ hU₁
+   exact (s_4 U hU₁ (hU₂_1 U hU₀ hU₁))
+ 
+-lemma aux_unique
++lemma aux_unique_lt
+   (f : ℕ → NNReal → ℝ)
+   (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n))
+   (hmo₀ : ∀ (n : ℕ), 0 < n → StrictMono (f n))
+-  (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x) :
+-  ∀ (y₁ y₂ : NNReal),
+-    (∀ (n : ℕ), 0 < n → 0 < f n y₁ ∧ f n y₁ < f (n + 1) y₁ ∧ f (n + 1) y₁ < 1) →
+-      (∀ (n : ℕ), 0 < n → 0 < f n y₂ ∧ f n y₂ < f (n + 1) y₂ ∧ f (n + 1) y₂ < 1) → y₁ = y₂ := by
+-  intro x y hx₀ hy₀
++  (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x)
++  (x y : NNReal) (hy₁ : x < y)
++  (hx₀ : ∀ (n : ℕ), 0 < n → 0 < f n x ∧ f n x < f (n + 1) x ∧ f (n + 1) x < 1)
++  (hy₀ : ∀ (n : ℕ), 0 < n → 0 < f n y ∧ f n y < f (n + 1) y ∧ f (n + 1) y < 1) : False := by
+   let sd : Set ℕ := Set.Ici 2
+   let fd : NNReal → NNReal → ↑sd → ℝ := fun y₁ y₂ n => (f n.1 y₂ - f n.1 y₁)
+   have hfd₁: ∀ y₁ y₂ n, fd y₁ y₂ n = f n.1 y₂ - f n.1 y₁ := fun y₁ y₂ n => rfl
+@@ -979,129 +978,80 @@
+     (∀ (n:↑sd), (1 - 1 / n.1 < f n.1 a ∧ 1 - 1 / n.1 < f n.1 b) ∧ (f n.1 a < 1 ∧ f n.1 b < 1))
+         → Filter.Tendsto (fd a b) Filter.atTop (nhds 0) :=
+     aux_unique_nhds f sd rfl fd hfd₁ hd₁
++  have hy₂: Filter.Tendsto (fd x y) Filter.atTop Filter.atTop := by
++    refine hfd₂ x y hy₁ ?_
++    intro nd
++    have hnd₀: 0 < nd.1 := lt_of_lt_of_le (two_pos) nd.2
++    constructor
++    · exact (hx₀ nd.1 hnd₀).2.1
++    · exact (hy₀ nd.1 hnd₀).2.1
++  have hy₃: Filter.Tendsto (fd x y) Filter.atTop (nhds 0) := by
++    refine hfd₃ x y hy₁ ?_
++    intro nd
++    have hnd₀: 0 < nd.1 := by
++      refine lt_of_lt_of_le ?_ nd.2
++      exact Nat.zero_lt_two
++    have hnd₁: nd.1 - 1 + 1 = nd.1 := Nat.sub_add_cancel hnd₀
++    have hnd₂: 0 < nd.1 - 1 := by
++      refine Nat.sub_pos_of_lt ?_
++      refine lt_of_lt_of_le ?_ nd.2
++      exact Nat.one_lt_two
++    constructor
++    · constructor
++      · refine h₇ nd.1 x hnd₀ ?_
++        exact (hx₀ (nd.1) hnd₀).2.1
++      · refine h₇ nd.1 y hnd₀ ?_
++        exact (hy₀ (nd.1) hnd₀).2.1
++    · constructor
++      · rw [← hnd₁]
++        exact (hx₀ (nd.1 - 1) hnd₂).2.2
++      · rw [← hnd₁]
++        exact (hy₀ (nd.1 - 1) hnd₂).2.2
++  apply Filter.tendsto_atTop_atTop.mp at hy₂
++  apply tendsto_atTop_nhds.mp at hy₃
++  contrapose! hy₃
++  clear hy₃
++  let sx : Set ℝ := Set.Ioo (-1) 1
++  use sx
++  constructor
++  · refine Set.mem_Ioo.mpr ?_
++    simp
++  constructor
++  · exact isOpen_Ioo
++  · intro N
++    have hy₅: ∃ i, ∀ (a : ↑sd), i ≤ a → N + 3 ≤ fd x y a := hy₂ (N + 3)
++    obtain ⟨i, hi₀⟩ := hy₅
++    have hi₁: (N.1 + i.1) ∈ sd := by
++      refine Set.mem_Ici.mpr ?_
++      rw [← add_zero 2]
++      exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
++    let a : ↑sd := ⟨N + i, hi₁⟩
++    use a
++    constructor
++    · refine Subtype.mk_le_mk.mpr ?_
++      exact Nat.le_add_right ↑N ↑i
++    · refine Set.notMem_Ioo_of_ge ?_
++      have hi₂: ↑↑N + 3 ≤ fd x y a := by
++        refine hi₀ a ?_
++        refine Subtype.mk_le_mk.mpr ?_
++        exact Nat.le_add_left ↑i ↑N
++      refine le_trans ?_ hi₂
++      norm_cast
++      exact Nat.le_add_left 1 (↑N + 2)
++
++lemma aux_unique
++  (f : ℕ → NNReal → ℝ)
++  (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n))
++  (hmo₀ : ∀ (n : ℕ), 0 < n → StrictMono (f n))
++  (h₇ : ∀ (n : ℕ) (x : NNReal), 0 < n → f n x < f (n + 1) x → 1 - 1 / ↑n < f n x) :
++  ∀ (y₁ y₂ : NNReal),
++    (∀ (n : ℕ), 0 < n → 0 < f n y₁ ∧ f n y₁ < f (n + 1) y₁ ∧ f (n + 1) y₁ < 1) →
++      (∀ (n : ℕ), 0 < n → 0 < f n y₂ ∧ f n y₂ < f (n + 1) y₂ ∧ f (n + 1) y₂ < 1) → y₁ = y₂ := by
++  intro x y hx₀ hy₀
+   by_contra! hc₀
+-  by_cases hy₁: x < y
+-  · have hy₂: Filter.Tendsto (fd x y) Filter.atTop Filter.atTop := by
+-      refine hfd₂ x y hy₁ ?_
+-      intro nd
+-      have hnd₀: 0 < nd.1 := lt_of_lt_of_le (two_pos) nd.2
+-      constructor
+-      · exact (hx₀ nd.1 hnd₀).2.1
+-      · exact (hy₀ nd.1 hnd₀).2.1
+-    have hy₃: Filter.Tendsto (fd x y) Filter.atTop (nhds 0) := by
+-      refine hfd₃ x y hy₁ ?_
+-      intro nd
+-      have hnd₀: 0 < nd.1 := by
+-        refine lt_of_lt_of_le ?_ nd.2
+-        exact Nat.zero_lt_two
+-      have hnd₁: nd.1 - 1 + 1 = nd.1 := Nat.sub_add_cancel hnd₀
+-      have hnd₂: 0 < nd.1 - 1 := by
+-        refine Nat.sub_pos_of_lt ?_
+-        refine lt_of_lt_of_le ?_ nd.2
+-        exact Nat.one_lt_two
+-      constructor
+-      · constructor
+-        · refine h₇ nd.1 x hnd₀ ?_
+-          exact (hx₀ (nd.1) hnd₀).2.1
+-        · refine h₇ nd.1 y hnd₀ ?_
+-          exact (hy₀ (nd.1) hnd₀).2.1
+-      · constructor
+-        · rw [← hnd₁]
+-          exact (hx₀ (nd.1 - 1) hnd₂).2.2
+-        · rw [← hnd₁]
+-          exact (hy₀ (nd.1 - 1) hnd₂).2.2
+-    apply Filter.tendsto_atTop_atTop.mp at hy₂
+-    apply tendsto_atTop_nhds.mp at hy₃
+-    contrapose! hy₃
+-    clear hy₃
+-    let sx : Set ℝ := Set.Ioo (-1) 1
+-    use sx
+-    constructor
+-    · refine Set.mem_Ioo.mpr ?_
+-      simp
+-    constructor
+-    · exact isOpen_Ioo
+-    · intro N
+-      have hy₅: ∃ i, ∀ (a : ↑sd), i ≤ a → N + 3 ≤ fd x y a := hy₂ (N + 3)
+-      obtain ⟨i, hi₀⟩ := hy₅
+-      have hi₁: (N.1 + i.1) ∈ sd := by
+-        refine Set.mem_Ici.mpr ?_
+-        rw [← add_zero 2]
+-        exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
+-      let a : ↑sd := ⟨N + i, hi₁⟩
+-      use a
+-      constructor
+-      · refine Subtype.mk_le_mk.mpr ?_
+-        exact Nat.le_add_right ↑N ↑i
+-      · refine Set.notMem_Ioo_of_ge ?_
+-        have hi₂: ↑↑N + 3 ≤ fd x y a := by
+-          refine hi₀ a ?_
+-          refine Subtype.mk_le_mk.mpr ?_
+-          exact Nat.le_add_left ↑i ↑N
+-        refine le_trans ?_ hi₂
+-        norm_cast
+-        exact Nat.le_add_left 1 (↑N + 2)
+-  · have hy₂: y < x := by
+-      push Not at hy₁
+-      exact lt_of_le_of_ne hy₁ hc₀.symm
+-    have hy₃: Filter.Tendsto (fd y x) Filter.atTop Filter.atTop := by
+-      refine hfd₂ y x hy₂ ?_
+-      intro nd
+-      have hnd₀: 0 < nd.1 := lt_of_lt_of_le (two_pos) nd.2
+-      constructor
+-      · exact (hy₀ nd.1 hnd₀).2.1
+-      · exact (hx₀ nd.1 hnd₀).2.1
+-    have hy₄: Filter.Tendsto (fd y x) Filter.atTop (nhds 0) := by
+-      refine hfd₃ y x hy₂ ?_
+-      intro nd
+-      have hnd₀: 0 < nd.1 := lt_of_lt_of_le (Nat.zero_lt_two) nd.2
+-      have hnd₁: nd.1 - 1 + 1 = nd.1 := Nat.sub_add_cancel hnd₀
+-      have hnd₂: 0 < nd.1 - 1 := by
+-        refine Nat.sub_pos_of_lt ?_
+-        exact lt_of_lt_of_le (Nat.one_lt_two) nd.2
+-      constructor
+-      · constructor
+-        · refine h₇ nd.1 y hnd₀ ?_
+-          exact (hy₀ (nd.1) hnd₀).2.1
+-        · refine h₇ nd.1 x hnd₀ ?_
+-          exact (hx₀ (nd.1) hnd₀).2.1
+-      · constructor
+-        · rw [← hnd₁]
+-          exact (hy₀ (nd.1 - 1) hnd₂).2.2
+-        · rw [← hnd₁]
+-          exact (hx₀ (nd.1 - 1) hnd₂).2.2
+-    apply Filter.tendsto_atTop_atTop.mp at hy₃
+-    apply tendsto_atTop_nhds.mp at hy₄
+-    contrapose! hy₄
+-    clear hy₄
+-    let sx : Set ℝ := Set.Ioo (-1) 1
+-    use sx
+-    constructor
+-    · refine Set.mem_Ioo.mpr ?_
+-      simp
+-    constructor
+-    · exact isOpen_Ioo
+-    · intro N
+-      have hy₅: ∃ i, ∀ (a : ↑sd), i ≤ a → N + 3 ≤ fd y x a := hy₃ (N + 3)
+-      obtain ⟨i, hi₀⟩ := hy₅
+-      have hi₁: (N.1 + i.1) ∈ sd := by
+-        refine Set.mem_Ici.mpr ?_
+-        rw [← add_zero 2]
+-        exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
+-      let a : ↑sd := ⟨N + i, hi₁⟩
+-      use a
+-      constructor
+-      · refine Subtype.mk_le_mk.mpr ?_
+-        exact Nat.le_add_right ↑N ↑i
+-      · refine Set.notMem_Ioo_of_ge ?_
+-        have hi₂: ↑↑N + 3 ≤ fd y x a := by
+-          refine hi₀ a ?_
+-          refine Subtype.mk_le_mk.mpr ?_
+-          exact Nat.le_add_left ↑i ↑N
+-        refine le_trans ?_ hi₂
+-        norm_cast
+-        exact Nat.le_add_left 1 (↑N + 2)
+-
++  obtain h | h := lt_or_gt_of_ne hc₀
++  · exact aux_unique_lt f h₁ hmo₀ h₇ x y h hx₀ hy₀
++  · exact aux_unique_lt f h₁ hmo₀ h₇ y x h hy₀ hx₀
+ 
+ lemma imo_1985_p6_nnreal
+   (f : ℕ → NNReal → ℝ)

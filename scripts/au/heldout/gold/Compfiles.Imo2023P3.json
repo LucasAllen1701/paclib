@@ -1,0 +1,38 @@
+{
+ "module": "Compfiles.Imo2023P3",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2023P3.backward_unbounded",
+    "Imo2023P3.diff_eventually_const"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "backward_unbounded is proved from diff_eventually_const; as theorems they share nothing (each has its own short proof that Dif A j ≥ 0 from monotonicity, which the flagger did not group)"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2023P3.apPoly_natDegree",
+    "Imo2023P3.apPoly_degree"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "apPoly_degree is proved from apPoly_natDegree"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2023P3.natDegree_prod_linear",
+    "Imo2023P3.degree_prod_linear"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "degree_prod_linear is proved from natDegree_prod_linear"
+  }
+ ]
+}

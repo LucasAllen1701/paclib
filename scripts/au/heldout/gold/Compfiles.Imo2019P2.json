@@ -1,0 +1,167 @@
+{
+ "module": "Compfiles.Imo2019P2",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.A_ne_B",
+    "Imo2019P2.Imo2019q2Cfg.B_ne_C",
+    "Imo2019P2.Imo2019q2Cfg.A_ne_A₁",
+    "Imo2019P2.Imo2019q2Cfg.A₁_ne_C",
+    "Imo2019P2.Imo2019q2Cfg.B₁_ne_C",
+    "Imo2019P2.Imo2019q2Cfg.Q_ne_B"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "A_ne_B and B_ne_C are one call each (injective.ne of affine independence); the other members have unrelated arguments or are proved by symmetry"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.A₁_ne_B",
+    "Imo2019P2.Imo2019q2Cfg.A₂_ne_A",
+    "Imo2019P2.Imo2019q2Cfg.A₂_ne_P",
+    "Imo2019P2.Imo2019q2Cfg.A₂_ne_B",
+    "Imo2019P2.Imo2019q2Cfg.A₂_ne_C",
+    "Imo2019P2.Imo2019q2Cfg.B₂_ne_B",
+    "Imo2019P2.Imo2019q2Cfg.B₂_ne_Q",
+    "Imo2019P2.Imo2019q2Cfg.B₂_ne_A₂",
+    "Imo2019P2.Imo2019q2Cfg.Q₁_ne_A₂"
+   ],
+   "verdict": "merge",
+   "lemma": "A₂_ne_of_mem",
+   "reason": "instances A₂_ne_B and A₂_ne_C only: if A₂ = X then Sbtw A A₁ X, so A, Y, X, A₁ are collinear and so are A, B, C. Each instance passes the membership fact from sbtw_B_A₁_C and a (by simp) subset. The other 7 members (A₁_ne_B, A₂_ne_A, A₂_ne_P, B₂_ne_B, B₂_ne_Q, B₂_ne_A₂, Q₁_ne_A₂) have different arguments or are one call"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.A_mem_circumsphere",
+    "Imo2019P2.Imo2019q2Cfg.B_mem_circumsphere",
+    "Imo2019P2.Imo2019q2Cfg.C_mem_circumsphere",
+    "Imo2019P2.Imo2019q2Cfg.A₂_mem_circumsphere",
+    "Imo2019P2.Imo2019q2Cfg.B₂_mem_circumsphere"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one call (mem_circumsphere i, or secondInter_mem of an earlier one)"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.sbtw_B_A₁_C",
+    "Imo2019P2.Imo2019q2Cfg.sbtw_A_B₁_C",
+    "Imo2019P2.Imo2019q2Cfg.sbtw_A_A₁_A₂",
+    "Imo2019P2.Imo2019q2Cfg.sbtw_B_B₁_B₂"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "sbtw_B_A₁_C is an anonymous constructor, sbtw_A_A₁_A₂ a sphere argument; the other two are by symmetry"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.P_mem_ω",
+    "Imo2019P2.Imo2019q2Cfg.Q_mem_ω",
+    "Imo2019P2.Imo2019q2Cfg.Q₁_mem_ω",
+    "Imo2019P2.Imo2019q2Cfg.P₁_mem_ω"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "P_mem_ω and Q_mem_ω are one call; P₁_mem_ω is by symmetry from Q₁_mem_ω"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂",
+    "Imo2019P2.Imo2019q2Cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_QB₂A₂",
+    "Imo2019P2.Imo2019q2Cfg.two_zsmul_oangle_QQ₁A₂_eq_two_zsmul_oangle_QPA₂"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "three different angle chases, each using the previous one"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.not_collinear_QPA₂",
+    "Imo2019P2.Imo2019q2Cfg.not_collinear_CA₂A₁"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "not_collinear_QPA₂ goes through cospherical; not_collinear_CA₂A₁ reduces to not_collinear_ABC (that shared step is merged in group 12)"
+  },
+  {
+   "group": 7,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA",
+    "Imo2019P2.Imo2019q2Cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CQ₁A₁"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the second chase starts from the first"
+  },
+  {
+   "group": 8,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.cospherical_QPB₂A₂",
+    "Imo2019P2.Imo2019q2Cfg.cospherical_A₁Q₁CA₂"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each is one call to cospherical_of_two_zsmul_oangle_eq_of_not_collinear (plus a subset)"
+  },
+  {
+   "group": 9,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.symm_triangleQPA₂",
+    "Imo2019P2.Imo2019q2Cfg.symm_ω"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "symm_triangleQPA₂ is ext/fin_cases; symm_ω is a circumsphere argument"
+  },
+  {
+   "group": 10,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.affineIndependent_QPA₂",
+    "Imo2019P2.Imo2019q2Cfg.affineIndependent_PQB₂"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "affineIndependent_QPA₂ is one call; the other is by symmetry"
+  },
+  {
+   "group": 11,
+   "kind": "family",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.symm_triangleABC",
+    "Imo2019P2.Imo2019q2Cfg.symm_A₂"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "symm_triangleABC is ext/fin_cases; symm_A₂ unfolds the definitions"
+  },
+  {
+   "group": 12,
+   "kind": "sequence",
+   "instances": [
+    "Imo2019P2.Imo2019q2Cfg.A₁_ne_B",
+    "Imo2019P2.Imo2019q2Cfg.not_collinear_CA₂A₁"
+   ],
+   "verdict": "merge",
+   "lemma": "not_collinear_of_two_zsmul_oangle_eq_CBA",
+   "reason": "an angle equal to ∡CBA (doubled) means C, X, Y are not collinear, because A, B, C are not; used by the step hn in A₁_ne_B and by not_collinear_CA₂A₁, each passing its angle equality"
+  }
+ ]
+}
