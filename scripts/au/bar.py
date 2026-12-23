@@ -15,7 +15,11 @@ file and in total:
   premises have another form) proves its statement and the same call without them does not (so
   a lemma the call proves alone is not counted).
 
-usage: bar.py [MODULE…] [--json FILE]
+A2 (`--a2`, merge-only): reads data/a2/lemmas instead, on the 6 development files, and counts
+recall against the 10 C1 merges only (the development set, docs/A1.md §6); the 3 C1 lemmas that
+generalize rather than merge are left out.
+
+usage: bar.py [MODULE…] [--a2] [--json FILE]
 """
 import argparse, json, os, re, sys
 
@@ -37,6 +41,14 @@ BATCH2 = ["Analysis.Section_11_8", "Analysis.MeasureTheory.Section_1_3_5", "Anal
 # held out until piece 5
 BATCH3 = ["Analysis.MeasureTheory.Section_1_3_2", "Archive.Imo.Imo2024Q3", "Counterexamples.GrothendieckPower",
           "Compfiles.Imo2023P2", "Compfiles.Imo2009P6", "Compfiles.Usa2014P4", "Compfiles.Imo2025P6"]
+# A2: the development set, the 10 merges of C1 (docs/A1.md §6)
+DEV = {"Analysis.MeasureTheory.Section_1_3_2": ["tsum_two_mul_third_pow_tail", "tsum_split_at", "two_mul_floor_le"],
+       "Analysis.Section_11_8": ["lims_of_continuousOn"],
+       "Archive.Imo.Imo2024Q3": ["nth_le_N'aux_of_small_of_le"],
+       "Archive.Imo.Imo2024Q5": ["reflect_row1_eq_zero", "firstMonster_eq_none_or"],
+       "Compfiles.Imo2023P2": ["not_collinear_of_mem_sphere", "ne_of_mem_sphere_of_dist_ne"],
+       "Compfiles.Usa2020P2": ["card_filter_ne"]}
+A2 = False
 
 
 def checks(mod, items):
@@ -60,6 +72,8 @@ def wrap(body, ns):
 
 def gold(mod, names):
     golds = sorted(e1bar.gold_lemmas().get(mod, {}))
+    if A2:
+        golds = [g for g in golds if g in DEV.get(mod, [])]
     if not golds:
         return {}
     orig = open(work.orig_path(mod), encoding="utf-8").read()
@@ -106,15 +120,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mods", nargs="*")
     ap.add_argument("--all", action="store_true", help="batch 3 too (piece 5)")
+    ap.add_argument("--a2", action="store_true", help="A2: data/a2, the development set")
     ap.add_argument("--json")
     a = ap.parse_args()
+    global A2
+    A2 = a.a2
+    data = "data/a2" if A2 else "data/a1"
     rows, total = [], dict(lemmas=0, once=0, gold=0, goldHit=0)
     cross = []
-    if os.path.exists("data/a1/cross-lemmas.json"):
+    if not A2 and os.path.exists("data/a1/cross-lemmas.json"):
         cross = [x for x in json.load(open("data/a1/cross-lemmas.json"))["lemmas"] if x["result"].startswith("kept")]
     byBatch = {}
-    for mod in a.mods or BATCH1 + BATCH2 + (BATCH3 if a.all else []):
-        p = f"data/a1/lemmas/{mod}.json"
+    for mod in a.mods or (list(DEV) if A2 else BATCH1 + BATCH2 + (BATCH3 if a.all else [])):
+        p = f"{data}/lemmas/{mod}.json"
         if not os.path.exists(p):
             print(f"{mod}: no results")
             continue

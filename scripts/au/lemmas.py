@@ -23,6 +23,10 @@ is taken again: no theorem may leave H-form.
 
 usage: lemmas.py MODULE [--report FILE]
 Writes data/a1/lemmas/MODULE.json and scripts/au/edits/MODULE.patch.
+
+A2 (`PACLIB_A2=1`, merge only): before each round the flagger's groups are computed on the working
+copy (scripts/au/groups.py) and the antiunifier pairs only units in a common group; outputs go to
+data/a2/ and scripts/au/a2/edits/ instead.
 """
 import argparse, difflib, json, os, re, shutil, subprocess, sys
 
@@ -35,7 +39,12 @@ import batch  # noqa: E402
 
 ROOT = hoist.ROOT
 IN = ".lake/a1/in"
-OUT = "data/a1/lemmas"
+# A2 (PACLIB_A2=1): merge only within the flagged groups (scripts/au/groups.py, recomputed on the
+# working copy before each round), with its own outputs
+A2 = os.environ.get("PACLIB_A2") == "1"
+OUT = "data/a2/lemmas" if A2 else "data/a1/lemmas"
+DATA = "data/a2" if A2 else "data/a1"
+EDITS = "scripts/au/a2/edits" if A2 else "scripts/au/edits"
 IDENT = hoist.IDENT
 
 
@@ -354,6 +363,12 @@ def apply(mod, wp, src0, plans):
 
 def run_au(mod, out):
     env = dict(os.environ, PACLIB_SOURCE_ROOT=ROOT)
+    if A2:
+        gp = out.replace(".json", ".groups.json")
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "groups.py"), mod, ROOT, gp], check=True)
+        env["PACLIB_AU_GROUPS"] = gp
+        # few pairs per file, so step copies (route c) may be larger than in A1
+        env.setdefault("PACLIB_AU_COPY_MAX", "300000")
     r = subprocess.run(["lake", "env", ".lake/build/bin/paclib", "au", "--max", "30000", "--pairs", "1000", "--seconds", os.environ.get("PACLIB_AU_SECONDS", "600"),
                         "--out", out] + work.lean_args(mod) + [mod], env=env, capture_output=True, text=True)
     if r.returncode != 0:
@@ -388,7 +403,7 @@ def main():
         if rnd == 0 and a.report:
             rep = json.load(open(a.report))
         else:
-            rep = run_au(mod, f"data/a1/{mod}.round{rnd + 1}.json")
+            rep = run_au(mod, f"{DATA}/{mod}.round{rnd + 1}.json")
         ncands.append(len(rep["candidates"]))
         src0 = open(wp, "rb").read()
         f = File(src0)
@@ -445,8 +460,8 @@ def main():
                uses=sum(x.get("finalUses", 0) for x in kept), lemmas=log)
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(f"{OUT}/{mod}.json", "w"), indent=1, ensure_ascii=False)
-    os.makedirs("scripts/au/edits", exist_ok=True)
-    open(f"scripts/au/edits/{mod}.patch", "w").writelines(difflib.unified_diff(
+    os.makedirs(EDITS, exist_ok=True)
+    open(f"{EDITS}/{mod}.patch", "w").writelines(difflib.unified_diff(
         src_in.decode().splitlines(keepends=True), final.splitlines(keepends=True),
         fromfile=f"a/{rel}", tofile=f"b/{rel}"))
     print(json.dumps({k: v for k, v in res.items() if k != "lemmas"}, ensure_ascii=False))
