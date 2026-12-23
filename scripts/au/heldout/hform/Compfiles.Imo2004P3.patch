@@ -1,0 +1,820 @@
+--- a/Compfiles/Imo2004P3.lean
++++ b/Compfiles/Imo2004P3.lean
+@@ -79,24 +79,46 @@
+ 
+ lemma mem_rect {m n : ℕ} {c : ℤ × ℤ} :
+     c ∈ rect m n ↔ 0 ≤ c.1 ∧ c.1 < m ∧ 0 ≤ c.2 ∧ c.2 < n := by
+-  constructor
+-  · rintro h
+-    simp only [rect, Finset.mem_image, Finset.mem_product, Finset.mem_range] at h
+-    obtain ⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩ := h
+-    dsimp only at *
+-    refine ⟨Nat.cast_nonneg _, by exact_mod_cast ha, Nat.cast_nonneg _, by exact_mod_cast hb⟩
+-  · rintro ⟨h1, h2, h3, h4⟩
++  have h' : c ∈ rect m n → ∃ (a : ℕ × ℕ), (a.1 < m ∧ a.2 < n) ∧ (↑a.1, ↑a.2) = c := by
++    intro h
++    simpa only [rect, Finset.mem_image, Finset.mem_product, Finset.mem_range] using h
++  have ha' : ∀ (a b : ℕ), (a, b).1 < m → a < m := by
++    intro a b ha
++    dsimp only at ha
++    exact ha
++  have hb' : ∀ (a b : ℕ), (a, b).2 < n → b < n := by
++    intro a b hb
++    dsimp only at hb
++    exact hb
++  have s : ∀ (a b : ℕ), (a, b).1 < m → (a, b).2 < n → (0 : ℤ) ≤ ((↑(a, b).1 : ℤ), (↑(a, b).2 : ℤ)).1 ∧ ((↑(a, b).1 : ℤ), (↑(a, b).2 : ℤ)).1 < (↑m : ℤ) ∧ (0 : ℤ) ≤ ((↑(a, b).1 : ℤ), (↑(a, b).2 : ℤ)).2 ∧ ((↑(a, b).1 : ℤ), (↑(a, b).2 : ℤ)).2 < (↑n : ℤ) := by
++    intro a b ha hb
++    dsimp only at ⊢
++    refine ⟨Nat.cast_nonneg _, by exact_mod_cast (ha' a b ha), Nat.cast_nonneg _, by exact_mod_cast (hb' a b hb)⟩
++  have s_1 : c ∈ rect m n → 0 ≤ c.1 ∧ c.1 < ↑m ∧ 0 ≤ c.2 ∧ c.2 < ↑n := by
++    rintro h
++    exact match c, (h' h) with | _, ⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩ => (s a b ha hb)
++  have s_2 : 0 ≤ c.1 ∧ c.1 < ↑m ∧ 0 ≤ c.2 ∧ c.2 < ↑n → c ∈ rect m n := by
++    rintro ⟨h1, h2, h3, h4⟩
+     simp only [rect, Finset.mem_image, Finset.mem_product, Finset.mem_range]
+     refine ⟨(c.1.toNat, c.2.toNat), ⟨?_, ?_⟩, ?_⟩
+     · exact Int.toNat_lt (by lia) |>.mpr (by exact_mod_cast h2)
+     · exact Int.toNat_lt (by lia) |>.mpr (by exact_mod_cast h4)
+     · ext <;> simp [h1, h3]
++  show c ∈ rect m n ↔ 0 ≤ c.1 ∧ c.1 < ↑m ∧ 0 ≤ c.2 ∧ c.2 < ↑n
++  show c ∈ rect m n ↔ 0 ≤ c.1 ∧ c.1 < ↑m ∧ 0 ≤ c.2 ∧ c.2 < ↑n
++  constructor
++  · exact s_1
++  · exact s_2
+ 
+ lemma card_rect (m n : ℕ) : (rect m n).card = m * n := by
++  have h' : ∀ (a1 b1 a2 b2 : ℕ), Eq (α := ℤ × ℤ) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a1, b1)) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a2, b2)) → a1 = a2 ∧ b1 = b2 := by
++    intro a1 b1 a2 b2 h
++    simpa only [Prod.mk.injEq, Int.natCast_inj] using h
+   have hinj : Function.Injective (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ))) := by
+     rintro ⟨a1, b1⟩ ⟨a2, b2⟩ h
+-    simp only [Prod.mk.injEq, Int.natCast_inj] at h
+-    exact Prod.ext h.1 h.2
++    exact Prod.ext (h' a1 b1 a2 b2 h).1 (h' a1 b1 a2 b2 h).2
++  show (rect m n).card = m * n
++  show (rect m n).card = m * n
+   rw [rect, Finset.card_image_of_injective _ hinj, Finset.card_product,
+     Finset.card_range, Finset.card_range]
+ 
+@@ -109,16 +131,23 @@
+ 
+ lemma min'_of_eq {A B : Finset ℤ} (hA : A.Nonempty) (hB : B.Nonempty) (h : A = B) :
+     A.min' hA = B.min' hB := by
+-  subst h; rfl
++  show A.min' hA = B.min' hB
++  show A.min' hA = B.min' hB
++  subst h
++  rfl
+ 
+ lemma lo_translate {s : Finset (ℤ × ℤ)} (hs : s.Nonempty) (t : ℤ × ℤ) :
+     lo (s.image (· + t)) = lo s + t := by
+   have h1 : (s.image (· + t)).image Prod.fst = (s.image Prod.fst).image (· + t.1) := by
+-    rw [Finset.image_image, Finset.image_image]; rfl
++    rw [Finset.image_image, Finset.image_image]
++    rfl
+   have h2 : (s.image (· + t)).image Prod.snd = (s.image Prod.snd).image (· + t.2) := by
+-    rw [Finset.image_image, Finset.image_image]; rfl
++    rw [Finset.image_image, Finset.image_image]
++    rfl
+   have mono1 : Monotone (· + t.1) := monotone_id.add_const t.1
+   have mono2 : Monotone (· + t.2) := monotone_id.add_const t.2
++  show lo (Finset.image (fun x => x + t) s) = lo s + t
++  show lo (Finset.image (fun x => x + t) s) = lo s + t
+   rw [lo_eq (hs.image _), lo_eq hs,
+     min'_of_eq _ ((hs.image Prod.fst).image _) h1,
+     min'_of_eq _ ((hs.image Prod.snd).image _) h2,
+@@ -128,35 +157,51 @@
+ 
+ lemma hole_translate {s : Finset (ℤ × ℤ)} (hs : s.Nonempty) (t : ℤ × ℤ) :
+     hole (s.image (· + t)) = hole s + t := by
++  show hole (Finset.image (fun x => x + t) s) = hole s + t
++  show hole (Finset.image (fun x => x + t) s) = hole s + t
+   simp only [hole, lo_translate hs t, add_right_comm]
+ 
+ lemma shape_bounds : ∀ σ ∈ hookShapes, ∀ c ∈ σ,
+     0 ≤ c.1 ∧ c.1 ≤ 2 ∧ 0 ≤ c.2 ∧ c.2 ≤ 2 := by
++  show ∀ σ ∈ hookShapes, ∀ c ∈ σ, 0 ≤ c.1 ∧ c.1 ≤ 2 ∧ 0 ≤ c.2 ∧ c.2 ≤ 2
++  show ∀ σ ∈ hookShapes, ∀ c ∈ σ, 0 ≤ c.1 ∧ c.1 ≤ 2 ∧ 0 ≤ c.2 ∧ c.2 ≤ 2
+   decide
+ 
+ lemma shape_extremes : ∀ σ ∈ hookShapes,
+     (∃ c ∈ σ, c.1 = 0) ∧ (∃ c ∈ σ, c.1 = 2) ∧ (∃ c ∈ σ, c.2 = 0) ∧ (∃ c ∈ σ, c.2 = 2) := by
++  show ∀ σ ∈ hookShapes, (∃ c ∈ σ, c.1 = 0) ∧ (∃ c ∈ σ, c.1 = 2) ∧ (∃ c ∈ σ, c.2 = 0) ∧ ∃ c ∈ σ, c.2 = 2
++  show ∀ σ ∈ hookShapes, (∃ c ∈ σ, c.1 = 0) ∧ (∃ c ∈ σ, c.1 = 2) ∧ (∃ c ∈ σ, c.2 = 0) ∧ ∃ c ∈ σ, c.2 = 2
+   decide
+ 
+ lemma hole_shape : ∀ σ ∈ hookShapes, hole σ = (1, 1) := by
++  show ∀ σ ∈ hookShapes, hole σ = (1, 1)
++  show ∀ σ ∈ hookShapes, hole σ = (1, 1)
+   decide
+ 
+ lemma hole_not_mem : ∀ σ ∈ hookShapes, hole σ ∉ σ := by
++  show ∀ σ ∈ hookShapes, hole σ ∉ σ
++  show ∀ σ ∈ hookShapes, hole σ ∉ σ
+   decide
+ 
+ lemma card_hook : ∀ σ ∈ hookShapes, σ.card = 6 := by
++  show ∀ σ ∈ hookShapes, σ.card = 6
++  show ∀ σ ∈ hookShapes, σ.card = 6
+   decide
+ 
+ /-- Every hook orientation contains cells two apart in some row. -/
+ lemma hook_row3 : ∀ σ ∈ hookShapes,
+     ((σ.filter fun c => c.2 = 0).image Prod.fst ∩
+       (σ.filter fun c => c.2 = 2).image Prod.fst).card ≠ 0 := by
++  show ∀ σ ∈ hookShapes, (Finset.image Prod.fst ({c ∈ σ | c.2 = 0}) ∩ Finset.image Prod.fst ({c ∈ σ | c.2 = 2})).card ≠ 0
++  show ∀ σ ∈ hookShapes, (Finset.image Prod.fst ({c ∈ σ | c.2 = 0}) ∩ Finset.image Prod.fst ({c ∈ σ | c.2 = 2})).card ≠ 0
+   decide
+ 
+ /-- Every hook orientation contains cells two apart in some column. -/
+ lemma hook_col3 : ∀ σ ∈ hookShapes,
+     ((σ.filter fun c => c.1 = 0).image Prod.snd ∩
+       (σ.filter fun c => c.1 = 2).image Prod.snd).card ≠ 0 := by
++  show ∀ σ ∈ hookShapes, (Finset.image Prod.snd ({c ∈ σ | c.1 = 0}) ∩ Finset.image Prod.snd ({c ∈ σ | c.1 = 2})).card ≠ 0
++  show ∀ σ ∈ hookShapes, (Finset.image Prod.snd ({c ∈ σ | c.1 = 0}) ∩ Finset.image Prod.snd ({c ∈ σ | c.1 = 2})).card ≠ 0
+   decide
+ 
+ /-- The key local fact. Suppose two disjoint hooks are such that the hole of
+@@ -177,12 +222,19 @@
+             0 < (tileShapes.filter fun τ =>
+               σ₁ ∪ (σ₂.image (· + t)) =
+                 τ.image (· + (lo (σ₁ ∪ (σ₂.image (· + t))) - lo τ))).card := by
++  show ∀ σ₁ ∈ hookShapes, ∀ σ₂ ∈ hookShapes, ∀ t ∈ Finset.image (fun c => (1, 1) - c) σ₂, Disjoint σ₁ (Finset.image (fun x => x + t) σ₂) → (1, 1) + t ∈ σ₁ ∨ 0 < (hookShapes.biUnion fun σ₃ => {t₃ ∈ Finset.image (fun c => (1, 1) + t - c) σ₃ | Disjoint (Finset.image (fun x => x + t₃) σ₃) (σ₁ ∪ Finset.image (fun x => x + t) σ₂)}).card → (1, 1) + t ∈ σ₁ ∧ 0 < {τ ∈ tileShapes | σ₁ ∪ Finset.image (fun x => x + t) σ₂ = Finset.image (fun x => x + (lo (σ₁ ∪ Finset.image (fun x => x + t) σ₂) - lo τ)) τ}.card
++  show ∀ σ₁ ∈ hookShapes, ∀ σ₂ ∈ hookShapes, ∀ t ∈ Finset.image (fun c => (1, 1) - c) σ₂, Disjoint σ₁ (Finset.image (fun x => x + t) σ₂) → (1, 1) + t ∈ σ₁ ∨ 0 < (hookShapes.biUnion fun σ₃ => {t₃ ∈ Finset.image (fun c => (1, 1) + t - c) σ₃ | Disjoint (Finset.image (fun x => x + t₃) σ₃) (σ₁ ∪ Finset.image (fun x => x + t) σ₂)}).card → (1, 1) + t ∈ σ₁ ∧ 0 < {τ ∈ tileShapes | σ₁ ∪ Finset.image (fun x => x + t) σ₂ = Finset.image (fun x => x + (lo (σ₁ ∪ Finset.image (fun x => x + t) σ₂) - lo τ)) τ}.card
+   decide +kernel
+ 
+-lemma tileable_empty : Tileable ∅ := ⟨∅, by simp, by simp, by simp⟩
++lemma tileable_empty : Tileable ∅ := ⟨∅, by
++                                            show ∀ (H : Finset (ℤ × ℤ)), Membership.mem (γ := Finset (Finset (ℤ × ℤ))) ∅ H → IsHook H
++                                            show ∀ (H : Finset (ℤ × ℤ)), Membership.mem (γ := Finset (Finset (ℤ × ℤ))) ∅ H → IsHook H
++                                            simp, by simp, by simp⟩
+ 
+ lemma image_add_image (s : Finset (ℤ × ℤ)) (t u : ℤ × ℤ) :
+     (s.image (· + t)).image (· + u) = s.image (· + (t + u)) := by
++  show Finset.image (fun x => x + u) (Finset.image (fun x => x + t) s) = Finset.image (fun x => x + (t + u)) s
++  show Finset.image (fun x => x + u) (Finset.image (fun x => x + t) s) = Finset.image (fun x => x + (t + u)) s
+   rw [Finset.image_image]
+   apply Finset.image_congr
+   intro x _
+@@ -190,6 +242,8 @@
+ 
+ lemma image_swap_add (s : Finset (ℤ × ℤ)) (t : ℤ × ℤ) :
+     (s.image (· + t)).image Prod.swap = (s.image Prod.swap).image (· + Prod.swap t) := by
++  show Finset.image Prod.swap (Finset.image (fun x => x + t) s) = Finset.image (fun x => x + t.swap) (Finset.image Prod.swap s)
++  show Finset.image Prod.swap (Finset.image (fun x => x + t) s) = Finset.image (fun x => x + t.swap) (Finset.image Prod.swap s)
+   rw [Finset.image_image, Finset.image_image]
+   apply Finset.image_congr
+   intro x _
+@@ -198,6 +252,8 @@
+ lemma isHook_translate {s : Finset (ℤ × ℤ)} (h : IsHook s) (u : ℤ × ℤ) :
+     IsHook (s.image (· + u)) := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
++  show IsHook (Finset.image (fun x => x + u) (Finset.image (fun x => x + t) σ))
++  show IsHook (Finset.image (fun x => x + u) (Finset.image (fun x => x + t) σ))
+   exact ⟨σ, hσ, t + u, image_add_image σ t u⟩
+ 
+ /-- The hook orientations are closed under transposition (which is one of
+@@ -205,21 +261,32 @@
+ lemma hookShapes_swap : ∀ σ ∈ hookShapes,
+     0 < (hookShapes.filter fun σ' =>
+       σ.image Prod.swap = σ'.image (· + (lo (σ.image Prod.swap) - lo σ'))).card := by
++  show ∀ σ ∈ hookShapes, 0 < {σ' ∈ hookShapes | Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ'}.card
++  show ∀ σ ∈ hookShapes, 0 < {σ' ∈ hookShapes | Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ'}.card
+   decide
+ 
+ lemma isHook_swap {s : Finset (ℤ × ℤ)} (h : IsHook s) : IsHook (s.image Prod.swap) := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
+   have hc := hookShapes_swap σ hσ
+-  rw [Finset.card_pos] at hc
+-  obtain ⟨σ', hσ'⟩ := hc
+-  rw [Finset.mem_filter] at hσ'
+-  obtain ⟨hσ'mem, hσ'eq⟩ := hσ'
+-  refine ⟨σ', hσ'mem, (lo (σ.image Prod.swap) - lo σ') + Prod.swap t, ?_⟩
+-  calc (σ.image (· + t)).image Prod.swap
+-      = (σ.image Prod.swap).image (· + Prod.swap t) := image_swap_add σ t
+-    _ = (σ'.image (· + (lo (σ.image Prod.swap) - lo σ'))).image (· + Prod.swap t) := by
+-        conv_lhs => rw [hσ'eq]
+-    _ = σ'.image (· + ((lo (σ.image Prod.swap) - lo σ') + Prod.swap t)) := image_add_image _ _ _
++  have hc' : {σ' ∈ hookShapes | Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ'}.Nonempty := by
++    rwa [Finset.card_pos] at hc
++  have hσ'' : ∀ σ' ∈ {σ' ∈ hookShapes | Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ'}, σ' ∈ hookShapes ∧ Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ' := by
++    intro σ' hσ'
++    rwa [Finset.mem_filter] at hσ'
++  have s_1 : ∀ σ' ∈ hookShapes, Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ' → IsHook (Finset.image Prod.swap (Finset.image (fun x => x + t) σ)) := by
++    intro σ' hσ'mem hσ'eq
++    refine ⟨σ', hσ'mem, (lo (σ.image Prod.swap) - lo σ') + Prod.swap t, ?_⟩
++    calc (σ.image (· + t)).image Prod.swap
++        = (σ.image Prod.swap).image (· + Prod.swap t) := image_swap_add σ t
++      _ = (σ'.image (· + (lo (σ.image Prod.swap) - lo σ'))).image (· + Prod.swap t) := by
++          conv_lhs => rw [hσ'eq]
++      _ = σ'.image (· + ((lo (σ.image Prod.swap) - lo σ') + Prod.swap t)) := image_add_image _ _ _
++  have s_2 : ∀ σ' ∈ {σ' ∈ hookShapes | Finset.image Prod.swap σ = Finset.image (fun x => x + (lo (Finset.image Prod.swap σ) - lo σ')) σ'}, IsHook (Finset.image Prod.swap (Finset.image (fun x => x + t) σ)) := by
++    intro σ' hσ'
++    exact match (hσ'' σ' hσ') with | ⟨hσ'mem, hσ'eq⟩ => (s_1 σ' hσ'mem hσ'eq)
++  show IsHook (Finset.image Prod.swap (Finset.image (fun x => x + t) σ))
++  show IsHook (Finset.image Prod.swap (Finset.image (fun x => x + t) σ))
++  exact match hc' with | ⟨σ', hσ'⟩ => (s_2 σ' hσ')
+ 
+ lemma biUnion_image_translate (𝒯 : Finset (Finset (ℤ × ℤ))) (u : ℤ × ℤ) :
+     (𝒯.image (fun H => H.image (· + u))).biUnion id = (𝒯.biUnion id).image (· + u) := by
+@@ -272,26 +339,56 @@
+     (h1 : Tileable R₁) (h2 : Tileable R₂) : Tileable (R₁ ∪ R₂) := by
+   obtain ⟨𝒯₁, hh1, hd1, hU1⟩ := h1
+   obtain ⟨𝒯₂, hh2, hd2, hU2⟩ := h2
+-  refine ⟨𝒯₁ ∪ 𝒯₂, ?_, ?_, ?_⟩
+-  · rintro H hH
++  have s : ∀ H ∈ 𝒯₁ ∪ 𝒯₂, IsHook H := by
++    rintro H hH
+     rcases Finset.mem_union.mp hH with hH | hH
+     · exact hh1 H hH
+     · exact hh2 H hH
+-  · rintro H₁ hH₁ H₂ hH₂ hne
++  have s1_1 : ∀ H₁ ∈ 𝒯₁, H₁ ⊆ R₁ := by
++    intro H₁ h1'
++    rw [hU1]
++    exact Finset.subset_biUnion_of_mem id h1'
++  have s2_1 : ∀ H₂ ∈ 𝒯₂, H₂ ⊆ R₂ := by
++    intro H₂ h2'
++    rw [hU2]
++    exact Finset.subset_biUnion_of_mem id h2'
++  have s_1 : ∀ (H₁ H₂ : Finset (ℤ × ℤ)), H₁ ∈ 𝒯₁ → H₂ ∈ 𝒯₂ → Disjoint H₁ H₂ := by
++    intro H₁ H₂ h1' h2'
++    exact Disjoint.mono (s1_1 H₁ h1') (s2_1 H₂ h2') hd
++  have s1_2 : ∀ H₁ ∈ 𝒯₂, H₁ ⊆ R₂ := by
++    intro H₁ h1'
++    rw [hU2]
++    exact Finset.subset_biUnion_of_mem id h1'
++  have s2_2 : ∀ H₂ ∈ 𝒯₁, H₂ ⊆ R₁ := by
++    intro H₂ h2'
++    rw [hU1]
++    exact Finset.subset_biUnion_of_mem id h2'
++  have s_2 : ∀ (H₁ H₂ : Finset (ℤ × ℤ)), H₁ ∈ 𝒯₂ → H₂ ∈ 𝒯₁ → Disjoint H₁ H₂ := by
++    intro H₁ H₂ h1' h2'
++    exact Disjoint.mono (s1_2 H₁ h1') (s2_2 H₂ h2') hd.symm
++  have s_3 : ∀ H₁ ∈ 𝒯₁ ∪ 𝒯₂, ∀ H₂ ∈ 𝒯₁ ∪ 𝒯₂, H₁ ≠ H₂ → Disjoint H₁ H₂ := by
++    rintro H₁ hH₁ H₂ hH₂ hne
+     rcases Finset.mem_union.mp hH₁ with h1' | h1' <;> rcases Finset.mem_union.mp hH₂ with h2' | h2'
+     · exact hd1 H₁ h1' H₂ h2' hne
+-    · have s1 : H₁ ⊆ R₁ := by rw [hU1]; exact Finset.subset_biUnion_of_mem id h1'
+-      have s2 : H₂ ⊆ R₂ := by rw [hU2]; exact Finset.subset_biUnion_of_mem id h2'
+-      exact Disjoint.mono s1 s2 hd
+-    · have s1 : H₁ ⊆ R₂ := by rw [hU2]; exact Finset.subset_biUnion_of_mem id h1'
+-      have s2 : H₂ ⊆ R₁ := by rw [hU1]; exact Finset.subset_biUnion_of_mem id h2'
+-      exact Disjoint.mono s1 s2 hd.symm
++    · exact (s_1 H₁ H₂ h1' h2')
++    · exact (s_2 H₁ H₂ h1' h2')
+     · exact hd2 H₁ h1' H₂ h2' hne
++  show Tileable (R₁ ∪ R₂)
++  show Tileable (R₁ ∪ R₂)
++  refine ⟨𝒯₁ ∪ 𝒯₂, ?_, ?_, ?_⟩
++  · exact s
++  · exact s_3
+   · rw [Finset.union_biUnion, ← hU1, ← hU2]
+ 
+-lemma rect_zero_left (n : ℕ) : rect 0 n = ∅ := by simp [rect]
+-
+-lemma rect_zero_right (m : ℕ) : rect m 0 = ∅ := by simp [rect]
++lemma rect_zero_left (n : ℕ) : rect 0 n = ∅ := by
++                                                  show rect 0 n = ∅
++                                                  show rect 0 n = ∅
++                                                  simp [rect]
++
++lemma rect_zero_right (m : ℕ) : rect m 0 = ∅ := by
++                                                   show rect m 0 = ∅
++                                                   show rect m 0 = ∅
++                                                   simp [rect]
+ 
+ lemma rect_add_rows (m₁ m₂ n : ℕ) :
+     rect (m₁ + m₂) n = rect m₁ n ∪ (rect m₂ n).image (· + ((m₁ : ℤ), 0)) := by
+@@ -355,25 +452,43 @@
+ 
+ lemma tileable_mul_rows {a n : ℕ} (h : Tileable (rect a n)) : ∀ k, Tileable (rect (k * a) n) := by
+   intro k
++  have s : Tileable (rect (0 * a) n) := by
++    rw [Nat.zero_mul, rect_zero_left]
++    exact tileable_empty
++  have s_1 : ∀ (k : ℕ), Tileable (rect (k * a) n) → Tileable (rect ((k + 1) * a) n) := by
++    intro k ih
++    rw [Nat.succ_mul, rect_add_rows]
++    exact tileable_union (rect_add_rows_disjoint _ _ _) ih (tileable_translate h _)
++  show Tileable (rect (k * a) n)
++  show Tileable (rect (k * a) n)
+   induction k with
+-  | zero => rw [Nat.zero_mul, rect_zero_left]; exact tileable_empty
++  | zero => exact s
+   | succ k ih =>
+-      rw [Nat.succ_mul, rect_add_rows]
+-      exact tileable_union (rect_add_rows_disjoint _ _ _) ih (tileable_translate h _)
++      exact (s_1 k ih)
+ 
+ lemma tileable_mul_cols {a n : ℕ} (h : Tileable (rect a n)) : ∀ l, Tileable (rect a (l * n)) := by
+   intro l
++  have s : Tileable (rect a (0 * n)) := by
++    rw [Nat.zero_mul, rect_zero_right]
++    exact tileable_empty
++  have s_1 : ∀ (l : ℕ), Tileable (rect a (l * n)) → Tileable (rect a ((l + 1) * n)) := by
++    intro l ih
++    rw [Nat.succ_mul, rect_add_cols]
++    exact tileable_union (rect_add_cols_disjoint _ _ _) ih (tileable_translate h _)
++  show Tileable (rect a (l * n))
++  show Tileable (rect a (l * n))
+   induction l with
+-  | zero => rw [Nat.zero_mul, rect_zero_right]; exact tileable_empty
++  | zero => exact s
+   | succ l ih =>
+-      rw [Nat.succ_mul, rect_add_cols]
+-      exact tileable_union (rect_add_cols_disjoint _ _ _) ih (tileable_translate h _)
++      exact (s_1 l ih)
+ 
+ lemma tileable_mul {a b : ℕ} (h : Tileable (rect a b)) (k l : ℕ) :
+     Tileable (rect (k * a) (l * b)) :=
+   tileable_mul_cols (tileable_mul_rows h k) l
+ 
+ lemma rect_transpose (m n : ℕ) : (rect m n).image Prod.swap = rect n m := by
++  show Finset.image Prod.swap (rect m n) = rect n m
++  show Finset.image Prod.swap (rect m n) = rect n m
+   ext c
+   simp only [Finset.mem_image, mem_rect]
+   constructor
+@@ -405,6 +520,8 @@
+   · rw [biUnion_image_swap, hU]
+ 
+ lemma tileable_transpose {m n : ℕ} (h : Tileable (rect m n)) : Tileable (rect n m) := by
++  show Tileable (rect n m)
++  show Tileable (rect n m)
+   rw [← rect_transpose]
+   exact tileable_swap h
+ 
+@@ -416,6 +533,8 @@
+   have h2 : IsHook ({(0, 3), (1, 1), (1, 3), (2, 1), (2, 2), (2, 3)} : Finset (ℤ × ℤ)) := by
+     refine ⟨{(0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)}, by decide, (0, 1), ?_⟩
+     decide
++  show Tileable (rect 3 4)
++  show Tileable (rect 3 4)
+   refine ⟨{ {(0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0)},
+             {(0, 3), (1, 1), (1, 3), (2, 1), (2, 2), (2, 3)} }, ?_, ?_, ?_⟩
+   · intro H hH
+@@ -426,7 +545,10 @@
+ 
+ /-- Every natural number other than `1, 2, 5` is a sum of `3`s and `4`s. -/
+ lemma nat_3_4 {n : ℕ} (h : n ≠ 1 ∧ n ≠ 2 ∧ n ≠ 5) : ∃ a b, n = 3 * a + 4 * b := by
+-  have h3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by lia
++  have h3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by
++    lia
++  show ∃ a b, n = 3 * a + 4 * b
++  show ∃ a b, n = 3 * a + 4 * b
+   rcases h3 with h3 | h3 | h3
+   · exact ⟨n / 3, 0, by lia⟩
+   · exact ⟨n / 3 - 1, 1, by lia⟩
+@@ -439,14 +561,32 @@
+   have h123 : Tileable (rect 12 3) := tileable_transpose (tileable_mul_cols tileable_3_4 3)
+   have h124 : Tileable (rect 12 4) :=
+     tileable_transpose (tileable_mul_cols (tileable_transpose tileable_3_4) 4)
++  have h_1 : Tileable (rect (j * 12) (a * 3)) := by
++    exact tileable_mul h123 j a
++  have h' : Tileable (rect (j * 12) (a * 3)) → Tileable (rect (12 * j) (3 * a)) := by
++    intro h
++    rwa [mul_comm j 12, mul_comm a 3] at h
++  have s : Tileable (rect (j * 12) (a * 3)) → Tileable (rect (12 * j) (3 * a)) := by
++    intro h
++    exact (h' h)
++  have s_1 : Tileable (rect (12 * j) (3 * a)) := by
++    exact (s h_1)
++  have h_2 : Tileable (rect (j * 12) (b * 4)) := by
++    exact tileable_mul h124 j b
++  have h'_1 : Tileable (rect (j * 12) (b * 4)) → Tileable (rect (12 * j) (4 * b)) := by
++    intro h
++    rwa [mul_comm j 12, mul_comm b 4] at h
++  have s_2 : Tileable (rect (j * OfNat.ofNat 12) (b * OfNat.ofNat 4)) → Tileable (Finset.image (fun x => x + (OfNat.ofNat 0, (OfNat.ofNat 3 * a).cast)) (rect (OfNat.ofNat 12 * j) (OfNat.ofNat 4 * b))) := by
++    intro h
++    exact tileable_translate (h'_1 h) _
++  have s_3 : Tileable (Finset.image (fun x => x + (OfNat.ofNat 0, (OfNat.ofNat 3 * a).cast)) (rect (OfNat.ofNat 12 * j) (OfNat.ofNat 4 * b))) := by
++    exact (s_2 h_2)
++  show Tileable (rect (12 * j) (3 * a + 4 * b))
++  show Tileable (rect (12 * j) (3 * a + 4 * b))
+   rw [rect_add_cols]
+   apply tileable_union (rect_add_cols_disjoint _ _ _)
+-  · have h := tileable_mul h123 j a
+-    rw [mul_comm j 12, mul_comm a 3] at h
+-    exact h
+-  · have h := tileable_mul h124 j b
+-    rw [mul_comm j 12, mul_comm b 4] at h
+-    exact tileable_translate h _
++  · exact s_1
++  · exact s_3
+ 
+ /-- Sufficiency: every rectangle satisfying the conditions is tileable. -/
+ lemma tileable_of_conditions {m n : ℕ}
+@@ -509,50 +649,127 @@
+ 
+ lemma shape_nonempty : ∀ σ ∈ hookShapes, σ.Nonempty := by
+   intro σ hσ
++  show σ.Nonempty
++  show σ.Nonempty
+   rw [← Finset.card_pos, card_hook σ hσ]
+   norm_num
+ 
+ lemma isHook_nonempty {s : Finset (ℤ × ℤ)} (h : IsHook s) : s.Nonempty := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
++  show (Finset.image (fun x => x + t) σ).Nonempty
++  show (Finset.image (fun x => x + t) σ).Nonempty
+   exact (shape_nonempty σ hσ).image _
+ 
+ lemma isHook_card {s : Finset (ℤ × ℤ)} (h : IsHook s) : s.card = 6 := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
++  show (Finset.image (fun x => x + t) σ).card = 6
++  show (Finset.image (fun x => x + t) σ).card = 6
+   rw [Finset.card_image_of_injective _ (fun _ _ hab => add_right_cancel hab)]
+   exact card_hook σ hσ
+ 
+ lemma hole_image (σ : Finset (ℤ × ℤ)) (hσ : σ ∈ hookShapes) (t : ℤ × ℤ) :
+     hole (σ.image (· + t)) = (1, 1) + t := by
++  show hole (Finset.image (fun x => x + t) σ) = (1, 1) + t
++  show hole (Finset.image (fun x => x + t) σ) = (1, 1) + t
+   rw [hole_translate (shape_nonempty σ hσ) t, hole_shape σ hσ]
+ 
+ lemma hole_not_mem_of_hook {s : Finset (ℤ × ℤ)} (h : IsHook s) : hole s ∉ s := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
++  have hmem' : (1, 1) + t ∈ Finset.image (fun x => x + t) σ → ∃ a ∈ σ, a + t = (1, 1) + t := by
++    intro hmem
++    rwa [Finset.mem_image] at hmem
++  have hc11_1 : ∀ (c : ℤ × ℤ), c + t = (1, 1) + t → c = (1, 1) := by
++    intro c hct
++    exact add_right_cancel hct
++  have hc' : ∀ c ∈ σ, c = (1, 1) → (1, 1) ∈ σ := by
++    intro c hc hc11
++    rwa [hc11] at hc
++  have hnm_1 : hole σ ∉ σ := by
++    exact hole_not_mem σ hσ
++  have hnm' : hole σ ∉ σ → (1, 1) ∉ σ := by
++    intro hnm
++    rwa [hole_shape σ hσ] at hnm
++  have s_1 : (1, 1) ∈ σ → hole σ ∉ σ → False := by
++    intro hc hnm
++    exact (hnm' hnm) hc
++  have s_2 : ∀ c ∈ σ, c + t = (1, 1) + t → False := by
++    intro c hc hct
++    exact (s_1 (hc' c hc (hc11_1 c hct)) hnm_1)
++  show hole (Finset.image (fun x => x + t) σ) ∉ Finset.image (fun x => x + t) σ
++  show hole (Finset.image (fun x => x + t) σ) ∉ Finset.image (fun x => x + t) σ
+   rw [hole_image σ hσ t]
+   intro hmem
+-  rw [Finset.mem_image] at hmem
+-  obtain ⟨c, hc, hct⟩ := hmem
+-  have hc11 : c = (1, 1) := add_right_cancel hct
+-  rw [hc11] at hc
+-  have hnm := hole_not_mem σ hσ
+-  rw [hole_shape σ hσ] at hnm
+-  exact hnm hc
++  exact match (hmem' hmem) with | ⟨c, hc, hct⟩ => (s_2 c hc hct)
+ 
+ lemma hole_mem_rect_of_hook {m n : ℕ} {s : Finset (ℤ × ℤ)} (h : IsHook s)
+     (hsub : s ⊆ rect m n) : hole s ∈ rect m n := by
+   obtain ⟨σ, hσ, t, rfl⟩ := h
++  obtain ⟨h00, h02, hc0, hc2⟩ := shape_extremes σ hσ
++  have m00_1 : ∀ c00 ∈ σ, c00 + t ∈ rect m n := by
++    intro c00 hc00
++    exact hsub (Finset.mem_image.mpr ⟨c00, hc00, rfl⟩)
++  have m02_1 : ∀ c02 ∈ σ, c02 + t ∈ rect m n := by
++    intro c02 hc02
++    exact hsub (Finset.mem_image.mpr ⟨c02, hc02, rfl⟩)
++  have mc0_1 : ∀ cc0 ∈ σ, cc0 + t ∈ rect m n := by
++    intro cc0 hcc0
++    exact hsub (Finset.mem_image.mpr ⟨cc0, hcc0, rfl⟩)
++  have mc2_1 : ∀ cc2 ∈ σ, cc2 + t ∈ rect m n := by
++    intro cc2 hcc2
++    exact hsub (Finset.mem_image.mpr ⟨cc2, hcc2, rfl⟩)
++  have m00' : ∀ (c00 : ℤ × ℤ), c00 + t ∈ rect m n → 0 ≤ (c00 + t).1 ∧ (c00 + t).1 < ↑m ∧ 0 ≤ (c00 + t).2 ∧ (c00 + t).2 < ↑n := by
++    intro c00 m00
++    rwa [mem_rect] at m00
++  have m02' : ∀ (c02 : ℤ × ℤ), c02 + t ∈ rect m n → 0 ≤ (c02 + t).1 ∧ (c02 + t).1 < ↑m ∧ 0 ≤ (c02 + t).2 ∧ (c02 + t).2 < ↑n := by
++    intro c02 m02
++    rwa [mem_rect] at m02
++  have mc0' : ∀ (cc0 : ℤ × ℤ), cc0 + t ∈ rect m n → 0 ≤ (cc0 + t).1 ∧ (cc0 + t).1 < ↑m ∧ 0 ≤ (cc0 + t).2 ∧ (cc0 + t).2 < ↑n := by
++    intro cc0 mc0
++    rwa [mem_rect] at mc0
++  have mc2' : ∀ (cc2 : ℤ × ℤ), cc2 + t ∈ rect m n → 0 ≤ (cc2 + t).1 ∧ (cc2 + t).1 < ↑m ∧ 0 ≤ (cc2 + t).2 ∧ (cc2 + t).2 < ↑n := by
++    intro cc2 mc2
++    rwa [mem_rect] at mc2
++  have m00'_1 : ∀ (c00 : ℤ × ℤ), 0 ≤ (c00 + t).1 ∧ (c00 + t).1 < ↑m ∧ 0 ≤ (c00 + t).2 ∧ (c00 + t).2 < ↑n → 0 ≤ c00.1 + t.1 ∧ c00.1 + t.1 < ↑m ∧ 0 ≤ c00.2 + t.2 ∧ c00.2 + t.2 < ↑n := by
++    intro c00 m00
++    simpa only [Prod.fst_add, Prod.snd_add] using m00
++  have m02'_1 : ∀ (c02 : ℤ × ℤ), 0 ≤ (c02 + t).1 ∧ (c02 + t).1 < ↑m ∧ 0 ≤ (c02 + t).2 ∧ (c02 + t).2 < ↑n → 0 ≤ c02.1 + t.1 ∧ c02.1 + t.1 < ↑m ∧ 0 ≤ c02.2 + t.2 ∧ c02.2 + t.2 < ↑n := by
++    intro c02 m02
++    simpa only [Prod.fst_add, Prod.snd_add] using m02
++  have mc0'_1 : ∀ (cc0 : ℤ × ℤ), 0 ≤ (cc0 + t).1 ∧ (cc0 + t).1 < ↑m ∧ 0 ≤ (cc0 + t).2 ∧ (cc0 + t).2 < ↑n → 0 ≤ cc0.1 + t.1 ∧ cc0.1 + t.1 < ↑m ∧ 0 ≤ cc0.2 + t.2 ∧ cc0.2 + t.2 < ↑n := by
++    intro cc0 mc0
++    simpa only [Prod.fst_add, Prod.snd_add] using mc0
++  have mc2'_1 : ∀ (cc2 : ℤ × ℤ), 0 ≤ (cc2 + t).1 ∧ (cc2 + t).1 < ↑m ∧ 0 ≤ (cc2 + t).2 ∧ (cc2 + t).2 < ↑n → 0 ≤ cc2.1 + t.1 ∧ cc2.1 + t.1 < ↑m ∧ 0 ≤ cc2.2 + t.2 ∧ cc2.2 + t.2 < ↑n := by
++    intro cc2 mc2
++    simpa only [Prod.fst_add, Prod.snd_add] using mc2
++  have s_1 : ∀ (c00 : ℤ × ℤ), c00.1 = 0 → ∀ (c02 : ℤ × ℤ), c02.1 = 2 → ∀ (cc0 : ℤ × ℤ), cc0.2 = 0 → ∀ (cc2 : ℤ × ℤ), cc2.2 = 2 → 0 ≤ c00.1 + t.1 ∧ c00.1 + t.1 < ↑m ∧ 0 ≤ c00.2 + t.2 ∧ c00.2 + t.2 < ↑n → 0 ≤ c02.1 + t.1 ∧ c02.1 + t.1 < ↑m ∧ 0 ≤ c02.2 + t.2 ∧ c02.2 + t.2 < ↑n → 0 ≤ cc0.1 + t.1 ∧ cc0.1 + t.1 < ↑m ∧ 0 ≤ cc0.2 + t.2 ∧ cc0.2 + t.2 < ↑n → 0 ≤ cc2.1 + t.1 ∧ cc2.1 + t.1 < ↑m ∧ 0 ≤ cc2.2 + t.2 ∧ cc2.2 + t.2 < ↑n → 0 ≤ 1 + t.1 ∧ 1 + t.1 < ↑m ∧ 0 ≤ 1 + t.2 ∧ 1 + t.2 < ↑n := by
++    intro c00 e00 c02 e02 cc0 ec0 cc2 ec2 m00 m02 mc0 mc2
++    refine ⟨by lia, by lia, by lia, by lia⟩
++  have s_2 : ∀ (c00 : ℤ × ℤ), c00.1 = 0 → ∀ (c02 : ℤ × ℤ), c02.1 = 2 → ∀ (cc0 : ℤ × ℤ), cc0.2 = 0 → ∀ (cc2 : ℤ × ℤ), cc2.2 = 2 → 0 ≤ (c00 + t).1 ∧ (c00 + t).1 < ↑m ∧ 0 ≤ (c00 + t).2 ∧ (c00 + t).2 < ↑n → 0 ≤ (c02 + t).1 ∧ (c02 + t).1 < ↑m ∧ 0 ≤ (c02 + t).2 ∧ (c02 + t).2 < ↑n → 0 ≤ (cc0 + t).1 ∧ (cc0 + t).1 < ↑m ∧ 0 ≤ (cc0 + t).2 ∧ (cc0 + t).2 < ↑n → 0 ≤ (cc2 + t).1 ∧ (cc2 + t).1 < ↑m ∧ 0 ≤ (cc2 + t).2 ∧ (cc2 + t).2 < ↑n → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro c00 e00 c02 e02 cc0 ec0 cc2 ec2 m00 m02 mc0 mc2
++    simp only [Prod.fst_add, Prod.snd_add] at ⊢
++    exact (s_1 c00 e00 c02 e02 cc0 ec0 cc2 ec2 (m00'_1 c00 m00) (m02'_1 c02 m02) (mc0'_1 cc0 mc0) (mc2'_1 cc2 mc2))
++  have s_3 : ∀ (c00 : ℤ × ℤ), c00.1 = 0 → ∀ (c02 : ℤ × ℤ), c02.1 = 2 → ∀ cc0 ∈ σ, cc0.2 = 0 → ∀ cc2 ∈ σ, cc2.2 = 2 → c00 + t ∈ rect m n → c02 + t ∈ rect m n → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro c00 e00 c02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2 m00 m02
++    exact (s_2 c00 e00 c02 e02 cc0 ec0 cc2 ec2 (m00' c00 m00) (m02' c02 m02) (mc0' cc0 (mc0_1 cc0 hcc0)) (mc2' cc2 (mc2_1 cc2 hcc2)))
++  have s_4 : ∀ (c00 : ℤ × ℤ), c00.1 = 0 → ∀ c02 ∈ σ, c02.1 = 2 → ∀ cc0 ∈ σ, cc0.2 = 0 → ∀ cc2 ∈ σ, cc2.2 = 2 → c00 + t ∈ rect m n → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro c00 e00 c02 hc02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2 m00
++    exact (s_3 c00 e00 c02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2 m00 (m02_1 c02 hc02))
++  have s_5 : ∀ c00 ∈ σ, c00.1 = 0 → ∀ c02 ∈ σ, c02.1 = 2 → ∀ cc0 ∈ σ, cc0.2 = 0 → ∀ cc2 ∈ σ, cc2.2 = 2 → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro c00 hc00 e00 c02 hc02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2
++    exact (s_4 c00 e00 c02 hc02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2 (m00_1 c00 hc00))
++  have s_6 : (∃ c ∈ σ, c.2 = 2) → ∀ c00 ∈ σ, c00.1 = 0 → ∀ c02 ∈ σ, c02.1 = 2 → ∀ cc0 ∈ σ, cc0.2 = 0 → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro hc2 c00 hc00 e00 c02 hc02 e02 cc0 hcc0 ec0
++    exact match hc2 with | ⟨cc2, hcc2, ec2⟩ => (s_5 c00 hc00 e00 c02 hc02 e02 cc0 hcc0 ec0 cc2 hcc2 ec2)
++  have s_7 : (∃ c ∈ σ, c.2 = 0) → (∃ c ∈ σ, c.2 = 2) → ∀ c00 ∈ σ, c00.1 = 0 → ∀ c02 ∈ σ, c02.1 = 2 → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro hc0 hc2 c00 hc00 e00 c02 hc02 e02
++    exact match hc0 with | ⟨cc0, hcc0, ec0⟩ => (s_6 hc2 c00 hc00 e00 c02 hc02 e02 cc0 hcc0 ec0)
++  have s_8 : (∃ c ∈ σ, c.1 = 2) → (∃ c ∈ σ, c.2 = 0) → (∃ c ∈ σ, c.2 = 2) → ∀ c00 ∈ σ, c00.1 = 0 → 0 ≤ ((1, 1) + t).1 ∧ ((1, 1) + t).1 < ↑m ∧ 0 ≤ ((1, 1) + t).2 ∧ ((1, 1) + t).2 < ↑n := by
++    intro h02 hc0 hc2 c00 hc00 e00
++    exact match h02 with | ⟨c02, hc02, e02⟩ => (s_7 hc0 hc2 c00 hc00 e00 c02 hc02 e02)
++  show hole (Finset.image (fun x => x + t) σ) ∈ rect m n
++  show hole (Finset.image (fun x => x + t) σ) ∈ rect m n
+   rw [hole_image σ hσ t, mem_rect]
+-  obtain ⟨h00, h02, hc0, hc2⟩ := shape_extremes σ hσ
+-  obtain ⟨c00, hc00, e00⟩ := h00
+-  obtain ⟨c02, hc02, e02⟩ := h02
+-  obtain ⟨cc0, hcc0, ec0⟩ := hc0
+-  obtain ⟨cc2, hcc2, ec2⟩ := hc2
+-  have m00 := hsub (Finset.mem_image.mpr ⟨c00, hc00, rfl⟩)
+-  have m02 := hsub (Finset.mem_image.mpr ⟨c02, hc02, rfl⟩)
+-  have mc0 := hsub (Finset.mem_image.mpr ⟨cc0, hcc0, rfl⟩)
+-  have mc2 := hsub (Finset.mem_image.mpr ⟨cc2, hcc2, rfl⟩)
+-  rw [mem_rect] at m00 m02 mc0 mc2
+-  simp only [Prod.fst_add, Prod.snd_add] at m00 m02 mc0 mc2 ⊢
+-  refine ⟨by lia, by lia, by lia, by lia⟩
++  exact match h00 with | ⟨c00, hc00, e00⟩ => (s_8 h02 hc0 hc2 c00 hc00 e00)
+ 
+ /-- The pairing lemma in its general form: in any tiling, the partner of a
+ hook (the hook covering its hole) has its hole covered by the first hook,
+@@ -764,12 +981,17 @@
+   have hc : (rect m n).card = ∑ T ∈ Tiles, T.card := by
+     rw [hU]
+     exact Finset.card_biUnion hd
+-  rw [card_rect, Finset.sum_congr rfl (fun T hT' => (hT T hT').2),
+-    Finset.sum_const, nsmul_eq_mul, Nat.cast_id] at hc
+-  exact ⟨Tiles.card, by rw [hc]; ring⟩
++  have hc' : m * n = Tiles.card * 12 := by
++    rwa [card_rect, Finset.sum_congr rfl (fun T hT' => (hT T hT').2), Finset.sum_const, nsmul_eq_mul, Nat.cast_id] at hc
++  show 12 ∣ m * n
++  show 12 ∣ m * n
++  exact ⟨Tiles.card, by rw [hc']
++                        ring⟩
+ 
+ lemma three_dvd_of_tileable {m n : ℕ} (h : Tileable (rect m n)) : 3 ∣ m ∨ 3 ∣ n := by
+   have h3 : 3 ∣ m * n := dvd_trans (by decide : 3 ∣ 12) (twelve_dvd_of_tileable h)
++  show 3 ∣ m ∨ 3 ∣ n
++  show 3 ∣ m ∨ 3 ∣ n
+   exact (Nat.Prime.dvd_mul (by decide : Nat.Prime 3)).mp h3
+ 
+ /-- On every tile, exactly one of the two parity counts (cells in columns
+@@ -778,26 +1000,32 @@
+     ((τ.image (· + t)).filter fun c => 4 ∣ c.2).card % 2 +
+     ((τ.image (· + t)).filter fun c => 4 ∣ c.1).card % 2 = 1 := by
+   intro τ hτ t
+-  have hk2 : t.2 % 4 = 0 ∨ t.2 % 4 = 1 ∨ t.2 % 4 = 2 ∨ t.2 % 4 = 3 := by lia
+-  have hk1 : t.1 % 4 = 0 ∨ t.1 % 4 = 1 ∨ t.1 % 4 = 2 ∨ t.1 % 4 = 3 := by lia
+-  have e2 : ((τ.image (· + t)).filter fun c => 4 ∣ c.2) =
+-      (τ.filter fun c => 4 ∣ c.2 + t.2 % 4).image (· + t) := by
++  have hk2 : t.2 % 4 = 0 ∨ t.2 % 4 = 1 ∨ t.2 % 4 = 2 ∨ t.2 % 4 = 3 := by
++    lia
++  have hk1 : t.1 % 4 = 0 ∨ t.1 % 4 = 1 ∨ t.1 % 4 = 2 ∨ t.1 % 4 = 3 := by
++    lia
++  have hcr_1 : ∀ (c : ℤ × ℤ), (c + t).2 = c.2 + t.2 := by
++    intro c
++    exact rfl
++  have e2 : ((τ.image (· + t)).filter fun c => 4 ∣ c.2) = (τ.filter fun c => 4 ∣ c.2 + t.2 % 4).image (· + t) := by
+     rw [Finset.filter_image]
+     congr 1
+     apply Finset.filter_congr
+     intro c _
+-    have hcr : (c + t).2 = c.2 + t.2 := rfl
+-    rw [hcr]
++    rw [(hcr_1 c)]
+     constructor <;> intro hdiv <;> lia
+-  have e1 : ((τ.image (· + t)).filter fun c => 4 ∣ c.1) =
+-      (τ.filter fun c => 4 ∣ c.1 + t.1 % 4).image (· + t) := by
++  have hcr_2 : ∀ (c : ℤ × ℤ), (c + t).1 = c.1 + t.1 := by
++    intro c
++    exact rfl
++  have e1 : ((τ.image (· + t)).filter fun c => 4 ∣ c.1) = (τ.filter fun c => 4 ∣ c.1 + t.1 % 4).image (· + t) := by
+     rw [Finset.filter_image]
+     congr 1
+     apply Finset.filter_congr
+     intro c _
+-    have hcr : (c + t).1 = c.1 + t.1 := rfl
+-    rw [hcr]
++    rw [(hcr_2 c)]
+     constructor <;> intro hdiv <;> lia
++  show {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.2}.card % 2 + {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.1}.card % 2 = 1
++  show {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.2}.card % 2 + {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.1}.card % 2 = 1
+   rw [e2, e1, Finset.card_image_of_injective _ (fun _ _ h => add_right_cancel h),
+     Finset.card_image_of_injective _ (fun _ _ h => add_right_cancel h)]
+   fin_cases hτ <;>
+@@ -808,13 +1036,13 @@
+ lemma rect_filter_snd_card (m n : ℕ) :
+     ((rect m n).filter fun c => 4 ∣ c.2).card =
+       m * ((Finset.range n).filter fun j : ℕ => 4 ∣ (j : ℤ)).card := by
++  have h' : ∀ (a1 b1 a2 b2 : ℕ), Eq (α := ℤ × ℤ) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a1, b1)) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a2, b2)) → a1 = a2 ∧ b1 = b2 := by
++    intro a1 b1 a2 b2 h
++    simpa only [Prod.mk.injEq, Int.natCast_inj] using h
+   have hinj : Function.Injective (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ))) := by
+     rintro ⟨a1, b1⟩ ⟨a2, b2⟩ h
+-    simp only [Prod.mk.injEq, Int.natCast_inj] at h
+-    exact Prod.ext h.1 h.2
+-  have hdec : (rect m n).filter (fun c => 4 ∣ c.2) =
+-      ((Finset.range m) ×ˢ ((Finset.range n).filter fun j : ℕ => 4 ∣ (j : ℤ))).image
+-        (fun p => ((p.1 : ℤ), (p.2 : ℤ))) := by
++    exact Prod.ext (h' a1 b1 a2 b2 h).1 (h' a1 b1 a2 b2 h).2
++  have hdec : (rect m n).filter (fun c => 4 ∣ c.2) = ((Finset.range m) ×ˢ ((Finset.range n).filter fun j : ℕ => 4 ∣ (j : ℤ))).image (fun p => ((p.1 : ℤ), (p.2 : ℤ))) := by
+     ext c
+     simp only [rect, Finset.mem_filter, Finset.mem_image, Finset.mem_product, Finset.mem_range]
+     constructor
+@@ -822,18 +1050,20 @@
+       exact ⟨⟨a, b⟩, ⟨ha, hb, hp⟩, rfl⟩
+     · rintro ⟨⟨a, b⟩, ⟨ha, hb, hp⟩, rfl⟩
+       exact ⟨⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩, hp⟩
++  show @Eq Nat (@Finset.card (Prod Int Int) ({c ∈ rect m n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Prod.snd Int Int c)})) (@HMul.hMul Nat Nat Nat (@instHMul Nat instMulNat) m (@Finset.card Nat ({j ∈ Finset.range n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Nat.cast Int instNatCastInt j)})))
++  show @Eq Nat (@Finset.card (Prod Int Int) ({c ∈ rect m n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Prod.snd Int Int c)})) (@HMul.hMul Nat Nat Nat (@instHMul Nat instMulNat) m (@Finset.card Nat ({j ∈ Finset.range n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Nat.cast Int instNatCastInt j)})))
+   rw [hdec, Finset.card_image_of_injective _ hinj, Finset.card_product, Finset.card_range]
+ 
+ lemma rect_filter_fst_card (m n : ℕ) :
+     ((rect m n).filter fun c => 4 ∣ c.1).card =
+       n * ((Finset.range m).filter fun j : ℕ => 4 ∣ (j : ℤ)).card := by
++  have h' : ∀ (a1 b1 a2 b2 : ℕ), Eq (α := ℤ × ℤ) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a1, b1)) ((fun (p : ℕ × ℕ) => ((↑p.1, ↑p.2) : ℤ × ℤ)) (a2, b2)) → a1 = a2 ∧ b1 = b2 := by
++    intro a1 b1 a2 b2 h
++    simpa only [Prod.mk.injEq, Int.natCast_inj] using h
+   have hinj : Function.Injective (fun p : ℕ × ℕ => ((p.1 : ℤ), (p.2 : ℤ))) := by
+     rintro ⟨a1, b1⟩ ⟨a2, b2⟩ h
+-    simp only [Prod.mk.injEq, Int.natCast_inj] at h
+-    exact Prod.ext h.1 h.2
+-  have hdec : (rect m n).filter (fun c => 4 ∣ c.1) =
+-      (((Finset.range m).filter fun j : ℕ => 4 ∣ (j : ℤ)) ×ˢ (Finset.range n)).image
+-        (fun p => ((p.1 : ℤ), (p.2 : ℤ))) := by
++    exact Prod.ext (h' a1 b1 a2 b2 h).1 (h' a1 b1 a2 b2 h).2
++  have hdec : (rect m n).filter (fun c => 4 ∣ c.1) = (((Finset.range m).filter fun j : ℕ => 4 ∣ (j : ℤ)) ×ˢ (Finset.range n)).image (fun p => ((p.1 : ℤ), (p.2 : ℤ))) := by
+     ext c
+     simp only [rect, Finset.mem_filter, Finset.mem_image, Finset.mem_product, Finset.mem_range]
+     constructor
+@@ -841,6 +1071,8 @@
+       exact ⟨⟨a, b⟩, ⟨⟨ha, hp⟩, hb⟩, rfl⟩
+     · rintro ⟨⟨a, b⟩, ⟨⟨ha, hp⟩, hb⟩, rfl⟩
+       exact ⟨⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩, hp⟩
++  show @Eq Nat (@Finset.card (Prod Int Int) ({c ∈ rect m n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Prod.fst Int Int c)})) (@HMul.hMul Nat Nat Nat (@instHMul Nat instMulNat) n (@Finset.card Nat ({j ∈ Finset.range m | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Nat.cast Int instNatCastInt j)})))
++  show @Eq Nat (@Finset.card (Prod Int Int) ({c ∈ rect m n | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Prod.fst Int Int c)})) (@HMul.hMul Nat Nat Nat (@instHMul Nat instMulNat) n (@Finset.card Nat ({j ∈ Finset.range m | @Dvd.dvd Int Int.instDvd (@OfNat.ofNat Int (nat_lit 4) (@instOfNat (nat_lit 4))) (@Nat.cast Int instNatCastInt j)})))
+   rw [hdec, Finset.card_image_of_injective _ hinj, Finset.card_product, Finset.card_range,
+     mul_comm]
+ 
+@@ -1037,13 +1269,19 @@
+   else if (0, 2) ∉ τ₀ then (0, 2) else (0, 1)
+ 
+ lemma cornerCell_not_mem : ∀ τ₀ ∈ tileShapes, (0, 0) ∈ τ₀ → cornerCell τ₀ ∉ τ₀ := by
++  show ∀ τ₀ ∈ tileShapes, (0, 0) ∈ τ₀ → cornerCell τ₀ ∉ τ₀
++  show ∀ τ₀ ∈ tileShapes, (0, 0) ∈ τ₀ → cornerCell τ₀ ∉ τ₀
+   decide
+ 
+ lemma cornerCell_snd : ∀ τ₀ ∈ tileShapes, (cornerCell τ₀).2 ≤ 2 := by
++  show ∀ τ₀ ∈ tileShapes, (cornerCell τ₀).2 ≤ 2
++  show ∀ τ₀ ∈ tileShapes, (cornerCell τ₀).2 ≤ 2
+   decide
+ 
+ lemma cornerCell_val : ∀ τ₀ ∈ tileShapes,
+     cornerCell τ₀ ∈ ({(3, 0), (4, 0), (0, 2), (0, 1)} : Finset (ℤ × ℤ)) := by
++  show ∀ τ₀ ∈ tileShapes, Membership.mem (γ := Finset (ℤ × ℤ)) {(3, 0), (4, 0), (0, 2), (0, 1)} (cornerCell τ₀)
++  show ∀ τ₀ ∈ tileShapes, Membership.mem (γ := Finset (ℤ × ℤ)) {(3, 0), (4, 0), (0, 2), (0, 1)} (cornerCell τ₀)
+   decide
+ 
+ /-- The corner propagation check: no tile covering `cornerCell τ₀` within
+@@ -1053,13 +1291,19 @@
+       ∀ τ' ∈ tileShapes, ∀ v ∈ (τ'.image fun c => cornerCell τ₀ - c),
+         (∀ cell ∈ τ'.image (· + v), 0 ≤ cell.1 ∧ cell.1 < 5 ∧ 0 ≤ cell.2 ∧ cell.2 < 6) →
+         ¬ Disjoint (τ'.image (· + v)) τ₀ := by
++  show ∀ τ₀ ∈ tileShapes, (0, 0) ∈ τ₀ → ∀ τ' ∈ tileShapes, ∀ v ∈ Finset.image (fun c => cornerCell τ₀ - c) τ', (∀ cell ∈ Finset.image (fun x => x + v) τ', 0 ≤ cell.1 ∧ cell.1 < 5 ∧ 0 ≤ cell.2 ∧ cell.2 < 6) → ¬Disjoint (Finset.image (fun x => x + v) τ') τ₀
++  show ∀ τ₀ ∈ tileShapes, (0, 0) ∈ τ₀ → ∀ τ' ∈ tileShapes, ∀ v ∈ Finset.image (fun c => cornerCell τ₀ - c) τ', (∀ cell ∈ Finset.image (fun x => x + v) τ', 0 ≤ cell.1 ∧ cell.1 < 5 ∧ 0 ≤ cell.2 ∧ cell.2 < 6) → ¬Disjoint (Finset.image (fun x => x + v) τ') τ₀
+   decide +kernel
+ 
+ lemma tile_bounds : ∀ τ ∈ tileShapes, ∀ c ∈ τ,
+     0 ≤ c.1 ∧ c.1 ≤ 3 ∧ 0 ≤ c.2 ∧ c.2 ≤ 3 := by
++  show ∀ τ ∈ tileShapes, ∀ c ∈ τ, 0 ≤ c.1 ∧ c.1 ≤ 3 ∧ 0 ≤ c.2 ∧ c.2 ≤ 3
++  show ∀ τ ∈ tileShapes, ∀ c ∈ τ, 0 ≤ c.1 ∧ c.1 ≤ 3 ∧ 0 ≤ c.2 ∧ c.2 ≤ 3
+   decide
+ 
+ lemma tile_min : ∀ τ ∈ tileShapes, (∃ c ∈ τ, c.1 = 0) ∧ (∃ c ∈ τ, c.2 = 0) := by
++  show ∀ τ ∈ tileShapes, (∃ c ∈ τ, c.1 = 0) ∧ ∃ c ∈ τ, c.2 = 0
++  show ∀ τ ∈ tileShapes, (∃ c ∈ τ, c.1 = 0) ∧ ∃ c ∈ τ, c.2 = 0
+   decide
+ 
+ /-- A `5 × n` rectangle cannot be tiled. -/
+@@ -1158,33 +1402,80 @@
+ 
+ problem imo2004_p3 (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+     Tileable (rect m n) ↔ (m, n) ∈ answer := by
++  have h3_1 : Tileable (rect m n) → 3 ∣ m ∨ 3 ∣ n := by
++    intro h
++    exact three_dvd_of_tileable h
++  have h4_1 : Tileable (rect m n) → 4 ∣ m ∨ 4 ∣ n := by
++    intro h
++    exact four_dvd_of_tileable h
++  have h' : Tileable (rect m n) → m = 1 → Tileable (rect 1 n) := by
++    intro h hm1
++    rwa [hm1] at h
++  have s : Tileable (rect m n) → m ≠ 1 := by
++    intro h
++    intro hm1
++    exact not_tileable_of_n_le_two hn (by norm_num) (by norm_num) (tileable_transpose (h' h hm1))
++  have h'_1 : Tileable (rect m n) → m = 2 → Tileable (rect 2 n) := by
++    intro h hm2
++    rwa [hm2] at h
++  have s_1 : Tileable (rect m n) → m ≠ 2 := by
++    intro h
++    intro hm2
++    exact not_tileable_of_n_le_two hn (by norm_num) (by norm_num) (tileable_transpose (h'_1 h hm2))
++  have h'_2 : Tileable (rect m n) → m = 5 → Tileable (rect 5 n) := by
++    intro h hm5
++    rwa [hm5] at h
++  have s_2 : Tileable (rect m n) → m ≠ 5 := by
++    intro h
++    intro hm5
++    exact not_tileable_5 n hn (h'_2 h hm5)
++  have h'_3 : Tileable (rect m n) → n = 1 → Tileable (rect m 1) := by
++    intro h hn1
++    rwa [hn1] at h
++  have s_3 : Tileable (rect m n) → n ≠ 1 := by
++    intro h
++    intro hn1
++    exact not_tileable_of_n_le_two hm (by norm_num) (by norm_num) (h'_3 h hn1)
++  have h'_4 : Tileable (rect m n) → n = 2 → Tileable (rect m 2) := by
++    intro h hn2
++    rwa [hn2] at h
++  have s_4 : Tileable (rect m n) → n ≠ 2 := by
++    intro h
++    intro hn2
++    exact not_tileable_of_n_le_two hm (by norm_num) (by norm_num) (h'_4 h hn2)
++  have h'_5 : Tileable (rect m n) → n = 5 → Tileable (rect m 5) := by
++    intro h hn5
++    rwa [hn5] at h
++  have s_5 : Tileable (rect m n) → n ≠ 5 := by
++    intro h
++    intro hn5
++    exact not_tileable_5 m hm (tileable_transpose (h'_5 h hn5))
++  have s_6 : Tileable (rect m n) → (m, n) ∈ answer := by
++    intro h
++    show GoodRect m n
++    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, (h3_1 h), (h4_1 h)⟩
++    · exact (s h)
++    · exact (s_1 h)
++    · exact (s_2 h)
++    · exact (s_3 h)
++    · exact (s_4 h)
++    · exact (s_5 h)
++  have h'_6 : (m, n) ∈ answer → GoodRect m n := by
++    intro h
++    rwa [show (m, n) ∈ answer ↔ GoodRect m n from Iff.rfl] at h
++  have s_7 : m ≠ 1 → m ≠ 2 → m ≠ 5 → n ≠ 1 → n ≠ 2 → n ≠ 5 → 3 ∣ m ∨ 3 ∣ n → 4 ∣ m ∨ 4 ∣ n → Tileable (rect m n) := by
++    intro h1 h1' h1'' h2 h2' h2'' h3 h4
++    exact tileable_of_conditions ⟨h1, h1', h1''⟩ ⟨h2, h2', h2''⟩ h3 h4
++  have s_8 : GoodRect m n → Tileable (rect m n) := by
++    intro h
++    exact match h with | ⟨h1, h1', h1'', h2, h2', h2'', h3, h4⟩ => (s_7 h1 h1' h1'' h2 h2' h2'' h3 h4)
++  have s_9 : (m, n) ∈ answer → Tileable (rect m n) := by
++    intro h
++    exact (s_8 (h'_6 h))
++  show Tileable (rect m n) ↔ (m, n) ∈ answer
++  show Tileable (rect m n) ↔ (m, n) ∈ answer
+   constructor
+-  · intro h
+-    have h3 := three_dvd_of_tileable h
+-    have h4 := four_dvd_of_tileable h
+-    show GoodRect m n
+-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h3, h4⟩
+-    · intro hm1
+-      rw [hm1] at h
+-      exact not_tileable_of_n_le_two hn (by norm_num) (by norm_num) (tileable_transpose h)
+-    · intro hm2
+-      rw [hm2] at h
+-      exact not_tileable_of_n_le_two hn (by norm_num) (by norm_num) (tileable_transpose h)
+-    · intro hm5
+-      rw [hm5] at h
+-      exact not_tileable_5 n hn h
+-    · intro hn1
+-      rw [hn1] at h
+-      exact not_tileable_of_n_le_two hm (by norm_num) (by norm_num) h
+-    · intro hn2
+-      rw [hn2] at h
+-      exact not_tileable_of_n_le_two hm (by norm_num) (by norm_num) h
+-    · intro hn5
+-      rw [hn5] at h
+-      exact not_tileable_5 m hm (tileable_transpose h)
+-  · intro h
+-    rw [show (m, n) ∈ answer ↔ GoodRect m n from Iff.rfl] at h
+-    rcases h with ⟨h1, h1', h1'', h2, h2', h2'', h3, h4⟩
+-    exact tileable_of_conditions ⟨h1, h1', h1''⟩ ⟨h2, h2', h2''⟩ h3 h4
++  · exact s_6
++  · exact s_9
+ 
+ end Imo2004P3

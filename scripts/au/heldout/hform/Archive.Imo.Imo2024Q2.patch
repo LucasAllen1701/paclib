@@ -1,0 +1,203 @@
+--- a/Archive/Imo/Imo2024Q2.lean
++++ b/Archive/Imo/Imo2024Q2.lean
+@@ -34,6 +34,10 @@
+     (hd : (φ d : ℤ) ∣ (n : ℤ) - z) :
+     d ∣ a ^ n + b ↔ (((ZMod.unitOfCoprime _ ha) ^ z : (ZMod d)ˣ) : ZMod d) + b = 0 := by
+   rcases hd with ⟨k, hk⟩
++  have hk' : ↑n = ↑(φ d) * k + z := by
++    rwa [sub_eq_iff_eq_add] at hk
++  show d ∣ a ^ n + b ↔ (ZMod.unitOfCoprime a ha ^ z).val + b.cast = OfNat.ofNat 0
++  show d ∣ a ^ n + b ↔ (ZMod.unitOfCoprime a ha ^ z).val + b.cast = OfNat.ofNat 0
+   rw [← ZMod.natCast_eq_zero_iff]
+   convert! Iff.rfl
+   push_cast
+@@ -41,8 +45,7 @@
+   suffices (((ZMod.unitOfCoprime _ ha) ^ z : (ZMod d)ˣ) : ZMod d) =
+       (((ZMod.unitOfCoprime _ ha) ^ (n : ℤ) : (ZMod d)ˣ) : ZMod d) by
+     convert! this
+-  rw [sub_eq_iff_eq_add] at hk
+-  rw [hk, zpow_add, zpow_mul]
++  rw [hk', zpow_add, zpow_mul]
+   norm_cast
+   rw [ZMod.pow_totient, one_zpow, one_mul]
+ 
+@@ -76,24 +79,32 @@
+ lemma gcd_eq_g {n : ℕ} (hn : h.N ≤ n) : Nat.gcd (a ^ n + b) (b ^ n + a) = h.g := h.N_spec.2.2 n hn
+ 
+ protected lemma symm : Condition b a := by
++  show Condition b a
++  show Condition b a
+   refine ⟨h.b_pos, h.a_pos, h.g, h.N, h.g_pos, h.N_pos, fun n hn ↦ ?_⟩
+   rw [Nat.gcd_comm]
+   exact h.gcd_eq_g hn
+ 
+ lemma dvd_g_of_le_N_of_dvd {n : ℕ} (hn : h.N ≤ n) {d : ℕ} (hab : d ∣ a ^ n + b)
+     (hba : d ∣ b ^ n + a) : d ∣ h.g := by
++  show d ∣ h.g
++  show d ∣ h.g
+   rw [← h.gcd_eq_g hn, Nat.dvd_gcd_iff]
+   exact ⟨hab, hba⟩
+ 
+ end
+ 
+ lemma a_coprime_ab_add_one : a.Coprime (a * b + 1) := by
++  show a.Coprime (a * b + 1)
++  show a.Coprime (a * b + 1)
+   simp
+ 
+ /-- A sufficiently large value of n, congruent to `-1` mod `φ (a * b + 1)`. -/
+ noncomputable def large_n : ℕ := (max h.N h.symm.N + 1) * φ (a * b + 1) - 1
+ 
+ lemma symm_large_n : h.symm.large_n = h.large_n := by
++  show (Condition.symm h).large_n = h.large_n
++  show (Condition.symm h).large_n = h.large_n
+   simp_rw [large_n]
+   congr 2
+   · rw [max_comm]
+@@ -101,6 +112,8 @@
+ 
+ lemma N_le_large_n : h.N ≤ h.large_n := by
+   have hp : 0 < φ (a * b + 1) := Nat.totient_pos.2 (Nat.add_pos_right _ zero_lt_one)
++  show h.N ≤ h.large_n
++  show h.N ≤ h.large_n
+   rw [large_n, add_mul, one_mul, Nat.add_sub_assoc (Nat.one_le_of_lt hp)]
+   suffices h.N ≤ h.N * φ (a * b + 1) + (φ (a * b + 1) - 1) by
+     refine this.trans ?_
+@@ -109,12 +122,16 @@
+   exact Nat.le_add_right_of_le (Nat.le_mul_of_pos_right _ hp)
+ 
+ lemma dvd_large_n_sub_neg_one : (φ (a * b + 1) : ℤ) ∣ (h.large_n : ℤ) - (-1 : ℤ) := by
++  show (φ (a * b + OfNat.ofNat 1)).cast ∣ h.large_n.cast - -OfNat.ofNat 1
++  show (φ (a * b + OfNat.ofNat 1)).cast ∣ h.large_n.cast - -OfNat.ofNat 1
+   simp [large_n]
+ 
+ /-- A sufficiently large value of n, congruent to `0` mod `φ (a * b + 1)`. -/
+ noncomputable def large_n_0 : ℕ := (max h.N h.symm.N) * φ (a * b + 1)
+ 
+ lemma symm_large_n_0 : h.symm.large_n_0 = h.large_n_0 := by
++  show (Condition.symm h).large_n_0 = h.large_n_0
++  show (Condition.symm h).large_n_0 = h.large_n_0
+   simp_rw [large_n_0]
+   congr 1
+   · rw [max_comm]
+@@ -122,6 +139,8 @@
+ 
+ lemma N_le_large_n_0 : h.N ≤ h.large_n_0 := by
+   have hp : 0 < φ (a * b + 1) := Nat.totient_pos.2 (Nat.add_pos_right _ zero_lt_one)
++  show h.N ≤ h.large_n_0
++  show h.N ≤ h.large_n_0
+   rw [large_n_0]
+   suffices h.N ≤ h.N * φ (a * b + 1) by
+     refine this.trans ?_
+@@ -130,9 +149,13 @@
+   exact Nat.le_mul_of_pos_right _ hp
+ 
+ lemma dvd_large_n_0_sub_zero : (φ (a * b + 1) : ℤ) ∣ (h.large_n_0 : ℤ) - (0 : ℤ) := by
++  show ↑(φ (a * b + (1 : ℕ))) ∣ ↑h.large_n_0 - (0 : ℤ)
++  show ↑(φ (a * b + (1 : ℕ))) ∣ ↑h.large_n_0 - (0 : ℤ)
+   simp [large_n_0]
+ 
+ lemma ab_add_one_dvd_a_pow_large_n_add_b : a * b + 1 ∣ a ^ h.large_n + b := by
++  show a * b + 1 ∣ a ^ h.large_n + b
++  show a * b + 1 ∣ a ^ h.large_n + b
+   rw [dvd_pow_iff_of_dvd_sub a_coprime_ab_add_one h.dvd_large_n_sub_neg_one, zpow_neg, zpow_one]
+   suffices ((ZMod.unitOfCoprime _ a_coprime_ab_add_one : (ZMod (a * b + 1))ˣ) : ZMod (a * b + 1)) *
+     ((((ZMod.unitOfCoprime _ a_coprime_ab_add_one)⁻¹ : (ZMod (a * b + 1))ˣ) :
+@@ -146,6 +169,8 @@
+   exact add_comm _ _
+ 
+ lemma ab_add_one_dvd_b_pow_large_n_add_a : a * b + 1 ∣ b ^ h.large_n + a := by
++  show a * b + 1 ∣ b ^ h.large_n + a
++  show a * b + 1 ∣ b ^ h.large_n + a
+   convert! h.symm.ab_add_one_dvd_a_pow_large_n_add_b using 1
+   · rw [mul_comm]
+   · rw [h.symm_large_n]
+@@ -155,6 +180,8 @@
+     h.ab_add_one_dvd_b_pow_large_n_add_a
+ 
+ lemma ab_add_one_dvd_a_pow_large_n_0_add_b : a * b + 1 ∣ a ^ h.large_n_0 + b := by
++  show a * b + 1 ∣ a ^ h.large_n_0 + b
++  show a * b + 1 ∣ a ^ h.large_n_0 + b
+   refine h.ab_add_one_dvd_g.trans ?_
+   rw [← h.gcd_eq_g h.N_le_large_n_0]
+   exact Nat.gcd_dvd_left _ _
+@@ -162,23 +189,38 @@
+ include h
+ 
+ lemma ab_add_one_dvd_b_add_one : a * b + 1 ∣ b + 1 := by
+-  rw [add_comm b]
+-  suffices a * b + 1 ∣ a ^ h.large_n_0 + b by
+-    rw [dvd_pow_iff_of_dvd_sub a_coprime_ab_add_one h.dvd_large_n_0_sub_zero, zpow_zero] at this
++  have this' : a * b + (1 : ℕ) ∣ a ^ h.large_n_0 + b → ↑(1 : (ZMod (a * b + (1 : ℕ)))ˣ) + ↑b = (0 : ZMod (a * b + (1 : ℕ))) := by
++    intro this
++    rwa [dvd_pow_iff_of_dvd_sub a_coprime_ab_add_one h.dvd_large_n_0_sub_zero, zpow_zero] at this
++  have s : ↑(1 : (ZMod (a * b + (1 : ℕ)))ˣ) + ↑b = (0 : ZMod (a * b + (1 : ℕ))) → a * b + (1 : ℕ) ∣ (1 : ℕ) + b := by
++    intro this
+     rw [← ZMod.natCast_eq_zero_iff]
+     push_cast
+     norm_cast at this
++  show a * b + 1 ∣ b + 1
++  show a * b + 1 ∣ b + 1
++  rw [add_comm b]
++  suffices a * b + 1 ∣ a ^ h.large_n_0 + b by
++    exact (s (this' this))
+   exact h.ab_add_one_dvd_a_pow_large_n_0_add_b
+ 
+ lemma a_eq_one : a = 1 := by
+   have hle : a * b + 1 ≤ b + 1 := Nat.le_of_dvd (by lia) h.ab_add_one_dvd_b_add_one
+-  rw [add_le_add_iff_right] at hle
++  have hle'_1 : a * b ≤ b := by
++    rwa [add_le_add_iff_right] at hle
++  have hp_1 : 0 < a := by
++    exact h.a_pos
++  have s : a ≤ 1 → 0 < a → a = 1 := by
++    intro this hp
++    lia
++  have hle'_2 : a * b ≤ b → a * b ≤ 1 * b := by
++    intro hle
++    simpa using hle
++  show a = 1
++  show a = 1
+   suffices a ≤ 1 by
+-    have hp := h.a_pos
+-    lia
+-  have hle' : a * b ≤ 1 * b := by
+-    simpa using hle
+-  exact Nat.le_of_mul_le_mul_right hle' h.b_pos
++    exact (s this hp_1)
++  exact Nat.le_of_mul_le_mul_right (hle'_2 hle'_1) h.b_pos
+ 
+ lemma b_eq_one : b = 1 := h.symm.a_eq_one
+ 
+@@ -188,13 +230,27 @@
+ def solutionSet : Set (ℕ × ℕ) := {(1, 1)}
+ 
+ theorem result (a b : ℕ) : Condition a b ↔ (a, b) ∈ solutionSet := by
+-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+-  · simp only [solutionSet, Set.mem_singleton_iff, Prod.mk.injEq]
++  have s : Condition a b → (a, b) ∈ solutionSet := by
++    intro h
++    simp only [solutionSet, Set.mem_singleton_iff, Prod.mk.injEq]
+     exact ⟨h.a_eq_one, h.b_eq_one⟩
+-  · simp only [solutionSet, Set.mem_singleton_iff, Prod.mk.injEq] at h
+-    rcases h with ⟨rfl, rfl⟩
++  have h' : (a, b) ∈ solutionSet → a = 1 ∧ b = 1 := by
++    intro h
++    simpa only [solutionSet, Set.mem_singleton_iff, Prod.mk.injEq] using h
++  have s_1 : Condition 1 1 := by
+     rw [Condition]
+     refine ⟨by decide, by decide, 2, 1, ?_⟩
+     simp
++  have s_2 : a = 1 ∧ b = 1 → Condition a b := by
++    intro h
++    exact match a, b, h with | _, _, ⟨rfl, rfl⟩ => s_1
++  have s_3 : (a, b) ∈ solutionSet → Condition a b := by
++    intro h
++    exact (s_2 (h' h))
++  show Condition a b ↔ (a, b) ∈ solutionSet
++  show Condition a b ↔ (a, b) ∈ solutionSet
++  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
++  · exact (s h)
++  · exact (s_3 h)
+ 
+ end Imo2024Q2

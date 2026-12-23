@@ -1,0 +1,1041 @@
+--- a/Compfiles/Imo2023P3.lean
++++ b/Compfiles/Imo2023P3.lean
+@@ -51,62 +51,89 @@
+   monic_prod_of_monic _ _ fun _ _ => monic_X_add_C _
+ 
+ lemma apPoly_natDegree (k d : ℕ) : (apPoly k d).natDegree = k := by
++  show (apPoly k d).natDegree = k
++  show (apPoly k d).natDegree = k
+   rw [apPoly, natDegree_prod_of_monic _ _ (fun _ _ => monic_X_add_C _)]
+   simp only [natDegree_X_add_C, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+ 
+ lemma apPoly_degree (k d : ℕ) : (apPoly k d).degree = k := by
++  show (apPoly k d).degree = ↑k
++  show (apPoly k d).degree = ↑k
+   rw [degree_eq_natDegree (apPoly_monic k d).ne_zero, apPoly_natDegree k d]
+ 
+ lemma coeff_X_add_C_nonneg {c : ℤ} (hc : 0 ≤ c) (j : ℕ) :
+     0 ≤ (X + C c : ℤ[X]).coeff j := by
++  show 0 ≤ (X + C c).coeff j
++  show 0 ≤ (X + C c).coeff j
+   rw [coeff_add, coeff_X, coeff_C]
+   split_ifs with h1 h2 h2 <;> simp_all
+ 
+ /-- Coercion of a `ℕ+`-valued product to `ℤ`. -/
+ lemma pnat_prod_coe {ι : Type*} (s : Finset ι) (f : ι → ℕ+) :
+     ((∏ i ∈ s, f i : ℕ+) : ℤ) = ∏ i ∈ s, ((f i : ℕ+) : ℤ) := by
++  show Eq (α := ℤ) (↑↑(∏ i ∈ s, f i)) (∏ i ∈ s, ↑↑(f i))
++  show Eq (α := ℤ) (↑↑(∏ i ∈ s, f i)) (∏ i ∈ s, ↑↑(f i))
+   norm_cast
+ 
+ /-- For naturals, `x ^ k ≤ y ^ k` implies `x ≤ y`. -/
+ lemma le_of_pow_le {x y k : ℕ} (hk : 0 < k) (h : x ^ k ≤ y ^ k) : x ≤ y := by
++  have h''_1 : ¬x ≤ y → y < x := by
++    intro h'
++    exact lt_of_not_ge h'
++  have s : ¬x ≤ y → x ≤ y := by
++    intro h'
++    exact absurd h (not_le_of_gt (pow_lt_pow_left₀ (h''_1 h') (Nat.zero_le y) (Nat.pos_iff_ne_zero.1 hk)))
++  show x ≤ y
++  show x ≤ y
+   by_cases h' : x ≤ y
+   · exact h'
+-  · have h'' : y < x := lt_of_not_ge h'
+-    exact absurd h (not_le_of_gt (pow_lt_pow_left₀ h'' (Nat.zero_le y) (Nat.pos_iff_ne_zero.1 hk)))
++  · exact (s h')
+ 
+ /-- First two terms of the binomial expansion bound the power below. -/
+ lemma pow_ge_add_mul (x y n : ℕ) :
+     x ^ (n + 1) + (n + 1) * x ^ n * y ≤ (x + y) ^ (n + 1) := by
++  have e_1 : ∀ (n : ℕ), (x + y) ^ (n + 2) = (x + y) ^ (n + 1) * (x + y) := by
++    intro n
++    ring
++  have this_1 : ∀ (n : ℕ), (x ^ (n + 1) + (n + 1) * x ^ n * y) * (x + y) = x ^ (n + 2) + (n + 2) * x ^ (n + 1) * y + (n + 1) * x ^ n * y * y := by
++    intro n
++    ring
++  have s : ∀ (n : ℕ), x ^ (n + 1) + (n + 1) * x ^ n * y ≤ (x + y) ^ (n + 1) → x ^ (n + 1 + 1) + (n + 1 + 1) * x ^ (n + 1) * y ≤ (x + y) ^ (n + 1 + 1) := by
++    intro n ih
++    rw [(e_1 n)]
++    calc x ^ (n + 2) + (n + 2) * x ^ (n + 1) * y
++        ≤ (x ^ (n + 1) + (n + 1) * x ^ n * y) * (x + y) := by
++          rw [(this_1 n)]
++          exact Nat.le_add_right _ _
++      _ ≤ (x + y) ^ (n + 1) * (x + y) := by gcongr
++  show x ^ (n + 1) + (n + 1) * x ^ n * y ≤ (x + y) ^ (n + 1)
++  show x ^ (n + 1) + (n + 1) * x ^ n * y ≤ (x + y) ^ (n + 1)
+   induction n with
+   | zero => simp
+   | succ n ih =>
+-      have e : (x + y) ^ (n + 2) = (x + y) ^ (n + 1) * (x + y) := by ring
+-      rw [e]
+-      calc x ^ (n + 2) + (n + 2) * x ^ (n + 1) * y
+-          ≤ (x ^ (n + 1) + (n + 1) * x ^ n * y) * (x + y) := by
+-            have : (x ^ (n + 1) + (n + 1) * x ^ n * y) * (x + y) =
+-                x ^ (n + 2) + (n + 2) * x ^ (n + 1) * y + (n + 1) * x ^ n * y * y := by ring
+-            rw [this]
+-            exact Nat.le_add_right _ _
+-        _ ≤ (x + y) ^ (n + 1) * (x + y) := by gcongr
++      exact (s n ih)
+ 
+ /-- Expansion of `P.eval` for a monic `P` of degree `k`. -/
+ lemma eval_eq {k : ℕ} (_hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (x : ℤ) :
+     P.eval x = x ^ k + ∑ j ∈ Finset.range k, P.coeff j * x ^ j := by
+   have hnd : P.natDegree = k := natDegree_eq_of_degree_eq_some hdeg
++  have hlead_1 : P.coeff k = 1 := by
++    rw [← hnd]
++    exact hmon.leadingCoeff
++  show eval x P = x ^ k + ∑ j ∈ Finset.range k, P.coeff j * x ^ j
++  show eval x P = x ^ k + ∑ j ∈ Finset.range k, P.coeff j * x ^ j
+   conv_lhs => rw [eval_eq_sum_range, hnd]
+   rw [Finset.sum_range_succ]
+-  have hlead : P.coeff k = 1 := by
+-    rw [← hnd]
+-    exact hmon.leadingCoeff
+-  rw [hlead, one_mul, add_comm]
++  rw [hlead_1, one_mul, add_comm]
+ 
+ /-- `P.eval` is positive at positive integers. -/
+ lemma eval_pos {k : ℕ} (_hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+     {x : ℤ} (hx : 0 < x) :
+     0 < P.eval x := by
++  show 0 < eval x P
++  show 0 < eval x P
+   rw [eval_eq _hk hmon hdeg x]
+   apply add_pos_of_pos_of_nonneg (pow_pos hx k)
+   apply Finset.sum_nonneg
+@@ -118,13 +145,17 @@
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+     {x y : ℤ} (hx : 0 < x) (hxy : x < y) :
+     P.eval x < P.eval y := by
++  have s : ∑ j ∈ Finset.range k, P.coeff j * x ^ j ≤ ∑ j ∈ Finset.range k, P.coeff j * y ^ j := by
++    apply Finset.sum_le_sum
++    intro j hj
++    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le hxy.le j)
++      (hcoef j (Nat.le_of_lt (Finset.mem_range.1 hj)))
++  show eval x P < eval y P
++  show eval x P < eval y P
+   rw [eval_eq hk hmon hdeg x, eval_eq hk hmon hdeg y]
+   apply add_lt_add_of_lt_of_le
+   · exact pow_lt_pow_left₀ hxy hx.le (by lia)
+-  · apply Finset.sum_le_sum
+-    intro j hj
+-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le hxy.le j)
+-      (hcoef j (Nat.le_of_lt (Finset.mem_range.1 hj)))
++  · exact s
+ 
+ /-- The key recurrence obtained by dividing two consecutive instances of the
+ functional equation: `a_{n+k+1}·P(a_n) = a_{n+1}·P(a_{n+1})`. -/
+@@ -132,21 +163,29 @@
+     (hA : ∀ m : ℕ, P.eval (A m : ℤ) = ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ))
+     (m : ℕ) :
+     (A (m + 1 + k) : ℤ) * P.eval (A m : ℤ) = (A (m + 1) : ℤ) * P.eval (A (m + 1) : ℤ) := by
+-  rw [hA m, hA (m + 1)]
+   set f := fun i => (A (m + 1 + i) : ℤ) with hf
+-  have h1 : (∏ i ∈ Finset.range k, (A (m + 1 + 1 + i) : ℤ)) =
+-      ∏ i ∈ Finset.range k, f (i + 1) := by
++  have h1_1 : let f : ℕ → ℤ := fun i => ↑(A (m + 1 + i)); (f = fun i => ↑(A (m + 1 + i))) → ∏ i ∈ Finset.range k, ↑(A (m + 1 + 1 + i)) = ∏ i ∈ Finset.range k, f (i + 1) := by
++    intro f hf
+     refine Finset.prod_congr rfl fun i _ => ?_
+     rw [hf, Nat.add_right_comm, Nat.add_assoc]
+-  rw [h1]
+-  have h2 : (A (m + 1) : ℤ) = f 0 := by rw [hf]
+-  have h3 : (A (m + 1 + k) : ℤ) = f k := by rw [hf]
+-  rw [h2, h3]
+-  have e1 : f 0 * ∏ i ∈ Finset.range k, f (i + 1) = ∏ i ∈ Finset.range (k + 1), f i := by
++  have h2_1 : let f : ℕ → ℤ := fun i => ↑(A (m + 1 + i)); (f = fun i => ↑(A (m + 1 + i))) → ↑(A (m + 1)) = f 0 := by
++    intro f hf
++    rw [hf]
++  have h3_1 : let f : ℕ → ℤ := fun i => ↑(A (m + 1 + i)); (f = fun i => ↑(A (m + 1 + i))) → ↑(A (m + 1 + k)) = f k := by
++    intro f hf
++    rw [hf]
++  have e1_1 : let f : ℕ → ℤ := fun i => ↑(A (m + 1 + i)); f 0 * ∏ i ∈ Finset.range k, f (i + 1) = ∏ i ∈ Finset.range (k + 1), f i := by
++    intro f
+     rw [Finset.prod_range_succ', mul_comm]
+-  have e2 : f k * ∏ i ∈ Finset.range k, f i = ∏ i ∈ Finset.range (k + 1), f i := by
++  have e2_1 : let f : ℕ → ℤ := fun i => ↑(A (m + 1 + i)); f k * ∏ i ∈ Finset.range k, f i = ∏ i ∈ Finset.range (k + 1), f i := by
++    intro f
+     rw [Finset.prod_range_succ, mul_comm]
+-  rw [e1, e2]
++  show ↑(A (m + 1 + k)) * eval (↑(A m)) P = ↑(A (m + 1)) * eval (↑(A (m + 1))) P
++  show ↑(A (m + 1 + k)) * eval (↑(A m)) P = ↑(A (m + 1)) * eval (↑(A (m + 1))) P
++  rw [hA m, hA (m + 1)]
++  rw [(h1_1 hf)]
++  rw [(h2_1 hf), (h3_1 hf)]
++  rw [e1_1, e2_1]
+ 
+ /-- The sequence reindexed by `ℕ`: `seqA a m = a_{m+1}`. -/
+ def seqA (a : ℕ+ → ℕ+) (m : ℕ) : ℕ := (a ⟨m + 1, Nat.succ_pos m⟩).val
+@@ -159,8 +198,11 @@
+       ∏ i ∈ Finset.range k, a ⟨n + i + 1, Nat.succ_pos _⟩) (m : ℕ) :
+     P.eval (seqA a m : ℤ) = ∏ i ∈ Finset.range k, (seqA a (m + 1 + i) : ℤ) := by
+   have h := hP ⟨m + 1, Nat.succ_pos m⟩
+-  rw [pnat_prod_coe] at h
+-  exact h.trans (Finset.prod_congr rfl fun _ _ => rfl)
++  have h' : eval (a ⟨m + OfNat.ofNat 1, (by grind)⟩).val.cast P = ∏ i ∈ Finset.range k, (a ⟨PNat.val ⟨m + OfNat.ofNat 1, (by grind)⟩ + i + OfNat.ofNat 1, (by grind)⟩).val.cast := by
++    rwa [pnat_prod_coe] at h
++  show eval (↑(seqA a m)) P = ∏ i ∈ Finset.range k, ↑(seqA a (m + 1 + i))
++  show eval (↑(seqA a m)) P = ∏ i ∈ Finset.range k, ↑(seqA a (m + 1 + i))
++  exact h'.trans (Finset.prod_congr rfl fun _ _ => rfl)
+ 
+ /-- `Csum P k = Σ_{j<k} P.coeff j`, the total mass of the lower coefficients. -/
+ def Csum (P : Polynomial ℤ) (k : ℕ) : ℤ := ∑ j ∈ Finset.range k, P.coeff j
+@@ -173,6 +215,8 @@
+ lemma eval_lower {k : ℕ} (hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+     {x : ℤ} (hx : 1 ≤ x) : x ^ k ≤ P.eval x := by
++  show x ^ k ≤ eval x P
++  show x ^ k ≤ eval x P
+   rw [eval_eq hk hmon hdeg x]
+   apply le_add_of_nonneg_right
+   apply Finset.sum_nonneg
+@@ -183,25 +227,36 @@
+ lemma eval_upper {k : ℕ} (hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+     {x : ℤ} (hx : 1 ≤ x) : P.eval x ≤ x ^ k + Csum P k * x ^ (k - 1) := by
++  have hj'_1 : ∀ j ∈ Finset.range k, j ≤ k - 1 := by
++    intro j hj
++    exact Nat.le_pred_of_lt (Finset.mem_range.1 hj)
++  show eval x P ≤ x ^ k + Csum P k * x ^ (k - 1)
++  show eval x P ≤ x ^ k + Csum P k * x ^ (k - 1)
+   rw [eval_eq hk hmon hdeg x]
+   apply add_le_add_right
+   unfold Csum
+   rw [Finset.sum_mul]
+   apply Finset.sum_le_sum
+   intro j hj
+-  have hj' : j ≤ k - 1 := Nat.le_pred_of_lt (Finset.mem_range.1 hj)
+-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hx hj')
++  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hx (hj'_1 j hj))
+     (hcoef j (Nat.le_of_lt (Finset.mem_range.1 hj)))
+ 
+ /-- Chaining one-step inequalities over an interval. -/
+ lemma chain_le_nat {B : ℕ → ℕ} {a b : ℕ} (h : ∀ j, a ≤ j → j < b → B j ≤ B (j + 1)) :
+     ∀ {t}, a + t ≤ b → B a ≤ B (a + t) := by
+   intro t ht
++  have this_1 : ∀ (t : ℕ), a + (t + 1) ≤ b → B (a + t) ≤ B (a + t + 1) := by
++    intro t ht
++    exact h (a + t) (by lia) (by lia)
++  have s : ∀ (t : ℕ), (a + t ≤ b → B a ≤ B (a + t)) → a + (t + 1) ≤ b → B a ≤ B (a + (t + 1)) := by
++    intro t ih ht
++    exact (ih (by lia)).trans (this_1 t ht)
++  show B a ≤ B (a + t)
++  show B a ≤ B (a + t)
+   induction t with
+   | zero => simp
+   | succ t ih =>
+-      have := h (a + t) (by lia) (by lia)
+-      exact (ih (by lia)).trans this
++      exact (s t ih ht)
+ 
+ /-- The sequence is non-decreasing. Proof: among all descent indices `n`
+ (with `A (n+1) < A n`), take one with `A (n+1)` minimal; the key recurrence
+@@ -210,69 +265,144 @@
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+     {A : ℕ → ℕ} (hA : ∀ m, P.eval (A m : ℤ) = ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ))
+     (hpos : ∀ m, 0 < A m) : Monotone A := by
+-  apply monotone_nat_of_le_succ
+-  by_contra hnot
+-  push Not at hnot
++  have hnot' : (¬∀ (n : ℕ), A n ≤ A (n + 1)) → ∃ n, A (n + 1) < A n := by
++    intro hnot
++    push Not at hnot
++    exact hnot
+   set V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v} with hV
+-  have hVne : V.Nonempty := by
+-    obtain ⟨n, hn⟩ := hnot
++  have s : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n : ℕ), A (n + 1) < A n → V.Nonempty := by
++    intro V n hn
+     exact ⟨A (n + 1), n, hn, rfl⟩
+-  obtain ⟨n₀, hn₀, hv₀⟩ := Nat.sInf_mem hVne
+-  have hmin : ∀ n, A (n + 1) < A n → sInf V ≤ A (n + 1) := fun n hn =>
+-    Nat.sInf_le ⟨n, hn, rfl⟩
+-  have hestep : A (n₀ + k + 1) < A (n₀ + 1) := by
+-    have h1 : P.eval (A (n₀ + 1) : ℤ) < P.eval (A n₀ : ℤ) :=
+-      eval_strictMono hk hmon hdeg hcoef (by exact_mod_cast hpos (n₀ + 1))
++  have hVne_1 : (∃ n, A (n + 1) < A n) → let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; V.Nonempty := by
++    intro hnot V
++    exact match hnot with | ⟨n, hn⟩ => (s n hn)
++  have hmin_1 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1) := by
++    intro V
++    exact fun n hn =>
++      Nat.sInf_le ⟨n, hn, rfl⟩
++  have h1_1 : ∀ (n₀ : ℕ), A (n₀ + 1) < A n₀ → eval (↑(A (n₀ + 1))) P < eval (↑(A n₀)) P := by
++    intro n₀ hn₀
++    exact eval_strictMono hk hmon hdeg hcoef (by exact_mod_cast hpos (n₀ + 1))
+         (by exact_mod_cast hn₀)
+-    have h2 : (A (n₀ + 1) : ℤ) * P.eval (A (n₀ + 1) : ℤ) <
+-        (A (n₀ + 1) : ℤ) * P.eval (A n₀ : ℤ) :=
+-      mul_lt_mul_of_pos_left h1 (by exact_mod_cast hpos (n₀ + 1))
+-    have h3 := key_recurrence hA n₀
+-    rw [Nat.add_right_comm] at h3
+-    rw [← h3] at h2
+-    have h4 : (A (n₀ + k + 1) : ℤ) < (A (n₀ + 1) : ℤ) :=
+-      lt_of_mul_lt_mul_right h2 (le_of_lt (eval_pos hk hmon hdeg hcoef
++  have h2_1 : ∀ (n₀ : ℕ), eval (↑(A (n₀ + 1))) P < eval (↑(A n₀)) P → ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P := by
++    intro n₀ h1
++    exact mul_lt_mul_of_pos_left h1 (by exact_mod_cast hpos (n₀ + 1))
++  have h3_1 : ∀ (n₀ : ℕ), ↑(A (n₀ + 1 + k)) * eval (↑(A n₀)) P = ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P := by
++    intro n₀
++    exact key_recurrence hA n₀
++  have h3' : ∀ (n₀ : ℕ), ↑(A (n₀ + 1 + k)) * eval (↑(A n₀)) P = ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P → ↑(A (n₀ + k + 1)) * eval (↑(A n₀)) P = ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P := by
++    intro n₀ h3
++    rwa [Nat.add_right_comm] at h3
++  have h2' : ∀ (n₀ : ℕ), ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P → ↑(A (n₀ + k + 1)) * eval (↑(A n₀)) P = ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P → ↑(A (n₀ + k + 1)) * eval (↑(A n₀)) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P := by
++    intro n₀ h2 h3
++    rwa [← h3] at h2
++  have h4_1 : ∀ (n₀ : ℕ), ↑(A (n₀ + k + 1)) * eval (↑(A n₀)) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P → LT.lt (α := ℤ) ↑(A (n₀ + k + 1)) ↑(A (n₀ + 1)) := by
++    intro n₀ h2
++    exact lt_of_mul_lt_mul_right h2 (le_of_lt (eval_pos hk hmon hdeg hcoef
+         (by exact_mod_cast hpos n₀)))
+-    exact_mod_cast h4
+-  have key : ∀ t, t ≤ k → ∀ j, k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1) := by
++  have s_1 : ∀ (n₀ : ℕ), ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P → ↑(A (n₀ + 1 + k)) * eval (↑(A n₀)) P = ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P → A (n₀ + k + 1) < A (n₀ + 1) := by
++    intro n₀ h2 h3
++    exact_mod_cast (h4_1 n₀ (h2' n₀ h2 (h3' n₀ h3)))
++  have s_2 : ∀ (n₀ : ℕ), ↑(A (n₀ + 1)) * eval (↑(A (n₀ + 1))) P < ↑(A (n₀ + 1)) * eval (↑(A n₀)) P → A (n₀ + k + 1) < A (n₀ + 1) := by
++    intro n₀ h2
++    exact (s_1 n₀ h2 (h3_1 n₀))
++  have hestep_1 : ∀ (n₀ : ℕ), A (n₀ + 1) < A n₀ → A (n₀ + k + 1) < A (n₀ + 1) := by
++    intro n₀ hn₀
++    exact (s_2 n₀ (h2_1 n₀ (h1_1 n₀ hn₀)))
++  have hj_1 : ∀ (j : ℕ), k - 0 ≤ j → j ≤ k → j = k := by
++    intro j hj1 hj2
++    lia
++  have hlt'_1 : ∀ (n₀ : ℕ), ¬A (n₀ + k) ≤ A (n₀ + k + 1) → A (n₀ + k + 1) < A (n₀ + k) := by
++    intro n₀ hlt
++    exact Nat.lt_of_not_ge hlt
++  have hle_1 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → A (n₀ + k + 1) < A (n₀ + k) → sInf V ≤ A (n₀ + k + 1) := by
++    intro V n₀ hmin hlt'
++    exact hmin (n₀ + k) hlt'
++  have hle' : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → sInf V ≤ A (n₀ + k + 1) → A (n₀ + 1) ≤ A (n₀ + k + 1) := by
++    intro V n₀ hv₀ hle
++    rwa [← hv₀] at hle
++  have s_3 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → A (n₀ + k + 1) < A (n₀ + 1) → sInf V ≤ A (n₀ + k + 1) → False := by
++    intro V n₀ hv₀ hestep hle
++    exact absurd (hestep.trans_le (hle' n₀ hv₀ hle)) (lt_irrefl _)
++  have s_4 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → A (n₀ + k + 1) < A (n₀ + 1) → 0 ≤ k → ∀ (j : ℕ), k - 0 ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1) := by
++    intro V n₀ hv₀ hmin hestep
++    intro _ j hj1 hj2
++    rw [(hj_1 j hj1 hj2)]
++    by_contra hlt
++    exact (s_3 n₀ hv₀ hestep (hle_1 n₀ hmin (hlt'_1 n₀ hlt)))
++  have hlt'_2 : ∀ (n₀ t : ℕ), ¬A (n₀ + (k - (t + 1))) ≤ A (n₀ + (k - (t + 1)) + 1) → A (n₀ + (k - (t + 1)) + 1) < A (n₀ + (k - (t + 1))) := by
++    intro n₀ t hlt
++    exact Nat.lt_of_not_ge hlt
++  have hstep_1 : (∃ n, A (n + 1) < A n) → ∀ (n₀ t : ℕ), (t ≤ k → ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → t + 1 ≤ k → ∀ (j' : ℕ), k - (t + 1) + 1 ≤ j' → j' < k + 1 → A (n₀ + j') ≤ A (n₀ + j' + 1) := by
++    intro hnot n₀ t iht ht
++    intro j' hj'1 hj'2
++    exact iht (by lia) j' (by lia) (by lia)
++  have h_1 : ∀ (t : ℕ), t + 1 ≤ k → k - (t + 1) + 1 + (t + 1) = k + 1 := by
++    intro t ht
++    rw [Nat.add_right_comm, Nat.sub_add_cancel ht]
++  have hc_1 : ∀ (n₀ t : ℕ), (∀ (j' : ℕ), k - (t + 1) + 1 ≤ j' → j' < k + 1 → A (n₀ + j') ≤ A (n₀ + j' + 1)) → k - (t + 1) + 1 + (t + 1) = k + 1 → A (n₀ + (k - (t + 1) + 1)) ≤ A (n₀ + (k - (t + 1) + 1 + (t + 1))) := by
++    intro n₀ t hstep h
++    exact chain_le_nat hstep (t := t + 1) h.le
++  have s_5 : ∀ (n₀ t : ℕ), k - (t + 1) + 1 + (t + 1) = k + 1 → A (n₀ + (k - (t + 1) + 1)) ≤ A (n₀ + (k - (t + 1) + 1 + (t + 1))) → A (n₀ + (k - (t + 1)) + 1) ≤ A (n₀ + (k + 1)) := by
++    intro n₀ t h hc
++    rwa [h] at hc
++  have hge_1 : (∃ n, A (n + 1) < A n) → ∀ (n₀ t : ℕ), (t ≤ k → ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → t + 1 ≤ k → A (n₀ + (k - (t + 1)) + 1) ≤ A (n₀ + (k + 1)) := by
++    intro hnot n₀ t iht ht
++    exact (s_5 n₀ t (h_1 t ht) (hc_1 n₀ t (hstep_1 hnot n₀ t iht ht) (h_1 t ht)))
++  have hle_2 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → ∀ (t : ℕ), A (n₀ + (k - (t + 1)) + 1) < A (n₀ + (k - (t + 1))) → sInf V ≤ A (n₀ + (k - (t + 1)) + 1) := by
++    intro V n₀ hmin t hlt'
++    exact hmin (n₀ + (k - (t + 1))) hlt'
++  have hle'_1 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → ∀ (t : ℕ), sInf V ≤ A (n₀ + (k - (t + 1)) + 1) → A (n₀ + 1) ≤ A (n₀ + (k - (t + 1)) + 1) := by
++    intro V n₀ hv₀ t hle
++    rwa [← hv₀] at hle
++  have s_6 : let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → A (n₀ + k + 1) < A (n₀ + 1) → ∀ (t : ℕ), A (n₀ + (k - (t + 1)) + 1) ≤ A (n₀ + (k + 1)) → sInf V ≤ A (n₀ + (k - (t + 1)) + 1) → False := by
++    intro V n₀ hv₀ hestep t hge hle
++    exact absurd ((hge.trans_lt hestep).trans_le (hle'_1 n₀ hv₀ t hle)) (lt_irrefl _)
++  have s_7 : (∃ n, A (n + 1) < A n) → let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → A (n₀ + k + 1) < A (n₀ + 1) → ∀ (t : ℕ), (t ≤ k → ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → t + 1 ≤ k → A (n₀ + (k - (t + 1))) ≤ A (n₀ + (k - (t + 1)) + 1) := by
++    intro hnot V n₀ hv₀ hmin hestep t iht ht
++    by_contra hlt
++    exact (s_6 n₀ hv₀ hestep t (hge_1 hnot n₀ t iht ht) (hle_2 n₀ hmin t (hlt'_2 n₀ t hlt)))
++  have s_8 : (∃ n, A (n + 1) < A n) → let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → A (n₀ + k + 1) < A (n₀ + 1) → ∀ (t : ℕ), (t ≤ k → ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → t + 1 ≤ k → ∀ (j : ℕ), k - (t + 1) ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1) := by
++    intro hnot V n₀ hv₀ hmin hestep t iht
++    intro ht j hj1 hj2
++    rcases eq_or_lt_of_le hj1 with rfl | hj1'
++    · exact (s_7 hnot n₀ hv₀ hmin hestep t iht ht)
++    · exact iht (by lia) j (by lia) hj2
++  have key_1 : (∃ n, A (n + 1) < A n) → let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) = sInf V → (∀ (n : ℕ), A (n + 1) < A n → sInf V ≤ A (n + 1)) → A (n₀ + k + 1) < A (n₀ + 1) → ∀ t ≤ k, ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1) := by
++    intro hnot V n₀ hv₀ hmin hestep
+     intro t
+     induction t with
+     | zero =>
+-        intro _ j hj1 hj2
+-        have hj : j = k := by lia
+-        rw [hj]
+-        by_contra hlt
+-        have hlt' : A (n₀ + k + 1) < A (n₀ + k) := Nat.lt_of_not_ge hlt
+-        have hle := hmin (n₀ + k) hlt'
+-        rw [← hv₀] at hle
+-        exact absurd (hestep.trans_le hle) (lt_irrefl _)
++        exact (s_4 n₀ hv₀ hmin hestep)
+     | succ t iht =>
+-        intro ht j hj1 hj2
+-        rcases eq_or_lt_of_le hj1 with rfl | hj1'
+-        · by_contra hlt
+-          have hlt' : A (n₀ + (k - (t + 1)) + 1) < A (n₀ + (k - (t + 1))) :=
+-            Nat.lt_of_not_ge hlt
+-          have hge : A (n₀ + (k - (t + 1)) + 1) ≤ A (n₀ + (k + 1)) := by
+-            have hstep : ∀ j', (k - (t + 1)) + 1 ≤ j' → j' < k + 1 →
+-                A (n₀ + j') ≤ A (n₀ + j' + 1) := by
+-              intro j' hj'1 hj'2
+-              exact iht (by lia) j' (by lia) (by lia)
+-            have h : k - (t + 1) + 1 + (t + 1) = k + 1 := by
+-              rw [Nat.add_right_comm, Nat.sub_add_cancel ht]
+-            have hc := chain_le_nat hstep (t := t + 1) h.le
+-            rwa [h] at hc
+-          have hle := hmin (n₀ + (k - (t + 1))) hlt'
+-          rw [← hv₀] at hle
+-          exact absurd ((hge.trans_lt hestep).trans_le hle) (lt_irrefl _)
+-        · exact iht (by lia) j (by lia) hj2
+-  have hchain : A (n₀ + 1) ≤ A (n₀ + (k + 1)) := by
+-    have hstep : ∀ j, 1 ≤ j → j < k + 1 → A (n₀ + j) ≤ A (n₀ + j + 1) := by
+-      intro j hj1 hj2
+-      exact key k (le_refl k) j (by lia) (by lia)
+-    have hc := chain_le_nat hstep (t := k) (by lia)
++        exact (s_8 hnot n₀ hv₀ hmin hestep t iht)
++  have hstep_2 : ∀ (n₀ : ℕ), (∀ t ≤ k, ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → ∀ (j : ℕ), 1 ≤ j → j < k + 1 → A (n₀ + j) ≤ A (n₀ + j + 1) := by
++    intro n₀ key
++    intro j hj1 hj2
++    exact key k (le_refl k) j (by lia) (by lia)
++  have hc_2 : ∀ (n₀ : ℕ), (∀ (j : ℕ), 1 ≤ j → j < k + 1 → A (n₀ + j) ≤ A (n₀ + j + 1)) → A (n₀ + 1) ≤ A (n₀ + (1 + k)) := by
++    intro n₀ hstep
++    exact chain_le_nat hstep (t := k) (by lia)
++  have s_9 : ∀ (n₀ : ℕ), A (n₀ + 1) ≤ A (n₀ + (1 + k)) → A (n₀ + 1) ≤ A (n₀ + (k + 1)) := by
++    intro n₀ hc
+     rwa [add_comm 1] at hc
+-  rw [← add_assoc] at hchain
+-  exact absurd (hchain.trans_lt hestep) (lt_irrefl _)
++  have hchain_1 : ∀ (n₀ : ℕ), (∀ t ≤ k, ∀ (j : ℕ), k - t ≤ j → j ≤ k → A (n₀ + j) ≤ A (n₀ + j + 1)) → A (n₀ + 1) ≤ A (n₀ + (k + 1)) := by
++    intro n₀ key
++    exact (s_9 n₀ (hc_2 n₀ (hstep_2 n₀ key)))
++  have hchain' : ∀ (n₀ : ℕ), A (n₀ + 1) ≤ A (n₀ + (k + 1)) → A (n₀ + 1) ≤ A (n₀ + k + 1) := by
++    intro n₀ hchain
++    rwa [← add_assoc] at hchain
++  have s_10 : ∀ (n₀ : ℕ), A (n₀ + k + 1) < A (n₀ + 1) → A (n₀ + 1) ≤ A (n₀ + (k + 1)) → False := by
++    intro n₀ hestep hchain
++    exact absurd ((hchain' n₀ hchain).trans_lt hestep) (lt_irrefl _)
++  have s_11 : (∃ n, A (n + 1) < A n) → let V : Set ℕ := {v | ∃ n, A (n + 1) < A n ∧ A (n + 1) = v}; ∀ (n₀ : ℕ), A (n₀ + 1) < A n₀ → A (n₀ + 1) = sInf V → False := by
++    intro hnot V n₀ hn₀ hv₀
++    exact (s_10 n₀ (hestep_1 n₀ hn₀) (hchain_1 n₀ (key_1 hnot n₀ hv₀ hmin_1 (hestep_1 n₀ hn₀))))
++  show Monotone A
++  show Monotone A
++  apply monotone_nat_of_le_succ
++  by_contra hnot
++  exact match Nat.sInf_mem (hVne_1 (hnot' hnot)) with | ⟨n₀, hn₀, hv₀⟩ => (s_11 (hnot' hnot) n₀ hn₀ hv₀)
+ 
+ /-- Bounded consecutive differences: `A (m+1) ≤ A m + C` where `C = (Csum P k).toNat`. -/
+ lemma diff_le {k : ℕ} (hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+@@ -282,35 +412,45 @@
+     A (m + 1) ≤ A m + (Csum P k).toNat := by
+   set CN := (Csum P k).toNat with hCN
+   have hC : (CN : ℤ) = Csum P k := Int.toNat_of_nonneg (Csum_nonneg hcoef)
++  have e_1 : A (m + 1) ^ k = ∏ i ∈ Finset.range k, A (m + 1) := by
++    rw [Finset.prod_const, Finset.card_range]
+   have h1 : A (m + 1) ^ k ≤ ∏ i ∈ Finset.range k, A (m + 1 + i) := by
+-    have e : A (m + 1) ^ k = ∏ i ∈ Finset.range k, A (m + 1) := by
+-      rw [Finset.prod_const, Finset.card_range]
+-    rw [e]
++    rw [e_1]
+     apply Finset.prod_le_prod₀
+-    · intro i _; exact Nat.zero_le _
++    · intro i _
++      exact Nat.zero_le _
+     · intro i _
+       exact hmono (by lia)
+-  have h6 : (A m) ^ k + CN * (A m) ^ (k - 1) ≤ (A m + CN) ^ k := by
+-    have h7 := pow_ge_add_mul (A m) CN (k - 1)
+-    rw [Nat.sub_add_cancel (by lia)] at h7
++  have h7_1 : A m ^ (k - 1 + 1) + (k - 1 + 1) * A m ^ (k - 1) * CN ≤ (A m + CN) ^ (k - 1 + 1) := by
++    exact pow_ge_add_mul (A m) CN (k - 1)
++  have h7' : A m ^ (k - 1 + 1) + (k - 1 + 1) * A m ^ (k - 1) * CN ≤ (A m + CN) ^ (k - 1 + 1) → A m ^ k + k * A m ^ (k - 1) * CN ≤ (A m + CN) ^ k := by
++    intro h7
++    rwa [Nat.sub_add_cancel (by lia)] at h7
++  have s : A m ^ (k - 1 + 1) + (k - 1 + 1) * A m ^ (k - 1) * CN ≤ (A m + CN) ^ (k - 1 + 1) → A m ^ k + CN * A m ^ (k - 1) ≤ (A m + CN) ^ k := by
++    intro h7
+     calc (A m) ^ k + CN * (A m) ^ (k - 1)
+         ≤ (A m) ^ k + k * (A m) ^ (k - 1) * CN := by
+           apply Nat.add_le_add_left
+           nlinarith [hk, Nat.zero_le (CN * (A m) ^ (k - 1))]
+-      _ ≤ (A m + CN) ^ k := h7
++      _ ≤ (A m + CN) ^ k := (h7' h7)
++  have h6 : (A m) ^ k + CN * (A m) ^ (k - 1) ≤ (A m + CN) ^ k := by
++    exact (s h7_1)
++  have h3_1 : ↑(∏ i ∈ Finset.range k, A (m + 1 + i)) = eval (↑(A m)) P := by
++    push_cast
++    exact (hA m).symm
++  have h9_1 : LE.le (α := ℤ) ↑(∏ i ∈ Finset.range k, A (m + 1 + i)) ↑((A m + CN) ^ k) := by
++    rw [h3_1]
++    calc P.eval (A m : ℤ) ≤ (A m : ℤ) ^ k + Csum P k * (A m : ℤ) ^ (k - 1) :=
++          eval_upper hk hmon hdeg hcoef (by exact_mod_cast hpos m)
++      _ = (((A m) ^ k + CN * (A m) ^ (k - 1) : ℕ) : ℤ) := by
++          rw [← hC]
++          push_cast
++          ring
++      _ ≤ (((A m + CN) ^ k : ℕ) : ℤ) := by exact_mod_cast h6
+   have h8 : (∏ i ∈ Finset.range k, A (m + 1 + i)) ≤ (A m + CN) ^ k := by
+-    have h9 : ((∏ i ∈ Finset.range k, A (m + 1 + i) : ℕ) : ℤ) ≤
+-        (((A m + CN) ^ k : ℕ) : ℤ) := by
+-      have h3 : ((∏ i ∈ Finset.range k, A (m + 1 + i) : ℕ) : ℤ) = P.eval (A m : ℤ) := by
+-        push_cast
+-        exact (hA m).symm
+-      rw [h3]
+-      calc P.eval (A m : ℤ) ≤ (A m : ℤ) ^ k + Csum P k * (A m : ℤ) ^ (k - 1) :=
+-            eval_upper hk hmon hdeg hcoef (by exact_mod_cast hpos m)
+-        _ = (((A m) ^ k + CN * (A m) ^ (k - 1) : ℕ) : ℤ) := by
+-            rw [← hC]; push_cast; ring
+-        _ ≤ (((A m + CN) ^ k : ℕ) : ℤ) := by exact_mod_cast h6
+-    exact_mod_cast h9
++    exact_mod_cast h9_1
++  show A (m + 1) ≤ A m + CN
++  show A (m + 1) ≤ A m + CN
+   exact le_of_pow_le (by lia : 0 < k) (h1.trans h8)
+ 
+ /-- The shifts `A (m+i) - A m` lie in `[0, i·C]`. -/
+@@ -345,11 +485,15 @@
+ 
+ lemma natDegree_prod_linear {σ : ℕ → ℤ} (s : Finset ℕ) :
+     (∏ i ∈ s, (X + C (σ i))).natDegree = s.card := by
++  show (∏ i ∈ s, (X + C (σ i))).natDegree = s.card
++  show (∏ i ∈ s, (X + C (σ i))).natDegree = s.card
+   rw [natDegree_prod_of_monic _ _ (fun _ _ => monic_X_add_C _)]
+   simp only [natDegree_X_add_C, Finset.sum_const, smul_eq_mul, mul_one]
+ 
+ lemma degree_prod_linear {σ : ℕ → ℤ} (s : Finset ℕ) :
+     (∏ i ∈ s, (X + C (σ i))).degree = (s.card : WithBot ℕ) := by
++  show (∏ i ∈ s, (X + C (σ i))).degree = ↑s.card
++  show (∏ i ∈ s, (X + C (σ i))).degree = ↑s.card
+   rw [degree_eq_natDegree (monic_prod_linear (σ := σ) s).ne_zero, natDegree_prod_linear]
+ 
+ /-- Coefficients of a product of linear factors `X + C σᵢ` are bounded by
+@@ -394,29 +538,31 @@
+ lemma Fpoly_eval {k : ℕ} {P : Polynomial ℤ} {A : ℕ → ℕ}
+     (hA : ∀ m, P.eval (A m : ℤ) = ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ))
+     (m : ℕ) : (Fpoly P A k m).eval (A m : ℤ) = 0 := by
+-  rw [Fpoly, eval_sub, eval_prod]
+-  have h : ∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m)).eval (A m : ℤ) =
+-      ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ) := by
++  have h_1 : Eq (α := ℤ) (∏ i ∈ Finset.range k, eval (↑(A m)) (HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C (HSub.hSub (α := ℤ) ↑(A (m + 1 + i)) ↑(A m)) : ℤ[X]))) (∏ i ∈ Finset.range k, ↑(A (m + 1 + i))) := by
+     apply Finset.prod_congr rfl
+     intro i _
+     rw [eval_add, eval_X, eval_C]
+     ring
+-  rw [h, hA m, sub_self]
++  show eval (↑(A m)) (Fpoly P A k m) = 0
++  show eval (↑(A m)) (Fpoly P A k m) = 0
++  rw [Fpoly, eval_sub, eval_prod]
++  rw [h_1, hA m, sub_self]
+ 
+ lemma Fpoly_degree_lt {k : ℕ} (_hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (A : ℕ → ℕ) (m : ℕ) :
+     (Fpoly P A k m).degree < k := by
+-  have h1 : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).degree =
+-      P.degree := by
++  have h1 : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).degree = P.degree := by
+     rw [degree_prod_linear, hdeg, Finset.card_range]
+   have h2 : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))) ≠ 0 :=
+     (monic_prod_linear _).ne_zero
+-  have h3 : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).leadingCoeff =
+-      P.leadingCoeff := by
++  have h3 : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).leadingCoeff = P.leadingCoeff := by
+     rw [(monic_prod_linear _).leadingCoeff, hmon.leadingCoeff]
+   have h4 := degree_sub_lt_left h1 h2 h3
+-  rw [degree_prod_linear, Finset.card_range] at h4
+-  exact h4
++  have h4' : (∏ i ∈ Finset.range k, (X + DFunLike.coe C ((A (m + OfNat.ofNat 1 + i)).cast - (A m).cast)) - P).degree < k.cast := by
++    rwa [degree_prod_linear, Finset.card_range] at h4
++  show (Fpoly P A k m).degree < ↑k
++  show (Fpoly P A k m).degree < ↑k
++  exact h4'
+ 
+ lemma Fpoly_coeff_bound {k : ℕ} (hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+@@ -424,19 +570,33 @@
+     (hpos : ∀ m, 0 < A m) (hmono : Monotone A) (m j : ℕ) :
+     |(Fpoly P A k m).coeff j| ≤ (1 + k * Csum P k) ^ k + Csum P k := by
+   have hC0 := Csum_nonneg hcoef
+-  by_cases hj : j < k
+-  · have hcb : |(∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).coeff j| ≤
+-        (1 + k * Csum P k) ^ (Finset.range k).card := by
+-      apply coeff_prod_linear_bound (by positivity) _ (Finset.range k) _ j
+-      intro i hi
+-      have hb := shift_bounds hk hmon hdeg hcoef hA hpos hmono m (1 + i)
+-      rw [← add_assoc] at hb
+-      rw [abs_of_nonneg hb.1]
+-      calc (A (m + 1 + i) : ℤ) - A m ≤ (1 + i) * Csum P k := hb.2
+-        _ ≤ k * Csum P k := by
+-            have hi' : i < k := Finset.mem_range.1 hi
+-            exact mul_le_mul_of_nonneg_right (by lia) hC0
+-    rw [Finset.card_range] at hcb
++  have hb_1 : ∀ (i : ℕ), 0 ≤ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ∧ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ≤ ↑(1 + i) * Csum P k := by
++    intro i
++    exact shift_bounds hk hmon hdeg hcoef hA hpos hmono m (1 + i)
++  have hb' : ∀ (i : ℕ), 0 ≤ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ∧ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ≤ ↑(1 + i) * Csum P k → 0 ≤ HSub.hSub (α := ℤ) ↑(A (m + 1 + i)) ↑(A m) ∧ HSub.hSub (α := ℤ) ↑(A (m + 1 + i)) ↑(A m) ≤ ↑(1 + i) * Csum P k := by
++    intro i hb
++    rwa [← add_assoc] at hb
++  have hi'_1 : ∀ i ∈ Finset.range k, i < k := by
++    intro i hi
++    exact Finset.mem_range.1 hi
++  have s : ∀ i < k, (1 + ↑i) * Csum P k ≤ ↑k * Csum P k := by
++    intro i hi'
++    exact mul_le_mul_of_nonneg_right (by lia) hC0
++  have s_1 : ∀ i ∈ Finset.range k, 0 ≤ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ∧ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ≤ ↑(1 + i) * Csum P k → |HSub.hSub (α := ℤ) ↑(A (m + 1 + i)) ↑(A m)| ≤ ↑k * Csum P k := by
++    intro i hi hb
++    rw [abs_of_nonneg (hb' i hb).1]
++    calc (A (m + 1 + i) : ℤ) - A m ≤ (1 + i) * Csum P k := (hb' i hb).2
++      _ ≤ k * Csum P k := by
++          exact (s i (hi'_1 i hi))
++  have hcb_1 : |DFunLike.coe (∏ i ∈ Finset.range k, (X + DFunLike.coe C ((A (m + OfNat.ofNat 1 + i)).cast - (A m).cast))).coeff j| ≤ (OfNat.ofNat 1 + k.cast * Csum P k) ^ (Finset.range k).card := by
++    apply coeff_prod_linear_bound (by positivity) _ (Finset.range k) _ j
++    intro i hi
++    exact (s_1 i hi (hb_1 i))
++  have hcb' : |DFunLike.coe (∏ i ∈ Finset.range k, (X + DFunLike.coe C ((A (m + OfNat.ofNat 1 + i)).cast - (A m).cast))).coeff j| ≤ (OfNat.ofNat 1 + k.cast * Csum P k) ^ (Finset.range k).card → |DFunLike.coe (∏ i ∈ Finset.range k, (X + DFunLike.coe C ((A (m + OfNat.ofNat 1 + i)).cast - (A m).cast))).coeff j| ≤ (OfNat.ofNat 1 + k.cast * Csum P k) ^ k := by
++    intro hcb
++    rwa [Finset.card_range] at hcb
++  have s_2 : j < k → |DFunLike.coe (∏ i ∈ Finset.range k, (X + DFunLike.coe C ((A (m + OfNat.ofNat 1 + i)).cast - (A m).cast))).coeff j| ≤ (OfNat.ofNat 1 + k.cast * Csum P k) ^ (Finset.range k).card → |DFunLike.coe (Fpoly P A k m).coeff j| ≤ (OfNat.ofNat 1 + k.cast * Csum P k) ^ k + Csum P k := by
++    intro hj hcb
+     rw [Fpoly, coeff_sub]
+     calc |(∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).coeff j - P.coeff j|
+         = |(∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).coeff j + (-(P.coeff j))| := by
+@@ -446,80 +606,137 @@
+       _ = |(∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))).coeff j| +
+           |P.coeff j| := by rw [abs_neg]
+       _ ≤ (1 + k * Csum P k) ^ k + Csum P k := by
+-          apply add_le_add hcb _
++          apply add_le_add (hcb' hcb) _
+           rw [abs_of_nonneg (hcoef j (by lia))]
+           exact Finset.single_le_sum
+             (fun i hi => hcoef i (Nat.le_of_lt (Finset.mem_range.1 hi)))
+             (Finset.mem_range.2 hj)
+-  · have h0 : (Fpoly P A k m).coeff j = 0 := by
+-      apply coeff_eq_zero_of_degree_lt
+-      exact lt_of_lt_of_le (Fpoly_degree_lt hk hmon hdeg A m) (by exact_mod_cast le_of_not_gt hj)
+-    rw [h0, abs_zero]
++  have s_3 : j < k → |(Fpoly P A k m).coeff j| ≤ (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    intro hj
++    exact (s_2 hj hcb_1)
++  have h0_1 : ¬j < k → (Fpoly P A k m).coeff j = 0 := by
++    intro hj
++    apply coeff_eq_zero_of_degree_lt
++    exact lt_of_lt_of_le (Fpoly_degree_lt hk hmon hdeg A m) (by exact_mod_cast le_of_not_gt hj)
++  have s_4 : ¬j < k → |(Fpoly P A k m).coeff j| ≤ (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    intro hj
++    rw [(h0_1 hj), abs_zero]
+     positivity
++  show |(Fpoly P A k m).coeff j| ≤ (1 + ↑k * Csum P k) ^ k + Csum P k
++  show |(Fpoly P A k m).coeff j| ≤ (1 + ↑k * Csum P k) ^ k + Csum P k
++  by_cases hj : j < k
++  · exact (s_3 hj)
++  · exact (s_4 hj)
+ 
+ /-- An integer root `x ≥ 1` of a nonzero integer polynomial is bounded by
+ `natDegree × (coefficient bound)`. -/
+ lemma root_bound {F : Polynomial ℤ} {B : ℤ} (hF : F ≠ 0) (hB : ∀ j, |F.coeff j| ≤ B)
+     {x : ℤ} (hx : 1 ≤ x) (hFx : F.eval x = 0) : x ≤ F.natDegree * B := by
+   have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB 0)
++  have h1_1 : eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i := by
++    exact eval_eq_sum_range x
++  have h1' : F.natDegree = 0 → eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i → 0 = F.coeff 0 * x ^ 0 := by
++    intro hn h1
++    rwa [hFx, hn, Finset.sum_range_one] at h1
++  have h1'_1 : 0 = F.coeff 0 * x ^ 0 → 0 = F.coeff 0 := by
++    intro h1
++    simpa using h1
++  have h2_1 : F.coeff F.natDegree ≠ 0 := by
++    exact Polynomial.leadingCoeff_ne_zero.2 hF
++  have s : F.natDegree = 0 → F.coeff F.natDegree ≠ 0 → F.coeff 0 ≠ 0 := by
++    intro hn h2
++    rwa [hn] at h2
++  have hne_1 : F.natDegree = 0 → F.coeff 0 ≠ 0 := by
++    intro hn
++    exact (s hn h2_1)
++  have s_1 : F.natDegree = 0 → 0 = F.coeff 0 * x ^ 0 → x ≤ ↑F.natDegree * B := by
++    intro hn h1
++    exact absurd (h1'_1 h1).symm (hne_1 hn)
++  have s_2 : F.natDegree = 0 → eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i → x ≤ ↑F.natDegree * B := by
++    intro hn h1
++    exact (s_1 hn (h1' hn h1))
++  have s_3 : F.natDegree = 0 → x ≤ ↑F.natDegree * B := by
++    intro hn
++    exact (s_2 hn h1_1)
++  have hn'_1 : ¬F.natDegree = 0 → 0 < F.natDegree := by
++    intro hn
++    exact Nat.pos_of_ne_zero hn
++  have h1_2 : eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i := by
++    exact eval_eq_sum_range x
++  have h1'_2 : eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i → 0 = ∑ x_1 ∈ Finset.range F.natDegree, F.coeff x_1 * x ^ x_1 + F.coeff F.natDegree * x ^ F.natDegree := by
++    intro h1
++    rwa [hFx, Finset.sum_range_succ] at h1
++  have h2_2 : 0 = ∑ x_1 ∈ Finset.range F.natDegree, F.coeff x_1 * x ^ x_1 + F.coeff F.natDegree * x ^ F.natDegree → F.coeff F.natDegree * x ^ F.natDegree = -∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i := by
++    intro h1
++    linarith
++  have hi'_1 : ∀ i ∈ Finset.range F.natDegree, i ≤ F.natDegree - 1 := by
++    intro i hi
++    exact Nat.le_pred_of_lt (Finset.mem_range.1 hi)
++  have habs_1 : F.coeff F.natDegree * x ^ F.natDegree = -∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i → |F.coeff F.natDegree * x ^ F.natDegree| ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) := by
++    intro h2
++    rw [h2]
++    calc |(- ∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i)|
++        = |∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i| := abs_neg _
++      _ ≤ ∑ i ∈ Finset.range F.natDegree, |F.coeff i * x ^ i| :=
++          Finset.abs_sum_le_sum_abs _ _
++      _ = ∑ i ∈ Finset.range F.natDegree, |F.coeff i| * x ^ i := by
++          apply Finset.sum_congr rfl
++          intro i _
++          rw [abs_mul, abs_pow, abs_of_nonneg (by lia : 0 ≤ x)]
++      _ ≤ ∑ i ∈ Finset.range F.natDegree, B * x ^ (F.natDegree - 1) := by
++          apply Finset.sum_le_sum
++          intro i hi
++          calc |F.coeff i| * x ^ i ≤ B * x ^ i :=
++                mul_le_mul_of_nonneg_right (hB i) (pow_nonneg (by lia) i)
++            _ ≤ B * x ^ (F.natDegree - 1) :=
++                mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hx (hi'_1 i hi)) hB0
++      _ = B * F.natDegree * x ^ (F.natDegree - 1) := by
++          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
++          ring
++  have e_1 : |F.coeff F.natDegree * x ^ F.natDegree| = |F.coeff F.natDegree| * x ^ F.natDegree := by
++    rw [abs_mul, abs_pow, abs_of_nonneg (by lia : 0 ≤ x)]
++  have h4_1 : |F.coeff F.natDegree * x ^ F.natDegree| ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) → |F.coeff F.natDegree| * x ^ F.natDegree ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) := by
++    intro habs
++    rw [← e_1]
++    exact habs
++  have hbn_1 : 1 ≤ |F.coeff F.natDegree| := by
++    exact Int.one_le_abs (Polynomial.leadingCoeff_ne_zero.2 hF)
++  have h5_1 : |F.coeff F.natDegree| * x ^ F.natDegree ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) → 1 ≤ |F.coeff F.natDegree| → x ^ F.natDegree ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) := by
++    intro h4 hbn
++    calc x ^ F.natDegree = 1 * x ^ F.natDegree := by ring
++      _ ≤ |F.coeff F.natDegree| * x ^ F.natDegree :=
++          mul_le_mul_of_nonneg_right hbn (pow_nonneg (by lia) _)
++      _ ≤ B * F.natDegree * x ^ (F.natDegree - 1) := h4
++  have h6_1 : 0 < F.natDegree → x ^ F.natDegree = x * x ^ (F.natDegree - 1) := by
++    intro hn'
++    rw [← pow_succ', Nat.sub_add_cancel (by lia)]
++  have h5' : x ^ F.natDegree ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) → x ^ F.natDegree = x * x ^ (F.natDegree - 1) → x * x ^ (F.natDegree - 1) ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) := by
++    intro h5 h6
++    rwa [h6] at h5
++  have h7_1 : x * x ^ (F.natDegree - 1) ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) → x ≤ B * ↑F.natDegree := by
++    intro h5
++    exact le_of_mul_le_mul_right h5 (pow_pos (by lia : 0 < x) _)
++  have s_4 : 0 < F.natDegree → x ^ F.natDegree ≤ B * ↑F.natDegree * x ^ (F.natDegree - 1) → x ≤ ↑F.natDegree * B := by
++    intro hn' h5
++    rw [mul_comm]
++    exact (h7_1 (h5' h5 (h6_1 hn')))
++  have s_5 : 0 < F.natDegree → 0 = ∑ x_1 ∈ Finset.range F.natDegree, F.coeff x_1 * x ^ x_1 + F.coeff F.natDegree * x ^ F.natDegree → x ≤ ↑F.natDegree * B := by
++    intro hn' h1
++    exact (s_4 hn' (h5_1 (h4_1 (habs_1 (h2_2 h1))) hbn_1))
++  have s_6 : 0 < F.natDegree → eval x F = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i → x ≤ ↑F.natDegree * B := by
++    intro hn' h1
++    exact (s_5 hn' (h1'_2 h1))
++  have s_7 : 0 < F.natDegree → x ≤ ↑F.natDegree * B := by
++    intro hn'
++    exact (s_6 hn' h1_2)
++  have s_8 : ¬F.natDegree = 0 → x ≤ ↑F.natDegree * B := by
++    intro hn
++    exact (s_7 (hn'_1 hn))
++  show x ≤ ↑F.natDegree * B
++  show x ≤ ↑F.natDegree * B
+   by_cases hn : F.natDegree = 0
+-  · have h1 : F.eval x = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i :=
+-      eval_eq_sum_range x
+-    rw [hFx, hn, Finset.sum_range_one] at h1
+-    simp at h1
+-    have hne : F.coeff 0 ≠ 0 := by
+-      have h2 : F.coeff F.natDegree ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hF
+-      rwa [hn] at h2
+-    exact absurd h1.symm hne
+-  · have hn' : 0 < F.natDegree := Nat.pos_of_ne_zero hn
+-    have h1 : F.eval x = ∑ i ∈ Finset.range (F.natDegree + 1), F.coeff i * x ^ i :=
+-      eval_eq_sum_range x
+-    rw [hFx, Finset.sum_range_succ] at h1
+-    have h2 : F.coeff F.natDegree * x ^ F.natDegree =
+-        - ∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i := by linarith
+-    have habs : |F.coeff F.natDegree * x ^ F.natDegree| ≤
+-        B * F.natDegree * x ^ (F.natDegree - 1) := by
+-      rw [h2]
+-      calc |(- ∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i)|
+-          = |∑ i ∈ Finset.range F.natDegree, F.coeff i * x ^ i| := abs_neg _
+-        _ ≤ ∑ i ∈ Finset.range F.natDegree, |F.coeff i * x ^ i| :=
+-            Finset.abs_sum_le_sum_abs _ _
+-        _ = ∑ i ∈ Finset.range F.natDegree, |F.coeff i| * x ^ i := by
+-            apply Finset.sum_congr rfl
+-            intro i _
+-            rw [abs_mul, abs_pow, abs_of_nonneg (by lia : 0 ≤ x)]
+-        _ ≤ ∑ i ∈ Finset.range F.natDegree, B * x ^ (F.natDegree - 1) := by
+-            apply Finset.sum_le_sum
+-            intro i hi
+-            have hi' : i ≤ F.natDegree - 1 := Nat.le_pred_of_lt (Finset.mem_range.1 hi)
+-            calc |F.coeff i| * x ^ i ≤ B * x ^ i :=
+-                  mul_le_mul_of_nonneg_right (hB i) (pow_nonneg (by lia) i)
+-              _ ≤ B * x ^ (F.natDegree - 1) :=
+-                  mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hx hi') hB0
+-        _ = B * F.natDegree * x ^ (F.natDegree - 1) := by
+-            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+-            ring
+-    have h4 : |F.coeff F.natDegree| * x ^ F.natDegree ≤
+-        B * F.natDegree * x ^ (F.natDegree - 1) := by
+-      have e : |F.coeff F.natDegree * x ^ F.natDegree| =
+-          |F.coeff F.natDegree| * x ^ F.natDegree := by
+-        rw [abs_mul, abs_pow, abs_of_nonneg (by lia : 0 ≤ x)]
+-      rw [← e]
+-      exact habs
+-    have hbn : 1 ≤ |F.coeff F.natDegree| :=
+-      Int.one_le_abs (Polynomial.leadingCoeff_ne_zero.2 hF)
+-    have h5 : x ^ F.natDegree ≤ B * F.natDegree * x ^ (F.natDegree - 1) := by
+-      calc x ^ F.natDegree = 1 * x ^ F.natDegree := by ring
+-        _ ≤ |F.coeff F.natDegree| * x ^ F.natDegree :=
+-            mul_le_mul_of_nonneg_right hbn (pow_nonneg (by lia) _)
+-        _ ≤ B * F.natDegree * x ^ (F.natDegree - 1) := h4
+-    have h6 : x ^ F.natDegree = x * x ^ (F.natDegree - 1) := by
+-      rw [← pow_succ', Nat.sub_add_cancel (by lia)]
+-    rw [h6] at h5
+-    have h7 : x ≤ B * F.natDegree :=
+-      le_of_mul_le_mul_right h5 (pow_pos (by lia : 0 < x) _)
+-    rw [mul_comm]
+-    exact h7
++  · exact (s_3 hn)
++  · exact (s_8 hn)
+ 
+ /-- Once `A m` exceeds the root bound, `F_m` vanishes, and comparing the
+ `X ^ (k-1)`-coefficients yields the key relation
+@@ -531,42 +748,64 @@
+     {N₀ : ℕ} (hN₀ : ∀ m, m ≥ N₀ → (k * ((1 + k * Csum P k) ^ k + Csum P k) : ℤ) < A m)
+     (m : ℕ) (hm : m ≥ N₀) :
+     ∑ i ∈ Finset.range k, (A (m + 1 + i) : ℤ) = k * (A m : ℤ) + P.coeff (k - 1) := by
++  have hroot_1 : ¬Fpoly P A k m = 0 → ↑(A m) ≤ ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) := by
++    intro hF
++    exact root_bound hF (Fpoly_coeff_bound hk hmon hdeg hcoef hA hpos hmono m)
++      (by exact_mod_cast hpos m) (Fpoly_eval hA m)
++  have hdt_1 : ¬Fpoly P A k m = 0 → (Fpoly P A k m).natDegree < k := by
++    intro hF
++    rw [Polynomial.natDegree_lt_iff_degree_lt hF]
++    exact Fpoly_degree_lt hk hmon hdeg A m
++  have hC0_1 : 0 ≤ Csum P k := by
++    exact Csum_nonneg hcoef
++  have s : 0 ≤ Csum P k → 0 ≤ (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    intro hC0
++    positivity
++  have hB0_1 : 0 ≤ (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    exact (s hC0_1)
++  have hC0_2 : 0 ≤ Csum P k := by
++    exact Csum_nonneg hcoef
++  have s_1 : 0 ≤ Csum P k → 0 < (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    intro hC0
++    positivity
++  have hBpos_1 : 0 < (1 + ↑k * Csum P k) ^ k + Csum P k := by
++    exact (s_1 hC0_2)
++  have hle_1 : (Fpoly P A k m).natDegree < k → ↑(Fpoly P A k m).natDegree + (1 : ℤ) ≤ ↑k := by
++    intro hdt
++    exact_mod_cast hdt
++  have hle1_1 : (Fpoly P A k m).natDegree < k → 0 ≤ (1 + ↑k * Csum P k) ^ k + Csum P k → ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) ≤ (↑k - 1) * ((1 + ↑k * Csum P k) ^ k + Csum P k) := by
++    intro hdt hB0
++    apply mul_le_mul_of_nonneg_right _ hB0
++    linarith
++  have hlt2_1 : 0 < (1 + ↑k * Csum P k) ^ k + Csum P k → (↑k - 1) * ((1 + ↑k * Csum P k) ^ k + Csum P k) < ↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k) := by
++    intro hBpos
++    exact mul_lt_mul_of_pos_right (by lia) hBpos
++  have this_1 : ↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k) < ↑(A m) := by
++    exact hN₀ m hm
++  have s_2 : ↑(A m) ≤ ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) → 0 < (1 + ↑k * Csum P k) ^ k + Csum P k → ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) ≤ (↑k - 1) * ((1 + ↑k * Csum P k) ^ k + Csum P k) → ↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k) < ↑(A m) → False := by
++    intro hroot hBpos hle1 this
++    linarith [hroot]
++  have s_3 : ↑(A m) ≤ ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) → 0 < (1 + ↑k * Csum P k) ^ k + Csum P k → ↑(Fpoly P A k m).natDegree * ((1 + ↑k * Csum P k) ^ k + Csum P k) ≤ (↑k - 1) * ((1 + ↑k * Csum P k) ^ k + Csum P k) → False := by
++    intro hroot hBpos hle1
++    exact (s_2 hroot hBpos hle1 this_1)
+   have hF0 : Fpoly P A k m = 0 := by
+     by_contra hF
+-    have hroot := root_bound hF (Fpoly_coeff_bound hk hmon hdeg hcoef hA hpos hmono m)
+-      (by exact_mod_cast hpos m) (Fpoly_eval hA m)
+-    have hdt : (Fpoly P A k m).natDegree < k := by
+-      rw [Polynomial.natDegree_lt_iff_degree_lt hF]
+-      exact Fpoly_degree_lt hk hmon hdeg A m
+-    have hB0 : 0 ≤ (1 + k * Csum P k) ^ k + Csum P k := by
+-      have hC0 := Csum_nonneg hcoef
+-      positivity
+-    have hBpos : 0 < (1 + k * Csum P k) ^ k + Csum P k := by
+-      have hC0 := Csum_nonneg hcoef
+-      positivity
+-    have hle1 : ((Fpoly P A k m).natDegree : ℤ) * ((1 + k * Csum P k) ^ k + Csum P k) ≤
+-        ((k : ℤ) - 1) * ((1 + k * Csum P k) ^ k + Csum P k) := by
+-      apply mul_le_mul_of_nonneg_right _ hB0
+-      have hle : ((Fpoly P A k m).natDegree : ℤ) + 1 ≤ (k : ℤ) := by exact_mod_cast hdt
+-      linarith
+-    have hlt2 : ((k : ℤ) - 1) * ((1 + k * Csum P k) ^ k + Csum P k) <
+-        k * ((1 + k * Csum P k) ^ k + Csum P k) :=
+-      mul_lt_mul_of_pos_right (by lia) hBpos
+-    have := hN₀ m hm
+-    linarith [hroot]
++    exact (s_3 (hroot_1 hF) hBpos_1 (hle1_1 (hdt_1 hF) hB0_1))
+   have hprod : (∏ i ∈ Finset.range k, (X + C ((A (m + 1 + i) : ℤ) - A m))) = P :=
+     sub_eq_zero.1 hF0
+   have hcoeff : P.coeff (k - 1) = ∑ i ∈ Finset.range k, ((A (m + 1 + i) : ℤ) - A m) := by
+     conv_lhs => rw [← hprod]
+-    rw [Finset.prod_X_add_C_coeff (Finset.range k) _ (by rw [Finset.card_range]; exact Nat.sub_le _ _)]
++    rw [Finset.prod_X_add_C_coeff (Finset.range k) _ (by rw [Finset.card_range]
++                                                         exact Nat.sub_le _ _)]
+     rw [Finset.card_range, Nat.sub_sub_self (by lia), Finset.powersetCard_one,
+       Finset.sum_map]
+     exact Finset.sum_congr rfl fun i _ => by simp
+-  have hsum : ∑ i ∈ Finset.range k, ((A (m + 1 + i) : ℤ) - A m) =
+-      (∑ i ∈ Finset.range k, (A (m + 1 + i) : ℤ)) - k * (A m : ℤ) := by
++  have hsum : ∑ i ∈ Finset.range k, ((A (m + 1 + i) : ℤ) - A m) = (∑ i ∈ Finset.range k, (A (m + 1 + i) : ℤ)) - k * (A m : ℤ) := by
+     rw [Finset.sum_sub_distrib]
+     congr 1
+     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
++  show ∑ i ∈ Finset.range k, ↑(A (m + 1 + i)) = ↑k * ↑(A m) + P.coeff (k - 1)
++  show ∑ i ∈ Finset.range k, ↑(A (m + 1 + i)) = ↑k * ↑(A m) + P.coeff (k - 1)
+   linarith [hcoeff, hsum]
+ 
+ /-- The consecutive difference `Dif A j = A (j+1) - A j` as an integer. -/
+@@ -647,19 +886,30 @@
+ 
+ lemma apPoly_coeff_nonneg_aux (d : ℕ) (s : Finset ℕ) (n : ℕ) :
+     0 ≤ (∏ i ∈ s, (X + C ((i + 1) * d : ℤ))).coeff n := by
++  have s_1 : ∀ (n : ℕ), 0 ≤ (AddMonoidAlgebra.coeff (∏ i ∈ ∅, HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C ((↑i + 1) * ↑d) : ℤ[X]))) n := by
++    intro n
++    rw [Finset.prod_empty, coeff_one]
++    split_ifs <;> norm_num
++  have s_2 : ∀ (i : ℕ) (s : Finset ℕ), i ∉ s → (∀ (n : ℕ), 0 ≤ (AddMonoidAlgebra.coeff (∏ i ∈ s, HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C ((↑i + 1) * ↑d) : ℤ[X]))) n) → ∀ (n : ℕ), 0 ≤ (AddMonoidAlgebra.coeff (∏ i ∈ insert i s, HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C ((↑i + 1) * ↑d) : ℤ[X]))) n := by
++    intro i s hi ih n
++    rw [Finset.prod_insert hi, coeff_mul]
++    apply Finset.sum_nonneg
++    rintro ⟨j, l⟩ -
++    exact mul_nonneg (coeff_X_add_C_nonneg (Int.natCast_nonneg _) j) (ih l)
++  show 0 ≤ (AddMonoidAlgebra.coeff (∏ i ∈ s, HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C ((↑i + 1) * ↑d) : ℤ[X]))) n
++  show 0 ≤ (AddMonoidAlgebra.coeff (∏ i ∈ s, HAdd.hAdd (α := ℤ[X]) (β := ℤ[X]) X (C ((↑i + 1) * ↑d) : ℤ[X]))) n
+   induction s using Finset.induction generalizing n with
+-  | empty => rw [Finset.prod_empty, coeff_one]; split_ifs <;> norm_num
++  | empty => exact (s_1 n)
+   | insert i s hi ih =>
+-      rw [Finset.prod_insert hi, coeff_mul]
+-      apply Finset.sum_nonneg
+-      rintro ⟨j, l⟩ -
+-      exact mul_nonneg (coeff_X_add_C_nonneg (Int.natCast_nonneg _) j) (ih l)
++      exact (s_2 i s hi ih n)
+ 
+ lemma apPoly_coeff_nonneg (k d : ℕ) (n : ℕ) : 0 ≤ (apPoly k d).coeff n :=
+   apPoly_coeff_nonneg_aux d _ n
+ 
+ lemma apPoly_eval (k d : ℕ) (x : ℤ) :
+     (apPoly k d).eval x = ∏ i ∈ Finset.range k, (x + ((i + 1) * d : ℤ)) := by
++  show eval x (apPoly k d) = ∏ i ∈ Finset.range k, (x + (↑i + 1) * ↑d)
++  show eval x (apPoly k d) = ∏ i ∈ Finset.range k, (x + (↑i + 1) * ↑d)
+   rw [apPoly, eval_prod]
+   exact Finset.prod_congr rfl fun i _ => by rw [eval_add, eval_X, eval_C]
+ 
+@@ -936,20 +1186,42 @@
+     (hpos : ∀ m, 0 < A m) :
+     ∃ a₀ d : ℕ, ∀ m, A m = a₀ + d * m := by
+   have hmono := seq_monotone hk hmon hdeg hcoef hA hpos
++  have s : ∀ (B : ℕ), (∀ (m : ℕ), A m ≤ B) → ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m := by
++    intro B hB
++    exact backward_bounded hk hmon hdeg hcoef hA hpos hmono hB
++  have s_1 : (∃ B, ∀ (m : ℕ), A m ≤ B) → ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m := by
++    intro hbound
++    exact match hbound with | ⟨B, hB⟩ => (s B hB)
++  have hbound' : (¬∃ B, ∀ (m : ℕ), A m ≤ B) → ∀ (B : ℕ), ∃ m, B < A m := by
++    intro hbound
++    push Not at hbound
++    exact hbound
++  have hC0_1 : 0 ≤ Csum P k := by
++    exact Csum_nonneg hcoef
++  have h1_1 : ∀ (n₀ m : ℕ), m ≥ n₀ → A n₀ ≤ A m := by
++    intro n₀ m hm
++    exact hmono hm
++  have h2_1 : ∀ (n₀ : ℕ), (↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k)).toNat < A n₀ → ↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k) < ↑(A n₀) := by
++    intro n₀ hn₀
++    exact (Int.toNat_lt' (hpos n₀)).mp hn₀
++  have h5_1 : ∀ (n₀ m : ℕ), A n₀ ≤ A m → LE.le (α := ℤ) ↑(A n₀) ↑(A m) := by
++    intro n₀ m h1
++    exact_mod_cast h1
++  have hN₀_1 : ∀ (n₀ : ℕ), (↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k)).toNat < A n₀ → ∀ m ≥ n₀, ↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k) < ↑(A m) := by
++    intro n₀ hn₀
++    intro m hm
++    linarith [(h2_1 n₀ hn₀), (h5_1 n₀ m (h1_1 n₀ m hm))]
++  have s_2 : ∀ (n₀ : ℕ), (↑k * ((1 + ↑k * Csum P k) ^ k + Csum P k)).toNat < A n₀ → ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m := by
++    intro n₀ hn₀
++    exact backward_unbounded hk hmon hdeg hcoef hA hpos hmono (hN₀_1 n₀ hn₀)
++  have s_3 : (¬∃ B, ∀ (m : ℕ), A m ≤ B) → ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m := by
++    intro hbound
++    exact match (hbound' hbound) (k * ((1 + k * Csum P k) ^ k + Csum P k)).toNat with | ⟨n₀, hn₀⟩ => (s_2 n₀ hn₀)
++  show ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m
++  show ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m
+   by_cases hbound : ∃ B, ∀ m, A m ≤ B
+-  · obtain ⟨B, hB⟩ := hbound
+-    exact backward_bounded hk hmon hdeg hcoef hA hpos hmono hB
+-  · push Not at hbound
+-    have hC0 := Csum_nonneg hcoef
+-    obtain ⟨n₀, hn₀⟩ := hbound (k * ((1 + k * Csum P k) ^ k + Csum P k)).toNat
+-    have hN₀ : ∀ m, m ≥ n₀ → (k * ((1 + k * Csum P k) ^ k + Csum P k) : ℤ) < A m := by
+-      intro m hm
+-      have h1 : A n₀ ≤ A m := hmono hm
+-      have h2 : (k * ((1 + k * Csum P k) ^ k + Csum P k) : ℤ) < (A n₀ : ℤ) :=
+-        (Int.toNat_lt' (hpos n₀)).mp hn₀
+-      have h5 : (A n₀ : ℤ) ≤ (A m : ℤ) := by exact_mod_cast h1
+-      linarith [h2, h5]
+-    exact backward_unbounded hk hmon hdeg hcoef hA hpos hmono hN₀
++  · exact (s_1 hbound)
++  · exact (s_3 hbound)
+ 
+ snip end
+ 
+@@ -960,27 +1232,44 @@
+       ∀ n : ℕ+,
+         P.eval ((a n) : ℤ) =
+         ∏ i ∈ Finset.range k, a ⟨n + i + 1, Nat.succ_pos _⟩) := by
+-  constructor
+-  · rintro ⟨a₀, d, hd⟩
++  have h2_1 : ∀ (a₀ d : ℕ), (∀ (m : ℕ), ↑(a (⟨m + 1, Nat.succ_pos m⟩ : { n : ℕ // 0 < n })) = a₀ + d * m) → ∀ (m : ℕ), Eq (α := ℤ) ↑↑(a ⟨m + 1, Nat.succ_pos m⟩) ↑(a₀ + d * m) := by
++    intro a₀ d hd
++    exact fun m => by exact_mod_cast hd m
++  have h_1 : ∀ (a₀ d : ℕ) (n : ℕ+), (∀ (m : ℕ), Eq (α := ℤ) ↑↑(a ⟨m + 1, Nat.succ_pos m⟩) ↑(a₀ + d * m)) → Eq (α := ℤ) ↑↑(a ⟨↑n - 1 + 1, Nat.succ_pos (↑n - 1)⟩) ↑(a₀ + d * (↑n - 1)) := by
++    intro a₀ d n h2
++    exact h2 (n.val - 1)
++  have s : ∀ (a₀ d : ℕ) (n : ℕ+), Eq (α := ℤ) ↑↑(a ⟨↑n - 1 + 1, Nat.succ_pos (↑n - 1)⟩) ↑(a₀ + d * (↑n - 1)) → Eq (α := ℤ) ↑↑(a n) ↑(a₀ + d * (↑n - 1)) := by
++    intro a₀ d n h
++    rwa [show (⟨n.val - 1 + 1, Nat.succ_pos _⟩ : ℕ+) = n from
++      Subtype.ext (Nat.sub_add_cancel n.pos)] at h
++  have h3_1 : ∀ (a₀ d : ℕ) (n : ℕ+), (∀ (m : ℕ), Eq (α := ℤ) ↑↑(a ⟨m + 1, Nat.succ_pos m⟩) ↑(a₀ + d * m)) → Eq (α := ℤ) ↑↑(a n) ↑(a₀ + d * (↑n - 1)) := by
++    intro a₀ d n h2
++    exact (s a₀ d n (h_1 a₀ d n h2))
++  have s_1 : a ∈ SolutionSet hk → ∃ (P : ℤ[X]), P.Monic ∧ P.degree = ↑k ∧ (∀ n ≤ k, 0 ≤ P.coeff n) ∧ ∀ (n : ℕ+), eval (↑↑(a n)) P = ↑↑(∏ i ∈ Finset.range k, a ⟨↑n + i + 1, Nat.succ_pos (↑n + i)⟩) := by
++    rintro ⟨a₀, d, hd⟩
+     refine ⟨apPoly k d, apPoly_monic k d, apPoly_degree k d,
+       fun n _ => apPoly_coeff_nonneg k d n, fun n => ?_⟩
+-    have h2 : ∀ m : ℕ, ((a ⟨m + 1, Nat.succ_pos m⟩ : ℕ+) : ℤ) = (a₀ + d * m : ℕ) :=
+-      fun m => by exact_mod_cast hd m
+-    have h3 : ((a n : ℕ+) : ℤ) = (a₀ + d * (n.val - 1) : ℕ) := by
+-      have h := h2 (n.val - 1)
+-      rwa [show (⟨n.val - 1 + 1, Nat.succ_pos _⟩ : ℕ+) = n from
+-        Subtype.ext (Nat.sub_add_cancel n.pos)] at h
+     rw [apPoly_eval, pnat_prod_coe]
+     apply Finset.prod_congr rfl
+     intro i _
+-    rw [h2 (n.val + i), h3]
++    rw [(h2_1 a₀ d hd) (n.val + i), (h3_1 a₀ d n (h2_1 a₀ d hd))]
+     push_cast
+     rw [Nat.cast_sub n.pos]
+     push_cast
+     ring
+-  · intro h
+-    obtain ⟨P, hmon, hdeg, hcoef, hP⟩ := h
+-    obtain ⟨a₀, d, hd⟩ := backward_main hk hmon hdeg hcoef (hA_of hP) (seqA_pos a)
++  have s_2 : ∀ (a₀ d : ℕ), (∀ (m : ℕ), seqA a m = a₀ + d * m) → a ∈ SolutionSet hk := by
++    intro a₀ d hd
+     exact ⟨a₀, d, hd⟩
++  have s_3 : ∀ (P : ℤ[X]), P.Monic → P.degree = ↑k → (∀ n ≤ k, 0 ≤ P.coeff n) → (∀ (n : ℕ+), eval (↑↑(a n)) P = ↑↑(∏ i ∈ Finset.range k, a ⟨↑n + i + 1, Nat.succ_pos (↑n + i)⟩)) → a ∈ SolutionSet hk := by
++    intro P hmon hdeg hcoef hP
++    exact match backward_main hk hmon hdeg hcoef (hA_of hP) (seqA_pos a) with | ⟨a₀, d, hd⟩ => (s_2 a₀ d hd)
++  have s_4 : (∃ (P : ℤ[X]), P.Monic ∧ P.degree = ↑k ∧ (∀ n ≤ k, 0 ≤ P.coeff n) ∧ ∀ (n : ℕ+), eval (↑↑(a n)) P = ↑↑(∏ i ∈ Finset.range k, a ⟨↑n + i + 1, Nat.succ_pos (↑n + i)⟩)) → a ∈ SolutionSet hk := by
++    intro h
++    exact match h with | ⟨P, hmon, hdeg, hcoef, hP⟩ => (s_3 P hmon hdeg hcoef hP)
++  show a ∈ SolutionSet hk ↔ ∃ (P : ℤ[X]), P.Monic ∧ P.degree = ↑k ∧ (∀ n ≤ k, 0 ≤ P.coeff n) ∧ ∀ (n : ℕ+), eval (↑↑(a n)) P = ↑↑(∏ i ∈ Finset.range k, a ⟨↑n + i + 1, Nat.succ_pos (↑n + i)⟩)
++  show a ∈ SolutionSet hk ↔ ∃ (P : ℤ[X]), P.Monic ∧ P.degree = ↑k ∧ (∀ n ≤ k, 0 ≤ P.coeff n) ∧ ∀ (n : ℕ+), eval (↑↑(a n)) P = ↑↑(∏ i ∈ Finset.range k, a ⟨↑n + i + 1, Nat.succ_pos (↑n + i)⟩)
++  constructor
++  · exact s_1
++  · exact s_4
+ 
+ end Imo2023P3

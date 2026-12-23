@@ -1,0 +1,188 @@
+--- a/Archive/Examples/Kuratowski.lean
++++ b/Archive/Examples/Kuratowski.lean
+@@ -70,11 +70,15 @@
+ /-- `theFourteen s` can be split into 3 subsets. -/
+ theorem theFourteen_eq_pair_add_theClosedSix_add_theOpenSix (s : Set X) :
+     theFourteen s = {s, sᶜ} + theClosedSix s + theOpenSix s := by
+-  rw [add_assoc, ← sum_map_theClosedSix_add_compl]; rfl
++  show theFourteen s = {s, sᶜ} + theClosedSix s + theOpenSix s
++  show theFourteen s = {s, sᶜ} + theClosedSix s + theOpenSix s
++  rw [add_assoc, ← sum_map_theClosedSix_add_compl]
++  rfl
+ 
+ /-- Every set in `theClosedSix s` is closed (because the last operation is closure). -/
+ theorem isClosed_of_mem_theClosedSix (h : t ∈ theClosedSix s) : IsClosed t := by
+-  repeat obtain _ | ⟨_, h⟩ := h; rotate_left
++  repeat obtain _ | ⟨_, h⟩ := h
++         rotate_left
+   all_goals exact isClosed_closure
+ 
+ /-- Every set in `theOpenSix s` is open. -/
+@@ -83,6 +87,8 @@
+   exact (isClosed_of_mem_theClosedSix ht).isOpen_compl
+ 
+ theorem mem_theOpenSix_iff : t ∈ theOpenSix s ↔ tᶜ ∈ theClosedSix s := by
++  show t ∈ theOpenSix s ↔ tᶜ ∈ theClosedSix s
++  show t ∈ theOpenSix s ↔ tᶜ ∈ theClosedSix s
+   conv_lhs => rw [theOpenSix, ← compl_compl t, Multiset.mem_map_of_injective compl_injective]
+ 
+ set_option linter.style.whitespace false in -- manual alignment is not recognised
+@@ -100,11 +106,12 @@
+ /-- `theClosedSix` applied to an arbitrary set `s` results in no duplicates iff `TheSixIneq`
+ is true for `s`. -/
+ theorem nodup_theClosedSix_theFourteen_iff : (theClosedSix s).Nodup ↔ TheSixIneq s := by
++  show (theClosedSix s).Nodup ↔ TheSixIneq s
++  show (theClosedSix s).Nodup ↔ TheSixIneq s
+   rw [TheSixIneq, theClosedSix]
+   simp only [insert_eq_cons, nodup_cons, mem_cons, mem_singleton,
+              not_or, nodup_singleton, and_true, ← ne_eq, and_assoc]
+-  -- The goal becomes 6 inequalities ↔ 15 inequalities.
+-  constructor -- Show both implications.
++  constructor
+   · grind
+   · grind [kckckck_eq_kck]
+ 
+@@ -153,7 +160,10 @@
+ -/
+ 
+ theorem k_Icc_4_5_inter_rat : k (Icc (4 : ℝ) 5 ∩ range Rat.cast) = Icc 4 5 :=
+-  (closure_ordConnected_inter_rat ordConnected_Icc ⟨4, by norm_num, 5, by norm_num⟩).trans
++  (closure_ordConnected_inter_rat ordConnected_Icc ⟨4, by
++                                                          show (4 : ℝ) ∈ Icc (4 : ℝ) (5 : ℝ)
++                                                          show (4 : ℝ) ∈ Icc (4 : ℝ) (5 : ℝ)
++                                                          norm_num, 5, by norm_num⟩).trans
+     isClosed_Icc.closure_eq
+ 
+ theorem i_fourteenSet : i fourteenSet = Ioo 0 1 ∪ Ioo 1 2 := by
+@@ -166,13 +176,19 @@
+     norm_num
+ 
+ theorem k_fourteenSet : k fourteenSet = Icc 0 2 ∪ {3} ∪ Icc 4 5 := by
++  show k fourteenSet = Icc 0 2 ∪ {3} ∪ Icc 4 5
++  show k fourteenSet = Icc 0 2 ∪ {3} ∪ Icc 4 5
+   simp_rw [fourteenSet, closure_union]
+   rw [closure_Ioo, closure_Ioo, k_Icc_4_5_inter_rat, Icc_union_Icc'] <;> simp
+ 
+ theorem kc_fourteenSet : k fourteenSetᶜ = (Ioo 0 1 ∪ Ioo 1 2)ᶜ := by
++  show k fourteenSetᶜ = (Ioo 0 1 ∪ Ioo 1 2)ᶜ
++  show k fourteenSetᶜ = (Ioo 0 1 ∪ Ioo 1 2)ᶜ
+   rw [closure_compl, compl_inj_iff, i_fourteenSet]
+ 
+ theorem kck_fourteenSet : k (k fourteenSet)ᶜ = (Ioo 0 2 ∪ Ioo 4 5)ᶜ := by
++  show k (k fourteenSet)ᶜ = (Ioo 0 2 ∪ Ioo 4 5)ᶜ
++  show k (k fourteenSet)ᶜ = (Ioo 0 2 ∪ Ioo 4 5)ᶜ
+   rw [closure_compl, k_fourteenSet,
+     interior_union_of_disjoint_closure, interior_union_of_disjoint_closure]
+   all_goals
+@@ -180,18 +196,26 @@
+   all_goals norm_num
+ 
+ theorem kckc_fourteenSet : k (k fourteenSetᶜ)ᶜ = Icc 0 2 := by
++  show k (k fourteenSetᶜ)ᶜ = Icc 0 2
++  show k (k fourteenSetᶜ)ᶜ = Icc 0 2
+   rw [kc_fourteenSet, compl_compl, closure_union, closure_Ioo, closure_Ioo]
+   all_goals norm_num
+ 
+ theorem kckck_fourteenSet : k (k (k fourteenSet)ᶜ)ᶜ = Icc 0 2 ∪ Icc 4 5 := by
++  show k (k (k fourteenSet)ᶜ)ᶜ = Icc 0 2 ∪ Icc 4 5
++  show k (k (k fourteenSet)ᶜ)ᶜ = Icc 0 2 ∪ Icc 4 5
+   rw [kck_fourteenSet, compl_compl, closure_union, closure_Ioo, closure_Ioo]
+   all_goals norm_num
+ 
+ theorem kckckc_fourteenSet : k (k (k fourteenSetᶜ)ᶜ)ᶜ = (Ioo 0 2)ᶜ := by
++  show k (k (k fourteenSetᶜ)ᶜ)ᶜ = (Ioo 0 2)ᶜ
++  show k (k (k fourteenSetᶜ)ᶜ)ᶜ = (Ioo 0 2)ᶜ
+   rw [kckc_fourteenSet, closure_compl, interior_Icc]
+ 
+ /-- `theClosedSix` applied to the specific `fourteenSet` generates no duplicates. -/
+ theorem nodup_theClosedSix_fourteenSet : (theClosedSix fourteenSet).Nodup := by
++  show (theClosedSix fourteenSet).Nodup
++  show (theClosedSix fourteenSet).Nodup
+   rw [nodup_theClosedSix_theFourteen_iff, TheSixIneq, kckckc_fourteenSet, kckck_fourteenSet,
+     kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet]
+   refine ⟨(ne_of_mem_of_not_mem' (a := 1) ?_ ?_).symm,
+@@ -205,39 +229,70 @@
+ /-- No set from `theClosedSix fourteenSet` is empty. -/
+ theorem nonempty_of_mem_theClosedSix_fourteenSet {s}
+     (h : s ∈ theClosedSix fourteenSet) : s.Nonempty := by
+-  rw [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet,
+-    kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
+-  repeat obtain _ | ⟨_, h⟩ := h; rotate_left
+-  all_goals use 2; norm_num
++  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := by
++    rwa [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet, kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++  show s.Nonempty
++  show s.Nonempty
++  repeat obtain _ | ⟨_, h'⟩ := h'
++         rotate_left
++  all_goals use 2
++            norm_num
+ 
+ /-- No set from `theClosedSix fourteenSet` is the universal set. -/
+ theorem not_eq_univ_of_mem_theClosedSix_fourteenSet {s}
+     (h : s ∈ theClosedSix fourteenSet) : s ≠ univ := by
+-  rw [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet,
+-    kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := by
++    rwa [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet, kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++  have s_1 : ∃ (x : ℝ), x ∉ (Ioo 0 1 ∪ Ioo 1 2)ᶜ := by
++    use 1 / 2
++    norm_num
++  have s_2 : ∃ (x : ℝ), x ∉ (Ioo 0 2 ∪ Ioo 4 5)ᶜ := by
++    use 1 / 2
++    norm_num
++  have s_3 : ∃ (x : ℝ), x ∉ Icc 0 2 := by
++    use 6
++    norm_num
++  have s_4 : ∃ (x : ℝ), x ∉ Icc 0 2 ∪ Icc 4 5 := by
++    use 6
++    norm_num
++  have s_5 : ∃ (x : ℝ), x ∉ (Ioo 0 2)ᶜ := by
++    use 1 / 2
++    norm_num
++  have s_6 : ∃ (x : ℝ), x ∉ Icc 0 2 ∪ {3} ∪ Icc 4 5 := by
++    use 6
++    norm_num
++  show s ≠ univ
++  show s ≠ univ
+   rw [Ne, eq_univ_iff_forall]
+   push Not
+-  repeat obtain _ | ⟨_, h⟩ := h; rotate_left
+-  · use 1 / 2; norm_num
+-  · use 1 / 2; norm_num
+-  · use 6; norm_num
+-  · use 6; norm_num
+-  · use 1 / 2; norm_num
+-  · use 6; norm_num
++  repeat obtain _ | ⟨_, h'⟩ := h'
++         rotate_left
++  · exact s_1
++  · exact s_2
++  · exact s_3
++  · exact s_4
++  · exact s_5
++  · exact s_6
+ 
+ /-- The fourteen different operations applied to the `fourteenSet` generate no duplicates. -/
+ theorem nodup_theFourteen_fourteenSet : (theFourteen fourteenSet).Nodup :=
+   nodup_theFourteen_of_nodup_theClosedSix_of_disjoint nodup_theClosedSix_fourteenSet <|
+     Multiset.disjoint_iff_ne.mpr <| by
+       rintro s hc _ ho rfl
++      show False
++      show False
+       exact not_eq_univ_of_mem_theClosedSix_fourteenSet hc <| IsClopen.eq_univ
+         ⟨isClosed_of_mem_theClosedSix hc, isOpen_of_mem_theOpenSix ho⟩
+         (nonempty_of_mem_theClosedSix_fourteenSet hc)
+ 
+ /-- The number of distinct sets obtainable from `fourteenSet` is exactly 14. -/
+ theorem ncard_isObtainable_fourteenSet : {t | IsObtainable fourteenSet t}.ncard = 14 := by
++  show {t | IsObtainable fourteenSet t}.ncard = 14
++  show {t | IsObtainable fourteenSet t}.ncard = 14
+   rw [← card_theFourteen fourteenSet, ← Multiset.toFinset_card_of_nodup
+     nodup_theFourteen_fourteenSet, ← Set.ncard_coe_finset]
+-  congr; ext; simp [mem_theFourteen_iff_isObtainable]
++  congr
++  ext
++  simp [mem_theFourteen_iff_isObtainable]
+ 
+ end Topology.ClosureCompl

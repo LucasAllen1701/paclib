@@ -1,0 +1,107 @@
+--- a/Compfiles/Imo2020P4.lean
++++ b/Compfiles/Imo2020P4.lean
+@@ -84,8 +84,11 @@
+ 
+ lemma Sym2.exists_mk {α : Type u} (z : Sym2 α) : ∃ x y : α, z = s(x, y) := by
+   have h := Sym2.out_fst_mem z
+-  rw [Sym2.mem_iff_exists] at h
+-  exact ⟨_, h⟩
++  have h' : ∃ y, z = s((Quot.out z).1, y) := by
++    rwa [Sym2.mem_iff_exists] at h
++  show ∃ x y, z = s(x, y)
++  show ∃ x y, z = s(x, y)
++  exact ⟨_, h'⟩
+ 
+ lemma SimpleGraph.sum_card_connectedComponent_eq_card
+   {V : Type u} [Fintype V] {G : SimpleGraph V}
+@@ -95,15 +98,25 @@
+       intro c _
+       rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
+       congr
++    have h_finite_1 : ∀ (c : G.ConnectedComponent), c.supp.Finite := by
++      exact fun c => Set.toFinite c.supp
++    have h_disjoint_1 : @Pairwise (@SimpleGraph.ConnectedComponent V G) (@Function.onFun (@SimpleGraph.ConnectedComponent V G) (Set V) Prop (@Disjoint (Set V) (@CompletePartialOrder.toPartialOrder (Set V) (@CompleteLattice.toCompletePartialOrder (Set V) (@CompleteBooleanAlgebra.toCompleteLattice (Set V) (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra (Set V) (@Set.instCompleteAtomicBooleanAlgebra V))))) (@CompletePartialOrder.toOrderBot (Set V) (@CompleteLattice.toCompletePartialOrder (Set V) (@CompleteBooleanAlgebra.toCompleteLattice (Set V) (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra (Set V) (@Set.instCompleteAtomicBooleanAlgebra V)))))) (@SimpleGraph.ConnectedComponent.supp V G)) := by
++      exact SimpleGraph.pairwise_disjoint_supp_connectedComponent G
++    have h₂_1 : (∀ (c : @SimpleGraph.ConnectedComponent V G), @Set.Finite V (@SimpleGraph.ConnectedComponent.supp V G c)) → @Pairwise (@SimpleGraph.ConnectedComponent V G) (@Function.onFun (@SimpleGraph.ConnectedComponent V G) (Set V) Prop (@Disjoint (Set V) (@CompletePartialOrder.toPartialOrder (Set V) (@CompleteLattice.toCompletePartialOrder (Set V) (@CompleteBooleanAlgebra.toCompleteLattice (Set V) (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra (Set V) (@Set.instCompleteAtomicBooleanAlgebra V))))) (@CompletePartialOrder.toOrderBot (Set V) (@CompleteLattice.toCompletePartialOrder (Set V) (@CompleteBooleanAlgebra.toCompleteLattice (Set V) (@CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra (Set V) (@Set.instCompleteAtomicBooleanAlgebra V)))))) (@SimpleGraph.ConnectedComponent.supp V G)) → @Eq Nat (@Set.ncard V (⋃ i, @SimpleGraph.ConnectedComponent.supp V G i)) (@finsum Nat (@SimpleGraph.ConnectedComponent V G) Nat.instAddCommMonoid fun i => @Set.ncard V (@SimpleGraph.ConnectedComponent.supp V G i)) := by
++      intro h_finite h_disjoint
++      exact Set.ncard_iUnion_of_finite h_finite h_disjoint
++    have h₂' : (⋃ (i : G.ConnectedComponent), i.supp).ncard = ∑ᶠ (i : G.ConnectedComponent), i.supp.ncard → (⋃ (i : G.ConnectedComponent), i.supp).ncard = ∑ i : G.ConnectedComponent, i.supp.ncard := by
++      intro h₂
++      rwa [finsum_eq_sum_of_fintype] at h₂
++    have s : (⋃ (i : G.ConnectedComponent), i.supp).ncard = ∑ᶠ (i : G.ConnectedComponent), i.supp.ncard → ∑ c : G.ConnectedComponent, c.supp.ncard = Fintype.card V := by
++      intro h₂
++      rw [← (h₂' h₂)]
++      rw [SimpleGraph.iUnion_connectedComponentSupp G]
++      rw [Set.ncard_univ, Fintype.card_eq_nat_card]
++    show ∑ c : G.ConnectedComponent, Nat.card ↥c = Fintype.card V
++    show ∑ c : G.ConnectedComponent, Nat.card ↥c = Fintype.card V
+     rw [h₁]
+-    have h_finite : ∀ (c : G.ConnectedComponent), (c.supp).Finite := fun c => Set.toFinite c.supp
+-    have h_disjoint : Pairwise (Function.onFun Disjoint (@SimpleGraph.ConnectedComponent.supp _ G)) :=
+-      SimpleGraph.pairwise_disjoint_supp_connectedComponent G
+-    have h₂ := Set.ncard_iUnion_of_finite h_finite h_disjoint
+-    rw [finsum_eq_sum_of_fintype] at h₂
+-    rw [← h₂]
+-    rw [SimpleGraph.iUnion_connectedComponentSupp G]
+-    rw [Set.ncard_univ, Fintype.card_eq_nat_card]
++    exact (s (h₂_1 h_finite_1 h_disjoint_1))
+ 
+ lemma SimpleGraph.sum_card_edgeFinset_toSimpleGraph_connectedComponent_eq_edgeFinset_card
+   {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+@@ -188,10 +201,23 @@
+       congr
+       rw [SimpleGraph.edgeFinset_card, Fintype.card_eq_nat_card]
+     have h₂ := Finset.sum_congr (@rfl _ Finset.univ) h₁
+-    rw [Finset.sum_add_distrib, ← Finset.card_eq_sum_ones, Finset.card_univ, add_comm] at h₂
+-    rw [SimpleGraph.sum_card_connectedComponent_eq_card] at h₂
+-    rw [SimpleGraph.sum_card_edgeFinset_toSimpleGraph_connectedComponent_eq_edgeFinset_card] at h₂
+-    exact h₂
++    have h₂' : Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = ∑ x : G.ConnectedComponent, Nat.card ↥x := by
++      rwa [Finset.sum_add_distrib, ← Finset.card_eq_sum_ones, Finset.card_univ, add_comm] at h₂
++    have h₂'_1 : Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = ∑ x : G.ConnectedComponent, Nat.card ↥x → Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = Fintype.card V := by
++      intro h₂
++      rwa [SimpleGraph.sum_card_connectedComponent_eq_card] at h₂
++    have h₂'_2 : Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = Fintype.card V → Fintype.card G.ConnectedComponent + G.edgeFinset.card = Fintype.card V := by
++      intro h₂
++      rwa [SimpleGraph.sum_card_edgeFinset_toSimpleGraph_connectedComponent_eq_edgeFinset_card] at h₂
++    have s : Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = Fintype.card V → Fintype.card G.ConnectedComponent + G.edgeFinset.card = Fintype.card V := by
++      intro h₂
++      exact (h₂'_2 h₂)
++    have s_1 : Fintype.card G.ConnectedComponent + ∑ x : G.ConnectedComponent, x.toSimpleGraph.edgeFinset.card = ∑ x : G.ConnectedComponent, Nat.card ↥x → Fintype.card G.ConnectedComponent + G.edgeFinset.card = Fintype.card V := by
++      intro h₂
++      exact (s (h₂'_1 h₂))
++    show Fintype.card G.ConnectedComponent + G.edgeFinset.card = Fintype.card V
++    show Fintype.card G.ConnectedComponent + G.edgeFinset.card = Fintype.card V
++    exact (s_1 h₂')
+ 
+ def Company.graph {n k : ℕ} (c : Company n k) : SimpleGraph (Fin (n ^ 2)) where
+   Adj := fun a b ↦ ∃ i : Fin k, s((c.cars i).start, (c.cars i).finish) = s(a, b)
+@@ -507,17 +533,26 @@
+ 
+ lemma aux_succ (n : Set.Ioi 1) : ((↑n - 1 + 1) : ℕ) = ↑n := by
+   have hn := Subtype.property n
+-  rw [Set.mem_Ioi] at hn
++  have hn' : OfNat.ofNat 1 < n.val := by
++    rwa [Set.mem_Ioi] at hn
++  show n.val - OfNat.ofNat 1 + OfNat.ofNat 1 = n.val
++  show n.val - OfNat.ofNat 1 + OfNat.ofNat 1 = n.val
+   apply Nat.sub_add_cancel
+-  apply le_of_lt hn
++  apply le_of_lt hn'
+ 
+ lemma aux_pow (n : Set.Ioi 1) : ((↑n * ↑n) : ℕ) = ↑n ^ 2 := by
++  show n.val * n.val = n.val ^ OfNat.ofNat 2
++  show n.val * n.val = n.val ^ OfNat.ofNat 2
+   rw [pow_two]
+ 
+ lemma aux_A (n : Set.Ioi 1) : ((↑n * ↑n - ↑n) : ℕ) = (↑n - 1) * ↑n := by
++  show n.val * n.val - n.val = (n.val - OfNat.ofNat 1) * n.val
++  show n.val * n.val - n.val = (n.val - OfNat.ofNat 1) * n.val
+   rw [Nat.sub_mul, one_mul]
+ 
+ lemma aux_B (n : Set.Ioi 1) : ((↑n * ↑n - ↑n) : ℕ) = ↑n * (↑n - 1) := by
++  show n.val * n.val - n.val = n.val * (n.val - OfNat.ofNat 1)
++  show n.val * n.val - n.val = n.val * (n.val - OfNat.ofNat 1)
+   rw [Nat.mul_sub, mul_one]
+ 
+ def constructCompanyA (n : Set.Ioi 1) : Company ↑n (↑n * ↑n - ↑n) where

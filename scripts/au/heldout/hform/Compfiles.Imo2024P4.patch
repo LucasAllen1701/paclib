@@ -1,0 +1,562 @@
+--- a/Compfiles/Imo2024P4.lean
++++ b/Compfiles/Imo2024P4.lean
+@@ -96,6 +96,8 @@
+     [NeZero n] {s : Simplex ℝ Pt n} [Fact (Module.finrank ℝ V = n)]
+     {signs : Finset (Fin (n + 1))} (h : s.ExcenterExists signs) (i : Fin (n + 1)) :
+     affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈ (s.exsphere signs).tangentSet := by
++  show affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈ (s.exsphere signs).tangentSet
++  show affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈ (s.exsphere signs).tangentSet
+   rw [h.affineSpan_faceOpposite_eq_orthRadius]
+   exact Set.mem_image_of_mem _ (h.touchpoint_mem_exsphere _)
+ 
+@@ -106,6 +108,8 @@
+     (hij : i ≠ j) :
+     affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈
+       (s.exsphere signs).tangentsFrom (s.points j) := by
++  show affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈ (s.exsphere signs).tangentsFrom (s.points j)
++  show affineSpan ℝ (Set.range (s.faceOpposite i).points) ∈ (s.exsphere signs).tangentsFrom (s.points j)
+   refine ⟨h.affineSpan_faceOpposite_mem_tangentSet _, mem_affineSpan _ ?_⟩
+   simp only [range_faceOpposite_points, Set.mem_image, Set.mem_compl_iff, Set.mem_singleton_iff]
+   exact ⟨j, hij.symm, rfl⟩
+@@ -115,6 +119,8 @@
+     {signs : Finset (Fin (n + 1))} (h : s.ExcenterExists signs) (i : Fin (n + 1)) :
+     s.exradius signs < dist (s.points i) (s.excenter signs) := by
+   obtain ⟨j, hj⟩ : ∃ j, j ≠ i := exists_ne _
++  show s.exradius signs < dist (s.points i) (s.excenter signs)
++  show s.exradius signs < dist (s.points i) (s.excenter signs)
+   refine (h.isTangentAt_touchpoint j).radius_lt_dist_center ?_ (h.touchpoint_ne_point _ _).symm
+   simp [hj.symm]
+ 
+@@ -126,9 +132,12 @@
+     line[ℝ, t.points i, t.points j] ∈ (t.exsphere signs).tangentsFrom (t.points i) := by
+   obtain ⟨i', hi'i, hc⟩ : ∃ i' : Fin 3, i' ≠ i ∧ {i'}ᶜ = ({i, j} : Finset (Fin 3)) := by
+     decide +revert
+-  simp only [← Finset.coe_inj, Finset.coe_compl, Finset.coe_singleton, Finset.coe_insert] at hc
++  have hc' : Eq (α := Set (Fin 3)) {i'}ᶜ {i, j} := by
++    simpa only [← Finset.coe_inj, Finset.coe_compl, Finset.coe_singleton, Finset.coe_insert] using hc
++  show line[ℝ, t.points i, t.points j] ∈ (exsphere t signs).tangentsFrom (t.points i)
++  show line[ℝ, t.points i, t.points j] ∈ (exsphere t signs).tangentsFrom (t.points i)
+   convert (t.excenterExists signs).affineSpan_faceOpposite_mem_tangentsFrom hi'i
+-  simp [Simplex.range_faceOpposite_points, hc, Set.image_insert_eq]
++  simp [Simplex.range_faceOpposite_points, hc', Set.image_insert_eq]
+ 
+ /-- There are exactly two tangents from a vertex to an excircle. -/
+ lemma _root_.Affine.Triangle.ncard_tangentsFrom [Fact (Module.finrank ℝ V = 2)]
+@@ -144,16 +153,22 @@
+     (h₁₂ : i₁ ≠ i₂) (h₁₃ : i₁ ≠ i₃) (h₂₃ : i₂ ≠ i₃) :
+     (t.exsphere signs).tangentsFrom (t.points i₁) =
+       {line[ℝ, t.points i₁, t.points i₂], line[ℝ, t.points i₁, t.points i₃]} := by
+-  rw [eq_comm]
+-  refine Set.eq_of_subset_of_ncard_le ?_ ?_
+-    (Set.finite_of_ncard_ne_zero (by simp [t.ncard_tangentsFrom]))
+-  · rw [Set.insert_subset_iff, Set.singleton_subset_iff]
++  have s : {line[ℝ, t.points i₁, t.points i₂], line[ℝ, t.points i₁, t.points i₃]} ⊆ (exsphere t signs).tangentsFrom (t.points i₁) := by
++    rw [Set.insert_subset_iff, Set.singleton_subset_iff]
+     exact ⟨t.affineSpan_pair_mem_tangentsFrom _ h₁₂, t.affineSpan_pair_mem_tangentsFrom _ h₁₃⟩
+-  · rw [t.ncard_tangentsFrom]
++  have s_1 : Set.ncard (α := AffineSubspace ℝ Pt) ((exsphere t signs).tangentsFrom (t.points i₁)) ≤ Set.ncard (α := AffineSubspace ℝ Pt) {line[ℝ, t.points i₁, t.points i₂], line[ℝ, t.points i₁, t.points i₃]} := by
++    rw [t.ncard_tangentsFrom]
+     refine (Set.ncard_pair ?_).ge
+     simp_rw [← Set.image_pair]
+     apply t.independent.injective_affineSpan_image.ne
+     grind
++  show (exsphere t signs).tangentsFrom (t.points i₁) = {line[ℝ, t.points i₁, t.points i₂], line[ℝ, t.points i₁, t.points i₃]}
++  show (exsphere t signs).tangentsFrom (t.points i₁) = {line[ℝ, t.points i₁, t.points i₂], line[ℝ, t.points i₁, t.points i₃]}
++  rw [eq_comm]
++  refine Set.eq_of_subset_of_ncard_le ?_ ?_
++    (Set.finite_of_ncard_ne_zero (by simp [t.ncard_tangentsFrom]))
++  · exact s
++  · exact s_1
+ 
+ /-- The tangents from a vertex to the incircle are the side lines through that vertex. -/
+ lemma _root_.Affine.Triangle.tangentsFrom_insphere_eq_pair_affineSpan_pair
+@@ -226,19 +241,31 @@
+ def A' : Pt := AffineEquiv.pointReflection ℝ cfg.I cfg.A
+ 
+ lemma A_ne_B : cfg.A ≠ cfg.B :=
+-  cfg.affineIndependent_ABC.injective.ne (by decide : (0 : Fin 3) ≠ 1)
++  cfg.affineIndependent_ABC.injective.ne (by
++                                             show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                             show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                             decide : (0 : Fin 3) ≠ 1)
+ 
+ lemma A_ne_C : cfg.A ≠ cfg.C :=
+-  cfg.affineIndependent_ABC.injective.ne (by decide : (0 : Fin 3) ≠ 2)
++  cfg.affineIndependent_ABC.injective.ne (by
++                                             show (0 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             show (0 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             decide : (0 : Fin 3) ≠ 2)
+ 
+ lemma B_ne_C : cfg.B ≠ cfg.C :=
+-  cfg.affineIndependent_ABC.injective.ne (by decide : (1 : Fin 3) ≠ 2)
++  cfg.affineIndependent_ABC.injective.ne (by
++                                             show (1 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             show (1 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             decide : (1 : Fin 3) ≠ 2)
+ 
+ lemma A_notMem_BC : cfg.A ∉ line[ℝ, cfg.B, cfg.C] := by
+   intro h
+   have h' := collinear_insert_of_mem_affineSpan_pair h
+-  rw [collinear_iff_not_affineIndependent_set] at h'
+-  exact h' cfg.triangleABC.independent
++  have h'' : ¬AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] := by
++    rwa [collinear_iff_not_affineIndependent_set] at h'
++  show False
++  show False
++  exact h'' cfg.triangleABC.independent
+ 
+ lemma A_mem_circumsphere : cfg.A ∈ cfg.triangleABC.circumsphere :=
+   cfg.triangleABC.mem_circumsphere 0
+@@ -257,18 +284,26 @@
+   collinear_insert_of_mem_affineSpan_pair cfg.X_mem_BC
+ 
+ lemma collinear_CXB : Collinear ℝ {cfg.C, cfg.X, cfg.B} := by
++  show Collinear ℝ {cfg.C, cfg.X, cfg.B}
++  show Collinear ℝ {cfg.C, cfg.X, cfg.B}
+   convert cfg.collinear_XBC using 1
+   grind
+ 
+ lemma A'_mem_AI : cfg.A' ∈ line[ℝ, cfg.A, cfg.I] := by
++  show cfg.A' ∈ line[ℝ, cfg.A, cfg.I]
++  show cfg.A' ∈ line[ℝ, cfg.A, cfg.I]
+   rw [A']
+   convert AffineMap.lineMap_mem_affineSpan_pair (2 : ℝ) _ _
+   simp [Equiv.pointReflection_apply, AffineMap.lineMap_apply, two_smul, add_vadd]
+ 
+ lemma A'_eq_homothety_A_2_I : cfg.A' = AffineMap.homothety cfg.A (2 : ℝ) cfg.I := by
++  show cfg.A' = (AffineMap.homothety cfg.A (2 : ℝ)) cfg.I
++  show cfg.A' = (AffineMap.homothety cfg.A (2 : ℝ)) cfg.I
+   simp [A', AffineMap.homothety_apply, Equiv.pointReflection_apply, two_smul, add_vadd]
+ 
+ lemma B_eq_homothety_A_2_L : cfg.B = AffineMap.homothety cfg.A (2 : ℝ) cfg.L := by
++  show cfg.B = (AffineMap.homothety cfg.A (2 : ℝ)) cfg.L
++  show cfg.B = (AffineMap.homothety cfg.A (2 : ℝ)) cfg.L
+   simp [L_eq_midpoint_AB, midpoint, AffineMap.lineMap_apply]
+ 
+ lemma C_eq_homothety_A_2_K : cfg.C = AffineMap.homothety cfg.A (2 : ℝ) cfg.K :=
+@@ -276,26 +311,36 @@
+ 
+ lemma CB_eq_affineSpan_faceOpposite : line[ℝ, cfg.C, cfg.B] =
+     affineSpan ℝ (Set.range (cfg.triangleABC.faceOpposite 0).points) := by
++  have h0_1 : Eq (α := Set (Fin 3)) {0}ᶜ {2, 1} := by
++    ext i
++    fin_cases i <;> grind
++  show line[ℝ, cfg.C, cfg.B] = affineSpan ℝ (Set.range (Simplex.faceOpposite cfg.triangleABC 0).points)
++  show line[ℝ, cfg.C, cfg.B] = affineSpan ℝ (Set.range (Simplex.faceOpposite cfg.triangleABC 0).points)
+   congr
+-  have h0 : ({0}ᶜ : Set (Fin 3)) = {2, 1} := by ext i; fin_cases i <;> grind
+-  simp [Affine.Simplex.range_faceOpposite_points, h0, Set.image_insert_eq, triangleABC]
++  simp [Affine.Simplex.range_faceOpposite_points, h0_1, Set.image_insert_eq, triangleABC]
+ 
+ lemma sOppSide_CB_A_A' : line[ℝ, cfg.C, cfg.B].SOppSide cfg.A cfg.A' := by
+   have hA :
+     Finset.univ.affineCombination ℝ cfg.triangleABC.points
+       (Pi.single 0 1) = cfg.A :=
+     Finset.affineCombination_piSingle _ _ _ (Finset.mem_univ 0)
++  have s : (Simplex.excenterWeights cfg.triangleABC ∅ - Pi.single (M := fun a => ℝ) (0 : Fin ((2 : ℕ) + (1 : ℕ))) (1 : ℝ) + Simplex.excenterWeights cfg.triangleABC ∅) (0 : Fin ((2 : ℕ) + (1 : ℕ))) < (0 : ℝ) := by
++    simp only [Pi.add_apply, Pi.sub_apply, Pi.single_eq_same]
++    linarith [cfg.triangleABC.excenterWeights_empty_lt_inv_two 0]
++  show line[ℝ, cfg.C, cfg.B].SOppSide cfg.A cfg.A'
++  show line[ℝ, cfg.C, cfg.B].SOppSide cfg.A cfg.A'
+   rw [A', ← hA, ← incenter_eq_I, Simplex.incenter_eq_affineCombination,
+     AffineEquiv.pointReflection_apply, ← triangleABC, Finset.affineCombination_vsub,
+     Finset.weightedVSub_vadd_affineCombination, cfg.CB_eq_affineSpan_faceOpposite]
+   refine cfg.triangleABC.sOppSide_affineSpan_faceOpposite_of_pos_of_neg
+     (by simp) ?_ (by simp) ?_
+   · simp [Finset.sum_add_distrib, cfg.triangleABC.excenterExists_empty.sum_excenterWeights_eq_one]
+-  · simp only [Pi.add_apply, Pi.sub_apply, Pi.single_eq_same]
+-    linarith [cfg.triangleABC.excenterWeights_empty_lt_inv_two 0]
++  · exact s
+ 
+ lemma P_eq_secondInter :
+     cfg.P = cfg.triangleABC.circumsphere.secondInter cfg.A (cfg.I -ᵥ cfg.A) := by
++  show cfg.P = (Simplex.circumsphere cfg.triangleABC).secondInter cfg.A (cfg.I -ᵥ cfg.A)
++  show cfg.P = (Simplex.circumsphere cfg.triangleABC).secondInter cfg.A (cfg.I -ᵥ cfg.A)
+   simpa [cfg.P_ne_A, cfg.P_mem_circumsphere] using
+     cfg.triangleABC.circumsphere.eq_or_eq_secondInter_iff_mem_of_mem_affineSpan_pair
+       cfg.A_mem_circumsphere cfg.P_mem_inter.1
+@@ -315,12 +360,17 @@
+     rw [← cfg.incenter_eq_I]
+     exact cfg.triangleABC.incenter_notMem_affineSpan_pair 0 2
+   intro h
+-  rw [← h, K_eq_midpoint_AC, midpoint] at hI
+-  exact hI (AffineMap.lineMap_mem_affineSpan_pair _ _ _)
++  have hI' : (AffineMap.lineMap cfg.A cfg.C) ⅟(2 : ℝ) ∉ line[ℝ, cfg.A, cfg.C] := by
++    rwa [← h, K_eq_midpoint_AC, midpoint] at hI
++  show False
++  show False
++  exact hI' (AffineMap.lineMap_mem_affineSpan_pair _ _ _)
+ 
+ lemma L_ne_I : cfg.L ≠ cfg.I := cfg.symm.K_ne_I
+ 
+ lemma sbtw_A_I_P : Sbtw ℝ cfg.A cfg.I cfg.P := by
++  show Sbtw ℝ cfg.A cfg.I cfg.P
++  show Sbtw ℝ cfg.A cfg.I cfg.P
+   rw [P_eq_secondInter, ← incenter_eq_I]
+   exact cfg.triangleABC.circumsphere.sbtw_secondInter cfg.A_mem_circumsphere
+     (cfg.triangleABC.dist_lt_of_mem_interior_of_strictConvexSpace
+@@ -328,6 +378,8 @@
+         (cfg.triangleABC.dist_circumcenter_eq_circumradius _).le)
+ 
+ lemma PB_eq_PI : dist cfg.P cfg.B = dist cfg.P cfg.I := by
++  show dist cfg.P cfg.B = dist cfg.P cfg.I
++  show dist cfg.P cfg.B = dist cfg.P cfg.I
+   rw [P_eq_secondInter, ← incenter_eq_I]
+   exact cfg.triangleABC.dist_southPole_point_eq_dist_southPole_incenter (i₁ := 0) (i₂ := 1)
+     (by decide)
+@@ -336,10 +388,14 @@
+   fun h ↦ (h ▸ cfg.sOppSide_CB_A_A'.right_notMem) (Set.pair_comm _ _ ▸ cfg.X_mem_BC)
+ 
+ lemma line_BC_eq_line_CX : line[ℝ, cfg.B, cfg.C] = line[ℝ, cfg.C, cfg.X] := by
++  show line[ℝ, cfg.B, cfg.C] = line[ℝ, cfg.C, cfg.X]
++  show line[ℝ, cfg.B, cfg.C] = line[ℝ, cfg.C, cfg.X]
+   rw [Set.pair_comm, eq_comm]
+   exact affineSpan_pair_eq_of_right_mem_of_ne (Set.pair_comm _ _ ▸ cfg.X_mem_BC) cfg.X_ne_C
+ 
+ lemma cospherical_APCB : Cospherical ({cfg.A, cfg.P, cfg.C, cfg.B} : Set Pt) := by
++  show Cospherical {cfg.A, cfg.P, cfg.C, cfg.B}
++  show Cospherical {cfg.A, cfg.P, cfg.C, cfg.B}
+   rw [cospherical_iff_exists_sphere]
+   refine ⟨cfg.triangleABC.circumsphere, ?_⟩
+   simp only [Set.insert_subset_iff, Set.singleton_subset_iff, Metric.mem_sphere, ← mem_sphere]
+@@ -347,6 +403,8 @@
+ 
+ lemma P_ne_B : cfg.P ≠ cfg.B := by
+   intro h
++  show False
++  show False
+   apply cfg.sOppSide_CB_A_P.right_notMem
+   rw [h]
+   exact right_mem_affineSpan_pair _ _ _
+@@ -357,21 +415,29 @@
+   intro hB
+   have hB' := ((cfg.triangleABC.circumsphere.eq_or_eq_secondInter_iff_mem_of_mem_affineSpan_pair
+     cfg.A_mem_circumsphere hB).2 cfg.B_mem_circumsphere).resolve_left cfg.A_ne_B.symm
+-  rw [← P_eq_secondInter, eq_comm] at hB'
+-  exact cfg.P_ne_B hB'
++  have hB'' : cfg.P = cfg.B := by
++    rwa [← P_eq_secondInter, eq_comm] at hB'
++  show False
++  show False
++  exact cfg.P_ne_B hB''
+ 
+ lemma X_ne_P : cfg.X ≠ cfg.P := by
+   intro h
+   have hl : cfg.P ∈ line[ℝ, cfg.B, cfg.C] := h ▸ cfg.X_mem_BC
+   have hc := collinear_insert_of_mem_affineSpan_pair hl
+-  rw [collinear_iff_not_affineIndependent_set] at hc
+-  exact hc <| cfg.cospherical_APCB.affineIndependent_of_mem_of_ne (by grind) (by grind) (by grind)
++  have hc' : ¬AffineIndependent ℝ ![cfg.P, cfg.B, cfg.C] := by
++    rwa [collinear_iff_not_affineIndependent_set] at hc
++  show False
++  show False
++  exact hc' <| cfg.cospherical_APCB.affineIndependent_of_mem_of_ne (by grind) (by grind) (by grind)
+     cfg.P_ne_B cfg.P_ne_C cfg.B_ne_C
+ 
+ lemma Y_ne_P : cfg.Y ≠ cfg.P := cfg.symm.X_ne_P
+ 
+ lemma B_ne_A' : cfg.B ≠ cfg.A' := by
+   intro h
++  show False
++  show False
+   apply cfg.B_notMem_AI
+   rw [h]
+   exact cfg.A'_mem_AI
+@@ -379,31 +445,49 @@
+ lemma C_ne_A' : cfg.C ≠ cfg.A' := cfg.symm.B_ne_A'
+ 
+ lemma PAB_eq_BAC_div_two : ∠ cfg.P cfg.A cfg.B = ∠ cfg.B cfg.A cfg.C / 2 := by
++  show ∠ cfg.P cfg.A cfg.B = ∠ cfg.B cfg.A cfg.C / 2
++  show ∠ cfg.P cfg.A cfg.B = ∠ cfg.B cfg.A cfg.C / 2
+   rw [angle_comm, ← angle_eq_angle_of_angle_eq_pi _ cfg.sbtw_A_I_P.angle₁₂₃_eq_pi,
+     ← cfg.incenter_eq_I]
+   exact cfg.triangleABC.angle_incenter_eq_angle_div_two (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide)
+     (by decide) (by decide)
+ 
+ lemma ACB_lt_BAC : ∠ cfg.A cfg.C cfg.B < ∠ cfg.B cfg.A cfg.C := by
++  have s : ¬Collinear ℝ {cfg.B, cfg.A, cfg.C} := by
++    rw [Set.insert_comm, ←affineIndependent_iff_not_collinear_set]
++    exact cfg.affineIndependent_ABC
++  show ∠ cfg.A cfg.C cfg.B < ∠ cfg.B cfg.A cfg.C
++  show ∠ cfg.A cfg.C cfg.B < ∠ cfg.B cfg.A cfg.C
+   rw [angle_comm, angle_lt_iff_dist_lt, dist_comm]
+   · exact cfg.AB_lt_BC
+-  · rw [Set.insert_comm, ←affineIndependent_iff_not_collinear_set]
++  · exact s
++
++lemma CBA_lt_BAC : ∠ cfg.C cfg.B cfg.A < ∠ cfg.B cfg.A cfg.C := by
++  have hi_1 : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] := by
+     exact cfg.affineIndependent_ABC
+-
+-lemma CBA_lt_BAC : ∠ cfg.C cfg.B cfg.A < ∠ cfg.B cfg.A cfg.C := by
++  have hi' : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] → ¬Collinear ℝ {cfg.A, cfg.B, cfg.C} := by
++    intro hi
++    rwa [affineIndependent_iff_not_collinear_set] at hi
++  have s : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] → ¬Collinear ℝ {cfg.C, cfg.A, cfg.B} := by
++    intro hi
++    convert (hi' hi) using 2
++    grind
++  have s_1 : ¬Collinear ℝ {cfg.C, cfg.A, cfg.B} := by
++    exact (s hi_1)
++  show ∠ cfg.C cfg.B cfg.A < ∠ cfg.B cfg.A cfg.C
++  show ∠ cfg.C cfg.B cfg.A < ∠ cfg.B cfg.A cfg.C
+   nth_rw 2 [angle_comm]
+   rw [angle_lt_iff_dist_lt, dist_comm cfg.C, dist_comm cfg.C]
+   · exact cfg.AC_lt_BC
+-  · have hi := cfg.affineIndependent_ABC
+-    rw [affineIndependent_iff_not_collinear_set] at hi
+-    convert hi using 2
+-    grind
++  · exact s_1
+ 
+ lemma pi_div_three_lt_BAC : π / 3 < ∠ cfg.B cfg.A cfg.C :=
+   pi_div_three_lt_angle_of_le_of_le_of_ne cfg.ACB_lt_BAC.le cfg.CBA_lt_BAC.le
+     (.inr (.inl cfg.CBA_lt_BAC.ne'))
+ 
+ lemma pi_div_six_lt_PAB : π / 6 < ∠ cfg.P cfg.A cfg.B := by
++  show π / 6 < ∠ cfg.P cfg.A cfg.B
++  show π / 6 < ∠ cfg.P cfg.A cfg.B
+   rw [PAB_eq_BAC_div_two, lt_div_iff₀ (by norm_num)]
+   convert! cfg.pi_div_three_lt_BAC using 1
+   ring
+@@ -447,14 +531,27 @@
+ 
+ lemma AI_lt_PI : dist cfg.A cfg.I < dist cfg.P cfg.I := by
+   have hd := cfg.sbtw_A_I_P.wbtw.dist_add_dist
+-  rw [dist_comm cfg.I] at hd
+-  have hr : cfg.triangleABC.circumradius < dist cfg.P cfg.I := cfg.PB_eq_PI ▸ cfg.circumradius_lt_PB
+-  have h2 : dist cfg.A cfg.P ≤ 2 * cfg.triangleABC.circumradius := by
++  have hd' : dist cfg.A cfg.I + dist cfg.P cfg.I = dist cfg.A cfg.P := by
++    rwa [dist_comm cfg.I] at hd
++  have hr_1 : Simplex.circumradius cfg.triangleABC < dist cfg.P cfg.I := by
++    exact cfg.PB_eq_PI ▸ cfg.circumradius_lt_PB
++  have h2_1 : dist cfg.A cfg.P ≤ 2 * Simplex.circumradius cfg.triangleABC := by
+     rw [two_mul]
+     nth_rw 1 [← cfg.triangleABC.dist_circumcenter_eq_circumradius 0]
+     rw [Simplex.circumradius, ← mem_sphere'.1 cfg.P_mem_circumsphere]
+     exact dist_triangle _ _ _
+-  linarith
++  have s : dist cfg.A cfg.I + dist cfg.P cfg.I = dist cfg.A cfg.P → Simplex.circumradius cfg.triangleABC < dist cfg.P cfg.I → dist cfg.A cfg.P ≤ 2 * Simplex.circumradius cfg.triangleABC → dist cfg.A cfg.I < dist cfg.P cfg.I := by
++    intro hd hr h2
++    linarith
++  have s_1 : dist cfg.A cfg.I + dist cfg.P cfg.I = dist cfg.A cfg.P → Simplex.circumradius cfg.triangleABC < dist cfg.P cfg.I → dist cfg.A cfg.I < dist cfg.P cfg.I := by
++    intro hd hr
++    exact (s hd hr h2_1)
++  have s_2 : dist cfg.A cfg.I + dist cfg.P cfg.I = dist cfg.A cfg.P → dist cfg.A cfg.I < dist cfg.P cfg.I := by
++    intro hd
++    exact (s_1 hd hr_1)
++  show dist cfg.A cfg.I < dist cfg.P cfg.I
++  show dist cfg.A cfg.I < dist cfg.P cfg.I
++  exact (s_2 hd')
+ 
+ lemma sbtw_A_A'_P : Sbtw ℝ cfg.A cfg.A' cfg.P := by
+   have hs := cfg.sbtw_A_I_P
+@@ -488,8 +585,11 @@
+   intro h
+   have hB : cfg.B ∈ line[ℝ, cfg.P, cfg.A'] :=
+     h.mem_affineSpan_of_mem_of_ne (by grind) (by grind) (by grind) cfg.P_ne_A'
+-  rw [affineSpan_pair_eq_of_mem_of_mem_of_ne cfg.P_mem_inter.1 cfg.A'_mem_AI cfg.P_ne_A'] at hB
+-  exact cfg.B_notMem_AI hB
++  have hB' : cfg.B ∈ line[ℝ, cfg.A, cfg.I] := by
++    rwa [affineSpan_pair_eq_of_mem_of_mem_of_ne cfg.P_mem_inter.1 cfg.A'_mem_AI cfg.P_ne_A'] at hB
++  show False
++  show False
++  exact cfg.B_notMem_AI hB'
+ 
+ lemma B_ne_X : cfg.B ≠ cfg.X := by
+   intro h
+@@ -525,45 +625,73 @@
+     line[ℝ, cfg.A', cfg.X] = AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction := by
+   have hX : cfg.X ∈ AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction :=
+     AffineSubspace.self_mem_mk' _ _
+-  have hmap : AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction =
+-      line[ℝ, cfg.A, cfg.C].map (AffineEquiv.pointReflection ℝ cfg.I).toAffineMap := by
+-    have hAC : line[ℝ, cfg.A, cfg.C] =
+-      cfg.triangleABC.insphere.orthRadius (cfg.triangleABC.touchpoint ∅ 1) :=
+-        cfg.triangleABC.affineSpan_pair_eq_orthRadius_insphere (i₁ := 1) (i₂ := 0) (i₃ := 2)
++  have hAC_1 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) := by
++    exact cfg.triangleABC.affineSpan_pair_eq_orthRadius_insphere (i₁ := 1) (i₂ := 0) (i₃ := 2)
+           (by decide) (by decide) (by decide)
+-    have hpar : AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction ∥
+-        cfg.triangleABC.insphere.orthRadius (cfg.triangleABC.touchpoint ∅ 1) := by
+-      rw [← hAC, AffineSubspace.parallel_iff_direction_eq_and_eq_bot_iff_eq_bot]
+-      simp [← AffineSubspace.coe_eq_bot_iff, (AffineSubspace.mk'_nonempty _ _).ne_empty,
+-      ((affineSpan_nonempty ℝ).2 (Set.insert_nonempty _ _)).ne_empty]
+-    have ht' := cfg.ω_eq_insphere ▸ cfg.isTangent_mk'_X_parallel_AC
+-    have ht := ht'.eq_orthRadius_or_eq_orthRadius_pointReflection_of_parallel_orthRadius hpar
++  have hpar_1 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction ∥ (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) := by
++    intro hAC
++    rw [← hAC, AffineSubspace.parallel_iff_direction_eq_and_eq_bot_iff_eq_bot]
++    simp [← AffineSubspace.coe_eq_bot_iff, (AffineSubspace.mk'_nonempty _ _).ne_empty,
++    ((affineSpan_nonempty ℝ).2 (Set.insert_nonempty _ _)).ne_empty]
++  have ht'_1 : (Simplex.insphere cfg.triangleABC).IsTangent (AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction) := by
++    exact cfg.ω_eq_insphere ▸ cfg.isTangent_mk'_X_parallel_AC
++  have ht_1 : AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction ∥ (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → (Simplex.insphere cfg.triangleABC).IsTangent (AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) ∨ AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius ((Equiv.pointReflection (Simplex.insphere cfg.triangleABC).center) (Simplex.touchpoint cfg.triangleABC ∅ 1)) := by
++    intro hpar ht'
++    exact ht'.eq_orthRadius_or_eq_orthRadius_pointReflection_of_parallel_orthRadius hpar
+       (cfg.triangleABC.touchpoint_mem_insphere _)
++  have ht'_2 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = line[ℝ, cfg.A, cfg.C] := by
++    intro hAC ht
++    rwa [← hAC] at ht
++  have hXAC_1 : AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = line[ℝ, cfg.A, cfg.C] → cfg.X ∈ line[ℝ, cfg.A, cfg.C] := by
++    intro ht
++    exact ht ▸ AffineSubspace.self_mem_mk' _ _
++  have hX₀₂_1 : cfg.X ∈ line[ℝ, cfg.A, cfg.C] → cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) := by
++    intro hXAC
++    rw [Set.image_insert_eq, Set.image_singleton]
++    exact hXAC
++  have hX₁₂_1 : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) := by
++    rw [Set.image_insert_eq, Set.image_singleton]
++    exact cfg.X_mem_BC
++  have hi_1 : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) → cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) → cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) ⊓ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) := by
++    intro hX₀₂ hX₁₂
++    exact (AffineSubspace.mem_inf_iff _ _ _).2 ⟨hX₀₂, hX₁₂⟩
++  have hi' : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) ⊓ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) → cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' ({0, 2} ∩ {1, 2})) := by
++    intro hi
++    rwa [cfg.triangleABC.independent.inf_affineSpan_eq_affineSpan_inter] at hi
++  have s : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) ⊓ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) → cfg.X = cfg.C := by
++    intro hi
++    rw [← AffineSubspace.mem_affineSpan_singleton ℝ,
++      show cfg.C = cfg.triangleABC.points 2 by rfl, ← Set.image_singleton]
++    convert (hi' hi)
++    grind
++  have s_1 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = AffineSubspace.map ↑(AffineEquiv.pointReflection ℝ cfg.I) line[ℝ, cfg.A, cfg.C] := by
++    intro hAC ht
++    exfalso
++    apply cfg.X_ne_C
++    exact (s (hi_1 (hX₀₂_1 (hXAC_1 (ht'_2 hAC ht))) hX₁₂_1))
++  have s_2 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius ((Equiv.pointReflection (Simplex.insphere cfg.triangleABC).center) (Simplex.touchpoint cfg.triangleABC ∅ 1)) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = AffineSubspace.map ↑(AffineEquiv.pointReflection ℝ cfg.I) line[ℝ, cfg.A, cfg.C] := by
++    intro hAC ht
++    rw [ht, hAC, Equiv.pointReflection_apply,
++      ← AffineIsometryEquiv.pointReflection_apply (𝕜 := ℝ),
++      ← cfg.triangleABC.insphere.orthRadius_map _ (by simp), ← cfg.incenter_eq_I]
++    rfl
++  have s_3 : line[ℝ, cfg.A, cfg.C] = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius (Simplex.touchpoint cfg.triangleABC ∅ 1) ∨ AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = (Simplex.insphere cfg.triangleABC).orthRadius ((Equiv.pointReflection (Simplex.insphere cfg.triangleABC).center) (Simplex.touchpoint cfg.triangleABC ∅ 1)) → AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = AffineSubspace.map ↑(AffineEquiv.pointReflection ℝ cfg.I) line[ℝ, cfg.A, cfg.C] := by
++    intro hAC ht
+     rcases ht with ht | ht
+-    · rw [← hAC] at ht
+-      exfalso
+-      have hXAC : cfg.X ∈ line[ℝ, cfg.A, cfg.C] := ht ▸ AffineSubspace.self_mem_mk' _ _
+-      have hX₀₂ : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {0, 2}) := by
+-        rw [Set.image_insert_eq, Set.image_singleton]
+-        exact hXAC
+-      have hX₁₂ : cfg.X ∈ affineSpan ℝ (cfg.triangleABC.points '' {1, 2}) := by
+-        rw [Set.image_insert_eq, Set.image_singleton]
+-        exact cfg.X_mem_BC
+-      apply cfg.X_ne_C
+-      have hi := (AffineSubspace.mem_inf_iff _ _ _).2 ⟨hX₀₂, hX₁₂⟩
+-      rw [cfg.triangleABC.independent.inf_affineSpan_eq_affineSpan_inter] at hi
+-      rw [← AffineSubspace.mem_affineSpan_singleton ℝ,
+-        show cfg.C = cfg.triangleABC.points 2 by rfl, ← Set.image_singleton]
+-      convert hi
+-      grind
+-    · rw [ht, hAC, Equiv.pointReflection_apply,
+-        ← AffineIsometryEquiv.pointReflection_apply (𝕜 := ℝ),
+-        ← cfg.triangleABC.insphere.orthRadius_map _ (by simp), ← cfg.incenter_eq_I]
+-      rfl
+-  simp_rw [hmap, AffineSubspace.map_span, Set.image_insert_eq, Set.image_singleton] at ⊢ hX
+-  exact affineSpan_pair_eq_of_right_mem_of_ne hX cfg.X_ne_A'
++    · exact (s_1 hAC ht)
++    · exact (s_2 hAC ht)
++  have hmap : AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction = line[ℝ, cfg.A, cfg.C].map (AffineEquiv.pointReflection ℝ cfg.I).toAffineMap := by
++    exact (s_3 hAC_1 (ht_1 (hpar_1 hAC_1) ht'_1))
++  have hX' : cfg.X ∈ line[ℝ, DFunLike.coe (AffineEquiv.pointReflection ℝ cfg.I).toAffineMap cfg.A, DFunLike.coe (AffineEquiv.pointReflection ℝ cfg.I).toAffineMap cfg.C] := by
++    simpa only [hmap, AffineSubspace.map_span, Set.image_insert_eq, Set.image_singleton] using hX
++  show line[ℝ, cfg.A', cfg.X] = AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction
++  show line[ℝ, cfg.A', cfg.X] = AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction
++  simp_rw [hmap, AffineSubspace.map_span, Set.image_insert_eq, Set.image_singleton] at ⊢
++  exact affineSpan_pair_eq_of_right_mem_of_ne hX' cfg.X_ne_A'
+ 
+ lemma AC_parallel_A'X : line[ℝ, cfg.A, cfg.C] ∥ line[ℝ, cfg.A', cfg.X] := by
++  show line[ℝ, cfg.A, cfg.C] ∥ line[ℝ, cfg.A', cfg.X]
++  show line[ℝ, cfg.A, cfg.C] ∥ line[ℝ, cfg.A', cfg.X]
+   rw [A'X_eq_mk', AffineSubspace.parallel_iff_direction_eq_and_eq_bot_iff_eq_bot]
+   simp [← AffineSubspace.coe_eq_bot_iff, (AffineSubspace.mk'_nonempty _ _).ne_empty,
+       ((affineSpan_nonempty ℝ).2 (Set.insert_nonempty _ _)).ne_empty]
+@@ -578,6 +706,8 @@
+ lemma two_zsmul_oangle_A'PB_eq_two_zsmul_oangle_A'XB :
+     (2 : ℤ) • (∡ cfg.A' cfg.P cfg.B) = (2 : ℤ) • (∡ cfg.A' cfg.X cfg.B) := calc
+   (2 : ℤ) • (∡ cfg.A' cfg.P cfg.B) = (2 : ℤ) • (∡ cfg.A cfg.P cfg.B) := by
++    show 2 • ∡ cfg.A' cfg.P cfg.B = 2 • ∡ cfg.A cfg.P cfg.B
++    show 2 • ∡ cfg.A' cfg.P cfg.B = 2 • ∡ cfg.A cfg.P cfg.B
+     rw [cfg.sbtw_A_A'_P.symm.oangle_eq_left]
+   _ = (2 : ℤ) • (∡ cfg.A cfg.C cfg.B) :=
+     cfg.cospherical_APCB.two_zsmul_oangle_eq cfg.P_ne_A cfg.P_ne_B cfg.A_ne_C.symm cfg.B_ne_C.symm
+@@ -591,6 +721,8 @@
+ open scoped Module.Oriented.Arbitrary
+ 
+ lemma cospherical_A'PBX : Cospherical ({cfg.A', cfg.P, cfg.B, cfg.X} : Set Pt) := by
++  show Cospherical {cfg.A', cfg.P, cfg.B, cfg.X}
++  show Cospherical {cfg.A', cfg.P, cfg.B, cfg.X}
+   suffices Cospherical ({cfg.A', cfg.P, cfg.X, cfg.B} : Set Pt) by
+     convert this using 1
+     grind
+@@ -604,6 +736,8 @@
+ lemma two_zsmul_oangle_APX_eq_two_zsmul_oangle_A'BC :
+     (2 : ℤ) • (∡ cfg.A cfg.P cfg.X) = (2 : ℤ) • (∡ cfg.A' cfg.B cfg.C) := calc
+   (2 : ℤ) • (∡ cfg.A cfg.P cfg.X) = (2 : ℤ) • (∡ cfg.A' cfg.P cfg.X):= by
++    show 2 • ∡ cfg.A cfg.P cfg.X = 2 • ∡ cfg.A' cfg.P cfg.X
++    show 2 • ∡ cfg.A cfg.P cfg.X = 2 • ∡ cfg.A' cfg.P cfg.X
+     rw [cfg.sbtw_A_A'_P.symm.oangle_eq_left]
+   _ = (2 : ℤ) • (∡ cfg.A' cfg.B cfg.X) := cfg.cospherical_A'PBX.two_zsmul_oangle_eq
+     cfg.P_ne_A' cfg.X_ne_P.symm cfg.B_ne_A' cfg.B_ne_X
+@@ -612,15 +746,22 @@
+ 
+ lemma two_zsmul_oangle_YPA_eq_two_zsmul_oangle_BCA' :
+     (2 : ℤ) • (∡ cfg.Y cfg.P cfg.A) = (2 : ℤ) • (∡ cfg.B cfg.C cfg.A') := by
++  show 2 • ∡ cfg.Y cfg.P cfg.A = 2 • ∡ cfg.B cfg.C cfg.A'
++  show 2 • ∡ cfg.Y cfg.P cfg.A = 2 • ∡ cfg.B cfg.C cfg.A'
+   rw [oangle_rev cfg.A, oangle_rev cfg.A', smul_neg, smul_neg, neg_inj]
+   exact cfg.symm.two_zsmul_oangle_APX_eq_two_zsmul_oangle_A'BC
+ 
+ lemma oangle_KIL_eq_oangle_CA'B : ∡ cfg.K cfg.I cfg.L = ∡ cfg.C cfg.A' cfg.B := by
++  show ∡ cfg.K cfg.I cfg.L = ∡ cfg.C cfg.A' cfg.B
++  show ∡ cfg.K cfg.I cfg.L = ∡ cfg.C cfg.A' cfg.B
+   simp [A'_eq_homothety_A_2_I, B_eq_homothety_A_2_L, C_eq_homothety_A_2_K]
+ 
+ lemma oangle_KIL_sign_eq_oangle_YPX_sign :
+     (∡ cfg.K cfg.I cfg.L).sign = (∡ cfg.Y cfg.P cfg.X).sign := calc
+-  (∡ cfg.K cfg.I cfg.L).sign = (∡ cfg.C cfg.A' cfg.B).sign := by rw [oangle_KIL_eq_oangle_CA'B]
++  (∡ cfg.K cfg.I cfg.L).sign = (∡ cfg.C cfg.A' cfg.B).sign := by
++                                                                 show (∡ cfg.K cfg.I cfg.L).sign = (∡ cfg.C cfg.A' cfg.B).sign
++                                                                 show (∡ cfg.K cfg.I cfg.L).sign = (∡ cfg.C cfg.A' cfg.B).sign
++                                                                 rw [oangle_KIL_eq_oangle_CA'B]
+   _ = (∡ cfg.B cfg.A cfg.C).sign := by
+     rw [cfg.sOppSide_CB_A_A'.oangle_sign_eq_neg (left_mem_affineSpan_pair _ _ _)
+       (right_mem_affineSpan_pair _ _ _), ← Real.Angle.sign_neg, ← oangle_rev]
+@@ -633,18 +774,23 @@
+       (Set.pair_comm _ _ ▸ cfg.Y_mem_BC) (Set.pair_comm _ _ ▸ cfg.X_mem_BC)
+ 
+ lemma oangle_KIL_sign_ne_zero : (∡ cfg.K cfg.I cfg.L).sign ≠ 0 := by
++  have hc'_1 : Collinear ℝ {cfg.C, cfg.A', cfg.B} → cfg.A' ∈ line[ℝ, cfg.C, cfg.B] := by
++    intro hc
++    exact hc.mem_affineSpan_of_mem_of_ne (by grind) (by grind) (by grind) cfg.B_ne_C.symm
++  show (∡ cfg.K cfg.I cfg.L).sign ≠ 0
++  show (∡ cfg.K cfg.I cfg.L).sign ≠ 0
+   rw [oangle_KIL_eq_oangle_CA'B, Real.Angle.sign_ne_zero_iff,
+     oangle_ne_zero_and_ne_pi_iff_affineIndependent, affineIndependent_iff_not_collinear_set]
+   intro hc
+-  have hc' : cfg.A' ∈ line[ℝ, cfg.C, cfg.B] :=
+-    hc.mem_affineSpan_of_mem_of_ne (by grind) (by grind) (by grind) cfg.B_ne_C.symm
+-  exact cfg.sOppSide_CB_A_A'.right_notMem hc'
++  exact cfg.sOppSide_CB_A_A'.right_notMem (hc'_1 hc)
+ 
+ lemma two_zsmul_oangle_KIL_add_oangle_YPX_eq_zero :
+     (2 : ℤ) • (∡ cfg.K cfg.I cfg.L + ∡ cfg.Y cfg.P cfg.X) = 0 := calc
+   (2 : ℤ) • (∡ cfg.K cfg.I cfg.L + ∡ cfg.Y cfg.P cfg.X) =
+     (2 : ℤ) • ∡ cfg.K cfg.I cfg.L + (2 : ℤ) • ∡ cfg.Y cfg.P cfg.X := smul_add _ _ _
+   _ = (2 : ℤ) • ∡ cfg.C cfg.A' cfg.B + (2 : ℤ) • ∡ cfg.Y cfg.P cfg.X := by
++    show 2 • ∡ cfg.K cfg.I cfg.L + 2 • ∡ cfg.Y cfg.P cfg.X = 2 • ∡ cfg.C cfg.A' cfg.B + 2 • ∡ cfg.Y cfg.P cfg.X
++    show 2 • ∡ cfg.K cfg.I cfg.L + 2 • ∡ cfg.Y cfg.P cfg.X = 2 • ∡ cfg.C cfg.A' cfg.B + 2 • ∡ cfg.Y cfg.P cfg.X
+     rw [oangle_KIL_eq_oangle_CA'B]
+   _ = (2 : ℤ) • ∡ cfg.C cfg.A' cfg.B + (2 : ℤ) • (∡ cfg.Y cfg.P cfg.A + ∡ cfg.A cfg.P cfg.X) := by
+     rw [oangle_add cfg.Y_ne_P cfg.P_ne_A.symm cfg.X_ne_P]
+@@ -662,6 +808,8 @@
+ end Oriented
+ 
+ theorem result : ∠ cfg.K cfg.I cfg.L + ∠ cfg.Y cfg.P cfg.X = π := by
++  show ∠ cfg.K cfg.I cfg.L + ∠ cfg.Y cfg.P cfg.X = π
++  show ∠ cfg.K cfg.I cfg.L + ∠ cfg.Y cfg.P cfg.X = π
+   rw [angle_eq_abs_oangle_toReal cfg.K_ne_I cfg.L_ne_I,
+     angle_eq_abs_oangle_toReal cfg.Y_ne_P cfg.X_ne_P]
+   exact Real.Angle.abs_toReal_add_abs_toReal_eq_pi_of_two_zsmul_add_eq_zero_of_sign_eq

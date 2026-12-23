@@ -1,0 +1,384 @@
+--- a/Compfiles/Imo2019P2.lean
++++ b/Compfiles/Imo2019P2.lean
+@@ -157,10 +157,16 @@
+ points `A₂` and `B₂` -/
+ 
+ theorem A_ne_B : cfg.A ≠ cfg.B :=
+-  cfg.affineIndependent_ABC.injective.ne (by decide : (0 : Fin 3) ≠ 1)
++  cfg.affineIndependent_ABC.injective.ne (by
++                                             show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                             show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                             decide : (0 : Fin 3) ≠ 1)
+ 
+ theorem B_ne_C : cfg.B ≠ cfg.C :=
+-  cfg.affineIndependent_ABC.injective.ne (by decide : (1 : Fin 3) ≠ 2)
++  cfg.affineIndependent_ABC.injective.ne (by
++                                             show (1 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             show (1 : Fin (3 : ℕ)) ≠ (2 : Fin (3 : ℕ))
++                                             decide : (1 : Fin 3) ≠ 2)
+ 
+ theorem not_collinear_ABC : ¬Collinear ℝ ({cfg.A, cfg.B, cfg.C} : Set Pt) :=
+   affineIndependent_iff_not_collinear_set.1 cfg.affineIndependent_ABC
+@@ -179,10 +185,15 @@
+   cfg.triangleABC.mem_circumsphere 2
+ 
+ theorem symm_triangleABC : cfg.symm.triangleABC = cfg.triangleABC.reindex (Equiv.swap 0 1) := by
+-  ext i; fin_cases i <;> rfl
++  show cfg.symm.triangleABC = reindex cfg.triangleABC (Equiv.swap 0 1)
++  show cfg.symm.triangleABC = reindex cfg.triangleABC (Equiv.swap 0 1)
++  ext i
++  fin_cases i <;> rfl
+ 
+ theorem symm_triangleABC_circumsphere :
+     cfg.symm.triangleABC.circumsphere = cfg.triangleABC.circumsphere := by
++  show circumsphere cfg.symm.triangleABC = circumsphere cfg.triangleABC
++  show circumsphere cfg.symm.triangleABC = circumsphere cfg.triangleABC
+   rw [symm_triangleABC, Affine.Simplex.circumsphere_reindex]
+ 
+ /-- `A₂` is the second point of intersection of the ray `AA₁` with the circumcircle of `ABC`. -/
+@@ -199,18 +210,30 @@
+ theorem B₂_mem_circumsphere : cfg.B₂ ∈ cfg.triangleABC.circumsphere :=
+   (Sphere.secondInter_mem _).2 cfg.B_mem_circumsphere
+ 
+-theorem symm_A₂ : cfg.symm.A₂ = cfg.B₂ := by simp_rw [A₂, B₂, symm_triangleABC_circumsphere]; rfl
++theorem symm_A₂ : cfg.symm.A₂ = cfg.B₂ := by
++                                             show cfg.symm.A₂ = cfg.B₂
++                                             show cfg.symm.A₂ = cfg.B₂
++                                             simp_rw [A₂, B₂, symm_triangleABC_circumsphere]
++                                             rfl
+ 
+ theorem QP_parallel_BA : line[ℝ, cfg.Q, cfg.P] ∥ line[ℝ, cfg.B, cfg.A] := by
+-  rw [Set.pair_comm cfg.Q, Set.pair_comm cfg.B]; exact cfg.PQ_parallel_AB
++  show line[ℝ, cfg.Q, cfg.P] ∥ line[ℝ, cfg.B, cfg.A]
++  show line[ℝ, cfg.Q, cfg.P] ∥ line[ℝ, cfg.B, cfg.A]
++  rw [Set.pair_comm cfg.Q, Set.pair_comm cfg.B]
++  exact cfg.PQ_parallel_AB
+ 
+ theorem A_ne_A₁ : cfg.A ≠ cfg.A₁ := by
+   intro h
+   have h' := cfg.not_collinear_ABC
+-  rw [h, Set.insert_comm] at h'
+-  exact h' cfg.wbtw_B_A₁_C.collinear
++  have h'' : ¬Collinear ℝ {cfg.B, cfg.A₁, cfg.C} := by
++    rwa [h, Set.insert_comm] at h'
++  show False
++  show False
++  exact h'' cfg.wbtw_B_A₁_C.collinear
+ 
+ theorem collinear_PAA₁A₂ : Collinear ℝ ({cfg.P, cfg.A, cfg.A₁, cfg.A₂} : Set Pt) := by
++  show Collinear ℝ {cfg.P, cfg.A, cfg.A₁, cfg.A₂}
++  show Collinear ℝ {cfg.P, cfg.A, cfg.A₁, cfg.A₂}
+   rw [A₂,
+     (cfg.triangleABC.circumsphere.secondInter_collinear cfg.A cfg.A₁).collinear_insert_iff_of_ne
+       (Set.mem_insert _ _) (Set.mem_insert_of_mem _ (Set.mem_insert _ _)) cfg.A_ne_A₁,
+@@ -220,10 +243,20 @@
+ theorem A₁_ne_C : cfg.A₁ ≠ cfg.C := by
+   intro h
+   have hsbtw := cfg.sbtw_Q_A₁_Q₁
+-  rw [h] at hsbtw
+-  have ha := hsbtw.angle₂₃₁_eq_zero
+-  rw [angle_CQ₁Q_eq_angle_CBA, angle_comm] at ha
+-  exact (angle_ne_zero_of_not_collinear cfg.not_collinear_ABC) ha
++  have hsbtw' : Sbtw ℝ cfg.Q cfg.C cfg.Q₁ := by
++    rwa [h] at hsbtw
++  have ha_1 : Sbtw ℝ cfg.Q cfg.C cfg.Q₁ → ∠ cfg.C cfg.Q₁ cfg.Q = 0 := by
++    intro hsbtw
++    exact hsbtw.angle₂₃₁_eq_zero
++  have ha' : ∠ cfg.C cfg.Q₁ cfg.Q = 0 → ∠ cfg.A cfg.B cfg.C = 0 := by
++    intro ha
++    rwa [angle_CQ₁Q_eq_angle_CBA, angle_comm] at ha
++  have s : ∠ cfg.C cfg.Q₁ cfg.Q = 0 → False := by
++    intro ha
++    exact (angle_ne_zero_of_not_collinear cfg.not_collinear_ABC) (ha' ha)
++  show False
++  show False
++  exact (s (ha_1 hsbtw'))
+ 
+ theorem B₁_ne_C : cfg.B₁ ≠ cfg.C :=
+   cfg.symm.A₁_ne_C
+@@ -235,15 +268,20 @@
+       cfg.sbtw_Q_A₁_Q₁.right_mem_affineSpan
+   have hc : Collinear ℝ ({cfg.C, cfg.Q₁, cfg.Q} : Set Pt) :=
+     collinear_triple_of_mem_affineSpan_pair (left_mem_affineSpan_pair _ _ _) hQ₁ hQ
+-  rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, cfg.angle_CQ₁Q_eq_angle_CBA,
+-    or_iff_right cfg.C_ne_Q₁, or_iff_right cfg.sbtw_Q_A₁_Q₁.left_ne_right, angle_comm] at hc
+-  exact cfg.not_collinear_ABC (hc.elim collinear_of_angle_eq_zero collinear_of_angle_eq_pi)
++  have hc' : ∠ cfg.A cfg.B cfg.C = 0 ∨ ∠ cfg.A cfg.B cfg.C = π := by
++    rwa [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, cfg.angle_CQ₁Q_eq_angle_CBA, or_iff_right cfg.C_ne_Q₁, or_iff_right cfg.sbtw_Q_A₁_Q₁.left_ne_right, angle_comm] at hc
++  show False
++  show False
++  exact cfg.not_collinear_ABC (hc'.elim collinear_of_angle_eq_zero collinear_of_angle_eq_pi)
+ 
+ theorem Q_ne_B : cfg.Q ≠ cfg.B := by
+   intro h
+   have h' := cfg.Q_not_mem_CB
+-  rw [h] at h'
+-  exact h' (right_mem_affineSpan_pair _ _ _)
++  have h'' : cfg.B ∉ line[ℝ, cfg.C, cfg.B] := by
++    rwa [h] at h'
++  show False
++  show False
++  exact h'' (right_mem_affineSpan_pair _ _ _)
+ 
+ theorem sOppSide_CB_Q_Q₁ : line[ℝ, cfg.C, cfg.B].SOppSide cfg.Q cfg.Q₁ :=
+   cfg.sbtw_Q_A₁_Q₁.sOppSide_of_notMem_of_mem cfg.Q_not_mem_CB cfg.wbtw_B_A₁_C.symm.mem_affineSpan
+@@ -256,6 +294,8 @@
+ 
+ theorem oangle_CQ₁Q_sign_eq_oangle_CBA_sign [Fact (finrank ℝ V = 2)] :
+     (∡ cfg.C cfg.Q₁ cfg.Q).sign = (∡ cfg.C cfg.B cfg.A).sign := by
++  show (∡ cfg.C cfg.Q₁ cfg.Q).sign = (∡ cfg.C cfg.B cfg.A).sign
++  show (∡ cfg.C cfg.Q₁ cfg.Q).sign = (∡ cfg.C cfg.B cfg.A).sign
+   rw [← cfg.sbtw_Q_A₁_Q₁.symm.oangle_eq_right,
+     cfg.sOppSide_CB_Q_Q₁.oangle_sign_eq_neg (left_mem_affineSpan_pair ℝ cfg.C cfg.B)
+       cfg.wbtw_B_A₁_C.symm.mem_affineSpan,
+@@ -313,13 +353,18 @@
+   cfg.symm.sbtw_B_A₁_C
+ 
+ theorem sbtw_A_A₁_A₂ : Sbtw ℝ cfg.A cfg.A₁ cfg.A₂ := by
++  show Sbtw ℝ cfg.A cfg.A₁ cfg.A₂
++  show Sbtw ℝ cfg.A cfg.A₁ cfg.A₂
+   refine Sphere.sbtw_secondInter cfg.A_mem_circumsphere ?_
+   convert cfg.sbtw_B_A₁_C.dist_lt_max_dist _
+   change _ = max (dist (cfg.triangleABC.points 1) _) (dist (cfg.triangleABC.points 2) _)
+   simp_rw [circumsphere_center, circumsphere_radius, dist_circumcenter_eq_circumradius, max_self]
+ 
+ theorem sbtw_B_B₁_B₂ : Sbtw ℝ cfg.B cfg.B₁ cfg.B₂ := by
+-  rw [← cfg.symm_A₂]; exact cfg.symm.sbtw_A_A₁_A₂
++  show Sbtw ℝ cfg.B cfg.B₁ cfg.B₂
++  show Sbtw ℝ cfg.B cfg.B₁ cfg.B₂
++  rw [← cfg.symm_A₂]
++  exact cfg.symm.sbtw_A_A₁_A₂
+ 
+ theorem A₂_ne_A : cfg.A₂ ≠ cfg.A :=
+   cfg.sbtw_A_A₁_A₂.left_ne_right.symm
+@@ -330,24 +375,40 @@
+ theorem A₂_ne_B : cfg.A₂ ≠ cfg.B := by
+   intro h
+   have h₁ := cfg.sbtw_A_A₁_A₂
+-  rw [h] at h₁
+-  have hc : Collinear ℝ ({cfg.A, cfg.C, cfg.B, cfg.A₁} : Set Pt) :=
+-    collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
+-      cfg.sbtw_B_A₁_C.right_mem_affineSpan
+-  exact cfg.not_collinear_ABC (hc.subset (by simp [Set.insert_subset_iff]))
++  have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.B := by
++    rwa [h] at h₁
++  have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.B → Collinear ℝ {cfg.A, cfg.C, cfg.B, cfg.A₁} := by
++    intro h₁
++    exact collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
++        cfg.sbtw_B_A₁_C.right_mem_affineSpan
++  show False
++  show False
++  exact cfg.not_collinear_ABC ((hc_1 h₁').subset (by simp [Set.insert_subset_iff]))
+ 
+ theorem A₂_ne_C : cfg.A₂ ≠ cfg.C := by
+   intro h
+   have h₁ := cfg.sbtw_A_A₁_A₂
+-  rw [h] at h₁
+-  have hc : Collinear ℝ ({cfg.A, cfg.B, cfg.C, cfg.A₁} : Set Pt) :=
+-    collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
+-      cfg.sbtw_B_A₁_C.left_mem_affineSpan
+-  exact cfg.not_collinear_ABC (hc.subset (by simp [Set.insert_subset_iff]))
+-
+-theorem B₂_ne_B : cfg.B₂ ≠ cfg.B := by rw [← symm_A₂]; exact cfg.symm.A₂_ne_A
+-
+-theorem B₂_ne_Q : cfg.B₂ ≠ cfg.Q := by rw [← symm_A₂]; exact cfg.symm.A₂_ne_P
++  have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.C := by
++    rwa [h] at h₁
++  have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.C → Collinear ℝ {cfg.A, cfg.B, cfg.C, cfg.A₁} := by
++    intro h₁
++    exact collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
++        cfg.sbtw_B_A₁_C.left_mem_affineSpan
++  show False
++  show False
++  exact cfg.not_collinear_ABC ((hc_1 h₁').subset (by simp [Set.insert_subset_iff]))
++
++theorem B₂_ne_B : cfg.B₂ ≠ cfg.B := by
++                                       show cfg.B₂ ≠ cfg.B
++                                       show cfg.B₂ ≠ cfg.B
++                                       rw [← symm_A₂]
++                                       exact cfg.symm.A₂_ne_A
++
++theorem B₂_ne_Q : cfg.B₂ ≠ cfg.Q := by
++                                       show cfg.B₂ ≠ cfg.Q
++                                       show cfg.B₂ ≠ cfg.Q
++                                       rw [← symm_A₂]
++                                       exact cfg.symm.A₂_ne_P
+ 
+ theorem B₂_ne_A₂ : cfg.B₂ ≠ cfg.A₂ := by
+   intro h
+@@ -356,7 +417,10 @@
+   have hA' : cfg.A₂ ∈ line[ℝ, cfg.triangleABC.points 0, cfg.A₁] :=
+     Sphere.secondInter_vsub_mem_affineSpan _ _ _
+   have hB' : cfg.A₂ ∈ line[ℝ, cfg.triangleABC.points 1, cfg.B₁] := by
+-    rw [← h]; exact Sphere.secondInter_vsub_mem_affineSpan _ _ _
++    rw [← h]
++    exact Sphere.secondInter_vsub_mem_affineSpan _ _ _
++  show False
++  show False
+   exact (sbtw_of_sbtw_of_sbtw_of_mem_affineSpan_pair (by decide) hA hB hA' hB').symm.not_rotate
+     cfg.sbtw_A_A₁_A₂.wbtw
+ 
+@@ -371,6 +435,8 @@
+ 
+ theorem two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂ :
+     (2 : ℤ) • ∡ cfg.Q cfg.P cfg.A₂ = (2 : ℤ) • ∡ cfg.B cfg.A cfg.A₂ := by
++  show 2 • ∡ cfg.Q cfg.P cfg.A₂ = 2 • ∡ cfg.B cfg.A cfg.A₂
++  show 2 • ∡ cfg.Q cfg.P cfg.A₂ = 2 • ∡ cfg.B cfg.A cfg.A₂
+   refine two_zsmul_oangle_of_parallel cfg.QP_parallel_BA ?_
+   convert AffineSubspace.Parallel.refl (k := ℝ) (P := Pt) _ using 1
+   rw [cfg.collinear_PAA₁A₂.affineSpan_eq_of_ne (by simp) (by simp) cfg.A₂_ne_A,
+@@ -382,29 +448,39 @@
+ 
+ theorem not_collinear_QPA₂ : ¬Collinear ℝ ({cfg.Q, cfg.P, cfg.A₂} : Set Pt) := by
+   have := someOrientation V
+-  rw [collinear_iff_of_two_zsmul_oangle_eq cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂, ←
+-    affineIndependent_iff_not_collinear_set]
+-  have h : Cospherical ({cfg.B, cfg.A, cfg.A₂} : Set Pt) := by
++  have h_1 : Cospherical {cfg.B, cfg.A, cfg.A₂} := by
+     refine cfg.triangleABC.circumsphere.cospherical.subset ?_
+     simp only [Set.insert_subset_iff, cfg.A_mem_circumsphere, cfg.B_mem_circumsphere,
+       cfg.A₂_mem_circumsphere, Sphere.mem_coe, Set.singleton_subset_iff, and_true]
+-  exact h.affineIndependent_of_ne cfg.A_ne_B.symm cfg.A₂_ne_B.symm cfg.A₂_ne_A.symm
++  show ¬Collinear ℝ {cfg.Q, cfg.P, cfg.A₂}
++  show ¬Collinear ℝ {cfg.Q, cfg.P, cfg.A₂}
++  rw [collinear_iff_of_two_zsmul_oangle_eq cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_BAA₂, ←
++    affineIndependent_iff_not_collinear_set]
++  exact h_1.affineIndependent_of_ne cfg.A_ne_B.symm cfg.A₂_ne_B.symm cfg.A₂_ne_A.symm
+ 
+ theorem Q₁_ne_A₂ : cfg.Q₁ ≠ cfg.A₂ := by
+   intro h
+   have h₁ := cfg.sbtw_Q_A₁_Q₁
+-  rw [h] at h₁
+-  have hA₂ := cfg.sbtw_A_A₁_A₂.right_mem_affineSpan
+-  have hQ : cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] :=
+-    affineSpan_pair_le_of_left_mem hA₂ h₁.left_mem_affineSpan
++  have h₁' : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂ := by
++    rwa [h] at h₁
++  have hA₂_1 : cfg.A₂ ∈ line[ℝ, cfg.A, cfg.A₁] := by
++    exact cfg.sbtw_A_A₁_A₂.right_mem_affineSpan
++  have hQ_1 : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂ → cfg.A₂ ∈ line[ℝ, cfg.A, cfg.A₁] → cfg.Q ∈ line[ℝ, cfg.A, cfg.A₁] := by
++    intro h₁ hA₂
++    exact affineSpan_pair_le_of_left_mem hA₂ h₁.left_mem_affineSpan
++  show False
++  show False
+   exact cfg.not_collinear_QPA₂
+-    (collinear_triple_of_mem_affineSpan_pair hQ cfg.wbtw_A_P_A₁.mem_affineSpan hA₂)
++    (collinear_triple_of_mem_affineSpan_pair (hQ_1 h₁' hA₂_1) cfg.wbtw_A_P_A₁.mem_affineSpan hA₂_1)
+ 
+ theorem affineIndependent_QPA₂ : AffineIndependent ℝ ![cfg.Q, cfg.P, cfg.A₂] :=
+   affineIndependent_iff_not_collinear_set.2 cfg.not_collinear_QPA₂
+ 
+ theorem affineIndependent_PQB₂ : AffineIndependent ℝ ![cfg.P, cfg.Q, cfg.B₂] := by
+-  rw [← symm_A₂]; exact cfg.symm.affineIndependent_QPA₂
++  show AffineIndependent ℝ ![cfg.P, cfg.Q, cfg.B₂]
++  show AffineIndependent ℝ ![cfg.P, cfg.Q, cfg.B₂]
++  rw [← symm_A₂]
++  exact cfg.symm.affineIndependent_QPA₂
+ 
+ /-- `QPA₂` as a `Triangle`. -/
+ def triangleQPA₂ : Triangle ℝ Pt := ⟨_, cfg.affineIndependent_QPA₂⟩
+@@ -413,7 +489,11 @@
+ def trianglePQB₂ : Triangle ℝ Pt := ⟨_, cfg.affineIndependent_PQB₂⟩
+ 
+ theorem symm_triangleQPA₂ : cfg.symm.triangleQPA₂ = cfg.trianglePQB₂ := by
+-  simp_rw [trianglePQB₂, ← symm_A₂]; ext i; fin_cases i <;> rfl
++  show cfg.symm.triangleQPA₂ = cfg.trianglePQB₂
++  show cfg.symm.triangleQPA₂ = cfg.trianglePQB₂
++  simp_rw [trianglePQB₂, ← symm_A₂]
++  ext i
++  fin_cases i <;> rfl
+ 
+ /-- `ω` is the circle containing `Q`, `P` and `A₂`, which will be shown also to contain `B₂`,
+ `P₁` and `Q₁`. -/
+@@ -439,6 +519,8 @@
+         cfg.B₂_mem_circumsphere cfg.A₂_mem_circumsphere cfg.A_ne_B cfg.A₂_ne_A.symm cfg.B₂_ne_B
+         cfg.B₂_ne_A₂)
+     _ = (2 : ℤ) • ∡ cfg.Q cfg.B₂ cfg.A₂ := by
++      show 2 • ∡ cfg.B cfg.B₂ cfg.A₂ = 2 • ∡ cfg.Q cfg.B₂ cfg.A₂
++      show 2 • ∡ cfg.B cfg.B₂ cfg.A₂ = 2 • ∡ cfg.Q cfg.B₂ cfg.A₂
+       rw [cfg.wbtw_B_Q_B₂.symm.oangle_eq_left cfg.B₂_ne_Q.symm]
+ 
+ end Oriented
+@@ -451,6 +533,8 @@
+     cfg.two_zsmul_oangle_QPA₂_eq_two_zsmul_oangle_QB₂A₂ cfg.not_collinear_QPA₂
+ 
+ theorem symm_ω : cfg.symm.ω = cfg.ω := by
++  show cfg.symm.ω = cfg.ω
++  show cfg.symm.ω = cfg.ω
+   rw [ω, symm_triangleQPA₂, ω]
+   refine circumsphere_eq_of_cospherical hd2.out cfg.cospherical_QPB₂A₂ ?_ ?_ <;>
+     simp [triangleQPA₂, trianglePQB₂, Matrix.range_cons, Set.insert_subset_iff]
+@@ -465,6 +549,8 @@
+     (2 : ℤ) • ∡ cfg.C cfg.A₂ cfg.A₁ = (2 : ℤ) • ∡ cfg.C cfg.B cfg.A :=
+   calc
+     (2 : ℤ) • ∡ cfg.C cfg.A₂ cfg.A₁ = (2 : ℤ) • ∡ cfg.C cfg.A₂ cfg.A := by
++      show 2 • ∡ cfg.C cfg.A₂ cfg.A₁ = 2 • ∡ cfg.C cfg.A₂ cfg.A
++      show 2 • ∡ cfg.C cfg.A₂ cfg.A₁ = 2 • ∡ cfg.C cfg.A₂ cfg.A
+       rw [cfg.sbtw_A_A₁_A₂.symm.oangle_eq_right]
+     _ = (2 : ℤ) • ∡ cfg.C cfg.B cfg.A :=
+       Sphere.two_zsmul_oangle_eq cfg.C_mem_circumsphere cfg.A₂_mem_circumsphere
+@@ -476,7 +562,10 @@
+   calc
+     (2 : ℤ) • ∡ cfg.C cfg.A₂ cfg.A₁ = (2 : ℤ) • ∡ cfg.C cfg.B cfg.A :=
+       cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA
+-    _ = (2 : ℤ) • ∡ cfg.C cfg.Q₁ cfg.Q := by rw [oangle_CQ₁Q_eq_oangle_CBA]
++    _ = (2 : ℤ) • ∡ cfg.C cfg.Q₁ cfg.Q := by
++                                             show 2 • ∡ cfg.C cfg.B cfg.A = 2 • ∡ cfg.C cfg.Q₁ cfg.Q
++                                             show 2 • ∡ cfg.C cfg.B cfg.A = 2 • ∡ cfg.C cfg.Q₁ cfg.Q
++                                             rw [oangle_CQ₁Q_eq_oangle_CBA]
+     _ = (2 : ℤ) • ∡ cfg.C cfg.Q₁ cfg.A₁ := by rw [cfg.sbtw_Q_A₁_Q₁.symm.oangle_eq_right]
+ 
+ end Oriented
+@@ -485,6 +574,8 @@
+ 
+ theorem not_collinear_CA₂A₁ : ¬Collinear ℝ ({cfg.C, cfg.A₂, cfg.A₁} : Set Pt) := by
+   have := someOrientation V
++  show ¬Collinear ℝ {cfg.C, cfg.A₂, cfg.A₁}
++  show ¬Collinear ℝ {cfg.C, cfg.A₂, cfg.A₁}
+   rw [collinear_iff_of_two_zsmul_oangle_eq cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA,
+     Set.pair_comm, Set.insert_comm, Set.pair_comm]
+   exact cfg.not_collinear_ABC
+@@ -493,7 +584,8 @@
+   have := someOrientation V
+   (cospherical_of_two_zsmul_oangle_eq_of_not_collinear
+     cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CQ₁A₁ cfg.not_collinear_CA₂A₁).subset
+-    (by simp [Set.insert_subset_iff])
++    (by
++        simp [Set.insert_subset_iff])
+ 
+ /- ### The third angle chase in the solution -/
+ 
+@@ -505,6 +597,8 @@
+     (2 : ℤ) • ∡ cfg.Q cfg.Q₁ cfg.A₂ = (2 : ℤ) • ∡ cfg.Q cfg.P cfg.A₂ :=
+   calc
+     (2 : ℤ) • ∡ cfg.Q cfg.Q₁ cfg.A₂ = (2 : ℤ) • ∡ cfg.A₁ cfg.Q₁ cfg.A₂ := by
++      show 2 • ∡ cfg.Q cfg.Q₁ cfg.A₂ = 2 • ∡ cfg.A₁ cfg.Q₁ cfg.A₂
++      show 2 • ∡ cfg.Q cfg.Q₁ cfg.A₂ = 2 • ∡ cfg.A₁ cfg.Q₁ cfg.A₂
+       rw [cfg.sbtw_Q_A₁_Q₁.symm.oangle_eq_left]
+     _ = (2 : ℤ) • ∡ cfg.A₁ cfg.C cfg.A₂ :=
+       (cfg.cospherical_A₁Q₁CA₂.two_zsmul_oangle_eq cfg.sbtw_Q_A₁_Q₁.right_ne cfg.Q₁_ne_A₂
+@@ -522,13 +616,22 @@
+ 
+ theorem Q₁_mem_ω : cfg.Q₁ ∈ cfg.ω :=
+   have := someOrientation V
+-  Affine.Triangle.mem_circumsphere_of_two_zsmul_oangle_eq (by decide : (0 : Fin 3) ≠ 1)
++  Affine.Triangle.mem_circumsphere_of_two_zsmul_oangle_eq (by
++                                                              show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                                              show (0 : Fin (3 : ℕ)) ≠ (1 : Fin (3 : ℕ))
++                                                              decide : (0 : Fin 3) ≠ 1)
+     (by decide : (0 : Fin 3) ≠ 2) (by decide) cfg.two_zsmul_oangle_QQ₁A₂_eq_two_zsmul_oangle_QPA₂
+ 
+-theorem P₁_mem_ω : cfg.P₁ ∈ cfg.ω := by rw [← symm_ω]; exact cfg.symm.Q₁_mem_ω
++theorem P₁_mem_ω : cfg.P₁ ∈ cfg.ω := by
++                                        show cfg.P₁ ∈ cfg.ω
++                                        show cfg.P₁ ∈ cfg.ω
++                                        rw [← symm_ω]
++                                        exact cfg.symm.Q₁_mem_ω
+ 
+ theorem result : Concyclic ({cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} : Set Pt) :=
+   ⟨cospherical_iff_exists_sphere.2 ⟨cfg.ω, by
++      show {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius
++      show {cfg.P, cfg.Q, cfg.P₁, cfg.Q₁} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius
+       simp [Set.insert_subset_iff, cfg.P_mem_ω, cfg.Q_mem_ω, cfg.P₁_mem_ω, cfg.Q₁_mem_ω]⟩,
+     coplanar_of_fact_finrank_eq_two _⟩
+ 

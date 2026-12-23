@@ -1,0 +1,413 @@
+--- a/Analysis/MeasureTheory/Section_1_1_2.lean
++++ b/Analysis/MeasureTheory/Section_1_1_2.lean
+@@ -39,7 +39,10 @@
+ theorem JordanMeasurable.eq_inner {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: JordanMeasurable E) : hE.measure = Jordan_inner_measure E := rfl
+ 
+ /-- For Jordan measurable sets, the measure also equals the outer Jordan measure. -/
+-theorem JordanMeasurable.eq_outer {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: JordanMeasurable E) : hE.measure = Jordan_outer_measure E := by grind
++theorem JordanMeasurable.eq_outer {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: JordanMeasurable E) : hE.measure = Jordan_outer_measure E := by
++                                                                                                                                          show hE.measure = Jordan_outer_measure E
++                                                                                                                                          show hE.measure = Jordan_outer_measure E
++                                                                                                                                          grind
+ 
+ 
+ /-- Any bounded set is contained in some elementary set (a sufficiently large box). -/
+@@ -102,6 +105,8 @@
+     BddAbove { m:ℝ | ∃ (A: Set (EuclideanSpace' d)), ∃ hA: IsElementary A,
+       A ⊆ E ∧ m = hA.measure } := by
+   obtain ⟨C, hC, hEC⟩ := IsElementary.contains_bounded hE
++  show BddAbove {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure}
++  show BddAbove {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure}
+   refine ⟨hC.measure, ?_⟩
+   rintro _ ⟨A, hA, hAE, rfl⟩
+   exact IsElementary.measure_mono hA hC (hAE.trans hEC)
+@@ -150,6 +155,8 @@
+       = (fun x:ℝ ↦ (x:EReal)) ''
+           { m:ℝ | ∃ (A: Set (EuclideanSpace' d)), ∃ hA: IsElementary A,
+             A ⊆ E ∧ m = hA.measure } := by
++  show {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure.toEReal} = (fun x => x.toEReal) '' {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure}
++  show {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure.toEReal} = (fun x => x.toEReal) '' {m | ∃ A, ∃ (hA : IsElementary A), A ⊆ E ∧ m = hA.measure}
+   ext m
+   constructor
+   · rintro ⟨A, hA, hAE, rfl⟩
+@@ -162,6 +169,8 @@
+ theorem Jordan_inner_measure'_eq_coe {d:ℕ} {E: Set (EuclideanSpace' d)}
+     (hE: Bornology.IsBounded E) :
+     Jordan_inner_measure' E = ((Jordan_inner_measure E : ℝ) : EReal) := by
++  show Jordan_inner_measure' E = ↑(Jordan_inner_measure E)
++  show Jordan_inner_measure' E = ↑(Jordan_inner_measure E)
+   rw [show Jordan_inner_measure' E
+         = sSup ((fun x:ℝ ↦ (x:EReal)) ''
+             { m:ℝ | ∃ (A: Set (EuclideanSpace' d)), ∃ hA: IsElementary A,
+@@ -205,6 +214,8 @@
+ /-- In dimension zero the whole space is a single point, so every set is bounded. -/
+ theorem EuclideanSpace'.isBounded_of_dim_zero (E: Set (EuclideanSpace' 0)) :
+     Bornology.IsBounded E := by
++  show Bornology.IsBounded E
++  show Bornology.IsBounded E
+   rw [Metric.isBounded_iff_subset_closedBall 0]
+   refine ⟨0, fun x _ ↦ ?_⟩
+   rw [Metric.mem_closedBall, dist_zero_right, EuclideanSpace'.norm_eq]
+@@ -212,35 +223,27 @@
+ 
+ /-- The inner Jordan measure is always non-negative. -/
+ theorem Jordan_inner_measure_nonneg {d:ℕ} (E: Set (EuclideanSpace' d)) : 0 ≤ Jordan_inner_measure E := by
+-  -- Strategy:
+-  -- 1. Unfold the definition: Jordan_inner_measure E = sSup { m | ∃ A, IsElementary A, A ⊆ E ∧ m = hA.measure }
+-  -- 2. Apply Real.sSup_nonneg: this requires showing ∀ m in the set, 0 ≤ m
+-  -- 3. For any m in the set, extract the elementary set A and use IsElementary.measure_nonneg
+-  -- Note: Real.sSup_nonneg handles both empty and nonempty sets, so we don't need to show nonemptiness
++  have s : ∀ (A : Set (EuclideanSpace' d)) (hA : IsElementary A), 0 ≤ hA.measure := by
++    intro A hA
++    exact IsElementary.measure_nonneg hA
++  show 0 ≤ Jordan_inner_measure E
++  show 0 ≤ Jordan_inner_measure E
+   unfold Jordan_inner_measure
+   apply Real.sSup_nonneg
+-  -- For any m in the set, there exists an elementary set A ⊆ E with m = hA.measure
+   intro m hm
+-  -- Extract the elementary set and its measure
+-  obtain ⟨A, hA, hA_subset, rfl⟩ := hm
+-  -- Apply IsElementary.measure_nonneg to show 0 ≤ hA.measure
+-  exact IsElementary.measure_nonneg hA
++  exact match m, hm with | _, ⟨A, hA, hA_subset, rfl⟩ => (s A hA)
+ 
+ /-- The outer Jordan measure is always non-negative. -/
+ theorem Jordan_outer_measure_nonneg {d:ℕ} (E: Set (EuclideanSpace' d)) : 0 ≤ Jordan_outer_measure E := by
+-  -- Strategy:
+-  -- 1. Unfold the definition: Jordan_outer_measure E = sInf { m | ∃ A, IsElementary A, E ⊆ A ∧ m = hA.measure }
+-  -- 2. Apply Real.sInf_nonneg: this requires showing ∀ m in the set, 0 ≤ m
+-  -- 3. For any m in the set, extract the elementary set A and use IsElementary.measure_nonneg
+-  -- Note: Real.sInf_nonneg handles both empty and nonempty sets, so we don't need to show nonemptiness
++  have s : ∀ (A : Set (EuclideanSpace' d)) (hA : IsElementary A), 0 ≤ hA.measure := by
++    intro A hA
++    exact IsElementary.measure_nonneg hA
++  show 0 ≤ Jordan_outer_measure E
++  show 0 ≤ Jordan_outer_measure E
+   unfold Jordan_outer_measure
+   apply Real.sInf_nonneg
+-  -- For any m in the set, there exists an elementary set A ⊇ E with m = hA.measure
+   intro m hm
+-  -- Extract the elementary set and its measure
+-  obtain ⟨A, hA, hE_subset, rfl⟩ := hm
+-  -- Apply IsElementary.measure_nonneg to show 0 ≤ hA.measure
+-  exact IsElementary.measure_nonneg hA
++  exact match m, hm with | _, ⟨A, hA, hE_subset, rfl⟩ => (s A hA)
+ 
+ /-- For bounded sets, inner Jordan measure is at most outer Jordan measure. -/
+ theorem Jordan_inner_le_outer {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: Bornology.IsBounded E) : Jordan_inner_measure E ≤ Jordan_outer_measure E := by
+@@ -276,9 +279,9 @@
+ theorem le_Jordan_inner {d:ℕ} {E A: Set (EuclideanSpace' d)}
+   (hA: IsElementary A) (hAE: A ⊆ E) (hE: Bornology.IsBounded E) :
+   hA.measure ≤ Jordan_inner_measure E := by
+-  -- `hA.measure` is one of the numbers the supremum ranges over, and the whole
+-  -- family is bounded above by the measure of an elementary set containing `E`.
+   obtain ⟨C, hC, hEC⟩ := IsElementary.contains_bounded hE
++  show hA.measure ≤ Jordan_inner_measure E
++  show hA.measure ≤ Jordan_inner_measure E
+   refine le_csSup ⟨hC.measure, ?_⟩ ⟨A, hA, hAE, rfl⟩
+   rintro m ⟨B, hB, hBE, rfl⟩
+   exact IsElementary.measure_mono hB hC (hBE.trans hEC)
+@@ -286,30 +289,25 @@
+ /-- The elementary measure of a set is a lower bound for its own inner Jordan measure. -/
+ theorem le_Jordan_inner_self {d:ℕ} {A: Set (EuclideanSpace' d)}
+   (hA: IsElementary A) : hA.measure ≤ Jordan_inner_measure A := by
+-  -- Strategy:
+-  -- 1. Unfold definition: Jordan_inner_measure A = sSup { m | ∃ B, IsElementary B, B ⊆ A ∧ m = hB.measure }
+-  -- 2. Show hA.measure is in this set: use A itself (A ⊆ A, and hA.measure = hA.measure)
+-  -- 3. Show the set is bounded above by hA.measure: for any B ⊆ A elementary, B.measure ≤ A.measure by monotonicity
+-  -- 4. Apply le_csSup: any element of a set is ≤ its supremum
+-  unfold Jordan_inner_measure
+-  -- Step 2: Show hA.measure is in the set
+-  have h_mem : hA.measure ∈ { m:ℝ | ∃ (B: Set (EuclideanSpace' d)), ∃ hB: IsElementary B, B ⊆ A ∧ m = hB.measure } := by
++  have h_mem_1 : hA.measure ∈ {m | ∃ B, ∃ (hB : IsElementary B), B ⊆ A ∧ m = hB.measure} := by
+     use A, hA, Set.Subset.refl A
+-  -- Step 3: Show the set is bounded above by hA.measure
+-  have h_bdd : BddAbove { m:ℝ | ∃ (B: Set (EuclideanSpace' d)), ∃ hB: IsElementary B, B ⊆ A ∧ m = hB.measure } := by
++  have s : ∀ (B : Set (EuclideanSpace' d)) (hB : IsElementary B), B ⊆ A → hB.measure ≤ hA.measure := by
++    intro B hB hB_subset_A
++    exact IsElementary.measure_mono hB hA hB_subset_A
++  have h_bdd_1 : BddAbove {m | ∃ B, ∃ (hB : IsElementary B), B ⊆ A ∧ m = hB.measure} := by
+     use hA.measure
+     intro m hm
+-    obtain ⟨B, hB, hB_subset_A, rfl⟩ := hm
+-    -- Since B ⊆ A and both are elementary, B.measure ≤ A.measure by monotonicity
+-    exact IsElementary.measure_mono hB hA hB_subset_A
+-  -- Step 4: Apply le_csSup
+-  exact le_csSup h_bdd h_mem
++    exact match m, hm with | _, ⟨B, hB, hB_subset_A, rfl⟩ => (s B hB hB_subset_A)
++  show hA.measure ≤ Jordan_inner_measure A
++  show hA.measure ≤ Jordan_inner_measure A
++  unfold Jordan_inner_measure
++  exact le_csSup h_bdd_1 h_mem_1
+ 
+ /-- Elementary measure of a superset is an upper bound for outer Jordan measure. -/
+ theorem Jordan_outer_le {d:ℕ} {E A: Set (EuclideanSpace' d)}
+   (hA: IsElementary A) (hAE: E ⊆ A) : Jordan_outer_measure E ≤ hA.measure := by
+-  -- `hA.measure` is one of the numbers the infimum ranges over, and they are all
+-  -- non-negative.
++  show Jordan_outer_measure E ≤ hA.measure
++  show Jordan_outer_measure E ≤ hA.measure
+   refine csInf_le ⟨0, ?_⟩ ⟨A, hA, hAE, rfl⟩
+   rintro m ⟨B, hB, -, rfl⟩
+   exact IsElementary.measure_nonneg hB
+@@ -317,24 +315,19 @@
+ /-- The elementary measure of a set is an upper bound for its own outer Jordan measure. -/
+ theorem Jordan_outer_le_self {d:ℕ} {A: Set (EuclideanSpace' d)}
+   (hA: IsElementary A) : Jordan_outer_measure A ≤ hA.measure := by
+-  -- Strategy:
+-  -- 1. Unfold definition: Jordan_outer_measure A = sInf { m | ∃ B, IsElementary B, A ⊆ B ∧ m = hB.measure }
+-  -- 2. Show hA.measure is in this set: use A itself (A ⊆ A, and hA.measure = hA.measure)
+-  -- 3. Show the set is bounded below by 0: for any B ⊇ A elementary, 0 ≤ B.measure by nonnegativity
+-  -- 4. Apply csInf_le: infimum of a set is ≤ any element in the set
+-  unfold Jordan_outer_measure
+-  -- Step 2: Show hA.measure is in the set
+-  have h_mem : hA.measure ∈ { m:ℝ | ∃ (B: Set (EuclideanSpace' d)), ∃ hB: IsElementary B, A ⊆ B ∧ m = hB.measure } := by
++  have h_mem_1 : hA.measure ∈ {m | ∃ B, ∃ (hB : IsElementary B), A ⊆ B ∧ m = hB.measure} := by
+     use A, hA, Set.Subset.refl A
+-  -- Step 3: Show the set is bounded below by 0
+-  have h_bdd : BddBelow { m:ℝ | ∃ (B: Set (EuclideanSpace' d)), ∃ hB: IsElementary B, A ⊆ B ∧ m = hB.measure } := by
++  have s : ∀ (B : Set (EuclideanSpace' d)) (hB : IsElementary B), 0 ≤ hB.measure := by
++    intro B hB
++    exact IsElementary.measure_nonneg hB
++  have h_bdd_1 : BddBelow {m | ∃ B, ∃ (hB : IsElementary B), A ⊆ B ∧ m = hB.measure} := by
+     use 0
+     intro m hm
+-    obtain ⟨B, hB, _, rfl⟩ := hm
+-    -- Since B is elementary, 0 ≤ B.measure by nonnegativity
+-    exact IsElementary.measure_nonneg hB
+-  -- Step 4: Apply csInf_le
+-  exact csInf_le h_bdd h_mem
++    exact match m, hm with | _, ⟨B, hB, _, rfl⟩ => (s B hB)
++  show Jordan_outer_measure A ≤ hA.measure
++  show Jordan_outer_measure A ≤ hA.measure
++  unfold Jordan_outer_measure
++  exact csInf_le h_bdd_1 h_mem_1
+ 
+ /-- If m < inner measure, there exists an elementary subset with measure > m. -/
+ theorem Jordan_inner_le {d:ℕ} {E: Set (EuclideanSpace' d)} {m:ℝ}
+@@ -493,13 +486,16 @@
+ 
+ /-- Every elementary set is Jordan measurable. -/
+ theorem IsElementary.jordanMeasurable {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: IsElementary E) : JordanMeasurable E := by
++  show JordanMeasurable E
++  show JordanMeasurable E
+   refine ⟨hE.isBounded, le_antisymm (Jordan_inner_le_outer hE.isBounded) ?_⟩
+-  -- outer ≤ measure ≤ inner, taking `E` itself as the enclosing and the enclosed set
+   exact (Jordan_outer_le hE (Set.Subset.refl E)).trans
+     (le_Jordan_inner hE (Set.Subset.refl E) hE.isBounded)
+ 
+ /-- The Jordan measure of an elementary set equals its elementary measure. -/
+ theorem JordanMeasurable.mes_of_elementary {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: IsElementary E) : hE.jordanMeasurable.measure = hE.measure := by
++  show (IsElementary.jordanMeasurable hE).measure = hE.measure
++  show (IsElementary.jordanMeasurable hE).measure = hE.measure
+   refine le_antisymm ?_ (le_Jordan_inner hE (Set.Subset.refl E) hE.isBounded)
+   rw [JordanMeasurable.eq_outer hE.jordanMeasurable]
+   exact Jordan_outer_le hE (Set.Subset.refl E)
+@@ -512,6 +508,8 @@
+ @[simp]
+ theorem JordanMeasurable.mes_of_empty (d:ℕ) : (JordanMeasurable.empty d).measure = 0 := by
+   have h := JordanMeasurable.mes_of_elementary (IsElementary.empty d)
++  show (empty d).measure = 0
++  show (empty d).measure = 0
+   rwa [IsElementary.measure_of_empty] at h
+ 
+ 
+@@ -679,12 +677,16 @@
+ /-- Exercise 1.1.6 (i) (Boolean closure) -/
+ theorem JordanMeasurable.symmDiff {d:ℕ} {E F : Set (EuclideanSpace' d)}
+   (hE: JordanMeasurable E) (hF: JordanMeasurable F) : JordanMeasurable (symmDiff E F) := by
++  show JordanMeasurable (_root_.symmDiff E F)
++  show JordanMeasurable (_root_.symmDiff E F)
+   convert JordanMeasurable.union ( hE.sdiff hF ) ( hF.sdiff hE ) using 1
+   rfl
+ 
+ /-- Exercise 1.1.6 (ii) (non-negativity) -/
+ theorem JordanMeasurable.nonneg {d:ℕ} {E : Set (EuclideanSpace' d)}
+   (hE: JordanMeasurable E) : 0 ≤ hE.measure := by
++  show 0 ≤ hE.measure
++  show 0 ≤ hE.measure
+   exact Jordan_inner_measure_nonneg E
+ 
+ /- Exercise 1.1.6 (iii) (finite additivity) -/
+@@ -801,15 +803,22 @@
+ theorem JordanMeasurable.mono {d:ℕ} {E F : Set (EuclideanSpace' d)}
+   (hE: JordanMeasurable E) (hF: JordanMeasurable F) (hEF: E ⊆ F)
+   : hE.measure ≤ hF.measure := by
+-  obtain ⟨ M, M_mem ⟩ := hF;
+-  obtain ⟨ N, N_mem ⟩ := hE;
+-  convert le_csInf _ _;
+-  · obtain ⟨ A, hA ⟩ := IsElementary.contains_bounded M;
+-    exact ⟨ _, ⟨ A, hA.1, hA.2, rfl ⟩ ⟩;
+-  · rintro _ ⟨ A, hA, hAF, rfl ⟩;
+-    refine' csInf_le _ _;
+-    · exact ⟨ 0, by rintro x ⟨ A, hA, hAE, rfl ⟩ ; exact hA.measure_nonneg ⟩;
++  obtain ⟨ M, M_mem ⟩ := hF
++  obtain ⟨ N, N_mem ⟩ := hE
++  obtain ⟨ A, hA ⟩ := IsElementary.contains_bounded M
++  have s : {m | ∃ A, ∃ (hA : IsElementary A), F ⊆ A ∧ m = hA.measure}.Nonempty := by
++    exact ⟨ _, ⟨ A, hA.1, hA.2, rfl ⟩ ⟩
++  have s_1 : ∀ b ∈ {m | ∃ A, ∃ (hA : IsElementary A), F ⊆ A ∧ m = hA.measure}, Jordan_outer_measure E ≤ b := by
++    rintro _ ⟨ A, hA, hAF, rfl ⟩
++    refine' csInf_le _ _
++    · exact ⟨ 0, by rintro x ⟨ A, hA, hAE, rfl ⟩
++                    exact hA.measure_nonneg ⟩
+     · exact ⟨ A, hA, hEF.trans hAF, rfl ⟩
++  show measure ⟨N, N_mem⟩ ≤ measure ⟨M, M_mem⟩
++  show measure ⟨N, N_mem⟩ ≤ measure ⟨M, M_mem⟩
++  convert le_csInf _ _
++  · exact s
++  · exact s_1
+ 
+ /-- Exercise 1.1.6 (v) (finite subadditivity) -/
+ theorem JordanMeasurable.mes_of_union {d:ℕ} {E F : Set (EuclideanSpace' d)}
+@@ -1089,21 +1098,35 @@
+   have hz : 0 ≤ ∑ j : Fin d₂, (z j) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+   have hsum : 0 ≤ ∑ i : Fin (d₁ + d₂), ((EuclideanSpace'.prod_equiv d₁ d₂).symm (y, z) i) ^ 2 :=
+     Finset.sum_nonneg fun _ _ => sq_nonneg _
++  have hi_1 : ∀ (i : Fin d₁), ↑i < d₁ := by
++    intro i
++    exact i.isLt
++  have this_1 : ∀ (i : Fin d₁) (hi : ↑i < d₁), Fin.castAdd d₂ i = ⟨↑i, Nat.lt_add_right d₂ hi⟩ := by
++    intro i hi
++    ext
++    simp [Fin.castAdd]
++  have s : ∑ i, ((prod_equiv d₁ d₂).symm (y, z)).ofLp (Fin.castAdd d₂ i) ^ 2 = ∑ x, y.ofLp x ^ 2 := by
++    apply Finset.sum_congr rfl
++    intro i _
++    rw [(this_1 i (hi_1 i)), EuclideanSpace'.prod_equiv_symm_apply_left y z (hi_1 i)]
++  have hj_1 : ∀ (j : Fin d₂), ↑j < d₂ := by
++    intro j
++    exact j.isLt
++  have this_2 : ∀ (j : Fin d₂) (hj : ↑j < d₂), Fin.natAdd d₁ j = ⟨d₁ + ↑j, Nat.add_lt_add_left hj d₁⟩ := by
++    intro j hj
++    ext
++    simp [Fin.natAdd]
++  have s_1 : ∑ i, ((prod_equiv d₁ d₂).symm (y, z)).ofLp (Fin.natAdd d₁ i) ^ 2 = ∑ x, z.ofLp x ^ 2 := by
++    apply Finset.sum_congr rfl
++    intro j _
++    rw [(this_2 j (hj_1 j)), EuclideanSpace'.prod_equiv_symm_apply_right y z (hj_1 j)]
++  show ‖(prod_equiv d₁ d₂).symm (y, z)‖ ^ 2 = ‖y‖ ^ 2 + ‖z‖ ^ 2
++  show ‖(prod_equiv d₁ d₂).symm (y, z)‖ ^ 2 = ‖y‖ ^ 2 + ‖z‖ ^ 2
+   simp only [EuclideanSpace'.norm_eq, Real.sq_sqrt hsum, Real.sq_sqrt hy, Real.sq_sqrt hz]
+   rw [Fin.sum_univ_add]
+   refine congrArg₂ (· + ·) ?_ ?_
+-  · apply Finset.sum_congr rfl
+-    intro i _
+-    have hi := i.isLt
+-    have : Fin.castAdd d₂ i = ⟨(i : ℕ), Nat.lt_add_right d₂ hi⟩ := by
+-      ext; simp [Fin.castAdd]
+-    rw [this, EuclideanSpace'.prod_equiv_symm_apply_left y z hi]
+-  · apply Finset.sum_congr rfl
+-    intro j _
+-    have hj := j.isLt
+-    have : Fin.natAdd d₁ j = ⟨d₁ + (j : ℕ), Nat.add_lt_add_left hj d₁⟩ := by
+-      ext; simp [Fin.natAdd]
+-    rw [this, EuclideanSpace'.prod_equiv_symm_apply_right y z hj]
++  · exact s
++  · exact s_1
+ 
+ lemma EuclideanSpace'.prod_mono {d₁ d₂:ℕ}
+     {E₁ E₁' : Set (EuclideanSpace' d₁)} {E₂ E₂' : Set (EuclideanSpace' d₂)}
+@@ -1115,25 +1138,53 @@
+     {E₁ : Set (EuclideanSpace' d₁)} {E₂ : Set (EuclideanSpace' d₂)}
+     (hE₁ : Bornology.IsBounded E₁) (hE₂ : Bornology.IsBounded E₂) :
+     Bornology.IsBounded (EuclideanSpace'.prod E₁ E₂) := by
+-  rw [Metric.isBounded_iff_subset_closedBall 0] at hE₁ hE₂ ⊢
+-  obtain ⟨M₁, hM₁⟩ := hE₁
+-  obtain ⟨M₂, hM₂⟩ := hE₂
+-  refine ⟨Real.sqrt (M₁ ^ 2 + M₂ ^ 2), ?_⟩
+-  intro x hx
+-  obtain ⟨⟨y, z⟩, ⟨hy, hz⟩, rfl⟩ := hx
+-  rw [Metric.mem_closedBall, dist_zero_right]
+-  have hy' : ‖y‖ ≤ M₁ := by
+-    have := hM₁ hy
+-    simpa [Metric.mem_closedBall, dist_zero_right] using this
+-  have hz' : ‖z‖ ≤ M₂ := by
+-    have := hM₂ hz
+-    simpa [Metric.mem_closedBall, dist_zero_right] using this
+-  have : ‖(EuclideanSpace'.prod_equiv d₁ d₂).symm (y, z)‖ ^ 2 ≤ M₁ ^ 2 + M₂ ^ 2 := by
++  have hE₁' : ∃ r, E₁ ⊆ Metric.closedBall 0 r := by
++    rwa [Metric.isBounded_iff_subset_closedBall 0] at hE₁
++  have hE₂' : ∃ r, E₂ ⊆ Metric.closedBall 0 r := by
++    rwa [Metric.isBounded_iff_subset_closedBall 0] at hE₂
++  have this_1 : ∀ (M₁ : ℝ), E₁ ⊆ Metric.closedBall 0 M₁ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).1 ∈ E₁ → (y, z).1 ∈ Metric.closedBall 0 M₁ := by
++    intro M₁ hM₁ y z hy
++    exact hM₁ hy
++  have hy'_1 : ∀ (M₁ : ℝ), E₁ ⊆ Metric.closedBall 0 M₁ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).1 ∈ E₁ → ‖y‖ ≤ M₁ := by
++    intro M₁ hM₁ y z hy
++    simpa [Metric.mem_closedBall, dist_zero_right] using (this_1 M₁ hM₁ y z hy)
++  have this_2 : ∀ (M₂ : ℝ), E₂ ⊆ Metric.closedBall 0 M₂ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).2 ∈ E₂ → (y, z).2 ∈ Metric.closedBall 0 M₂ := by
++    intro M₂ hM₂ y z hz
++    exact hM₂ hz
++  have hz'_1 : ∀ (M₂ : ℝ), E₂ ⊆ Metric.closedBall 0 M₂ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).2 ∈ E₂ → ‖z‖ ≤ M₂ := by
++    intro M₂ hM₂ y z hz
++    simpa [Metric.mem_closedBall, dist_zero_right] using (this_2 M₂ hM₂ y z hz)
++  have this_3 : ∀ (M₁ M₂ : ℝ) (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), ‖y‖ ≤ M₁ → ‖z‖ ≤ M₂ → ‖(prod_equiv d₁ d₂).symm (y, z)‖ ^ 2 ≤ M₁ ^ 2 + M₂ ^ 2 := by
++    intro M₁ M₂ y z hy' hz'
+     rw [EuclideanSpace'.norm_prod_equiv_symm]
+     nlinarith [norm_nonneg y, norm_nonneg z]
+-  nlinarith [Real.sqrt_nonneg (M₁ ^ 2 + M₂ ^ 2),
+-    Real.sq_sqrt (add_nonneg (sq_nonneg M₁) (sq_nonneg M₂)),
+-    norm_nonneg ((EuclideanSpace'.prod_equiv d₁ d₂).symm (y, z))]
++  have s : ∀ (M₁ M₂ : ℝ) (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), ‖(prod_equiv d₁ d₂).symm (y, z)‖ ^ 2 ≤ M₁ ^ 2 + M₂ ^ 2 → ‖(prod_equiv d₁ d₂).symm (y, z)‖ ≤ √(M₁ ^ 2 + M₂ ^ 2) := by
++    intro M₁ M₂ y z this
++    nlinarith [Real.sqrt_nonneg (M₁ ^ 2 + M₂ ^ 2),
++      Real.sq_sqrt (add_nonneg (sq_nonneg M₁) (sq_nonneg M₂)),
++      norm_nonneg ((EuclideanSpace'.prod_equiv d₁ d₂).symm (y, z))]
++  have s_1 : ∀ (M₁ M₂ : ℝ) (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), ‖y‖ ≤ M₁ → ‖z‖ ≤ M₂ → ‖(prod_equiv d₁ d₂).symm (y, z)‖ ≤ √(M₁ ^ 2 + M₂ ^ 2) := by
++    intro M₁ M₂ y z hy' hz'
++    exact (s M₁ M₂ y z (this_3 M₁ M₂ y z hy' hz'))
++  have s_2 : ∀ (M₁ M₂ : ℝ), E₂ ⊆ Metric.closedBall 0 M₂ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).2 ∈ E₂ → ‖y‖ ≤ M₁ → ‖(prod_equiv d₁ d₂).symm (y, z)‖ ≤ √(M₁ ^ 2 + M₂ ^ 2) := by
++    intro M₁ M₂ hM₂ y z hz hy'
++    exact (s_1 M₁ M₂ y z hy' (hz'_1 M₂ hM₂ y z hz))
++  have s_3 : ∀ (M₁ : ℝ), E₁ ⊆ Metric.closedBall 0 M₁ → ∀ (M₂ : ℝ), E₂ ⊆ Metric.closedBall 0 M₂ → ∀ (y : EuclideanSpace' d₁) (z : EuclideanSpace' d₂), (y, z).1 ∈ E₁ → (y, z).2 ∈ E₂ → (prod_equiv d₁ d₂).symm (y, z) ∈ Metric.closedBall 0 √(M₁ ^ 2 + M₂ ^ 2) := by
++    intro M₁ hM₁ M₂ hM₂ y z hy hz
++    rw [Metric.mem_closedBall, dist_zero_right]
++    exact (s_2 M₁ M₂ hM₂ y z hz (hy'_1 M₁ hM₁ y z hy))
++  have s_4 : ∀ (M₁ : ℝ), E₁ ⊆ Metric.closedBall 0 M₁ → ∀ (M₂ : ℝ), E₂ ⊆ Metric.closedBall 0 M₂ → ∃ r, prod E₁ E₂ ⊆ Metric.closedBall 0 r := by
++    intro M₁ hM₁ M₂ hM₂
++    refine ⟨Real.sqrt (M₁ ^ 2 + M₂ ^ 2), ?_⟩
++    intro x hx
++    exact match x, hx with | _, ⟨⟨y, z⟩, ⟨hy, hz⟩, rfl⟩ => (s_3 M₁ hM₁ M₂ hM₂ y z hy hz)
++  have s_5 : (∃ r, E₂ ⊆ Metric.closedBall 0 r) → ∀ (M₁ : ℝ), E₁ ⊆ Metric.closedBall 0 M₁ → ∃ r, prod E₁ E₂ ⊆ Metric.closedBall 0 r := by
++    intro hE₂ M₁ hM₁
++    exact match hE₂ with | ⟨M₂, hM₂⟩ => (s_4 M₁ hM₁ M₂ hM₂)
++  show Bornology.IsBounded (prod E₁ E₂)
++  show Bornology.IsBounded (prod E₁ E₂)
++  rw [Metric.isBounded_iff_subset_closedBall 0] at ⊢
++  exact match hE₁' with | ⟨M₁, hM₁⟩ => (s_5 hE₂' M₁ hM₁)
+ 
+ /-- Outer Jordan measure of a product is at most the product of the measures. -/
+ lemma Jordan_outer_measure_prod_le {d₁ d₂:ℕ} {E₁: Set (EuclideanSpace' d₁)}
+@@ -1226,6 +1277,8 @@
+ theorem JordanMeasurable.prod {d₁ d₂:ℕ} {E₁: Set (EuclideanSpace' d₁)} {E₂: Set (EuclideanSpace' d₂)}
+   (hE₁: JordanMeasurable E₁) (hE₂: JordanMeasurable E₂) : JordanMeasurable (EuclideanSpace'.prod E₁ E₂) := by
+   have hbound := EuclideanSpace'.prod_isBounded hE₁.1 hE₂.1
++  show JordanMeasurable (EuclideanSpace'.prod E₁ E₂)
++  show JordanMeasurable (EuclideanSpace'.prod E₁ E₂)
+   refine ⟨hbound, le_antisymm (Jordan_inner_le_outer hbound) ?_⟩
+   calc Jordan_outer_measure (EuclideanSpace'.prod E₁ E₂)
+       ≤ hE₁.measure * hE₂.measure := Jordan_outer_measure_prod_le hE₁ hE₂
+@@ -1237,11 +1290,17 @@
+   (hE₁: JordanMeasurable E₁) (hE₂: JordanMeasurable E₂)
+   : (hE₁.prod hE₂).measure = hE₁.measure * hE₂.measure := by
+   have hp := hE₁.prod hE₂
++  have s : (prod hE₁ hE₂).measure ≤ hE₁.measure * hE₂.measure := by
++    rw [JordanMeasurable.eq_outer hp]
++    exact Jordan_outer_measure_prod_le hE₁ hE₂
++  have s_1 : hE₁.measure * hE₂.measure ≤ (prod hE₁ hE₂).measure := by
++    rw [JordanMeasurable.eq_inner hp]
++    exact Jordan_inner_measure_prod_ge hE₁ hE₂
++  show (prod hE₁ hE₂).measure = hE₁.measure * hE₂.measure
++  show (prod hE₁ hE₂).measure = hE₁.measure * hE₂.measure
+   refine le_antisymm ?_ ?_
+-  · rw [JordanMeasurable.eq_outer hp]
+-    exact Jordan_outer_measure_prod_le hE₁ hE₂
+-  · rw [JordanMeasurable.eq_inner hp]
+-    exact Jordan_inner_measure_prod_ge hE₁ hE₂
++  · exact s
++  · exact s_1
+ 
+ /-- Two sets are isometric if one is an orthogonal transformation plus translation of the other. -/
+ abbrev Isometric {d:ℕ} (E F: Set (EuclideanSpace' d)) : Prop :=

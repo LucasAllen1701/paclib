@@ -1,0 +1,860 @@
+--- a/Compfiles/Imo2022P1.lean
++++ b/Compfiles/Imo2022P1.lean
+@@ -84,6 +84,8 @@
+ snip begin
+ 
+ lemma Nat.ceilDiv_two_add_floorDiv_two (n : Nat) : n ⌈/⌉ 2 + n ⌊/⌋ 2 = n := by
++  show n ⌈/⌉ 2 + n ⌊/⌋ 2 = n
++  show n ⌈/⌉ 2 + n ⌊/⌋ 2 = n
+   rw [Nat.ceilDiv_eq_add_pred_div, Nat.floorDiv_eq_div]
+   lia
+ 
+@@ -92,9 +94,13 @@
+   | B => A
+ 
+ lemma Coin.flip_eq_iff (c c' : Coin) : c.flip = c' ↔ c ≠ c' := by
++  show c.flip = c' ↔ c ≠ c'
++  show c.flip = c' ↔ c ≠ c'
+   cases c <;> cases c' <;> decide
+ 
+ lemma Coin.flip_eq_iff' (c c' : Coin) : c = c'.flip ↔ c ≠ c' := by
++  show c = c'.flip ↔ c ≠ c'
++  show c = c'.flip ↔ c ≠ c'
+   rw [ne_comm, ← Coin.flip_eq_iff, eq_comm]
+ 
+ def isValidRow (l : List Coin) := 2 * (l.count Coin.A) = l.length
+@@ -215,6 +221,8 @@
+ 
+ lemma Row.valid_iff_isValidRow_ofFn {n : ℕ}  (c : Row n)
+   : c.valid ↔ isValidRow (List.ofFn c) := by
++    show c.valid ↔ isValidRow (List.ofFn c)
++    show c.valid ↔ isValidRow (List.ofFn c)
+     rw [Row.valid, isValidRow, List.length_ofFn, mul_eq_mul_left_iff, or_iff_left (by norm_num)]
+     rw [List.count_ofFn]
+ 
+@@ -225,7 +233,10 @@
+     rw [le_antisymm hki hik]⟩)
+ 
+ lemma Row.chainLeft_eq_chainLeft_ofFn {n : ℕ} (c : Row n) (k : Fin (2 * n))
+-  : c.chainLeft k = (Fin.cast (by rw [List.length_ofFn]) (List.chainLeft (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
++  : c.chainLeft k = (Fin.cast (by
++                                  show (List.ofFn c).length = 2 * n
++                                  show (List.ofFn c).length = 2 * n
++                                  rw [List.length_ofFn]) (List.chainLeft (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
+     have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
+     rw [Row.chainLeft, List.chainLeft]
+     set f := Fin.cast h_cast with hf
+@@ -268,6 +279,8 @@
+ 
+ lemma List.chainLeft_le {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.chainLeft l k ≤ k := by
++    show chainLeft l k ≤ k
++    show chainLeft l k ≤ k
+     rw [List.chainLeft]
+     apply Finset.min'_le
+     simp only [Finset.mem_filter, Finset.mem_Iic, le_refl, true_and]
+@@ -281,7 +294,10 @@
+     rw [le_antisymm hki hik]⟩)
+ 
+ lemma Row.chainRight_eq_chainRight_ofFn {n : ℕ} (c : Row n) (k : Fin (2 * n))
+-  : c.chainRight k = (Fin.cast (by rw [List.length_ofFn]) (List.chainRight (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
++  : c.chainRight k = (Fin.cast (by
++                                   show (List.ofFn c).length = 2 * n
++                                   show (List.ofFn c).length = 2 * n
++                                   rw [List.length_ofFn]) (List.chainRight (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
+     have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
+     rw [Row.chainRight, List.chainRight]
+     set f := Fin.cast h_cast with hf
+@@ -324,6 +340,8 @@
+ 
+ lemma List.le_chainRight {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : k ≤ List.chainRight l k := by
++    show k ≤ chainRight l k
++    show k ≤ chainRight l k
+     rw [List.chainRight]
+     apply Finset.le_max'
+     simp only [Finset.mem_filter, Finset.mem_Ici, le_refl, true_and]
+@@ -332,6 +350,8 @@
+ 
+ lemma List.chainLeft_le_chainRight {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.chainLeft l k ≤ List.chainRight l k := by
++    show chainLeft l k ≤ chainRight l k
++    show chainLeft l k ≤ chainRight l k
+     apply le_trans (List.chainLeft_le l k) (List.le_chainRight l k)
+ 
+ def List.move {α : Type u} (a b : ℕ): List α → List α
+@@ -339,28 +359,32 @@
+ 
+ lemma List.length_move {α : Type u} {a b : ℕ} (hab : a ≤ b) (l : List α)
+   : (List.move a b l).length = l.length := by
++  have h_1 : a + (b + 1 - a) = b + 1 := by
++    apply Nat.add_sub_cancel'
++    lia
++  show (move a b l).length = l.length
++  show (move a b l).length = l.length
+   rw [List.move, List.length_append, List.length_append]
+   nth_rw 4 [← List.take_append_drop a l]
+   rw [List.length_append]
+   nth_rw 2 [← List.take_append_drop (b + 1 - a) (List.drop a l)]
+   rw [List.length_append, List.drop_drop]
+-  have h : (a + (b + 1 - a)) = b + 1 := by
++  rw [h_1]
++  abel
++
++lemma List.count_move {α : Type u} [DecidableEq α] {a b : ℕ} (hab : a ≤ b) (l : List α) (x : α)
++  : (List.move a b l).count x = l.count x := by
++  have h_1 : a + (b + 1 - a) = b + 1 := by
+     apply Nat.add_sub_cancel'
+     lia
+-  rw [h]
+-  abel
+-
+-lemma List.count_move {α : Type u} [DecidableEq α] {a b : ℕ} (hab : a ≤ b) (l : List α) (x : α)
+-  : (List.move a b l).count x = l.count x := by
++  show List.count x (move a b l) = List.count x l
++  show List.count x (move a b l) = List.count x l
+   rw [List.move, List.count_append, List.count_append]
+   nth_rw 4 [← List.take_append_drop a l]
+   rw [List.count_append]
+   nth_rw 2 [← List.take_append_drop (b + 1 - a) (List.drop a l)]
+   rw [List.count_append, List.drop_drop]
+-  have h : (a + (b + 1 - a)) = b + 1 := by
+-    apply Nat.add_sub_cancel'
+-    lia
+-  rw [h]
++  rw [h_1]
+   abel
+ 
+ lemma Row.ofFn_move_eq_move_ofFn {n : ℕ} (c : Row n) {a b : Fin (2 * n)} (hab : a ≤ b)
+@@ -418,7 +442,10 @@
+   List.move (List.chainLeft l k) (List.chainRight l k) l
+ 
+ lemma Row.ofFn_operation_eq_operation_ofFn {n : ℕ} (k : Fin (2 * n)) (c : Row n)
+-  : List.ofFn (c.operation k) = List.operation (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k) := by
++  : List.ofFn (c.operation k) = List.operation (List.ofFn c) (Fin.cast (by
++                                                                           show 2 * n = (List.ofFn c).length
++                                                                           show 2 * n = (List.ofFn c).length
++                                                                           rw [List.length_ofFn]) k) := by
+     have h : c.chainLeft k ≤ c.chainRight k := by
+       rw [Row.chainLeft_eq_chainLeft_ofFn, Row.chainRight_eq_chainRight_ofFn]
+       rw [Fin.cast_le_cast]
+@@ -433,6 +460,8 @@
+ 
+ lemma Row.ofFn_operationOneBased_eq_operationOneBased_ofFn {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) (c : Row n)
+   : List.ofFn (c.operationOneBased hk1 hkn) = List.operationOneBased (List.ofFn c) hk1 (by
++    show k ≤ (List.ofFn c).length
++    show k ≤ (List.ofFn c).length
+     rw [List.length_ofFn]
+     exact hkn
+   ) := by
+@@ -441,14 +470,19 @@
+ 
+ lemma Row.operationOneBased_valid  {n k: ℕ} {c : Row n} (hc : c.valid) (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n)
+   : (Row.operationOneBased hk1 hkn c).valid := by
++    have hc' : 2 * List.count Coin.A (List.ofFn c) = (List.ofFn c).length := by
++      rwa [Row.valid_iff_isValidRow_ofFn, isValidRow] at hc
++    show (operationOneBased hk1 hkn c).valid
++    show (operationOneBased hk1 hkn c).valid
+     rw [Row.valid_iff_isValidRow_ofFn, Row.ofFn_operationOneBased_eq_operationOneBased_ofFn]
+     rw [List.operationOneBased, List.operation, isValidRow, List.length_move (List.chainLeft_le_chainRight _ _)]
+     rw [List.count_move (List.chainLeft_le_chainRight _ _)]
+-    rw [Row.valid_iff_isValidRow_ofFn, isValidRow] at hc
+-    exact hc
++    exact hc'
+ 
+ lemma Row.operationOneBased_iterate_valid  {n k: ℕ} {c : Row n} (hc : c.valid) (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) (i : ℕ)
+   : ((Row.operationOneBased hk1 hkn)^[i] c).valid := by
++    show ((operationOneBased hk1 hkn)^[i] c).valid
++    show ((operationOneBased hk1 hkn)^[i] c).valid
+     apply Function.Iterate.rec
+     · exact hc
+     · exact fun _ ha ↦ Row.operationOneBased_valid ha hk1 hkn
+@@ -589,22 +623,44 @@
+ 
+ lemma List.isChain_beq_replicate {α : Type u} [DecidableEq α] (n : ℕ) (i : α)
+   : List.IsChain (fun x y ↦ (x == y) = true) (List.replicate n i) := by
++    show List.IsChain (fun x y => (x == y) = true) (List.replicate n i)
++    show List.IsChain (fun x y => (x == y) = true) (List.replicate n i)
+     apply List.isChain_replicate_of_rel
+     apply beq_self_eq_true
+ 
+ lemma List.sum_blocks {α : Type u} [DecidableEq α] (l : List α)
+   : List.sum (List.blocks l) = l.length := by
++    show (blocks l).sum = l.length
++    show (blocks l).sum = l.length
+     rw [List.blocks, List.segments, ← List.length_flatten, List.flatten_splitBy]
+ 
+ lemma List.zero_lt_of_mem_blocks {α : Type u} [DecidableEq α] (l : List α) (x : ℕ) (h : x ∈ List.blocks l)
+   : 0 < x := by
+-  rw [List.blocks, List.mem_map] at h
+-  rcases h with ⟨l', hl', hl'x⟩
+-  apply List.ne_nil_of_mem_splitBy at hl'
+-  contrapose! hl'
+-  rw [Nat.le_zero] at hl'
+-  rw [hl', List.length_eq_zero_iff] at hl'x
+-  exact hl'x
++  have h' : ∃ a ∈ segments l, a.length = x := by
++    rwa [List.blocks, List.mem_map] at h
++  have hl'' : ∀ l' ∈ segments l, l' ≠ [] := by
++    intro l' hl'
++    apply List.ne_nil_of_mem_splitBy at hl'
++    exact hl'
++  have hl''_1 : x ≤ 0 → x = 0 := by
++    intro hl'
++    rwa [Nat.le_zero] at hl'
++  have hl'x' : ∀ (l' : List α), l'.length = x → x = 0 → l' = [] := by
++    intro l' hl'x hl'
++    rwa [hl', List.length_eq_zero_iff] at hl'x
++  have s : ∀ (l' : List α), l'.length = x → l' ≠ [] → 0 < x := by
++    intro l' hl'x hl'
++    contrapose! hl'
++    exact (hl'x' l' hl'x (hl''_1 hl'))
++  have s_1 : ∀ l' ∈ segments l, l'.length = x → 0 < x := by
++    intro l' hl' hl'x
++    exact (s l' hl'x (hl'' l' hl'))
++  have s_2 : (∃ a ∈ segments l, a.length = x) → 0 < x := by
++    intro h
++    exact match h with | ⟨l', hl', hl'x⟩ => (s_1 l' hl' hl'x)
++  show 0 < x
++  show 0 < x
++  exact (s_2 h')
+ 
+ lemma blocks_semi_inj_helper {a b: List (List Coin)}
+   (hab : a.map List.length = b.map List.length)
+@@ -685,15 +741,22 @@
+ 
+ lemma List.head?_flatten_of_nil_not_mem {α : Type u} {l : List (List α)} (hl : [] ∉ l)
+   : l.flatten.head? = l.head?.bind (fun l' ↦ l'.head?) := by
+-    by_cases! hl' : l = []
+-    · rw [hl', List.flatten_nil, List.head?_nil, List.head?_nil, Option.bind_none]
+-    · rcases List.exists_cons_of_ne_nil hl' with ⟨a, as, has⟩
++    have s : ∀ (a : List α) (as : List (List α)), l = a :: as → l.flatten.head? = l.head?.bind fun l' => l'.head? := by
++      intro a as has
+       rw [has, List.flatten_cons, List.head?_cons, Option.bind_some, List.head?_append]
+       apply Option.or_eq_left_of_isSome
+       rw [List.isSome_head?]
+       contrapose hl
+       rw [← hl, has]
+       apply List.mem_cons_self
++    have s_1 : l ≠ [] → l.flatten.head? = l.head?.bind fun l' => l'.head? := by
++      intro hl'
++      exact match List.exists_cons_of_ne_nil hl' with | ⟨a, as, has⟩ => (s a as has)
++    show l.flatten.head? = l.head?.bind fun l' => l'.head?
++    show l.flatten.head? = l.head?.bind fun l' => l'.head?
++    by_cases! hl' : l = []
++    · rw [hl', List.flatten_nil, List.head?_nil, List.head?_nil, Option.bind_none]
++    · exact (s_1 hl')
+ 
+ lemma blocks_semi_inj {a b : List Coin} (hab : List.blocks a = List.blocks b)
+   (hab' : a.head? = b.head?) : a = b := by
+@@ -711,6 +774,8 @@
+ 
+ lemma Row.sum_blocks {n : ℕ} (c : Row n)
+   : List.sum (Row.blocks c) = 2 * n := by
++    show c.blocks.sum = 2 * n
++    show c.blocks.sum = 2 * n
+     rw [Row.blocks, List.sum_blocks, List.length_ofFn]
+ 
+ def listOfBlocks (l : List ℕ) (head : Coin) : List Coin
+@@ -771,31 +836,49 @@
+ 
+ lemma List.listOfBlocks_blocks (l : List Coin)
+   : ∃ coin : Coin, listOfBlocks (List.blocks l) (coin) = l := by
++    have s : l = [] → ∃ coin, listOfBlocks (blocks l) coin = l := by
++      intro hl
++      use Coin.A
++      rw [hl, List.blocks, List.segments, List.splitBy_nil, List.map_nil, listOfBlocks]
++    have h'_1 : l ≠ [] → ¬blocks l = [] := by
++      intro hl
++      rw [List.blocks, List.segments]
++      rw [List.map_eq_nil_iff]
++      exact List.splitBy_ne_nil.mpr hl
++    have h''_1 : ∀ (h' : ¬blocks l = []), 0 < (blocks l).head h' := by
++      intro h'
++      simp [List.blocks]
++      rw [← Nat.ne_zero_iff_zero_lt]
++      rw [List.length_eq_zero_iff.ne]
++      apply List.ne_nil_of_mem_splitBy (List.head_mem _)
++    have h'''_1 : ∀ x ∈ blocks l, 0 < x := by
++      exact List.zero_lt_of_mem_blocks l
++    have h_1 : ∀ (hl : l ≠ []), (∀ x ∈ blocks l, 0 < x) → blocks (listOfBlocks (blocks l) (l.head hl)) = blocks l := by
++      intro hl h'''
++      exact List.blocks_listOfBlock (List.blocks l) (l.head hl) h'''
++    have s_1 : l ≠ [] → ∃ coin, listOfBlocks (blocks l) coin = l := by
++      intro hl
++      use l.head hl
++      apply blocks_semi_inj (h_1 hl h'''_1)
++      rw [List.head?_listOfBlocks _ _ (h'_1 hl) (h''_1 (h'_1 hl))]
++      rw [List.head?_eq_some_head hl]
++    show ∃ coin, listOfBlocks (blocks l) coin = l
++    show ∃ coin, listOfBlocks (blocks l) coin = l
+     by_cases! hl : l = []
+-    · use Coin.A
+-      rw [hl, List.blocks, List.segments, List.splitBy_nil, List.map_nil, listOfBlocks]
+-    · use l.head hl
+-      have h' : ¬blocks l = [] := by
+-        rw [List.blocks, List.segments]
+-        rw [List.map_eq_nil_iff]
+-        exact List.splitBy_ne_nil.mpr hl
+-      have h'' :  0 < (blocks l).head h' := by
+-        simp [List.blocks]
+-        rw [← Nat.ne_zero_iff_zero_lt]
+-        rw [List.length_eq_zero_iff.ne]
+-        apply List.ne_nil_of_mem_splitBy (List.head_mem _)
+-      have h''' : ∀ x ∈ List.blocks l, 0 < x := List.zero_lt_of_mem_blocks l
+-      have h := List.blocks_listOfBlock (List.blocks l) (l.head hl) h'''
+-      apply blocks_semi_inj h
+-      rw [List.head?_listOfBlocks _ _ h' h'']
+-      rw [List.head?_eq_some_head hl]
++    · exact (s hl)
++    · exact (s_1 hl)
+ 
+ lemma listOfBlocks_length (l : List ℕ) (head : Coin)
+   : (listOfBlocks l head).length = l.sum := by
++    have s : ∀ (a : ℕ) (as : List ℕ), (∀ (head : Coin), (listOfBlocks as head).length = as.sum) → ∀ (head : Coin), (listOfBlocks (a :: as) head).length = (a :: as).sum := by
++      intro a as h head
++      rw [listOfBlocks, List.length_append, List.sum_cons]
++      rw [List.length_replicate, h head.flip]
++    show (listOfBlocks l head).length = l.sum
++    show (listOfBlocks l head).length = l.sum
+     induction' l with a as h generalizing head
+     · rw [listOfBlocks, List.length_nil, List.sum_nil]
+-    · rw [listOfBlocks, List.length_append, List.sum_cons]
+-      rw [List.length_replicate, h head.flip]
++    · exact (s a as h head)
+ 
+ def Row.ofBlocks {n : ℕ} (l : List ℕ) (head : Coin) (hl : l.sum = 2 * n)
+   : Row n := by
+@@ -805,6 +888,8 @@
+ 
+ lemma Row.blocks_ofBlocks {n : ℕ} (l : List ℕ) (head : Coin) (hl : l.sum = 2 * n) (hl' : ∀ x ∈ l, 0 < x)
+   : (Row.ofBlocks l head hl).blocks = l := by
++    show (ofBlocks l head hl).blocks = l
++    show (ofBlocks l head hl).blocks = l
+     nth_rw 2 [← List.blocks_listOfBlock l head hl']
+     rw [← List.ofFn_get (listOfBlocks l head), Row.ofBlocks, Row.blocks]
+     congr 1
+@@ -814,6 +899,8 @@
+ lemma Row.ofBlocks_blocks {n : ℕ} (c : Row n)
+   : ∃ coin : Coin, Row.ofBlocks c.blocks (coin) c.sum_blocks = c := by
+   rcases List.listOfBlocks_blocks (List.ofFn c) with ⟨coin, h⟩
++  show ∃ coin, ofBlocks c.blocks coin (sum_blocks c) = c
++  show ∃ coin, ofBlocks c.blocks coin (sum_blocks c) = c
+   use coin
+   simp [Row.ofBlocks, Row.blocks, h]
+   funext i
+@@ -827,6 +914,8 @@
+     have h : List.ofFn (Row.ofBlocks l head hl) = List.ofFn (listOfBlocks l head).get := by
+       rw [List.ofFn_congr h']
+       congr
++    show List.ofFn (Row.ofBlocks l head hl) = listOfBlocks l head
++    show List.ofFn (Row.ofBlocks l head hl) = listOfBlocks l head
+     rw [h, List.ofFn_get]
+ 
+ def List.alternateSum {α : Type u} [Add α] [Zero α] (l : List α) (head : Bool) : α
+@@ -887,25 +976,46 @@
+ lemma List.sum_eq_alternateSum_add_alternateSum {α : Type u} [AddCommMonoid α]
+   (l : List α) (head : Bool)
+   : List.sum l = List.alternateSum l head + List.alternateSum l !head := by
++    have s : ∀ (head : Bool), List.sum [] = HAdd.hAdd (α := α) (alternateSum [] head) (alternateSum [] !head) := by
++      intro head
++      rw [List.alternateSum, List.alternateSum, List.sum_nil]
++      abel
++    have s_1 : ∀ (a : α) (as : List α) (head : Bool), head = true → a + ((alternateSum as !head) + alternateSum as !!head) = ((if head = true then a else 0) + alternateSum as !head) + ((if (!head) = true then a else 0) + alternateSum as !!head) := by
++      intro a as head h'
++      rw [h', ite_eq_left (by decide), ite_eq_right (by decide)]
++      abel
++    have h'' : ∀ (head : Bool), head ≠ true → head = false := by
++      intro head h'
++      rwa [← Bool.eq_false_iff] at h'
++    have s_2 : ∀ (a : α) (as : List α) (head : Bool), head ≠ true → a + ((alternateSum as !head) + alternateSum as !!head) = ((if head = true then a else 0) + alternateSum as !head) + ((if (!head) = true then a else 0) + alternateSum as !!head) := by
++      intro a as head h'
++      rw [(h'' head h'), ite_eq_right (by decide), ite_eq_left (by decide)]
++      abel
++    have s_3 : ∀ (a : α) (as : List α), (∀ (head : Bool), as.sum = alternateSum as head + alternateSum as !head) → ∀ (head : Bool), (a :: as).sum = alternateSum (a :: as) head + alternateSum (a :: as) !head := by
++      intro a as h head
++      rw [List.alternateSum, List.alternateSum, List.sum_cons, h !head]
++      by_cases! h' : head = true
++      · exact (s_1 a as head h')
++      · exact (s_2 a as head h')
++    show l.sum = alternateSum l head + alternateSum l !head
++    show l.sum = alternateSum l head + alternateSum l !head
+     induction' l with a as h generalizing head
+-    · rw [List.alternateSum, List.alternateSum, List.sum_nil]
+-      abel
+-    · rw [List.alternateSum, List.alternateSum, List.sum_cons, h !head]
+-      by_cases! h' : head = true
+-      · rw [h', ite_eq_left (by decide), ite_eq_right (by decide)]
+-        abel
+-      · rw [← Bool.eq_false_iff] at h'
+-        rw [h', ite_eq_right (by decide), ite_eq_left (by decide)]
+-        abel
++    · exact (s head)
++    · exact (s_3 a as h head)
+ 
+ lemma count_ListOfBlocks_eq_alternateSum (l : List ℕ) (head : Coin)
+   : List.count Coin.A (listOfBlocks l head) = List.alternateSum l (head = Coin.A) := by
+-    induction' l with a as h generalizing head
+-    · rw [List.alternateSum, listOfBlocks, List.count_nil]
+-    · rw [List.alternateSum, listOfBlocks, List.count_append, h head.flip]
++    have s : ∀ (a : ℕ) (as : List ℕ), (∀ (head : Coin), List.count Coin.A (listOfBlocks as head) = List.alternateSum as (decide (head = Coin.A))) → ∀ (head : Coin), List.count Coin.A (listOfBlocks (a :: as) head) = List.alternateSum (a :: as) (decide (head = Coin.A)) := by
++      intro a as h head
++      rw [List.alternateSum, listOfBlocks, List.count_append, h head.flip]
+       rw [← decide_not]
+       simp only [← ne_eq, Coin.flip_eq_iff]
+       rw [add_left_inj, List.count_replicate, beq_eq_decide]
++    show List.count Coin.A (listOfBlocks l head) = List.alternateSum l (decide (head = Coin.A))
++    show List.count Coin.A (listOfBlocks l head) = List.alternateSum l (decide (head = Coin.A))
++    induction' l with a as h generalizing head
++    · rw [List.alternateSum, listOfBlocks, List.count_nil]
++    · exact (s a as h head)
+ 
+ lemma Row.ofBlocks_valid_iff_alternateSum_eq {n : ℕ} (l : List ℕ) (head : Coin) (hl : l.sum = 2 *n) (head' : Bool)
+   : (Row.ofBlocks l head hl).valid ↔ List.alternateSum l head' = n := by
+@@ -985,46 +1095,80 @@
+ 
+ lemma List.blocks_take {α : Type u} [DecidableEq α] (l : List α) (k : ℕ)
+   : List.blocks (l.take ((List.blocks l).take k).sum) = (List.blocks l).take k := by
++    have h'_1 : [] ∈ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l) → [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
++      intro h
++      exact List.mem_of_mem_take h
++    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := by
++      intro h'
++      contrapose! h'
++      apply List.nil_notMem_splitBy
++    have s_1 : [] ∉ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l) := by
++      intro h
++      exact (s (h'_1 h))
++    have h'_2 : ∀ l' ∈ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l), l' ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
++      intro l' h
++      exact List.mem_of_mem_take h
++    have s_2 : ∀ m ∈ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l), List.IsChain (fun x y => (x == y) = true) m := by
++      intro l' h
++      apply List.isChain_of_mem_splitBy (h'_2 l' h)
++    have s_3 : List.IsChain (fun a b => ∃ (ha : a ≠ []) (hb : b ≠ []), (a.getLast ha == b.head hb) = false) (List.take k (List.splitBy (fun x1 x2 => x1 == x2) l)) := by
++      apply List.IsChain.take
++      apply List.isChain_getLast_head_splitBy
++    show blocks (List.take (List.take k (blocks l)).sum l) = List.take k (blocks l)
++    show blocks (List.take (List.take k (blocks l)).sum l) = List.take k (blocks l)
+     rw [List.blocks, List.blocks, List.segments, List.segments, ← List.map_take]
+     congr
+     rw [List.splitBy_eq_iff]
+     constructorm* _ ∧ _
+     · rw [← List.take_sum_flatten, List.map_take, List.flatten_splitBy]
+-    · intro h
+-      have h' := List.mem_of_mem_take h
++    · exact s_1
++    · exact s_2
++    · exact s_3
++
++lemma List.blocks_drop {α : Type u} [DecidableEq α] (l : List α) (k : ℕ)
++  : List.blocks (l.drop ((List.blocks l).take k).sum) = (List.blocks l).drop k := by
++    have h'_1 : [] ∈ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l) → [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
++      intro h
++      exact List.mem_of_mem_drop h
++    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := by
++      intro h'
+       contrapose! h'
+       apply List.nil_notMem_splitBy
+-    · intro l' h
+-      have h' := List.mem_of_mem_take h
+-      apply List.isChain_of_mem_splitBy h'
+-    · apply List.IsChain.take
++    have s_1 : [] ∉ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l) := by
++      intro h
++      exact (s (h'_1 h))
++    have h'_2 : ∀ l' ∈ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l), l' ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
++      intro l' h
++      exact List.mem_of_mem_drop h
++    have s_2 : ∀ m ∈ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l), List.IsChain (fun x y => (x == y) = true) m := by
++      intro l' h
++      apply List.isChain_of_mem_splitBy (h'_2 l' h)
++    have s_3 : List.IsChain (fun a b => ∃ (ha : a ≠ []) (hb : b ≠ []), (a.getLast ha == b.head hb) = false) (List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l)) := by
++      apply List.IsChain.drop
+       apply List.isChain_getLast_head_splitBy
+-
+-lemma List.blocks_drop {α : Type u} [DecidableEq α] (l : List α) (k : ℕ)
+-  : List.blocks (l.drop ((List.blocks l).take k).sum) = (List.blocks l).drop k := by
++    show blocks (List.drop (List.take k (blocks l)).sum l) = List.drop k (blocks l)
++    show blocks (List.drop (List.take k (blocks l)).sum l) = List.drop k (blocks l)
+     rw [List.blocks, List.blocks, List.segments, List.segments, ← List.map_drop]
+     congr
+     rw [List.splitBy_eq_iff]
+     constructorm* _ ∧ _
+     · rw [← List.drop_sum_flatten, List.flatten_splitBy]
+-    · intro h
+-      have h' := List.mem_of_mem_drop h
+-      contrapose! h'
+-      apply List.nil_notMem_splitBy
+-    · intro l' h
+-      have h' := List.mem_of_mem_drop h
+-      apply List.isChain_of_mem_splitBy h'
+-    · apply List.IsChain.drop
+-      apply List.isChain_getLast_head_splitBy
++    · exact s_1
++    · exact s_2
++    · exact s_3
+ 
+ lemma List.blocks_drop_take {α : Type u} [DecidableEq α] (l : List α) (p q : ℕ)
+   : List.blocks ((l.drop ((List.blocks l).take p).sum).take (((List.blocks l).drop p).take q).sum) = ((List.blocks l).drop p).take q := by
++    show blocks (List.take (List.take q (List.drop p (blocks l))).sum (List.drop (List.take p (blocks l)).sum l)) = List.take q (List.drop p (blocks l))
++    show blocks (List.take (List.take q (List.drop p (blocks l))).sum (List.drop (List.take p (blocks l)).sum l)) = List.take q (List.drop p (blocks l))
+     rw [← List.blocks_drop, ← List.blocks_take]
+     congr
+     rw [List.blocks_take]
+ 
+ lemma List.blocks_append {α : Type u} [DecidableEq α] {a b : List α} (hab : ∀ x ∈ a.getLast?, ∀ y ∈ b.head?, (x == y) = false)
+   : List.blocks (a ++ b) = List.blocks a ++ List.blocks b := by
++    show blocks (a ++ b) = blocks a ++ blocks b
++    show blocks (a ++ b) = blocks a ++ blocks b
+     simp only [List.blocks, List.segments, List.splitBy_append hab, List.map_append]
+ 
+ lemma List.length_blocks_append_lt_of {α : Type u} [DecidableEq α] {a b : List α} (hab : ∃ x ∈ a.getLast?, ∃ y ∈ b.head?, (x == y) = true)
+@@ -1048,11 +1192,17 @@
+ 
+ lemma List.length_blocks_append_le {α : Type u} [DecidableEq α] {a b : List α}
+   : (List.blocks (a ++ b)).length ≤ (List.blocks a).length + (List.blocks b).length := by
++    have h'_1 : (∀ x ∈ a.getLast?, ∀ y ∈ b.head?, (x == y) ≠ true) → ∀ x ∈ a.getLast?, ∀ y ∈ b.head?, (x == y) = false := by
++      intro h
++      exact fun x hx y hy => Bool.eq_false_of_ne_true (h x hx y hy)
++    have s : (∀ x ∈ a.getLast?, ∀ y ∈ b.head?, (x == y) ≠ true) → (blocks (a ++ b)).length ≤ (blocks a).length + (blocks b).length := by
++      intro h
++      rw [List.blocks_append (h'_1 h), List.length_append]
++    show (blocks (a ++ b)).length ≤ (blocks a).length + (blocks b).length
++    show (blocks (a ++ b)).length ≤ (blocks a).length + (blocks b).length
+     by_cases! h : ∃ x ∈ a.getLast?, ∃ y ∈ b.head?, (x == y) = true
+     · exact le_of_lt (List.length_blocks_append_lt_of h)
+-    · have h' : ∀ x ∈ a.getLast?, ∀ y ∈ b.head?, (x == y) = false :=
+-        fun x hx y hy => Bool.eq_false_of_ne_true (h x hx y hy)
+-      rw [List.blocks_append h', List.length_append]
++    · exact (s h)
+ 
+ def indexInBlock (l : List ℕ) (k : ℕ) :=
+   {i ∈ Finset.Iic l.length | (l.take i).sum ≤ k }.max' (show Finset.Nonempty _ from ⟨0, by simp⟩)
+@@ -1060,19 +1210,35 @@
+ lemma indexInBlock_eq_length_sub_one_of (l : List ℕ) (hl :l ≠ [])
+   (k : ℕ) (hk : l.sum ≤ k + l.getLast hl) (hk' : k < l.sum)
+   : indexInBlock l k = l.length - 1 := by
+-    rw [indexInBlock, Finset.max'_eq_iff]
+-    simp
+-    constructor
+-    · have h := List.sum_take_add_sum_drop l (l.length - 1)
+-      rw [List.drop_length_sub_one hl, List.sum_singleton] at h
++    have h_1 : (List.take (l.length - 1) l).sum + (List.drop (l.length - 1) l).sum = l.sum := by
++      exact List.sum_take_add_sum_drop l (l.length - 1)
++    have h' : (List.take (l.length - 1) l).sum + (List.drop (l.length - 1) l).sum = l.sum → (List.take (l.length - 1) l).sum + l.getLast hl = l.sum := by
++      intro h
++      rwa [List.drop_length_sub_one hl, List.sum_singleton] at h
++    have s : (List.take (l.length - 1) l).sum + l.getLast hl = l.sum → (List.take (l.length - 1) l).sum ≤ k := by
++      intro h
+       lia
+-    · intro j hj₁ hj₂
+-      have hl' :  0 < l.length := List.length_pos_iff.mpr hl
+-      rw [Nat.le_sub_one_iff_lt hl']
++    have s_1 : (List.take (l.length - 1) l).sum + (List.drop (l.length - 1) l).sum = l.sum → (List.take (l.length - 1) l).sum ≤ k := by
++      intro h
++      exact (s (h' h))
++    have s_2 : (List.take (l.length - 1) l).sum ≤ k := by
++      exact (s_1 h_1)
++    have hl'_1 : 0 < l.length := by
++      exact List.length_pos_iff.mpr hl
++    have s_3 : ∀ b ≤ l.length, (List.take b l).sum ≤ k → b ≤ l.length - 1 := by
++      intro j hj₁ hj₂
++      rw [Nat.le_sub_one_iff_lt hl'_1]
+       apply lt_of_le_of_ne hj₁
+       contrapose! hj₂
+       rw [hj₂, List.take_length]
+       apply hk'
++    show indexInBlock l k = l.length - 1
++    show indexInBlock l k = l.length - 1
++    rw [indexInBlock, Finset.max'_eq_iff]
++    simp
++    constructor
++    · exact s_2
++    · exact s_3
+ 
+ def List.blockIndex {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length) :=
+   indexInBlock (List.blocks l) k
+@@ -1178,10 +1344,18 @@
+ 
+ lemma some_get_eq_head?_bind_get?_segments_blockIndex (l : List Coin) (k : Fin l.length)
+   : some (l.get k) = l.head?.map (fun x ↦ if Even (List.blockIndex l k) then x else x.flip) := by
++    have h_1 : List.blockIndex l k < (List.blocks l).length := by
++      exact List.blockIndex_lt l k
++    have h' : List.blockIndex l k < (List.blocks l).length → List.blockIndex l k < (List.segments l).length := by
++      intro h
++      rwa [List.blocks, List.length_map] at h
++    have s : List.blockIndex l k < (List.blocks l).length → ((List.segments l)[List.blockIndex l k]?.bind fun x => x.head?) = Option.map (fun x => if Even (List.blockIndex l k) then x else x.flip) l.head? := by
++      intro h
++      rw [segments_getElem?_map_eq _ _ (h' h)]
++    show some (l.get k) = Option.map (fun x => if Even (List.blockIndex l k) then x else x.flip) l.head?
++    show some (l.get k) = Option.map (fun x => if Even (List.blockIndex l k) then x else x.flip) l.head?
+     rw [List.some_get_eq_head?_get?_segments_blockIndex]
+-    have h := List.blockIndex_lt l k
+-    rw [List.blocks, List.length_map] at h
+-    rw [segments_getElem?_map_eq _ _ h]
++    exact (s h_1)
+ 
+ lemma List.head?_get?_segments_blockIndex_ne_of {α : Type u} [DecidableEq α] (l : List α) (a b : ℕ)
+   (hab : b = a + 1) (hb : b < (List.segments l).length)
+@@ -1389,12 +1563,16 @@
+ 
+ lemma List.blocks_operation_left_segment {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.blocks (l.take (List.chainLeft l k)) = (List.blocks l).take (List.blockIndex l k) := by
++    show blocks (List.take (↑(chainLeft l k)) l) = List.take (blockIndex l k) (blocks l)
++    show blocks (List.take (↑(chainLeft l k)) l) = List.take (blockIndex l k) (blocks l)
+     rw [← List.blocks_take]
+     congr
+     apply List.chainLeft_eq
+ 
+ lemma List.blocks_operation_right_segment {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.blocks (l.drop (List.chainRight l k + 1)) = (List.blocks l).drop (List.blockIndex l k + 1) := by
++    show blocks (List.drop (↑(chainRight l k) + 1) l) = List.drop (blockIndex l k + 1) (blocks l)
++    show blocks (List.drop (↑(chainRight l k) + 1) l) = List.drop (blockIndex l k + 1) (blocks l)
+     rw [← List.blocks_drop]
+     congr
+     apply List.chainRight_succ_eq
+@@ -1415,6 +1593,8 @@
+ 
+ lemma List.blocks_operation_left_head? {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length) (h : (List.chainLeft l k).val ≠ 0)
+   : (l.take (List.chainLeft l k)).head? = l.head? := by
++    show (List.take (↑(chainLeft l k)) l).head? = l.head?
++    show (List.take (↑(chainLeft l k)) l).head? = l.head?
+     rw [List.head?_take, ite_eq_right h]
+ 
+ lemma List.blocks_operation_left_getLast? (l : List Coin) (k : Fin l.length) (h : (List.chainLeft l k).val ≠ 0)
+@@ -1508,41 +1688,76 @@
+     have h_lr := List.chainLeft_le_chainRight l k
+     have h_ne : ¬(chainRight l k).val + 1 - (chainLeft l k).val = 0 := by
+       lia
++    have h_get_1 : some (l.get (chainRight l k)) = l[chainRight l k]? := by
++      rw [List.get_eq_getElem? l (chainRight l k)]
++      rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
++    have h_1 : ↑(chainRight l k) + 1 = (List.take (blockIndex l k + 1) (blocks l)).sum := by
++      exact List.chainRight_succ_eq l k
++    have h_lt_1 : blockIndex l k < (blocks l).length := by
++      exact blockIndex_lt l k
++    set m := List.blockIndex l k with hm
++    have hm' : let m : ℕ := blockIndex l k; m = blockIndex l k → blockIndex l k = m := by
++      intro m hm
++      symm at hm
++      exact hm
++    have hm'_1 : let m : ℕ := blockIndex l k; blockIndex l k = m → m ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k} ∧ ∀ b ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k}, b ≤ m := by
++      intro m hm
++      rwa [List.blockIndex, indexInBlock, Finset.max'_eq_iff] at hm
++    have hm'_2 : let m : ℕ := blockIndex l k; (m ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k} ∧ ∀ b ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k}, b ≤ m) → (m ≤ (blocks l).length ∧ (List.take m (blocks l)).sum ≤ ↑k) ∧ ∀ b ≤ (blocks l).length, (List.take b (blocks l)).sum ≤ ↑k → b ≤ m := by
++      intro m hm
++      simpa using hm
++    have s : let m : ℕ := blockIndex l k; ∀ x ∈ List.take 1 (List.drop m (blocks l)), 0 < x := by
++      intro m
++      intro x hx
++      apply zero_lt_of_mem_blocks l
++      apply List.mem_of_mem_drop (List.mem_of_mem_take hx)
++    have s_1 : let m : ℕ := blockIndex l k; m < (blocks l).length → List.take 1 (List.drop m (blocks l)) ≠ [] := by
++      intro m h_lt
++      rw [← List.length_pos_iff_ne_nil, List.length_take, List.length_drop]
++      apply lt_min (by norm_num)
++      lia
++    have s_2 : let m : ℕ := blockIndex l k; ↑(chainRight l k) + 1 = (List.take (m + 1) (blocks l)).sum → m < (blocks l).length → (List.take m (blocks l)).sum ≤ ↑(chainRight l k) := by
++      intro m h h_lt
++      rw [← Nat.lt_add_one_iff, h, List.take_add, List.sum_append, Nat.lt_add_right_iff_pos]
++      apply List.sum_pos
++      · exact s
++      · exact (s_1 h_lt)
++    have hj₂' : let m : ℕ := blockIndex l k; ∀ (j : ℕ), m < j → m + 1 ≤ j := by
++      intro m j hj₂
++      rwa [← Nat.add_one_le_iff] at hj₂
++    have s_3 : let m : ℕ := blockIndex l k; ↑(chainRight l k) + 1 = (List.take (m + 1) (blocks l)).sum → ∀ b ≤ (blocks l).length, (List.take b (blocks l)).sum ≤ ↑(chainRight l k) → b ≤ m := by
++      intro m h
++      intro j hj₁ hj₂
++      contrapose! hj₂
++      rw [← Nat.add_one_le_iff] at ⊢
++      rw [h, ← List.sum_take_add_sum_drop (List.take j (blocks l)) (m + 1)]
++      rw [List.take_take, min_eq_left (hj₂' j hj₂)]
++      apply Nat.le_add_right
++    have s_4 : let m : ℕ := blockIndex l k; ↑(chainRight l k) + 1 = (List.take (m + 1) (blocks l)).sum → m < (blocks l).length → (m ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k} ∧ ∀ b ∈ {i ∈ Finset.Iic (blocks l).length | (List.take i (blocks l)).sum ≤ ↑k}, b ≤ m) → blockIndex l (chainRight l k) = m := by
++      intro m h h_lt hm
++      rw [blockIndex, indexInBlock, Finset.max'_eq_iff]
++      simp
++      constructorm* _ ∧ _
++      · exact (hm'_2 hm).left.left
++      · exact (s_2 h h_lt)
++      · exact (s_3 h)
++    have s_5 : let m : ℕ := blockIndex l k; ↑(chainRight l k) + 1 = (List.take (m + 1) (blocks l)).sum → m < (blocks l).length → blockIndex l k = m → blockIndex l (chainRight l k) = m := by
++      intro m h h_lt hm
++      exact (s_4 h h_lt (hm'_1 hm))
++    have s_6 : ↑(chainRight l k) + 1 = (List.take (blockIndex l k + 1) (blocks l)).sum → blockIndex l k < (blocks l).length → blockIndex l (chainRight l k) = blockIndex l k := by
++      intro h h_lt
++      exact (s_5 h h_lt (hm' hm))
++    show (List.take (↑(chainRight l k) + 1 - ↑(chainLeft l k)) (List.drop (↑(chainLeft l k)) l)).getLast? = Option.map (fun x => if Even m then x else x.flip) l.head?
++    show (List.take (↑(chainRight l k) + 1 - ↑(chainLeft l k)) (List.drop (↑(chainLeft l k)) l)).getLast? = Option.map (fun x => if Even (blockIndex l k) then x else x.flip) l.head?
+     rw [List.getLast?_take, ite_eq_right h_ne]
+     rw [List.getElem?_drop, Nat.sub_right_comm, Nat.add_sub_cancel, ← Nat.add_sub_assoc (by lia), Nat.add_sub_cancel_left]
+     rw [← Fin.getElem?_fin]
+-    have h_get : some (l.get (chainRight l k)) = l[chainRight l k]? := by
+-      rw [List.get_eq_getElem? l (chainRight l k)]
+-      rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
+-    rw [← h_get, Option.some_or]
++    rw [← h_get_1, Option.some_or]
+     rw [some_get_eq_head?_bind_get?_segments_blockIndex]
+     congr
+     ext x
+     congr 2
+-    have h := List.chainRight_succ_eq l k
+-    have h_lt := blockIndex_lt l k
+-    set m := List.blockIndex l k with hm
+-    symm at hm
+-    rw [List.blockIndex, indexInBlock, Finset.max'_eq_iff] at hm
+-    simp at hm
+-    rw [blockIndex, indexInBlock, Finset.max'_eq_iff]
+-    simp
+-    constructorm* _ ∧ _
+-    · exact hm.left.left
+-    · rw [← Nat.lt_add_one_iff, h, List.take_add, List.sum_append, Nat.lt_add_right_iff_pos]
+-      apply List.sum_pos
+-      · intro x hx
+-        apply zero_lt_of_mem_blocks l
+-        apply List.mem_of_mem_drop (List.mem_of_mem_take hx)
+-      · rw [← List.length_pos_iff_ne_nil, List.length_take, List.length_drop]
+-        apply lt_min (by norm_num)
+-        lia
+-    · intro j hj₁ hj₂
+-      contrapose! hj₂
+-      rw [← Nat.add_one_le_iff] at ⊢ hj₂
+-      rw [h, ← List.sum_take_add_sum_drop (List.take j (blocks l)) (m + 1)]
+-      rw [List.take_take, min_eq_left hj₂]
+-      apply Nat.le_add_right
++    exact (s_6 h_1 h_lt_1)
+ 
+ lemma Row.blocks_operationOneBased_eq_blocks_of
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+@@ -1570,11 +1785,18 @@
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {i : ℕ} {c : Row n}
+   {blocks : List ℕ}(hc : c.blocks = blocks) (hk : indexInBlock blocks (k - 1) = 0)
+   : ((Row.operationOneBased hk1 hkn)^[i] c).blocks = blocks := by
++    have s : ((operationOneBased hk1 hkn)^[0] c).blocks = blocks := by
++      rw [Function.iterate_zero, id]
++      exact hc
++    have s_1 : ∀ (i : ℕ), ((operationOneBased hk1 hkn)^[i] c).blocks = blocks → ((operationOneBased hk1 hkn)^[i + 1] c).blocks = blocks := by
++      intro i hi
++      rw [Function.iterate_succ_apply']
++      apply Row.blocks_operationOneBased_eq_blocks_of hk1 hkn hi hk
++    show ((operationOneBased hk1 hkn)^[i] c).blocks = blocks
++    show ((operationOneBased hk1 hkn)^[i] c).blocks = blocks
+     induction' i with i hi
+-    · rw [Function.iterate_zero, id]
+-      exact hc
+-    · rw [Function.iterate_succ_apply']
+-      apply Row.blocks_operationOneBased_eq_blocks_of hk1 hkn hi hk
++    · exact s
++    · exact (s_1 i hi)
+ 
+ lemma Row.blocks_operationOneBased_eq_rotate_one_blocks_of
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+@@ -1640,35 +1862,54 @@
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {i : ℕ} {c : Row n}
+   {blocks : List ℕ} (h_blocks : Even blocks.length) (hc : c.blocks = blocks) (hk : ∀ x ∈ blocks, 2 * n < x + k)
+   : ((Row.operationOneBased hk1 hkn)^[i] c).blocks = (blocks.reverse.rotate i).reverse := by
++    have s : ((operationOneBased hk1 hkn)^[0] c).blocks = (blocks.reverse.rotate 0).reverse := by
++      rw [Function.iterate_zero, id, List.rotate_zero, List.reverse_reverse]
++      exact hc
++    have h_length_1 : ∀ (i : ℕ), (blocks.reverse.rotate i).reverse.length = blocks.length := by
++      intro i
++      rw [List.length_reverse, List.length_rotate, List.length_reverse]
++    have h_blocks'_1 : ∀ (i : ℕ), (blocks.reverse.rotate i).reverse.length = blocks.length → (blocks.reverse.rotate i).reverse ≠ [] := by
++      intro i h_length
++      rw [← List.length_pos_iff_ne_nil, h_length, ← hc, Row.blocks, List.blocks, List.length_map, List.segments]
++      rw [List.length_pos_iff, List.splitBy_eq_nil.ne, ← List.length_pos_iff]
++      rw [List.length_ofFn]
++      lia
++    have h_sum_1 : ∀ (i : ℕ), (blocks.reverse.rotate i).reverse.sum = 2 * n := by
++      intro i
++      rw [List.sum_reverse, List.sum_rotate, List.sum_reverse, ← hc, Row.sum_blocks]
++    have h'_1 : ∀ (i : ℕ), (blocks.reverse.rotate i).reverse.sum = 2 * n → k - 1 < (blocks.reverse.rotate i).reverse.sum := by
++      intro i h_sum
++      rw [h_sum]
++      lia
++    have h''_1 : ∀ (i : ℕ) (h_blocks' : (blocks.reverse.rotate i).reverse ≠ []), (blocks.reverse.rotate i).reverse.getLast h_blocks' ∈ blocks := by
++      intro i h_blocks'
++      rw [← List.mem_reverse, ← @List.mem_rotate _ _ _ i, ← List.mem_reverse]
++      apply List.getLast_mem
++    have hk_1 : ∀ (i : ℕ) (h_blocks' : (blocks.reverse.rotate i).reverse ≠ []), (blocks.reverse.rotate i).reverse.getLast h_blocks' ∈ blocks → 2 * n < (blocks.reverse.rotate i).reverse.getLast h_blocks' + k := by
++      intro i h_blocks' h''
++      exact hk _ h''
++    have h_1 : ∀ (i : ℕ) (h_blocks' : (blocks.reverse.rotate i).reverse ≠ []), (blocks.reverse.rotate i).reverse.sum = 2 * n → k - 1 < (blocks.reverse.rotate i).reverse.sum → 2 * n < (blocks.reverse.rotate i).reverse.getLast h_blocks' + k → indexInBlock (blocks.reverse.rotate i).reverse (k - 1) = (blocks.reverse.rotate i).reverse.length - 1 := by
++      intro i h_blocks' h_sum h' hk
++      apply indexInBlock_eq_length_sub_one_of _ h_blocks' _ _ h'
++      rw [h_sum]
++      lia
++    have h'_2 : ∀ (i : ℕ), (blocks.reverse.rotate i).reverse.length = blocks.length → Even (blocks.reverse.rotate i).reverse.length := by
++      intro i h_length
++      rw [h_length]
++      exact h_blocks
++    have s_1 : ∀ (i : ℕ), ((operationOneBased hk1 hkn)^[i] c).blocks = (blocks.reverse.rotate i).reverse → (blocks.reverse.rotate i).reverse.length = blocks.length → ∀ (h_blocks' : (blocks.reverse.rotate i).reverse ≠ []), (blocks.reverse.rotate i).reverse.sum = 2 * n → k - 1 < (blocks.reverse.rotate i).reverse.sum → 2 * n < (blocks.reverse.rotate i).reverse.getLast h_blocks' + k → (operationOneBased hk1 hkn ((operationOneBased hk1 hkn)^[i] c)).blocks = (blocks.reverse.rotate (i + 1)).reverse := by
++      intro i hi h_length h_blocks' h_sum h' hk
++      rw [Row.blocks_operationOneBased_eq_rotate_one_blocks_of hk1 hkn (h'_2 i h_length) hi (h_1 i h_blocks' h_sum h' hk) ]
++      rw [List.reverse_reverse, List.rotate_rotate]
++    have s_2 : ∀ (i : ℕ), ((operationOneBased hk1 hkn)^[i] c).blocks = (blocks.reverse.rotate i).reverse → ((operationOneBased hk1 hkn)^[i + 1] c).blocks = (blocks.reverse.rotate (i + 1)).reverse := by
++      intro i hi
++      rw [Function.iterate_succ_apply']
++      exact (s_1 i hi (h_length_1 i) (h_blocks'_1 i (h_length_1 i)) (h_sum_1 i) (h'_1 i (h_sum_1 i)) (hk_1 i (h_blocks'_1 i (h_length_1 i)) (h''_1 i (h_blocks'_1 i (h_length_1 i)))))
++    show ((operationOneBased hk1 hkn)^[i] c).blocks = (blocks.reverse.rotate i).reverse
++    show ((operationOneBased hk1 hkn)^[i] c).blocks = (blocks.reverse.rotate i).reverse
+     induction' i with i hi
+-    · rw [Function.iterate_zero, id, List.rotate_zero, List.reverse_reverse]
+-      exact hc
+-    · rw [Function.iterate_succ_apply']
+-      have h_length : (blocks.reverse.rotate i).reverse.length = blocks.length := by
+-        rw [List.length_reverse, List.length_rotate, List.length_reverse]
+-      have h_blocks' : (blocks.reverse.rotate i).reverse ≠ [] := by
+-        rw [← List.length_pos_iff_ne_nil, h_length, ← hc, Row.blocks, List.blocks, List.length_map, List.segments]
+-        rw [List.length_pos_iff, List.splitBy_eq_nil.ne, ← List.length_pos_iff]
+-        rw [List.length_ofFn]
+-        lia
+-      have h_sum : (blocks.reverse.rotate i).reverse.sum = 2 * n := by
+-        rw [List.sum_reverse, List.sum_rotate, List.sum_reverse, ← hc, Row.sum_blocks]
+-      have h' : k - 1 < (blocks.reverse.rotate i).reverse.sum := by
+-        rw [h_sum]
+-        lia
+-      have h'' : (blocks.reverse.rotate i).reverse.getLast h_blocks' ∈ blocks := by
+-        rw [← List.mem_reverse, ← @List.mem_rotate _ _ _ i, ← List.mem_reverse]
+-        apply List.getLast_mem
+-      have hk := hk _ h''
+-      have h : indexInBlock (blocks.reverse.rotate i).reverse (k - 1) = (blocks.reverse.rotate i).reverse.length - 1 := by
+-        apply indexInBlock_eq_length_sub_one_of _ h_blocks' _ _ h'
+-        rw [h_sum]
+-        lia
+-      have h' : Even (blocks.reverse.rotate i).reverse.length := by
+-        rw [h_length]
+-        exact h_blocks
+-      rw [Row.blocks_operationOneBased_eq_rotate_one_blocks_of hk1 hkn h' hi h ]
+-      rw [List.reverse_reverse, List.rotate_rotate]
++    · exact s
++    · exact (s_2 i hi)
+ 
+ lemma Row.length_blocks_operationOneBased_lt_of_odd_last
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+@@ -1865,7 +2106,10 @@
+ lemma Row.exists_length_blocks_operationOneBased_iterate_lt
+   {n k : ℕ} (hn : 0 < n) (hk₁ : n ≤ k) (hk₂ : k ≤ 3 * n ⌈/⌉ 2)
+   {c : Row n} (hc : c.valid) (hc' : 2 < c.blocks.length)
+-  : ∃ i, ((Row.operationOneBased (by lia : 1 ≤ k) (by rw [Nat.ceilDiv_eq_add_pred_div] at hk₂; lia))^[i] c).blocks.length < c.blocks.length := by
++  : ∃ i, ((Row.operationOneBased (by
++                                     show 1 ≤ k
++                                     show 1 ≤ k
++                                     lia : 1 ≤ k) (by rw [Nat.ceilDiv_eq_add_pred_div] at hk₂; lia))^[i] c).blocks.length < c.blocks.length := by
+     rcases Row.ofBlocks_blocks c with ⟨head, h_head⟩
+     have h₁ : indexInBlock c.blocks (k - 1) ≠ 0 := by
+       rw [indexInBlock, ne_eq, Finset.max'_eq_iff]
+@@ -1942,7 +2186,10 @@
+ lemma Row.exists_length_blocks_operationOneBased_iterate_eq_two
+   {n k : ℕ} (hn : 0 < n) (hk₁ : n ≤ k) (hk₂ : k ≤ 3 * n ⌈/⌉ 2)
+   {c : Row n} (hc : c.valid) {l : ℕ} (hl : l = c.blocks.length)
+-  : ∃ i, ((Row.operationOneBased (by lia : 1 ≤ k) (by rw [Nat.ceilDiv_eq_add_pred_div] at hk₂; lia))^[i] c).blocks.length = 2 := by
++  : ∃ i, ((Row.operationOneBased (by
++                                     show 1 ≤ k
++                                     show 1 ≤ k
++                                     lia : 1 ≤ k) (by rw [Nat.ceilDiv_eq_add_pred_div] at hk₂; lia))^[i] c).blocks.length = 2 := by
+     induction' l using Nat.strong_induction_on with l h generalizing c
+     by_cases! hl' : l ≤ 2
+     · use 0
