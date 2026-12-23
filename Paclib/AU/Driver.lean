@@ -51,7 +51,9 @@ def tryRoutes (c1 c2 : AUnit) (lctx : LocalContext) (sc sc1 sc2 : DeclScope)
       if r.isNone || c.proof != "" then r := some c
   -- route (c): sibling theorems, by the first one's own proof
   -- (the replay of a very large proof can exhaust memory: those are left out)
-  let copySized := c1.size ≤ 30000 && c2.size ≤ 30000
+  -- (A2, with few pairs per file, allows larger ones: `PACLIB_AU_COPY_MAX`)
+  let copyMax := ((← IO.getEnv "PACLIB_AU_COPY_MAX").bind (·.toNat?)).getD 30000
+  let copySized := c1.size ≤ copyMax && c2.size ≤ copyMax
   if c1.kind == "theorem" && c2.kind == "theorem" && r.all (·.proof == "") && copySized then
     if let (some d1, some d2) := (d1?, d2?) then
       if let some g ← lim (closurePair c1 c2) then
@@ -78,6 +80,47 @@ def tryRoutes (c1 c2 : AUnit) (lctx : LocalContext) (sc sc1 sc2 : DeclScope)
                       source := some o.source, apps := o.apps, body := o.body,
                       lifted := o.premises }
   return (r, copied)
+
+/-- A2: the flagged groups of the file (`scripts/au/groups.py`), read from the file named by
+`PACLIB_AU_GROUPS`. For each group, the theorems that are its members (a family) and its sites
+(a sequence: the main-chain step each occurrence sits in, `(theorem, step, occurrence)`). -/
+structure Groups where
+  members : Array (Array String) := #[]
+  sites : Array (Array (String × String × Nat)) := #[]
+
+def readGroups : IO (Option Groups) := do
+  let some p ← IO.getEnv "PACLIB_AU_GROUPS" | return none
+  let j ← IO.ofExcept (Json.parse (← IO.FS.readFile p))
+  let gs ← IO.ofExcept (j.getObjValAs? (Array Json) "groups")
+  let mut out : Groups := {}
+  for g in gs do
+    let ms := (g.getObjValAs? (Array String) "members").toOption.getD #[]
+    let ss := (g.getObjValAs? (Array (Array Json)) "sites").toOption.getD #[]
+    let ss := ss.filterMap fun s =>
+      match s[0]?.bind (·.getStr?.toOption), s[1]?.bind (·.getStr?.toOption), s[2]?.bind (·.getNat?.toOption) with
+      | some d, some n, some k => some (d, n, k)
+      | _, _, _ => none
+    out := { members := out.members.push ms, sites := out.sites.push ss }
+  return some out
+
+/-- A declaration named in a group: by its full name, or by the name the extraction records
+(which may leave out the namespace). -/
+def declIs (d : Name) (s : String) : Bool :=
+  d.toString == s || d.toString.endsWith ("." ++ s)
+
+/-- The groups a unit belongs to: a theorem unit to the families it is a member of and to the
+sequences with a site in its final lines; any other unit to the sequences with a site at the
+main-chain step it sits in. -/
+def unitGroups (gs : Groups) (u : AUnit) : Array Nat := Id.run do
+  let mut out := #[]
+  for i in [0:gs.members.size] do
+    let inFam := u.kind == "theorem" && gs.members[i]!.any (declIs u.decl ·)
+    let inSeq := gs.sites[i]!.any fun (d, n, k) =>
+      declIs u.decl d && (if u.kind == "theorem" then n == "" else n == u.step && k == u.stepOcc) &&
+        -- a step: the main-chain step itself, not a step nested in it
+        (u.kind != "step" || u.name == u.step)
+    if inFam || inSeq then out := out.push i
+  return out
 
 def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs : Nat)
     (scopes : Std.HashMap Name DeclScope) (seconds : Nat := 900)
@@ -116,6 +159,40 @@ def runAll (env : Environment) (decls : Array Name) (cfg : CollectCfg) (maxPairs
           if key env c1 == key env c2 then continue
           if c1.size * 4 < c2.size || c2.size * 4 < c1.size then continue
           pairs := pairs.push (0, min c1.size c2.size, ids[a]!, ids[b]!)
+    -- A2: merge only within the flagged groups, when they are given
+    -- rank 0 is tried in full, whatever the pair cap (with groups: the sites of repeated
+    -- sequences; without: every structured pair)
+    if let some gs ← readGroups then
+      let ug : Array (Array Nat) := units.map (unitGroups gs)
+      pairs := pairs.filter fun (_, _, a, b) => ug[a]!.any (ug[b]!.contains ·)
+      -- the group's own sites pair with each other whatever their keys (`right_lim α I.a` and
+      -- `right_lim α I.b` differ in a projection, so the keys alone never pair them)
+      let mut have_ : Std.HashSet (Nat × Nat) := {}
+      for (_, _, a, b) in pairs do have_ := have_.insert (min a b, max a b)
+      for i in [0:gs.members.size] do
+        let site := units.filter fun u => (u.kind == "theorem" || u.kind == "step") && ug[u.id]!.contains i
+        for a in [0:site.size] do
+          for b in [a+1:site.size] do
+            let c1 := site[a]!
+            let c2 := site[b]!
+            if c1.kind != c2.kind then continue
+            let k := (min c1.id c2.id, max c1.id c2.id)
+            if have_.contains k then continue
+            have_ := have_.insert k
+            pairs := pairs.push (0, min c1.size c2.size, c1.id, c2.id)
+      -- a pair in a repeated sequence first (the flagged repeats themselves), then a pair of
+      -- family members only: a large family alone has thousands of pairs
+      let isSeq (i : Nat) := !gs.sites[i]!.isEmpty
+      -- the sites themselves (theorem and step units) before cores, chains and sub-terms
+      let isSite (u : AUnit) := u.kind == "theorem" || u.kind == "step"
+      pairs := pairs.map fun (rk, sz, a, b) =>
+        let seq := if ug[a]!.any (fun i => isSeq i && ug[b]!.contains i) then 0 else 1
+        ((if isSite units[a]! && isSite units[b]! then 0 else 2 + 2 * rk) + seq, sz, a, b)
+      IO.eprintln s!"[au] groups: {gs.members.size}, {(ug.filter (!·.isEmpty)).size} units in them, {pairs.size} pairs"
+      if (← IO.getEnv "PACLIB_AU_TRACE").isSome then
+        for i in [0:gs.members.size] do
+          let us := units.filter (ug[·.id]!.contains i)
+          IO.eprintln s!"[au] group {i}: {us.size} units ({(us.filter (·.kind == "theorem")).size} theorems, {(us.filter (·.kind == "step")).size} steps)"
     pairs := pairs.qsort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2.1 > y.2.1)
     let mut out : Array Cand := #[]
     let mut seen : Std.HashSet String := {}
