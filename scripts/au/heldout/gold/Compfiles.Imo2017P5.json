@@ -1,0 +1,27 @@
+{
+ "module": "Compfiles.Imo2017P5",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2017P5.main_aux",
+    "Imo2017P5.imo2017_p5"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "imo2017_p5 is the main statement proved from main_aux"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2017P5.prepend_zero",
+    "Imo2017P5.prepend_one"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "unfolding prepend at index 0 and 1 (dite_eq_left / dite_eq_right)"
+  }
+ ]
+}

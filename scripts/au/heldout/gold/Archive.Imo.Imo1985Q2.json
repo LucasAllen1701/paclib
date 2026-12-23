@@ -1,0 +1,16 @@
+{
+ "module": "Archive.Imo.Imo1985Q2",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo1985Q2.C_mul_mod",
+    "Imo1985Q2.result"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "result is proved from C_mul_mod; the family is a lemma and its use"
+  }
+ ]
+}

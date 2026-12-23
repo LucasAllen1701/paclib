@@ -1,0 +1,108 @@
+--- a/Compfiles/Imo2004P3.lean
++++ b/Compfiles/Imo2004P3.lean
+@@ -588,6 +588,10 @@
+   · exact s_1
+   · exact s_3
+ 
++lemma tileable_four_mul_three_mul (p l : ℕ) : Tileable (rect (4 * p) (3 * l)) := by
++  rw [mul_comm 4 p, mul_comm 3 l]
++  exact tileable_transpose (tileable_mul tileable_3_4 l p)
++
+ /-- Sufficiency: every rectangle satisfying the conditions is tileable. -/
+ lemma tileable_of_conditions {m n : ℕ}
+     (h1 : m ≠ 1 ∧ m ≠ 2 ∧ m ≠ 5) (h2 : n ≠ 1 ∧ n ≠ 2 ∧ n ≠ 5)
+@@ -599,8 +603,7 @@
+       by_cases h3n' : 3 ∣ n
+       · obtain ⟨l, rfl⟩ := h3n'
+         obtain ⟨p, hp⟩ := h4m
+-        rw [hp, mul_comm 4 p, mul_comm 3 l]
+-        exact tileable_transpose (tileable_mul tileable_3_4 l p)
++        exact hp ▸ tileable_four_mul_three_mul p l
+       · by_cases h4n' : 4 ∣ n
+         · obtain ⟨k, rfl⟩ := h3m
+           obtain ⟨q, rfl⟩ := h4n'
+@@ -624,8 +627,7 @@
+     · -- 3 ∣ n and 4 ∣ m
+       obtain ⟨l, rfl⟩ := h3n
+       obtain ⟨p, hp⟩ := h4m
+-      rw [hp, mul_comm 4 p, mul_comm 3 l]
+-      exact tileable_transpose (tileable_mul tileable_3_4 l p)
++      exact hp ▸ tileable_four_mul_three_mul p l
+     · -- 3 ∣ n and 4 ∣ n
+       by_cases h3m' : 3 ∣ m
+       · obtain ⟨k, rfl⟩ := h3m'
+@@ -635,8 +637,7 @@
+       · by_cases h4m' : 4 ∣ m
+         · obtain ⟨l, rfl⟩ := h3n
+           obtain ⟨p, hp⟩ := h4m'
+-          rw [hp, mul_comm 4 p, mul_comm 3 l]
+-          exact tileable_transpose (tileable_mul tileable_3_4 l p)
++          exact hp ▸ tileable_four_mul_three_mul p l
+         · -- 12 ∣ n and m ∉ {1,2,5}
+           obtain ⟨l, rfl⟩ := h3n
+           obtain ⟨q, hq⟩ := h4n
+@@ -771,6 +772,13 @@
+   rw [hole_image σ hσ t, mem_rect]
+   exact match h00 with | ⟨c00, hc00, e00⟩ => (s_8 h02 hc0 hc2 c00 hc00 e00)
+ 
++lemma image_add_eq_image_sub_add (σ : Finset (ℤ × ℤ)) (t t₁ : ℤ × ℤ) :
++    σ.image (· + t) = (σ.image (· + (t - t₁))).image (· + t₁) := by
++  rw [image_add_image]
++  apply Finset.image_congr
++  intro y _
++  rw [sub_add_cancel]
++
+ /-- The pairing lemma in its general form: in any tiling, the partner of a
+ hook (the hook covering its hole) has its hole covered by the first hook,
+ and the two hooks together form a tile. -/
+@@ -790,11 +798,8 @@
+     have e2 : c₂.2 + t₂.2 = 1 + t₁.2 := by have := congrArg Prod.snd hct; simpa using this
+     ext <;> simp <;> lia
+   have hdisj : Disjoint σ₁ (σ₂.image (· + (t₂ - t₁))) := by
+-    have e : σ₂.image (· + t₂) = (σ₂.image (· + (t₂ - t₁))).image (· + t₁) := by
+-      rw [image_add_image]
+-      apply Finset.image_congr
+-      intro y _
+-      rw [sub_add_cancel]
++    have e : σ₂.image (· + t₂) = (σ₂.image (· + (t₂ - t₁))).image (· + t₁) :=
++      image_add_eq_image_sub_add σ₂ t₂ t₁
+     rw [Finset.disjoint_left] at hd ⊢
+     intro x hx1 hx2
+     exact hd (Finset.mem_image.mpr ⟨x, hx1, rfl⟩)
+@@ -825,19 +830,11 @@
+         ext <;> simp <;> lia
+       have hdisj3 : Disjoint (σ₃.image (· + (t₃ - t₁)))
+           (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) := by
+-        have e3 : σ₃.image (· + t₃) = (σ₃.image (· + (t₃ - t₁))).image (· + t₁) := by
+-          rw [image_add_image]
+-          apply Finset.image_congr
+-          intro y _
+-          rw [sub_add_cancel]
++        have e3 : σ₃.image (· + t₃) = (σ₃.image (· + (t₃ - t₁))).image (· + t₁) :=
++          image_add_eq_image_sub_add σ₃ t₃ t₁
+         have eu : (σ₁.image (· + t₁)) ∪ (σ₂.image (· + t₂)) =
+             (σ₁ ∪ σ₂.image (· + (t₂ - t₁))).image (· + t₁) := by
+-          rw [Finset.image_union]
+-          congr 1
+-          rw [image_add_image]
+-          apply Finset.image_congr
+-          intro y _
+-          rw [sub_add_cancel]
++          rw [Finset.image_union, ← image_add_eq_image_sub_add σ₂ t₂ t₁]
+         rw [Finset.disjoint_left] at hd3 ⊢
+         intro x hx1 hx2
+         exact hd3 (by rw [e3]; exact Finset.mem_image.mpr ⟨x, hx1, rfl⟩)
+@@ -859,12 +856,7 @@
+     refine ⟨τ, hτmem, lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ + t₁, ?_⟩
+     calc (σ₁.image (· + t₁)) ∪ (σ₂.image (· + t₂))
+         = (σ₁ ∪ σ₂.image (· + (t₂ - t₁))).image (· + t₁) := by
+-          rw [Finset.image_union]
+-          congr 1
+-          rw [image_add_image]
+-          apply Finset.image_congr
+-          intro y _
+-          rw [sub_add_cancel]
++          rw [Finset.image_union, ← image_add_eq_image_sub_add σ₂ t₂ t₁]
+       _ = (τ.image (· + (lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ))).image (· + t₁) := by
+           conv_lhs => rw [hτeq]
+       _ = τ.image (· + ((lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ) + t₁)) :=

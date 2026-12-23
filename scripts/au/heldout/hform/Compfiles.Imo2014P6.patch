@@ -1,0 +1,1553 @@
+--- a/Compfiles/Imo2014P6.lean
++++ b/Compfiles/Imo2014P6.lean
+@@ -105,45 +105,69 @@
+ namespace Line
+ 
+ lemma val_interPt_left {ℓ m : Line} (h : ℓ.det m ≠ 0) : ℓ.val (ℓ.interPt m) = 0 := by
+-  have key : ℓ.a * (ℓ.b * m.c - m.b * ℓ.c) + ℓ.b * (m.a * ℓ.c - ℓ.a * m.c) +
+-      ℓ.c * ℓ.det m = 0 := by
++  have key : ℓ.a * (ℓ.b * m.c - m.b * ℓ.c) + ℓ.b * (m.a * ℓ.c - ℓ.a * m.c) + ℓ.c * ℓ.det m = 0 := by
+     simp only [det]
+     ring
+   have e2 : ℓ.val (ℓ.interPt m) * ℓ.det m = 0 := by
+     simp only [val, interPt]
+     rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+     exact key
++  show ℓ.val (ℓ.interPt m) = 0
++  show ℓ.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
+ 
+ lemma val_interPt_right {ℓ m : Line} (h : ℓ.det m ≠ 0) : m.val (ℓ.interPt m) = 0 := by
+-  have key : m.a * (ℓ.b * m.c - m.b * ℓ.c) + m.b * (m.a * ℓ.c - ℓ.a * m.c) +
+-      m.c * ℓ.det m = 0 := by
++  have key : m.a * (ℓ.b * m.c - m.b * ℓ.c) + m.b * (m.a * ℓ.c - ℓ.a * m.c) + m.c * ℓ.det m = 0 := by
+     simp only [det]
+     ring
+   have e2 : m.val (ℓ.interPt m) * ℓ.det m = 0 := by
+     simp only [val, interPt]
+     rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+     exact key
++  show m.val (ℓ.interPt m) = 0
++  show m.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
+ 
+ lemma eq_interPt {ℓ m : Line} (h : ℓ.det m ≠ 0) {p : ℝ × ℝ}
+     (h₁ : ℓ.val p = 0) (h₂ : m.val p = 0) : p = ℓ.interPt m := by
+   have hD : ℓ.a * m.b - m.a * ℓ.b ≠ 0 := h
++  have h1_1 : ℓ.val p = 0 := by
++    exact h₁
++  have h1' : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 := by
++    intro h1
++    simpa only [val] using h1
++  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
++    intro h1
++    linarith
++  have s_1 : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
++    intro h1
++    exact (s (h1' h1))
+   have e₁ : ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    have h1 := h₁
+-    simp only [val] at h1
++    exact (s_1 h1_1)
++  have h2_1 : m.val p = 0 := by
++    exact h₂
++  have h2' : m.val p = 0 → m.a * p.1 + m.b * p.2 + m.c = 0 := by
++    intro h2
++    simpa only [val] using h2
++  have s_2 : m.a * p.1 + m.b * p.2 + m.c = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
++    intro h2
+     linarith
++  have s_3 : m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
++    intro h2
++    exact (s_2 (h2' h2))
+   have e₂ : m.a * p.1 + m.b * p.2 = -m.c := by
+-    have h2 := h₂
+-    simp only [val] at h2
+-    linarith
++    exact (s_3 h2_1)
+   have key₁ : (ℓ.a * m.b - m.a * ℓ.b) * p.1 = ℓ.b * m.c - m.b * ℓ.c := by
+     linear_combination m.b * e₁ - ℓ.b * e₂
+   have key₂ : (ℓ.a * m.b - m.a * ℓ.b) * p.2 = m.a * ℓ.c - ℓ.a * m.c := by
+     linear_combination ℓ.a * e₂ - m.a * e₁
++  show p = ℓ.interPt m
++  show p = ℓ.interPt m
+   apply Prod.ext
+-  · exact eq_div_of_mul_eq hD (by rw [mul_comm]; exact key₁)
+-  · exact eq_div_of_mul_eq hD (by rw [mul_comm]; exact key₂)
++  · exact eq_div_of_mul_eq hD (by rw [mul_comm]
++                                  exact key₁)
++  · exact eq_div_of_mul_eq hD (by rw [mul_comm]
++                                  exact key₂)
+ 
+ /-- A distinguished point on the line: the foot of the perpendicular from the origin. -/
+ noncomputable def base (ℓ : Line) : ℝ × ℝ :=
+@@ -157,65 +181,144 @@
+   (ℓ.base.1 + t * ℓ.dir.1, ℓ.base.2 + t * ℓ.dir.2)
+ 
+ lemma sq_add_sq_pos (ℓ : Line) : 0 < ℓ.a ^ 2 + ℓ.b ^ 2 := by
++  have h1_1 : ℓ.a ≠ 0 → 0 < ℓ.a ^ 2 := by
++    intro h
++    exact sq_pos_of_ne_zero h
++  have s : 0 < ℓ.a ^ 2 → 0 < ℓ.a ^ 2 + ℓ.b ^ 2 := by
++    intro h1
++    linarith [sq_nonneg ℓ.b]
++  have s_1 : ℓ.a ≠ 0 → 0 < ℓ.a ^ 2 + ℓ.b ^ 2 := by
++    intro h
++    exact (s (h1_1 h))
++  have h1_2 : ℓ.b ≠ 0 → 0 < ℓ.b ^ 2 := by
++    intro h
++    exact sq_pos_of_ne_zero h
++  have s_2 : 0 < ℓ.b ^ 2 → 0 < ℓ.a ^ 2 + ℓ.b ^ 2 := by
++    intro h1
++    linarith [sq_nonneg ℓ.a]
++  have s_3 : ℓ.b ≠ 0 → 0 < ℓ.a ^ 2 + ℓ.b ^ 2 := by
++    intro h
++    exact (s_2 (h1_2 h))
++  show 0 < ℓ.a ^ 2 + ℓ.b ^ 2
++  show 0 < ℓ.a ^ 2 + ℓ.b ^ 2
+   rcases ℓ.hab with h | h
+-  · have h1 : 0 < ℓ.a ^ 2 := sq_pos_of_ne_zero h
+-    linarith [sq_nonneg ℓ.b]
+-  · have h1 : 0 < ℓ.b ^ 2 := sq_pos_of_ne_zero h
+-    linarith [sq_nonneg ℓ.a]
++  · exact (s_1 h)
++  · exact (s_3 h)
+ 
+ lemma val_base (ℓ : Line) : ℓ.val ℓ.base = 0 := by
+   have hQ : (ℓ.a ^ 2 + ℓ.b ^ 2) ≠ 0 := ne_of_gt ℓ.sq_add_sq_pos
++  show ℓ.val ℓ.base = 0
++  show ℓ.val ℓ.base = 0
+   simp only [val, base]
+   field_simp
+   ring
+ 
+ lemma val_param (ℓ : Line) (t : ℝ) : ℓ.val (ℓ.param t) = 0 := by
+   have h0 := ℓ.val_base
+-  simp only [val, param, dir] at h0 ⊢
+-  linear_combination h0
++  have h0' : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by
++    simpa only [val, param, dir] using h0
++  show ℓ.val (ℓ.param t) = 0
++  show ℓ.val (ℓ.param t) = 0
++  simp only [val, param, dir] at ⊢
++  linear_combination h0'
+ 
+ lemma val_param_eq (ℓ m : Line) (t : ℝ) :
+     m.val (ℓ.param t) = ℓ.det m * t + m.val ℓ.base := by
++  show m.val (ℓ.param t) = ℓ.det m * t + m.val ℓ.base
++  show m.val (ℓ.param t) = ℓ.det m * t + m.val ℓ.base
+   simp only [val, param, dir, det]
+   ring
+ 
+ lemma param_injective (ℓ : Line) : Function.Injective ℓ.param := by
+   intro t s h
+-  simp only [param, dir, Prod.mk.injEq] at h
+-  obtain ⟨h1, h2⟩ := h
+-  rcases ℓ.hab with ha | hb
+-  · have h3 : t * ℓ.a = s * ℓ.a := by linarith
+-    exact mul_right_cancel₀ ha h3
+-  · have h3 : t * (-ℓ.b) = s * (-ℓ.b) := by linarith
+-    exact mul_right_cancel₀ (neg_ne_zero.mpr hb) h3
++  have h' : ℓ.base.1 + t * -ℓ.b = ℓ.base.1 + s * -ℓ.b ∧ ℓ.base.2 + t * ℓ.a = ℓ.base.2 + s * ℓ.a := by
++    simpa only [param, dir, Prod.mk.injEq] using h
++  have h3_1 : ℓ.base.2 + t * ℓ.a = ℓ.base.2 + s * ℓ.a → t * ℓ.a = s * ℓ.a := by
++    intro h2
++    linarith
++  have s_1 : ℓ.base.2 + t * ℓ.a = ℓ.base.2 + s * ℓ.a → ℓ.a ≠ 0 → t = s := by
++    intro h2 ha
++    exact mul_right_cancel₀ ha (h3_1 h2)
++  have h3_2 : ℓ.base.1 + t * -ℓ.b = ℓ.base.1 + s * -ℓ.b → t * -ℓ.b = s * -ℓ.b := by
++    intro h1
++    linarith
++  have s_2 : ℓ.base.1 + t * -ℓ.b = ℓ.base.1 + s * -ℓ.b → ℓ.b ≠ 0 → t = s := by
++    intro h1 hb
++    exact mul_right_cancel₀ (neg_ne_zero.mpr hb) (h3_2 h1)
++  have s_3 : ℓ.base.1 + t * -ℓ.b = ℓ.base.1 + s * -ℓ.b → ℓ.base.2 + t * ℓ.a = ℓ.base.2 + s * ℓ.a → t = s := by
++    intro h1 h2
++    rcases ℓ.hab with ha | hb
++    · exact (s_1 h2 ha)
++    · exact (s_2 h1 hb)
++  show t = s
++  show t = s
++  exact match h' with | ⟨h1, h2⟩ => (s_3 h1 h2)
+ 
+ lemma mem_set_of_param (ℓ : Line) (t : ℝ) : ℓ.param t ∈ ℓ.set := ℓ.val_param t
+ 
+ lemma exists_param_of_mem_set (ℓ : Line) {p : ℝ × ℝ} (hp : p ∈ ℓ.set) :
+     ∃ t, ℓ.param t = p := by
++  have h_1 : p ∈ ℓ.set := by
++    exact hp
++  have h' : p ∈ ℓ.set → ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 := by
++    intro h
++    simpa only [set, val, Set.mem_ofPred_eq] using h
++  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
++    intro h
++    linarith
++  have s_1 : p ∈ ℓ.set → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
++    intro h
++    exact (s (h' h))
+   have hp' : ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    have h := hp
+-    simp only [set, val, Set.mem_ofPred_eq] at h
++    exact (s_1 h_1)
++  have h_2 : ℓ.val ℓ.base = 0 := by
++    exact ℓ.val_base
++  have h'_1 : ℓ.val ℓ.base = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by
++    intro h
++    simpa only [val] using h
++  have s_2 : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 = -ℓ.c := by
++    intro h
+     linarith
++  have s_3 : ℓ.val ℓ.base = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 = -ℓ.c := by
++    intro h
++    exact (s_2 (h'_1 h))
+   have hbase : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 = -ℓ.c := by
+-    have h := ℓ.val_base
+-    simp only [val] at h
++    exact (s_3 h_2)
++  have s_4 : ℓ.a ≠ 0 → (ℓ.param ((p.2 - ℓ.base.2) / ℓ.a)).1 = p.1 := by
++    intro ha
++    simp only [param, dir]
++    field_simp
+     linarith
++  have s_5 : ℓ.a ≠ 0 → (ℓ.param ((p.2 - ℓ.base.2) / ℓ.a)).2 = p.2 := by
++    intro ha
++    simp only [param, dir]
++    field_simp
++    ring
++  have s_6 : ℓ.a ≠ 0 → ∃ t, ℓ.param t = p := by
++    intro ha
++    refine ⟨(p.2 - ℓ.base.2) / ℓ.a, Prod.ext ?_ ?_⟩
++    · exact (s_4 ha)
++    · exact (s_5 ha)
++  have s_7 : ℓ.b ≠ 0 → (ℓ.param ((p.1 - ℓ.base.1) / -ℓ.b)).1 = p.1 := by
++    intro hb
++    simp only [param, dir]
++    field_simp
++    ring
++  have s_8 : ℓ.b ≠ 0 → (ℓ.param ((p.1 - ℓ.base.1) / -ℓ.b)).2 = p.2 := by
++    intro hb
++    simp only [param, dir]
++    field_simp
++    linarith
++  have s_9 : ℓ.b ≠ 0 → ∃ t, ℓ.param t = p := by
++    intro hb
++    refine ⟨(p.1 - ℓ.base.1) / (-ℓ.b), Prod.ext ?_ ?_⟩
++    · exact (s_7 hb)
++    · exact (s_8 hb)
++  show ∃ t, ℓ.param t = p
++  show ∃ t, ℓ.param t = p
+   rcases ℓ.hab with ha | hb
+-  · refine ⟨(p.2 - ℓ.base.2) / ℓ.a, Prod.ext ?_ ?_⟩
+-    · simp only [param, dir]
+-      field_simp
+-      linarith
+-    · simp only [param, dir]
+-      field_simp
+-      ring
+-  · refine ⟨(p.1 - ℓ.base.1) / (-ℓ.b), Prod.ext ?_ ?_⟩
+-    · simp only [param, dir]
+-      field_simp
+-      ring
+-    · simp only [param, dir]
+-      field_simp
+-      linarith
++  · exact (s_6 ha)
++  · exact (s_9 hb)
+ 
+ end Line
+ 
+@@ -233,8 +336,11 @@
+     (hp₁ : ℓ.val p = 0) (hp₂ : m.val p = 0) (hp₃ : n.val p = 0) : False := by
+   have hd := det_ne hGP hℓ hm h₁
+   have hp := Line.eq_interPt hd hp₁ hp₂
+-  rw [hp] at hp₃
+-  exact hGP.2 ℓ hℓ m hm n hn h₁ h₂ h₃ hp₃
++  have hp₃' : n.val (ℓ.interPt m) = 0 := by
++    rwa [hp] at hp₃
++  show False
++  show False
++  exact hGP.2 ℓ hℓ m hm n hn h₁ h₂ h₃ hp₃'
+ 
+ /-- Any line through the intersection of two distinct lines of `L` is one of them. -/
+ lemma eq_of_val_eq_zero {ℓ m n : Line} (hℓ : ℓ ∈ L) (hm : m ∈ L) (hn : n ∈ L)
+@@ -248,13 +354,24 @@
+ 
+ end GP
+ 
+-lemma sgn_ne_zero (b : Bool) : sgn b ≠ 0 := by cases b <;> norm_num [sgn]
+-
+-lemma sgn_cases (b : Bool) : sgn b = 1 ∨ sgn b = -1 := by cases b <;> simp [sgn]
+-
+-lemma sgn_mul_self (b : Bool) : sgn b * sgn b = 1 := by cases b <;> norm_num [sgn]
++lemma sgn_ne_zero (b : Bool) : sgn b ≠ 0 := by
++                                               show sgn b ≠ 0
++                                               show sgn b ≠ 0
++                                               cases b <;> norm_num [sgn]
++
++lemma sgn_cases (b : Bool) : sgn b = 1 ∨ sgn b = -1 := by
++                                                          show sgn b = 1 ∨ sgn b = -1
++                                                          show sgn b = 1 ∨ sgn b = -1
++                                                          cases b <;> simp [sgn]
++
++lemma sgn_mul_self (b : Bool) : sgn b * sgn b = 1 := by
++                                                        show sgn b * sgn b = 1
++                                                        show sgn b * sgn b = 1
++                                                        cases b <;> norm_num [sgn]
+ 
+ lemma Line.continuous_val (ℓ : Line) : Continuous ℓ.val := by
++  show Continuous ℓ.val
++  show Continuous ℓ.val
+   unfold Line.val
+   continuity
+ 
+@@ -262,6 +379,8 @@
+   have h : Cell L σ = ⋂ ℓ ∈ L, {p : ℝ × ℝ | sgn (σ ℓ) * ℓ.val p > 0} := by
+     ext p
+     simp [Cell]
++  show IsOpen (Cell L σ)
++  show IsOpen (Cell L σ)
+   rw [h]
+   apply isOpen_biInter_finset
+   intro ℓ _
+@@ -269,10 +388,11 @@
+ 
+ lemma isClosed_cellCl (L : Finset Line) (σ : Line → Bool) :
+     IsClosed {p : ℝ × ℝ | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} := by
+-  have h : {p : ℝ × ℝ | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} =
+-      ⋂ ℓ ∈ L, {p : ℝ × ℝ | sgn (σ ℓ) * ℓ.val p ≥ 0} := by
++  have h : {p : ℝ × ℝ | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} = ⋂ ℓ ∈ L, {p : ℝ × ℝ | sgn (σ ℓ) * ℓ.val p ≥ 0} := by
+     ext p
+     simp
++  show IsClosed {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0}
++  show IsClosed {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0}
+   rw [h]
+   apply isClosed_biInter
+   intro ℓ _
+@@ -328,31 +448,53 @@
+     {p : ℝ × ℝ} :
+     p ∈ frontier (Cell L σ) ↔
+       (∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) ∧ (∃ ℓ ∈ L, ℓ.val p = 0) := by
++  have h1_1 : p ∈ {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} \ Cell L σ → (¬∃ ℓ ∈ L, ℓ.val p = 0) → ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0 := by
++    intro hp h ℓ hℓ
++    exact hp.1 ℓ hℓ
++  have h3_1 : (¬∃ ℓ ∈ L, ℓ.val p = 0) → ∀ ℓ ∈ L, ℓ.val p ≠ 0 := by
++    intro h ℓ hℓ
++    intro hz
++    exact h ⟨ℓ, hℓ, hz⟩
++  have s : ∀ (ℓ : Line), ℓ.val p ≠ 0 → 0 = sgn (σ ℓ) * ℓ.val p → sgn (σ ℓ) * ℓ.val p > 0 := by
++    intro ℓ h3 h4
++    exfalso
++    rcases mul_eq_zero.mp h4.symm with h5 | h5
++    · exact sgn_ne_zero (σ ℓ) h5
++    · exact h3 h5
++  have hpc_1 : p ∈ {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} \ Cell L σ → (¬∃ ℓ ∈ L, ℓ.val p = 0) → p ∈ Cell L σ := by
++    intro hp h
++    intro ℓ hℓ
++    rcases lt_or_eq_of_le (h1_1 hp h ℓ hℓ) with h4 | h4
++    · exact h4
++    · exact (s ℓ (h3_1 h ℓ hℓ) h4)
++  have s_1 : p ∈ {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} \ Cell L σ → (∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) ∧ ∃ ℓ ∈ L, ℓ.val p = 0 := by
++    intro hp
++    refine ⟨hp.1, ?_⟩
++    by_contra h
++    exact hp.2 (hpc_1 hp h)
++  have h5_1 : ∀ ℓ ∈ L, p ∈ Cell L σ → sgn (σ ℓ) * ℓ.val p > 0 := by
++    intro ℓ hℓ hpc
++    exact hpc ℓ hℓ
++  have h5' : ∀ (ℓ : Line), ℓ.val p = (0 : ℝ) → sgn (σ ℓ) * ℓ.val p > (0 : ℝ) → (0 : ℝ) > (0 : ℝ) := by
++    intro ℓ hp2 h5
++    rwa [hp2, mul_zero] at h5
++  have s_2 : ∀ (ℓ : Line), ℓ.val p = 0 → sgn (σ ℓ) * ℓ.val p > 0 → False := by
++    intro ℓ hp2 h5
++    exact (lt_irrefl 0) (h5' ℓ hp2 h5)
++  have s_3 : (∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) → ∀ ℓ ∈ L, ℓ.val p = 0 → p ∈ {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} \ Cell L σ := by
++    intro hp1 ℓ hℓ hp2
++    refine ⟨hp1, ?_⟩
++    intro hpc
++    exact (s_2 ℓ hp2 (h5_1 ℓ hℓ hpc))
++  have s_4 : ((∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) ∧ ∃ ℓ ∈ L, ℓ.val p = 0) → p ∈ {p | ∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0} \ Cell L σ := by
++    intro hp
++    exact match hp with | ⟨hp1, ℓ, hℓ, hp2⟩ => (s_3 hp1 ℓ hℓ hp2)
++  show p ∈ frontier (Cell L σ) ↔ (∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) ∧ ∃ ℓ ∈ L, ℓ.val p = 0
++  show p ∈ frontier (Cell L σ) ↔ (∀ ℓ ∈ L, sgn (σ ℓ) * ℓ.val p ≥ 0) ∧ ∃ ℓ ∈ L, ℓ.val p = 0
+   rw [frontier_cell L σ, closure_cell hne]
+   constructor
+-  · intro hp
+-    refine ⟨hp.1, ?_⟩
+-    by_contra h
+-    have hpc : p ∈ Cell L σ := by
+-      intro ℓ hℓ
+-      have h1 := hp.1 ℓ hℓ
+-      have h3 : ℓ.val p ≠ 0 := by
+-        intro hz
+-        exact h ⟨ℓ, hℓ, hz⟩
+-      rcases lt_or_eq_of_le h1 with h4 | h4
+-      · exact h4
+-      · exfalso
+-        rcases mul_eq_zero.mp h4.symm with h5 | h5
+-        · exact sgn_ne_zero (σ ℓ) h5
+-        · exact h3 h5
+-    exact hp.2 hpc
+-  · intro hp
+-    obtain ⟨hp1, ℓ, hℓ, hp2⟩ := hp
+-    refine ⟨hp1, ?_⟩
+-    intro hpc
+-    have h5 := hpc ℓ hℓ
+-    rw [hp2, mul_zero] at h5
+-    exact (lt_irrefl 0) h5
++  · exact s_1
++  · exact s_4
+ 
+ /-- The working definition of "no finite region has a completely blue boundary":
+ for every nonempty bounded cell, some line meeting the closure of the cell is
+@@ -375,36 +517,53 @@
+ 
+ lemma val_param_crossT {ℓ m : Line} (h : ℓ.det m ≠ 0) :
+     m.val (ℓ.param (ℓ.crossT m)) = 0 := by
++  show m.val (ℓ.param (ℓ.crossT m)) = 0
++  show m.val (ℓ.param (ℓ.crossT m)) = 0
+   rw [val_param_eq, crossT, ← mul_div_assoc, mul_div_cancel_left₀ _ h, neg_add_cancel]
+ 
+ lemma crossT_eq_of_val_param_eq_zero {ℓ m : Line} (h : ℓ.det m ≠ 0) {t : ℝ}
+     (ht : m.val (ℓ.param t) = 0) : t = ℓ.crossT m := by
+-  rw [val_param_eq] at ht
+-  have h1 : ℓ.det m * t = - m.val ℓ.base := by linarith
+-  rw [crossT]
+-  field_simp
+-  linarith
++  have ht' : ℓ.det m * t + m.val ℓ.base = 0 := by
++    rwa [val_param_eq] at ht
++  have h1_1 : ℓ.det m * t + m.val ℓ.base = 0 → ℓ.det m * t = -m.val ℓ.base := by
++    intro ht
++    linarith
++  have s : ℓ.det m * t + m.val ℓ.base = 0 → t = ℓ.crossT m := by
++    intro ht
++    rw [crossT]
++    field_simp
++    linarith
++  show t = ℓ.crossT m
++  show t = ℓ.crossT m
++  exact (s ht')
+ 
+ /-- The sign constraint on `m` along the parametrization of `ℓ`, as a bound on `t`. -/
+ lemma constraint_iff {σ : Line → Bool} {ℓ m : Line} (hdet : ℓ.det m ≠ 0) (t : ℝ) :
+     0 ≤ sgn (σ m) * m.val (ℓ.param t) ↔
+       (if 0 < sgn (σ m) * ℓ.det m then ℓ.crossT m ≤ t else t ≤ ℓ.crossT m) := by
+-  rw [val_param_eq]
+-  have key : sgn (σ m) * (ℓ.det m * t + m.val ℓ.base) =
+-      (sgn (σ m) * ℓ.det m) * (t - ℓ.crossT m) := by
++  have key_1 : sgn (σ m) * (ℓ.det m * t + m.val ℓ.base) = sgn (σ m) * ℓ.det m * (t - ℓ.crossT m) := by
+     simp only [crossT]
+     field_simp
+     ring
+-  rw [key]
++  have h3_1 : sgn (σ m) * ℓ.det m ≠ 0 := by
++    exact mul_ne_zero (sgn_ne_zero _) hdet
++  have h2_1 : ¬0 < sgn (σ m) * ℓ.det m → sgn (σ m) * ℓ.det m < 0 := by
++    intro h
++    exact lt_of_le_of_ne' (le_of_not_gt h) h3_1.symm
++  have h4_1 : sgn (σ m) * ℓ.det m < 0 → (0 ≤ sgn (σ m) * ℓ.det m * (t - ℓ.crossT m) ↔ t - ℓ.crossT m ≤ 0) := by
++    intro h2
++    exact ⟨(nonpos_of_mul_nonneg_right · h2), (mul_nonneg_of_nonpos_of_nonpos h2.le ·)⟩
++  have s : ¬0 < sgn (σ m) * ℓ.det m → (0 ≤ sgn (σ m) * ℓ.det m * (t - ℓ.crossT m) ↔ if 0 < sgn (σ m) * ℓ.det m then ℓ.crossT m ≤ t else t ≤ ℓ.crossT m) := by
++    intro h
++    rw [ite_eq_right h]
++    rw [(h4_1 (h2_1 h)), sub_nonpos]
++  show 0 ≤ sgn (σ m) * m.val (ℓ.param t) ↔ if 0 < sgn (σ m) * ℓ.det m then ℓ.crossT m ≤ t else t ≤ ℓ.crossT m
++  show 0 ≤ sgn (σ m) * m.val (ℓ.param t) ↔ if 0 < sgn (σ m) * ℓ.det m then ℓ.crossT m ≤ t else t ≤ ℓ.crossT m
++  rw [val_param_eq]
++  rw [key_1]
+   by_cases h : 0 < sgn (σ m) * ℓ.det m
+   · rw [ite_eq_left h, mul_nonneg_iff_right_nonneg_of_pos h, sub_nonneg]
+-  · rw [ite_eq_right h]
+-    have h2 : sgn (σ m) * ℓ.det m < 0 := by
+-      have h3 : sgn (σ m) * ℓ.det m ≠ 0 := mul_ne_zero (sgn_ne_zero _) hdet
+-      exact lt_of_le_of_ne' (le_of_not_gt h) h3.symm
+-    have h4 : (0:ℝ) ≤ (sgn (σ m) * ℓ.det m) * (t - ℓ.crossT m) ↔ t - ℓ.crossT m ≤ 0 :=
+-      ⟨(nonpos_of_mul_nonneg_right · h2), (mul_nonneg_of_nonpos_of_nonpos h2.le ·)⟩
+-    rw [h4, sub_nonpos]
++  · exact (s h)
+ 
+ end Line
+ 
+@@ -418,10 +577,14 @@
+ 
+ lemma mem_lows {L : Finset Line} {σ : Line → Bool} {ℓ m : Line} :
+     m ∈ lows L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ 0 < sgn (σ m) * ℓ.det m := by
++  show m ∈ lows L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ 0 < sgn (σ m) * ℓ.det m
++  show m ∈ lows L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ 0 < sgn (σ m) * ℓ.det m
+   simp [lows]
+ 
+ lemma mem_upps {L : Finset Line} {σ : Line → Bool} {ℓ m : Line} :
+     m ∈ upps L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ sgn (σ m) * ℓ.det m < 0 := by
++  show m ∈ upps L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ sgn (σ m) * ℓ.det m < 0
++  show m ∈ upps L σ ℓ ↔ m ∈ L ∧ m ≠ ℓ ∧ sgn (σ m) * ℓ.det m < 0
+   simp [upps]
+ 
+ lemma lows_or_upps {L : Finset Line} {σ : Line → Bool} {ℓ m : Line}
+@@ -429,6 +592,8 @@
+     m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ := by
+   have hd := GP.det_ne hGP hℓ hm (Ne.symm h)
+   have h2 : sgn (σ m) * ℓ.det m ≠ 0 := mul_ne_zero (sgn_ne_zero _) hd
++  show m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ
++  show m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ
+   rcases lt_or_gt_of_ne h2 with h3 | h3
+   · exact Or.inr (mem_upps.mpr ⟨hm, h, h3⟩)
+   · exact Or.inl (mem_lows.mpr ⟨hm, h, h3⟩)
+@@ -464,11 +629,15 @@
+         exact h1
+ 
+ lemma abs_fst_sub_le_dist (p q : ℝ × ℝ) : |p.1 - q.1| ≤ dist p q := by
++  show |p.1 - q.1| ≤ dist p q
++  show |p.1 - q.1| ≤ dist p q
+   rw [dist_eq_norm]
+   calc |p.1 - q.1| = ‖(p - q).1‖ := by simp [Real.norm_eq_abs]
+     _ ≤ ‖p - q‖ := norm_fst_le (p - q)
+ 
+ lemma abs_snd_sub_le_dist (p q : ℝ × ℝ) : |p.2 - q.2| ≤ dist p q := by
++  show |p.2 - q.2| ≤ dist p q
++  show |p.2 - q.2| ≤ dist p q
+   rw [dist_eq_norm]
+   calc |p.2 - q.2| = ‖(p - q).2‖ := by simp [Real.norm_eq_abs]
+     _ ≤ ‖p - q‖ := norm_snd_le (p - q)
+@@ -491,95 +660,217 @@
+ lemma exists_abs_le {L : Finset Line} (E : EdgeCtx L) : ∃ B : ℝ, ∀ t : ℝ,
+     (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B := by
+   obtain ⟨r, hr⟩ := Bornology.IsBounded.subset_closedBall E.hbdd.closure E.ℓ.base
+-  have hcell : ∀ t : ℝ, (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) →
+-      E.ℓ.param t ∈ closure (Cell L E.σ) := by
++  have hcell : ∀ t : ℝ, (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → E.ℓ.param t ∈ closure (Cell L E.σ) := by
+     intro t ht
+     rw [closure_cell E.hne]
+     exact ht
++  have h1_1 : ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r := by
++    intro t ht
++    exact hr (hcell t ht)
++  have h1' : ∀ (t : ℝ), E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r → dist (E.ℓ.param t) E.ℓ.base ≤ r := by
++    intro t h1
++    rwa [Metric.mem_closedBall] at h1
++  have h2_1 : ∀ (t : ℝ), |(E.ℓ.param t).2 - E.ℓ.base.2| ≤ dist (E.ℓ.param t) E.ℓ.base := by
++    intro t
++    exact abs_snd_sub_le_dist _ _
++  have h3_1 : ∀ (t : ℝ), (E.ℓ.param t).2 - E.ℓ.base.2 = t * E.ℓ.a := by
++    intro t
++    simp [Line.param, Line.dir]
++  have h2' : ∀ (t : ℝ), |(E.ℓ.param t).2 - E.ℓ.base.2| ≤ dist (E.ℓ.param t) E.ℓ.base → (E.ℓ.param t).2 - E.ℓ.base.2 = t * E.ℓ.a → |t| * |E.ℓ.a| ≤ dist (E.ℓ.param t) E.ℓ.base := by
++    intro t h2 h3
++    rwa [h3, abs_mul] at h2
++  have h4_1 : ∀ (t : ℝ), dist (E.ℓ.param t) E.ℓ.base ≤ r → |t| * |E.ℓ.a| ≤ dist (E.ℓ.param t) E.ℓ.base → |t| * |E.ℓ.a| ≤ r := by
++    intro t h1 h2
++    exact le_trans h2 h1
++  have s : E.ℓ.a ≠ 0 → ∀ (t : ℝ), dist (E.ℓ.param t) E.ℓ.base ≤ r → |(E.ℓ.param t).2 - E.ℓ.base.2| ≤ dist (E.ℓ.param t) E.ℓ.base → |t| ≤ r / |E.ℓ.a| := by
++    intro ha t h1 h2
++    exact (le_div_iff₀ (abs_pos.mpr ha)).mpr (h4_1 t h1 (h2' t h2 (h3_1 t)))
++  have s_1 : E.ℓ.a ≠ 0 → ∀ (t : ℝ), E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r → |t| ≤ r / |E.ℓ.a| := by
++    intro ha t h1
++    exact (s ha t (h1' t h1) (h2_1 t))
++  have s_2 : E.ℓ.a ≠ 0 → ∃ B, ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B := by
++    intro ha
++    refine ⟨r / |E.ℓ.a|, fun t ht => ?_⟩
++    exact (s_1 ha t (h1_1 t ht))
++  have h1_2 : ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r := by
++    intro t ht
++    exact hr (hcell t ht)
++  have h1'_1 : ∀ (t : ℝ), E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r → dist (E.ℓ.param t) E.ℓ.base ≤ r := by
++    intro t h1
++    rwa [Metric.mem_closedBall] at h1
++  have h2_2 : ∀ (t : ℝ), |(E.ℓ.param t).1 - E.ℓ.base.1| ≤ dist (E.ℓ.param t) E.ℓ.base := by
++    intro t
++    exact abs_fst_sub_le_dist _ _
++  have h3_2 : ∀ (t : ℝ), (E.ℓ.param t).1 - E.ℓ.base.1 = t * -E.ℓ.b := by
++    intro t
++    simp [Line.param, Line.dir]
++  have h2'_1 : ∀ (t : ℝ), |(E.ℓ.param t).1 - E.ℓ.base.1| ≤ dist (E.ℓ.param t) E.ℓ.base → (E.ℓ.param t).1 - E.ℓ.base.1 = t * -E.ℓ.b → |t| * |E.ℓ.b| ≤ dist (E.ℓ.param t) E.ℓ.base := by
++    intro t h2 h3
++    rwa [h3, abs_mul, abs_neg] at h2
++  have h4_2 : ∀ (t : ℝ), dist (E.ℓ.param t) E.ℓ.base ≤ r → |t| * |E.ℓ.b| ≤ dist (E.ℓ.param t) E.ℓ.base → |t| * |E.ℓ.b| ≤ r := by
++    intro t h1 h2
++    exact le_trans h2 h1
++  have s_3 : E.ℓ.b ≠ 0 → ∀ (t : ℝ), dist (E.ℓ.param t) E.ℓ.base ≤ r → |(E.ℓ.param t).1 - E.ℓ.base.1| ≤ dist (E.ℓ.param t) E.ℓ.base → |t| ≤ r / |E.ℓ.b| := by
++    intro hb t h1 h2
++    exact (le_div_iff₀ (abs_pos.mpr hb)).mpr (h4_2 t h1 (h2'_1 t h2 (h3_2 t)))
++  have s_4 : E.ℓ.b ≠ 0 → ∀ (t : ℝ), E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r → |t| ≤ r / |E.ℓ.b| := by
++    intro hb t h1
++    exact (s_3 hb t (h1'_1 t h1) (h2_2 t))
++  have s_5 : E.ℓ.b ≠ 0 → ∃ B, ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B := by
++    intro hb
++    refine ⟨r / |E.ℓ.b|, fun t ht => ?_⟩
++    exact (s_4 hb t (h1_2 t ht))
++  show ∃ B, ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B
++  show ∃ B, ∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B
+   rcases E.ℓ.hab with ha | hb
+-  · refine ⟨r / |E.ℓ.a|, fun t ht => ?_⟩
+-    have h1 : E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r := hr (hcell t ht)
+-    rw [Metric.mem_closedBall] at h1
+-    have h2 : |(E.ℓ.param t).2 - E.ℓ.base.2| ≤ dist (E.ℓ.param t) E.ℓ.base :=
+-      abs_snd_sub_le_dist _ _
+-    have h3 : (E.ℓ.param t).2 - E.ℓ.base.2 = t * E.ℓ.a := by
+-      simp [Line.param, Line.dir]
+-    rw [h3, abs_mul] at h2
+-    have h4 : |t| * |E.ℓ.a| ≤ r := le_trans h2 h1
+-    exact (le_div_iff₀ (abs_pos.mpr ha)).mpr h4
+-  · refine ⟨r / |E.ℓ.b|, fun t ht => ?_⟩
+-    have h1 : E.ℓ.param t ∈ Metric.closedBall E.ℓ.base r := hr (hcell t ht)
+-    rw [Metric.mem_closedBall] at h1
+-    have h2 : |(E.ℓ.param t).1 - E.ℓ.base.1| ≤ dist (E.ℓ.param t) E.ℓ.base :=
+-      abs_fst_sub_le_dist _ _
+-    have h3 : (E.ℓ.param t).1 - E.ℓ.base.1 = t * (-E.ℓ.b) := by
+-      simp [Line.param, Line.dir]
+-    rw [h3, abs_mul, abs_neg] at h2
+-    have h4 : |t| * |E.ℓ.b| ≤ r := le_trans h2 h1
+-    exact (le_div_iff₀ (abs_pos.mpr hb)).mpr h4
++  · exact (s_2 ha)
++  · exact (s_5 hb)
+ 
+ /-- Some parameter realizes a point of the closure on `ℓ`. -/
+ lemma exists_param_mem {L : Finset Line} (E : EdgeCtx L) :
+     ∃ t : ℝ, (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) := by
+   obtain ⟨p, hp1, hp2⟩ := E.hedge
+   obtain ⟨t, rfl⟩ := E.ℓ.exists_param_of_mem_set hp2
++  have hp1' : E.ℓ.param t ∈ {p | ∀ ℓ ∈ L, sgn (E.σ ℓ) * ℓ.val p ≥ 0} := by
++    rwa [closure_cell E.hne] at hp1
++  show ∃ t, ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)
++  show ∃ t, ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)
+   refine ⟨t, ?_⟩
+-  rw [closure_cell E.hne] at hp1
+-  exact hp1
++  exact hp1'
+ 
+ lemma upps_nonempty {L : Finset Line} (E : EdgeCtx L) : (upps L E.σ E.ℓ).Nonempty := by
+   obtain ⟨B, hB⟩ := E.exists_abs_le
+   obtain ⟨t₀, ht₀⟩ := E.exists_param_mem
+   have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB t₀ ht₀)
++  have h' : ¬(upps L E.σ E.ℓ).Nonempty → upps L E.σ E.ℓ = ∅ := by
++    intro h
++    rwa [Finset.not_nonempty_iff_eq_empty] at h
++  set t := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| with ht
++  have h1_1 : ∀ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| ≤ ∑ m' ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m'| := by
++    intro m hm
++    exact Finset.single_le_sum (f := fun m' => |E.ℓ.crossT m'|) (fun m' _ => abs_nonneg _) hm
++  have h2_1 : ∀ (m : Line), E.ℓ.crossT m ≤ |E.ℓ.crossT m| := by
++    intro m
++    exact le_abs_self _
++  have s : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), |E.ℓ.crossT m| ≤ ∑ m' ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m'| → E.ℓ.crossT m ≤ |E.ℓ.crossT m| → E.ℓ.crossT m ≤ t := by
++    intro t m h1 h2
++    linarith
++  have s_1 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), |E.ℓ.crossT m| ≤ ∑ m' ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m'| → E.ℓ.crossT m ≤ t := by
++    intro t m h1
++    exact (s m h1 (h2_1 m))
++  have hlow_1 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
++    intro t
++    intro m hm
++    exact (s_1 m (h1_1 m hm))
++  have hm' : upps L E.σ E.ℓ = ∅ → ∀ m ∈ upps L E.σ E.ℓ, Membership.mem (γ := Finset Line) ∅ m := by
++    intro h m hm
++    rwa [h] at hm
++  have s_2 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), Membership.mem (γ := Finset Line) ∅ m → t ≤ E.ℓ.crossT m := by
++    intro t m hm
++    simp at hm
++  have hup_1 : upps L E.σ E.ℓ = ∅ → let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro h t
++    intro m hm
++    exact (s_2 m (hm' h m hm))
++  have htE_1 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; (∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) → (∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t) := by
++    intro t hlow hup
++    exact (param_constraint_iff E.hGP E.hℓ E.σ t).mpr ⟨hlow, hup⟩
++  have htB_1 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B := by
++    intro t htE
++    exact hB t htE
++  have h1_2 : 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| := by
++    exact Finset.sum_nonneg (fun m _ => abs_nonneg _)
++  have s_3 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| → 0 < t := by
++    intro t h1
++    linarith
++  have htpos_1 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; 0 < t := by
++    intro t
++    exact (s_3 h1_2)
++  have htB' : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; |t| ≤ B → 0 < t → t ≤ B := by
++    intro t htB htpos
++    rwa [abs_of_pos htpos] at htB
++  have h1_3 : 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| := by
++    exact Finset.sum_nonneg (fun m _ => abs_nonneg _)
++  have s_4 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; t ≤ B → 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| → False := by
++    intro t htB h1
++    linarith
++  have s_5 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; t ≤ B → False := by
++    intro t htB
++    exact (s_4 htB h1_3)
++  have s_6 : let t : ℝ := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m|; |t| ≤ B → False := by
++    intro t htB
++    exact (s_5 (htB' htB htpos_1))
++  show (upps L E.σ E.ℓ).Nonempty
++  show (upps L E.σ E.ℓ).Nonempty
+   by_contra h
+-  rw [Finset.not_nonempty_iff_eq_empty] at h
+-  set t := B + 1 + ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| with ht
+-  have hlow : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
+-    intro m hm
+-    have h1 : |E.ℓ.crossT m| ≤ ∑ m' ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m'| :=
+-      Finset.single_le_sum (f := fun m' => |E.ℓ.crossT m'|) (fun m' _ => abs_nonneg _) hm
+-    have h2 : E.ℓ.crossT m ≤ |E.ℓ.crossT m| := le_abs_self _
+-    linarith
+-  have hup : ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
+-    intro m hm
+-    rw [h] at hm
+-    simp at hm
+-  have htE : ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t) :=
+-    (param_constraint_iff E.hGP E.hℓ E.σ t).mpr ⟨hlow, hup⟩
+-  have htB : |t| ≤ B := hB t htE
+-  have htpos : 0 < t := by
+-    have h1 : 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| := Finset.sum_nonneg (fun m _ => abs_nonneg _)
+-    linarith
+-  rw [abs_of_pos htpos] at htB
+-  have h1 : 0 ≤ ∑ m ∈ lows L E.σ E.ℓ, |E.ℓ.crossT m| := Finset.sum_nonneg (fun m _ => abs_nonneg _)
+-  linarith
++  exact (s_6 (htB_1 (htE_1 hlow_1 (hup_1 (h' h)))))
+ 
+ lemma lows_nonempty {L : Finset Line} (E : EdgeCtx L) : (lows L E.σ E.ℓ).Nonempty := by
+   obtain ⟨B, hB⟩ := E.exists_abs_le
+   obtain ⟨t₀, ht₀⟩ := E.exists_param_mem
+   have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB t₀ ht₀)
++  have h' : ¬(lows L E.σ E.ℓ).Nonempty → lows L E.σ E.ℓ = ∅ := by
++    intro h
++    rwa [Finset.not_nonempty_iff_eq_empty] at h
++  set t := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| with ht
++  have h1_1 : ∀ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| ≤ ∑ m' ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m'| := by
++    intro m hm
++    exact Finset.single_le_sum (f := fun m' => |E.ℓ.crossT m'|) (fun m' _ => abs_nonneg _) hm
++  have h2_1 : ∀ (m : Line), E.ℓ.crossT m ≥ -|E.ℓ.crossT m| := by
++    intro m
++    exact neg_abs_le _
++  have s : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), |E.ℓ.crossT m| ≤ ∑ m' ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m'| → E.ℓ.crossT m ≥ -|E.ℓ.crossT m| → t ≤ E.ℓ.crossT m := by
++    intro t m h1 h2
++    linarith
++  have s_1 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), |E.ℓ.crossT m| ≤ ∑ m' ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m'| → t ≤ E.ℓ.crossT m := by
++    intro t m h1
++    exact (s m h1 (h2_1 m))
++  have hup_1 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro t
++    intro m hm
++    exact (s_1 m (h1_1 m hm))
++  have hm' : lows L E.σ E.ℓ = ∅ → ∀ m ∈ lows L E.σ E.ℓ, Membership.mem (γ := Finset Line) ∅ m := by
++    intro h m hm
++    rwa [h] at hm
++  have s_2 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ (m : Line), Membership.mem (γ := Finset Line) ∅ m → E.ℓ.crossT m ≤ t := by
++    intro t m hm
++    simp at hm
++  have hlow_1 : lows L E.σ E.ℓ = ∅ → let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
++    intro h t
++    intro m hm
++    exact (s_2 m (hm' h m hm))
++  have htE_1 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; (∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → (∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) → ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t) := by
++    intro t hup hlow
++    exact (param_constraint_iff E.hGP E.hℓ E.σ t).mpr ⟨hlow, hup⟩
++  have htB_1 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B := by
++    intro t htE
++    exact hB t htE
++  have h1_2 : 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| := by
++    exact Finset.sum_nonneg (fun m _ => abs_nonneg _)
++  have s_3 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| → t < 0 := by
++    intro t h1
++    linarith
++  have htneg_1 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; t < 0 := by
++    intro t
++    exact (s_3 h1_2)
++  have htB' : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; |t| ≤ B → t < 0 → -t ≤ B := by
++    intro t htB htneg
++    rwa [abs_of_neg htneg] at htB
++  have h1_3 : 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| := by
++    exact Finset.sum_nonneg (fun m _ => abs_nonneg _)
++  have s_4 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; -t ≤ B → 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| → False := by
++    intro t htB h1
++    linarith
++  have s_5 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; -t ≤ B → False := by
++    intro t htB
++    exact (s_4 htB h1_3)
++  have s_6 : let t : ℝ := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m|; |t| ≤ B → False := by
++    intro t htB
++    exact (s_5 (htB' htB htneg_1))
++  show (lows L E.σ E.ℓ).Nonempty
++  show (lows L E.σ E.ℓ).Nonempty
+   by_contra h
+-  rw [Finset.not_nonempty_iff_eq_empty] at h
+-  set t := -(B + 1) - ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| with ht
+-  have hup : ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
+-    intro m hm
+-    have h1 : |E.ℓ.crossT m| ≤ ∑ m' ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m'| :=
+-      Finset.single_le_sum (f := fun m' => |E.ℓ.crossT m'|) (fun m' _ => abs_nonneg _) hm
+-    have h2 : E.ℓ.crossT m ≥ -|E.ℓ.crossT m| := neg_abs_le _
+-    linarith
+-  have hlow : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
+-    intro m hm
+-    rw [h] at hm
+-    simp at hm
+-  have htE : ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t) :=
+-    (param_constraint_iff E.hGP E.hℓ E.σ t).mpr ⟨hlow, hup⟩
+-  have htB : |t| ≤ B := hB t htE
+-  have htneg : t < 0 := by
+-    have h1 : 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| := Finset.sum_nonneg (fun m _ => abs_nonneg _)
+-    linarith
+-  rw [abs_of_neg htneg] at htB
+-  have h1 : 0 ≤ ∑ m ∈ upps L E.σ E.ℓ, |E.ℓ.crossT m| := Finset.sum_nonneg (fun m _ => abs_nonneg _)
+-  linarith
++  exact (s_6 (htB_1 (htE_1 hup_1 (hlow_1 (h' h)))))
+ 
+ /-- The lower endpoint of the edge, in parameter form. -/
+ noncomputable def Tmin {L : Finset Line} (E : EdgeCtx L) : ℝ :=
+@@ -591,56 +882,100 @@
+ 
+ lemma E_eq_Icc {L : Finset Line} (E : EdgeCtx L) :
+     {t : ℝ | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} = Set.Icc E.Tmin E.Tmax := by
++  have hy' : ∀ y ∈ Finset.image E.ℓ.crossT (lows L E.σ E.ℓ), ∃ a ∈ lows L E.σ E.ℓ, E.ℓ.crossT a = y := by
++    intro y hy
++    simpa only [Finset.mem_image] using hy
++  have s : ∀ (t : ℝ), ((∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
++    intro t h m hm
++    exact h.1 m hm
++  have s_1 : ∀ (t : ℝ), ((∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → E.Tmin ≤ t := by
++    intro t h
++    apply Finset.max'_le
++    intro y hy
++    exact match y, (hy' y hy) with | _, ⟨m, hm, rfl⟩ => (s t h m hm)
++  have hy'_1 : ∀ y ∈ Finset.image E.ℓ.crossT (upps L E.σ E.ℓ), ∃ a ∈ upps L E.σ E.ℓ, E.ℓ.crossT a = y := by
++    intro y hy
++    simpa only [Finset.mem_image] using hy
++  have s_2 : ∀ (t : ℝ), ((∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro t h m hm
++    exact h.2 m hm
++  have s_3 : ∀ (t : ℝ), ((∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → t ≤ E.Tmax := by
++    intro t h
++    apply Finset.le_min'
++    intro y hy
++    exact match y, (hy'_1 y hy) with | _, ⟨m, hm, rfl⟩ => (s_2 t h m hm)
++  have s_4 : ∀ (t : ℝ), ((∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m) → E.Tmin ≤ t ∧ t ≤ E.Tmax := by
++    intro t
++    intro h
++    constructor
++    · exact (s_1 t h)
++    · exact (s_3 t h)
++  have h3_1 : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ E.Tmin := by
++    intro m hm
++    exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
++  have s_5 : ∀ (t : ℝ), E.Tmin ≤ t → ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
++    intro t h1
++    intro m hm
++    exact le_trans (h3_1 m hm) h1
++  have h3_2 : ∀ m ∈ upps L E.σ E.ℓ, E.Tmax ≤ E.ℓ.crossT m := by
++    intro m hm
++    exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hm)
++  have s_6 : ∀ t ≤ E.Tmax, ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro t h2
++    intro m hm
++    exact le_trans h2 (h3_2 m hm)
++  have s_7 : ∀ (t : ℝ), E.Tmin ≤ t → t ≤ E.Tmax → (∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro t h1 h2
++    constructor
++    · exact (s_5 t h1)
++    · exact (s_6 t h2)
++  have s_8 : ∀ (t : ℝ), E.Tmin ≤ t ∧ t ≤ E.Tmax → (∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t) ∧ ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
++    intro t
++    intro h
++    exact match h with | ⟨h1, h2⟩ => (s_7 t h1 h2)
++  show {t | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} = Set.Icc E.Tmin E.Tmax
++  show {t | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} = Set.Icc E.Tmin E.Tmax
+   ext t
+   simp only [Set.mem_ofPred_eq]
+   rw [param_constraint_iff E.hGP E.hℓ E.σ t, Set.mem_Icc]
+   constructor
+-  · intro h
+-    constructor
+-    · apply Finset.max'_le
+-      intro y hy
+-      simp only [Finset.mem_image] at hy
+-      obtain ⟨m, hm, rfl⟩ := hy
+-      exact h.1 m hm
+-    · apply Finset.le_min'
+-      intro y hy
+-      simp only [Finset.mem_image] at hy
+-      obtain ⟨m, hm, rfl⟩ := hy
+-      exact h.2 m hm
+-  · intro h
+-    obtain ⟨h1, h2⟩ := h
+-    constructor
+-    · intro m hm
+-      have h3 : E.ℓ.crossT m ≤ E.Tmin :=
+-        Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
+-      exact le_trans h3 h1
+-    · intro m hm
+-      have h3 : E.Tmax ≤ E.ℓ.crossT m :=
+-        Finset.min'_le _ _ (Finset.mem_image_of_mem _ hm)
+-      exact le_trans h2 h3
++  · exact (s_4 t)
++  · exact (s_8 t)
+ 
+ lemma Tmin_le_Tmax {L : Finset Line} (E : EdgeCtx L) : E.Tmin ≤ E.Tmax := by
+   obtain ⟨t₀, ht₀⟩ := E.exists_param_mem
+   have ht : t₀ ∈ Set.Icc E.Tmin E.Tmax := by
+     rw [← E.E_eq_Icc]
+     exact ht₀
++  show E.Tmin ≤ E.Tmax
++  show E.Tmin ≤ E.Tmax
+   exact ht.1.trans ht.2
+ 
+ lemma exists_low_cross {L : Finset Line} (E : EdgeCtx L) :
+     ∃ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m = E.Tmin := by
+   have h := ((lows L E.σ E.ℓ).image (Line.crossT E.ℓ)).max'_mem
+     (Finset.image_nonempty.mpr E.lows_nonempty)
+-  simp only [Finset.mem_image] at h
+-  obtain ⟨m, hm, hmt⟩ := h
+-  exact ⟨m, hm, hmt⟩
++  have h' : ∃ a ∈ lows L E.σ E.ℓ, E.ℓ.crossT a = (Finset.image E.ℓ.crossT (lows L E.σ E.ℓ)).max' (Finset.image_nonempty.mpr (lows_nonempty E)) := by
++    simpa only [Finset.mem_image] using h
++  have s : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m = (Finset.image E.ℓ.crossT (lows L E.σ E.ℓ)).max' (Finset.image_nonempty.mpr (lows_nonempty E)) → ∃ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m = E.Tmin := by
++    intro m hm hmt
++    exact ⟨m, hm, hmt⟩
++  show ∃ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m = E.Tmin
++  show ∃ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m = E.Tmin
++  exact match h' with | ⟨m, hm, hmt⟩ => (s m hm hmt)
+ 
+ lemma exists_upp_cross {L : Finset Line} (E : EdgeCtx L) :
+     ∃ m ∈ upps L E.σ E.ℓ, E.ℓ.crossT m = E.Tmax := by
+   have h := ((upps L E.σ E.ℓ).image (Line.crossT E.ℓ)).min'_mem
+     (Finset.image_nonempty.mpr E.upps_nonempty)
+-  simp only [Finset.mem_image] at h
+-  obtain ⟨m, hm, hmt⟩ := h
+-  exact ⟨m, hm, hmt⟩
++  have h' : ∃ a ∈ upps L E.σ E.ℓ, E.ℓ.crossT a = (Finset.image E.ℓ.crossT (upps L E.σ E.ℓ)).min' (Finset.image_nonempty.mpr (upps_nonempty E)) := by
++    simpa only [Finset.mem_image] using h
++  have s : ∀ m ∈ upps L E.σ E.ℓ, E.ℓ.crossT m = (Finset.image E.ℓ.crossT (upps L E.σ E.ℓ)).min' (Finset.image_nonempty.mpr (upps_nonempty E)) → ∃ m ∈ upps L E.σ E.ℓ, E.ℓ.crossT m = E.Tmax := by
++    intro m hm hmt
++    exact ⟨m, hm, hmt⟩
++  show ∃ m ∈ upps L E.σ E.ℓ, E.ℓ.crossT m = E.Tmax
++  show ∃ m ∈ upps L E.σ E.ℓ, E.ℓ.crossT m = E.Tmax
++  exact match h' with | ⟨m, hm, hmt⟩ => (s m hm hmt)
+ 
+ /-- The two endpoints are distinct: they would otherwise give three concurrent lines. -/
+ lemma Tmin_lt_Tmax {L : Finset Line} (E : EdgeCtx L) : E.Tmin < E.Tmax := by
+@@ -648,22 +983,31 @@
+   obtain ⟨m₂, hm₂, hmt₂⟩ := E.exists_upp_cross
+   have h1 := mem_lows.mp hm₁
+   have h2 := mem_upps.mp hm₂
++  have h1' : m₁ = m₂ → m₂ ∈ L ∧ m₂ ≠ E.ℓ ∧ 0 < sgn (E.σ m₂) * E.ℓ.det m₂ := by
++    intro h
++    rwa [h] at h1
+   have hm12 : m₁ ≠ m₂ := by
+     intro h
+-    rw [h] at h1
+-    linarith [h1.2.2, h2.2.2]
++    linarith [(h1' h).2.2, h2.2.2]
+   have hle := E.Tmin_le_Tmax
++  have hp1_1 : m₁.val (E.ℓ.param E.Tmin) = 0 := by
++    rw [← hmt₁]
++    exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
++  have hp2_1 : E.Tmin = E.Tmax → m₂.val (E.ℓ.param E.Tmin) = 0 := by
++    intro heq
++    rw [heq, ← hmt₂]
++    exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h2.1 (Ne.symm h2.2.1))
++  have hp3_1 : E.ℓ.val (E.ℓ.param E.Tmin) = 0 := by
++    exact Line.val_param _ _
++  have s : E.Tmin = E.Tmax → E.Tmin < E.Tmax := by
++    intro heq
++    exfalso
++    exact GP.not_concurrent E.hGP E.hℓ h1.1 h2.1 (Ne.symm h1.2.1) (Ne.symm h2.2.1)
++      hm12 hp3_1 hp1_1 (hp2_1 heq)
++  show E.Tmin < E.Tmax
++  show E.Tmin < E.Tmax
+   rcases eq_or_lt_of_le hle with heq | hlt
+-  · exfalso
+-    have hp1 : m₁.val (E.ℓ.param E.Tmin) = 0 := by
+-      rw [← hmt₁]
+-      exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
+-    have hp2 : m₂.val (E.ℓ.param E.Tmin) = 0 := by
+-      rw [heq, ← hmt₂]
+-      exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h2.1 (Ne.symm h2.2.1))
+-    have hp3 : E.ℓ.val (E.ℓ.param E.Tmin) = 0 := Line.val_param _ _
+-    exact GP.not_concurrent E.hGP E.hℓ h1.1 h2.1 (Ne.symm h1.2.1) (Ne.symm h2.2.1)
+-      hm12 hp3 hp1 hp2
++  · exact (s heq)
+   · exact hlt
+ 
+ /-- The pullback of the edge along the parametrization contains no crossing
+@@ -672,29 +1016,55 @@
+     (hmℓ : m ≠ E.ℓ) {t : ℝ}
+     (ht : t ∈ Set.Ioo E.Tmin E.Tmax) : m.val (E.ℓ.param t) ≠ 0 := by
+   intro hz
++  have h2_1 : t = E.ℓ.crossT m := by
++    exact Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
++  have h3_1 : m ∈ lows L E.σ E.ℓ → E.ℓ.crossT m ≤ E.Tmin := by
++    intro hl
++    exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hl)
++  have s : t = E.ℓ.crossT m → E.ℓ.crossT m ≤ E.Tmin → False := by
++    intro h2 h3
++    linarith [ht.1]
++  have s_1 : m ∈ lows L E.σ E.ℓ → t = E.ℓ.crossT m → False := by
++    intro hl h2
++    exact (s h2 (h3_1 hl))
++  have s_2 : m ∈ lows L E.σ E.ℓ → False := by
++    intro hl
++    exact (s_1 hl h2_1)
++  have h2_2 : t = E.ℓ.crossT m := by
++    exact Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
++  have h3_2 : m ∈ upps L E.σ E.ℓ → E.Tmax ≤ E.ℓ.crossT m := by
++    intro hu
++    exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hu)
++  have s_3 : t = E.ℓ.crossT m → E.Tmax ≤ E.ℓ.crossT m → False := by
++    intro h2 h3
++    linarith [ht.2]
++  have s_4 : m ∈ upps L E.σ E.ℓ → t = E.ℓ.crossT m → False := by
++    intro hu h2
++    exact (s_3 h2 (h3_2 hu))
++  have s_5 : m ∈ upps L E.σ E.ℓ → False := by
++    intro hu
++    exact (s_4 hu h2_2)
++  show False
++  show False
+   rcases lows_or_upps E.hGP E.hℓ hm hmℓ with hl | hu
+-  · have h2 : t = E.ℓ.crossT m :=
+-      Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
+-    have h3 : E.ℓ.crossT m ≤ E.Tmin :=
+-      Finset.le_max' _ _ (Finset.mem_image_of_mem _ hl)
+-    linarith [ht.1]
+-  · have h2 : t = E.ℓ.crossT m :=
+-      Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
+-    have h3 : E.Tmax ≤ E.ℓ.crossT m :=
+-      Finset.min'_le _ _ (Finset.mem_image_of_mem _ hu)
+-    linarith [ht.2]
++  · exact (s_2 hl)
++  · exact (s_5 hu)
+ 
+ /-- The parametrized points of the edge segment lie in the closure of the cell
+ and on the line. -/
+ lemma param_mem_closure_inter {L : Finset Line} (E : EdgeCtx L) {t : ℝ}
+     (ht : t ∈ Set.Icc E.Tmin E.Tmax) :
+     E.ℓ.param t ∈ closure (Cell L E.σ) ∩ E.ℓ.set := by
++  have ht2_1 : t ∈ {t | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} := by
++    rw [E.E_eq_Icc]
++    exact ht
++  have s : E.ℓ.param t ∈ closure (Cell L E.σ) := by
++    rw [closure_cell E.hne]
++    exact ht2_1
++  show E.ℓ.param t ∈ closure (Cell L E.σ) ∩ E.ℓ.set
++  show E.ℓ.param t ∈ closure (Cell L E.σ) ∩ E.ℓ.set
+   constructor
+-  · rw [closure_cell E.hne]
+-    have ht2 : t ∈ {t : ℝ | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} := by
+-      rw [E.E_eq_Icc]
+-      exact ht
+-    exact ht2
++  · exact s
+   · exact Line.val_param _ _
+ 
+ /-- At the upper endpoint, some other line of the arrangement passes:
+@@ -703,6 +1073,8 @@
+     ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0 := by
+   obtain ⟨m, hm, hmt⟩ := E.exists_upp_cross
+   have h1 := mem_upps.mp hm
++  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0
++  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0
+   refine ⟨m, h1.1, h1.2.1, ?_⟩
+   rw [← hmt]
+   exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
+@@ -712,6 +1084,8 @@
+     ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0 := by
+   obtain ⟨m, hm, hmt⟩ := E.exists_low_cross
+   have h1 := mem_lows.mp hm
++  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0
++  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0
+   refine ⟨m, h1.1, h1.2.1, ?_⟩
+   rw [← hmt]
+   exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
+@@ -720,15 +1094,22 @@
+ lemma eq_of_val_at_param {L : Finset Line} (E : EdgeCtx L) {m n : Line} (hm : m ∈ L)
+     (hn : n ∈ L) (hmℓ : m ≠ E.ℓ) (hnℓ : n ≠ E.ℓ) {t : ℝ}
+     (hmt : m.val (E.ℓ.param t) = 0) (hnt : n.val (E.ℓ.param t) = 0) : m = n := by
++  have s : ¬m = n → m = n := by
++    intro h
++    exfalso
++    exact GP.not_concurrent E.hGP E.hℓ hm hn (Ne.symm hmℓ) (Ne.symm hnℓ) h
++      (Line.val_param _ _) hmt hnt
++  show m = n
++  show m = n
+   by_cases h : m = n
+   · exact h
+-  · exfalso
+-    exact GP.not_concurrent E.hGP E.hℓ hm hn (Ne.symm hmℓ) (Ne.symm hnℓ) h
+-      (Line.val_param _ _) hmt hnt
++  · exact (s h)
+ 
+ end EdgeCtx
+ 
+ lemma Line.det_comm (ℓ m : Line) : ℓ.det m = - m.det ℓ := by
++  show ℓ.det m = -m.det ℓ
++  show ℓ.det m = -m.det ℓ
+   simp only [det]
+   ring
+ 
+@@ -768,6 +1149,8 @@
+ 
+ lemma rT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax := by
++  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
++  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
+   rw [rT]
+   split
+   · exact Set.right_mem_Icc.mpr (W.ectx hGP hℓL).Tmin_le_Tmax
+@@ -789,6 +1172,8 @@
+ /-- The other line through `r` exists. -/
+ lemma exists_g1 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0 := by
++  show ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0
++  show ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0
+   rw [r, rT]
+   split
+   · exact (W.ectx hGP hℓL).exists_line_at_Tmax
+@@ -837,6 +1222,8 @@
+ 
+ lemma g1_blue (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g1 hGP hℓL ∈ B := by
+   have h := W.hbd (W.g1 hGP hℓL) (W.g1_mem hGP hℓL) ⟨W.r hGP hℓL, W.r_mem_g1 hGP hℓL⟩
++  show W.g1 hGP hℓL ∈ B
++  show W.g1 hGP hℓL ∈ B
+   rcases Finset.mem_insert.mp h with h1 | h2
+   · exact absurd h1 (W.g1_ne hGP hℓL)
+   · exact h2
+@@ -846,12 +1233,25 @@
+     ∃ s : ℝ, (W.g1 hGP hℓL).param s = W.r hGP hℓL ∧
+       s ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
+   obtain ⟨s, hs⟩ := (W.g1 hGP hℓL).exists_param_of_mem_set (W.g1_val_r hGP hℓL)
++  have hcl_1 : W.r hGP hℓL ∈ closure (Cell L W.σ) := by
++    exact (W.r_mem_closure hGP hℓL).1
++  have hcl' : W.r hGP hℓL ∈ closure (Cell L W.σ) → W.r hGP hℓL ∈ {p | ∀ ℓ_1 ∈ L, sgn (W.σ ℓ_1) * ℓ_1.val p ≥ 0} := by
++    intro hcl
++    rwa [closure_cell W.hne] at hcl
++  have hcl'_1 : W.r hGP hℓL ∈ {p | ∀ ℓ_1 ∈ L, sgn (W.σ ℓ_1) * ℓ_1.val p ≥ 0} → (W.g1 hGP hℓL).param s ∈ {p | ∀ ℓ_1 ∈ L, sgn (W.σ ℓ_1) * ℓ_1.val p ≥ 0} := by
++    intro hcl
++    rwa [← hs] at hcl
++  have s_1 : W.r hGP hℓL ∈ {p | ∀ ℓ_1 ∈ L, sgn (W.σ ℓ_1) * ℓ_1.val p ≥ 0} → s ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
++    intro hcl
++    rw [← (W.g1ctx hGP hℓL).E_eq_Icc]
++    exact (hcl'_1 hcl)
++  have s_2 : W.r hGP hℓL ∈ closure (Cell L W.σ) → s ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
++    intro hcl
++    exact (s_1 (hcl' hcl))
++  show ∃ s, (W.g1 hGP hℓL).param s = W.r hGP hℓL ∧ s ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
++  show ∃ s, (W.g1 hGP hℓL).param s = W.r hGP hℓL ∧ s ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+   refine ⟨s, hs, ?_⟩
+-  have hcl := (W.r_mem_closure hGP hℓL).1
+-  rw [closure_cell W.hne] at hcl
+-  rw [← hs] at hcl
+-  rw [← (W.g1ctx hGP hℓL).E_eq_Icc]
+-  exact hcl
++  exact (s_2 hcl_1)
+ 
+ /-- The consistency lemma: `r` is the clockwise-first endpoint of the `g₁`-edge,
+ i.e. `b` and `r` are two clockwise-consecutive vertices of the region. -/
+@@ -1004,6 +1404,8 @@
+ 
+ lemma bT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
++  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
++  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+   rw [bT]
+   split
+   · exact Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax
+@@ -1014,26 +1416,85 @@
+   (W.g1ctx hGP hℓL).param_mem_closure_inter (W.bT_mem_Icc hGP hℓL)
+ 
+ lemma b_ne_r (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.b hGP hℓL ≠ W.r hGP hℓL := by
++  have hlt_1 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := by
++    intro h
++    exact (W.g1ctx hGP hℓL).Tmin_lt_Tmax
++  have h' : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → W.σ (W.g1 hGP hℓL) = false → (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if false = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) := by
++    intro h hσg
++    rwa [hσg] at h
++  have h'_1 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if false = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (W.g1ctx hGP hℓL).Tmax := by
++    intro h
++    simpa using h
++  have h1_1 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (W.g1ctx hGP hℓL).Tmax → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmax := by
++    intro h
++    exact (W.g1 hGP hℓL).param_injective h
++  have h1' : W.σ (W.g1 hGP hℓL) = false → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmax → (if false = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmax := by
++    intro hσg h1
++    rwa [bT, hσg] at h1
++  have h1'_1 : (if false = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmax → (W.g1ctx hGP hℓL).Tmin = (W.g1ctx hGP hℓL).Tmax := by
++    intro h1
++    simpa using h1
++  have s : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → (W.g1ctx hGP hℓL).Tmin = (W.g1ctx hGP hℓL).Tmax → False := by
++    intro hlt h1
++    linarith
++  have s_1 : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → (if false = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmax → False := by
++    intro hlt h1
++    exact (s hlt (h1'_1 h1))
++  have s_2 : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = false → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmax → False := by
++    intro hlt hσg h1
++    exact (s_1 hlt (h1' hσg h1))
++  have s_3 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if false = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = false → False := by
++    intro h hlt hσg
++    exact (s_2 hlt hσg (h1_1 (h'_1 h)))
++  have s_4 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = false → False := by
++    intro h hlt hσg
++    exact (s_3 (h' h hσg) hlt hσg)
++  have h'_2 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → W.σ (W.g1 hGP hℓL) = true → (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if true = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) := by
++    intro h hσg
++    rwa [hσg] at h
++  have h'_3 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if true = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (W.g1ctx hGP hℓL).Tmin := by
++    intro h
++    simpa using h
++  have h1_2 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (W.g1ctx hGP hℓL).Tmin → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmin := by
++    intro h
++    exact (W.g1 hGP hℓL).param_injective h
++  have h1'_2 : W.σ (W.g1 hGP hℓL) = true → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmin → (if true = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmin := by
++    intro hσg h1
++    rwa [bT, hσg] at h1
++  have h1'_3 : (if true = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmin → (W.g1ctx hGP hℓL).Tmax = (W.g1ctx hGP hℓL).Tmin := by
++    intro h1
++    simpa using h1
++  have s_5 : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → (W.g1ctx hGP hℓL).Tmax = (W.g1ctx hGP hℓL).Tmin → False := by
++    intro hlt h1
++    linarith
++  have s_6 : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → (if true = true then (W.g1ctx hGP hℓL).Tmax else (W.g1ctx hGP hℓL).Tmin) = (W.g1ctx hGP hℓL).Tmin → False := by
++    intro hlt h1
++    exact (s_5 hlt (h1'_3 h1))
++  have s_7 : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = true → W.bT hGP hℓL = (W.g1ctx hGP hℓL).Tmin → False := by
++    intro hlt hσg h1
++    exact (s_6 hlt (h1'_2 hσg h1))
++  have s_8 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if true = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = true → False := by
++    intro h hlt hσg
++    exact (s_7 hlt hσg (h1_2 (h'_3 h)))
++  have s_9 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → W.σ (W.g1 hGP hℓL) = true → False := by
++    intro h hlt hσg
++    exact (s_8 (h'_2 h hσg) hlt hσg)
++  have s_10 : (W.g1 hGP hℓL).param (W.bT hGP hℓL) = (W.g1 hGP hℓL).param (if W.σ (W.g1 hGP hℓL) = true then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) → (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax → False := by
++    intro h hlt
++    cases hσg : W.σ (W.g1 hGP hℓL)
++    · exact (s_4 h hlt hσg)
++    · exact (s_9 h hlt hσg)
++  show W.b hGP hℓL ≠ W.r hGP hℓL
++  show W.b hGP hℓL ≠ W.r hGP hℓL
+   rw [b, W.r_eq_g1_param hGP hℓL]
+   intro h
+-  have hlt : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := (W.g1ctx hGP hℓL).Tmin_lt_Tmax
+-  cases hσg : W.σ (W.g1 hGP hℓL)
+-  · rw [hσg] at h
+-    simp at h
+-    have h1 := (W.g1 hGP hℓL).param_injective h
+-    rw [bT, hσg] at h1
+-    simp at h1
+-    linarith
+-  · rw [hσg] at h
+-    simp at h
+-    have h1 := (W.g1 hGP hℓL).param_injective h
+-    rw [bT, hσg] at h1
+-    simp at h1
+-    linarith
++  exact (s_10 h (hlt_1 h))
+ 
+ /-- The other line through `b` exists. -/
+ lemma exists_g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0 := by
++  show ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0
++  show ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0
+   rw [b, bT]
+   split
+   · exact (W.g1ctx hGP hℓL).exists_line_at_Tmax
+@@ -1057,15 +1518,23 @@
+   intro h
+   have hdet : ℓ.det (W.g1 hGP hℓL) ≠ 0 :=
+     GP.det_ne hGP hℓL (W.g1_mem hGP hℓL) (Ne.symm (W.g1_ne hGP hℓL))
++  have h2_1 : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 := by
++    exact W.g2_val_b hGP hℓL
++  have h2' : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 → ℓ.val (W.b hGP hℓL) = 0 := by
++    intro h2
++    rwa [h] at h2
++  have s : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 → ℓ.val (W.b hGP hℓL) = 0 := by
++    intro h2
++    exact (h2' h2)
+   have hbℓ : ℓ.val (W.b hGP hℓL) = 0 := by
+-    have h2 := W.g2_val_b hGP hℓL
+-    rw [h] at h2
+-    exact h2
++    exact (s h2_1)
+   have hbg : (W.g1 hGP hℓL).val (W.b hGP hℓL) = 0 := (W.b_mem_closure hGP hℓL).2
+   have hrg : (W.g1 hGP hℓL).val (W.r hGP hℓL) = 0 := W.g1_val_r hGP hℓL
+   have hrℓ : ℓ.val (W.r hGP hℓL) = 0 := (W.r_mem_closure hGP hℓL).2
+   have h1 := Line.eq_interPt hdet hrℓ hrg
+   have h2 := Line.eq_interPt hdet hbℓ hbg
++  show False
++  show False
+   exact (W.b_ne_r hGP hℓL) (h2 ▸ h1 ▸ rfl)
+ 
+ lemma b_mem_g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+@@ -1074,6 +1543,8 @@
+ 
+ lemma g2_blue (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g2 hGP hℓL ∈ B := by
+   have h := W.hbd (W.g2 hGP hℓL) (W.g2_mem hGP hℓL) ⟨W.b hGP hℓL, W.b_mem_g2 hGP hℓL⟩
++  show W.g2 hGP hℓL ∈ B
++  show W.g2 hGP hℓL ∈ B
+   rcases Finset.mem_insert.mp h with h1 | h2
+   · exact absurd h1 (W.g2_ne_red hGP hℓL)
+   · exact h2
+@@ -1117,6 +1588,8 @@
+ lemma s_r_ne_s_b (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.s_r hGP hℓL ≠ W.s_b hGP hℓL := by
+   have hlt : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := (W.g1ctx hGP hℓL).Tmin_lt_Tmax
++  show W.s_r hGP hℓL ≠ W.s_b hGP hℓL
++  show W.s_r hGP hℓL ≠ W.s_b hGP hℓL
+   cases hσg : W.σ (W.g1 hGP hℓL) <;> rw [s_r, s_b, hσg] <;> simp <;> linarith
+ 
+ /-- A parameter strictly between `s_r` and `s_b` lies in the interior of the
+@@ -1124,13 +1597,16 @@
+ lemma mem_Ioo_of_between (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) {t : ℝ}
+     (ht : (t - W.s_r hGP hℓL) * (t - W.s_b hGP hℓL) < 0) :
+     t ∈ Set.Ioo (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
++  show t ∈ Set.Ioo (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
++  show t ∈ Set.Ioo (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+   rcases mul_neg_iff.mp ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
+   all_goals (
+-    cases hσg : W.σ (W.g1 hGP hℓL) <;>
+-      rw [s_r, hσg] at h1 <;> rw [s_b, hσg] at h2 <;> simp at h1 h2 <;>
+-      simp only [Set.mem_Ioo] <;> constructor <;>
+-      linarith [(W.g1ctx hGP hℓL).Tmin_lt_Tmax]
+-  )
++            cases hσg : W.σ (W.g1 hGP hℓL)
++            · rw [s_r, hσg] at h1
++              rw [s_b, hσg] at h2 <;> simp at h1 h2 <;> simp only [Set.mem_Ioo] <;> constructor <;> linarith [(W.g1ctx hGP hℓL).Tmin_lt_Tmax]
++            · rw [s_r, hσg] at h1
++              rw [s_b, hσg] at h2 <;> simp at h1 h2 <;> simp only [Set.mem_Ioo] <;> constructor <;> linarith [(W.g1ctx hGP hℓL).Tmin_lt_Tmax]
++            )
+ 
+ /-- The `g₁`-edge contains no crossing of another line in its interior. -/
+ lemma g1_edge_uncut (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) {m : Line} (hm : m ∈ L)
+@@ -1473,16 +1949,26 @@
+     (hg : g ∈ L) (hg' : g' ∈ L) {p q : ℝ × ℝ} (hpq : p ≠ q)
+     (hgp : g.val p = 0) (hgq : g.val q = 0) (hg'p : g'.val p = 0) (hg'q : g'.val q = 0) :
+     g = g' := by
++  have hd_1 : ¬g = g' → g.det g' ≠ 0 := by
++    intro h
++    exact GP.det_ne hGP hg hg' h
++  have h1_1 : g.det g' ≠ 0 → p = g.interPt g' := by
++    intro hd
++    exact Line.eq_interPt hd hgp hg'p
++  have h2_1 : g.det g' ≠ 0 → q = g.interPt g' := by
++    intro hd
++    exact Line.eq_interPt hd hgq hg'q
++  show g = g'
++  show g = g'
+   by_contra h
+-  have hd := GP.det_ne hGP hg hg' h
+-  have h1 := Line.eq_interPt hd hgp hg'p
+-  have h2 := Line.eq_interPt hd hgq hg'q
+-  exact hpq (h1.trans h2.symm)
++  exact hpq ((h1_1 (hd_1 h)).trans (h2_1 (hd_1 h)).symm)
+ 
+ lemma Line.interPt_comm {ℓ m : Line} (h : ℓ.det m ≠ 0) : ℓ.interPt m = m.interPt ℓ := by
+   have h' : m.det ℓ ≠ 0 := by
+     rw [Line.det_comm]
+     exact neg_ne_zero.mpr h
++  show ℓ.interPt m = m.interPt ℓ
++  show ℓ.interPt m = m.interPt ℓ
+   exact (Line.eq_interPt h (Line.val_interPt_right h') (Line.val_interPt_left h')).symm
+ 
+ /-- The association map from red lines to blue points, for a choice of witnesses. -/
+@@ -1504,12 +1990,13 @@
+     rw [hgq]
+   have hb_i := Wi.b_eq_param_s_b hGP hiL
+   have hb_j := Wj.b_eq_param_s_b hGP hjL
+-  have hpeq : (Wi.g1 hGP hiL).param (Wi.s_b hGP hiL) =
+-      (Wi.g1 hGP hiL).param (Wj.s_b hGP hjL) := by
++  have hpeq : (Wi.g1 hGP hiL).param (Wi.s_b hGP hiL) = (Wi.g1 hGP hiL).param (Wj.s_b hGP hjL) := by
+     calc (Wi.g1 hGP hiL).param (Wi.s_b hGP hiL) = Wi.b hGP hiL := hb_i.symm
+       _ = Wj.b hGP hjL := hq
+       _ = (Wj.g1 hGP hjL).param (Wj.s_b hGP hjL) := hb_j
+       _ = (Wi.g1 hGP hiL).param (Wj.s_b hGP hjL) := hpg _
++  show Wi.s_b hGP hiL = Wj.s_b hGP hjL
++  show Wi.s_b hGP hiL = Wj.s_b hGP hjL
+   exact (Wi.g1 hGP hiL).param_injective hpeq
+ 
+ end Witness
+@@ -1750,6 +2237,8 @@
+ lemma validBlue_empty (L : Finset Line) : ValidBlue L ∅ := by
+   intro σ hne hbdd
+   obtain ⟨m, hmL, hmb⟩ := exists_boundary_line hne hbdd
++  show ∃ ℓ, And (@Membership.mem Line (Finset Line) (@SetLike.instMembership (Finset Line) Line (@Finset.instSetLike Line)) L ℓ) (And (@Set.Nonempty (Prod Real Real) (@min (Set (Prod Real Real)) (@Set.instMin (Prod Real Real)) (@closure (Prod Real Real) (@instTopologicalSpaceProd Real Real (@UniformSpace.toTopologicalSpace Real (@PseudoMetricSpace.toUniformSpace Real Real.pseudoMetricSpace)) (@UniformSpace.toTopologicalSpace Real (@PseudoMetricSpace.toUniformSpace Real Real.pseudoMetricSpace))) (Cell L σ)) ℓ.set)) (ℓ ∉ @EmptyCollection.emptyCollection (Finset Line) (@Finset.instEmptyCollection Line)))
++  show ∃ ℓ, And (@Membership.mem Line (Finset Line) (@SetLike.instMembership (Finset Line) Line (@Finset.instSetLike Line)) L ℓ) (And (@Set.Nonempty (Prod Real Real) (@min (Set (Prod Real Real)) (@Set.instMin (Prod Real Real)) (@closure (Prod Real Real) (@instTopologicalSpaceProd Real Real (@UniformSpace.toTopologicalSpace Real (@PseudoMetricSpace.toUniformSpace Real Real.pseudoMetricSpace)) (@UniformSpace.toTopologicalSpace Real (@PseudoMetricSpace.toUniformSpace Real Real.pseudoMetricSpace))) (Cell L σ)) ℓ.set)) (ℓ ∉ @EmptyCollection.emptyCollection (Finset Line) (@Finset.instEmptyCollection Line)))
+   exact ⟨m, hmL, hmb, by simp⟩
+ 
+ /-- A maximal valid blue set exists. -/
+@@ -1762,42 +2251,70 @@
+     Finset.image_nonempty.mpr hne
+   set K := ((L.powerset.filter (ValidBlue L)).image Finset.card).max' hne' with hK
+   have hKm := Finset.max'_mem _ hne'
+-  simp only [Finset.mem_image, Finset.mem_filter] at hKm
+-  obtain ⟨B, ⟨hBL, hBV⟩, hBK⟩ := hKm
+-  have hBL' : B ⊆ L := Finset.mem_powerset.mp hBL
+-  refine ⟨B, hBL', hBV, fun m hmL hmB hMV => ?_⟩
+-  have hm : insert m B ∈ L.powerset.filter (ValidBlue L) := by
++  have hKm' : ∃ a, And (And (@Membership.mem (Finset Line) (Finset (Finset Line)) (@SetLike.instMembership (Finset (Finset Line)) (Finset Line) (@Finset.instSetLike (Finset Line))) (@Finset.powerset Line L) a) (ValidBlue L a)) (@Eq Nat (@Finset.card Line a) (@Finset.max' Nat Nat.instLinearOrder (@Finset.image (Finset Line) Nat instDecidableEqNat (@Finset.card Line) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L))) hne')) := by
++    simpa only [Finset.mem_image, Finset.mem_filter] using hKm
++  have hBL'_1 : ∀ B ∈ L.powerset, B ⊆ L := by
++    intro B hBL
++    exact Finset.mem_powerset.mp hBL
++  have hm_1 : ∀ (B : Finset Line), @Membership.mem (Finset Line) (Finset (Finset Line)) (@SetLike.instMembership (Finset (Finset Line)) (Finset Line) (@Finset.instSetLike (Finset Line))) (@Finset.powerset Line L) B → ∀ (m : Line), @Membership.mem Line (Finset Line) (@SetLike.instMembership (Finset Line) Line (@Finset.instSetLike Line)) L m → ValidBlue L (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B) → @Membership.mem (Finset Line) (Finset (Finset Line)) (@SetLike.instMembership (Finset (Finset Line)) (Finset Line) (@Finset.instSetLike (Finset Line))) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L)) (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B) := by
++    intro B hBL m hmL hMV
+     rw [Finset.mem_filter]
+     exact ⟨Finset.mem_powerset.mpr (Finset.insert_subset hmL (Finset.mem_powerset.mp hBL)), hMV⟩
+-  have hcard : (insert m B).card ≤ K := Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
+-  rw [hK, ← hBK] at hcard
+-  have hgt : B.card < (insert m B).card := Finset.card_lt_card (Finset.ssubset_insert hmB)
+-  lia
++  have hcard_1 : ∀ (B : Finset Line) (m : Line), @Membership.mem (Finset Line) (Finset (Finset Line)) (@SetLike.instMembership (Finset (Finset Line)) (Finset Line) (@Finset.instSetLike (Finset Line))) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L)) (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B) → @LE.le Nat instLENat (@Finset.card Line (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B)) K := by
++    intro B m hm
++    exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
++  have hcard' : ∀ (B : Finset Line), @Eq Nat (@Finset.card Line B) (@Finset.max' Nat Nat.instLinearOrder (@Finset.image (Finset Line) Nat instDecidableEqNat (@Finset.card Line) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L))) hne') → ∀ (m : Line), @LE.le Nat instLENat (@Finset.card Line (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B)) K → @LE.le Nat instLENat (@Finset.card Line (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B)) (@Finset.card Line B) := by
++    intro B hBK m hcard
++    rwa [hK, ← hBK] at hcard
++  have hgt_1 : ∀ (B : Finset Line), ∀ m ∉ B, B.card < (insert m B).card := by
++    intro B m hmB
++    exact Finset.card_lt_card (Finset.ssubset_insert hmB)
++  have s : ∀ (B : Finset Line) (m : Line), (insert m B).card ≤ B.card → B.card < (insert m B).card → False := by
++    intro B m hcard hgt
++    lia
++  have s_1 : ∀ (B : Finset Line), ∀ m ∉ B, (insert m B).card ≤ B.card → False := by
++    intro B m hmB hcard
++    exact (s B m hcard (hgt_1 B m hmB))
++  have s_2 : ∀ (B : Finset Line), @Eq Nat (@Finset.card Line B) (@Finset.max' Nat Nat.instLinearOrder (@Finset.image (Finset Line) Nat instDecidableEqNat (@Finset.card Line) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L))) hne') → ∀ m ∉ B, @LE.le Nat instLENat (@Finset.card Line (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B)) K → False := by
++    intro B hBK m hmB hcard
++    exact (s_1 B m hmB (hcard' B hBK m hcard))
++  have s_3 : ∀ (B : Finset Line), @Eq Nat (@Finset.card Line B) (@Finset.max' Nat Nat.instLinearOrder (@Finset.image (Finset Line) Nat instDecidableEqNat (@Finset.card Line) (@Finset.filter (Finset Line) (ValidBlue L) (fun a => Classical.propDecidable (ValidBlue L a)) (@Finset.powerset Line L))) hne') → @Membership.mem (Finset Line) (Finset (Finset Line)) (@SetLike.instMembership (Finset (Finset Line)) (Finset Line) (@Finset.instSetLike (Finset Line))) (@Finset.powerset Line L) B → ValidBlue L B → ∃ B, And (@LE.le (Finset Line) (@Preorder.toLE (Finset Line) (@PartialOrder.toPreorder (Finset Line) (@Finset.instPartialOrder Line))) B L) (And (ValidBlue L B) (∀ (m : Line), @Membership.mem Line (Finset Line) (@SetLike.instMembership (Finset Line) Line (@Finset.instSetLike Line)) L m → m ∉ B → Not (ValidBlue L (@insert Line (Finset Line) (@Finset.instInsert Line instDecidableEqLine) m B)))) := by
++    intro B hBK hBL hBV
++    refine ⟨B, (hBL'_1 B hBL), hBV, fun m hmL hmB hMV => ?_⟩
++    exact (s_2 B hBK m hmB (hcard_1 B m (hm_1 B hBL m hmL hMV)))
++  show ∃ B ⊆ L, ValidBlue L B ∧ ∀ m ∈ L, m ∉ B → ¬ValidBlue L (insert m B)
++  show ∃ B ⊆ L, ValidBlue L B ∧ ∀ m ∈ L, m ∉ B → ¬ValidBlue L (insert m B)
++  exact match hKm' with | ⟨B, ⟨hBL, hBV⟩, hBK⟩ => (s_3 B hBK hBL hBV)
+ 
+ /-- Every red line has a witness region. -/
+ lemma exists_witness (L : Finset Line) {B : Finset Line} (hBV : ValidBlue L B)
+     (hmax : ∀ m ∈ L, m ∉ B → ¬ ValidBlue L (insert m B))
+     {ℓ : Line} (hℓL : ℓ ∈ L) (hℓB : ℓ ∉ B) : Nonempty (Witness L B ℓ) := by
+   have h1 := hmax ℓ hℓL hℓB
+-  have h2 : ∃ σ : Line → Bool, (Cell L σ).Nonempty ∧ Bornology.IsBounded (Cell L σ) ∧
+-      ∀ m ∈ L, (closure (Cell L σ) ∩ m.set).Nonempty → m ∈ insert ℓ B := by
++  have h3_1 : (¬∃ σ, (Cell L σ).Nonempty ∧ Bornology.IsBounded (Cell L σ) ∧ ∀ m ∈ L, (closure (Cell L σ) ∩ m.set).Nonempty → m ∈ insert ℓ B) → ValidBlue L (insert ℓ B) := by
++    intro hc
++    intro σ hne' hbdd'
++    by_contra hc2
++    apply hc
++    refine ⟨σ, hne', hbdd', fun m hmL hmB => ?_⟩
++    by_contra hmB2
++    exact hc2 ⟨m, hmL, hmB, hmB2⟩
++  have h2 : ∃ σ : Line → Bool, (Cell L σ).Nonempty ∧ Bornology.IsBounded (Cell L σ) ∧ ∀ m ∈ L, (closure (Cell L σ) ∩ m.set).Nonempty → m ∈ insert ℓ B := by
+     by_contra hc
+-    have h3 : ValidBlue L (insert ℓ B) := by
+-      intro σ hne' hbdd'
+-      by_contra hc2
+-      apply hc
+-      refine ⟨σ, hne', hbdd', fun m hmL hmB => ?_⟩
+-      by_contra hmB2
+-      exact hc2 ⟨m, hmL, hmB, hmB2⟩
+-    exact h1 h3
++    exact h1 (h3_1 hc)
+   obtain ⟨σ, hne', hbdd', hbd⟩ := h2
+   obtain ⟨m, hmL, hmb, hmB⟩ := hBV σ hne' hbdd'
+   have hm : m ∈ insert ℓ B := hbd m hmL hmb
++  have s : m = ℓ → (closure (Cell L σ) ∩ ℓ.set).Nonempty := by
++    intro h
++    rw [← h]
++    exact hmb
+   have hℓb : (closure (Cell L σ) ∩ ℓ.set).Nonempty := by
+     rcases Finset.mem_insert.mp hm with h | h
+-    · rw [← h]
+-      exact hmb
++    · exact (s h)
+     · exact absurd h hmB
++  show Nonempty (Witness L B ℓ)
++  show Nonempty (Witness L B ℓ)
+   exact ⟨σ, hne', hbdd', hbd, hℓb⟩
+ 
+ /-- The choice of a witness region for every red line. -/
+@@ -1864,6 +2381,8 @@
+ lemma card_red_le (L B : Finset Line) (W : ∀ m ∈ L \ B, Witness L B m)
+     (hGP : GeneralPosition L) :
+     (L \ B).card ≤ 2 * ((L \ B).image (assocB L B W hGP)).card := by
++  show (L \ B).card ≤ 2 * (Finset.image (assocB L B W hGP) (L \ B)).card
++  show (L \ B).card ≤ 2 * (Finset.image (assocB L B W hGP) (L \ B)).card
+   apply Finset.card_le_mul_card_image
+   exact fun p _ ↦ fiber_card_le_two L B W hGP p
+ 
+@@ -1871,17 +2390,23 @@
+ lemma main_counting {L : Finset Line} {B : Finset Line} (hGP : GeneralPosition L) (hBL : B ⊆ L)
+     (W : ∀ m ∈ L \ B, Witness L B m) : L.card ≤ B.card ^ 2 := by
+   have h1 := card_red_le L B W hGP
++  have hp' : ∀ p ∈ Finset.image (assocB L B W hGP) (L \ B), ∃ a ∈ L \ B, assocB L B W hGP a = p := by
++    intro p hp
++    simpa only [Finset.mem_image] using hp
++  have s : ∀ ℓ ∈ L \ B, assocB L B W hGP ℓ ∈ bluePts B := by
++    intro ℓ hℓ
++    exact assocB_mem_bluePts L hBL W hGP hℓ
+   have h2 : ((L \ B).image (assocB L B W hGP)).card ≤ (bluePts B).card := by
+     apply Finset.card_le_card
+     intro p hp
+-    simp only [Finset.mem_image] at hp
+-    obtain ⟨ℓ, hℓ, rfl⟩ := hp
+-    exact assocB_mem_bluePts L hBL W hGP hℓ
++    exact match p, (hp' p hp) with | _, ⟨ℓ, hℓ, rfl⟩ => (s ℓ hℓ)
+   have h3 := two_mul_card_bluePts hGP hBL
+   have h4 : (L \ B).card = L.card - B.card := Finset.card_sdiff_of_subset hBL
+   have h5 : B.card * B.card - B.card + B.card = B.card * B.card :=
+     Nat.sub_add_cancel (Nat.le_mul_self B.card)
+   have h6 : B.card * B.card = B.card ^ 2 := (sq B.card).symm
++  show L.card ≤ B.card ^ 2
++  show L.card ≤ B.card ^ 2
+   lia
+ 
+ /-- If no finite region has a completely blue boundary in the working sense,
+@@ -1940,12 +2465,24 @@
+ lemma main_result (L : Finset Line) (hGP : GeneralPosition L) :
+     ∃ B : Finset Line, B ⊆ L ∧ Real.sqrt L.card ≤ B.card ∧ ValidBlue L B := by
+   obtain ⟨B, hBL, hBV, hmax⟩ := exists_maximal_valid L
++  have hW_1 : (m : Line) → m ∈ L \ B → Witness L B m := by
++    exact fun m hm => redWitness L hBV hmax hm
++  have hcount_1 : ∀ (hW : (m : Line) → m ∈ L \ B → Witness L B m), L.card ≤ B.card ^ 2 := by
++    intro hW
++    exact main_counting hGP hBL hW
++  have h1_1 : L.card ≤ B.card ^ 2 → ↑L.card ≤ HPow.hPow (α := ℝ) (↑B.card) 2 := by
++    intro hcount
++    exact_mod_cast hcount
++  have h2_1 : ↑L.card ≤ HPow.hPow (α := ℝ) (↑B.card) 2 → √↑L.card ≤ √(HPow.hPow (α := ℝ) (↑B.card) 2) := by
++    intro h1
++    exact Real.sqrt_le_sqrt h1
++  have s : √↑L.card ≤ √(↑B.card ^ 2) → √↑L.card ≤ ↑B.card := by
++    intro h2
++    rwa [Real.sqrt_sq (Nat.cast_nonneg B.card)] at h2
++  show ∃ B ⊆ L, √↑L.card ≤ ↑B.card ∧ ValidBlue L B
++  show ∃ B ⊆ L, √↑L.card ≤ ↑B.card ∧ ValidBlue L B
+   refine ⟨B, hBL, ?_, hBV⟩
+-  have hW : ∀ m ∈ L \ B, Witness L B m := fun m hm => redWitness L hBV hmax hm
+-  have hcount := main_counting hGP hBL hW
+-  have h1 : (L.card : ℝ) ≤ (B.card : ℝ) ^ 2 := by exact_mod_cast hcount
+-  have h2 := Real.sqrt_le_sqrt h1
+-  rwa [Real.sqrt_sq (Nat.cast_nonneg B.card)] at h2
++  exact (s (h2_1 (h1_1 (hcount_1 hW_1))))
+ 
+ snip end
+ 
+@@ -1954,10 +2491,14 @@
+       ∃ B : Finset Line, B ⊆ L ∧ Real.sqrt n ≤ B.card ∧
+         ∀ σ : Line → Bool, (Cell L σ).Nonempty → Bornology.IsBounded (Cell L σ) →
+           ¬ (frontier (Cell L σ) ⊆ ⋃ ℓ ∈ B, ℓ.set) := by
++  have s : ∀ (n : ℕ) (L : Finset Line), L.card = n → GeneralPosition L → ∀ B ⊆ L, √↑L.card ≤ ↑B.card → ValidBlue L B → ∃ B ⊆ L, √↑n ≤ ↑B.card ∧ ∀ (σ : Line → Bool), (Cell L σ).Nonempty → Bornology.IsBounded (Cell L σ) → ¬frontier (Cell L σ) ⊆ ⋃ ℓ ∈ B, ℓ.set := by
++    intro n L hn hGP B hBL hk hBV
++    refine ⟨B, hBL, ?_, ?_⟩
++    · rwa [hn] at hk
++    · exact fun _ => not_frontier_subset_of_validBlue hGP hBL hBV
++  show ∃ N, ∀ n ≥ N, ∀ (L : Finset Line), L.card = n → GeneralPosition L → ∃ B ⊆ L, √↑n ≤ ↑B.card ∧ ∀ (σ : Line → Bool), (Cell L σ).Nonempty → Bornology.IsBounded (Cell L σ) → ¬frontier (Cell L σ) ⊆ ⋃ ℓ ∈ B, ℓ.set
++  show ∃ N, ∀ n ≥ N, ∀ (L : Finset Line), L.card = n → GeneralPosition L → ∃ B ⊆ L, √↑n ≤ ↑B.card ∧ ∀ (σ : Line → Bool), (Cell L σ).Nonempty → Bornology.IsBounded (Cell L σ) → ¬frontier (Cell L σ) ⊆ ⋃ ℓ ∈ B, ℓ.set
+   refine ⟨0, fun n _ L hn hGP => ?_⟩
+-  obtain ⟨B, hBL, hk, hBV⟩ := main_result L hGP
+-  refine ⟨B, hBL, ?_, ?_⟩
+-  · rwa [hn] at hk
+-  · exact fun _ => not_frontier_subset_of_validBlue hGP hBL hBV
++  exact match main_result L hGP with | ⟨B, hBL, hk, hBV⟩ => (s n L hn hGP B hBL hk hBV)
+ 
+ end Imo2014P6

@@ -1,0 +1,28 @@
+{
+ "module": "Archive.Imo.Imo1982Q1",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo1982Q1.IsGood.f₁",
+    "Imo1982Q1.IsGood.f₃",
+    "imo1982_q1"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "f₁, f₃ and the main result each split hf.rel differently and close with different arithmetic"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo1982Q1.IsGood.part_1",
+    "Imo1982Q1.IsGood.part_2"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "part_1 is one call, part_2 a calc of its own"
+  }
+ ]
+}

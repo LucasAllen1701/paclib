@@ -1,0 +1,164 @@
+{
+ "module": "Compfiles.Imo2024P4",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A_ne_B",
+    "Imo2024P4.Imo2024q4Cfg.A_ne_C",
+    "Imo2024P4.Imo2024q4Cfg.B_ne_C",
+    "Imo2024P4.Imo2024q4Cfg.K_ne_I",
+    "Imo2024P4.Imo2024q4Cfg.L_ne_I",
+    "Imo2024P4.Imo2024q4Cfg.X_ne_A'",
+    "Imo2024P4.Imo2024q4Cfg.P_ne_B",
+    "Imo2024P4.Imo2024q4Cfg.P_ne_C",
+    "Imo2024P4.Imo2024q4Cfg.X_ne_P",
+    "Imo2024P4.Imo2024q4Cfg.Y_ne_P",
+    "Imo2024P4.Imo2024q4Cfg.B_ne_A'",
+    "Imo2024P4.Imo2024q4Cfg.C_ne_A'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "A_ne_B, A_ne_C, B_ne_C are one call each; the rest are different arguments or by symmetry (the step X_ne_P shares with A_notMem_BC is merged in group 12)"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.P_ne_A'",
+    "Imo2024P4.Imo2024q4Cfg.B_ne_X"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "P_ne_A' is one call; B_ne_X is a tangent-line argument; the others are unrelated"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A_mem_circumsphere",
+    "Imo2024P4.Imo2024q4Cfg.B_mem_circumsphere",
+    "Imo2024P4.Imo2024q4Cfg.C_mem_circumsphere",
+    "Imo2024P4.Imo2024q4Cfg.P_mem_circumsphere"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call each"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.ACB_lt_BAC",
+    "Imo2024P4.Imo2024q4Cfg.CBA_lt_BAC",
+    "Imo2024P4.Imo2024q4Cfg.pi_div_three_lt_BAC",
+    "Imo2024P4.Imo2024q4Cfg.pi_div_six_lt_PAB"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "ACB_lt_BAC and CBA_lt_BAC are each Mathlib's angle_lt_iff_dist_lt plus reordering the non-collinear triple; the other two use them"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A'_eq_homothety_A_2_I",
+    "Imo2024P4.Imo2024q4Cfg.B_eq_homothety_A_2_L",
+    "Imo2024P4.Imo2024q4Cfg.C_eq_homothety_A_2_K"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "different simp sets; C_eq_homothety_A_2_K is by symmetry"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.circumradius_lt_PB",
+    "Imo2024P4.Imo2024q4Cfg.AI_lt_PI"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "circumradius_lt_PB is a law of sines argument; AI_lt_PI uses it"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.sOppSide_CB_A_A'",
+    "Imo2024P4.Imo2024q4Cfg.sOppSide_CB_A_P"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "one is a barycentric computation, the other a second-intersection argument"
+  },
+  {
+   "group": 7,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A_notMem_BC",
+    "Imo2024P4.Imo2024q4Cfg.B_notMem_AI"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "A_notMem_BC is about affine independence, B_notMem_AI about the second intersection"
+  },
+  {
+   "group": 8,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.CB_eq_affineSpan_faceOpposite",
+    "Imo2024P4.Imo2024q4Cfg.line_BC_eq_line_CX"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "different arguments (face opposite vs a point on the line)"
+  },
+  {
+   "group": 9,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.AC_parallel_A'X",
+    "Imo2024P4.Imo2024q4Cfg.AB_parallel_A'Y"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "AB_parallel_A'Y is by symmetry from AC_parallel_A'X"
+  },
+  {
+   "group": 10,
+   "kind": "family",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.collinear_XBC",
+    "Imo2024P4.Imo2024q4Cfg.collinear_CXB"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call each"
+  },
+  {
+   "group": 11,
+   "kind": "sequence",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A'X_eq_mk'",
+    "Imo2024P4.Imo2024q4Cfg.AC_parallel_A'X"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "the same simp call for non-emptiness of affine subspaces"
+  },
+  {
+   "group": 12,
+   "kind": "sequence",
+   "instances": [
+    "Imo2024P4.Imo2024q4Cfg.A_notMem_BC",
+    "Imo2024P4.Imo2024q4Cfg.X_ne_P"
+   ],
+   "verdict": "merge",
+   "lemma": "not_affineIndependent_of_mem_line",
+   "reason": "a point on line ab is not affinely independent with a and b (collinear_insert_of_mem_affineSpan_pair, then collinear_iff_not_affineIndependent_set); used by A_notMem_BC and X_ne_P",
+   "statement": "lemma not_affineIndependent_of_mem_line {p a b : Pt} (h : p ∈ line[ℝ, a, b]) : ¬AffineIndependent ℝ ![p, a, b]"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "module": "Analysis.MeasureTheory.Section_1_1_3",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "sequence",
+   "instances": [
+    "riemann_integral_eq_iff",
+    "riemann_integral_eq_iff"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "BddAbove (Set.range P.delta) is one term, Set.Finite.bddAbove (Set.finite_range _)"
+  },
+  {
+   "group": 1,
+   "kind": "sequence",
+   "instances": [
+    "TaggedPartition.uniform_norm",
+    "TaggedPartition.nhds_zero_neBot"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "the same one-term fact"
+  },
+  {
+   "group": 2,
+   "kind": "sequence",
+   "instances": [
+    "TaggedPartition.nhds_zero_neBot",
+    "riemann_integral_eq_iff"
+   ],
+   "verdict": "merge",
+   "lemma": "TaggedPartition.delta_nonneg",
+   "reason": "three proofs of 0 ≤ P.delta i0 by unfolding delta and strict monotonicity of the partition points",
+   "statement": "theorem TaggedPartition.delta_nonneg {I : BoundedInterval} {n : ℕ} (P : TaggedPartition I n) (i : Fin n) : 0 ≤ P.delta i"
+  }
+ ]
+}

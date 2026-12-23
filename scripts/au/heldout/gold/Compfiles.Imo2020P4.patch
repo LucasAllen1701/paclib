@@ -1,0 +1,224 @@
+--- a/Compfiles/Imo2020P4.lean
++++ b/Compfiles/Imo2020P4.lean
+@@ -269,19 +269,13 @@
+         exact (c.cars j).start_lt_finish
+     rw [h, Finset.card_image_of_injective _ h', Finset.card_univ, Fintype.card_fin]
+ 
+-lemma Company.graph_isAcyclic {n k : ℕ} {c : Company n k}
+-  : c.graph.IsAcyclic := by
+-    intro v w hw
+-    have hw' := SimpleGraph.Walk.support_ne_nil w
+-    set v' := w.support.min hw' with hv'
+-    rcases (List.min_eq_iff _).mp hv' with ⟨h'v', h''v'⟩
+-    have h := SimpleGraph.Walk.IsCycle.ncard_neighborSet_toSubgraph_eq_two hw h'v'
+-    rw [Set.ncard_eq_two] at h
+-    rcases h with ⟨x, y, hxy, hv'xy⟩
+-    have hx' : x ∈ w.toSubgraph.neighborSet v' := by
++lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)}
++  {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y)
++  (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False := by
++    have hx' : x ∈ p.toSubgraph.neighborSet v' := by
+       rw [hv'xy]
+       apply Set.mem_insert
+-    have hy' : y ∈ w.toSubgraph.neighborSet v' := by
++    have hy' : y ∈ p.toSubgraph.neighborSet v' := by
+       rw [hv'xy]
+       apply Set.mem_insert_of_mem
+       apply Set.mem_singleton
+@@ -298,7 +292,6 @@
+     rw [Sym2.eq_iff] at hi hj
+     have hv'x := h''v' x hx'
+     have hv'y := h''v' y hy'
+-    rw [← hv'] at hv'x hv'y
+     have hi' : ¬((c.cars i).start = x ∧ (c.cars i).finish = v') := by
+       contrapose! hv'x
+       rw [← hv'x.left, ← hv'x.right]
+@@ -315,6 +308,17 @@
+     apply c.injective_start
+     dsimp
+     rw [hi.left, hj.left]
++
++lemma Company.graph_isAcyclic {n k : ℕ} {c : Company n k}
++  : c.graph.IsAcyclic := by
++    intro v w hw
++    have hw' := SimpleGraph.Walk.support_ne_nil w
++    set v' := w.support.min hw' with hv'
++    rcases (List.min_eq_iff _).mp hv' with ⟨h'v', h''v'⟩
++    have h := SimpleGraph.Walk.IsCycle.ncard_neighborSet_toSubgraph_eq_two hw h'v'
++    rw [Set.ncard_eq_two] at h
++    rcases h with ⟨x, y, hxy, hv'xy⟩
++    exact Company.false_of_min_neighbors (by intro b hb; have hb' := h''v' b hb; rw [← hv'] at hb'; exact hb') hxy hv'xy
+ 
+ lemma Company.low_le_of_mem_path {n k : ℕ} {c : Company n k} {l h : Fin (n ^ 2)} (hlh : l < h)
+   {p : c.graph.Walk l h} (hp : p.IsPath) {x : Fin (n ^ 2)} (hx : x ∈ p.support)
+@@ -336,43 +340,7 @@
+       rw [Set.ncard_eq_two] at h
+       rcases h with ⟨x, y, hxy, hv'xy⟩
+       rw [hiv', ← hv'] at hv'xy
+-      have hx' : x ∈ p.toSubgraph.neighborSet v' := by
+-        rw [hv'xy]
+-        apply Set.mem_insert
+-      have hy' : y ∈ p.toSubgraph.neighborSet v' := by
+-        rw [hv'xy]
+-        apply Set.mem_insert_of_mem
+-        apply Set.mem_singleton
+-      rw [SimpleGraph.Subgraph.mem_neighborSet] at hx' hy'
+-      have hx'' := SimpleGraph.Subgraph.adj_sub _ hx'
+-      have hy'' := SimpleGraph.Subgraph.adj_sub _ hy'
+-      rw [Company.graph] at hx'' hy''
+-      dsimp at hx'' hy''
+-      rw [SimpleGraph.Subgraph.adj_comm] at hx' hy'
+-      apply SimpleGraph.Walk.mem_support_of_adj_toSubgraph at hx'
+-      apply SimpleGraph.Walk.mem_support_of_adj_toSubgraph at hy'
+-      rcases hx'' with ⟨i, hi⟩
+-      rcases hy'' with ⟨j, hj⟩
+-      rw [Sym2.eq_iff] at hi hj
+-      have hv'x := h''v' x hx'
+-      have hv'y := h''v' y hy'
+-      rw [← hv'] at hv'x hv'y
+-      have hi' : ¬((c.cars i).start = x ∧ (c.cars i).finish = v') := by
+-        contrapose! hv'x
+-        rw [← hv'x.left, ← hv'x.right]
+-        exact (c.cars i).start_lt_finish
+-      have hj' : ¬((c.cars j).start = y ∧ (c.cars j).finish = v') := by
+-        contrapose! hv'y
+-        rw [← hv'y.left, ← hv'y.right]
+-        exact (c.cars j).start_lt_finish
+-      rw [or_iff_left hi'] at hi
+-      rw [or_iff_left hj'] at hj
+-      contrapose! hxy
+-      rw [← hi.right, ← hj.right]
+-      congr
+-      apply c.injective_start
+-      dsimp
+-      rw [hi.left, hj.left]
++      exact (Company.false_of_min_neighbors (by intro b hb; have hb' := h''v' b hb; rw [← hv'] at hb'; exact hb') hxy hv'xy).elim
+ 
+ lemma Company.le_high_of_mem_path {n k : ℕ} {c : Company n k} {l h : Fin (n ^ 2)} (hlh : l < h)
+   {p : c.graph.Walk l h} (hp : p.IsPath) {x : Fin (n ^ 2)} (hx : x ∈ p.support)
+@@ -498,8 +466,9 @@
+           rw [List.getLast_cons h_cars']
+           apply h_link'_h
+ 
+-lemma Company.lt_of_linked {n k : ℕ} {c : Company n k} {l h : Fin (n ^ 2)} (hlh : c.linked l h)
+-  : l < h := by
++lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop)
++  (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d)
++  {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h := by
+     rw [Company.linked] at hlh
+     rcases hlh with ⟨link, h_link_l, h_link_h⟩
+     rcases link with ⟨cars, hcars', hcars⟩
+@@ -513,7 +482,7 @@
+       by_cases! h_tail : tail = []
+       · simp only [h_tail, List.getLast_singleton] at h_link_h
+         rw [← h_link_l, ← h_link_h]
+-        apply (c.cars head).start_lt_finish
++        exact hcar head
+       · have hcars'' := List.isChain_cons.mp hcars
+         have h_tail_start : ({ cars := tail, nonempty := h_tail, valid := hcars''.right } : c.linkage).start = (c.cars head).finish := by
+           rw [Company.linkage.start]
+@@ -527,9 +496,13 @@
+           rw [List.getLast_cons h_tail] at h_link_h
+           rw [h_link_h]
+         have h'' := h' h_tail hcars''.right h_tail_start h_tail_end
+-        apply lt_trans' h''
+         rw [← h_link_l]
+-        apply (c.cars head).start_lt_finish
++        exact htrans _ _ _ (hcar head) h''
++
++lemma Company.lt_of_linked {n k : ℕ} {c : Company n k} {l h : Fin (n ^ 2)} (hlh : c.linked l h)
++  : l < h := by
++    exact Company.rel_of_linked (· < ·) (fun i => (c.cars i).start_lt_finish)
++      (fun _ _ _ => lt_trans) hlh
+ 
+ lemma aux_succ (n : Set.Ioi 1) : ((↑n - 1 + 1) : ℕ) = ↑n := by
+   have hn := Subtype.property n
+@@ -668,76 +641,26 @@
+ lemma cast_modNat_eq_of_linked_constructCompanyA {n : Set.Ioi 1}
+   {l h : Fin (↑n ^ 2)} (hlh : (constructCompanyA n).linked l h)
+   : (Fin.cast (aux_pow n).symm l).modNat = (Fin.cast (aux_pow n).symm h).modNat := by
+-    rw [Company.linked] at hlh
+-    rcases hlh with ⟨link, h_link_l, h_link_h⟩
+-    rcases link with ⟨cars, hcars', hcars⟩
+-    induction' cars with head tail h' generalizing l h
+-    · have h'' := hcars'
+-      contrapose! h''
+-      rfl
+-    · rw [Company.linkage.start] at h_link_l
+-      rw [Company.linkage.finish] at h_link_h
+-      dsimp at h_link_l h_link_h
+-      by_cases! h_tail : tail = []
+-      · simp only [h_tail, List.getLast_singleton] at h_link_h
+-        rw [← h_link_l, ← h_link_h]
++    exact Company.rel_of_linked
++      (fun a b => (Fin.cast (aux_pow n).symm a).modNat = (Fin.cast (aux_pow n).symm b).modNat)
++      (by
++        intro i
+         rw [constructCompanyA]
+         dsimp
+-        rw [Fin.modNat_mkDivMod, Fin.modNat_mkDivMod]
+-      · have hcars'' := List.isChain_cons.mp hcars
+-        have h_tail_start : ({ cars := tail, nonempty := h_tail, valid := hcars''.right } : (constructCompanyA n).linkage).start = ((constructCompanyA n).cars head).finish := by
+-          rw [Company.linkage.start]
+-          dsimp
+-          symm
+-          apply hcars''.left
+-          apply List.head_mem_head?
+-        have h_tail_end : ({ cars := tail, nonempty := h_tail, valid := hcars''.right } : (constructCompanyA n).linkage).finish = h := by
+-          rw [Company.linkage.finish]
+-          dsimp
+-          rw [List.getLast_cons h_tail] at h_link_h
+-          rw [h_link_h]
+-        have h'' := h' h_tail hcars''.right h_tail_start h_tail_end
+-        rw [← h'', ← h_link_l]
+-        rw [constructCompanyA]
+-        dsimp
+-        rw [Fin.modNat_mkDivMod, Fin.modNat_mkDivMod]
++        rw [Fin.modNat_mkDivMod, Fin.modNat_mkDivMod])
++      (fun _ _ _ => Eq.trans) hlh
+ 
+ lemma cast_divNat_eq_of_linked_constructCompanyB {n : Set.Ioi 1}
+   {l h : Fin (↑n ^ 2)} (hlh : (constructCompanyB n).linked l h)
+   : (Fin.cast (aux_pow n).symm l).divNat = (Fin.cast (aux_pow n).symm h).divNat := by
+-    rw [Company.linked] at hlh
+-    rcases hlh with ⟨link, h_link_l, h_link_h⟩
+-    rcases link with ⟨cars, hcars', hcars⟩
+-    induction' cars with head tail h' generalizing l h
+-    · have h'' := hcars'
+-      contrapose! h''
+-      rfl
+-    · rw [Company.linkage.start] at h_link_l
+-      rw [Company.linkage.finish] at h_link_h
+-      dsimp at h_link_l h_link_h
+-      by_cases! h_tail : tail = []
+-      · simp only [h_tail, List.getLast_singleton] at h_link_h
+-        rw [← h_link_l, ← h_link_h]
++    exact Company.rel_of_linked
++      (fun a b => (Fin.cast (aux_pow n).symm a).divNat = (Fin.cast (aux_pow n).symm b).divNat)
++      (by
++        intro i
+         rw [constructCompanyB]
+         dsimp
+-        rw [Fin.divNat_mkDivMod, Fin.divNat_mkDivMod]
+-      · have hcars'' := List.isChain_cons.mp hcars
+-        have h_tail_start : ({ cars := tail, nonempty := h_tail, valid := hcars''.right } : (constructCompanyB n).linkage).start = ((constructCompanyB n).cars head).finish := by
+-          rw [Company.linkage.start]
+-          dsimp
+-          symm
+-          apply hcars''.left
+-          apply List.head_mem_head?
+-        have h_tail_end : ({ cars := tail, nonempty := h_tail, valid := hcars''.right } : (constructCompanyB n).linkage).finish = h := by
+-          rw [Company.linkage.finish]
+-          dsimp
+-          rw [List.getLast_cons h_tail] at h_link_h
+-          rw [h_link_h]
+-        have h'' := h' h_tail hcars''.right h_tail_start h_tail_end
+-        rw [← h'', ← h_link_l]
+-        rw [constructCompanyB]
+-        dsimp
+-        rw [Fin.divNat_mkDivMod, Fin.divNat_mkDivMod]
++        rw [Fin.divNat_mkDivMod, Fin.divNat_mkDivMod])
++      (fun _ _ _ => Eq.trans) hlh
+ 
+ def Company.subCompany {n k : ℕ} (c : Company n k) {k' : ℕ} (hk' : k' ≤ k) : Company n k' where
+   cars := fun i ↦ c.cars (Fin.castLE hk' i)

@@ -1,0 +1,38 @@
+--- a/Analysis/MeasureTheory/Section_1_3_4.lean
++++ b/Analysis/MeasureTheory/Section_1_3_4.lean
+@@ -77,26 +77,23 @@
+ 
+ 
+ 
++lemma EReal.abs_fun_ofReal {d:ℕ} (f: EuclideanSpace' d → ℝ) :
++    EReal.abs_fun (fun x => Complex.ofReal (f x)) = EReal.abs_fun f := by
++  funext x
++  simp only [EReal.abs_fun]
++  congr 1
++  rw [Complex.norm_real, Real.norm_eq_abs]
++
+ lemma RealAbsolutelyIntegrable.iff {d:ℕ} (f: EuclideanSpace' d → ℝ) : RealAbsolutelyIntegrable f ↔ ComplexAbsolutelyIntegrable (fun x ↦ (f x:ℂ)) := by
+   have s : UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun fun x => Complex.ofReal (f x)) < ⊤ := by
+-    intro hf_integ
+-    convert hf_integ using 2
+-    funext x
+-    simp only [EReal.abs_fun]
+-    congr 1
+-    rw [Complex.norm_real, Real.norm_eq_abs]
++    simp only [EReal.abs_fun_ofReal f, imp_self]
+   have s_1 : RealAbsolutelyIntegrable f → ComplexAbsolutelyIntegrable fun x => ↑(f x) := by
+     intro ⟨hf_meas, hf_integ⟩
+     constructor
+     · exact RealMeasurable.iff.mp hf_meas
+     · exact (s hf_integ)
+   have s_2 : UnsignedLebesgueIntegral (EReal.abs_fun fun x => Complex.ofReal (f x)) < ⊤ → UnsignedLebesgueIntegral (EReal.abs_fun f) < ⊤ := by
+-    intro hf_integ
+-    convert hf_integ using 2
+-    funext x
+-    simp only [EReal.abs_fun]
+-    congr 1
+-    rw [Complex.norm_real, Real.norm_eq_abs]
++    simp only [EReal.abs_fun_ofReal f, imp_self]
+   have s_3 : (ComplexAbsolutelyIntegrable fun x => ↑(f x)) → RealAbsolutelyIntegrable f := by
+     intro ⟨hf_meas, hf_integ⟩
+     constructor

@@ -1,0 +1,130 @@
+{
+ "module": "Compfiles.Imo2026P3",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.codex_lower_bound_complete",
+    "Imo2026P3.lower_bound_aux",
+    "Imo2026P3.lower_bound"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "lower_bound_aux and lower_bound are one-call wrappers of codex_lower_bound_complete"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.exists_reply_of_refinement",
+    "Imo2026P3.exists_reply_of_refinement_length",
+    "Imo2026P3.exists_reply_of_piece_refinement"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "each member is proved from the previous one"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.codex_upper_bound_aux",
+    "Imo2026P3.upper_bound_aux",
+    "Imo2026P3.upper_bound"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "upper_bound_aux and upper_bound are one-call wrappers of codex_upper_bound_aux"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.even_zip_sum_pairDup_aux",
+    "Imo2026P3.odd_zip_sum_pairDup_aux"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "even_zip_sum_pairDup_aux and odd_zip_sum_pairDup_aux are the same induction for n even and n odd; the parity facts each uses differ, so one lemma needs a statement for every n proved by a parity split (rule as for left/right members)"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.bisectLengths_sum",
+    "Imo2026P3.firstPlayerShare_pairDup"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "bisectLengths_sum is an induction; firstPlayerShare_pairDup a sorting argument"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.pieceLengths_length",
+    "Imo2026P3.boundaryPoints_length"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "different definitions (zipWith vs boundaryPoints)"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "Imo2026P3.length_pairDup",
+    "Imo2026P3.bisectLengths_length"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "bisectLengths_length is proved from length_pairDup"
+  },
+  {
+   "group": 7,
+   "kind": "sequence",
+   "instances": [
+    "Imo2026P3.exists_refines_pairs",
+    "Imo2026P3.exists_refines_pairs"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "rearranging a multiset sum (singleton_add, abel)"
+  },
+  {
+   "group": 8,
+   "kind": "sequence",
+   "instances": [
+    "Imo2026P3.CodexClosePoints.exists_close_pair_of_finite",
+    "Imo2026P3.CodexClosePoints.exists_close_pair_of_finite"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call (exact_mod_cast)"
+  },
+  {
+   "group": 9,
+   "kind": "sequence",
+   "instances": [
+    "Imo2026P3.cutsOfLengths_subset_bisectLengths",
+    "Imo2026P3.exists_bisect_reply"
+   ],
+   "verdict": "merge",
+   "lemma": "bisectLengths_ne_nil",
+   "reason": "bisectLengths l ≠ [] when l sums to 1 (the sum would be 0), proved twice: in cutsOfLengths_subset_bisectLengths and exists_bisect_reply",
+   "statement": "lemma bisectLengths_ne_nil (l : List ℝ) (hsum : l.sum = 1) : bisectLengths l ≠ []"
+  },
+  {
+   "group": 10,
+   "kind": "sequence",
+   "instances": [
+    "Imo2026P3.firstPlayerShare_congr",
+    "Imo2026P3.firstPlayerShare_congr"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call (List.pairwise_mergeSort')"
+  }
+ ]
+}

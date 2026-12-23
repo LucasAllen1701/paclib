@@ -1,0 +1,187 @@
+--- a/Compfiles/Imo2014P6.lean
++++ b/Compfiles/Imo2014P6.lean
+@@ -104,29 +104,20 @@
+ 
+ namespace Line
+ 
+-lemma val_interPt_left {ℓ m : Line} (h : ℓ.det m ≠ 0) : ℓ.val (ℓ.interPt m) = 0 := by
+-  have key : ℓ.a * (ℓ.b * m.c - m.b * ℓ.c) + ℓ.b * (m.a * ℓ.c - ℓ.a * m.c) + ℓ.c * ℓ.det m = 0 := by
+-    simp only [det]
+-    ring
+-  have e2 : ℓ.val (ℓ.interPt m) * ℓ.det m = 0 := by
++lemma val_interPt_of {ℓ m n : Line} (h : ℓ.det m ≠ 0)
++    (key : n.a * (ℓ.b * m.c - m.b * ℓ.c) + n.b * (m.a * ℓ.c - ℓ.a * m.c) + n.c * ℓ.det m = 0) :
++    n.val (ℓ.interPt m) = 0 := by
++  have e2 : n.val (ℓ.interPt m) * ℓ.det m = 0 := by
+     simp only [val, interPt]
+     rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+     exact key
+-  show ℓ.val (ℓ.interPt m) = 0
+-  show ℓ.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
+ 
++lemma val_interPt_left {ℓ m : Line} (h : ℓ.det m ≠ 0) : ℓ.val (ℓ.interPt m) = 0 := by
++  exact val_interPt_of h (by simp only [det]; ring)
++
+ lemma val_interPt_right {ℓ m : Line} (h : ℓ.det m ≠ 0) : m.val (ℓ.interPt m) = 0 := by
+-  have key : m.a * (ℓ.b * m.c - m.b * ℓ.c) + m.b * (m.a * ℓ.c - ℓ.a * m.c) + m.c * ℓ.det m = 0 := by
+-    simp only [det]
+-    ring
+-  have e2 : m.val (ℓ.interPt m) * ℓ.det m = 0 := by
+-    simp only [val, interPt]
+-    rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+-    exact key
+-  show m.val (ℓ.interPt m) = 0
+-  show m.val (ℓ.interPt m) = 0
+-  exact (mul_eq_zero_iff_right h).mp e2
++  exact val_interPt_of h (by simp only [det]; ring)
+ 
+ lemma eq_interPt {ℓ m : Line} (h : ℓ.det m ≠ 0) {p : ℝ × ℝ}
+     (h₁ : ℓ.val p = 0) (h₂ : m.val p = 0) : p = ℓ.interPt m := by
+@@ -1067,28 +1058,27 @@
+   · exact s
+   · exact Line.val_param _ _
+ 
++lemma exists_line_at_of_cross {L : Finset Line} (E : EdgeCtx L) {m : Line} {T : ℝ}
++    (hm : m ∈ L) (hne : m ≠ E.ℓ) (hmt : E.ℓ.crossT m = T) :
++    ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param T) = 0 := by
++  refine ⟨m, hm, hne, ?_⟩
++  rw [← hmt]
++  exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ hm (Ne.symm hne))
++
+ /-- At the upper endpoint, some other line of the arrangement passes:
+ the line realizing the upper bound. -/
+ lemma exists_line_at_Tmax {L : Finset Line} (E : EdgeCtx L) :
+     ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0 := by
+   obtain ⟨m, hm, hmt⟩ := E.exists_upp_cross
+   have h1 := mem_upps.mp hm
+-  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0
+-  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmax) = 0
+-  refine ⟨m, h1.1, h1.2.1, ?_⟩
+-  rw [← hmt]
+-  exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
++  exact E.exists_line_at_of_cross h1.1 h1.2.1 hmt
+ 
+ /-- At the lower endpoint, some other line of the arrangement passes. -/
+ lemma exists_line_at_Tmin {L : Finset Line} (E : EdgeCtx L) :
+     ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0 := by
+   obtain ⟨m, hm, hmt⟩ := E.exists_low_cross
+   have h1 := mem_lows.mp hm
+-  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0
+-  show ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param E.Tmin) = 0
+-  refine ⟨m, h1.1, h1.2.1, ?_⟩
+-  rw [← hmt]
+-  exact Line.val_param_crossT (GP.det_ne E.hGP E.hℓ h1.1 (Ne.symm h1.2.1))
++  exact E.exists_line_at_of_cross h1.1 h1.2.1 hmt
+ 
+ /-- At most one other line passes through an endpoint (general position). -/
+ lemma eq_of_val_at_param {L : Finset Line} (E : EdgeCtx L) {m n : Line} (hm : m ∈ L)
+@@ -1147,14 +1137,15 @@
+ noncomputable def r (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : ℝ × ℝ :=
+   ℓ.param (W.rT hGP hℓL)
+ 
++lemma ite_mem_Icc (E : EdgeCtx L) (c : Bool) :
++    (if c then E.Tmax else E.Tmin) ∈ Set.Icc E.Tmin E.Tmax := by
++  split
++  · exact Set.right_mem_Icc.mpr E.Tmin_le_Tmax
++  · exact Set.left_mem_Icc.mpr E.Tmin_le_Tmax
++
+ lemma rT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax := by
+-  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
+-  show W.rT hGP hℓL ∈ Set.Icc (W.ectx hGP hℓL).Tmin (W.ectx hGP hℓL).Tmax
+-  rw [rT]
+-  split
+-  · exact Set.right_mem_Icc.mpr (W.ectx hGP hℓL).Tmin_le_Tmax
+-  · exact Set.left_mem_Icc.mpr (W.ectx hGP hℓL).Tmin_le_Tmax
++  exact ite_mem_Icc (W.ectx hGP hℓL) (W.σ ℓ)
+ 
+ lemma r_mem_closure (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.r hGP hℓL ∈ closure (Cell L W.σ) ∩ ℓ.set :=
+@@ -1169,15 +1160,16 @@
+   · exact h.2 rfl
+   · exact h.1 rfl
+ 
++lemma exists_line_at_ite (E : EdgeCtx L) (c : Bool) :
++    ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param (if c then E.Tmax else E.Tmin)) = 0 := by
++  split
++  · exact E.exists_line_at_Tmax
++  · exact E.exists_line_at_Tmin
++
+ /-- The other line through `r` exists. -/
+ lemma exists_g1 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0 := by
+-  show ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0
+-  show ∃ g ∈ L, g ≠ ℓ ∧ g.val (W.r hGP hℓL) = 0
+-  rw [r, rT]
+-  split
+-  · exact (W.ectx hGP hℓL).exists_line_at_Tmax
+-  · exact (W.ectx hGP hℓL).exists_line_at_Tmin
++  exact exists_line_at_ite (W.ectx hGP hℓL) (W.σ ℓ)
+ 
+ /-- The other line through `r` is unique. -/
+ lemma g1_unique (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) {g g' : Line}
+@@ -1220,13 +1212,15 @@
+ @[simp] lemma g1ctx_ℓ (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     (W.g1ctx hGP hℓL).ℓ = W.g1 hGP hℓL := rfl
+ 
++lemma mem_B_of_mem_closure {g : Line} (hg : g ∈ L) {p : ℝ × ℝ}
++    (hp : p ∈ closure (Cell L W.σ) ∩ g.set) (hne : g ≠ ℓ) : g ∈ B := by
++  have h := W.hbd g hg ⟨p, hp⟩
++  rcases Finset.mem_insert.mp h with h1 | h2
++  · exact absurd h1 hne
++  · exact h2
++
+ lemma g1_blue (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g1 hGP hℓL ∈ B := by
+-  have h := W.hbd (W.g1 hGP hℓL) (W.g1_mem hGP hℓL) ⟨W.r hGP hℓL, W.r_mem_g1 hGP hℓL⟩
+-  show W.g1 hGP hℓL ∈ B
+-  show W.g1 hGP hℓL ∈ B
+-  rcases Finset.mem_insert.mp h with h1 | h2
+-  · exact absurd h1 (W.g1_ne hGP hℓL)
+-  · exact h2
++  exact W.mem_B_of_mem_closure (W.g1_mem hGP hℓL) (W.r_mem_g1 hGP hℓL) (W.g1_ne hGP hℓL)
+ 
+ /-- The parameter of `r` in the parametrization of `g₁`. -/
+ lemma exists_s_r (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+@@ -1404,12 +1398,7 @@
+ 
+ lemma bT_mem_Icc (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax := by
+-  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+-  show W.bT hGP hℓL ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax
+-  rw [bT]
+-  split
+-  · exact Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax
+-  · exact Set.left_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax
++  exact ite_mem_Icc (W.g1ctx hGP hℓL) (W.σ (W.g1 hGP hℓL))
+ 
+ lemma b_mem_closure (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.b hGP hℓL ∈ closure (Cell L W.σ) ∩ (W.g1 hGP hℓL).set :=
+@@ -1493,12 +1482,7 @@
+ /-- The other line through `b` exists. -/
+ lemma exists_g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0 := by
+-  show ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0
+-  show ∃ g ∈ L, g ≠ W.g1 hGP hℓL ∧ g.val (W.b hGP hℓL) = 0
+-  rw [b, bT]
+-  split
+-  · exact (W.g1ctx hGP hℓL).exists_line_at_Tmax
+-  · exact (W.g1ctx hGP hℓL).exists_line_at_Tmin
++  exact exists_line_at_ite (W.g1ctx hGP hℓL) (W.σ (W.g1 hGP hℓL))
+ 
+ /-- The other line through `b` (another blue line). -/
+ noncomputable def g2 (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : Line :=
+@@ -1542,12 +1526,7 @@
+   ⟨(W.b_mem_closure hGP hℓL).1, W.g2_val_b hGP hℓL⟩
+ 
+ lemma g2_blue (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g2 hGP hℓL ∈ B := by
+-  have h := W.hbd (W.g2 hGP hℓL) (W.g2_mem hGP hℓL) ⟨W.b hGP hℓL, W.b_mem_g2 hGP hℓL⟩
+-  show W.g2 hGP hℓL ∈ B
+-  show W.g2 hGP hℓL ∈ B
+-  rcases Finset.mem_insert.mp h with h1 | h2
+-  · exact absurd h1 (W.g2_ne_red hGP hℓL)
+-  · exact h2
++  exact W.mem_B_of_mem_closure (W.g2_mem hGP hℓL) (W.b_mem_g2 hGP hℓL) (W.g2_ne_red hGP hℓL)
+ 
+ /-- The two blue lines through `b` are exactly `g₁` and `g₂`. -/
+ lemma eq_of_val_b_eq_zero (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) {m : Line}

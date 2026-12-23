@@ -1,0 +1,16 @@
+{
+ "module": "Archive.Imo.Imo2013Q5",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2013Q5.le_of_all_pow_lt_succ",
+    "Imo2013Q5.le_of_all_pow_lt_succ'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the primed version is proved from the unprimed one"
+  }
+ ]
+}

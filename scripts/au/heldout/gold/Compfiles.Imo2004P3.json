@@ -1,0 +1,163 @@
+{
+ "module": "Compfiles.Imo2004P3",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.lo_translate",
+    "Imo2004P3.hole_translate",
+    "Imo2004P3.hole_image"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "hole_translate and hole_image are proved from lo_translate"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.three_dvd_of_tileable",
+    "Imo2004P3.four_dvd_of_tileable"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the 3 and 4 divisibility proofs share nothing"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.rect_filter_snd_card",
+    "Imo2004P3.rect_filter_fst_card"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "the row and column counts are related by swapping coordinates; one statement needs the transposition. The shared step is an identical injectivity fact for the cast ℕ × ℕ → ℤ × ℤ, plumbing"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.tileable_mul_rows",
+    "Imo2004P3.tileable_mul_cols"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "rows and columns use different lemmas (rect_add_rows/cols, rect_zero_left/right); one statement needs them as hypotheses or a transposition"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.hole_not_mem",
+    "Imo2004P3.hole_not_mem_of_hook"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "hole_not_mem is decide; the hook version is its own proof from it"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.shape_nonempty",
+    "Imo2004P3.isHook_nonempty"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "isHook_nonempty is proved from shape_nonempty"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.card_hook",
+    "Imo2004P3.hole_shape"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "decide"
+  },
+  {
+   "group": 7,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.shape_bounds",
+    "Imo2004P3.tile_bounds"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "decide"
+  },
+  {
+   "group": 8,
+   "kind": "family",
+   "instances": [
+    "Imo2004P3.hook_row3",
+    "Imo2004P3.hook_col3"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "decide"
+  },
+  {
+   "group": 9,
+   "kind": "sequence",
+   "instances": [
+    "Imo2004P3.tileable_of_conditions",
+    "Imo2004P3.tileable_of_conditions",
+    "Imo2004P3.tileable_of_conditions"
+   ],
+   "verdict": "merge",
+   "lemma": "tileable_four_mul_three_mul",
+   "reason": "three cases of tileable_of_conditions prove that a 4p × 3l rectangle is tileable the same way",
+   "statement": "lemma tileable_four_mul_three_mul (p l : ℕ) : Tileable (rect (4 * p) (3 * l))"
+  },
+  {
+   "group": 10,
+   "kind": "sequence",
+   "instances": [
+    "Imo2004P3.imo2004_p3",
+    "Imo2004P3.imo2004_p3"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each case is one call of not_tileable_of_n_le_two, once through a transposition"
+  },
+  {
+   "group": 11,
+   "kind": "sequence",
+   "instances": [
+    "Imo2004P3.pair_general",
+    "Imo2004P3.pair_general"
+   ],
+   "verdict": "merge",
+   "lemma": "image_add_eq_image_sub_add",
+   "reason": "four proofs that translating by t equals translating by t - t₁ and then t₁, in pair_general",
+   "statement": "lemma image_add_eq_image_sub_add (σ : Finset (ℤ × ℤ)) (t t₁ : ℤ × ℤ) : σ.image (· + t) = (σ.image (· + (t - t₁))).image (· + t₁)"
+  },
+  {
+   "group": 12,
+   "kind": "sequence",
+   "instances": [
+    "Imo2004P3.rect_add_rows_disjoint",
+    "Imo2004P3.rect_add_cols_disjoint"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "the opening of the row and column disjointness proofs, which differ in the coordinate"
+  },
+  {
+   "group": 13,
+   "kind": "sequence",
+   "instances": [
+    "Imo2004P3.imo2004_p3",
+    "Imo2004P3.imo2004_p3"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "as group 10"
+  }
+ ]
+}

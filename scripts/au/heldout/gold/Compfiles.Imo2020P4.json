@@ -1,0 +1,153 @@
+{
+ "module": "Compfiles.Imo2020P4",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2020P4.Company.low_le_of_mem_path",
+    "Imo2020P4.Company.le_high_of_mem_path"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "low_le_of_mem_path and le_high_of_mem_path are mirror images (min/max, getVert_zero/getVert_length, start/finish, injective_start/injective_finish); a merge needs an order-dual or a parameter for the direction"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2020P4.cast_modNat_eq_of_linked_constructCompanyA",
+    "Imo2020P4.cast_divNat_eq_of_linked_constructCompanyB"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.rel_of_linked",
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity (this group: the A and B members)",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2020P4.aux_A",
+    "Imo2020P4.aux_B"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one rw each"
+  },
+  {
+   "group": 3,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.graph_isAcyclic",
+    "Imo2020P4.Company.low_le_of_mem_path",
+    "Imo2020P4.Company.le_high_of_mem_path"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.false_of_min_neighbors",
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
+  },
+  {
+   "group": 4,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.linked_of_graph_reachable",
+    "Imo2020P4.Company.lt_of_linked",
+    "Imo2020P4.cast_modNat_eq_of_linked_constructCompanyA",
+    "Imo2020P4.cast_divNat_eq_of_linked_constructCompanyB"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.rel_of_linked",
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity; the occurrence in linked_of_graph_reachable builds a linkage instead and stays",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
+  },
+  {
+   "group": 5,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.graph_isAcyclic",
+    "Imo2020P4.Company.low_le_of_mem_path",
+    "Imo2020P4.Company.le_high_of_mem_path"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.false_of_min_neighbors",
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
+  },
+  {
+   "group": 6,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.graph_isAcyclic",
+    "Imo2020P4.Company.low_le_of_mem_path",
+    "Imo2020P4.Company.le_high_of_mem_path"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.false_of_min_neighbors",
+   "reason": "graph_isAcyclic and low_le_of_mem_path repeat one argument: the minimum vertex v' of a walk cannot have two distinct neighbours on it, since each would be the start of a car finishing at v' and starts are injective. le_high_of_mem_path is the mirror image (maximum, finish, injective_finish) and stays as is",
+   "statement": "lemma Company.false_of_min_neighbors {n k : ℕ} {c : Company n k} {u w : Fin (n ^ 2)} {p : c.graph.Walk u w} {v' x y : Fin (n ^ 2)} (h''v' : ∀ b ∈ p.support, v' ≤ b) (hxy : x ≠ y) (hv'xy : p.toSubgraph.neighborSet v' = {x, y}) : False"
+  },
+  {
+   "group": 7,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.lt_of_linked",
+    "Imo2020P4.cast_modNat_eq_of_linked_constructCompanyA",
+    "Imo2020P4.cast_divNat_eq_of_linked_constructCompanyB"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.rel_of_linked",
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
+  },
+  {
+   "group": 8,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.lt_of_linked",
+    "Imo2020P4.cast_modNat_eq_of_linked_constructCompanyA",
+    "Imo2020P4.cast_divNat_eq_of_linked_constructCompanyB"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.rel_of_linked",
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
+  },
+  {
+   "group": 9,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.Company.lt_of_linked",
+    "Imo2020P4.cast_modNat_eq_of_linked_constructCompanyA",
+    "Imo2020P4.cast_divNat_eq_of_linked_constructCompanyB"
+   ],
+   "verdict": "merge",
+   "lemma": "Company.rel_of_linked",
+   "reason": "the same induction over the cars of a linkage proves l < h (lt_of_linked), equal modNat (company A) and equal divNat (company B); merged into rel_of_linked for any relation R that holds along each car and is transitive. Each instance passes R, its per-car fact and transitivity",
+   "statement": "lemma Company.rel_of_linked {n k : ℕ} {c : Company n k} (R : Fin (n ^ 2) → Fin (n ^ 2) → Prop) (hcar : ∀ i, R (c.cars i).start (c.cars i).finish) (htrans : ∀ a b d, R a b → R b d → R a d) {l h : Fin (n ^ 2)} (hlh : c.linked l h) : R l h"
+  },
+  {
+   "group": 10,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.imo2020_p4",
+    "Imo2020P4.imo2020_p4"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "the x < y and y < x cases each apply linked_of_graph_reachable twice (one call each)"
+  },
+  {
+   "group": 11,
+   "kind": "sequence",
+   "instances": [
+    "Imo2020P4.imo2020_p4",
+    "Imo2020P4.imo2020_p4"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "the same one call for companies A and B"
+  }
+ ]
+}

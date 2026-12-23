@@ -1,0 +1,61 @@
+{
+ "module": "Archive.Robbins",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "RobbinsAlgebra.add_neg_self",
+    "RobbinsAlgebra.add_zero",
+    "RobbinsAlgebra.add_self"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "add_neg_self is one term, add_zero a long derivation, add_self a short rewrite"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "RobbinsAlgebra.mann_37",
+    "RobbinsAlgebra.mann_38"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "mann_38 is proved from mann_37"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "RobbinsAlgebra.mann_44",
+    "RobbinsAlgebra.mann_45"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "mann_45 is mann_44 at -a only up to - -a = a, which the file proves later (neg_neg)"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "RobbinsAlgebra.huntington",
+    "RobbinsAlgebra.min_add_left"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "min_add_left is proved from huntington"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "RobbinsAlgebra.neg_zero",
+    "RobbinsAlgebra.neg_one"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one term each"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+--- a/Compfiles/Imo2019P2.lean
++++ b/Compfiles/Imo2019P2.lean
+@@ -317,6 +317,12 @@
+ 
+ variable [hd2 : Fact (finrank ℝ V = 2)]
+ 
++theorem not_collinear_of_two_zsmul_oangle_eq_CBA [Module.Oriented ℝ V (Fin 2)] {X Y : Pt}
++    (h : (2 : ℤ) • ∡ cfg.C X Y = (2 : ℤ) • ∡ cfg.C cfg.B cfg.A) :
++    ¬Collinear ℝ ({cfg.C, X, Y} : Set Pt) := by
++  rw [collinear_iff_of_two_zsmul_oangle_eq h, Set.pair_comm, Set.insert_comm, Set.pair_comm]
++  exact cfg.not_collinear_ABC
++
+ theorem A₁_ne_B : cfg.A₁ ≠ cfg.B := by
+   intro h
+   have hwbtw := cfg.wbtw_A_P_A₁
+@@ -334,9 +340,8 @@
+     exact right_mem_affineSpan_pair _ _ _
+   have ha : (2 : ℤ) • ∡ cfg.C cfg.B cfg.Q = (2 : ℤ) • ∡ cfg.C cfg.Q₁ cfg.Q := by
+     rw [oangle_CQ₁Q_eq_oangle_CBA, haQ]
+-  have hn : ¬Collinear ℝ ({cfg.C, cfg.B, cfg.Q} : Set Pt) := by
+-    rw [collinear_iff_of_two_zsmul_oangle_eq haQ, Set.pair_comm, Set.insert_comm, Set.pair_comm]
+-    exact cfg.not_collinear_ABC
++  have hn : ¬Collinear ℝ ({cfg.C, cfg.B, cfg.Q} : Set Pt) :=
++    cfg.not_collinear_of_two_zsmul_oangle_eq_CBA haQ
+   have hc := cospherical_of_two_zsmul_oangle_eq_of_not_collinear ha hn
+   have hBQ₁ : cfg.B ≠ cfg.Q₁ := by rw [← h]; exact cfg.sbtw_Q_A₁_Q₁.ne_right
+   have hBQ₁Q : AffineIndependent ℝ ![cfg.B, cfg.Q₁, cfg.Q] :=
+@@ -372,31 +377,20 @@
+ theorem A₂_ne_P : cfg.A₂ ≠ cfg.P :=
+   (cfg.sbtw_A_A₁_A₂.trans_wbtw_left_ne cfg.wbtw_A_P_A₁).symm
+ 
++theorem A₂_ne_of_mem {X Y : Pt} (hY : Y ∈ line[ℝ, X, cfg.A₁])
++    (hsub : ({cfg.A, cfg.B, cfg.C} : Set Pt) ⊆ {cfg.A, Y, X, cfg.A₁}) : cfg.A₂ ≠ X := by
++  intro h
++  have h₁ : Sbtw ℝ cfg.A cfg.A₁ X := by
++    rw [← h]
++    exact cfg.sbtw_A_A₁_A₂
++  exact cfg.not_collinear_ABC
++    ((collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan hY).subset hsub)
++
+ theorem A₂_ne_B : cfg.A₂ ≠ cfg.B := by
+-  intro h
+-  have h₁ := cfg.sbtw_A_A₁_A₂
+-  have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.B := by
+-    rwa [h] at h₁
+-  have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.B → Collinear ℝ {cfg.A, cfg.C, cfg.B, cfg.A₁} := by
+-    intro h₁
+-    exact collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
+-        cfg.sbtw_B_A₁_C.right_mem_affineSpan
+-  show False
+-  show False
+-  exact cfg.not_collinear_ABC ((hc_1 h₁').subset (by simp [Set.insert_subset_iff]))
++  exact cfg.A₂_ne_of_mem cfg.sbtw_B_A₁_C.right_mem_affineSpan (by simp [Set.insert_subset_iff])
+ 
+ theorem A₂_ne_C : cfg.A₂ ≠ cfg.C := by
+-  intro h
+-  have h₁ := cfg.sbtw_A_A₁_A₂
+-  have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.C := by
+-    rwa [h] at h₁
+-  have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.C → Collinear ℝ {cfg.A, cfg.B, cfg.C, cfg.A₁} := by
+-    intro h₁
+-    exact collinear_insert_insert_of_mem_affineSpan_pair h₁.left_mem_affineSpan
+-        cfg.sbtw_B_A₁_C.left_mem_affineSpan
+-  show False
+-  show False
+-  exact cfg.not_collinear_ABC ((hc_1 h₁').subset (by simp [Set.insert_subset_iff]))
++  exact cfg.A₂_ne_of_mem cfg.sbtw_B_A₁_C.left_mem_affineSpan (by simp [Set.insert_subset_iff])
+ 
+ theorem B₂_ne_B : cfg.B₂ ≠ cfg.B := by
+                                        show cfg.B₂ ≠ cfg.B
+@@ -574,11 +568,7 @@
+ 
+ theorem not_collinear_CA₂A₁ : ¬Collinear ℝ ({cfg.C, cfg.A₂, cfg.A₁} : Set Pt) := by
+   have := someOrientation V
+-  show ¬Collinear ℝ {cfg.C, cfg.A₂, cfg.A₁}
+-  show ¬Collinear ℝ {cfg.C, cfg.A₂, cfg.A₁}
+-  rw [collinear_iff_of_two_zsmul_oangle_eq cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA,
+-    Set.pair_comm, Set.insert_comm, Set.pair_comm]
+-  exact cfg.not_collinear_ABC
++  exact cfg.not_collinear_of_two_zsmul_oangle_eq_CBA cfg.two_zsmul_oangle_CA₂A₁_eq_two_zsmul_oangle_CBA
+ 
+ theorem cospherical_A₁Q₁CA₂ : Cospherical ({cfg.A₁, cfg.Q₁, cfg.C, cfg.A₂} : Set Pt) :=
+   have := someOrientation V

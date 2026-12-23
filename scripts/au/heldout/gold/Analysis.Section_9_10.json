@@ -1,0 +1,27 @@
+{
+ "module": "Analysis.Section_9_10",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Chapter9.BddAbove.unbounded_iff'",
+    "Chapter9.BddBelow.unbounded_iff'"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "the sSup and sInf versions have different proofs (erw and simp, different second halves)"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Chapter9.BddAbove.unbounded_iff",
+    "Chapter9.BddBelow.unbounded_iff"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each is one simp call"
+  }
+ ]
+}

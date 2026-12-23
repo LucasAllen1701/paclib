@@ -1,0 +1,208 @@
+{
+ "module": "Compfiles.Imo2014P6",
+ "groups": [
+  {
+   "group": 0,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.g1_ne",
+    "Imo2014P6.Witness.b_ne_r",
+    "Imo2014P6.Witness.g2_ne_g1",
+    "Imo2014P6.Witness.g2_ne_red",
+    "Imo2014P6.Witness.s_r_ne_s_b"
+   ],
+   "verdict": "no shared argument",
+   "lemma": null,
+   "reason": "g1_ne and g2_ne_g1 are one call (choose_spec); b_ne_r, g2_ne_red and s_r_ne_s_b are different arguments"
+  },
+  {
+   "group": 1,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.g1_mem",
+    "Imo2014P6.Witness.g1_blue",
+    "Imo2014P6.Witness.g2_mem",
+    "Imo2014P6.Witness.g2_blue"
+   ],
+   "verdict": "merge",
+   "lemma": "Witness.mem_B_of_mem_closure",
+   "reason": "g1_blue and g2_blue: a line of L other than ℓ meeting the closure of the cell is blue (hbd, then rule out ℓ); g1_mem and g2_mem are one call each",
+   "statement": "lemma mem_B_of_mem_closure {g : Line} (hg : g ∈ L) {p : ℝ × ℝ} (hp : p ∈ closure (Cell L W.σ) ∩ g.set) (hne : g ≠ ℓ) : g ∈ B"
+  },
+  {
+   "group": 2,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.r_mem_closure",
+    "Imo2014P6.Witness.r_mem_g1",
+    "Imo2014P6.Witness.b_mem_closure",
+    "Imo2014P6.Witness.b_mem_g2"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "each member is one call or an anonymous constructor"
+  },
+  {
+   "group": 3,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.ectx_σ",
+    "Imo2014P6.Witness.g1ctx_σ",
+    "Imo2014P6.Witness.g2ctx_σ",
+    "Imo2014P6.Witness.ectx_ℓ"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "rfl"
+  },
+  {
+   "group": 4,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Line.val_interPt_left",
+    "Imo2014P6.Line.val_interPt_right",
+    "Imo2014P6.Line.val_param_crossT"
+   ],
+   "verdict": "merge",
+   "lemma": "Line.val_interPt_of",
+   "reason": "val_interPt_left and val_interPt_right: the intersection point lies on a line n when n.a, n.b, n.c satisfy the ring identity; each instance passes its identity by (by simp only [det]; ring). val_param_crossT is one rw",
+   "statement": "lemma val_interPt_of {ℓ m n : Line} (h : ℓ.det m ≠ 0) (key : n.a * (ℓ.b * m.c - m.b * ℓ.c) + n.b * (m.a * ℓ.c - ℓ.a * m.c) + n.c * ℓ.det m = 0) : n.val (ℓ.interPt m) = 0"
+  },
+  {
+   "group": 5,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.s_bT",
+    "Imo2014P6.Witness.g1ctx_ℓ",
+    "Imo2014P6.Witness.g2ctx_ℓ"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "rfl"
+  },
+  {
+   "group": 6,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.EdgeCtx.upps_nonempty",
+    "Imo2014P6.EdgeCtx.lows_nonempty"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "upps_nonempty and lows_nonempty are mirror images (upper/lower bound, + and −, le_abs_self/neg_abs_le)"
+  },
+  {
+   "group": 7,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.EdgeCtx.exists_low_cross",
+    "Imo2014P6.EdgeCtx.exists_upp_cross"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "exists_low_cross and exists_upp_cross are mirror images (max'/min')"
+  },
+  {
+   "group": 8,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.EdgeCtx.exists_line_at_Tmax",
+    "Imo2014P6.EdgeCtx.exists_line_at_Tmin"
+   ],
+   "verdict": "merge",
+   "lemma": "EdgeCtx.exists_line_at_of_cross",
+   "reason": "exists_line_at_Tmax and exists_line_at_Tmin: the line crossing ℓ at parameter T passes through ℓ.param T (val_param_crossT with general position); each instance passes the line found by exists_upp_cross or exists_low_cross",
+   "statement": "lemma exists_line_at_of_cross {L : Finset Line} (E : EdgeCtx L) {m : Line} {T : ℝ} (hm : m ∈ L) (hne : m ≠ E.ℓ) (hmt : E.ℓ.crossT m = T) : ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param T) = 0"
+  },
+  {
+   "group": 9,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.rT_mem_Icc",
+    "Imo2014P6.Witness.bT_mem_Icc"
+   ],
+   "verdict": "merge",
+   "lemma": "Witness.ite_mem_Icc",
+   "reason": "rT_mem_Icc and bT_mem_Icc: the endpoint chosen by if c then Tmax else Tmin lies in [Tmin, Tmax] (split, two endpoint facts)",
+   "statement": "lemma ite_mem_Icc (E : EdgeCtx L) (c : Bool) : (if c then E.Tmax else E.Tmin) ∈ Set.Icc E.Tmin E.Tmax"
+  },
+  {
+   "group": 10,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.abs_fst_sub_le_dist",
+    "Imo2014P6.abs_snd_sub_le_dist"
+   ],
+   "verdict": "needs a new hypothesis",
+   "lemma": null,
+   "reason": "abs_fst_sub_le_dist and abs_snd_sub_le_dist differ in fst/snd and norm_fst_le/norm_snd_le"
+  },
+  {
+   "group": 11,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.exists_g1",
+    "Imo2014P6.Witness.exists_g2"
+   ],
+   "verdict": "merge",
+   "lemma": "Witness.exists_line_at_ite",
+   "reason": "exists_g1 and exists_g2: the endpoint chosen by if c then Tmax else Tmin has another line of L through it (split, exists_line_at_Tmax / Tmin)",
+   "statement": "lemma exists_line_at_ite (E : EdgeCtx L) (c : Bool) : ∃ m ∈ L, m ≠ E.ℓ ∧ m.val (E.ℓ.param (if c then E.Tmax else E.Tmin)) = 0"
+  },
+  {
+   "group": 12,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.g1_edge_uncut",
+    "Imo2014P6.Witness.g2_edge_uncut"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call each"
+  },
+  {
+   "group": 13,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.g1_val_r",
+    "Imo2014P6.Witness.g2_val_b"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call each (choose_spec)"
+  },
+  {
+   "group": 14,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.mem_lows",
+    "Imo2014P6.mem_upps"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one simp each"
+  },
+  {
+   "group": 15,
+   "kind": "family",
+   "instances": [
+    "Imo2014P6.Witness.r_eq_param_s_r",
+    "Imo2014P6.Witness.b_eq_param_s_b"
+   ],
+   "verdict": "shallow",
+   "lemma": null,
+   "reason": "one call / rfl"
+  },
+  {
+   "group": 16,
+   "kind": "sequence",
+   "instances": [
+    "Imo2014P6.Witness.r_eq_g1_param",
+    "Imo2014P6.Witness.r_eq_g1_param"
+   ],
+   "verdict": "plumbing",
+   "lemma": null,
+   "reason": "the same three-level mul_eq_zero case split in r_eq_g1_param, ruling out zero factors"
+  }
+ ]
+}

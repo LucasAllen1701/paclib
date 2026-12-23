@@ -1,0 +1,139 @@
+--- a/Analysis/Misc/erdos_707.lean
++++ b/Analysis/Misc/erdos_707.lean
+@@ -52,53 +52,39 @@
+ 
+ variable [Hypotheses]
+ 
++lemma mem_B_of_mem (n : ℕ) (hn : n ∈ ({1, 2, 4, 8} : Finset ℕ)) : (n : ZMod N) ∈ B := by
++  convert (embed ⟨n, hn⟩).property
++  simp [h_embed]
++
+ lemma h1 : 1 ∈ B := by
+-  show 1 ∈ B
+-  show 1 ∈ B
+-  convert (embed ⟨ 1, by grind ⟩).property
+-  simp [h_embed]
++  exact_mod_cast mem_B_of_mem 1 (by decide)
+ 
+ lemma h2 : 2 ∈ B := by
+-  show 2 ∈ B
+-  show 2 ∈ B
+-  convert (embed ⟨ 2, by grind ⟩).property
+-  simp [h_embed]
++  exact_mod_cast mem_B_of_mem 2 (by decide)
+ 
+ lemma h4 : 4 ∈ B := by
+-  show 4 ∈ B
+-  show 4 ∈ B
+-  convert (embed ⟨ 4, by grind ⟩).property
+-  simp [h_embed]
++  exact_mod_cast mem_B_of_mem 4 (by decide)
+ 
+ lemma h8 : 8 ∈ B := by
+-  show 8 ∈ B
+-  show 8 ∈ B
+-  convert (embed ⟨ 8, by grind ⟩).property
+-  simp [h_embed]
+-
+-lemma h2_ne_1: (2: ZMod N) ≠ (1: ZMod N) := by
+-  have : (embed ⟨ 2, by grind ⟩).val ≠ (embed ⟨ 1, by grind ⟩).val := by
++  exact_mod_cast mem_B_of_mem 8 (by decide)
++
++lemma cast_ne_of_mem (m n : ℕ) (hm : m ∈ ({1, 2, 4, 8} : Finset ℕ)) (hn : n ∈ ({1, 2, 4, 8} : Finset ℕ))
++    (h : m ≠ n) : (m : ZMod N) ≠ (n : ZMod N) := by
++  have : (embed ⟨m, hm⟩).val ≠ (embed ⟨n, hn⟩).val := by
+     rw [Subtype.coe_ne_coe]
+     by_contra!
+     replace := h_inj this
+     grind
+   convert this <;> simp [h_embed]
+ 
++lemma h2_ne_1: (2: ZMod N) ≠ (1: ZMod N) := by
++  exact_mod_cast cast_ne_of_mem 2 1 (by decide) (by decide) (by decide)
++
+ lemma h4_ne_1: (4: ZMod N) ≠ (1: ZMod N) := by
+-  have : (embed ⟨ 4, by grind ⟩).val ≠ (embed ⟨ 1, by grind ⟩).val := by
+-    rw [Subtype.coe_ne_coe]
+-    by_contra!
+-    replace := h_inj this
+-    grind
+-  convert this <;> simp [h_embed]
++  exact_mod_cast cast_ne_of_mem 4 1 (by decide) (by decide) (by decide)
+ 
+ lemma h4_ne_8: (4: ZMod N) ≠ (8: ZMod N) := by
+-  have : (embed ⟨ 4, by grind ⟩).val ≠ (embed ⟨ 8, by grind ⟩).val := by
+-    rw [Subtype.coe_ne_coe]
+-    by_contra!
+-    replace := h_inj this
+-    grind
+-  convert this <;> simp [h_embed]
++  exact_mod_cast cast_ne_of_mem 4 8 (by decide) (by decide) (by decide)
+ 
+ lemma hodd : Odd N := by
+   show Odd N
+@@ -385,53 +371,21 @@
+ 
+ lemma d_surjective : Function.Surjective d := Finite.surjective_of_injective d_injective
+ 
++lemma d1_eq_of {t a : ZMod N} (ht : t ∈ B) (ha : a ∈ B) (hne : a ≠ 1) (c : ZMod N)
++    (htc : t = 2 * c + 2) (hac : a - 1 = c) : d ⟨1, h1⟩ = ⟨t, ht⟩ := by
++  obtain ⟨x, hx⟩ := d_surjective ⟨t, ht⟩
++  have h : 2 * (b x).val = 2 * (x.val - 1) + t := by simpa [hx] using bd_ident x
++  have hb : (b x).val = x.val + c := mul_two_inj (by rw [h, htc]; ring)
++  have := (diff_uniq (a := ⟨a, ha⟩) (b := ⟨1, h1⟩) (c := b x) (d := x)
++    (fun e => hne (congrArg Subtype.val e)) (by show a - 1 = (b x).val - x.val; rw [hb, ← hac]; ring)).2
++  rw [← this] at hx
++  exact hx
++
+ lemma d1_eq_4 : d ⟨ 1, h1 ⟩ = ⟨ 4, h4 ⟩ := by
+-  obtain ⟨ x, hx ⟩ := d_surjective ⟨ 4, h4 ⟩
+-  have := bd_ident x
+-  have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 := by
+-    simpa [hx] using this
+-  have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 1) := by
+-    intro this
+-    grind
+-  have this_2 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 1) → (b x).val = x.val + OfNat.ofNat 1 := by
+-    intro this
+-    exact mul_two_inj this
+-  have s : (⟨2, h2⟩ : ↥B) ≠ ⟨1, h1⟩ := by
+-    simp
+-    convert h2_ne_1
+-  have s_1 : (b x).val = x.val + OfNat.ofNat 1 → d ⟨OfNat.ofNat 1, h1⟩ = ⟨OfNat.ofNat 4, h4⟩ := by
+-    intro this
+-    convert hx
+-    convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 2, h2 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
+-    . exact s
+-    grind
+-  show d ⟨1, h1⟩ = ⟨4, h4⟩
+-  show d ⟨1, h1⟩ = ⟨4, h4⟩
+-  exact (s_1 (this_2 (this_1 this')))
++  exact d1_eq_of h4 h2 h2_ne_1 1 (by norm_num) (by norm_num)
+ 
+ lemma d1_eq_8 : d ⟨ 1, h1 ⟩ = ⟨ 8, h8 ⟩ := by
+-  obtain ⟨ x, hx ⟩ := d_surjective ⟨ 8, h8 ⟩
+-  have := bd_ident x
+-  have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 := by
+-    simpa [hx] using this
+-  have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 3) := by
+-    intro this
+-    grind
+-  have this_2 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 3) → (b x).val = x.val + OfNat.ofNat 3 := by
+-    intro this
+-    exact mul_two_inj this
+-  have s : (⟨4, h4⟩ : ↥B) ≠ ⟨1, h1⟩ := by
+-    simp
+-    convert h4_ne_1
+-  have s_1 : (b x).val = x.val + OfNat.ofNat 3 → d ⟨OfNat.ofNat 1, h1⟩ = ⟨OfNat.ofNat 8, h8⟩ := by
+-    intro this
+-    convert hx
+-    convert congrArg Subtype.val (diff_uniq ?_ ?_ (a := ⟨ 4, h4 ⟩) (b := ⟨ 1, h1 ⟩) (c := b x) (d := x)).2
+-    . exact s
+-    grind
+-  show d ⟨1, h1⟩ = ⟨8, h8⟩
+-  show d ⟨1, h1⟩ = ⟨8, h8⟩
+-  exact (s_1 (this_2 (this_1 this')))
++  exact d1_eq_of h8 h4 h4_ne_1 3 (by norm_num) (by norm_num)
+ 
+ lemma contradiction : False := by
+   have := d1_eq_8
