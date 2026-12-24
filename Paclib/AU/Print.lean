@@ -57,13 +57,37 @@ def hasAux (t : String) : Bool :=
   ["._proof_", "._simp_", "._auxLemma", "._unary", "_private.", "._closed", "✝", "_hyg"].any
     (fun a => (t.splitOn a).length > 1)
 
+/-- Auxiliary proof constants (`winningStrategy_play_one._proof_1`) replaced by `rep`: a proof
+elaborates back to any proof of the same statement. -/
+def replaceAuxProofs (t rep : String) : String := Id.run do
+  let parts := t.splitOn "._proof_"
+  if parts.length ≤ 1 then return t
+  let idChar (c : Char) : Bool := c.isAlphanum || c == '_' || c == '.' || c == '\'' ||
+    (c.toNat > 127 && !(" ()[]{}⟨⟩,".toList.contains c))
+  let mut out := ""
+  let mut i := 0
+  for p in parts do
+    let mut cur := p
+    if i > 0 then
+      -- drop the digits of the suffix
+      cur := String.ofList (cur.toList.dropWhile Char.isDigit)
+    if i + 1 < parts.length then
+      -- drop the identifier before `._proof_`
+      let cs := cur.toList.reverse
+      let kept := (cs.dropWhile idChar).reverse
+      out := out ++ String.ofList kept ++ rep
+    else
+      out := out ++ cur
+    i := i + 1
+  return out
+
 /-- Source text for `e` in the current local context that elaborates back to it, trying the
 printing options of `Census.ppPaste` in turn. -/
 def ppSrc (e : Expr) (asType : Bool := false) (maxLen : Nat := 1500) (proofsShown := false) :
     MetaM (Option String) := do
   let e ← instantiateMVars e
   if e.hasMVar || ProofAU.esize e 3001 > 3000 then return none
-  let big := ProofAU.esize e 1001 > 1000
+  let big := ProofAU.esize e 2501 > 2500
   let render (f : Options → Options) : MetaM (Option String) := do
     try
       let full ← withOptions (fun o => f (o.setBool `pp.proofs true)) do
@@ -73,9 +97,13 @@ def ppSrc (e : Expr) (asType : Bool := false) (maxLen : Nat := 1500) (proofsShow
       -- a proof is printed whole: any proof elaborates back to an elided one
       let t := if proofsShown then full
         else if !hasAux full && full.length ≤ el.length + 60 then full else el.replace "⋯" "(by grind)"
+      let t := replaceAuxProofs t "(by grind)"
       let t := " ".intercalate (t.splitOn "\n" |>.map (fun l => l.trimAscii.toString))
       return if hasAux t || t.length > maxLen then none else some t
     catch _ => return none
+  -- elided proofs that `grind` does not prove (`⟨↑(m r) - 1, ⋯⟩ : Fin (N + 1)`) are tried with
+  -- other closing tactics
+  let others : List String := ["(by omega)", "(by simp_all)", "(by first | omega | simp_all | grind)"]
   let opts : List (Options → Options) := [id,
     fun o => o.setBool `pp.coercions false,
     fun o => o.setBool `pp.funBinderTypes true,
@@ -89,6 +117,11 @@ def ppSrc (e : Expr) (asType : Bool := false) (maxLen : Nat := 1500) (proofsShow
       if tried.contains t then continue
       tried := tried.push t
       if ← elabsTo t e asType then return some t
+  for t in tried do
+    if (t.splitOn "(by grind)").length > 1 then
+      for o in others do
+        let t' := t.replace "(by grind)" o
+        if ← elabsTo t' e asType then return some t'
   return none
 
 /-- An argument in an application: parenthesised unless it is one token. -/

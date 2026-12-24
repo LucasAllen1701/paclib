@@ -127,7 +127,22 @@ def isShow (t : Syntax) : Bool :=
 def srcOf (d : DeclSrc) (t : Syntax) : Option (String × Nat) := do
   let p ← t.getPos?
   let e ← t.getTailPos?
-  return (String.Pos.Raw.extract d.src p e, (d.fileMap.toPosition p).column)
+  -- `exact v` made for a proof term (`bodyTacs'`): its `exact` has no source
+  let pre := if t.getKind == ``Parser.Tactic.exact && t.getNumArgs == 2 && t[0].isAtom &&
+      t[0].getPos? == t[1].getPos? then "exact " else ""
+  return (pre ++ String.Pos.Raw.extract d.src p e, (d.fileMap.toPosition p).column)
+
+/-- The proof's tactics; a proof term `v` is the one tactic `exact v` (A2: sibling theorems
+proved by terms are replayed too). -/
+def bodyTacs' (stx : Syntax) : Option (Array Syntax) :=
+  match bodyTacs stx with
+  | some ts => some ts
+  | none => do
+    let v ← findKind stx ``Parser.Command.declValSimple
+    let tm := v[1]
+    guard (tm.getPos?.isSome && tm.getKind != ``Parser.Term.byTactic)
+    -- the `exact` atom takes the term's position, so that the tactic has a source
+    return #[Syntax.node .none ``Parser.Tactic.exact #[Syntax.atom (SourceInfo.fromRef tm) "exact", tm]]
 
 def indentBy (n : Nat) : String := String.ofList (List.replicate n ' ')
 
@@ -509,13 +524,15 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     if t.isSort || (← isClass? t).isSome then return (← noCopy 14)
   let some n1 := (sigBinderNames d1.stx).bind (numSigBinders c1.type) | return (← noCopy 1)
   let some n2 := (sigBinderNames d2.stx).bind (numSigBinders c2.type) | return (← noCopy 2)
-  let some tacs := bodyTacs d1.stx | return (← noCopy 3)
+  let some tacs := bodyTacs' d1.stx | return (← noCopy 3)
   let col0 := ((tacs[0]?).bind (srcOf d1 ·)).map (·.2) |>.getD 2
   forallBoundedTelescope g.concl n1 fun bs body => do
     if bs.size != n1 then return (← noCopy 16)
     -- the conclusion must not be a bare parameter
     if let .fvar f := (conclusion body).getAppFn then
-      if g.xs.any (·.fvarId! == f) then return (← noCopy 17)
+      if g.xs.any (·.fvarId! == f) then
+        trace s!"copy: the conclusion is a parameter: {← ppExpr body}"
+        return (← noCopy 17)
     -- each value with what replaces it: a closed value by its parameter; a value that is a
     -- function of the theorem's binders (`E i`) by the parameter applied to them; any other
     -- value under binders by matching its body
