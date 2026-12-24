@@ -1,0 +1,44 @@
+--- a/Compfiles/Imo1985P6.lean
++++ b/Compfiles/Imo1985P6.lean
+@@ -532,6 +532,15 @@
+   exact lt_trans hc₃ hy₂
+ 
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by aux_exists. -/
++theorem aux_exists_aux : ∀ (f : ℕ → NNReal → ℝ) (f₀ : ℕ → NNReal → NNReal), (∀ (n : ℕ) (x : NNReal), 0 < n → f n x = ↑(f₀ n x)) → ∀ (sn : Set ℕ) (fb : ↑sn → NNReal), (∀ (n : ↑sn), f₀ (↑n) (fb n) = 1 - 1 / ↑↑n) → ∀ (n : ℕ), 0 < n → ∀ (hn₁ : n ∈ sn), let nn := ⟨n, hn₁⟩; f n (fb nn) = 1 - 1 / ↑n := by
++  intro f f₀ hf₁ sn fb hfb₁ n hn₀ hn₁ nn
++  rw [hf₁ n _ hn₀, hfb₁ nn]
++  refine NNReal.coe_sub ?_
++  refine div_le_self ?_ ?_
++  · exact zero_le_one' NNReal
++  · exact Nat.one_le_cast.mpr hn₀
++
+ lemma aux_exists
+   (f : ℕ → NNReal → ℝ)
+   (h₂ : ∀ (n : ℕ) (x : NNReal), 0 < n ∧ 0 < x → 0 < f n x)
+@@ -577,11 +586,7 @@
+       · exact Real.toNNReal_pos.mpr ha₂
+       · let nn : ↑sn := ⟨n, hn₁⟩
+         have hn₂: f n (fb nn) = 1 - 1 / n := by
+-          rw [hf₁ n _ hn₀, hfb₁ nn]
+-          refine NNReal.coe_sub ?_
+-          refine div_le_self ?_ ?_
+-          · exact zero_le_one' NNReal
+-          · exact Nat.one_le_cast.mpr hn₀
++          apply aux_exists_aux <;> assumption
+         rw [← hn₂]
+         refine hmo₀ n hn₀ ?_
+         refine Real.lt_toNNReal_iff_coe_lt.mpr ?_
+@@ -655,11 +660,7 @@
+           refine (lt_self_iff_false (fb nn)).mp ?_
+           exact lt_of_lt_of_le hc₁ hbr₆
+         have hn₃: f n (fb nn) = 1 - 1 / n := by
+-          rw [hf₁ n _ hn₀, hfb₁ nn]
+-          refine NNReal.coe_sub ?_
+-          refine div_le_self ?_ ?_
+-          · exact zero_le_one' NNReal
+-          · exact Nat.one_le_cast.mpr hn₀
++          apply aux_exists_aux <;> assumption
+         rw [← hn₃]
+         refine hmo₀ n hn₀ ?_
+         exact Real.lt_toNNReal_iff_coe_lt.mpr hn₂

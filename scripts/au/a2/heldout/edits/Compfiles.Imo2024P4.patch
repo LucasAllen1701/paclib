@@ -1,0 +1,33 @@
+--- a/Compfiles/Imo2024P4.lean
++++ b/Compfiles/Imo2024P4.lean
+@@ -591,6 +591,13 @@
+   show False
+   exact cfg.B_notMem_AI hB'
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by B_ne_X. -/
++theorem B_ne_X_aux : ∀ (x0 : Fin (2 + 1)) (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] (cfg : Imo2024q4Cfg V Pt), vectorSpan ℝ {cfg.triangleABC.points 0, cfg.triangleABC.points 2} = vectorSpan ℝ {cfg.triangleABC.points 1, cfg.triangleABC.points x0} → False := by
++  intro x0 V Pt a2_x1 a2_x2 a2_x3 a2_x4 cfg hX
++  rw [← Set.image_pair, ← Set.image_pair,
++    cfg.triangleABC.independent.vectorSpan_image_eq_iff] at hX
++  simp [Set.Subsingleton, Set.pair_eq_pair_iff] at hX
++
+ lemma B_ne_X : cfg.B ≠ cfg.X := by
+   intro h
+   have ht : cfg.ω.tangentsFrom cfg.X = {line[ℝ, cfg.B, cfg.A], line[ℝ, cfg.B, cfg.C]} := by
+@@ -612,14 +619,10 @@
+       simp_rw [AffineSubspace.direction_mk', direction_affineSpan] at hX
+   · change vectorSpan ℝ {cfg.triangleABC.points 0, cfg.triangleABC.points 2} =
+       vectorSpan ℝ {cfg.triangleABC.points 1, cfg.triangleABC.points 0} at hX
+-    rw [← Set.image_pair, ← Set.image_pair,
+-      cfg.triangleABC.independent.vectorSpan_image_eq_iff] at hX
+-    simp [Set.Subsingleton, Set.pair_eq_pair_iff] at hX
++    exact B_ne_X_aux 0 V Pt cfg hX
+   · change vectorSpan ℝ {cfg.triangleABC.points 0, cfg.triangleABC.points 2} =
+       vectorSpan ℝ {cfg.triangleABC.points 1, cfg.triangleABC.points 2} at hX
+-    rw [← Set.image_pair, ← Set.image_pair,
+-      cfg.triangleABC.independent.vectorSpan_image_eq_iff] at hX
+-    simp [Set.Subsingleton, Set.pair_eq_pair_iff] at hX
++    exact B_ne_X_aux 2 V Pt cfg hX
+ 
+ lemma A'X_eq_mk' :
+     line[ℝ, cfg.A', cfg.X] = AffineSubspace.mk' cfg.X line[ℝ, cfg.A, cfg.C].direction := by

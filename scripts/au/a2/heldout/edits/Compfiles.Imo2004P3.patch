@@ -1,0 +1,162 @@
+--- a/Compfiles/Imo2004P3.lean
++++ b/Compfiles/Imo2004P3.lean
+@@ -588,6 +588,11 @@
+   · exact s_1
+   · exact s_3
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by tileable_of_conditions. -/
++theorem tileable_rect_mul {m : ℕ} (l : ℕ) (p : ℕ) (hp : m = 4 * p) : Tileable (rect m (3 * l)) := by
++  rw [hp, mul_comm 4 p, mul_comm 3 l]
++  exact tileable_transpose (tileable_mul tileable_3_4 l p)
++
+ /-- Sufficiency: every rectangle satisfying the conditions is tileable. -/
+ lemma tileable_of_conditions {m n : ℕ}
+     (h1 : m ≠ 1 ∧ m ≠ 2 ∧ m ≠ 5) (h2 : n ≠ 1 ∧ n ≠ 2 ∧ n ≠ 5)
+@@ -599,8 +604,7 @@
+       by_cases h3n' : 3 ∣ n
+       · obtain ⟨l, rfl⟩ := h3n'
+         obtain ⟨p, hp⟩ := h4m
+-        rw [hp, mul_comm 4 p, mul_comm 3 l]
+-        exact tileable_transpose (tileable_mul tileable_3_4 l p)
++        apply tileable_rect_mul <;> assumption
+       · by_cases h4n' : 4 ∣ n
+         · obtain ⟨k, rfl⟩ := h3m
+           obtain ⟨q, rfl⟩ := h4n'
+@@ -624,8 +628,7 @@
+     · -- 3 ∣ n and 4 ∣ m
+       obtain ⟨l, rfl⟩ := h3n
+       obtain ⟨p, hp⟩ := h4m
+-      rw [hp, mul_comm 4 p, mul_comm 3 l]
+-      exact tileable_transpose (tileable_mul tileable_3_4 l p)
++      apply tileable_rect_mul <;> assumption
+     · -- 3 ∣ n and 4 ∣ n
+       by_cases h3m' : 3 ∣ m
+       · obtain ⟨k, rfl⟩ := h3m'
+@@ -635,8 +638,7 @@
+       · by_cases h4m' : 4 ∣ m
+         · obtain ⟨l, rfl⟩ := h3n
+           obtain ⟨p, hp⟩ := h4m'
+-          rw [hp, mul_comm 4 p, mul_comm 3 l]
+-          exact tileable_transpose (tileable_mul tileable_3_4 l p)
++          apply tileable_rect_mul <;> assumption
+         · -- 12 ∣ n and m ∉ {1,2,5}
+           obtain ⟨l, rfl⟩ := h3n
+           obtain ⟨q, hq⟩ := h4n
+@@ -771,6 +773,15 @@
+   rw [hole_image σ hσ t, mem_rect]
+   exact match h00 with | ⟨c00, hc00, e00⟩ => (s_8 h02 hc0 hc2 c00 hc00 e00)
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by pair_general. -/
++theorem max_image_add_image_add (σ₁ : Finset (ℤ × ℤ)) (t₁ : ℤ × ℤ) (σ₂ : Finset (ℤ × ℤ)) (t₂ : ℤ × ℤ) : Finset.image (fun x => x + t₁) σ₁ ∪ Finset.image (fun x => x + t₂) σ₂ = Finset.image (fun x => x + t₁) (σ₁ ∪ Finset.image (fun x => x + (t₂ - t₁)) σ₂) := by
++  rw [Finset.image_union]
++  congr 1
++  rw [image_add_image]
++  apply Finset.image_congr
++  intro y _
++  rw [sub_add_cancel]
++
+ /-- The pairing lemma in its general form: in any tiling, the partner of a
+ hook (the hook covering its hole) has its hole covered by the first hook,
+ and the two hooks together form a tile. -/
+@@ -832,12 +843,7 @@
+           rw [sub_add_cancel]
+         have eu : (σ₁.image (· + t₁)) ∪ (σ₂.image (· + t₂)) =
+             (σ₁ ∪ σ₂.image (· + (t₂ - t₁))).image (· + t₁) := by
+-          rw [Finset.image_union]
+-          congr 1
+-          rw [image_add_image]
+-          apply Finset.image_congr
+-          intro y _
+-          rw [sub_add_cancel]
++          apply max_image_add_image_add <;> assumption
+         rw [Finset.disjoint_left] at hd3 ⊢
+         intro x hx1 hx2
+         exact hd3 (by rw [e3]; exact Finset.mem_image.mpr ⟨x, hx1, rfl⟩)
+@@ -859,12 +865,7 @@
+     refine ⟨τ, hτmem, lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ + t₁, ?_⟩
+     calc (σ₁.image (· + t₁)) ∪ (σ₂.image (· + t₂))
+         = (σ₁ ∪ σ₂.image (· + (t₂ - t₁))).image (· + t₁) := by
+-          rw [Finset.image_union]
+-          congr 1
+-          rw [image_add_image]
+-          apply Finset.image_congr
+-          intro y _
+-          rw [sub_add_cancel]
++          apply max_image_add_image_add <;> assumption
+       _ = (τ.image (· + (lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ))).image (· + t₁) := by
+           conv_lhs => rw [hτeq]
+       _ = τ.image (· + ((lo (σ₁ ∪ σ₂.image (· + (t₂ - t₁))) - lo τ) + t₁)) :=
+@@ -994,6 +995,15 @@
+   show 3 ∣ m ∨ 3 ∣ n
+   exact (Nat.Prime.dvd_mul (by decide : Nat.Prime 3)).mp h3
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by tile_parities. -/
++theorem filter_4_dvd_image_add : ∀ (x0 : ℤ × ℤ → ℤ × ℤ → ℤ) (x1 : ℤ × ℤ → ℤ) (τ : Finset (ℤ × ℤ)) (t : ℤ × ℤ), (∀ (c : ℤ × ℤ), x0 t c = x1 c + x1 t) → (∀ c ∈ τ, 4 ∣ x1 (c + t) ↔ 4 ∣ x1 c + x1 t % 4) → {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ x1 c} = Finset.image (fun x => x + t) ({c ∈ τ | 4 ∣ x1 c + x1 t % 4}) := by
++  intro x0 x1 τ t hcr_1 hP0
++  rw [Finset.filter_image]
++  congr 1
++  apply Finset.filter_congr
++  intro c _
++  exact hP0 c (by assumption)
++
+ /-- On every tile, exactly one of the two parity counts (cells in columns
+ divisible by four, cells in rows divisible by four) is odd. -/
+ lemma tile_parities : ∀ τ ∈ tileShapes, ∀ t : ℤ × ℤ,
+@@ -1008,22 +1018,12 @@
+     intro c
+     exact rfl
+   have e2 : ((τ.image (· + t)).filter fun c => 4 ∣ c.2) = (τ.filter fun c => 4 ∣ c.2 + t.2 % 4).image (· + t) := by
+-    rw [Finset.filter_image]
+-    congr 1
+-    apply Finset.filter_congr
+-    intro c _
+-    rw [(hcr_1 c)]
+-    constructor <;> intro hdiv <;> lia
++    exact filter_4_dvd_image_add (fun t c => (c + t).2) (fun c => c.2) τ t hcr_1 (by grind)
+   have hcr_2 : ∀ (c : ℤ × ℤ), (c + t).1 = c.1 + t.1 := by
+     intro c
+     exact rfl
+   have e1 : ((τ.image (· + t)).filter fun c => 4 ∣ c.1) = (τ.filter fun c => 4 ∣ c.1 + t.1 % 4).image (· + t) := by
+-    rw [Finset.filter_image]
+-    congr 1
+-    apply Finset.filter_congr
+-    intro c _
+-    rw [(hcr_2 c)]
+-    constructor <;> intro hdiv <;> lia
++    exact filter_4_dvd_image_add (fun t c => (c + t).1) (fun c => c.1) τ t hcr_2 (by grind)
+   show {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.2}.card % 2 + {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.1}.card % 2 = 1
+   show {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.2}.card % 2 + {c ∈ Finset.image (fun x => x + t) τ | 4 ∣ c.1}.card % 2 = 1
+   rw [e2, e1, Finset.card_image_of_injective _ (fun _ _ h => add_right_cancel h),
+@@ -1145,6 +1145,13 @@
+     (s.biUnion t).card = ∑ x ∈ s, (t x).card :=
+   Finset.card_biUnion h
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by four_dvd_of_tileable. -/
++theorem even_sum_mod : ∀ (x0 : ℤ × ℤ → ℤ) (Tiles : Finset (Finset (ℤ × ℤ))), Even (∑ T ∈ Tiles, {c ∈ T | 4 ∣ x0 c}.card) → (∀ T ∈ Tiles, {c ∈ T | 4 ∣ x0 c}.card = 2 * ({c ∈ T | 4 ∣ x0 c}.card / 2) + {c ∈ T | 4 ∣ x0 c}.card % 2) → Even (∑ T ∈ Tiles, {c ∈ T | 4 ∣ x0 c}.card % 2) := by
++  intro x0 Tiles hevencol decomp
++  rw [Finset.sum_congr rfl decomp, Finset.sum_add_distrib, ← Finset.mul_sum] at hevencol
++  obtain ⟨q, hq⟩ := hevencol
++  grind
++
+ lemma four_dvd_of_tileable {m n : ℕ} (h : Tileable (rect m n)) : 4 ∣ m ∨ 4 ∣ n := by
+   obtain ⟨Tiles, hT, hd, hU⟩ := tile_decomposition h
+   by_contra hcon
+@@ -1200,16 +1207,12 @@
+     have decomp : ∀ T ∈ Tiles, ((T.filter fun c => 4 ∣ c.2)).card =
+         2 * (((T.filter fun c => 4 ∣ c.2)).card / 2) +
+           ((T.filter fun c => 4 ∣ c.2)).card % 2 := fun T _ => by lia
+-    rw [Finset.sum_congr rfl decomp, Finset.sum_add_distrib, ← Finset.mul_sum] at hevencol
+-    obtain ⟨q, hq⟩ := hevencol
+-    exact ⟨q - ∑ T ∈ Tiles, ((T.filter fun c => 4 ∣ c.2)).card / 2, by lia⟩
++    exact even_sum_mod (fun c => c.2) Tiles hevencol decomp
+   have hrow2 : Even (∑ T ∈ Tiles, ((T.filter fun c => 4 ∣ c.1)).card % 2) := by
+     have decomp : ∀ T ∈ Tiles, ((T.filter fun c => 4 ∣ c.1)).card =
+         2 * (((T.filter fun c => 4 ∣ c.1)).card / 2) +
+           ((T.filter fun c => 4 ∣ c.1)).card % 2 := fun T _ => by lia
+-    rw [Finset.sum_congr rfl decomp, Finset.sum_add_distrib, ← Finset.mul_sum] at hevenrow
+-    obtain ⟨q, hq⟩ := hevenrow
+-    exact ⟨q - ∑ T ∈ Tiles, ((T.filter fun c => 4 ∣ c.1)).card / 2, by lia⟩
++    exact even_sum_mod (fun c => c.1) Tiles hevenrow decomp
+   have hcard : Even Tiles.card := by
+     have hcs : Tiles.card = ∑ T ∈ Tiles, 1 := by
+       rw [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, mul_one]
