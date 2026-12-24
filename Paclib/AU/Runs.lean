@@ -34,7 +34,7 @@ def inaccessibleName (n : Name) : Bool := n.hasMacroScopes || n.isInternal || n.
 
 /-- The closed statement of the goal `g` (in the final metavariable context of its block) with
 the hypotheses that the target or the proof mentions, and the names to introduce them by. -/
-def runStatement (g : MVarId) : MetaM (Except String (String × Array String × Nat × String × Array String × String × Array String × String)) := do
+def runStatement (g : MVarId) : MetaM (Except String (String × Array String × Nat × String × Array String × String × Array String × String × Bool)) := do
   let decl ← g.getDecl
   withLCtx decl.lctx decl.localInstances do
     let T ← instantiateMVars decl.type
@@ -77,10 +77,19 @@ def runStatement (g : MVarId) : MetaM (Except String (String × Array String × 
     withLCtx lctx decl.localInstances do
       let stmt ← instantiateMVars (← mkForallFVars (keep.map (·.toExpr)) T (usedLetOnly := false))
       if stmt.hasFVar || stmt.hasExprMVar then return .error "the statement is not closed"
-      let src ← match ← ppSrc stmt (asType := true) (maxLen := 4000) with
+      let pp : MetaM (Option String) := do
+        match ← ppSrc stmt (asType := true) (maxLen := 4000) with
         | some t => pure (some t)
         | none => ppSrc stmt (asType := true) (maxLen := 4000) (proofsShown := true)
-      let some src := src | return .error s!"the statement does not print back: {← ppStr stmt 1500}"
+      let mut src? ← pp
+      -- a goal after `classical` holds `decide` with the classical instance: it prints back, and
+      -- the lemma is stated, under `open Classical in`
+      let mut classical := false
+      if src?.isNone then
+        activateScoped `Classical
+        src? ← pp
+        classical := src?.isSome
+      let some src := src? | return .error s!"the statement does not print back: {← ppStr stmt 1500}"
       -- the same statement with its binders before the colon (as sibling theorems have them, so
       -- that route (c) keeps them as binders); a local definition (`let`) is a plain variable
       -- there, which holds when the run does not unfold it (the scratch theorem then compiles)
@@ -105,7 +114,7 @@ def runStatement (g : MVarId) : MetaM (Except String (String × Array String × 
       let sig ← sigOf keepSig
       let sigMin ← if keepMin.size < keepSig.size then sigOf keepMin else pure ""
       return .ok (src, names, ProofAU.esize p 100001, sig, keepSig.map nameOf, sigMin, keepMin.map nameOf,
-        nameFor (← getEnv) stmt)
+        nameFor (← getEnv) stmt, classical)
 
 /-- For each request (an id and the byte position of a run's first tactic), the goal before it,
 stated on its own. -/
@@ -146,7 +155,8 @@ def runGoals (path : System.FilePath) (module : Name) (opts : Options)
         let r ← (ctx'.runMetaM {} (withTheReader Core.Context
             (fun c => { c with maxHeartbeats := 2000000 * 1000 }) (runStatement g))).toBaseIO
         let j := match r with
-          | .ok (.ok (s, ns, size, sig, sns, smin, mns, nm)) => Json.mkObj [("id", toJson rid), ("ok", toJson true), ("name", toJson nm),
+          | .ok (.ok (s, ns, size, sig, sns, smin, mns, nm, cl)) => Json.mkObj [("id", toJson rid), ("ok", toJson true), ("name", toJson nm),
+              ("classical", toJson cl),
               ("statement", toJson s), ("names", toJson ns), ("proofSize", toJson size),
               ("signature", toJson sig), ("signatureNames", toJson sns),
               ("signatureMin", toJson smin), ("signatureMinNames", toJson mns)]

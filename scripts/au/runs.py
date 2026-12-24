@@ -30,6 +30,7 @@ import batch  # noqa: E402
 
 ROOT = hoist.ROOT
 TAIL = 200
+MAX_BACK = 4  # tactics a run is extended backwards by, at most
 DECL = re.compile(rb"^(?:private |protected |noncomputable )*(?:theorem|lemma) ")
 
 
@@ -122,6 +123,21 @@ def split_binders(sig):
         i = j + 1
 
 
+def header_binders(src, at):
+    """The binders of the declaration starting at `at` (after its doc comment and options)."""
+    m = re.compile(rb"(?:theorem|lemma) \S+").search(src, at)
+    if not m:
+        return []
+    e = src.find(b":=", m.end())
+    head = " ".join(src[m.end():e].decode("utf-8", "replace").split())
+    bs, _ = split_binders(head)
+    return bs
+
+
+def binder_names(b):
+    return b[1:].split(" : ", 1)[0].split()
+
+
 def earlier_step(src, lo, hi, name):
     """The text of the last step `have name : … := …` between `lo` and `hi`, reindented to two
     spaces, or None."""
@@ -141,6 +157,103 @@ def earlier_step(src, lo, hi, name):
             break
         e = nl
     return reindent(src[s:e].decode().rstrip(), c)
+
+
+def line_at(src, i):
+    """The line containing `i`: (start, end, column of its first non-blank, text)."""
+    a = line_start(src, i)
+    b = src.find(b"\n", a)
+    b = len(src) if b < 0 else b
+    ln = src[a:b]
+    return a, b, len(ln.decode("utf-8", "replace")) - len(ln.decode("utf-8", "replace").lstrip(" ")), ln.decode("utf-8", "replace")
+
+
+def step_end(src, s):
+    """The end of the tactic at `s`: its line and the lines below it indented further."""
+    _, b, c, _ = line_at(src, s)
+    while b < len(src):
+        nb = src.find(b"\n", b + 1)
+        nb = len(src) if nb < 0 else nb
+        ln = src[b + 1:nb]
+        if ln.strip() and len(ln.decode("utf-8", "replace")) - len(ln.decode("utf-8", "replace").lstrip(" ")) <= c:
+            break
+        b = nb
+    return b
+
+
+def prev_tactic(src, s):
+    """The tactic before the one at `s` in the same block, or, when `s` is the first tactic of a
+    step's `by` block, that step (`have h : T := by`): its start, or None."""
+    a, _, c, _ = line_at(src, s)
+    i = a - 1
+    while i > 0:
+        pa, _, pc, ln = line_at(src, i)
+        if ln.strip():
+            if pc == c:
+                return pa + pc
+            if pc < c:
+                st = ln.strip()
+                if st.startswith(("have ", "obtain ")) and st.endswith("by"):
+                    return pa + pc
+                return None
+        i = pa - 1
+    return None
+
+
+SKEL_HEAD = re.compile(r"[\s(\[@←]+")
+
+
+def skeleton(src, s):
+    """What two tactics must share to be the same step with other arguments: the tactic word and
+    the first lemma it names (`exact eq_of_mem_sphere_of_collinear`, `contrapose!`, `intro`); for a
+    step `have h : T := by`, `have` and the skeleton of its first tactic."""
+    _, b, c, ln = line_at(src, s)
+    st = ln.strip()
+    if st.startswith(("have ", "obtain ")):
+        if ":=" in st:
+            rhs = st.split(":=", 1)[1].strip()
+            if rhs == "by":
+                nb = src.find(b"\n", b + 1)
+                nb = len(src) if nb < 0 else nb
+                inner = src[b + 1:nb].decode("utf-8", "replace")
+                if inner.strip() and len(inner) - len(inner.lstrip(" ")) > c:
+                    return ("have-by", skeleton(src, b + 1 + len(inner) - len(inner.lstrip(" "))))
+                return None
+            toks = [x for x in SKEL_HEAD.split(rhs) if x]
+            return ("have:=", toks[0] if toks else "")
+        return None
+    toks = [x for x in SKEL_HEAD.split(st) if x]
+    if not toks:
+        return None
+    if toks[0] in ("exact", "apply", "refine", "rw", "rwa", "simp", "simp only", "nlinarith", "linarith", "calc"):
+        return (toks[0], toks[1] if len(toks) > 1 else "")
+    return (toks[0],)
+
+
+def extend_back(src, starts, ids):
+    """Groups (ids, new starts) of two or more occurrences extended backwards together over
+    tactics with the same skeleton, at least one tactic further than `starts`."""
+    out = []
+    def go(ids, ss, moved, depth=0):
+        if depth >= MAX_BACK:
+            if moved:
+                out.append((list(ids), list(ss)))
+            return
+        prev = [prev_tactic(src, s) for s in ss]
+        parts = {}
+        for i, s, p in zip(ids, ss, prev):
+            k = skeleton(src, p) if p is not None else None
+            if k is not None:
+                parts.setdefault(k, []).append((i, p))
+        done = set()
+        for k, xs in parts.items():
+            if len(xs) >= 2:
+                go([i for i, _ in xs], [p for _, p in xs], True, depth + 1)
+                done |= {i for i, _ in xs}
+        if moved:
+            out.append((list(ids), list(ss)))
+    go(ids, starts, False)
+    return out
 
 
 def merge_runs(mod, taken, log=print):
@@ -185,6 +298,17 @@ def merge_runs(mod, taken, log=print):
                 if s is not None:
                     occs.append(dict(id=f"{g['id']}_{k}", group=g["id"], theorem=name, start=s, end=block_end(src0, s)))
             continue
+        # the repeat may begin earlier than its first repeated text: lines with the same tactics
+        # and other arguments (`have h := eq_of_mem_sphere_of_collinear … h₁ h₂`) are taken in,
+        # in groups of occurrences that agree
+        for n, (os_, ss) in enumerate(extend_back(src0, [o["start"] for o in g["occurrences"]],
+                                                  list(range(len(g["occurrences"]))))):
+            for k, s in zip(os_, ss):
+                e = block_end(src0, s)
+                if e - max(step_end(src0, s), g["occurrences"][k]["stop"]) > TAIL:
+                    continue
+                occs.append(dict(id=f"{g['id']}x{n}_{k}", group=f"{g['id']}x{n}",
+                                 theorem=g["occurrences"][k]["theorem"], start=s, end=e))
         for k, o in enumerate(g["occurrences"]):
             start = o["start"]
             # a whole step (`have h : T := by …`): the run is its proof
@@ -221,7 +345,7 @@ def merge_runs(mod, taken, log=print):
         if at is None:
             continue
         o["name"] = f"a2_run_{o['id']}"
-        o["opts"] = opts
+        o["opts"] = opts + (["open Classical in"] if gl.get("classical") else [])
         body = reindent(src0[o["start"]:o["end"]].decode(), col(src0, o["start"]))
         # binders before the colon, as sibling theorems have them; failing that, the statement
         # with its binders after the colon (and its local definitions as `let`)
@@ -230,10 +354,12 @@ def merge_runs(mod, taken, log=print):
             ([(o["id"] + "_s", f"theorem {o['name']}_s {gl['signature']} := by\n")] if gl.get("signature") else []) + \
             [(o["id"] + "_v", f"theorem {o['name']}_v : {gl['statement']} := by\n{intro}")]
         for key, head in heads:
-            text = "".join(x + "\n" for x in opts) + f"{head}{body}\n\n"
+            text = "".join(x + "\n" for x in o["opts"]) + f"{head}{body}\n\n"
             edits.append(dict(start=at, end=at, text=text.encode(), key=key))
     kept = batch.apply_batch(mod, wp, edits) if edits else []
     ok = {e["key"] for e in kept}
+    json.dump([dict(key=e["key"], ok=e["key"] in ok, text=e["text"].decode()) for e in edits],
+              open(os.path.join(tmpd, "scratch.json"), "w"), ensure_ascii=False, indent=0)
     # the variant with the fewest binders that compiles
     for o in occs:
         for v in ("_m", "_s", "_v"):
@@ -312,7 +438,7 @@ def merge_runs(mod, taken, log=print):
         shallow = {e["key"] for e in batch.apply_batch(mod, wp, tests)}
         open(wp, "wb").write(src0)
         same = {k: v for k, v in same.items() if k not in shallow}
-    built = {}
+    built, intro_first = {}, set()
     for (k, st), os_ in same.items():
         o0 = os_[0]
         gl = goals[o0["id"]]
@@ -343,17 +469,64 @@ def merge_runs(mod, taken, log=print):
                 keep.append(b)
         if not steps:
             continue
-        sig2 = " ".join(keep + [rest])
+        step_types = []
+        for s_ in steps:
+            m_ = re.match(r"\s*have (\S+) : (.*) := by$", s_.split("\n")[0])
+            if m_:
+                step_types.append((m_.group(1), m_.group(2)))
         body2 = "\n".join(steps) + "\n" + body
-        tests.append(dict(start=at, end=at, key=(k, st), sig=sig2, body=body2,
-                          text="".join(x + "\n" for x in o0["opts"]).encode() +
-                          f"theorem a2_inline_{i} {sig2} := by{pre}\n{body2}\n\n".encode()))
+        # the steps may use the theorem's own hypotheses (`Nat.floor_le hz`): those become
+        # premises in their place (`(hz : 0 ≤ z)` for `(hfloor_1 : ↑⌊z⌋₊ ≤ z)`)
+        extra = [b for b in header_binders(src0, at)
+                 if b not in keep and any(re.search(r"(?<![\w.'])" + re.escape(n) + r"(?![\w'])", "\n".join(steps))
+                                          for n in binder_names(b))]
+        for v, bs2 in ((0, keep), (1, keep + extra)):
+            if v == 1 and not extra:
+                continue
+            sig2 = " ".join(bs2 + [rest])
+            tests.append(dict(start=at, end=at, key=(k, st, v), group=(k, st), sig=sig2, body=body2,
+                              pre=pre, run=body, steps=step_types,
+                              text="".join(x + "\n" for x in o0["opts"]).encode() +
+                              f"theorem a2_inline_{i}_{v} {sig2} := by{pre}\n{body2}\n\n".encode()))
     if tests:
-        ok = {e["key"] for e in batch.apply_batch(mod, wp, tests)}
+        # the variants of one lemma are tried in separate batches: edits at one place fail together
+        ok = {e["key"] for e in batch.apply_batch(mod, wp, [e for e in tests if e["key"][2] == 0])}
         open(wp, "wb").write(src0)
+        second = [e for e in tests if e["key"][2] == 1 and (e["group"] + (0,)) not in ok]
+        if second:
+            ok |= {e["key"] for e in batch.apply_batch(mod, wp, second)}
+            open(wp, "wb").write(src0)
+        # a target `P → Q` whose `P` one of the inlined steps proves (`↑⌊z⌋₊ ≤ z → …` after
+        # `have hfloor_1 : ↑⌊z⌋₊ ≤ z`) states `Q`: the step is reverted before the run's `intro`
+        third = []
         for e in tests:
-            if e["key"] in ok:
-                built[e["key"]] = (e["sig"], built[e["key"]][1], e["body"])
+            if e["key"] not in ok or any(x["group"] == e["group"] for x in third):
+                continue
+            bs3, rest3 = split_binders(e["sig"])
+            for sname, sty in e["steps"]:
+                if rest3.startswith(": " + sty + " → "):
+                    sig3 = " ".join(bs3 + [": " + rest3[len(": " + sty + " → "):]])
+                    i0 = e["body"].index("\n" + e["run"]) if ("\n" + e["run"]) in e["body"] else None
+                    if i0 is None:
+                        break
+                    body3 = e["body"][:i0] + f"\n  revert {sname}" + e["body"][i0:]
+                    third.append(dict(e, key=e["group"] + (2,), sig=sig3, body=body3, intro=True,
+                                      text=e["text"].decode().split("theorem ", 1)[0].encode() +
+                                      f"theorem a2_inline_d{len(third)} {sig3} := by{e['pre']}\n{body3}\n\n".encode()))
+                    break
+        if third:
+            ok |= {e["key"] for e in batch.apply_batch(mod, wp, third)}
+            open(wp, "wb").write(src0)
+        tests = third + tests
+        json.dump([dict(key=str(e["key"]), ok=e["key"] in ok, text=e["text"].decode()) for e in tests],
+                  open(os.path.join(tmpd, "inline.json"), "w"), ensure_ascii=False, indent=0)
+        inlined = set()
+        for e in tests:
+            if e["key"] in ok and e["group"] not in inlined:
+                inlined.add(e["group"])
+                built[e["group"]] = (e["sig"], built[e["group"]][1], e["body"])
+                if e.get("intro"):
+                    intro_first.add(e["group"])
     for (k, st), os_ in same.items():
         o0 = os_[0]
         gl = goals[o0["id"]]
@@ -362,7 +535,7 @@ def merge_runs(mod, taken, log=print):
             u1=dict(decl=os_[0]["name"], kind="theorem"), u2=dict(decl=os_[1]["name"], kind="theorem"),
             route="copy", proof="(copy)", source=st, signature=sig, shallow=False, nontrivial=True, premises=0,
             name=gl.get("name") or f"run_{o0['theorem'].split('.')[-1]}", options=o0["opts"], body=f"{pre}\n{body}",
-            apps=[None, None], same=[o["name"] for o in os_]))
+            apps=[None, None], same=[o["name"] for o in os_], intro=(k, st) in intro_first))
     # candidates between scratch theorems that are proved, print back, are not shallow
     lemmas = {}
     for c in rep["candidates"]:
@@ -370,7 +543,10 @@ def merge_runs(mod, taken, log=print):
             continue
         if c["u1"]["kind"] != "theorem" or c["u2"]["kind"] != "theorem":
             continue
-        L = lemmas.setdefault(c["source"], dict(c=c, insts={}))
+        # one lemma per statement and group: the same statement from runs of different lengths
+        # (a run and its extensions) must not add up their instances
+        grp = by_name[c["u1"]["decl"].split(".")[-1]]["group"] if c["u1"]["decl"].split(".")[-1] in by_name else None
+        L = lemmas.setdefault((c["source"], grp), dict(c=c, insts={}))
         if c.get("same"):
             for n in c["same"]:
                 L["insts"].setdefault(n, None)
@@ -381,7 +557,7 @@ def merge_runs(mod, taken, log=print):
                 L["insts"].setdefault(n, app)
     # 5. the lemmas, best first, each with the instances no better lemma took; all edits are made
     # on the restored file at once, and a lemma left with fewer than two instances is taken out
-    plans, used = [], []
+    plans, used, planned = [], [], set()
     # order: more instances first, then more of the proofs replaced (a sibling theorem's whole proof
     # before a run in its tail), then fewer premises
     def covered(L):
@@ -391,8 +567,9 @@ def merge_runs(mod, taken, log=print):
         c = L["c"]
         insts = [(by_name[n], app) for n, app in L["insts"].items()
                  if all(by_name[n]["end"] <= a or by_name[n]["start"] >= b for a, b in used)]
-        if len(insts) < 2:
+        if len(insts) < 2 or c["source"] in planned:
             continue
+        planned.add(c["source"])
         used += [(o["start"], o["end"]) for o, _ in insts]
         base = c["name"]
         # a name that says nothing (`false`, `au_lemma`) is taken from the first instance instead
@@ -407,16 +584,17 @@ def merge_runs(mod, taken, log=print):
         doc = "".join(x + "\n" for x in c.get("options", [])) + \
             f"/-- Found by the antiunifier (A2, repeated runs): used by {', '.join(sorted({o['theorem'].split('.')[-1] for o, _ in insts}))}. -/\n"
         if c.get("signature"):
-            text = f"{doc}theorem {name} {c['signature']} := by{c['body']}\n"
+            text = f"{doc}theorem {name} {c['signature']} := by{c['body'].rstrip()}\n\n"
         elif c.get("body"):
-            text = f"{doc}theorem {name} : {c['source']} := by{c['body']}\n"
+            text = f"{doc}theorem {name} : {c['source']} := by{c['body'].rstrip()}\n\n"
         else:
             call = c["proof"].split("; ", 1)[1] if c["proof"].startswith("intros; ") else c["proof"]
             text = f"{doc}theorem {name} : {c['source']} := by\n  intros\n  {call}\n\n"
         es = [dict(start=at, end=at, text=text.encode(), key=(name, "lemma"))]
         for o, app in insts:
             if app is None:
-                call = f"apply {name} <;> assumption"
+                call = (f"exact fun _ => by apply {name} <;> assumption" if c.get("intro")
+                        else f"apply {name} <;> assumption")
             else:
                 call = "exact " + name + app[len(app.split(" ", 1)[0]):]
             es.append(dict(start=o["start"], end=o["end"], text=call.encode(), key=(name, o["id"])))

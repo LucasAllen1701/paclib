@@ -1,17 +1,18 @@
 --- a/Compfiles/Imo2023P2.lean
 +++ b/Compfiles/Imo2023P2.lean
-@@ -87,6 +87,10 @@
+@@ -86,6 +86,11 @@
+   show |a.toReal| + |b.toReal| = π
    show |a.toReal| + |b.toReal| = π
    exact Real.Angle.abs_toReal_add_abs_toReal_eq_pi_of_two_nsmul_add_eq_zero_of_sign_eq h₁ h₂ h'
- 
++
 +/-- Found by the antiunifier (A2, repeated runs): used by aux₄, aux₅. -/
 +theorem sign_neg {c : Real.Angle} (hc : c.sign ≠ 0) (hc' : ¬c.sign = -1) (h'' : c.sign = -1 ∨ c.sign = 0 ∨ c.sign = 1) : (-c).sign = -1 := by
 +  rw [Real.Angle.sign_neg, neg_eq_iff_eq_neg]
 +  tauto
+ 
  lemma aux₄ {a b c : Real.Angle}
    (ha : a.sign ≠ 0)
-   (hc : c.sign ≠ 0)
-@@ -106,8 +110,7 @@
+@@ -106,8 +111,7 @@
      have h₂ : |(-a).toReal| + |(-b).toReal| = |(-c).toReal| := by simp [h']
      have h'' := SignType.trichotomy c.sign
      have h₃ : (-c).sign = -1 := by
@@ -21,7 +22,7 @@
      have h''' := this h_neg_a h_neg_c h₁ h₂ h₃
      rw [Real.Angle.sign_neg, Real.Angle.sign_neg, neg_inj] at h'''
      exact h'''
-@@ -190,8 +193,7 @@
+@@ -190,8 +194,7 @@
        have h₂ : |(-a).toReal| < |(-c).toReal| := by simp [h']
        have h'' := SignType.trichotomy a.sign
        have h₃ : (-a).sign = -1 := by
@@ -31,7 +32,7 @@
        have h''' := this h₁ h_neg_ac h₂ h_neg_a h₃
        rw [Real.Angle.sign_neg, Real.Angle.sign_neg, neg_inj] at h'''
        exact h'''
-@@ -1481,23 +1483,13 @@
+@@ -1481,23 +1484,13 @@
    rw [cfg.h_S_Ω.left]
    exact (h' h)
  
@@ -61,27 +62,18 @@
  
  lemma S_ne_A : cfg.S ≠ cfg.A := by
    have h' := cfg.h_S_Ω.left
-@@ -1509,29 +1501,22 @@
-   rw [← h]
-   exact h'
+@@ -1517,21 +1510,19 @@
+   show cfg.A ∈ cfg.Ω
+   exact h'.left
  
-+/-- Found by the antiunifier (A2, repeated runs): used by A_in_Ω, B_in_Ω, C_in_Ω. -/
-+theorem Ω_mem : ∀ (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) (x0' : Pt), ({cfg.A, cfg.B, cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius → x0' ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.B, cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius) → x0' ∈ cfg.Ω := by
++/-- Found by the antiunifier (A2, repeated runs): used by B_in_Ω, C_in_Ω. -/
++theorem Ω_mem : ∀ (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) (x0' : Pt), ({cfg.A, cfg.B, cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius → cfg.A ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ x0' ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius) → x0' ∈ cfg.Ω := by
 +  intro V Pt a2_x1 a2_x2 a2_x3 a2_x4 hd2 a2_x5 cfg x0' hP0
 +  have h := cfg.h_Ω
-+  have h' : x0' ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.B, cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
++  have h' : cfg.A ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ x0' ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
 +    exact hP0 (by assumption)
-+  exact h'.left
++  exact h'.right.left
 +
- lemma A_in_Ω : cfg.A ∈ cfg.Ω := by
--  have h := cfg.h_Ω
--  have h' : cfg.A ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.B, cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
--    rwa [Set.insert_subset_iff] at h
--  show cfg.A ∈ cfg.Ω
--  show cfg.A ∈ cfg.Ω
--  exact h'.left
-+  exact Ω_mem V Pt cfg cfg.A (by intro h; rwa [Set.insert_subset_iff] at h)
- 
  lemma B_in_Ω : cfg.B ∈ cfg.Ω := by
 -  have h := cfg.h_Ω
 -  have h' : cfg.A ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ cfg.B ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius ∧ {cfg.C} ⊆ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
@@ -89,7 +81,7 @@
 -  show cfg.B ∈ cfg.Ω
 -  show cfg.B ∈ cfg.Ω
 -  exact h'.right.left
-+  exact Ω_mem V Pt cfg cfg.B (by grind)
++  exact Ω_mem V Pt cfg cfg.B (by intro h; rwa [Set.insert_subset_iff, Set.insert_subset_iff] at h)
  
  lemma C_in_Ω : cfg.C ∈ cfg.Ω := by
 -  have h := cfg.h_Ω
@@ -102,7 +94,7 @@
  
  lemma A_opposite_BC : {cfg.B, cfg.C} = Set.range (cfg.ABC.faceOpposite 0).points := by
    ext X
-@@ -1554,26 +1539,23 @@
+@@ -1554,26 +1545,23 @@
      · right
        rfl
  
@@ -138,7 +130,7 @@
  
  lemma angle_ACB_lt_angle_CBA : ∠ cfg.A cfg.C cfg.B < ∠ cfg.C cfg.B cfg.A := by
    have h := cfg.h_ABC
-@@ -1786,17 +1768,16 @@
+@@ -1786,17 +1774,16 @@
    rw [EuclideanGeometry.Sphere.IsDiameter.left_ne_right_iff_radius_ne_zero cfg.isDiameter_SM]
    exact cfg.Ω_radius_ne_zero
  
@@ -163,7 +155,7 @@
  
  lemma BM_eq_CM : dist cfg.B cfg.M = dist cfg.C cfg.M := by
    have h₁_1 : ∠ cfg.S cfg.B (M V Pt cfg) = π / 2 := by
-@@ -1850,22 +1831,7 @@
+@@ -1850,22 +1837,7 @@
    exact (s (h' h))
  
  lemma M_ne_C : cfg.M ≠ cfg.C := by
@@ -187,44 +179,18 @@
  
  lemma angle_CMS_lt : ∠ cfg.C cfg.M cfg.S < Real.pi / 2 := by
    show ∠ cfg.C (M V Pt cfg) cfg.S < π / 2
-@@ -2117,45 +2083,36 @@
-   show dist X cfg.Ω.center < cfg.Ω.radius
-   apply Sphere.dist_le_radius_of_sbtw V Pt (cfg.sbtw_AXM V Pt hX) cfg.A_in_Ω cfg.M_in_Ω
+@@ -2133,21 +2105,19 @@
+   show cfg.B ∈ cfg.ω
+   exact h'.left
  
-+/-- Found by the antiunifier (A2, repeated runs): used by P_in_Ω, P_in_ω. -/
-+theorem mem_p : ∀ (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) (x0' : Sphere Pt), (cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∩ Metric.sphere cfg.Ω.center cfg.Ω.radius → cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.P ∈ Metric.sphere x0'.center x0'.radius) → cfg.P ∈ x0' := by
-+  intro V Pt a2_x1 a2_x2 a2_x3 a2_x4 hd2 a2_x5 cfg x0' hP0
-+  have h := cfg.h_P
-+  have h' : cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.P ∈ Metric.sphere x0'.center x0'.radius := by
-+    exact hP0 (by assumption)
-+  exact h'.right
-+
- lemma P_in_Ω : cfg.P ∈ cfg.Ω := by
--  have h := cfg.h_P
--  have h' : cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.P ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
--    rwa [Set.mem_inter_iff] at h
--  show cfg.P ∈ cfg.Ω
--  show cfg.P ∈ cfg.Ω
--  exact h'.right
-+  exact mem_p V Pt cfg cfg.Ω (by intro h; rwa [Set.mem_inter_iff] at h)
-+
-+/-- Found by the antiunifier (A2, repeated runs): used by B_in_ω, D_in_ω, L_in_ω. -/
-+theorem ω_mem : ∀ (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) (x0' : Pt), ({cfg.B, cfg.D, cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius → x0' ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.D, cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius) → x0' ∈ cfg.ω := by
++/-- Found by the antiunifier (A2, repeated runs): used by D_in_ω, L_in_ω. -/
++theorem ω_mem : ∀ (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) (x0' : Pt), ({cfg.B, cfg.D, cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius → cfg.B ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ x0' ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius) → x0' ∈ cfg.ω := by
 +  intro V Pt a2_x1 a2_x2 a2_x3 a2_x4 hd2 a2_x5 cfg x0' hP0
 +  have h := cfg.h_ω
-+  have h' : x0' ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.D, cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius := by
++  have h' : cfg.B ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ x0' ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius := by
 +    exact hP0 (by assumption)
-+  exact h'.left
- 
- lemma B_in_ω : cfg.B ∈ cfg.ω := by
--  have h := cfg.h_ω
--  have h' : cfg.B ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.D, cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius := by
--    rwa [Set.insert_subset_iff] at h
--  show cfg.B ∈ cfg.ω
--  show cfg.B ∈ cfg.ω
--  exact h'.left
-+  exact ω_mem V Pt cfg cfg.B (by intro h; rwa [Set.insert_subset_iff] at h)
- 
++  exact h'.right.left
++
  lemma D_in_ω : cfg.D ∈ cfg.ω := by
 -  have h := cfg.h_ω
 -  have h' : cfg.B ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.D ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ {cfg.L} ⊆ Metric.sphere cfg.ω.center cfg.ω.radius := by
@@ -232,7 +198,7 @@
 -  show cfg.D ∈ cfg.ω
 -  show cfg.D ∈ cfg.ω
 -  exact h'.right.left
-+  exact ω_mem V Pt cfg cfg.D (by grind)
++  exact ω_mem V Pt cfg cfg.D (by intro h; rwa [Set.insert_subset_iff, Set.insert_subset_iff] at h)
  
  lemma L_in_ω : cfg.L ∈ cfg.ω := by
 -  have h := cfg.h_ω
@@ -244,17 +210,8 @@
 +  exact ω_mem V Pt cfg cfg.L (by grind)
  
  lemma P_in_ω : cfg.P ∈ cfg.ω := by
--  have h := cfg.h_P
--  have h' : cfg.P ∈ Metric.sphere cfg.ω.center cfg.ω.radius ∧ cfg.P ∈ Metric.sphere cfg.Ω.center cfg.Ω.radius := by
--    rwa [Set.mem_inter_iff] at h
--  show cfg.P ∈ cfg.ω
--  show cfg.P ∈ cfg.ω
--  exact h'.left
-+  exact mem_p V Pt cfg cfg.ω (by grind)
- 
- lemma ω_radius_ne_zero : cfg.ω.radius ≠ 0 := by
-   have h := cfg.h_P_ne_B
-@@ -2637,6 +2594,11 @@
+   have h := cfg.h_P
+@@ -2637,6 +2607,11 @@
    apply le_of_eq
    exact (s h h'_1)
  
@@ -266,7 +223,7 @@
  lemma L_ne_D : cfg.L ≠ cfg.D := by
    intro h
    have h_DBE := cfg.h_L
-@@ -2666,14 +2628,8 @@
+@@ -2666,14 +2641,8 @@
      intro h_DBS
      apply collinear_insert_of_mem_affineSpan_pair at h_DBS
      exact h_DBS
@@ -283,7 +240,7 @@
    have h'_1 : cfg.E ∈ line[ℝ, cfg.D, cfg.B] → cfg.S ∈ line[ℝ, cfg.D, cfg.B] → Collinear ℝ {cfg.E, cfg.S, cfg.D, cfg.B} := by
      intro hE hS
      exact collinear_insert_insert_of_mem_affineSpan_pair hE hS
-@@ -2934,6 +2890,13 @@
+@@ -2934,6 +2903,14 @@
      show ¬Collinear ℝ {cfg.E, cfg.B, H V Pt cfg}
      exact (s_1 hEHA')
  
@@ -294,10 +251,11 @@
 +      (by simp) (by simp) (by simp : cfg.H ∈ _) cfg.B_ne_C
 +  rw [affineSpan_pair_eq_of_right_mem_of_ne h_1 cfg.H_ne_B]
 +  exact cfg.h_prll_D_BC.right
++
  lemma oangle_LDE_eq_oangle_BHE : ∡ cfg.L cfg.D cfg.E = ∡ cfg.B cfg.H cfg.E := by
    have h' : H V Pt cfg ∈ line[ℝ, cfg.B, cfg.E] → Collinear ℝ {H V Pt cfg, cfg.B, cfg.E} := by
      intro h
-@@ -2960,8 +2923,7 @@
+@@ -2960,8 +2937,7 @@
        (by simp) (by simp) (by simp : cfg.H ∈ _) cfg.B_ne_C
    have s_4 : line[ℝ, cfg.B, H V Pt cfg] ∥ line[ℝ, cfg.L, cfg.D] := by
      rw [← cfg.prll_D_BC_eq_LD, AffineSubspace.parallel_comm]
@@ -307,7 +265,7 @@
    have h_2 : H V Pt cfg ∈ line[ℝ, cfg.E, cfg.D] := by
      exact Collinear.mem_affineSpan_of_mem_of_ne cfg.collinear_EHD
        (by simp) (by simp) (by simp : cfg.H ∈ _) cfg.E_ne_D
-@@ -3010,8 +2972,7 @@
+@@ -3010,8 +2986,7 @@
    have s_5 : line[ℝ, H V Pt cfg, cfg.B] ∥ line[ℝ, cfg.D, cfg.L] := by
      rw [Set.pair_comm cfg.D cfg.L]
      rw [← cfg.prll_D_BC_eq_LD, AffineSubspace.parallel_comm, Set.pair_comm]
@@ -317,7 +275,7 @@
    show ∡ cfg.E cfg.L cfg.D = ∡ cfg.E cfg.B (H V Pt cfg)
    show ∡ cfg.E cfg.L cfg.D = ∡ cfg.E cfg.B (H V Pt cfg)
    symm
-@@ -3093,37 +3054,16 @@
+@@ -3093,37 +3068,16 @@
    apply EuclideanGeometry.wbtw_of_collinear_of_dist_center_le_radius
      cfg.collinear_BLE cfg.B_in_Ω h cfg.E_in_Ω cfg.E_ne_B.symm
  
@@ -362,7 +320,7 @@
  
  lemma collinear_LPS : Collinear ℝ {cfg.L, cfg.P, cfg.S} := by
    have s : line[ℝ, cfg.L, cfg.D] ∥ line[ℝ, cfg.C, cfg.B] := by
-@@ -3232,13 +3172,13 @@
+@@ -3232,13 +3186,13 @@
    · exact cfg.B_ne_C
    · exact cfg.C_ne_A.symm
  
@@ -382,7 +340,7 @@
  
  lemma angle_CAO_add_angle_ABC : ∠ cfg.C cfg.A cfg.Ω.center + ∠ cfg.A cfg.B cfg.C = Real.pi / 2 := by
    have h₁ := cfg.oangle_CAO_add_oangle_ABC
-@@ -3269,12 +3209,7 @@
+@@ -3269,12 +3223,7 @@
    · exact cfg.B_ne_A.symm
  
  lemma acute_angle_BAO : ∠ cfg.B cfg.A cfg.Ω.center < Real.pi / 2 := by
@@ -396,7 +354,7 @@
  
  lemma angle_BAO_add_angle_ACB : ∠ cfg.B cfg.A cfg.Ω.center + ∠ cfg.A cfg.C cfg.B = Real.pi / 2 := by
    have h₁ := cfg.oangle_BAO_add_oangle_ACB
-@@ -3493,6 +3428,10 @@
+@@ -3493,6 +3442,11 @@
  noncomputable def K'_set := (cfg.prll_D_BC : Set Pt) ∩ (line[ℝ, cfg.S, cfg.F] : Set Pt)
  noncomputable def K_set := diag_inter_set V Pt cfg.A cfg.S cfg.C cfg.F
  
@@ -404,10 +362,11 @@
 +theorem affine_span_real_insert_mem_b (V : Type u_1) (Pt : Type u_2) [a2_x1 : NormedAddCommGroup V] [a2_x2 : InnerProductSpace ℝ V] [a2_x3 : MetricSpace Pt] [a2_x4 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [a2_x5 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt) : Collinear ℝ {cfg.B, cfg.D, cfg.S} → cfg.B ∈ line[ℝ, cfg.S, cfg.D] := by
 +  intro hSB
 +  exact Collinear.mem_affineSpan_of_mem_of_ne hSB (by simp) (by simp) (by simp) cfg.D_ne_S.symm
++
  lemma K'_ne_D {K' : Pt} (hK' : K' ∈ cfg.K'_set)
    : K' ≠ cfg.D := by
    intro h
-@@ -3510,8 +3449,7 @@
+@@ -3510,8 +3464,7 @@
      intro hSF
      exact Collinear.mem_affineSpan_of_mem_of_ne hSF (by simp) (by simp) (by simp) cfg.D_ne_S.symm
    have hB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} → cfg.B ∈ line[ℝ, cfg.S, cfg.D] := by
@@ -417,7 +376,7 @@
    have hS_1 : cfg.S ∈ line[ℝ, cfg.S, cfg.D] := by
      apply mem_affineSpan
      simp
-@@ -3584,8 +3522,7 @@
+@@ -3584,8 +3537,7 @@
    have hSB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} := by
      exact cfg.sbtw_BDS.wbtw.collinear
    have hB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} → cfg.B ∈ line[ℝ, cfg.S, cfg.D] := by
@@ -427,7 +386,7 @@
    have hD_1 : cfg.D ∈ line[ℝ, cfg.S, cfg.D] := by
      apply mem_affineSpan
      simp
-@@ -3926,6 +3863,11 @@
+@@ -3926,6 +3878,12 @@
    show Collinear ℝ {cfg.S, X, cfg.D}
    exact collinear_triple_of_mem_affineSpan_pair hS hX hD
  
@@ -436,10 +395,11 @@
 +  intro h''
 +  contrapose! h''
 +  exact cfg.sphereOrder_ASFM.rotate'.sign_oangle₁₂₃_ne_zero
++
  lemma sbtw_SXD {X : Pt} (hX : X ∈ cfg.X_set)
    : Sbtw ℝ cfg.S X cfg.D := by
    have h''_1 : Wbtw ℝ X cfg.D cfg.S → (∡ X cfg.A cfg.D).sign = (∡ X cfg.A cfg.S).sign := by
-@@ -3956,9 +3898,7 @@
+@@ -3956,9 +3914,7 @@
      intro h''
      rwa [SignType.neg_eq_self_iff] at h''
    have s : (∡ (M V Pt cfg) cfg.A cfg.S).sign = 0 → False := by
@@ -450,7 +410,7 @@
    have s_1 : -(∡ (M V Pt cfg) cfg.A cfg.S).sign = (∡ (M V Pt cfg) cfg.A cfg.S).sign → False := by
      intro h''
      exact (s (h'''_7 h''))
-@@ -4009,9 +3949,7 @@
+@@ -4009,9 +3965,7 @@
      intro h''
      rwa [SignType.self_eq_neg_iff] at h''
    have s_10 : (∡ (M V Pt cfg) cfg.A cfg.S).sign = 0 → False := by
