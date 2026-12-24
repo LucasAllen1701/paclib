@@ -22,6 +22,20 @@ The method is taken from **DreamCoder** (Ellis et al., 2021, arXiv:2006.08381), 
 
 ---
 
+## Philosophy
+
+*(Project owner, 2026-12-24. Parts of this spec were written before this section and may not match it yet.)*
+
+**The theorems of paclib are like fascia.** Fascia is the web of connective tissue that links muscles together. In the same way, paclib is meant to be a library of lots of little connective facts: a web of theorems that link bigger, more interesting, human-level theorems together.
+
+What follows from this:
+
+- **A small lemma is not a poor lemma.** A lemma does not have to be deep, or interesting on its own, and a one-line proof is not a reason to leave it out. It earns its place by being a link that proofs share. Not worrying about whether each lemma is impressive is part of the philosophy.
+- **paclib does not compete with other libraries**, such as Mathlib or Tau Ceti. They hold the muscles, and paclib is the tissue between them.
+- **The analogy only goes so far.** Theorems that are interesting to humans are not ruled out, and are welcome in paclib when they turn up.
+
+---
+
 ## 2. Vocabulary
 
 These three terms are the slogan, and the rest of the spec uses them precisely.
