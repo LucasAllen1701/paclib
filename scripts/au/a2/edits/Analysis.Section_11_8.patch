@@ -1,0 +1,59 @@
+--- a/Analysis/Section_11_8.lean
++++ b/Analysis/Section_11_8.lean
+@@ -250,34 +250,36 @@
+                                                                        show α_length α (Icc a a) = jump α a
+                                                                        simp [α_length, jump]
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by α_length_of_cts. -/
++theorem right_lim_2 : ∀ (α : ℝ → ℝ) (a b : ℝ), ContinuousOn α ↑(Ioo a b) → ∀ (x0' : ℝ), a < x0' ∧ x0' < b → right_lim α x0' = α x0' := by
++  intro α a b hα x0' hv0
++  apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp
++                                                             grind))
++  exact ⟨ b - x0', by grind, by intro _
++                                simp
++                                grind ⟩
++
++/-- Found by the antiunifier (A2, repeated runs): used by α_length_of_cts. -/
++theorem left_lim_2 : ∀ (α : ℝ → ℝ) (a b : ℝ), ContinuousOn α ↑(Ioo a b) → ∀ (x0' : ℝ), a < x0' ∧ x0' < b → left_lim α x0' = α x0' := by
++  intro α a b hα x0' hv0
++  apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp
++                                                            grind))
++  exact ⟨ x0' - a, by grind, by intro _
++                                simp
++                                grind ⟩
++
+ theorem α_length_of_cts {α:ℝ → ℝ} {I: BoundedInterval} {a b: ℝ}
+   (haa: a < I.a) (hab: I.a ≤ I.b) (hbb: I.b < b)
+   (hI : I ⊆ Ioo a b) (hα: ContinuousOn α (Ioo a b)) :
+   α[I]ₗ = α I.b - α I.a := by
+   have ha_left : left_lim α I.a = α I.a := by
+-    apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp
+-                                                              grind))
+-    exact ⟨ I.a - a, by grind, by intro _
+-                                  simp
+-                                  grind ⟩
++    exact left_lim_2 α a b hα I.a (by grind)
+   have ha_right : right_lim α I.a = α I.a := by
+-    apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp
+-                                                               grind))
+-    exact ⟨ b - I.a, by grind, by intro _
+-                                  simp
+-                                  grind ⟩
++    exact right_lim_2 α a b hα I.a (by grind)
+   have hb_left : left_lim α I.b = α I.b := by
+-    apply left_lim_of_continuous _ (hα.continuousWithinAt (by simp
+-                                                              grind))
+-    exact ⟨ I.b - a, by grind, by intro _
+-                                  simp
+-                                  grind ⟩
++    exact left_lim_2 α a b hα I.b (by grind)
+   have hb_right : right_lim α I.b = α I.b := by
+-    apply right_lim_of_continuous _ (hα.continuousWithinAt (by simp
+-                                                               grind))
+-    exact ⟨ b - I.b, by grind, by intro _
+-                                  simp
+-                                  grind ⟩
++    exact right_lim_2 α a b hα I.b (by grind)
+   have this_1 : ∀ (a_h0 b_h1 : ℝ), (Ioo a_h0 b_h1).a ≤ (Ioo a_h0 b_h1).b → b_h1 ≤ a_h0 → b_h1 = a_h0 := by
+     intro a_h0 b_h1 hab h
+     exact le_antisymm h (by linarith)

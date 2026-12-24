@@ -10,7 +10,7 @@
 -  have hb1' : ∀ b ∈ {b ∈ S | b.dir = Dir.X}, b ∈ S ∧ b.dir = Dir.X := by
 +/-- Found by the antiunifier (A2, repeated runs): used by card_filter_ne_x, card_filter_ne_y, card_filter_ne_z. -/
 +theorem card_filter_ne : ∀ (x0 x1 x2 : Dir) (n : ℕ) (S : Finset (Beam n)), ¬x1 = x2 → (∀ b ∈ S, b.dir ≠ x0 ↔ b.dir = x1 ∨ b.dir = x2) → {b ∈ S | b.dir ≠ x0}.card = {b ∈ S | b.dir = x1}.card + {b ∈ S | b.dir = x2}.card := by
-+  intro x0 x1 x2 n S hv0 hP0
++  intro x0 x1 x2 n S hv1 hP0
 +  have hb1' : ∀ b ∈ {b ∈ S | b.dir = x1}, b ∈ S ∧ b.dir = x1 := by
      intro b hb1
      rwa [Finset.mem_filter] at hb1

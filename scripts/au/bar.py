@@ -64,7 +64,23 @@ def checks(mod, items):
     return {e["key"] for e in kept}
 
 
-def wrap(body, ns):
+def opens_at(src, line):
+    """A2: the `open` lines in scope at `line` (outside `open … in`), so that the gold header
+    elaborates as in the file (`Ioo` of `open BoundedInterval`)."""
+    stack = [[]]
+    for l in src.splitlines()[:max(0, line - 1)]:
+        if re.match(r"(namespace|section)\b", l):
+            stack.append([])
+        elif re.match(r"end\b", l) and len(stack) > 1:
+            stack.pop()
+        elif re.match(r"open\s", l) and not re.search(r"\sin\s*$", l):
+            stack[-1].append(l.strip())
+    return [o for s in stack for o in s]
+
+
+def wrap(body, ns, opens=()):
+    if opens:
+        body = "\n" + "\n".join(opens) + "\n" + body
     for n in reversed(ns):
         body = f"\nnamespace {n}\n{body}\nend {n}\n"
     return body
@@ -101,15 +117,24 @@ def gold(mod, names):
             continue
         hdr, line = h
         ns = e1bar.namespaces_at(orig, line)
+        ops = opens_at(orig, line) if A2 else []
+        W = lambda body: wrap(body, ns, ops)
         for tac in ("grind", "simp"):
             if names:
-                items.append(((g, tac, True), wrap(f"\n{AI}theorem a1_gold_{g}_{tac} {hdr} := by {tac} [{', '.join(names)}]\n", ns)))
-            items.append(((g, tac, False), wrap(f"\n{AI}theorem a1_gold0_{g}_{tac} {hdr} := by {tac}\n", ns)))
+                items.append(((g, tac, True), W(f"\n{AI}theorem a1_gold_{g}_{tac} {hdr} := by {tac} [{', '.join(names)}]\n")))
+            items.append(((g, tac, False), W(f"\n{AI}theorem a1_gold0_{g}_{tac} {hdr} := by {tac}\n")))
         # a lemma whose premises are in another form than the gold lemma's (piece 3): applied,
         # with its premises left to a call
+        # the gold header must elaborate where it is checked, or the merge can never count
+        items.append(((g, "header"), W(f"\n{AI}theorem a1_gold_{g}_header {hdr} := by sorry\n")))
         for i, n in enumerate(names):
-            items.append(((g, "apply", True, n), wrap(f"\n{AI}theorem a1_gold_{g}_apply{i} {hdr} := by\n  apply {n} <;> first | grind | simp_all\n", ns)))
-    ok = checks(mod, items) if names else set()
+            items.append(((g, "apply", True, n), W(f"\n{AI}theorem a1_gold_{g}_apply{i} {hdr} := by\n  apply {n} <;> first | grind | simp_all\n")))
+    ok = checks(mod, items)
+    for g in golds:
+        if (g, "header") not in ok:
+            print(f"{mod}: the gold header of {g} does not elaborate at the end of the file")
+    if not names:
+        return {g: False for g in golds}
     return {g: any((g, t, True) in ok and (g, t, False) not in ok for t in ("grind", "simp")) or
                (any(k[:3] == (g, "apply", True) for k in ok) and not any((g, t, False) in ok for t in ("grind", "simp")))
             for g in golds}
