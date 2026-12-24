@@ -8,9 +8,9 @@
 -    (S.filter fun b => b.dir ≠ .Z).card =
 -      (S.filter fun b => b.dir = .X).card + (S.filter fun b => b.dir = .Y).card := by
 -  have hb1' : ∀ b ∈ {b ∈ S | b.dir = Dir.X}, b ∈ S ∧ b.dir = Dir.X := by
-+/-- Found by the antiunifier (A1): used by card_filter_ne_x, card_filter_ne_y, card_filter_ne_z. -/
-+theorem card_filter_ne : ∀ (x0 x1 x2 : Dir), ¬x1 = x2 → ∀ (n : ℕ) (S : Finset (Beam n)), (∀ b ∈ S, b.dir ≠ x0 ↔ b.dir = x1 ∨ b.dir = x2) → {b ∈ S | b.dir ≠ x0}.card = {b ∈ S | b.dir = x1}.card + {b ∈ S | b.dir = x2}.card := by
-+  intro x0 x1 x2 hv0 n S hP0
++/-- Found by the antiunifier (A2, repeated runs): used by card_filter_ne_x, card_filter_ne_y, card_filter_ne_z. -/
++theorem card_filter_ne : ∀ (x0 x1 x2 : Dir) (n : ℕ) (S : Finset (Beam n)), ¬x1 = x2 → (∀ b ∈ S, b.dir ≠ x0 ↔ b.dir = x1 ∨ b.dir = x2) → {b ∈ S | b.dir ≠ x0}.card = {b ∈ S | b.dir = x1}.card + {b ∈ S | b.dir = x2}.card := by
++  intro x0 x1 x2 n S hv0 hP0
 +  have hb1' : ∀ b ∈ {b ∈ S | b.dir = x1}, b ∈ S ∧ b.dir = x1 := by
      intro b hb1
      rwa [Finset.mem_filter] at hb1
@@ -45,7 +45,7 @@
 +theorem card_filter_ne_z {n : ℕ} (S : Finset (Beam n)) :
 +    (S.filter fun b => b.dir ≠ .Z).card =
 +      (S.filter fun b => b.dir = .X).card + (S.filter fun b => b.dir = .Y).card := by
-+  exact card_filter_ne Dir.Z Dir.X Dir.Y (by decide) n S (by intro b _; cases h : b.dir <;> simp)
++  exact card_filter_ne Dir.Z Dir.X Dir.Y n S (by decide) (by intro b _; cases h : b.dir <;> simp)
  
  theorem card_filter_ne_x {n : ℕ} (S : Finset (Beam n)) :
      (S.filter fun b => b.dir ≠ .X).card =
@@ -74,7 +74,7 @@
 -  apply Finset.filter_congr
 -  intro b _
 -  cases h : b.dir <;> simp
-+  exact card_filter_ne Dir.X Dir.Y Dir.Z (by decide) n S (by intro b _; cases h : b.dir <;> simp)
++  exact card_filter_ne Dir.X Dir.Y Dir.Z n S (by decide) (by intro b _; cases h : b.dir <;> simp)
  
  theorem card_filter_ne_y {n : ℕ} (S : Finset (Beam n)) :
      (S.filter fun b => b.dir ≠ .Y).card =
@@ -103,7 +103,7 @@
 -  apply Finset.filter_congr
 -  intro b _
 -  cases h : b.dir <;> simp
-+  exact card_filter_ne Dir.Y Dir.Z Dir.X (by decide) n S (by intro b _; cases h : b.dir <;> simp)
++  exact card_filter_ne Dir.Y Dir.Z Dir.X n S (by decide) (by intro b _; cases h : b.dir <;> simp)
  
  /-- If some beam is not a `zBeam`, every `z`-layer contains an `xBeam` or a
  `yBeam`, hence `n ≤ Nx + Ny`. -/

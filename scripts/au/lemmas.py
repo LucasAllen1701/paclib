@@ -243,6 +243,7 @@ def group(rep, tried=(), lemma_names=()):
         g = out.setdefault(c["source"], dict(source=c["source"], name=c["name"], proof=c["proof"],
                                              premises=c["premises"], route=c["route"],
                                              lemmas=c["lemmas"], body=c.get("body", ""),
+                                             options=c.get("options", []),
                                              insts=[], keys=set()))
         for u, app in zip((c["u1"], c["u2"]), c["apps"]):
             k = (u["decl"], u["kind"], u["step"], u["stepOcc"], tuple(u["line"] or ()), u["width"], u["ofStep"], u["type"])
@@ -287,7 +288,9 @@ def plan(rep, f, gs, taken_names):
             used.append(i["span"])
         first = min(decl_lines(rep, f, i["u"]["decl"])[0] for i in live)
         decls = sorted({i["u"]["decl"].split(".")[-1] for i in live})
-        doc = f"/-- Found by the antiunifier (A1): used by {', '.join(decls)}. -/\n"
+        doc = f"/-- Found by the antiunifier ({'A2' if A2 else 'A1'}): used by {', '.join(decls)}. -/\n"
+        # the instances' `set_option … in` prefixes (A2), which the replayed proof may need
+        doc = "".join(o + "\n" for o in g.get("options", [])) + doc
         if g.get("body"):
             # route (c): the first instance's own proof, replayed on the general statement
             text = f"{doc}theorem {name} : {g['source']} := by{g['body']}\n".encode()
@@ -399,6 +402,11 @@ def main():
     src_in = open(wp, "rb").read()
     before = hoist.census(mod, ROOT)
     log, tried, names, ncands = [], set(), set(), []
+    if A2 and os.environ.get("PACLIB_A2_RUNS", "1") == "1":
+        # repeated runs of tactics first (scripts/au/runs.py), then the rounds on the units
+        import runs
+        for x in runs.merge_runs(mod, names, log=lambda s: print(s, flush=True)):
+            log.append(x)
     for rnd in range(a.rounds):
         if rnd == 0 and a.report:
             rep = json.load(open(a.report))

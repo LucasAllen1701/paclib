@@ -41,7 +41,9 @@ def elabsTo (s : String) (e : Expr) (asType : Bool) : MetaM Bool := withoutModif
   | .ok stx =>
     tryCatchRuntimeEx (withTheReader Core.Context (fun c => { c with maxHeartbeats := 20000 * 1000 })
       (withCurrHeartbeats do
-        let e' ← (do
+        -- universe parameters (`Type u_1` from `Type*`) are in scope, as in the declaration
+        let lvls := (collectLevelParams {} e).params.toList
+        let e' ← (Term.withLevelNames lvls do
           let x ← if asType then Term.elabType stx
             else Term.elabTerm stx (some (← inferType e))
           Term.synthesizeSyntheticMVarsNoPostponing

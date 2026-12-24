@@ -1,0 +1,52 @@
+--- a/Archive/Imo/Imo2024Q5.lean
++++ b/Archive/Imo/Imo2024Q5.lean
+@@ -1136,6 +1136,13 @@
+     hx2N.2 hc₁0 hx.symm
+ 
+ set_option backward.isDefEq.respectTransparency false in
++/-- Found by the antiunifier (A2, repeated runs): used by winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_N, winningStrategy_play_one_of_edge_N, winningStrategy_play_two_of_edge_N. -/
++theorem reflect_row1 {N : ℕ} (hN : 2 ≤ N) {m : MonsterData N} (hc₁N : ↑(m (row1 hN)) = N) : m.reflect (row1 hN) = 0 := by
++  simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,
++    ← Fin.rev_last, Fin.rev_inj]
++  rw [Fin.ext_iff]
++  exact hc₁N
++set_option backward.isDefEq.respectTransparency false in
+ lemma winningStrategy_play_one_of_edge_N (hN : 2 ≤ N) {m : MonsterData N}
+     (hc₁N : (m (row1 hN) : ℕ) = N) : (winningStrategy hN).play m 3 ⟨1, by
+                                                                           show 1 < 3
+@@ -1146,10 +1153,7 @@
+     rw [← Fin.val_ne_iff, hc₁N, Fin.val_zero]
+     lia
+   have hc₁r0 : m.reflect (row1 hN) = 0 := by
+-    simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,
+-      ← Fin.rev_last, Fin.rev_inj]
+-    rw [Fin.ext_iff]
+-    exact hc₁N
++    apply reflect_row1 <;> assumption
+   simp_rw [winningStrategy_play_one hN, path1, path1OfEdgeN, dite_eq_right hc₁0, ite_eq_left hc₁N,
+     dite_eq_left hc₁r0, ← Path.firstMonster_reflect, MonsterData.reflect_reflect]
+ 
+@@ -1164,10 +1168,7 @@
+     rw [← Fin.val_ne_iff, hc₁N, Fin.val_zero]
+     lia
+   have hc₁r0 : m.reflect (row1 hN) = 0 := by
+-    simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,
+-      ← Fin.rev_last, Fin.rev_inj]
+-    rw [Fin.ext_iff]
+-    exact hc₁N
++    apply reflect_row1 <;> assumption
+   simp_rw [winningStrategy_play_two hN, path1, path1OfEdgeN, path2, path2OfEdgeNDef,
+     ite_eq_right hc₁0, dite_eq_right hc₁0, ite_eq_left hc₁N, dite_eq_left hc₁N, ite_eq_left hc₁r0,
+     dite_eq_left hc₁r0, ← Path.firstMonster_reflect, MonsterData.reflect_reflect]
+@@ -1190,10 +1191,7 @@
+   simp_rw [winningStrategy_play_one_of_edge_N hN hc₁N, winningStrategy_play_two_of_edge_N hN hc₁N,
+     Option.map_eq_none_iff]
+   have hc₁r0 : m.reflect (row1 hN) = 0 := by
+-    simp only [MonsterData.reflect, Function.Embedding.coeFn_mk, Function.comp_apply,
+-      ← Fin.rev_last, Fin.rev_inj]
+-    rw [Fin.ext_iff]
+-    exact hc₁N
++    apply reflect_row1 <;> assumption
+   exact winningStrategy_play_one_eq_none_or_play_two_eq_none_of_edge_zero hN hc₁r0
+ 
+ lemma winningStrategy_play_one_eq_none_or_play_two_eq_none (hN : 2 ≤ N) (m : MonsterData N) :
