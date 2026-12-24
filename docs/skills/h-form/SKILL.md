@@ -5,7 +5,7 @@ description: Put Lean 4 proofs into H-form (have/obtain steps, then show and a p
 
 # Putting Lean proofs into H-form
 
-H-form is the proof shape of the E1 experiment in `paclib` (SPEC.md §8, docs/E1.md). The owner's
+H-form is the proof shape of the E1 experiment in `paclib` (SPEC.md §6, docs/E1.md). The owner's
 definition of 2026-12-20 is the default. The earlier one-call definition is kept as the **strict
 level**, used only when asked.
 
