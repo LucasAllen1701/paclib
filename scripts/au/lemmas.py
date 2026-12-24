@@ -45,6 +45,11 @@ A2 = os.environ.get("PACLIB_A2") == "1"
 OUT = "data/a2/lemmas" if A2 else "data/a1/lemmas"
 DATA = "data/a2" if A2 else "data/a1"
 EDITS = "scripts/au/a2/edits" if A2 else "scripts/au/edits"
+# A2 piece 3 (PACLIB_A2_HELDOUT=1): the one run on the held-out files, from their H-form copies
+# (docs/A1.md §6, step 2), with its own outputs
+if A2 and os.environ.get("PACLIB_A2_HELDOUT") == "1":
+    IN = ".lake/heldout/in"
+    OUT, DATA, EDITS = "data/a2/heldout/lemmas", "data/a2/heldout", "scripts/au/a2/heldout/edits"
 IDENT = hoist.IDENT
 
 
@@ -396,9 +401,12 @@ def main():
     wp = os.path.join(ROOT, rel)
     inp = os.path.join(IN, rel)
     if not os.path.exists(inp):
+        if IN != ".lake/a1/in":
+            sys.exit(f"no H-form input {inp}")
         os.makedirs(os.path.dirname(inp), exist_ok=True)
         shutil.copy(wp, inp)
     shutil.copy(inp, wp)
+    os.makedirs(DATA, exist_ok=True)
     src_in = open(wp, "rb").read()
     before = hoist.census(mod, ROOT)
     log, tried, names, ncands = [], set(), set(), []

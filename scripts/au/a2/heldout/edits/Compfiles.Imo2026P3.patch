@@ -1,0 +1,64 @@
+--- a/Compfiles/Imo2026P3.lean
++++ b/Compfiles/Imo2026P3.lean
+@@ -2934,15 +2934,25 @@
+   · exact (s_1 hsmall)
+   · exact (s_3 hsmall)
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by lower_bound, lower_bound_aux. -/
++theorem exists_and_admissible_mark (n : ℕ) (hn : 0 < n) : ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B := by
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
++  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
++  exact codex_lower_bound_complete n hn
++
+ /-- Auxiliary form of the lower bound, declared before `V_eq` so that the main
+ reduction can refer to it.  Its content is identical to `lower_bound`. -/
+ theorem lower_bound_aux (n : ℕ) (hn : 0 < n) :
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  exact codex_lower_bound_complete n hn
++  apply exists_and_admissible_mark <;> assumption
++
++/-- Found by the antiunifier (A2, repeated runs): used by upper_bound, upper_bound_aux. -/
++theorem exists_and_admissible_mark_and (n : ℕ) (hn : 0 < n) : ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1) := by
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
++  exact codex_upper_bound_aux n hn
+ 
+ /-- Auxiliary form of the upper bound, declared before `V_eq` so that the main
+ reduction can refer to it.  Its content is identical to `upper_bound`. -/
+@@ -2950,9 +2960,7 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  exact codex_upper_bound_aux n hn
++  apply exists_and_admissible_mark_and <;> assumption
+ 
+ /-- **Lower bound.** Liu Bang has an admissible marking `A` such that for every
+ admissible marking `B` disjoint from `A`, his guaranteed share is at least
+@@ -2961,9 +2969,7 @@
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  exact lower_bound_aux n hn
++  apply exists_and_admissible_mark <;> assumption
+ 
+ /-- **Upper bound / optimality.** For every admissible marking `A` of Liu Bang,
+ Xiang Yu has an admissible marking `B` disjoint from `A` with
+@@ -2972,9 +2978,7 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  exact upper_bound_aux n hn
++  apply exists_and_admissible_mark_and <;> assumption
+ 
+ /-! **Main statement.** For every positive integer `n`, Liu Bang's guaranteed value equals `2^n / (2^(n+1) - 1)`. -/
+ snip end

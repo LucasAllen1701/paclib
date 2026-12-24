@@ -1,0 +1,105 @@
+--- a/Compfiles/Imo2022P1.lean
++++ b/Compfiles/Imo2022P1.lean
+@@ -232,6 +232,11 @@
+     rintro i hki hik
+     rw [le_antisymm hki hik]⟩)
+ 
++/-- Found by the antiunifier (A2): used by chainLeft_eq_chainLeft_ofFn, chainRight_eq_chainRight_ofFn. -/
++theorem monotone : ∀ (x0 : ℕ) (x1 : Fin (2 * x0) → Coin) (x2 : Fin (List.ofFn x1).length → Fin (2 * x0)) (h3 : (List.ofFn x1).length = 2 * x0), x2 = Fin.cast h3 → Monotone x2 := by
++  intros
++  grind [_root_.StrictMono.monotone, _root_.Fin.cast_strictMono]
++
+ lemma Row.chainLeft_eq_chainLeft_ofFn {n : ℕ} (c : Row n) (k : Fin (2 * n))
+   : c.chainLeft k = (Fin.cast (by
+                                   show (List.ofFn c).length = 2 * n
+@@ -240,10 +245,7 @@
+     have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
+     rw [Row.chainLeft, List.chainLeft]
+     set f := Fin.cast h_cast with hf
+-    have hf' : Monotone f := by
+-      rw [hf]
+-      apply StrictMono.monotone
+-      apply Fin.cast_strictMono
++    have hf' : Monotone f := monotone n c f h_cast hf
+     rw [← Finset.min'_image hf' _ (by
+       rw [Finset.image_nonempty]
+       use Fin.cast (by rw [List.length_ofFn]) k
+@@ -301,10 +303,7 @@
+     have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
+     rw [Row.chainRight, List.chainRight]
+     set f := Fin.cast h_cast with hf
+-    have hf' : Monotone f := by
+-      rw [hf]
+-      apply StrictMono.monotone
+-      apply Fin.cast_strictMono
++    have hf' : Monotone f := monotone n c f h_cast hf
+     rw [← Finset.max'_image hf' _ (by
+       rw [Finset.image_nonempty]
+       use Fin.cast (by rw [List.length_ofFn]) k
+@@ -662,6 +661,13 @@
+   show 0 < x
+   exact (s_2 h')
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by blocks_semi_inj_helper. -/
++theorem head?_head (m : List Coin) (ms : List (List Coin)) (ha₃ : (∀ y ∈ ms.head?, ∃ (hx : m ≠ []) (hy : y ≠ []), (m.getLast hx == y.head hy) = false) ∧ List.IsChain (fun x y => ∃ (hx : x ≠ []) (hy : y ≠ []), (x.getLast hx == y.head hy) = false) ms) (p : ℕ) (s : Coin) (hmps : m = List.replicate p s) : ∀ {h' : ms ≠ []}, (ms.head h').head? = some s.flip := by
++  intro h'
++  rcases ha₃.left (ms.head h') (List.head_mem_head? h') with ⟨hm', hms'', h''⟩
++  rw [beq_eq_false_iff_ne, ← Coin.flip_eq_iff] at h''
++  simpa only [hmps, List.getLast_replicate, List.head_eq_iff_head?_eq_some] using h''.symm
++
+ lemma blocks_semi_inj_helper {a b: List (List Coin)}
+   (hab : a.map List.length = b.map List.length)
+   (hab' : (a.head?.bind fun l' ↦ l'.head?) = (b.head?.bind fun l' ↦ l'.head?))
+@@ -713,15 +719,9 @@
+       have hmsns' : ms = [] ↔ ns = [] := by
+         constructor <;> intro h' <;> simpa [h'] using hab.right
+       have hms' : ∀ {h' : ms ≠ []}, (ms.head h').head? = s.flip := by
+-        intro h'
+-        rcases ha₃.left (ms.head h') (List.head_mem_head? h') with ⟨hm', hms'', h''⟩
+-        rw [beq_eq_false_iff_ne, ← Coin.flip_eq_iff] at h''
+-        simpa only [hmps, List.getLast_replicate, List.head_eq_iff_head?_eq_some] using h''.symm
++        apply head?_head <;> assumption
+       have hns' : ∀ {h' : ns ≠ []}, (ns.head h').head? = t.flip := by
+-        intro h'
+-        rcases hb₃.left (ns.head h') (List.head_mem_head? h') with ⟨hn', hns'', h''⟩
+-        rw [beq_eq_false_iff_ne, ← Coin.flip_eq_iff] at h''
+-        simpa only [hnqt, List.getLast_replicate, List.head_eq_iff_head?_eq_some] using h''.symm
++        apply head?_head <;> assumption
+       have hmsns : (ms.head?.bind fun l' ↦ l'.head?) = (ns.head?.bind fun l' ↦ l'.head?) := by
+         by_cases! h' : ms = []
+         · rw [h', hmsns'.mp h']
+@@ -1911,6 +1911,12 @@
+     · exact s
+     · exact (s_2 i hi)
+ 
++/-- Found by the antiunifier (A2): used by length_blocks_operationOneBased_lt_of_middle, length_blocks_operationOneBased_lt_of_odd_last. -/
++theorem of_fn_ne_nil : ∀ (n : ℕ) (c : Fin (2 * n) → Coin), 0 < 2 * n → List.ofFn c ≠ [] := by
++  intro n c hP0
++  rw [List.ne_nil_iff_length_pos, List.length_ofFn]
++  exact hP0
++
+ lemma Row.length_blocks_operationOneBased_lt_of_odd_last
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+   {blocks : List ℕ} (h_blocks : Odd blocks.length) (h_blocks' : 2 ≤ blocks.length) (hc : c.blocks = blocks) (hk : indexInBlock blocks (k - 1) = blocks.length - 1)
+@@ -1925,9 +1931,7 @@
+     rw [List.blockIndex, hc, Fin.val_mk, hk, Nat.sub_add_cancel (by lia), List.drop_length, List.blocks] at h
+     rw [List.map_eq_nil_iff, List.segments, List.splitBy_eq_nil] at h
+     rw [h, List.append_nil]
+-    have h_ofFn_c : (List.ofFn c) ≠ [] := by
+-      rw [List.ne_nil_iff_length_pos, List.length_ofFn]
+-      lia
++    have h_ofFn_c : (List.ofFn c) ≠ [] := of_fn_ne_nil n c (by lia)
+     have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 := by
+       rw [List.chainLeft_eq, Nat.ne_zero_iff_zero_lt]
+       apply List.sum_pos
+@@ -1973,9 +1977,7 @@
+     apply lt_of_le_of_lt (List.length_blocks_append_le)
+     rw [List.blocks_operation_middle_segment, List.length_take]
+     apply lt_of_le_of_lt (add_le_add_left (min_le_left _ _) _)
+-    have h_ofFn_c : (List.ofFn c) ≠ [] := by
+-      rw [List.ne_nil_iff_length_pos, List.length_ofFn]
+-      lia
++    have h_ofFn_c : (List.ofFn c) ≠ [] := of_fn_ne_nil n c (by lia)
+     have h_blocks := List.blockIndex_lt (List.ofFn c) ⟨k - 1, h_mk⟩
+     rw [List.blockIndex, Fin.val_mk, hc] at h_blocks
+     have h_chainLeft : (List.chainLeft (List.ofFn c) ⟨k - 1, h_mk⟩).val ≠ 0 := by

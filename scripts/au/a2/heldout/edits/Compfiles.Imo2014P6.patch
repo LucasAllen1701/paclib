@@ -1,0 +1,36 @@
+--- a/Compfiles/Imo2014P6.lean
++++ b/Compfiles/Imo2014P6.lean
+@@ -104,14 +104,19 @@
+ 
+ namespace Line
+ 
++/-- Found by the antiunifier (A2, repeated runs): used by val_interPt_left, val_interPt_right. -/
++theorem val_inter_pt_mul_det : ∀ (ℓ m : Line), ℓ.det m ≠ 0 → ∀ (x0' : Line), x0'.a * (ℓ.b * m.c - m.b * ℓ.c) + x0'.b * (m.a * ℓ.c - ℓ.a * m.c) + x0'.c * ℓ.det m = 0 → x0'.val (ℓ.interPt m) * ℓ.det m = 0 := by
++  intro ℓ m h x0' hv0
++  simp only [val, interPt]
++  rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
++  exact hv0
++
+ lemma val_interPt_left {ℓ m : Line} (h : ℓ.det m ≠ 0) : ℓ.val (ℓ.interPt m) = 0 := by
+   have key : ℓ.a * (ℓ.b * m.c - m.b * ℓ.c) + ℓ.b * (m.a * ℓ.c - ℓ.a * m.c) + ℓ.c * ℓ.det m = 0 := by
+     simp only [det]
+     ring
+   have e2 : ℓ.val (ℓ.interPt m) * ℓ.det m = 0 := by
+-    simp only [val, interPt]
+-    rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+-    exact key
++    exact val_inter_pt_mul_det ℓ m h ℓ (by grind)
+   show ℓ.val (ℓ.interPt m) = 0
+   show ℓ.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
+@@ -121,9 +126,7 @@
+     simp only [det]
+     ring
+   have e2 : m.val (ℓ.interPt m) * ℓ.det m = 0 := by
+-    simp only [val, interPt]
+-    rw [add_mul, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ h, div_mul_cancel₀ _ h]
+-    exact key
++    exact val_inter_pt_mul_det ℓ m h m (by grind)
+   show m.val (ℓ.interPt m) = 0
+   show m.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
