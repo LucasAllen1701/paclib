@@ -238,6 +238,13 @@ structure RSt where
   that proved it in the first instance (`intro …; rest`) -/
   prems : Array (Expr × Option String) := #[]
   calls : Nat := 0
+  /-- A2, premises inside sub-terms: what the nested `by` blocks of a failing tactic could not
+  prove (`a < x` for `(by simp; grind)`), stated over the header -/
+  subPrems : Array Expr := #[]
+  /-- A2: arguments of a failing tactic that are facts about a value that became a parameter
+  (`cfg.B_in_ω`, `le_sup_left`), with what they must now prove: replaced in the second replay by
+  the premise that proves it -/
+  argFacts : Array (String × Expr) := #[]
 
 abbrev RM := StateRefT RSt TermElabM
 
@@ -265,6 +272,231 @@ def runOn (goals : List MVarId) (stx : Syntax) (hb : Nat := 200000) :
   if r.isNone then saved.restore
   modifyThe Core.State fun s => { s with messages := msgs }
   return r
+
+/-- Replace whole-word occurrences of `a` in `s` by `b`. -/
+def replaceWord (s a b : String) : String := Id.run do
+  let parts := s.splitOn a
+  if parts.length ≤ 1 then return s
+  let idc (c : Char) : Bool := c.isAlphanum || c == '_' || c == '\'' || c == '.' || c.toNat > 127 && c != '⟨' && c != '⟩' && c != '→' && c != '∧'
+  let mut out := parts[0]!
+  for i in [1:parts.length] do
+    let before := out.back
+    let after := parts[i]!.front
+    let ok := (out.isEmpty || !idc before) && (parts[i]!.isEmpty || !idc after)
+    out := out ++ (if ok then b else a) ++ parts[i]!
+  return out
+
+/-- The tactic text with each value that became a parameter, where its text occurs, replaced by
+the parameter's name; when that runs on the goals, the text and the goals it leaves. -/
+def substVals (goals : List MVarId) (txt : String) (col : Nat) (vals : Array (Expr × Expr))
+    (argFacts : Array (String × Expr) := #[]) :
+    TermElabM (Option (String × List MVarId)) := do
+  let mut t := txt
+  -- arguments that the premises now stand for (second replay): by the premise's name
+  for (s, T) in argFacts do
+    let lctx ← goals.head!.withContext getLCtx
+    let some d ← goals.head!.withContext <| lctx.findDeclM? fun d => do
+        if d.isImplementationDetail then return none
+        if ← isDefEq d.type T then return some d else return none
+      | continue
+    t := replaceWord t s d.userName.toString
+  for (v, x) in vals do
+    let .fvar f := x | continue
+    let some d := (← getLCtx).find? f | continue
+    let vs := (← ppExpr v).pretty 1000
+    if vs.length < 2 || vs.contains '\n' then continue
+    t := replaceWord t vs d.userName.toString
+  if t == txt then return none
+  -- parsed at the tactic's own column, so that the lines below it keep their place
+  let .ok stx := Parser.runParserCategory (← getEnv) `tactic (indentBy col ++ t) | return none
+  match ← runOn goals stx with
+  | some gs =>
+    trace s!"copy: with the parameters' names: {t.take 120}"
+    return some (t, gs)
+  | none => return none
+
+/-- The `sorryAx` applications in a term. -/
+partial def sorriesIn (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
+  if e.getAppFn.isConstOf ``sorryAx then acc.push e else
+  match e with
+  | .app f a => sorriesIn a (sorriesIn f acc)
+  | .lam _ t b _ | .forallE _ t b _ => sorriesIn b (sorriesIn t acc)
+  | .letE _ t v b _ => sorriesIn b (sorriesIn v (sorriesIn t acc))
+  | .mdata _ b | .proj _ _ b => sorriesIn b acc
+  | _ => acc
+
+/-- The goals that the nested `by` blocks of a failing tactic leave unproved, over the header
+alone: the tactic is run with each block `by X` as `by first | (X) | sorry`, and the statements
+of the `sorry`s are read off the proof. Nothing is changed. -/
+def probeSub (goals : List MVarId) (t : Syntax) (header : Array FVarId) : TermElabM (Array Expr) := do
+  -- first the goal before each block's last tactic (`a < x ∧ x < b` after `simp`), so that the
+  -- block's own tactics use the premise; then the block's goal
+  let deep ← t.replaceM fun s => do
+    if s.getKind == ``Parser.Term.byTactic then
+      let sq := s[1][0]
+      if sq.getKind == ``Parser.Tactic.tacticSeq1Indented then
+        let args := sq[0].getArgs
+        let some i := (List.range args.size).reverse.find? (fun i => !args[i]!.isAtom && args[i]!.getKind != nullKind)
+          | return none
+        let last : TSyntax `tactic := ⟨args[i]!⟩
+        let w ← `(tactic| first | ($last:tactic) | sorry)
+        return some (s.setArg 1 (s[1].setArg 0 (sq.setArg 0 (sq[0].setArgs (args.set! i w)))))
+    return none
+  let whole ← t.replaceM fun s => do
+    if s.getKind == ``Parser.Term.byTactic then
+      let inner : TSyntax ``Parser.Tactic.tacticSeq := ⟨s[1]⟩
+      return some (← `(by first | ($inner) | sorry))
+    return none
+  if whole == t then
+    trace "copy: probe: no nested `by`"
+    return #[]
+  let r ← probeWith goals deep header
+  if !r.isEmpty then return r
+  probeWith goals whole header
+where
+  probeWith (goals : List MVarId) (t' : Syntax) (header : Array FVarId) : TermElabM (Array Expr) := do
+    let saved ← saveState
+    let msgs ← Core.getMessageLog
+    Core.resetMessageLog
+    let r ← tryCatchRuntimeEx (withHb 200000 do
+        let gs ← Tactic.run goals.head! (do setGoals goals; evalTactic t')
+        if (← Core.getMessageLog).hasErrors then
+          trace s!"copy: probe: {← (← Core.getMessageLog).toList.mapM fun m => m.data.toString}"
+          return #[]
+        let mut out : Array Expr := #[]
+        for g in goals do
+          let e ← instantiateMVars (mkMVar g)
+          -- (the goals the tactic leaves are metavariables in it)
+          if e.hasSyntheticSorry then
+            trace "copy: probe: an error inside"
+            return #[]
+          for s in (sorriesIn e).filter (!·.hasLooseBVars) do
+            let T ← instantiateMVars (← inferType s)
+            -- a labelled `sorry` is `sorryAx (Name → T) _ name`
+            let T := if T.isForall && T.bindingDomain!.isConstOf ``Name then T.bindingBody! else T
+            if T.hasLooseBVars || T.hasExprMVar then return #[]
+            if !(← isProp T) then return #[]
+            let ok := !T.hasAnyFVar (fun f => !header.contains f)
+            if !ok then
+              trace s!"copy: probe: not over the header: {← ppStr T 200}"
+              return #[]
+            unless ← out.anyM (isDefEq · T) do out := out.push T
+        trace s!"copy: probe: {out.size} premises; goals left {gs.length}"
+        pure out)
+      (fun e => do trace s!"copy: probe: {← e.toMessageData.toString}"; pure #[])
+    saved.restore
+    modifyThe Core.State fun s => { s with messages := msgs }
+    return r
+
+/-- Milliseconds spent probing for premises inside sub-terms, in this process: probing stops at
+`probeBudgetMs`, so that it does not take the time of the antiunifier's other pairs. -/
+initialize probeMsRef : IO.Ref Nat ← IO.mkRef 0
+
+def probeBudgetMs : Nat := 40000
+
+/-- Runs a probe within the budget; `#[]` when the budget is spent. -/
+def withProbeBudget {α : Type} (k : TermElabM (Array α)) : TermElabM (Array α) := do
+  if (← probeMsRef.get) ≥ probeBudgetMs then return #[]
+  let t0 ← IO.monoMsNow
+  let r ← k
+  probeMsRef.modify (· + ((← IO.monoMsNow) - t0))
+  return r
+
+/-- The identifiers of a piece of syntax, in order. -/
+partial def identsOf (s : Syntax) (acc : Array Syntax := #[]) : Array Syntax :=
+  if s.isIdent then acc.push s else s.getArgs.foldl (fun a c => identsOf c a) acc
+
+/-- The identifiers of a piece of syntax that are arguments, not the function of an application. -/
+partial def argIdentsOf (s : Syntax) (acc : Array Syntax := #[]) : Array Syntax :=
+  if s.isIdent then acc.push s
+  else if s.getKind == ``Parser.Term.app then s[1].getArgs.foldl (fun a c => argIdentsOf c a) (argHead s[0] acc)
+  else s.getArgs.foldl (fun a c => argIdentsOf c a) acc
+where
+  argHead (f : Syntax) (acc : Array Syntax) : Array Syntax :=
+    if f.isIdent then acc else argIdentsOf f acc
+
+/-- Arguments of a failing tactic that must become premises: the tactic is run with them as
+`sorry`, first all the local facts about the values that became parameters (`cfg.B_in_ω` for
+`cfg.B`), then each other identifier alone (`le_sup_left`); what the `sorry`s stand for, over the
+header, with the identifiers' text. -/
+def probeArgs (goals : List MVarId) (t : Syntax) (header : Array FVarId) (vals : Array (Expr × Expr)) :
+    TermElabM (Array (String × Expr)) := do
+  let ids := (argIdentsOf t).filter (·.getPos?.isSome)
+  trace s!"copy: probe args: {ids.size} identifiers"
+  if ids.isEmpty || ids.size > 60 then return #[]
+  let g := goals.head!
+  -- proofs among the arguments; the facts about values: proofs of statements naming a value
+  let mut factIds : Array Syntax := #[]
+  let mut proofIds : Array Syntax := #[]
+  -- a hypothesis the replayed proof made itself (`h` of `have h := cfg.h_acute_ABC`) is not
+  -- such a fact: as a premise it would state what the instance proves
+  let lctx ← g.withContext getLCtx
+  let ids := ids.filter fun i => match lctx.findFromUserName? i.getId.getRoot with
+    | some d => header.contains d.fvarId
+    | none => true
+  for i in ids do
+    let kind ← g.withContext <| withoutModifyingState do
+      try
+        let e ← Term.withoutErrToSorry <| Term.elabTerm i none
+        let T ← instantiateMVars (← inferType e)
+        let T ← instantiateForall T (← forallMetaTelescope T).1
+        if !(← isProp T) then return 0
+        if T.hasExprMVar then return 1
+        return if vals.any (fun (v, _) => !v.isFVar && (T.find? (· == v)).isSome) then 2 else 1
+      catch _ => return 0
+    if kind == 2 then factIds := factIds.push i
+    if kind ≥ 1 then proofIds := proofIds.push i
+  let tryWith (rep : Array Syntax) : TermElabM (Option (Array (String × Expr))) := do
+    let mut out : Array (String × Expr) := #[]
+    -- all at once, reading each `sorry`'s statement in order of the identifiers
+    let srep ← `(term| sorry)
+    let t' := Id.run <| t.replaceM fun s => pure (if rep.contains s then some srep.raw else none)
+    let Ts ← probeOne goals t' header
+    trace s!"copy: probe args {rep.map (·.getId)}: {Ts.size}"
+    if Ts.size != rep.size then return none
+    for (i, T) in rep.zip Ts do out := out.push (i.getId.toString, T)
+    return some out
+  if !factIds.isEmpty then
+    if let some r ← tryWith factIds then return r
+  for i in proofIds.extract 0 3 do
+    if factIds.contains i then continue
+    if let some r ← tryWith #[i] then return r
+  return #[]
+where
+  /-- the statements of the `sorry`s in the proof the tactic gives, in order -/
+  probeOne (goals : List MVarId) (t' : Syntax) (header : Array FVarId) : TermElabM (Array Expr) := do
+    let saved ← saveState
+    let msgs ← Core.getMessageLog
+    Core.resetMessageLog
+    let r ← tryCatchRuntimeEx (withHb 200000 do
+        let _ ← Tactic.run goals.head! (do setGoals goals; evalTactic t')
+        if (← Core.getMessageLog).hasErrors then
+          trace s!"copy: probe args: {← (← Core.getMessageLog).toList.take 2 |>.mapM fun m => m.data.toString}"
+          return #[]
+        let mut out : Array Expr := #[]
+        for g in goals do
+          let e ← instantiateMVars (mkMVar g)
+          if e.hasSyntheticSorry then
+            trace "copy: probe args: an error inside"
+            return #[]
+          for s in sorriesIn e do
+            if s.hasLooseBVars then
+              trace s!"copy: probe args: under binders: {← ppStr s 200}"
+              return #[]
+            let T ← instantiateMVars (← inferType s)
+            let T := if T.isForall && T.bindingDomain!.isConstOf ``Name then T.bindingBody! else T
+            if T.hasLooseBVars || T.hasExprMVar || !(← isProp T) then
+              trace s!"copy: probe args: not a closed statement: {← ppStr T 200}"
+              return #[]
+            if T.hasAnyFVar (fun f => !header.contains f) then
+              trace s!"copy: probe args: not over the header: {← ppStr T 200}"
+              return #[]
+            out := out.push T
+        pure out)
+      (fun _ => pure #[])
+    saved.restore
+    modifyThe Core.State fun s => { s with messages := msgs }
+    return r
 
 def fallbackCalls : List String := ["grind", "simp_all", "omega"]
 
@@ -421,6 +653,25 @@ partial def replay (d : DeclSrc) (vals : Array (Expr × Expr)) (tacs : Array Syn
       goals := gs
       k := k + 1
     | none =>
+      -- A2: the tactic's text names a value that became a parameter (`⟨I.a - a, …⟩` for
+      -- `x0'`): the text with the parameter's name in its place
+      if let some (txt', gs) ← substVals goals txt col vals (← get).argFacts then
+        lines := lines.push (indentBy col ++ txt')
+        goals := gs
+        k := k + 1
+        continue
+      -- what its nested `by` blocks could not prove, for a second replay with it as premises
+      trace s!"copy: fails at {txt.take 120}"
+      let header := (← get).header
+      let sub ← withProbeBudget (probeSub goals t header)
+      if !sub.isEmpty then
+        trace s!"copy: premises inside the tactic: {← sub.mapM fun T => ppStr T 200}"
+        modify fun s => { s with subPrems := s.subPrems ++ sub }
+      else
+        let args ← withProbeBudget (probeArgs goals t header vals)
+        if !args.isEmpty then
+          trace s!"copy: premises for arguments: {← args.mapM fun (n, T) => do return s!"{n} : {← ppStr T 200}"}"
+          modify fun s => { s with subPrems := s.subPrems ++ args.map (·.2), argFacts := s.argFacts ++ args }
       return ← finishWith goals lines k col split
   if !goals.isEmpty then
     return ← finishWith goals lines tacs.size col0 split
@@ -580,11 +831,27 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
       let some c := picked | return (← noCopy 23)
       order := order.push c
       left := left.filter (· != c)
-    let facts ← valueFacts c1.e vals (plain ++ lows)
-    withLocalDeclsD (facts.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs => do
-    let mv ← mkFreshExprSyntheticOpaqueMVar body
-    let header := (order ++ fs).map (·.fvarId!)
-    let (lines, st) ← withScope sc1 <| ((replay d1 vals tacs mv.mvarId!).run { header }).run'
+    let facts0 ← valueFacts c1.e vals (plain ++ lows)
+    -- A2: premises inside sub-terms. When the replay finds goals of nested `by` blocks that it
+    -- cannot prove over the parameters (`a < x`), they are added to the facts and it is replayed
+    -- again, with them in context
+    withLocalDeclsD (facts0.mapIdx fun i t => (Name.mkSimple s!"hv{i}", fun _ => pure t)) fun fs0 => do
+    let mv0 ← mkFreshExprSyntheticOpaqueMVar body
+    let (lines0, st0) ← withScope sc1 <|
+      ((replay d1 vals tacs mv0.mvarId!).run { header := (order ++ fs0).map (·.fvarId!) }).run'
+    let ok (T : Expr) : Bool := !T.hasAnyFVar (fun f => fs0.any (·.fvarId! == f))
+    let sub := st0.subPrems.filter ok
+    let useSub := st0.prems.size > 0 && !sub.isEmpty && sub.size ≤ 4
+    let extra := if useSub then sub else #[]
+    let facts := facts0 ++ extra
+    withLocalDeclsD (extra.mapIdx fun i t => (Name.mkSimple s!"hv{facts0.size + i}", fun _ => pure t)) fun fsX => do
+    let fs := fs0 ++ fsX
+    let (lines, st) ← if useSub then do
+        let mv ← mkFreshExprSyntheticOpaqueMVar body
+        let header := (order ++ fs).map (·.fvarId!)
+        withScope sc1 <| ((replay d1 vals tacs mv.mvarId!).run
+          { header, argFacts := st0.argFacts.filter (ok ·.2) }).run'
+      else pure (lines0, st0)
     if st.prems.size > 4 then return (← noCopy 18)
     withLocalDeclsD (st.prems.mapIdx fun i (P, _) => (Name.mkSimple s!"hP{i}", fun _ => pure P)) fun ps => do
     for p in ps do
@@ -592,14 +859,17 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     let bname (y : Expr) : MetaM String := do
       let n := (← y.fvarId!.getDecl).userName
       return if accessible n then n.toString else "_"
-    let mkStmt (fk : Array Expr) : MetaM Expr := do
+    let mkStmtO (order fk : Array Expr) : MetaM Expr := do
       tidyStmt (explicitAll (← mkForallFVars (order ++ fk ++ ps) body))
-    let mkText (fk : Array Expr) : MetaM String := do
+    let mkTextO (order fk : Array Expr) : MetaM String := do
       let names ← (order ++ fk ++ ps).mapM bname
       return "\n" ++ indentBy col0 ++ "intro " ++ " ".intercalate names.toList ++ "\n" ++
         "\n".intercalate lines.toList ++ "\n"
-    let proves (fk : Array Expr) : MetaM Bool := do
-      withLCtx {} {} <| withScope sc1 <| tryTac (← mkStmt fk) (← mkText fk) 400000
+    let provesO (order fk : Array Expr) : MetaM Bool := do
+      withLCtx {} {} <| withScope sc1 <| tryTac (← mkStmtO order fk) (← mkTextO order fk) 400000
+    let mkStmt (fk : Array Expr) : MetaM Expr := mkStmtO order fk
+    let mkText (fk : Array Expr) : MetaM String := mkTextO order fk
+    let proves (fk : Array Expr) : MetaM Bool := provesO order fk
     trace s!"copy: {st.prems.size} premises, {st.calls} calls; statement {← ppStr (← mkStmt fs) 600}\n{← mkText fs}"
     unless ← proves fs do
       if (← IO.getEnv "PACLIB_AU_TRACE").isSome then
@@ -609,8 +879,19 @@ def copyRoute (g : Gen) (c1 c2 : AUnit) (d1 d2 : DeclSrc) (sc1 sc2 : DeclScope) 
     for f in fs do
       let fewer := fk.filter (· != f)
       if ← proves fewer then fk := fewer
-    let stmt ← mkStmt fk
-    let body' ← mkText fk
+    -- A2: the theorem's binders the lemma does without (`I`, `haa` once the point is a
+    -- parameter with its own premise); a binder some other binder's type mentions stays
+    let mut order := order
+    if !lows.isEmpty || !facts.isEmpty then
+      for b in bs.reverse do
+        let rest := order.filter (· != b)
+        let mut used := body.containsFVar b.fvarId!
+        for o in rest ++ fk ++ ps do
+          if (← instantiateMVars (← inferType o)).containsFVar b.fvarId! then used := true
+        if used then continue
+        if ← provesO rest fk then order := rest
+    let stmt ← mkStmtO order fk
+    let body' ← mkTextO order fk
     let some source ← withLCtx {} {} <| withScope sc1 <| ppSrc stmt (asType := true) | return (← noCopy 4)
     let shallow ← withLCtx {} {} <| withScope sc1 do
       pure ((← tryTac stmt "intros; grind") || (← tryTac stmt "intros; simp"))

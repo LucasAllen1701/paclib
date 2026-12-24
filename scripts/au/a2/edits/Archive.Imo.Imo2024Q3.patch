@@ -1,6 +1,6 @@
 --- a/Archive/Imo/Imo2024Q3.lean
 +++ b/Archive/Imo/Imo2024Q3.lean
-@@ -826,6 +826,11 @@
+@@ -826,6 +826,12 @@
  
  /-! ### The main lemmas leading to the required result -/
  
@@ -9,10 +9,11 @@
 +  by_contra! h0
 +  simp only [nonpos_iff_eq_zero] at h0
 +  simp [h0, hc.apply_ne_zero] at ht
++
  /-- Lemma 1 from the informal solution. -/
  lemma apply_add_one_eq_card_small_le_card_eq {i : ℕ} (hi : N' a N < i) (hib : Big a (a i)) :
      a (i + 1) = #{m ∈ Finset.range (k a + 1) | a i ≤ #{j ∈ Finset.range i | a j = m}} := by
-@@ -863,13 +868,9 @@
+@@ -863,13 +869,9 @@
      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq, Nat.lt_add_one_iff] at ht hu
      rw [← Small] at ht hu
      have ht0 : 0 < t := by

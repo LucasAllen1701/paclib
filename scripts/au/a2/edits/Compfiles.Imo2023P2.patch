@@ -130,32 +130,7 @@
  
  lemma angle_ACB_lt_angle_CBA : ∠ cfg.A cfg.C cfg.B < ∠ cfg.C cfg.B cfg.A := by
    have h := cfg.h_ABC
-@@ -1786,17 +1774,16 @@
-   rw [EuclideanGeometry.Sphere.IsDiameter.left_ne_right_iff_radius_ne_zero cfg.isDiameter_SM]
-   exact cfg.Ω_radius_ne_zero
- 
-+/-- Found by the antiunifier (A2): used by angle_SBM_eq, angle_SCM_eq. -/
-+theorem angle_s_m : ∀ (x0 : (V : Type u_1) → (Pt : Type u_2) → [inst : NormedAddCommGroup V] → [inst_1 : InnerProductSpace ℝ V] → [inst_2 : MetricSpace Pt] → [inst_3 : NormedAddTorsor V Pt] → [hd2 : Fact (finrank ℝ V = 2)] → [inst_4 : Oriented ℝ V (Fin 2)] → Imo2023q2Cfg V Pt → Pt), (∀ (V : Type u_1) (Pt : Type u_2) [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : MetricSpace Pt] [inst_3 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [inst_4 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt), x0 V Pt cfg ∈ cfg.Ω) → ∀ (V : Type u_1) (Pt : Type u_2) [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : MetricSpace Pt] [inst_3 : NormedAddTorsor V Pt] [hd2 : Fact (finrank ℝ V = 2)] [inst_4 : Oriented ℝ V (Fin 2)] (cfg : Imo2023q2Cfg V Pt), ∠ cfg.S (x0 V Pt cfg) (M V Pt cfg) = π / 2 := by
-+  intros
-+  grind [_root_.EuclideanGeometry.Sphere.thales_theorem, _root_.Imo2023P2.Imo2023q2Cfg.isDiameter_SM]
-+
- lemma angle_SBM_eq : ∠ cfg.S cfg.B cfg.M = Real.pi / 2 := by
--  show ∠ cfg.S cfg.B (M V Pt cfg) = π / 2
--  show ∠ cfg.S cfg.B (M V Pt cfg) = π / 2
--  rw [EuclideanGeometry.Sphere.thales_theorem cfg.isDiameter_SM]
--  exact cfg.B_in_Ω
-+  apply angle_s_m (fun V Pt [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] [Fact (finrank ℝ V = 2)] [Oriented ℝ V (Fin 2)] cfg => cfg.B) (fun V Pt [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] [Fact (finrank ℝ V = 2)] [Oriented ℝ V (Fin 2)] cfg => B_in_Ω V Pt cfg)
- 
- lemma angle_SCM_eq : ∠ cfg.S cfg.C cfg.M = Real.pi / 2 := by
--  show ∠ cfg.S cfg.C (M V Pt cfg) = π / 2
--  show ∠ cfg.S cfg.C (M V Pt cfg) = π / 2
--  rw [EuclideanGeometry.Sphere.thales_theorem cfg.isDiameter_SM]
--  exact cfg.C_in_Ω
-+  apply angle_s_m (fun V Pt [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] [Fact (finrank ℝ V = 2)] [Oriented ℝ V (Fin 2)] cfg => cfg.C) (fun V Pt [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace Pt] [NormedAddTorsor V Pt] [Fact (finrank ℝ V = 2)] [Oriented ℝ V (Fin 2)] cfg => C_in_Ω V Pt cfg)
- 
- lemma BM_eq_CM : dist cfg.B cfg.M = dist cfg.C cfg.M := by
-   have h₁_1 : ∠ cfg.S cfg.B (M V Pt cfg) = π / 2 := by
-@@ -1850,22 +1837,7 @@
+@@ -1850,22 +1838,7 @@
    exact (s (h' h))
  
  lemma M_ne_C : cfg.M ≠ cfg.C := by
@@ -179,7 +154,7 @@
  
  lemma angle_CMS_lt : ∠ cfg.C cfg.M cfg.S < Real.pi / 2 := by
    show ∠ cfg.C (M V Pt cfg) cfg.S < π / 2
-@@ -2133,21 +2105,19 @@
+@@ -2133,21 +2106,19 @@
    show cfg.B ∈ cfg.ω
    exact h'.left
  
@@ -211,7 +186,7 @@
  
  lemma P_in_ω : cfg.P ∈ cfg.ω := by
    have h := cfg.h_P
-@@ -2637,6 +2607,11 @@
+@@ -2637,6 +2608,11 @@
    apply le_of_eq
    exact (s h h'_1)
  
@@ -223,7 +198,7 @@
  lemma L_ne_D : cfg.L ≠ cfg.D := by
    intro h
    have h_DBE := cfg.h_L
-@@ -2666,14 +2641,8 @@
+@@ -2666,14 +2642,8 @@
      intro h_DBS
      apply collinear_insert_of_mem_affineSpan_pair at h_DBS
      exact h_DBS
@@ -240,7 +215,7 @@
    have h'_1 : cfg.E ∈ line[ℝ, cfg.D, cfg.B] → cfg.S ∈ line[ℝ, cfg.D, cfg.B] → Collinear ℝ {cfg.E, cfg.S, cfg.D, cfg.B} := by
      intro hE hS
      exact collinear_insert_insert_of_mem_affineSpan_pair hE hS
-@@ -2934,6 +2903,14 @@
+@@ -2934,6 +2904,14 @@
      show ¬Collinear ℝ {cfg.E, cfg.B, H V Pt cfg}
      exact (s_1 hEHA')
  
@@ -255,7 +230,7 @@
  lemma oangle_LDE_eq_oangle_BHE : ∡ cfg.L cfg.D cfg.E = ∡ cfg.B cfg.H cfg.E := by
    have h' : H V Pt cfg ∈ line[ℝ, cfg.B, cfg.E] → Collinear ℝ {H V Pt cfg, cfg.B, cfg.E} := by
      intro h
-@@ -2960,8 +2937,7 @@
+@@ -2960,8 +2938,7 @@
        (by simp) (by simp) (by simp : cfg.H ∈ _) cfg.B_ne_C
    have s_4 : line[ℝ, cfg.B, H V Pt cfg] ∥ line[ℝ, cfg.L, cfg.D] := by
      rw [← cfg.prll_D_BC_eq_LD, AffineSubspace.parallel_comm]
@@ -265,7 +240,7 @@
    have h_2 : H V Pt cfg ∈ line[ℝ, cfg.E, cfg.D] := by
      exact Collinear.mem_affineSpan_of_mem_of_ne cfg.collinear_EHD
        (by simp) (by simp) (by simp : cfg.H ∈ _) cfg.E_ne_D
-@@ -3010,8 +2986,7 @@
+@@ -3010,8 +2987,7 @@
    have s_5 : line[ℝ, H V Pt cfg, cfg.B] ∥ line[ℝ, cfg.D, cfg.L] := by
      rw [Set.pair_comm cfg.D cfg.L]
      rw [← cfg.prll_D_BC_eq_LD, AffineSubspace.parallel_comm, Set.pair_comm]
@@ -275,7 +250,7 @@
    show ∡ cfg.E cfg.L cfg.D = ∡ cfg.E cfg.B (H V Pt cfg)
    show ∡ cfg.E cfg.L cfg.D = ∡ cfg.E cfg.B (H V Pt cfg)
    symm
-@@ -3093,37 +3068,16 @@
+@@ -3093,37 +3069,16 @@
    apply EuclideanGeometry.wbtw_of_collinear_of_dist_center_le_radius
      cfg.collinear_BLE cfg.B_in_Ω h cfg.E_in_Ω cfg.E_ne_B.symm
  
@@ -320,7 +295,7 @@
  
  lemma collinear_LPS : Collinear ℝ {cfg.L, cfg.P, cfg.S} := by
    have s : line[ℝ, cfg.L, cfg.D] ∥ line[ℝ, cfg.C, cfg.B] := by
-@@ -3232,13 +3186,13 @@
+@@ -3232,13 +3187,13 @@
    · exact cfg.B_ne_C
    · exact cfg.C_ne_A.symm
  
@@ -340,7 +315,7 @@
  
  lemma angle_CAO_add_angle_ABC : ∠ cfg.C cfg.A cfg.Ω.center + ∠ cfg.A cfg.B cfg.C = Real.pi / 2 := by
    have h₁ := cfg.oangle_CAO_add_oangle_ABC
-@@ -3269,12 +3223,7 @@
+@@ -3269,12 +3224,7 @@
    · exact cfg.B_ne_A.symm
  
  lemma acute_angle_BAO : ∠ cfg.B cfg.A cfg.Ω.center < Real.pi / 2 := by
@@ -354,7 +329,7 @@
  
  lemma angle_BAO_add_angle_ACB : ∠ cfg.B cfg.A cfg.Ω.center + ∠ cfg.A cfg.C cfg.B = Real.pi / 2 := by
    have h₁ := cfg.oangle_BAO_add_oangle_ACB
-@@ -3493,6 +3442,11 @@
+@@ -3493,6 +3443,11 @@
  noncomputable def K'_set := (cfg.prll_D_BC : Set Pt) ∩ (line[ℝ, cfg.S, cfg.F] : Set Pt)
  noncomputable def K_set := diag_inter_set V Pt cfg.A cfg.S cfg.C cfg.F
  
@@ -366,7 +341,7 @@
  lemma K'_ne_D {K' : Pt} (hK' : K' ∈ cfg.K'_set)
    : K' ≠ cfg.D := by
    intro h
-@@ -3510,8 +3464,7 @@
+@@ -3510,8 +3465,7 @@
      intro hSF
      exact Collinear.mem_affineSpan_of_mem_of_ne hSF (by simp) (by simp) (by simp) cfg.D_ne_S.symm
    have hB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} → cfg.B ∈ line[ℝ, cfg.S, cfg.D] := by
@@ -376,7 +351,7 @@
    have hS_1 : cfg.S ∈ line[ℝ, cfg.S, cfg.D] := by
      apply mem_affineSpan
      simp
-@@ -3584,8 +3537,7 @@
+@@ -3584,8 +3538,7 @@
    have hSB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} := by
      exact cfg.sbtw_BDS.wbtw.collinear
    have hB_1 : Collinear ℝ {cfg.B, cfg.D, cfg.S} → cfg.B ∈ line[ℝ, cfg.S, cfg.D] := by
@@ -386,7 +361,7 @@
    have hD_1 : cfg.D ∈ line[ℝ, cfg.S, cfg.D] := by
      apply mem_affineSpan
      simp
-@@ -3926,6 +3878,12 @@
+@@ -3926,6 +3879,12 @@
    show Collinear ℝ {cfg.S, X, cfg.D}
    exact collinear_triple_of_mem_affineSpan_pair hS hX hD
  
@@ -399,7 +374,7 @@
  lemma sbtw_SXD {X : Pt} (hX : X ∈ cfg.X_set)
    : Sbtw ℝ cfg.S X cfg.D := by
    have h''_1 : Wbtw ℝ X cfg.D cfg.S → (∡ X cfg.A cfg.D).sign = (∡ X cfg.A cfg.S).sign := by
-@@ -3956,9 +3914,7 @@
+@@ -3956,9 +3915,7 @@
      intro h''
      rwa [SignType.neg_eq_self_iff] at h''
    have s : (∡ (M V Pt cfg) cfg.A cfg.S).sign = 0 → False := by
@@ -410,7 +385,7 @@
    have s_1 : -(∡ (M V Pt cfg) cfg.A cfg.S).sign = (∡ (M V Pt cfg) cfg.A cfg.S).sign → False := by
      intro h''
      exact (s (h'''_7 h''))
-@@ -4009,9 +3965,7 @@
+@@ -4009,9 +3966,7 @@
      intro h''
      rwa [SignType.self_eq_neg_iff] at h''
    have s_10 : (∡ (M V Pt cfg) cfg.A cfg.S).sign = 0 → False := by
