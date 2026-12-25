@@ -190,7 +190,7 @@ The owner judged 80–90% enough for now. The failures looked at were tooling bu
 
 Set by the project owner on 2026-12-24:
 
-> Determine whether two statements are equal up to relabeling variables. If they are the same, factor them out, and take the shortest proof.
+Determine whether two statements are equal up to relabeling variables. If they are the same, factor them out, and take the shortest proof.
 
 In practice:
 
@@ -208,7 +208,7 @@ In practice:
 
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
-- Matching is within one file. Across files, the lemma needs a place that all its users can import (§9.1) **(open)**.
+- Matching is within one file. Matching across files comes later. Where such a lemma goes is settled (§9.1).
 
 **How well it works** (milestone A3, 2026-12-24, [docs/A1.md](docs/A1.md) §12):
 
@@ -270,7 +270,7 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 
 ### 8.2 Now: a home for the lemmas
 
-The antiunifier now produces shared lemmas, but they still sit in the files they came from. Before they can become a library, three things have to be worked out: paclib's own definitions, what to do with Mathlib's, and where lemmas shared by several files go (§9.1). Alongside that, the tools are moving to their new folder (§5).
+The antiunifier now produces shared lemmas, but they still sit in the files they came from. Before they can become a library, two things have to be worked out: paclib's own definitions, and what to do with Mathlib's. Where lemmas shared by several files go is settled (§9.1). Alongside that, the tools are moving to their new folder (§5).
 
 ### 8.3 Next
 
@@ -292,7 +292,13 @@ paclib processes existing libraries for connective tissue, and processing their 
 
 - **paclib has its own definitions.** Every lemma in paclib is stated using only paclib. This is the constructions part of the slogan (§9.2).
 - **What paclib uses from Mathlib moves into paclib.** If paclib uses a definition or lemma from Mathlib, it is moved into paclib and processed from there.
-- **Lemmas shared across files need a place.** When the same statement turns up in several files, something has to decide where the lemma goes. The dependency graph is the likely guide.
+- **Definitions can share parts too.** If two definitions match, what they share becomes a new definition, as with lemmas. The same goes for the constructors of inductive types, structures and classes. This pulls against building on Mathlib, because changing a definition changes the statements that use it.
+
+**Where a lemma shared across files goes** (settled with the project owner, 2026-12-25)
+
+- The dependency graph sets the limits. The lemma comes after everything its statement and proof use, and before everything that uses it.
+- Often several places fit. Pick the earliest, which is usually next to the last definition its statement mentions.
+- The proof is the shortest one that fits there. The shortest proof overall may need a later file, or may depend on a theorem that uses the lemma.
 
 **To settle before publishing**
 
@@ -369,7 +375,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
-- **Sharing across files and projects.** A web that links big theorems should eventually reach across files. A1 looked for this and found nothing worth sharing, in files that are mostly one problem or chapter each. A3 has not been tried across files. It first needs a place for the lemmas (§9.1).
+- **Sharing across files and projects.** A web that links big theorems should eventually reach across files. A1 looked for this and found nothing worth sharing, in files that are mostly one problem or chapter each. A3 has not been tried across files. The rule for where such lemmas go is in §9.1.
 - **A linter.** An opt-in report that points at repeated proof text. It would be right about 2 times in 5 at best ([docs/C1.md](docs/C1.md) §9).
 
 ### What remains of DreamCoder
@@ -406,10 +412,10 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 The text above contains a best guess for each of these. They are for the owner to settle.
 
 1. **What is the product?** §1 says the library is the product and the tools are how it is made. The alternative is a tool that people run on their own projects, with the library as a by-product.
-2. **How do paclib's own definitions work?** §9.1 records the direction: lemmas stated using only paclib, and whatever is used from Mathlib moved in. The details are being discussed.
+2. **How do paclib's own definitions work?** §9.1 records the direction: lemmas stated using only paclib, and whatever is used from Mathlib moved in. It also records the difficulty: abstracting parts of definitions suggests not depending on Mathlib, while building on Mathlib keeps lemmas about the same objects. This is being discussed.
 3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
 4. **When do generalization and reorganizing files come back?** §8.3 leaves both out. Generalization could come before patterns and constructions, or after them.
-5. **Where do lemmas shared across files go?** §9.1 names the dependency graph as the likely guide. This is being discussed too.
+5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 
 ---
