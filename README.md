@@ -57,6 +57,10 @@ lemma-suggester tool is not built, and C1 closes that line only. paclib continue
 direction, automating the `have`/`show` factoring style of the Euclid–Euler clean-up. See
 [docs/C1.md](docs/C1.md).
 
+The naming tool, `#suggest_name`, takes a statement and suggests Mathlib-style names for it. On
+Mathlib files kept aside, Mathlib's own name is the first suggestion for 29% of theorems and among the
+first five for 42%. See [docs/naming.md](docs/naming.md).
+
 Independent reviews of each milestone from M1c on are in [docs/reviews/](docs/reviews/).
 
 ```sh
