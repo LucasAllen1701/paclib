@@ -21,7 +21,7 @@ lossless s-expression (`Paclib.Sx`). Steps:
      keeps its previous form;
    * it is kept only if at least two proofs still use it and the characters it saves in them
      exceed the size of its own declaration (a description-length criterion).
-4. **Output.** The learned library as a Lean file (`Paclib/Learned/*.lean`), the rewritten proofs
+4. **Output.** The learned library as a Lean file (`deprecated/Learned/*.lean`), the rewritten proofs
    (`MODULE.m1b.lean`), and `compress.json` with sizes, abstractions and examples.
 -/
 

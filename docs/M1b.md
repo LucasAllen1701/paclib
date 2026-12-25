@@ -2,7 +2,7 @@
 
 Milestone M1b of [SPEC.md](../SPEC.md) (§5.2.1, §5.4, §5.11, §8): learn a library of lemmas from
 the M1a normal forms of the toy corpus and the Mathlib slice, and rewrite the proofs with it.
-Every learned abstraction is a real Lean theorem (in `Paclib/Learned/*.lean`, kernel-checked when
+Every learned abstraction is a real Lean theorem (in `deprecated/Learned/*.lean`, kernel-checked when
 generated and again by `lake build`), and every proof rewritten with it passed the full round trip
 (print → parse → elaborate → kernel) before it was kept.
 
@@ -97,7 +97,7 @@ slice 747/749.
      criterion (`--no-mdl`) the slice keeps 8 lemmas instead of 5 (at the time of that comparison)
      and the total is *larger* (416,991 vs 416,776), because the extra lemmas cost more than they
      save.
-5. **Output.** `Paclib/Learned/{Toy,Slice}.lean` (the learned library; `lake build` and CI build
+5. **Output.** `deprecated/Learned/{Toy,Slice}.lean` (the learned library; `lake build` and CI build
    both), `DIR/MODULE.m1b.lean` (all proofs, rewritten where it paid, for review) and
    `DIR/compress.json` (all numbers below, every candidate with the reason it was rejected, and
    examples). Names follow SPEC §5.4: built from the head constants of the conclusion and the
@@ -135,7 +135,7 @@ Run time: slice ~4 min (mostly the baseline and per-proof round trips), toy ~3 s
 ## 4. The top 20 abstractions
 
 The 7 abstractions that were kept (all slice), in the order Stitch found them, with their Lean text
-as generated in `Paclib/Learned/Slice.lean`. "Proofs" is the number of proofs whose final form uses
+as generated in `deprecated/Learned/Slice.lean`. "Proofs" is the number of proofs whose final form uses
 the lemma (a later lemma can take over uses: `of_eq_2` was introduced in 76 proofs, and 54 of those
 now go through `eq_of_eq_of_eq` and `eq_of_eq_2`, which are built on it); "saved" is what the
 lemma saved in the proofs when it was accepted.

@@ -151,7 +151,7 @@ Two findings from this loop are worth recording:
   terms, so the general theorem they use must be translatable too. It gets the same attribute,
   with an explicit target name (`@[to_dual _root_.PacGen.g0310_dual]`). Without this, 19 of 28
   general theorems failed in place; with it, 1 does.
-* **The listing.** `Paclib/Learned/Statements.lean` is generated as the listing the user asked for.
+* **The listing.** `deprecated/Learned/Statements.lean` is generated as the listing the user asked for.
   It is not built, because each theorem lives in its host file and may use that file's lemmas.
 
 **CI.** The `learned-slice` job runs `scripts/m4a/check.py`. It re-applies

@@ -10,7 +10,7 @@ mkdir -p data/m1c
 # 1. tactic scripts, simp? lemma sets and rw constants of every written theorem (~3 min)
 xargs -P"$JOBS" -I{} lake exe paclib tactics --out data/m1c {} < scripts/m1c/corpus.txt
 # 2. select macros, compile the library, rewrite and compile every corpus file, repeat (~30 min);
-#    writes Paclib/Learned/Tactics.lean, scripts/m1c/edits.json and data/m1c/compress.json
+#    writes deprecated/Learned/Tactics.lean, scripts/m1c/edits.json and data/m1c/compress.json
 python3 scripts/m1c/compress.py --jobs "$JOBS"
 # 3. the check CI runs: re-apply the edits and compile every rewritten file
 lake build LearnedTactics

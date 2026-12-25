@@ -15,7 +15,7 @@ for c in analysis:Analysis archive:Archive compfiles:Compfiles euclid-euler:Eucl
   mods=$(python3 -c 'import json,sys; print(" ".join(sorted({e["module"] for e in json.load(open(sys.argv[1]))})))' "$edits")
   [ -n "$mods" ] && LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) python3 scripts/m1d/build.py --deps-only $mods
   LEAN_ARGS=$(cat "scripts/m1d/$name.opts" 2>/dev/null || true) \
-    python3 scripts/m1c/check.py "$edits" ".lake/m1d-check/$name" "Paclib.Learned.M1d.$learned"
+    python3 scripts/m1c/check.py "$edits" ".lake/m1d-check/$name" "Learned.M1d.$learned"
   # M4a Stage B (only where it ran): the kept general theorems and their members compile in place
   m4a=scripts/m1d/$name/m4a-edits.json
   if [ -f "$m4a" ]; then
