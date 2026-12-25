@@ -2,7 +2,7 @@
 
 > **Patterns - Abstractions - Constructions**
 >
-> Status: draft for review by Lucas, the project owner. This version (2026-12-24) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
+> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-25) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
 >
 > **Old section numbers.** A reference such as "SPEC §8" in the code, or in a write-up dated before 2026-12-24, means v0.7.
 >
@@ -20,7 +20,7 @@ paclib is a Lean 4 library, together with the tools that build it **(open)**.
 There are two main tools:
 
 1. The **H-formalizer** puts a proof into *H-form*: a series of `have` steps, then `show` and a proof of the goal, with no steps inside steps (§6). It works, and is good enough for now.
-2. The **antiunifier** finds statements that are the same up to relabeling variables and factors them out into one lemma (§7). Its current, simpler version is being built.
+2. The **antiunifier** finds statements that are the same up to relabeling variables and factors them out into one lemma (§7). Its current, simpler version works within one file.
 
 Every result is checked by Lean, and the original theorems keep their exact statements.
 
@@ -97,12 +97,22 @@ original Lean file
 |---|---|---|
 | **H-formalizer** | `lake exe paclib hform` (`Paclib/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
-| **Antiunifier** | `lake exe paclib au` (`Paclib/AU/`, `scripts/au/`) | Being rebuilt in a simpler form (§7) |
+| **Antiunifier** | `lake exe paclib same` (`Paclib/AU/Same.lean`, `scripts/au/same.py`) | Works within one file (§7) |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
 | **Constructions finder** | — | Planned |
 | **Generalizer, statement inventor** | — | Ideas for later (§11) |
+
+**Where the tools live.** The repository follows Mathlib's structure (project owner, 2026-12-25): the mathematics in its own folders, and the tools in a folder next to them. Each tool is treated the way Mathlib treats a tactic.
+
+```
+Paclib/
+  Tactic/        one entry per tool: the H-formalizer, the antiunifier, …
+  …              folders of mathematics, by subject
+```
+
+The tools are being moved there. Until that is done, the table above gives their old places.
 
 The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository, and CI still checks its results, but nothing new is built on it.
 
@@ -186,7 +196,7 @@ In practice:
 
 1. Take every theorem in a file, and every step of its H-form proofs as a closed statement (§3).
 2. Group the statements that are the same up to relabeling variables.
-3. Turn each group into one lemma, with the shortest proof in the group. If one of the statements is already a theorem, use that theorem.
+3. Turn each group into one lemma, with the shortest proof in the group (or the next shortest, if that one does not compile). If one of the statements is already a theorem, use that theorem.
 4. Replace each place in the group with a use of the lemma.
 5. Check the file (§10.1).
 
@@ -194,10 +204,24 @@ In practice:
 
 **There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right.
 
-**State: being built** (milestone A3, §8.2). Some details are being tried out as part of that work **(open)**:
+**What counts as the same**
 
-- The order of hypotheses does not count, and a hypothesis that is stated twice counts once.
-- Matching is within one file. The earlier version found nothing to share across files ([docs/A1.md](docs/A1.md) §4).
+- The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
+- A hypothesis that is stated twice counts once.
+- Matching is within one file. Across files, the lemma needs a place that all its users can import (§9.1) **(open)**.
+
+**How well it works** (milestone A3, 2026-12-24, [docs/A1.md](docs/A1.md) §12):
+
+| | Development files | Test files |
+|---|---|---|
+| Files that pass the gate (§10.1) | 7 of 7 | 28 of 28 |
+| Groups of the same statement | 199 | 220 |
+| Factored out | 161 (81%), and 13 more already were | 146 (66%) |
+| New lemmas | 86 | 104 |
+| Existing theorems now used instead | 75 | 42 |
+| Places that now use a shared lemma | 310 | 296 |
+
+The test files are the 28 that A2 had already been run on, so they were not unseen. Most of the test groups that were not factored out failed because the lemma, or a use of it, did not compile (57 of 74). These are concentrated in two files, Imo 2014 P6 and Imo 2020 P4.
 
 ### 7.2 What the earlier versions taught us
 
@@ -217,13 +241,15 @@ Two earlier versions tried to do more. **A1** turned differing constants into va
 - **The filters worked against the point of the library.** They dropped lemmas for being easy.
 - **Tuning did not carry over.** A2 found 6 of the 10 lemmas it was tuned on, and 1 of 23 on new files.
 
+On the same 28 files, where A2 kept 12 lemmas, A3 made 104.
+
 ---
 
 ## 8. Milestones
 
 ### 8.1 Done
 
-Every milestone from M4a on had a pass/fail bar that was written down before the run. The bars are in v0.7 §8. All dates are in December 2026.
+Every milestone from M4a to A2 had a pass/fail bar that was written down before the run. The bars are in v0.7 §8. All dates are in December 2026.
 
 | Milestone | Question | Result |
 |---|---|---|
@@ -236,16 +262,15 @@ Every milestone from M4a on had a pass/fail bar that was written down before the
 | **E1** | Can proofs be put into a flat `have`/`show` form by a tool? | **FAIL** against its first bar. Continued with a new definition, and **done for now** at 85–88% ([E1](docs/E1.md)) |
 | **A1** | Can the antiunifier find the lemmas a careful person would? | **FAIL.** 1 of 22 ([A1](docs/A1.md) §5) |
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
+| **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
 
 **What we learned.** Across five corpora and about 13,000 theorems, a learned library never saved more than 1.5% ([docs/M1-summary.md](docs/M1-summary.md)). What repeats across files is mostly routine tactic text that `simp` and `grind` already handle. What is worth sharing is a repeated *fact*. In the [Euclid–Euler case study](docs/case-studies/euclid-euler/README.md), copying the repeated text into a macro saved less than 1%, while a clean-up by hand that stated the repeated fact as a lemma shortened the proof by 42%. H-form and the antiunifier come from that observation.
 
 **Dropped.** Wake search (M2) and dreaming (M3) needed a learned library, and there wasn't one. Reorganizing files (M5) was a way to save space, so it is set aside too **(open)**.
 
-### 8.2 Now: A3, the simple antiunifier
+### 8.2 Now: a home for the lemmas
 
-Build the version in §7.1, try it on the development files, then run it on the 28 held-out files. Those files are no longer unseen, because A2 ran on them.
-
-The A2 test does not fit this version, since many of its 23 target lemmas need generalization. **A new measure is needed (open).**
+The antiunifier now produces shared lemmas, but they still sit in the files they came from. Before they can become a library, three things have to be worked out: paclib's own definitions, what to do with Mathlib's, and where lemmas shared by several files go (§9.1). Alongside that, the tools are moving to their new folder (§5).
 
 ### 8.3 Next
 
@@ -253,7 +278,7 @@ The A2 test does not fit this version, since many of its 23 target lemmas need g
 2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2).
 3. **The library.** Collect, name and publish (§9).
 
-The order of the first two is the owner's (2026-12-21). Where generalization (§11) fits is **open**.
+The order of the first two is the owner's (2026-12-21). Working out paclib's definitions (§9.1) may bring constructions forward **(open)**. Where generalization (§11) fits is **open**.
 
 ---
 
@@ -261,10 +286,13 @@ The order of the first two is the owner's (2026-12-21). Where generalization (§
 
 ### 9.1 What goes in
 
-The starting point is every shared lemma the antiunifier finds, with no selection by quality (§2). Two practical limits apply **(open)**:
+The starting point is every shared lemma the antiunifier finds, with no selection by quality (§2).
 
-- A lemma about definitions that exist in only one project can't be stated in paclib. It stays in the rewritten file. The library takes the lemmas that can be stated with Mathlib alone.
-- If Mathlib already has the lemma, proofs use Mathlib's.
+paclib processes existing libraries for connective tissue, and processing their definitions is part of that. The project owner set this direction on 2026-12-25. How it will work is still being discussed **(open)**:
+
+- **paclib has its own definitions.** Every lemma in paclib is stated using only paclib. This is the constructions part of the slogan (§9.2).
+- **What paclib uses from Mathlib moves into paclib.** If paclib uses a definition or lemma from Mathlib, it is moved into paclib and processed from there.
+- **Lemmas shared across files need a place.** When the same statement turns up in several files, something has to decide where the lemma goes. The dependency graph is the likely guide.
 
 **To settle before publishing**
 
@@ -308,7 +336,7 @@ Nothing counts unless, for every rewritten file:
 ### 10.2 What is measured
 
 - **H-form:** the share of theorems with tactic proofs that are in H-form.
-- **Antiunifier:** the groups of repeated statements found, how many were factored out, and why the others weren't. This is a proposal **(open)**.
+- **Antiunifier:** of the groups of repeated statements found, the share that is factored out, with a reason for each one that isn't. Also the number of new lemmas and of places that use them. This is a proposal, and A3 was reported this way **(open)**.
 - **Reported, not judged:** file size, lemmas per file, uses per lemma, run time.
 
 ### 10.3 How experiments are run
@@ -341,7 +369,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
-- **Sharing across files and projects.** A web that links big theorems should eventually reach across files. So far the test files, mostly one problem or chapter each, had nothing to share.
+- **Sharing across files and projects.** A web that links big theorems should eventually reach across files. A1 looked for this and found nothing worth sharing, in files that are mostly one problem or chapter each. A3 has not been tried across files. It first needs a place for the lemmas (§9.1).
 - **A linter.** An opt-in report that points at repeated proof text. It would be right about 2 times in 5 at best ([docs/C1.md](docs/C1.md) §9).
 
 ### What remains of DreamCoder
@@ -364,7 +392,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 
 | Risk | What we do about it |
 |---|---|
-| **Few exact repeats.** Asking for the same statement up to relabeling may find little in some files. | Report the counts per file. If they are low, that is the case for taking up generalization. |
+| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | Accepted for now. This is the case for taking up generalization later (§11). |
 | **Clutter.** With no filters, a file could gain many tiny lemmas. | Accepted by design (§2). Look at real output before changing anything. |
 | **Statements that don't print back.** What Lean prints can fail to read back, or be very long. | Prefer the source text, check that each statement reads back, and list the ones that don't. |
 | **Fitting the tools to the files we know.** This happened with A2. | Test on unseen files, and pick new ones when the old have been used. |
@@ -378,10 +406,10 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 The text above contains a best guess for each of these. They are for the owner to settle.
 
 1. **What is the product?** §1 says the library is the product and the tools are how it is made. The alternative is a tool that people run on their own projects, with the library as a by-product.
-2. **What goes in the library?** §9.1 says every shared lemma that can be stated with Mathlib alone. In a sample of 20 generalizations from E1, about 13 were facts about a file's own definitions ([docs/E1.md](docs/E1.md)), so this limit could leave out a lot.
-3. **How do we judge the simple antiunifier?** §10.2 proposes counting the groups found and factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
+2. **How do paclib's own definitions work?** §9.1 records the direction: lemmas stated using only paclib, and whatever is used from Mathlib moved in. The details are being discussed.
+3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
 4. **When do generalization and reorganizing files come back?** §8.3 leaves both out. Generalization could come before patterns and constructions, or after them.
-5. **Details of matching** (§7.1): steps are compared together with the hypotheses they use, the order of hypotheses does not count, and matching stays within one file.
+5. **Where do lemmas shared across files go?** §9.1 names the dependency graph as the likely guide. This is being discussed too.
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 
 ---
