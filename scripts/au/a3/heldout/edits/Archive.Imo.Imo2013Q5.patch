@@ -1,0 +1,60 @@
+--- a/Archive/Imo/Imo2013Q5.lean
++++ b/Archive/Imo/Imo2013Q5.lean
+@@ -103,10 +103,15 @@
+   by_contra! hy'' : y ≤ 1
+   exact (s h_y'_lt_x_1 h1_lt_y'_1 (h_y_lt_y'_1 hy'' h1_lt_y'_1))
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_num : ∀ {q : ℚ}, 0 < q → 0 < q.num := by
++  intro x hx
++  rwa [Rat.num_pos]
++
+ theorem f_pos_of_pos {f : ℚ → ℝ} {q : ℚ} (hq : 0 < q)
+     (H1 : ∀ x y, 0 < x → 0 < y → f (x * y) ≤ f x * f y) (H4 : ∀ n : ℕ, 0 < n → (n : ℝ) ≤ f n) :
+     0 < f q := by
+-  have num_pos : 0 < q.num := Rat.num_pos.mpr hq
++  have num_pos : 0 < q.num := @zero_lt_num q hq
+   have hmul_pos :=
+     calc
+       (0 : ℝ) < q.num := Int.cast_pos.mpr num_pos
+@@ -141,6 +146,11 @@
+     _ ≤ f (x - ⌊x⌋₊ + ⌊x⌋₊) := (H2 _ _ (sub_pos.mpr h_lt) (Nat.cast_pos.2 (Nat.floor_pos.2 hx)))
+     _ = f x := by ring_nf
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt : ∀ {x : ℚ}, 1 < x → 0 < x := by
++  intro x hx
++  positivity
++
+ theorem pow_f_le_f_pow {f : ℚ → ℝ} {n : ℕ} (hn : 0 < n) {x : ℚ} (hx : 1 < x)
+     (H1 : ∀ x y, 0 < x → 0 < y → f (x * y) ≤ f x * f y) (H4 : ∀ n : ℕ, 0 < n → (n : ℝ) ≤ f n) :
+     f (x ^ n) ≤ f x ^ n := by
+@@ -151,8 +161,7 @@
+   have hpn'_1 : ∀ (pn : ℕ), (0 < pn + 1 → f (x ^ (pn + 1)) ≤ f x ^ (pn + 1)) → f (x ^ (pn + 1)) ≤ f x ^ (pn + 1) := by
+     intro pn hpn
+     exact hpn pn.succ_pos
+-  have hxp_1 : 0 < x := by
+-    positivity
++  have hxp_1 : 0 < x := @zero_lt x hx
+   have s_1 : ∀ (pn : ℕ), f (x ^ (pn + 1)) ≤ f x ^ (pn + 1) → f (x ^ (pn + 1 + 1)) ≤ f x ^ (pn + 1 + 1) := by
+     intro pn hpn'
+     rw [pow_succ x (pn + 1), pow_succ (f x) (pn + 1)]
+@@ -197,8 +206,7 @@
+                                                               exact H5 x hx
+       _ ≤ f x + f (a ^ N - x) := by gcongr
+                                     exact H5 _ h_big_enough
+-  have hxp : 0 < x := by
+-    positivity
++  have hxp : 0 < x := @zero_lt x hx
+   have hN' : N ≤ 0 → 1 + x < a ^ 0 := by
+     intro H
+     rwa [Nat.le_zero.mp H] at hN
+@@ -293,7 +301,7 @@
+   set x2num := 2 * x.num
+   have hx2pos : 0 < 2 * x.den := by positivity
+   have hx2cnezr : (x2denom : ℝ) ≠ (0 : ℝ) := by positivity
+-  have : 0 < x.num := by rwa [Rat.num_pos]
++  have : 0 < x.num := @_root_.Imo2013Q5.zero_lt_num x hx
+   have hx2num_gt_one : (1 : ℚ) < (2 * x.num : ℤ) := by norm_cast; linarith
+   apply mul_left_cancel₀ hx2cnezr
+   calc

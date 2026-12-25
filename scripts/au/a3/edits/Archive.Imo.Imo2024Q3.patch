@@ -1,0 +1,91 @@
+--- a/Archive/Imo/Imo2024Q3.lean
++++ b/Archive/Imo/Imo2024Q3.lean
+@@ -250,11 +250,17 @@
+ @[deprecated (since := "2026-07-09")]
+ alias nonempty_setOf_infinite_setOf_apply_eq := nonempty_setOfPred_infinite_setOfPred_apply_eq
+ 
++omit hc in
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem nth_eq_sub_one : ∀ {a : ℕ → ℕ} {N n : ℕ} ⦃j : ℕ⦄, Condition a N → j ∈ {i | a (i + 1) = n} → M a N ≤ n → Nat.nth (fun x => a x = a j) (n - 1) = j := by
++  intro a N n i hc hi h
++  exact hi ▸ hc.nth_apply_add_one_eq (Nat.lt_add_one_iff.mp (N_lt_of_M_le_apply (hi ▸ h)))
++
+ lemma injOn_setOfPred_apply_add_one_eq_of_M_le {n : ℕ} (h : M a N ≤ n) :
+     Set.InjOn a {i | a (i + 1) = n} := by
+   intro i hi j hj hij
+-  have hi' := hi ▸ hc.nth_apply_add_one_eq (Nat.lt_add_one_iff.mp (N_lt_of_M_le_apply (hi ▸ h)))
+-  have hj' := hj ▸ hc.nth_apply_add_one_eq (Nat.lt_add_one_iff.mp (N_lt_of_M_le_apply (hj ▸ h)))
++  have hi' := @nth_eq_sub_one a N n i hc hi h
++  have hj' := @nth_eq_sub_one a N n j hc hj h
+   show i = j
+   show i = j
+   rw [← hi', ← hj', hij]
+@@ -309,7 +315,7 @@
+ 
+ lemma card_lt_M_of_M_le {n : ℕ} (h : M a N ≤ n) :
+     ∃ hf : {i | a i = n}.Finite, #hf.toFinset < M a N := by
+-  have := empty_consecutive_apply_ge_M hc
++  have := @empty_consecutive_apply_ge_M a N hc
+   have hin'_1 : (∀ (hf : {i | a i = n}.Finite), M a N ≤ #hf.toFinset) → ∀ (hf : {i | a i = n}.Finite), M a N - 1 < #hf.toFinset := by
+     intro hin
+     exact fun hf ↦ Nat.sub_one_lt_of_le (M_pos a N) (hin hf)
+@@ -522,7 +528,7 @@
+ 
+ lemma exists_card_le_of_big {j : ℕ} (h : Big a j) :
+     ∃ hf : {i | a i = j}.Finite, #hf.toFinset ≤ k a := by
+-  have hns := hc.not_small_of_big h
++  have hns := @not_small_of_big a N hc j h
+   have hns' : {i | a i = j}.Finite := by
+     rwa [← hc.finite_setOfPred_apply_eq_iff_not_small (hc.pos_of_big h)] at hns
+   show ∃ (hf : {i | a i = j}.Finite), #hf.toFinset ≤ k a
+@@ -718,8 +724,7 @@
+ 
+ lemma apply_sub_one_small_of_apply_big_of_N'_le {i : ℕ} (h : Big a (a i)) (hN' : N' a N ≤ i) :
+     Small a (a (i - 1)) := by
+-  have this_1 : N < N' a N := by
+-    exact hc.N_lt_N'
++  have this_1 : N < N' a N := @N_lt_N' a N hc
+   have s : N < N' a N → 1 ≤ i := by
+     intro this
+     lia
+@@ -808,20 +813,22 @@
+ @[deprecated (since := "2026-07-09")]
+ alias setOf_apply_eq_of_apply_big_of_N'_le := setOfPred_apply_eq_of_apply_big_of_N'_le
+ 
++omit hc in
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem of_pred_eq_mem : ∀ {a : ℕ → ℕ} {i j : ℕ}, a j = a i → j ∈ {t | a t = a i} := by
++  intro a i j hj
++  show j ∈ {t | a t = a i}
++  show j ∈ {t | a t = a i}
++  simpa using hj
++
+ lemma N_lt_of_apply_eq_of_apply_big_of_N'_le {i j : ℕ} (hj : a j = a i) (h : Big a (a i))
+     (hN' : N' a N ≤ i) : N < j :=
+-  have hj' : j ∈ {t | a t = a i} := by
+-                                       show j ∈ {t | a t = a i}
+-                                       show j ∈ {t | a t = a i}
+-                                       simpa using hj
++  have hj' : j ∈ {t | a t = a i} := by exact @of_pred_eq_mem a i j hj
+   (hc.setOfPred_apply_eq_of_apply_big_of_N'_le h hN' ▸ hj').1
+ 
+ lemma small_apply_sub_one_of_apply_eq_of_apply_big_of_N'_le {i j : ℕ} (hj : a j = a i)
+     (h : Big a (a i)) (hN' : N' a N ≤ i) : Small a (a (j - 1)) :=
+-  have hj' : j ∈ {t | a t = a i} := by
+-                                       show j ∈ {t | a t = a i}
+-                                       show j ∈ {t | a t = a i}
+-                                       simpa using hj
++  have hj' : j ∈ {t | a t = a i} := by exact @of_pred_eq_mem a i j hj
+   (hc.setOfPred_apply_eq_of_apply_big_of_N'_le h hN' ▸ hj').2.1
+ 
+ /-! ### The main lemmas leading to the required result -/
+@@ -1123,8 +1130,7 @@
+   csInf_mem (hc.nonempty_pSet _)
+ 
+ lemma p_pos (n : ℕ) : 0 < p a n := by
+-  have hn_1 : ∃ i ∈ Finset.Ico n (n + p a n), Small a (a i) ∧ a (n + p a n) = a i := by
+-    exact hc.exists_mem_Ico_small_and_apply_add_p_eq n
++  have hn_1 : ∃ i ∈ Finset.Ico n (n + p a n), Small a (a i) ∧ a (n + p a n) = a i := @exists_mem_Ico_small_and_apply_add_p_eq a N hc n
+   have s : p a n ≤ 0 → (∃ i ∈ Finset.Ico n (n + p a n), Small a (a i) ∧ a (n + p a n) = a i) → False := by
+     intro h hn
+     simp [h] at hn

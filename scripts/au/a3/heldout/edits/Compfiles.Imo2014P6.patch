@@ -1,0 +1,422 @@
+--- a/Compfiles/Imo2014P6.lean
++++ b/Compfiles/Imo2014P6.lean
+@@ -128,35 +128,44 @@
+   show m.val (ℓ.interPt m) = 0
+   exact (mul_eq_zero_iff_right h).mp e2
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem a_mul_fst_add_b : ∀ (ℓ : Line) {p : ℝ × ℝ}, ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
++  intro ℓ p
++  intro h1
++  linarith
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem a_mul_fst_add_b_2 : ∀ {m : Line} {p : ℝ × ℝ}, (m.a * p.1 + m.b * p.2 + m.c = 0 → m.a * p.1 + m.b * p.2 = -m.c) → (m.val p = 0 → m.a * p.1 + m.b * p.2 + m.c = 0) → m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
++  intro m p s_2 h2'
++  intro h2
++  exact (s_2 (h2' h2))
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem mul_add_mul_add_c : ∀ {m : Line} {p : ℝ × ℝ}, m.val p = 0 → m.a * p.1 + m.b * p.2 + m.c = 0 := by
++  intro m p
++  intro h2
++  simpa only [val] using h2
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem a_mul_fst_add_b_3 : ∀ {m : Line} {p : ℝ × ℝ}, (m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c) → m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
++  intro m p s_3 h2_1
++  exact (s_3 h2_1)
++
+ lemma eq_interPt {ℓ m : Line} (h : ℓ.det m ≠ 0) {p : ℝ × ℝ}
+     (h₁ : ℓ.val p = 0) (h₂ : m.val p = 0) : p = ℓ.interPt m := by
+   have hD : ℓ.a * m.b - m.a * ℓ.b ≠ 0 := h
+   have h1_1 : ℓ.val p = 0 := by
+     exact h₁
+-  have h1' : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 := by
+-    intro h1
+-    simpa only [val] using h1
+-  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    intro h1
+-    linarith
+-  have s_1 : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    intro h1
+-    exact (s (h1' h1))
+-  have e₁ : ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    exact (s_1 h1_1)
++  have h1' : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 := @mul_add_mul_add_c ℓ p
++  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := @a_mul_fst_add_b ℓ p
++  have s_1 : ℓ.val p = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := @a_mul_fst_add_b_2 ℓ p s h1'
++  have e₁ : ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := @a_mul_fst_add_b_3 ℓ p s_1 h1_1
+   have h2_1 : m.val p = 0 := by
+     exact h₂
+-  have h2' : m.val p = 0 → m.a * p.1 + m.b * p.2 + m.c = 0 := by
+-    intro h2
+-    simpa only [val] using h2
+-  have s_2 : m.a * p.1 + m.b * p.2 + m.c = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
+-    intro h2
+-    linarith
+-  have s_3 : m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c := by
+-    intro h2
+-    exact (s_2 (h2' h2))
+-  have e₂ : m.a * p.1 + m.b * p.2 = -m.c := by
+-    exact (s_3 h2_1)
++  have h2' : m.val p = 0 → m.a * p.1 + m.b * p.2 + m.c = 0 := @mul_add_mul_add_c m p
++  have s_2 : m.a * p.1 + m.b * p.2 + m.c = 0 → m.a * p.1 + m.b * p.2 = -m.c := @a_mul_fst_add_b m p
++  have s_3 : m.val p = 0 → m.a * p.1 + m.b * p.2 = -m.c := @a_mul_fst_add_b_2 m p s_2 h2'
++  have e₂ : m.a * p.1 + m.b * p.2 = -m.c := @a_mul_fst_add_b_3 m p s_3 h2_1
+   have key₁ : (ℓ.a * m.b - m.a * ℓ.b) * p.1 = ℓ.b * m.c - m.b * ℓ.c := by
+     linear_combination m.b * e₁ - ℓ.b * e₂
+   have key₂ : (ℓ.a * m.b - m.a * ℓ.b) * p.2 = m.a * ℓ.c - ℓ.a * m.c := by
+@@ -213,10 +222,14 @@
+   field_simp
+   ring
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem mul_add_mul_add_c_2 : ∀ (ℓ : Line), ℓ.val ℓ.base = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by
++  intro ℓ h0
++  simpa only [val, param, dir] using h0
++
+ lemma val_param (ℓ : Line) (t : ℝ) : ℓ.val (ℓ.param t) = 0 := by
+   have h0 := ℓ.val_base
+-  have h0' : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by
+-    simpa only [val, param, dir] using h0
++  have h0' : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by grind [mul_add_mul_add_c_2]
+   show ℓ.val (ℓ.param t) = 0
+   show ℓ.val (ℓ.param t) = 0
+   simp only [val, param, dir] at ⊢
+@@ -263,19 +276,14 @@
+   have h' : p ∈ ℓ.set → ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 := by
+     intro h
+     simpa only [set, val, Set.mem_ofPred_eq] using h
+-  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+-    intro h
+-    linarith
++  have s : ℓ.a * p.1 + ℓ.b * p.2 + ℓ.c = 0 → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by grind [a_mul_fst_add_b]
+   have s_1 : p ∈ ℓ.set → ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+     intro h
+     exact (s (h' h))
+   have hp' : ℓ.a * p.1 + ℓ.b * p.2 = -ℓ.c := by
+     exact (s_1 h_1)
+-  have h_2 : ℓ.val ℓ.base = 0 := by
+-    exact ℓ.val_base
+-  have h'_1 : ℓ.val ℓ.base = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := by
+-    intro h
+-    simpa only [val] using h
++  have h_2 : ℓ.val ℓ.base = 0 := by simp [val_base]
++  have h'_1 : ℓ.val ℓ.base = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 := @mul_add_mul_add_c_2 ℓ
+   have s_2 : ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 + ℓ.c = 0 → ℓ.a * ℓ.base.1 + ℓ.b * ℓ.base.2 = -ℓ.c := by
+     intro h
+     linarith
+@@ -537,6 +545,11 @@
+   show t = ℓ.crossT m
+   exact (s ht')
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem sgn_mul_det_ne_zero : ∀ {σ : Line → Bool} {ℓ m : Line}, ℓ.det m ≠ 0 → sgn (σ m) * ℓ.det m ≠ 0 := by
++  intro σ ℓ m hdet
++  exact mul_ne_zero (sgn_ne_zero _) hdet
++
+ /-- The sign constraint on `m` along the parametrization of `ℓ`, as a bound on `t`. -/
+ lemma constraint_iff {σ : Line → Bool} {ℓ m : Line} (hdet : ℓ.det m ≠ 0) (t : ℝ) :
+     0 ≤ sgn (σ m) * m.val (ℓ.param t) ↔
+@@ -545,8 +558,7 @@
+     simp only [crossT]
+     field_simp
+     ring
+-  have h3_1 : sgn (σ m) * ℓ.det m ≠ 0 := by
+-    exact mul_ne_zero (sgn_ne_zero _) hdet
++  have h3_1 : sgn (σ m) * ℓ.det m ≠ 0 := @sgn_mul_det_ne_zero σ ℓ m hdet
+   have h2_1 : ¬0 < sgn (σ m) * ℓ.det m → sgn (σ m) * ℓ.det m < 0 := by
+     intro h
+     exact lt_of_le_of_ne' (le_of_not_gt h) h3_1.symm
+@@ -591,12 +603,17 @@
+     (hGP : GeneralPosition L) (hℓ : ℓ ∈ L) (hm : m ∈ L) (h : m ≠ ℓ) :
+     m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ := by
+   have hd := GP.det_ne hGP hℓ hm (Ne.symm h)
+-  have h2 : sgn (σ m) * ℓ.det m ≠ 0 := mul_ne_zero (sgn_ne_zero _) hd
++  have h2 : sgn (σ m) * ℓ.det m ≠ 0 := @_root_.Imo2014P6.Line.sgn_mul_det_ne_zero σ ℓ m hd
+   show m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ
+   show m ∈ lows L σ ℓ ∨ m ∈ upps L σ ℓ
+   rcases lt_or_gt_of_ne h2 with h3 | h3
+   · exact Or.inr (mem_upps.mpr ⟨hm, h, h3⟩)
+   · exact Or.inl (mem_lows.mpr ⟨hm, h, h3⟩)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le_sgn_mul_val : ∀ {L : Finset Line} {ℓ : Line} (σ : Line → Bool) (t : ℝ) (m : Line), (∀ m ∈ L, 0 ≤ sgn (σ m) * m.val (ℓ.param t)) → m ∈ L → 0 ≤ sgn (σ m) * m.val (ℓ.param t) := by
++  intro L ℓ σ t m h hmL
++  exact h m hmL
+ 
+ lemma param_constraint_iff {L : Finset Line} {ℓ : Line} (hGP : GeneralPosition L) (hℓ : ℓ ∈ L)
+     (σ : Line → Bool) (t : ℝ) :
+@@ -607,12 +624,12 @@
+     constructor
+     · intro m hm
+       obtain ⟨hmL, hmℓ, hpos⟩ := mem_lows.mp hm
+-      have h1 := h m hmL
++      have h1 := @zero_le_sgn_mul_val L ℓ σ t m h hmL
+       rw [Line.constraint_iff (GP.det_ne hGP hℓ hmL (Ne.symm hmℓ)) t, ite_eq_left hpos] at h1
+       exact h1
+     · intro m hm
+       obtain ⟨hmL, hmℓ, hneg⟩ := mem_upps.mp hm
+-      have h1 := h m hmL
++      have h1 := @zero_le_sgn_mul_val L ℓ σ t m h hmL
+       rw [Line.constraint_iff (GP.det_ne hGP hℓ hmL (Ne.symm hmℓ)) t, ite_eq_right (not_lt.mpr hneg.le)] at h1
+       exact h1
+   · intro h m hm
+@@ -738,10 +755,15 @@
+   refine ⟨t, ?_⟩
+   exact hp1'
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le : ∀ {L : Finset Line} (E : EdgeCtx L) (B t₀ : ℝ), (∀ (t : ℝ), (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)) → |t| ≤ B) → (∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t₀)) → 0 ≤ B := by
++  intro L E B t₀ hB ht₀
++  exact le_trans (abs_nonneg _) (hB t₀ ht₀)
++
+ lemma upps_nonempty {L : Finset Line} (E : EdgeCtx L) : (upps L E.σ E.ℓ).Nonempty := by
+   obtain ⟨B, hB⟩ := E.exists_abs_le
+   obtain ⟨t₀, ht₀⟩ := E.exists_param_mem
+-  have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB t₀ ht₀)
++  have hB0 : 0 ≤ B := @zero_le L E B t₀ hB ht₀
+   have h' : ¬(upps L E.σ E.ℓ).Nonempty → upps L E.σ E.ℓ = ∅ := by
+     intro h
+     rwa [Finset.not_nonempty_iff_eq_empty] at h
+@@ -808,7 +830,7 @@
+ lemma lows_nonempty {L : Finset Line} (E : EdgeCtx L) : (lows L E.σ E.ℓ).Nonempty := by
+   obtain ⟨B, hB⟩ := E.exists_abs_le
+   obtain ⟨t₀, ht₀⟩ := E.exists_param_mem
+-  have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB t₀ ht₀)
++  have hB0 : 0 ≤ B := @zero_le L E B t₀ hB ht₀
+   have h' : ¬(lows L E.σ E.ℓ).Nonempty → lows L E.σ E.ℓ = ∅ := by
+     intro h
+     rwa [Finset.not_nonempty_iff_eq_empty] at h
+@@ -880,6 +902,18 @@
+ noncomputable def Tmax {L : Finset Line} (E : EdgeCtx L) : ℝ :=
+   ((upps L E.σ E.ℓ).image (Line.crossT E.ℓ)).min' (Finset.image_nonempty.mpr E.upps_nonempty)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem tmax_le_cross_t_ℓ : ∀ {L : Finset Line} (E : EdgeCtx L), ∀ m ∈ upps L E.σ E.ℓ, E.Tmax ≤ E.ℓ.crossT m := by
++  intro L E
++  intro m hm
++  exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hm)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem cross_t_ℓ_le_tmin : ∀ {L : Finset Line} (E : EdgeCtx L), ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ E.Tmin := by
++  intro L E
++  intro m hm
++  exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
++
+ lemma E_eq_Icc {L : Finset Line} (E : EdgeCtx L) :
+     {t : ℝ | ∀ m ∈ L, 0 ≤ sgn (E.σ m) * m.val (E.ℓ.param t)} = Set.Icc E.Tmin E.Tmax := by
+   have hy' : ∀ y ∈ Finset.image E.ℓ.crossT (lows L E.σ E.ℓ), ∃ a ∈ lows L E.σ E.ℓ, E.ℓ.crossT a = y := by
+@@ -910,16 +944,12 @@
+     constructor
+     · exact (s_1 t h)
+     · exact (s_3 t h)
+-  have h3_1 : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ E.Tmin := by
+-    intro m hm
+-    exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hm)
++  have h3_1 : ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ E.Tmin := @cross_t_ℓ_le_tmin L E
+   have s_5 : ∀ (t : ℝ), E.Tmin ≤ t → ∀ m ∈ lows L E.σ E.ℓ, E.ℓ.crossT m ≤ t := by
+     intro t h1
+     intro m hm
+     exact le_trans (h3_1 m hm) h1
+-  have h3_2 : ∀ m ∈ upps L E.σ E.ℓ, E.Tmax ≤ E.ℓ.crossT m := by
+-    intro m hm
+-    exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hm)
++  have h3_2 : ∀ m ∈ upps L E.σ E.ℓ, E.Tmax ≤ E.ℓ.crossT m := @tmax_le_cross_t_ℓ L E
+   have s_6 : ∀ t ≤ E.Tmax, ∀ m ∈ upps L E.σ E.ℓ, t ≤ E.ℓ.crossT m := by
+     intro t h2
+     intro m hm
+@@ -1018,9 +1048,7 @@
+   intro hz
+   have h2_1 : t = E.ℓ.crossT m := by
+     exact Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
+-  have h3_1 : m ∈ lows L E.σ E.ℓ → E.ℓ.crossT m ≤ E.Tmin := by
+-    intro hl
+-    exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hl)
++  have h3_1 : m ∈ lows L E.σ E.ℓ → E.ℓ.crossT m ≤ E.Tmin := @cross_t_ℓ_le_tmin L E m
+   have s : t = E.ℓ.crossT m → E.ℓ.crossT m ≤ E.Tmin → False := by
+     intro h2 h3
+     linarith [ht.1]
+@@ -1032,9 +1060,7 @@
+     exact (s_1 hl h2_1)
+   have h2_2 : t = E.ℓ.crossT m := by
+     exact Line.crossT_eq_of_val_param_eq_zero (GP.det_ne E.hGP E.hℓ hm (Ne.symm hmℓ)) hz
+-  have h3_2 : m ∈ upps L E.σ E.ℓ → E.Tmax ≤ E.ℓ.crossT m := by
+-    intro hu
+-    exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hu)
++  have h3_2 : m ∈ upps L E.σ E.ℓ → E.Tmax ≤ E.ℓ.crossT m := @tmax_le_cross_t_ℓ L E m
+   have s_3 : t = E.ℓ.crossT m → E.Tmax ≤ E.ℓ.crossT m → False := by
+     intro h2 h3
+     linarith [ht.2]
+@@ -1253,14 +1279,46 @@
+   refine ⟨s, hs, ?_⟩
+   exact (s_2 hcl_1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem eq_tmin_g1ctx : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (s : ℝ) (hGP : GeneralPosition L) (hℓL : ℓ ∈ L), s ≤ (W.g1ctx hGP hℓL).Tmin → (W.g1ctx hGP hℓL).Tmin ≤ s → s = (W.g1ctx hGP hℓL).Tmin := by
++  intro L B ℓ W s hGP hℓL h4 h3
++  exact le_antisymm h4 h3
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem det_g1_ne_zero : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (hℓL : ℓ ∈ L) (hGP : GeneralPosition L), ℓ.det (W.g1 hGP hℓL) ≠ 0 := by
++  intro L B ℓ W hℓL hGP
++  exact
++  GP.det_ne hGP hℓL (W.g1_mem hGP hℓL) (Ne.symm (W.g1_ne hGP hℓL))
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem le_tmin_g1ctx : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (s : ℝ) (hGP : GeneralPosition L) (hℓL : ℓ ∈ L), (∀ u ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax, s ≤ u) → s ≤ (W.g1ctx hGP hℓL).Tmin := by
++  intro L B ℓ W s hGP hℓL h1
++  exact
++  h1 _ (Set.left_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem tmin_g1ctx_lt_tmax_g1ctx : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (hℓL : ℓ ∈ L) (hGP : GeneralPosition L), (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := by
++  intro L B ℓ W hℓL hGP
++  exact (W.g1ctx hGP hℓL).Tmin_lt_Tmax
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem tmax_g1ctx_le : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (s : ℝ) (hGP : GeneralPosition L) (hℓL : ℓ ∈ L), (∀ u ∈ Set.Icc (W.g1ctx hGP hℓL).Tmin (W.g1ctx hGP hℓL).Tmax, u ≤ s) → (W.g1ctx hGP hℓL).Tmax ≤ s := by
++  intro L B ℓ W s hGP hℓL h1
++  exact
++  h1 _ (Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem eq_tmax_g1ctx : ∀ {L B : Finset Line} {ℓ : Line} (W : Witness L B ℓ) (s : ℝ) (hGP : GeneralPosition L) (hℓL : ℓ ∈ L), (W.g1ctx hGP hℓL).Tmax ≤ s → s ≤ (W.g1ctx hGP hℓL).Tmax → s = (W.g1ctx hGP hℓL).Tmax := by
++  intro L B ℓ W s hGP hℓL h4 h3
++  exact le_antisymm h3 h4
++
+ /-- The consistency lemma: `r` is the clockwise-first endpoint of the `g₁`-edge,
+ i.e. `b` and `r` are two clockwise-consecutive vertices of the region. -/
+ lemma r_eq_g1_param (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.r hGP hℓL = (W.g1 hGP hℓL).param
+       (if W.σ (W.g1 hGP hℓL) then (W.g1ctx hGP hℓL).Tmin else (W.g1ctx hGP hℓL).Tmax) := by
+   obtain ⟨s, hs, hsI⟩ := W.exists_s_r hGP hℓL
+-  have hdet : ℓ.det (W.g1 hGP hℓL) ≠ 0 :=
+-    GP.det_ne hGP hℓL (W.g1_mem hGP hℓL) (Ne.symm (W.g1_ne hGP hℓL))
++  have hdet : ℓ.det (W.g1 hGP hℓL) ≠ 0 := @det_g1_ne_zero L B ℓ W hℓL hGP
+   have hgval : ∀ t : ℝ, (W.g1 hGP hℓL).val (ℓ.param t) =
+       ℓ.det (W.g1 hGP hℓL) * (t - W.rT hGP hℓL) := by
+     intro t
+@@ -1334,7 +1392,7 @@
+     rw [Line.val_param_eq] at h2
+     linarith
+   have hdet2 : (W.g1 hGP hℓL).det ℓ = -ℓ.det (W.g1 hGP hℓL) := Line.det_comm _ _
+-  have hS : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := (W.g1ctx hGP hℓL).Tmin_lt_Tmax
++  have hS : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := @tmin_g1ctx_lt_tmax_g1ctx L B ℓ W hℓL hGP
+   cases hσℓ : W.σ ℓ <;> cases hσg : W.σ (W.g1 hGP hℓL)
+   all_goals (
+     rw [hσℓ, hσg] at hsign
+@@ -1349,9 +1407,8 @@
+       have h2 := hcon u hu.1 hu.2
+       nlinarith [hsign]
+     have h3 : s ≤ (W.g1ctx hGP hℓL).Tmax := hsI.2
+-    have h4 : (W.g1ctx hGP hℓL).Tmax ≤ s :=
+-      h1 _ (Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
+-    have h5 : s = (W.g1ctx hGP hℓL).Tmax := le_antisymm h3 h4
++    have h4 : (W.g1ctx hGP hℓL).Tmax ≤ s := @tmax_g1ctx_le L B ℓ W s hGP hℓL h1
++    have h5 : s = (W.g1ctx hGP hℓL).Tmax := @eq_tmax_g1ctx L B ℓ W s hGP hℓL h4 h3
+     rw [← hs]
+     simp
+     rw [h5]
+@@ -1361,9 +1418,8 @@
+       have h2 := hcon u hu.1 hu.2
+       nlinarith [hsign]
+     have h3 : (W.g1ctx hGP hℓL).Tmin ≤ s := hsI.1
+-    have h4 : s ≤ (W.g1ctx hGP hℓL).Tmin :=
+-      h1 _ (Set.left_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
+-    have h5 : s = (W.g1ctx hGP hℓL).Tmin := le_antisymm h4 h3
++    have h4 : s ≤ (W.g1ctx hGP hℓL).Tmin := @le_tmin_g1ctx L B ℓ W s hGP hℓL h1
++    have h5 : s = (W.g1ctx hGP hℓL).Tmin := @eq_tmin_g1ctx L B ℓ W s hGP hℓL h4 h3
+     rw [← hs]
+     simp
+     rw [h5]
+@@ -1373,9 +1429,8 @@
+       have h2 := hcon u hu.1 hu.2
+       nlinarith [hsign]
+     have h3 : s ≤ (W.g1ctx hGP hℓL).Tmax := hsI.2
+-    have h4 : (W.g1ctx hGP hℓL).Tmax ≤ s :=
+-      h1 _ (Set.right_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
+-    have h5 : s = (W.g1ctx hGP hℓL).Tmax := le_antisymm h3 h4
++    have h4 : (W.g1ctx hGP hℓL).Tmax ≤ s := @tmax_g1ctx_le L B ℓ W s hGP hℓL h1
++    have h5 : s = (W.g1ctx hGP hℓL).Tmax := @eq_tmax_g1ctx L B ℓ W s hGP hℓL h4 h3
+     rw [← hs]
+     simp
+     rw [h5]
+@@ -1385,9 +1440,8 @@
+       have h2 := hcon u hu.1 hu.2
+       nlinarith [hsign]
+     have h3 : (W.g1ctx hGP hℓL).Tmin ≤ s := hsI.1
+-    have h4 : s ≤ (W.g1ctx hGP hℓL).Tmin :=
+-      h1 _ (Set.left_mem_Icc.mpr (W.g1ctx hGP hℓL).Tmin_le_Tmax)
+-    have h5 : s = (W.g1ctx hGP hℓL).Tmin := le_antisymm h4 h3
++    have h4 : s ≤ (W.g1ctx hGP hℓL).Tmin := @le_tmin_g1ctx L B ℓ W s hGP hℓL h1
++    have h5 : s = (W.g1ctx hGP hℓL).Tmin := @eq_tmin_g1ctx L B ℓ W s hGP hℓL h4 h3
+     rw [← hs]
+     simp
+     rw [h5]
+@@ -1516,10 +1570,8 @@
+ 
+ lemma g2_ne_red (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) : W.g2 hGP hℓL ≠ ℓ := by
+   intro h
+-  have hdet : ℓ.det (W.g1 hGP hℓL) ≠ 0 :=
+-    GP.det_ne hGP hℓL (W.g1_mem hGP hℓL) (Ne.symm (W.g1_ne hGP hℓL))
+-  have h2_1 : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 := by
+-    exact W.g2_val_b hGP hℓL
++  have hdet : ℓ.det (W.g1 hGP hℓL) ≠ 0 := @det_g1_ne_zero L B ℓ W hℓL hGP
++  have h2_1 : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 := by grind [g2_val_b]
+   have h2' : (W.g2 hGP hℓL).val (W.b hGP hℓL) = 0 → ℓ.val (W.b hGP hℓL) = 0 := by
+     intro h2
+     rwa [h] at h2
+@@ -1529,7 +1581,7 @@
+   have hbℓ : ℓ.val (W.b hGP hℓL) = 0 := by
+     exact (s h2_1)
+   have hbg : (W.g1 hGP hℓL).val (W.b hGP hℓL) = 0 := (W.b_mem_closure hGP hℓL).2
+-  have hrg : (W.g1 hGP hℓL).val (W.r hGP hℓL) = 0 := W.g1_val_r hGP hℓL
++  have hrg : (W.g1 hGP hℓL).val (W.r hGP hℓL) = 0 := by grind [g1_val_r]
+   have hrℓ : ℓ.val (W.r hGP hℓL) = 0 := (W.r_mem_closure hGP hℓL).2
+   have h1 := Line.eq_interPt hdet hrℓ hrg
+   have h2 := Line.eq_interPt hdet hbℓ hbg
+@@ -1587,7 +1639,7 @@
+ 
+ lemma s_r_ne_s_b (hGP : GeneralPosition L) (hℓL : ℓ ∈ L) :
+     W.s_r hGP hℓL ≠ W.s_b hGP hℓL := by
+-  have hlt : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := (W.g1ctx hGP hℓL).Tmin_lt_Tmax
++  have hlt : (W.g1ctx hGP hℓL).Tmin < (W.g1ctx hGP hℓL).Tmax := @tmin_g1ctx_lt_tmax_g1ctx L B ℓ W hℓL hGP
+   show W.s_r hGP hℓL ≠ W.s_b hGP hℓL
+   show W.s_r hGP hℓL ≠ W.s_b hGP hℓL
+   cases hσg : W.σ (W.g1 hGP hℓL) <;> rw [s_r, s_b, hσg] <;> simp <;> linarith
+@@ -2409,6 +2461,16 @@
+   show L.card ≤ B.card ^ 2
+   lia
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_6 : ∀ {L B : Finset Line} (hGP : GeneralPosition L) {σ : Line → Bool} (hne : (Cell L σ).Nonempty) (hbdd : Bornology.IsBounded (Cell L σ)) (m : Line) (hmL : m ∈ L) (hmb : (closure (Cell L σ) ∩ m.set).Nonempty), let E := { σ := σ, ℓ := m, hGP := hGP, hne := hne, hbdd := hbdd, hℓ := hmL, hedge := hmb : EdgeCtx L }; let S := E.ℓ.param '' Set.Icc E.Tmin E.Tmax; ∀ (f : (p : ℝ × ℝ) → p ∈ S → Line), (∀ (p : ℝ × ℝ) (a : p ∈ S), f p a ∈ B ∧ p ∈ (f p a).set) → let g : ↑S → Line := fun p => f (↑p) (p.property (p := fun x => x ∈ S)); ∀ (p₂ : ↑S), (g p₂).val ↑p₂ = 0 := by
++  intro L B hGP σ hne hbdd m hmL hmb E S f hf g p₂
++  exact (hf p₂.1 p₂.2).2
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_8 : ∀ {L : Finset Line} (hGP : GeneralPosition L) {σ : Line → Bool} (hne : (Cell L σ).Nonempty) (hbdd : Bornology.IsBounded (Cell L σ)) (m : Line) (hmL : m ∈ L) (hmb : (closure (Cell L σ) ∩ m.set).Nonempty), let E := { σ := σ, ℓ := m, hGP := hGP, hne := hne, hbdd := hbdd, hℓ := hmL, hedge := hmb : EdgeCtx L }; let S := E.ℓ.param '' Set.Icc E.Tmin E.Tmax; ∀ (p₂ : ↑S), ↑p₂ ∈ E.ℓ.param '' Set.Icc E.Tmin E.Tmax := by
++  intro L hGP σ hne hbdd m hmL hmb E S p₂
++  exact p₂.2
++
+ /-- If no finite region has a completely blue boundary in the working sense,
+ then no finite region has a completely blue boundary in the geometric sense. -/
+ lemma not_frontier_subset_of_validBlue {L : Finset Line} {B : Finset Line}
+@@ -2446,12 +2508,12 @@
+   obtain ⟨p₁, -, p₂, -, hp12, hpeq⟩ :=
+     hSI'.exists_ne_map_eq_of_mapsTo hMaps (Finset.finite_toSet B)
+   -- both points lie on `m` and on the same blue line `g p₁`, so `m = g p₁ ∈ B`
+-  have hp1S : p₁.1 ∈ E.ℓ.param '' Set.Icc E.Tmin E.Tmax := p₁.2
+-  have hp2S : p₂.1 ∈ E.ℓ.param '' Set.Icc E.Tmin E.Tmax := p₂.2
++  have hp1S : p₁.1 ∈ E.ℓ.param '' Set.Icc E.Tmin E.Tmax := by simp [au_lemma_8]
++  have hp2S : p₂.1 ∈ E.ℓ.param '' Set.Icc E.Tmin E.Tmax := by simp [au_lemma_8]
+   obtain ⟨t₁, ht₁, hpt₁⟩ := hp1S
+   obtain ⟨t₂, ht₂, hpt₂⟩ := hp2S
+-  have hv1 : (g p₁).val p₁.1 = 0 := (hf p₁.1 p₁.2).2
+-  have hv2 : (g p₂).val p₂.1 = 0 := (hf p₂.1 p₂.2).2
++  have hv1 : (g p₁).val p₁.1 = 0 := @au_lemma_6 L B hGP σ hne hbdd m hmL hmb f hf p₁
++  have hv2 : (g p₂).val p₂.1 = 0 := @au_lemma_6 L B hGP σ hne hbdd m hmL hmb f hf p₂
+   have hmB1 : g p₁ ∈ B := (hf p₁.1 p₁.2).1
+   have hne12 : p₁.1 ≠ p₂.1 := fun h => hp12 (Subtype.ext h)
+   have hline := Line.eq_of_two_mem hGP hmL (hBL hmB1) hne12

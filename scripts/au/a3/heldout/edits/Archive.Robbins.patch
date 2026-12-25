@@ -1,0 +1,21 @@
+--- a/Archive/Robbins.lean
++++ b/Archive/Robbins.lean
+@@ -164,7 +164,7 @@
+ 
+ lemma mann_51 : -(q a + 5 • a) = -(3 • a) := by
+   have k₁ := robbins (-(q a + 5 • a)) (q a + -(3 • a))
+-  have k₂ : -(-(q a + -(3 • a)) + -(q a + 5 • a)) = q a := mann_50 a
++  have k₂ : -(-(q a + -(3 • a)) + -(q a + 5 • a)) = q a := @mann_50 α _ a
+   have k₃ : -(-(-(q a + 3 • a + a + a) + q a + -(3 • a)) + q a) = -(3 • a) := by
+     convert! mann_47 (3 • a) a (-(3 • a)) using 3
+     rw [q, add_comm]
+@@ -427,8 +427,7 @@
+   have s₁' : -((1 : α) + (1 : α)) + (1 : α) = (1 : α) → (1 : α) + (1 : α) + -((1 : α) + (1 : α)) = (1 : α) → (1 : α) + (1 : α) = (1 : α) := by
+     intro l₁ s₁
+     rwa [add_assoc, add_comm _ (-_), l₁] at s₁
+-  have s₀_1 : (-1 : α) = (0 : α) := by
+-    exact neg_one (α := α)
++  have s₀_1 : (-1 : α) = (0 : α) := @neg_one α _
+   have s₀' : -((1 : α) + (1 : α)) + (-1 : α) = (-1 : α) → (1 : α) + (1 : α) = (1 : α) → (-1 : α) = (0 : α) → (0 : α) + (0 : α) = (0 : α) := by
+     intro l₀ s₁ s₀
+     rwa [← l₀, s₁, neg_one] at s₀

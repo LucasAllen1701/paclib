@@ -603,6 +603,29 @@ unsafe def runsMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: {reqs.size} runs"
   return 0
 
+/-- A3: the groups of statements that are the same up to renaming variables. -/
+unsafe def sameMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mod : Option Name := none
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else if mod.isNone then mod := some (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some m) := (out, mod)
+    | IO.eprintln "usage: lake exe paclib same --out FILE [-Dopt=v] MODULE"; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← AU.runSame path m opts
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -615,6 +638,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "hform" :: rest => hformMain rest
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
+  | "same" :: rest => sameMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

@@ -1,0 +1,21 @@
+--- a/Compfiles/Imo2024P4.lean
++++ b/Compfiles/Imo2024P4.lean
+@@ -463,8 +463,7 @@
+   · exact s
+ 
+ lemma CBA_lt_BAC : ∠ cfg.C cfg.B cfg.A < ∠ cfg.B cfg.A cfg.C := by
+-  have hi_1 : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] := by
+-    exact cfg.affineIndependent_ABC
++  have hi_1 : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] := @affineIndependent_ABC V Pt _ _ _ _ cfg
+   have hi' : AffineIndependent ℝ ![cfg.A, cfg.B, cfg.C] → ¬Collinear ℝ {cfg.A, cfg.B, cfg.C} := by
+     intro hi
+     rwa [affineIndependent_iff_not_collinear_set] at hi
+@@ -554,7 +553,7 @@
+   exact (s_2 hd')
+ 
+ lemma sbtw_A_A'_P : Sbtw ℝ cfg.A cfg.A' cfg.P := by
+-  have hs := cfg.sbtw_A_I_P
++  have hs := @sbtw_A_I_P V Pt _ _ _ _ cfg
+   rw [sbtw_iff_left_ne_and_right_mem_image_Ioi] at hs
+   obtain ⟨hAI, r, hr, hP⟩ := hs
+   suffices 2 < r by

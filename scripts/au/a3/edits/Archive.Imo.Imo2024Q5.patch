@@ -1,0 +1,36 @@
+--- a/Archive/Imo/Imo2024Q5.lean
++++ b/Archive/Imo/Imo2024Q5.lean
+@@ -324,13 +324,11 @@
+   have h'_1 : p.cells.length = 1 → ∃ a, p.cells = [a] := by
+     intro h
+     rwa [List.length_eq_one_iff] at h
+-  have h1_1 : (p.cells.head p.nonempty).1 = 0 := by
+-    exact p.head_first_row
++  have h1_1 : (p.cells.head p.nonempty).1 = 0 := @_root_.Imo2024Q5.Path.head_first_row N p
+   have h1' : ∀ (c : Cell N), p.cells = [c] → (p.cells.head p.nonempty).1 = 0 → c.1 = 0 := by
+     intro c hc h1
+     simpa only [hc, List.head_cons] using h1
+-  have h2_1 : (p.cells.getLast p.nonempty).1 = Fin.last (N + 1) := by
+-    exact p.last_last_row
++  have h2_1 : (p.cells.getLast p.nonempty).1 = Fin.last (N + 1) := @_root_.Imo2024Q5.Path.last_last_row N p
+   have s_1 : ∀ (c : Cell N), p.cells = [c] → c.1 = 0 → (p.cells.getLast p.nonempty).1 = Fin.last (N + 1) → False := by
+     intro c hc h1 h2
+     simp [hc, List.getLast_singleton, h1] at h2
+@@ -458,7 +456,7 @@
+                       show ↑r - 1 < N + 2
+                       lia⟩, (p.findFstEq r).2) ∈ p.cells := by
+   rw [findFstEq_eq_find?_le]
+-  have h1 := p.one_lt_length_cells
++  have h1 := @_root_.Imo2024Q5.Path.one_lt_length_cells N p
+   obtain ⟨cr, hcrc, hcrr⟩ := p.exists_mem_fst_eq r
+   rcases p with ⟨cells, nonempty, head_first_row, last_last_row, valid_move_seq⟩
+   dsimp only at h1 hcrc ⊢
+@@ -1031,7 +1029,7 @@
+                                          simp⟩ = none ∨
+       (winningStrategy hN).play m 3 ⟨2, by simp⟩ = none := by
+   rw [winningStrategy_play_one, winningStrategy_play_two]
+-  have h1 := path1_firstMonster_of_not_edge hN hc₁0 hc₁N
++  have h1 := @path1_firstMonster_of_not_edge N hN m hc₁0 hc₁N
+   rcases h1 with h1 | h1
+   · exact .inl h1
+   · refine .inr ?_

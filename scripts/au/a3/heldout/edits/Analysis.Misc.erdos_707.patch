@@ -1,0 +1,47 @@
+--- a/Analysis/Misc/erdos_707.lean
++++ b/Analysis/Misc/erdos_707.lean
+@@ -244,7 +244,7 @@
+ /-- {lean}`f (a := a)` is an involution. -/
+ lemma f_inv {a:ZMod N} (ha: a ∉ B) : Function.Involutive (f ha) := by
+   intro b
+-  have h1 := f_def ha b
++  have h1 := @f_def _ a ha b
+   replace h1 : a - (f ha b) = b - (g ha b) := by
+     grind
+   have h1' : b = f ha (f ha b) ∧ g ha b = g ha (f ha b) := by
+@@ -255,7 +255,7 @@
+ 
+ /-- Fixed points of {lean}`f (a := a)` satisfy {lean}`2 * f ha b = a + g ha b`. -/
+ lemma f_fixed {a:ZMod N} {ha: a ∉ B} {b:B} (hb: f ha b = b): 2 * b.val = a + (g ha b).val := by
+-  have := f_def ha b
++  have := @f_def _ a ha b
+   show 2 * ↑b = a + ↑(g ha b)
+   show 2 * ↑b = a + ↑(g ha b)
+   grind
+@@ -387,7 +387,7 @@
+ 
+ lemma d1_eq_4 : d ⟨ 1, h1 ⟩ = ⟨ 4, h4 ⟩ := by
+   obtain ⟨ x, hx ⟩ := d_surjective ⟨ 4, h4 ⟩
+-  have := bd_ident x
++  have := @bd_ident _ x
+   have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 := by
+     simpa [hx] using this
+   have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 4 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 1) := by
+@@ -411,7 +411,7 @@
+ 
+ lemma d1_eq_8 : d ⟨ 1, h1 ⟩ = ⟨ 8, h8 ⟩ := by
+   obtain ⟨ x, hx ⟩ := d_surjective ⟨ 8, h8 ⟩
+-  have := bd_ident x
++  have := @bd_ident _ x
+   have this' : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 := by
+     simpa [hx] using this
+   have this_1 : OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val - OfNat.ofNat 1) + OfNat.ofNat 8 → OfNat.ofNat 2 * (b x).val = OfNat.ofNat 2 * (x.val + OfNat.ofNat 3) := by
+@@ -434,7 +434,7 @@
+   exact (s_1 (this_2 (this_1 this')))
+ 
+ lemma contradiction : False := by
+-  have := d1_eq_8
++  have := @d1_eq_8 _
+   have this' : (⟨4, h4⟩ : ↥B) = ⟨8, h8⟩ := by
+     rwa [d1_eq_4] at this
+   have this'_1 : (⟨(4 : ZMod N), h4⟩ : ↥B) = ⟨(8 : ZMod N), h8⟩ → (4 : ZMod N) = (8 : ZMod N) := by

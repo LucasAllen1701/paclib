@@ -1,0 +1,152 @@
+--- a/Compfiles/Imo1985P6.lean
++++ b/Compfiles/Imo1985P6.lean
+@@ -532,6 +532,33 @@
+   exact lt_trans hc₃ hy₂
+ 
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem mem : ∀ (sn : Set ℕ) (n : ℕ), 0 < n → sn = Set.Ici 1 → n ∈ sn := by
++  intro sn n hn₀ hsn₀
++  rw [hsn₀]
++  exact hn₀
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_2 : ∀ (f : ℕ → NNReal → ℝ) (f₀ : ℕ → NNReal → NNReal), (∀ (n : ℕ) (x : NNReal), 0 < n → f n x = ↑(f₀ n x)) → ∀ (sn : Set ℕ) (fb : ↑sn → NNReal), (∀ (n : ↑sn), f₀ (↑n) (fb n) = 1 - 1 / ↑↑n) → ∀ (n : ℕ), 0 < n → ∀ (hn₁ : n ∈ sn), let nn := ⟨n, hn₁⟩; f n (fb nn) = 1 - 1 / ↑n := by
++  intro f f₀ hf₁ sn fb hfb₁ n hn₀ hn₁ nn
++  rw [hf₁ n _ hn₀, hfb₁ nn]
++  refine NNReal.coe_sub ?_
++  refine div_le_self ?_ ?_
++  · exact zero_le_one' NNReal
++  · exact Nat.one_le_cast.mpr hn₀
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem mem_add_one : ∀ (sn : Set ℕ) (n : ℕ), sn = Set.Ici 1 → n + 1 ∈ sn := by
++  intro sn n hsn₀
++  rw [hsn₀]
++  exact Set.mem_Ici.mpr (by lia)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_4 : ∀ (f : ℕ → NNReal → ℝ) (f₀ : ℕ → NNReal → NNReal), (∀ (n : ℕ) (x : NNReal), 0 < n → f n x = ↑(f₀ n x)) → ∀ (sn : Set ℕ) (fc : ↑sn → NNReal), (∀ (n : ↑sn), f₀ (↑n) (fc n) = 1) → ∀ (n : ℕ) (hn₂ : n + 1 ∈ sn), let nn := ⟨n + 1, hn₂⟩; f (n + 1) (fc nn) = 1 := by
++  intro f f₀ hf₁ sn fc hfc₁ n hn₂ nn
++  rw [hf₁ (n + 1) _ (by lia), hfc₁ nn]
++  exact rfl
++
+ lemma aux_exists
+   (f : ℕ → NNReal → ℝ)
+   (h₂ : ∀ (n : ℕ) (x : NNReal), 0 < n ∧ 0 < x → 0 < f n x)
+@@ -567,21 +594,14 @@
+     have ha₃: 0 < a.toNNReal := Real.toNNReal_pos.mpr ha₂
+     use a.toNNReal
+     intro n hn₀
+-    have hn₁: n ∈ sn := by
+-      rw [hsn₀]
+-      exact hn₀
++    have hn₁: n ∈ sn := @mem sn n hn₀ hsn₀
+     constructor
+     · exact h₂ n a.toNNReal ⟨hn₀, ha₃⟩
+     constructor
+     · refine h₈ n a.toNNReal hn₀ ?_ ?_
+       · exact Real.toNNReal_pos.mpr ha₂
+       · let nn : ↑sn := ⟨n, hn₁⟩
+-        have hn₂: f n (fb nn) = 1 - 1 / n := by
+-          rw [hf₁ n _ hn₀, hfb₁ nn]
+-          refine NNReal.coe_sub ?_
+-          refine div_le_self ?_ ?_
+-          · exact zero_le_one' NNReal
+-          · exact Nat.one_le_cast.mpr hn₀
++        have hn₂: f n (fb nn) = 1 - 1 / n := @au_lemma_2 f f₀ hf₁ sn fb hfb₁ n hn₀ hn₁
+         rw [← hn₂]
+         refine hmo₀ n hn₀ ?_
+         refine Real.lt_toNNReal_iff_coe_lt.mpr ?_
+@@ -593,13 +613,9 @@
+         rw [hfr, hsb₀]
+         refine ⟨?_, rfl⟩
+         exact Set.mem_range_self nn
+-    · have hn₂: n + 1 ∈ sn := by
+-        rw [hsn₀]
+-        exact Set.mem_Ici.mpr (by lia)
++    · have hn₂: n + 1 ∈ sn := @mem_add_one sn n hsn₀
+       let nn : ↑sn := ⟨n + 1, hn₂⟩
+-      have hn₃: f (n + 1) (fc (nn)) = 1 := by
+-        rw [hf₁ (n + 1) _ (by lia), hfc₁ nn]
+-        exact rfl
++      have hn₃: f (n + 1) (fc (nn)) = 1 := @au_lemma_4 f f₀ hf₁ sn fc hfc₁ n hn₂
+       rw [← hn₃]
+       refine hmo₀ (n + 1) (by lia) ?_
+       refine (Real.toNNReal_lt_iff_lt_coe (le_of_lt ha₂)).mpr ?_
+@@ -613,9 +629,7 @@
+       exact Set.mem_range_self nn
+   · use br.toNNReal
+     intro n hn₀
+-    have hn₁: n ∈ sn := by
+-      rw [hsn₀]
+-      exact hn₀
++    have hn₁: n ∈ sn := @mem sn n hn₀ hsn₀
+     constructor
+     · refine h₂ n br.toNNReal ⟨hn₀, ?_⟩
+       exact Real.toNNReal_pos.mpr hbr₁
+@@ -654,23 +668,14 @@
+             exact Set.mem_range_self ns
+           refine (lt_self_iff_false (fb nn)).mp ?_
+           exact lt_of_lt_of_le hc₁ hbr₆
+-        have hn₃: f n (fb nn) = 1 - 1 / n := by
+-          rw [hf₁ n _ hn₀, hfb₁ nn]
+-          refine NNReal.coe_sub ?_
+-          refine div_le_self ?_ ?_
+-          · exact zero_le_one' NNReal
+-          · exact Nat.one_le_cast.mpr hn₀
++        have hn₃: f n (fb nn) = 1 - 1 / n := @au_lemma_2 f f₀ hf₁ sn fb hfb₁ n hn₀ hn₁
+         rw [← hn₃]
+         refine hmo₀ n hn₀ ?_
+         exact Real.lt_toNNReal_iff_coe_lt.mpr hn₂
+-    · have hn₂: n + 1 ∈ sn := by
+-        rw [hsn₀]
+-        exact Set.mem_Ici.mpr (by lia)
++    · have hn₂: n + 1 ∈ sn := @mem_add_one sn n hsn₀
+       let nn : ↑sn := ⟨n + 1, hn₂⟩
+       have hcr₁: 0 < cr := lt_of_le_of_lt' hu₅ hbr₁
+-      have hn₃: f (n + 1) (fc (nn)) = 1 := by
+-        rw [hf₁ (n + 1) _ (by lia), hfc₁ nn]
+-        exact rfl
++      have hn₃: f (n + 1) (fc (nn)) = 1 := @au_lemma_4 f f₀ hf₁ sn fc hfc₁ n hn₂
+       rw [← hn₃, hu₆]
+       refine hmo₀ (n + 1) (by lia) ?_
+       refine (Real.toNNReal_lt_iff_lt_coe (le_of_lt hcr₁)).mpr ?_
+@@ -954,6 +959,13 @@
+   intro U hU₀ hU₁
+   exact (s_4 U hU₁ (hU₂_1 U hU₀ hU₁))
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma : let sd := Set.Ici (OfNat.ofNat 2); ∀ (N i : sd.Elem), N.val + i.val ∈ sd := by
++  intro sd N i
++  refine Set.mem_Ici.mpr ?_
++  rw [← add_zero 2]
++  exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
++
+ lemma aux_unique
+   (f : ℕ → NNReal → ℝ)
+   (h₁ : ∀ (n : ℕ) (x : NNReal), 0 < n → f (n + 1) x = f n x * (f n x + 1 / ↑n))
+@@ -1024,10 +1036,7 @@
+     · intro N
+       have hy₅: ∃ i, ∀ (a : ↑sd), i ≤ a → N + 3 ≤ fd x y a := hy₂ (N + 3)
+       obtain ⟨i, hi₀⟩ := hy₅
+-      have hi₁: (N.1 + i.1) ∈ sd := by
+-        refine Set.mem_Ici.mpr ?_
+-        rw [← add_zero 2]
+-        exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
++      have hi₁: (N.1 + i.1) ∈ sd := @au_lemma N i
+       let a : ↑sd := ⟨N + i, hi₁⟩
+       use a
+       constructor
+@@ -1084,10 +1093,7 @@
+     · intro N
+       have hy₅: ∃ i, ∀ (a : ↑sd), i ≤ a → N + 3 ≤ fd y x a := hy₃ (N + 3)
+       obtain ⟨i, hi₀⟩ := hy₅
+-      have hi₁: (N.1 + i.1) ∈ sd := by
+-        refine Set.mem_Ici.mpr ?_
+-        rw [← add_zero 2]
+-        exact Nat.add_le_add N.2 (Nat.zero_le ↑i)
++      have hi₁: (N.1 + i.1) ∈ sd := @au_lemma N i
+       let a : ↑sd := ⟨N + i, hi₁⟩
+       use a
+       constructor

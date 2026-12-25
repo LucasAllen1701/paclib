@@ -1,0 +1,572 @@
+--- a/Compfiles/Imo2022P1.lean
++++ b/Compfiles/Imo2022P1.lean
+@@ -107,21 +107,44 @@
+ 
+ universe u
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ne_nil : ∀ {α : Type u} {b : List α}, ∀ q ∈ b.head?, b ≠ [] := by
++  intro α b q hq
++  contrapose hq
++  rw [hq, List.head?_nil]
++  apply Option.not_mem_none
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ne_nil_2 : ∀ {α : Type u} {a : List α}, ∀ p ∈ a.getLast?, a ≠ [] := by
++  intro α a p hp
++  contrapose hp
++  rw [hp, List.getLast?_nil]
++  apply Option.not_mem_none
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem split_by_ne_nil : ∀ {α : Type u} {r : α → α → Bool} {b : List α}, b ≠ [] → List.splitBy r b ≠ [] := by
++  intro α r a ha
++  exact List.splitBy_ne_nil.mpr ha
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem split_by_mem_nil : ∀ {α : Type u} {r : α → α → Bool} {b : List α}, [] ∉ List.splitBy r b := by
++  intro α r a
++  exact List.nil_notMem_splitBy r a
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem is_chain_exists_split_by : ∀ {α : Type u} {r : α → α → Bool} {b : List α}, List.IsChain (fun a b => ∃ (ha : a ≠ []) (hb : b ≠ []), r (a.getLast ha) (b.head hb) = false) (List.splitBy r b) := by
++  intro α r a
++  exact List.isChain_getLast_head_splitBy r a
++
+ lemma List.splitBy_append' {α : Type u} {r : α → α → Bool} {a b : List α} (hab : ∃ x ∈ a.getLast?, ∃ y ∈ b.head?, r x y = true)
+   : List.splitBy r (a ++ b) = (List.splitBy r a).dropLast ++ [(List.splitBy r a).getLast?.getD [] ++ (List.splitBy r b).head?.getD []] ++ (List.splitBy r b).tail := by
+     rcases hab with ⟨p, hp, q, hq, hpq⟩
+-    have ha : a ≠ [] := by
+-      contrapose hp
+-      rw [hp, List.getLast?_nil]
+-      apply Option.not_mem_none
+-    have hb : b ≠ [] := by
+-      contrapose hq
+-      rw [hq, List.head?_nil]
+-      apply Option.not_mem_none
++    have ha : a ≠ [] := @ne_nil_2 α a p hp
++    have hb : b ≠ [] := @ne_nil α b q hq
+     rw [Option.mem_def, ← List.getLast_eq_iff_getLast?_eq_some ha] at hp
+     rw [Option.mem_def, ← List.head_eq_iff_head?_eq_some hb] at hq
+-    have ha' : (List.splitBy r a) ≠ [] := List.splitBy_ne_nil.mpr ha
+-    have hb' : (List.splitBy r b) ≠ [] := List.splitBy_ne_nil.mpr hb
++    have ha' : (List.splitBy r a) ≠ [] := @split_by_ne_nil α r a ha
++    have hb' : (List.splitBy r b) ≠ [] := @split_by_ne_nil α r b hb
+     rw [List.getLast?_eq_some_getLast ha', Option.getD_some]
+     rw [List.head?_eq_some_head hb', Option.getD_some]
+     rw [List.splitBy_eq_iff]
+@@ -136,7 +159,7 @@
+     · rw [List.mem_append, List.mem_append, List.mem_singleton]
+       push Not
+       constructorm* _ ∧ _
+-      · have h := List.nil_notMem_splitBy r a
++      · have h := @split_by_mem_nil α r a
+         contrapose h
+         apply List.mem_of_mem_dropLast h
+       · symm
+@@ -145,7 +168,7 @@
+         contrapose h
+         rw [← h]
+         apply List.getLast_mem
+-      · have h := List.nil_notMem_splitBy r b
++      · have h := @split_by_mem_nil α r b
+         contrapose h
+         apply List.mem_of_mem_tail h
+     · intro l hl
+@@ -182,7 +205,7 @@
+       · apply List.IsChain.dropLast
+         apply List.isChain_getLast_head_splitBy
+       · apply List.isChain_singleton
+-      · have h := List.isChain_getLast_head_splitBy r a
++      · have h := @is_chain_exists_split_by α r a
+         rw [← List.dropLast_append_getLast ha', List.isChain_append] at h
+         intro x hx y hy
+         have hy' : (List.splitBy r a).getLast ha' ∈ [(List.splitBy r a).getLast ha'].head? := by
+@@ -202,7 +225,7 @@
+         exact h'xy'
+       · apply List.IsChain.tail
+         apply List.isChain_getLast_head_splitBy
+-      · have h := List.isChain_getLast_head_splitBy r b
++      · have h := @is_chain_exists_split_by α r b
+         rw [← List.cons_head_tail hb', List.isChain_cons] at h
+         intro x hx y hy
+         have h' := h.left y hy
+@@ -232,18 +255,27 @@
+     rintro i hki hik
+     rw [le_antisymm hki hik]⟩)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem length_of_fn : ∀ {n : ℕ} (c : Row n), (List.ofFn c).length = 2 * n := by
++  intro n c
++  rw [List.length_ofFn]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_5 : ∀ {n : ℕ} (c : Row n) (h_cast : (List.ofFn c).length = 2 * n), let f := Fin.cast h_cast; f = Fin.cast h_cast → Monotone f := by
++  intro n c h_cast f hf
++  rw [hf]
++  apply StrictMono.monotone
++  apply Fin.cast_strictMono
++
+ lemma Row.chainLeft_eq_chainLeft_ofFn {n : ℕ} (c : Row n) (k : Fin (2 * n))
+   : c.chainLeft k = (Fin.cast (by
+                                   show (List.ofFn c).length = 2 * n
+                                   show (List.ofFn c).length = 2 * n
+                                   rw [List.length_ofFn]) (List.chainLeft (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
+-    have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
++    have h_cast : (List.ofFn c).length = 2 * n := @length_of_fn n c
+     rw [Row.chainLeft, List.chainLeft]
+     set f := Fin.cast h_cast with hf
+-    have hf' : Monotone f := by
+-      rw [hf]
+-      apply StrictMono.monotone
+-      apply Fin.cast_strictMono
++    have hf' : Monotone f := @au_lemma_5 n c h_cast hf
+     rw [← Finset.min'_image hf' _ (by
+       rw [Finset.image_nonempty]
+       use Fin.cast (by rw [List.length_ofFn]) k
+@@ -298,13 +330,10 @@
+                                    show (List.ofFn c).length = 2 * n
+                                    show (List.ofFn c).length = 2 * n
+                                    rw [List.length_ofFn]) (List.chainRight (List.ofFn c) (Fin.cast (by rw [List.length_ofFn]) k))) := by
+-    have h_cast : (List.ofFn c).length = 2 * n := by rw [List.length_ofFn]
++    have h_cast : (List.ofFn c).length = 2 * n := @length_of_fn n c
+     rw [Row.chainRight, List.chainRight]
+     set f := Fin.cast h_cast with hf
+-    have hf' : Monotone f := by
+-      rw [hf]
+-      apply StrictMono.monotone
+-      apply Fin.cast_strictMono
++    have hf' : Monotone f := @au_lemma_5 n c h_cast hf
+     rw [← Finset.max'_image hf' _ (by
+       rw [Finset.image_nonempty]
+       use Fin.cast (by rw [List.length_ofFn]) k
+@@ -357,11 +386,15 @@
+ def List.move {α : Type u} (a b : ℕ): List α → List α
+   := fun l ↦ (l.drop a).take (b + 1 - a) ++ l.take a ++ l.drop (b + 1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem add_sub : ∀ {a b : ℕ}, a ≤ b → a + (b + 1 - a) = b + 1 := by
++  intro a b hab
++  apply Nat.add_sub_cancel'
++  lia
++
+ lemma List.length_move {α : Type u} {a b : ℕ} (hab : a ≤ b) (l : List α)
+   : (List.move a b l).length = l.length := by
+-  have h_1 : a + (b + 1 - a) = b + 1 := by
+-    apply Nat.add_sub_cancel'
+-    lia
++  have h_1 : a + (b + 1 - a) = b + 1 := @add_sub a b hab
+   show (move a b l).length = l.length
+   show (move a b l).length = l.length
+   rw [List.move, List.length_append, List.length_append]
+@@ -374,9 +407,7 @@
+ 
+ lemma List.count_move {α : Type u} [DecidableEq α] {a b : ℕ} (hab : a ≤ b) (l : List α) (x : α)
+   : (List.move a b l).count x = l.count x := by
+-  have h_1 : a + (b + 1 - a) = b + 1 := by
+-    apply Nat.add_sub_cancel'
+-    lia
++  have h_1 : a + (b + 1 - a) = b + 1 := @add_sub a b hab
+   show List.count x (move a b l) = List.count x l
+   show List.count x (move a b l) = List.count x l
+   rw [List.move, List.count_append, List.count_append]
+@@ -387,6 +418,11 @@
+   rw [h_1]
+   abel
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem val_lt_two_mul : ∀ {n : ℕ} {b : Fin (2 * n)}, ↑b < 2 * n := by
++  intro n i
++  exact Fin.is_lt i
++
+ lemma Row.ofFn_move_eq_move_ofFn {n : ℕ} (c : Row n) {a b : Fin (2 * n)} (hab : a ≤ b)
+   : List.ofFn (c.move a b) = List.move a b (List.ofFn c) := by
+     rw [← List.ofFn_get (List.move a b (List.ofFn c))]
+@@ -396,9 +432,9 @@
+     rw [List.ofFn_inj]
+     ext i
+     simp only [Row.move]
+-    have hi := Fin.is_lt i
+-    have ha := Fin.is_lt a
+-    have hb := Fin.is_lt b
++    have hi := @val_lt_two_mul n i
++    have ha := @val_lt_two_mul n a
++    have hb := @val_lt_two_mul n b
+     rw [List.get_eq_getElem?]
+     symm
+     rw [Option.get_of_eq_some]
+@@ -794,6 +830,13 @@
+     rw [has, listOfBlocks, List.head?_append_of_ne_nil _ h]
+     rw [List.head?_replicate, ite_eq_right (by lia)]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt : ∀ (a : ℕ) (as : List ℕ), (∀ x ∈ a :: as, 0 < x) → ∀ x ∈ as, 0 < x := by
++  intro a as hl
++  intro x hx
++  apply hl
++  exact List.mem_cons_of_mem _ hx
++
+ lemma List.blocks_listOfBlock (l : List ℕ) (head : Coin) (hl : ∀ x ∈ l, 0 < x)
+   : List.blocks (listOfBlocks l head) = l := by
+     induction' l with a as h generalizing head
+@@ -801,10 +844,7 @@
+     · have ha' : 0 < a := by
+         apply hl
+         apply List.mem_cons_self
+-      have has' : ∀ x ∈ as, 0 < x := by
+-        intro x hx
+-        apply hl
+-        exact List.mem_cons_of_mem _ hx
++      have has' : ∀ x ∈ as, 0 < x := @zero_lt a as hl
+       have has := h head.flip has'
+       rw [List.blocks, List.segments] at has
+       rw [listOfBlocks, List.blocks, List.segments]
+@@ -956,10 +996,7 @@
+         lia
+       · rw [List.mem_cons] at h
+         rw [List.length_cons] at h4 hl'
+-        have hl'' : ∀ x ∈ as, 0 < x := by
+-            intro x hx
+-            apply hl
+-            exact List.mem_cons_of_mem _ hx
++        have hl'' : ∀ x ∈ as, 0 < x := @zero_lt a as hl
+         rcases h with h|h
+         · rw [List.alternateSum, ite_eq_left rfl, h]
+           apply lt_max_of_lt_left
+@@ -1047,8 +1084,7 @@
+     · intro h' h''
+       lia
+   · rintro ⟨coin, h'⟩
+-    have h'' : (List.ofFn c).length = 2 * n := by
+-      rw [List.length_ofFn]
++    have h'' : (List.ofFn c).length = 2 * n := @length_of_fn n c
+     have h''' : (List.replicate n coin ++ List.replicate n coin.flip).length = 2 * n := by
+       rw [List.length_append, List.length_replicate, List.length_replicate, two_mul]
+     have h : List.ofFn c = List.replicate n coin ++ List.replicate n coin.flip := by
+@@ -1093,15 +1129,19 @@
+       rw [hp, hq] at hpq
+       exact hpq
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem false_2 : ∀ {α : Type u} [x1 : DecidableEq α] (l : List α), [] ∈ List.splitBy (fun x1_1 x2 => x1_1 == x2) l → False := by
++  intro α x1 l
++  intro h'
++  contrapose! h'
++  apply List.nil_notMem_splitBy
++
+ lemma List.blocks_take {α : Type u} [DecidableEq α] (l : List α) (k : ℕ)
+   : List.blocks (l.take ((List.blocks l).take k).sum) = (List.blocks l).take k := by
+     have h'_1 : [] ∈ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l) → [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
+       intro h
+       exact List.mem_of_mem_take h
+-    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := by
+-      intro h'
+-      contrapose! h'
+-      apply List.nil_notMem_splitBy
++    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := @false_2 α _ l
+     have s_1 : [] ∉ List.take k (List.splitBy (fun x1 x2 => x1 == x2) l) := by
+       intro h
+       exact (s (h'_1 h))
+@@ -1130,10 +1170,7 @@
+     have h'_1 : [] ∈ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l) → [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l := by
+       intro h
+       exact List.mem_of_mem_drop h
+-    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := by
+-      intro h'
+-      contrapose! h'
+-      apply List.nil_notMem_splitBy
++    have s : [] ∈ List.splitBy (fun x1 x2 => x1 == x2) l → False := @false_2 α _ l
+     have s_1 : [] ∉ List.drop k (List.splitBy (fun x1 x2 => x1 == x2) l) := by
+       intro h
+       exact (s (h'_1 h))
+@@ -1171,21 +1208,20 @@
+     show blocks (a ++ b) = blocks a ++ blocks b
+     simp only [List.blocks, List.segments, List.splitBy_append hab, List.map_append]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem split_by_beq_ne_nil : ∀ {α : Type u} [x1 : DecidableEq α] {b : List α}, b ≠ [] → List.splitBy (fun x1_1 x2 => x1_1 == x2) b ≠ [] := by
++  intro α x1 a ha
++  exact List.splitBy_ne_nil.mpr ha
++
+ lemma List.length_blocks_append_lt_of {α : Type u} [DecidableEq α] {a b : List α} (hab : ∃ x ∈ a.getLast?, ∃ y ∈ b.head?, (x == y) = true)
+   : (List.blocks (a ++ b)).length < (List.blocks a).length + (List.blocks b).length := by
+     simp only [blocks, segments, List.splitBy_append' hab, List.length_map, List.length_append,
+       List.length_dropLast, List.length_singleton, List.length_tail]
+     rcases hab with ⟨p, hp, q, hq, hpq⟩
+-    have ha : a ≠ [] := by
+-      contrapose hp
+-      rw [hp, List.getLast?_nil]
+-      apply Option.not_mem_none
+-    have hb : b ≠ [] := by
+-      contrapose hq
+-      rw [hq, List.head?_nil]
+-      apply Option.not_mem_none
+-    have ha' : (List.splitBy (fun x1 x2 ↦ x1 == x2) a) ≠ [] := List.splitBy_ne_nil.mpr ha
+-    have hb' : (List.splitBy (fun x1 x2 ↦ x1 == x2) b) ≠ [] := List.splitBy_ne_nil.mpr hb
++    have ha : a ≠ [] := @ne_nil_2 α a p hp
++    have hb : b ≠ [] := @ne_nil α b q hq
++    have ha' : (List.splitBy (fun x1 x2 ↦ x1 == x2) a) ≠ [] := @split_by_beq_ne_nil α _ a ha
++    have hb' : (List.splitBy (fun x1 x2 ↦ x1 == x2) b) ≠ [] := @split_by_beq_ne_nil α _ b hb
+     rw [← List.length_pos_iff_ne_nil] at ha' hb'
+     simp only [BEq.beq]
+     lia
+@@ -1282,7 +1318,7 @@
+ 
+ lemma List.some_get_eq_head?_get?_segments_blockIndex {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : some (l.get k) = (List.segments l)[List.blockIndex l k]?.bind (fun x ↦ x.head?) := by
+-    have h_lt := List.blockIndex_lt l k
++    have h_lt := @_root_.Imo2022P1.List.blockIndex_lt α _ l k
+     rw [List.blocks, List.length_map] at h_lt
+     have h_get : some ((segments l).get ⟨blockIndex l k, h_lt⟩) = (List.segments l)[List.blockIndex l k]? := by
+       rw [List.get_eq_getElem? (List.segments l) ⟨List.blockIndex l k, h_lt⟩]
+@@ -1342,10 +1378,14 @@
+       Nat.ne_zero_of_lt h_if₁
+     rw [ite_eq_left h_if₁, ite_eq_right h_if₂]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem block_index_lt_length_blocks : ∀ (l : List Coin) (k : Fin l.length), List.blockIndex l k < (List.blocks l).length := by
++  intro l k
++  exact List.blockIndex_lt l k
++
+ lemma some_get_eq_head?_bind_get?_segments_blockIndex (l : List Coin) (k : Fin l.length)
+   : some (l.get k) = l.head?.map (fun x ↦ if Even (List.blockIndex l k) then x else x.flip) := by
+-    have h_1 : List.blockIndex l k < (List.blocks l).length := by
+-      exact List.blockIndex_lt l k
++    have h_1 : List.blockIndex l k < (List.blocks l).length := @block_index_lt_length_blocks l k
+     have h' : List.blockIndex l k < (List.blocks l).length → List.blockIndex l k < (List.segments l).length := by
+       intro h
+       rwa [List.blocks, List.length_map] at h
+@@ -1357,46 +1397,45 @@
+     rw [List.some_get_eq_head?_get?_segments_blockIndex]
+     exact (s h_1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem some_get_segments_mk : ∀ {α : Type u} [x1 : DecidableEq α] (l : List α) (b : ℕ) (hb : b < (List.segments l).length), some ((List.segments l).get ⟨b, hb⟩) = (List.segments l)[b]? := by
++  intro α x1 l b hb
++  rw [List.get_eq_getElem? (List.segments l) ⟨b, hb⟩]
++  rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem exists_eq : ∀ {α : Type u} [x1 : DecidableEq α] (l : List α) (b : ℕ) (hb : b < (List.segments l).length), ∃ n i, (List.segments l).get ⟨b, hb⟩ = List.replicate n i := by
++  intro α x1 l a ha
++  simp only [List.segments]
++  apply List.exists_replicate_of_isChain_beq
++  · apply @List.isChain_of_mem_splitBy _ _ _ l
++    apply List.get_mem
++  · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
++    apply List.get_mem
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem eq_zero : ∀ {α : Type u} [x1 : DecidableEq α] (l : List α) (b nb : ℕ) (ib : α) (hb : b < (List.segments l).length), (List.segments l).get ⟨b, hb⟩ = List.replicate nb ib → ¬nb = 0 := by
++  intro α x1 l a na ia ha hnia
++  rw [← @List.length_replicate _ na ia, ← ne_eq, Nat.ne_zero_iff_zero_lt]
++  rw [List.length_pos_iff, ← hnia]
++  simp only [List.segments]
++  apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
++  apply List.get_mem
++
+ lemma List.head?_get?_segments_blockIndex_ne_of {α : Type u} [DecidableEq α] (l : List α) (a b : ℕ)
+   (hab : b = a + 1) (hb : b < (List.segments l).length)
+   : (List.segments l)[a]?.bind (fun x ↦ x.head?) ≠ (List.segments l)[b]?.bind (fun x ↦ x.head?) := by
+     have ha : a < (List.segments l).length := by lia
+-    have h_geta : some ((segments l).get ⟨a, ha⟩) = (List.segments l)[a]? := by
+-      rw [List.get_eq_getElem? (List.segments l) ⟨a, ha⟩]
+-      rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
+-    have h_getb : some ((segments l).get ⟨b, hb⟩) = (List.segments l)[b]? := by
+-      rw [List.get_eq_getElem? (List.segments l) ⟨b, hb⟩]
+-      rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
++    have h_geta : some ((segments l).get ⟨a, ha⟩) = (List.segments l)[a]? := @some_get_segments_mk α _ l a ha
++    have h_getb : some ((segments l).get ⟨b, hb⟩) = (List.segments l)[b]? := @some_get_segments_mk α _ l b hb
+     rw [← h_geta, ← h_getb, Option.bind_some, Option.bind_some]
+-    have h_repa : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨a, ha⟩ = List.replicate n i := by
+-      simp only [List.segments]
+-      apply List.exists_replicate_of_isChain_beq
+-      · apply @List.isChain_of_mem_splitBy _ _ _ l
+-        apply List.get_mem
+-      · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-        apply List.get_mem
+-    have h_repb : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨b, hb⟩ = List.replicate n i := by
+-      simp only [List.segments]
+-      apply List.exists_replicate_of_isChain_beq
+-      · apply @List.isChain_of_mem_splitBy _ _ _ l
+-        apply List.get_mem
+-      · apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-        apply List.get_mem
++    have h_repa : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨a, ha⟩ = List.replicate n i := by grind [exists_eq]
++    have h_repb : ∃ n : ℕ, ∃ i : α, (segments l).get ⟨b, hb⟩ = List.replicate n i := by grind [exists_eq]
+     rcases h_repa with ⟨na, ia, hnia⟩
+     rcases h_repb with ⟨nb, ib, hnib⟩
+     rw [hnia, hnib, List.head?_replicate, List.head?_replicate]
+-    have h_na : ¬na = 0 := by
+-      rw [← @List.length_replicate _ na ia, ← ne_eq, Nat.ne_zero_iff_zero_lt]
+-      rw [List.length_pos_iff, ← hnia]
+-      simp only [List.segments]
+-      apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-      apply List.get_mem
+-    have h_nb : ¬nb = 0 := by
+-      rw [← @List.length_replicate _ nb ib, ← ne_eq, Nat.ne_zero_iff_zero_lt]
+-      rw [List.length_pos_iff, ← hnib]
+-      simp only [List.segments]
+-      apply @List.ne_nil_of_mem_splitBy _ _ (fun x1 x2 ↦ x1 == x2) l
+-      apply List.get_mem
++    have h_na : ¬na = 0 := by grind [eq_zero]
++    have h_nb : ¬nb = 0 := by grind [eq_zero]
+     rw [ite_eq_right h_na, ite_eq_right h_nb, Option.some_inj.ne]
+     simp only [List.segments] at hnia hnib hb
+     have h := List.isChain_getLast_head_splitBy (fun x1 x2 ↦ x1 == x2) l
+@@ -1410,7 +1449,7 @@
+ lemma List.chainLeft_eq {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.chainLeft l k = (List.take (List.blockIndex l k) (List.blocks l)).sum := by
+     rw [chainLeft]
+-    have h := List.sum_take_blockIndex_blocks_le l k
++    have h := @_root_.Imo2022P1.List.sum_take_blockIndex_blocks_le α _ l k
+     have h_mk : (List.take (List.blockIndex l k) (blocks l)).sum < l.length := by lia
+     rw [← Fin.val_mk h_mk, Fin.val_inj, Finset.min'_eq_iff]
+     constructor
+@@ -1479,14 +1518,14 @@
+               rw [← List.sum_take_add_sum_drop (List.take j (blocks l)) (blockIndex l k)]
+               rw [List.take_take, min_eq_left hj₂]
+               apply Nat.le_add_right
+-        · have h := List.blockIndex_lt l k
++        · have h := @_root_.Imo2022P1.List.blockIndex_lt α _ l k
+           rw [List.blocks, List.length_map] at h
+           exact h
+ 
+ lemma List.chainRight_succ_eq {α : Type u} [DecidableEq α] (l : List α) (k : Fin l.length)
+   : List.chainRight l k + 1 = (List.take (List.blockIndex l k + 1) (List.blocks l)).sum := by
+     symm
+-    have h_sum := List.lt_sum_take_succ_blockIndex_blocks l k
++    have h_sum := @_root_.Imo2022P1.List.lt_sum_take_succ_blockIndex_blocks α _ l k
+     have h_sub : 0 < (List.take (blockIndex l k + 1) (blocks l)).sum := by lia
+     apply Nat.eq_add_of_sub_eq h_sub
+     symm
+@@ -1552,7 +1591,7 @@
+         apply List.head?_get?_segments_blockIndex_ne_of
+         · exact h
+         · rw [h]
+-          have h' := List.blockIndex_lt l k
++          have h' := @_root_.Imo2022P1.List.blockIndex_lt α _ l k
+           have h_length : (segments l).length = (blocks l).length := by
+             rw [List.blocks, List.length_map]
+           rw [h_length]
+@@ -1616,7 +1655,7 @@
+       contrapose! h
+       rw [Nat.lt_one_iff] at h
+       rw [h, List.take_zero, List.sum_nil]
+-    have h_blocks' := List.blockIndex_lt l k
++    have h_blocks' := @block_index_lt_length_blocks l k
+     have h_eq : blockIndex l ⟨↑(chainLeft l k) - 1, h_mk⟩ = blockIndex l k - 1 := by
+       simp only [chainLeft_eq]
+       rw [blockIndex, indexInBlock, Finset.max'_eq_iff]
+@@ -1663,7 +1702,7 @@
+     ext x
+     rw [← ite_not]
+     congr
+-    have h_blocks' := List.blockIndex_lt l k
++    have h_blocks' := @block_index_lt_length_blocks l k
+     have h_eq : blockIndex l ⟨↑(chainRight l k) + 1, h_mk⟩ = blockIndex l k + 1 := by
+       simp only [chainRight_succ_eq]
+       rw [blockIndex, indexInBlock, Finset.max'_eq_iff]
+@@ -1693,8 +1732,7 @@
+       rw [Option.some_get, Fin.getElem?_fin, Fin.val_mk]
+     have h_1 : ↑(chainRight l k) + 1 = (List.take (blockIndex l k + 1) (blocks l)).sum := by
+       exact List.chainRight_succ_eq l k
+-    have h_lt_1 : blockIndex l k < (blocks l).length := by
+-      exact blockIndex_lt l k
++    have h_lt_1 : blockIndex l k < (blocks l).length := @block_index_lt_length_blocks l k
+     set m := List.blockIndex l k with hm
+     have hm' : let m : ℕ := blockIndex l k; m = blockIndex l k → blockIndex l k = m := by
+       intro m hm
+@@ -1759,15 +1797,19 @@
+     congr 2
+     exact (s_6 h_1 h_lt_1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem sub_one_lt_length_of_fn : ∀ {n k : ℕ} {c : Row n}, 1 ≤ k → k ≤ 2 * n → k - 1 < (List.ofFn c).length := by
++  intro n k c hk1 hkn
++  rw [List.length_ofFn]
++  lia
++
+ lemma Row.blocks_operationOneBased_eq_blocks_of
+   {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ 2 * n) {c : Row n}
+   {blocks : List ℕ} (hc : c.blocks = blocks) (hk : indexInBlock blocks (k - 1) = 0)
+   : ((Row.operationOneBased hk1 hkn) c).blocks = blocks := by
+     rw [Row.blocks, ofFn_operationOneBased_eq_operationOneBased_ofFn]
+     rw [List.operationOneBased, List.operation, List.move]
+-    have h_mk : k - 1 < (List.ofFn c).length := by
+-      rw [List.length_ofFn]
+-      lia
++    have h_mk : k - 1 < (List.ofFn c).length := @sub_one_lt_length_of_fn n k c hk1 hkn
+     have h := List.blocks_operation_left_segment (List.ofFn c) ⟨k - 1, h_mk⟩
+     rw [Row.blocks] at hc
+     rw [List.blockIndex, hc, Fin.val_mk, hk, List.take_zero, List.blocks] at h
+@@ -1965,9 +2007,7 @@
+   {blocks : List ℕ} (hc : c.blocks = blocks) (hk₁ : indexInBlock blocks (k - 1) ≠ 0) (hk₂ : indexInBlock blocks (k - 1) ≠ blocks.length - 1)
+   : ((Row.operationOneBased hk1 hkn) c).blocks.length < blocks.length := by
+     rw [Row.blocks] at hc
+-    have h_mk : k - 1 < (List.ofFn c).length := by
+-      rw [List.length_ofFn]
+-      lia
++    have h_mk : k - 1 < (List.ofFn c).length := @sub_one_lt_length_of_fn n k c hk1 hkn
+     rw [Row.blocks, ofFn_operationOneBased_eq_operationOneBased_ofFn]
+     rw [List.operationOneBased, List.operation, List.move, List.append_assoc]
+     apply lt_of_le_of_lt (List.length_blocks_append_le)
+@@ -2049,7 +2089,7 @@
+         rw [← hc]
+         apply List.head_mem
+       · norm_num
+-    have h_sum := Row.sum_blocks c
++    have h_sum := @_root_.Imo2022P1.Row.sum_blocks n c
+     have h₂ : indexInBlock c.blocks (k - 1) ≠ c.blocks.length - 1 := by
+       contrapose! h_last
+       rw [indexInBlock, Finset.max'_eq_iff] at h_last
+@@ -2072,7 +2112,7 @@
+         lia
+       · rw [← hc, Row.sum_blocks]
+         lia
+-    have h' := Row.blocks_operationOneBased_eq_rotate_one_blocks_of hk1 hkn h_blocks hc h₁
++    have h' := @_root_.Imo2022P1.Row.blocks_operationOneBased_eq_rotate_one_blocks_of n k hk1 hkn c blocks h_blocks hc h₁
+     have h_rot_blocks : Even (blocks.reverse.rotate 1).reverse.length := by
+       rw [List.length_reverse, List.length_rotate, List.length_reverse]
+       exact h_blocks
+@@ -2153,7 +2193,7 @@
+           norm_num
+         have h_length : 4 ≤ c.blocks.length := by
+           lia
+-        have h_sum := Row.sum_blocks c
++        have h_sum := @_root_.Imo2022P1.Row.sum_blocks n c
+         have h₄ : ∀ x ∈ c.blocks, x ≤ k - 1 := by
+           intro x hx
+           apply Nat.le_sub_one_of_lt
+@@ -2228,6 +2268,11 @@
+ /-- The answer to be determined. -/
+ determine answer : Set (ℕ × ℕ) := {(n, k) : ℕ × ℕ | 0 < n ∧ n ≤ k ∧ k ≤ 3 * n ⌈/⌉ 2}
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ne_zero : ∀ (n : ℕ), 0 < n → NeZero n := by
++  intro n hn
++  exact NeZero.of_pos hn
++
+ problem imo2022_p1 : {(n, k) | ∃ hk1 : 1 ≤ k, ∃ hkn : k ≤ 2 * n, ∀ c : Row n, c.valid →
+     ∃ i, ((Row.operationOneBased hk1 hkn)^[i] c).leftmostNSame} =
+     answer := by
+@@ -2239,7 +2284,7 @@
+     contrapose! +distrib h
+     intro hk1 hkn
+     have hn : 0 < n := by lia
+-    have : NeZero n := NeZero.of_pos hn
++    have : NeZero n := @ne_zero n hn
+     have hcounter {c : Row n} (hc : c.valid)
+       (hlen : ∀ i, ((Row.operationOneBased hk1 hkn)^[i] c).blocks.length ≠ 2) :
+       ∃ c : Row n, c.valid ∧ ∀ i, ¬ ((Row.operationOneBased hk1 hkn)^[i] c).leftmostNSame := by
+@@ -2326,8 +2371,8 @@
+     intro c hc
+     rcases Row.exists_length_blocks_operationOneBased_iterate_eq_two hn hk₁ hk₂ hc rfl with ⟨i, hi⟩
+     refine ⟨i, ?_⟩
+-    have hic := Row.operationOneBased_iterate_valid hc hk1 hkn i
+-    have hnz : NeZero n := NeZero.of_pos hn
++    have hic := @_root_.Imo2022P1.Row.operationOneBased_iterate_valid n k c hc hk1 hkn i
++    have hnz : NeZero n := @ne_zero n hn
+     exact (Row.leftmostNSame_iff_length_blocks_ofFn_of_valid hic).mpr hi
+ 
+ end Imo2022P1
