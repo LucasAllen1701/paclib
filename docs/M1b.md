@@ -60,8 +60,8 @@ slice 747/749.
 
 ## 2. The compressor
 
-`lake exe paclib compress --data DIR --learned FILE MODULE...` (`Paclib/Compress.lean`,
-`Paclib/Sexp.lean`):
+`lake exe paclib compress --data DIR --learned FILE MODULE...` (`Paclib/Tactic/Compress.lean`,
+`Paclib/Tactic/IR/Sexp.lean`):
 
 1. **Encoding.** Each normal form is stored by `extract` as a lossless s-expression
    (`nf.sexp` in `MODULE.jsonl`, with the theorem's namespace and `open`s). For Stitch, binders keep

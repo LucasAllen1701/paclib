@@ -1,0 +1,111 @@
+--- a/Analysis/Section_11_8.lean
++++ b/Analysis/Section_11_8.lean
+@@ -113,16 +113,24 @@
+     ⟨ u-x₀, by linarith, Set.Subset.trans (by intro x ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩) hX ⟩
+   simp [jump, left_lim_of_continuous hl hf, right_lim_of_continuous hu hf]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem exists_and_lt_eq : ∀ {f : ℝ → ℝ} (x₀ y : ℝ), y ∈ f '' Set.Ioi x₀ → ∃ x, x₀ < x ∧ f x = y := by
++  intro f x₀
++  intro y hy
++  simpa using hy
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem le_2 : ∀ {f : ℝ → ℝ} (x₀ : ℝ), Monotone f → ∀ (x : ℝ), x₀ < x → f x₀ ≤ f x := by
++  intro f x₀ hf
++  intro x hx
++  apply hf
++  grind
++
+ /-- Right limits exist for monotone functions -/
+ theorem right_lim_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   Convergesto (.Ioi x₀) f (sInf (f '' .Ioi x₀)) x₀ := by
+-  have hy' : ∀ y ∈ f '' Set.Ioi x₀, ∃ x, x₀ < x ∧ f x = y := by
+-    intro y hy
+-    simpa using hy
+-  have s : ∀ (x : ℝ), x₀ < x → f x₀ ≤ f x := by
+-    intro x hx
+-    apply hf
+-    grind
++  have hy' : ∀ y ∈ f '' Set.Ioi x₀, ∃ x, x₀ < x ∧ f x = y := @exists_and_lt_eq f x₀
++  have s : ∀ (x : ℝ), x₀ < x → f x₀ ≤ f x := @le_2 f x₀ hf
+   show Convergesto (Set.Ioi x₀) f (sInf (f '' Set.Ioi x₀)) x₀
+   show Convergesto (Set.Ioi x₀) f (sInf (f '' Set.Ioi x₀)) x₀
+   rw [Convergesto.iff]
+@@ -135,16 +143,24 @@
+ theorem right_lim_of_monotone' {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   right_lim f x₀ = sInf (f '' .Ioi x₀) := right_lim_def (right_lim_of_monotone x₀ hf)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem exists_and_lt_eq_2 : ∀ {f : ℝ → ℝ} (x₀ a : ℝ), a ∈ f '' Set.Iio x₀ → ∃ x < x₀, f x = a := by
++  intro f x₀
++  intro y hy
++  simpa using hy
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem le_3 : ∀ {f : ℝ → ℝ} (x₀ : ℝ), Monotone f → ∀ x < x₀, f x ≤ f x₀ := by
++  intro f x₀ hf
++  intro x hx
++  apply hf
++  grind
++
+ /-- Left limits exist for monotone functions -/
+ theorem left_lim_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   Convergesto (.Iio x₀) f (sSup (f '' .Iio x₀)) x₀ := by
+-  have hy' : ∀ y ∈ f '' Set.Iio x₀, ∃ x < x₀, f x = y := by
+-    intro y hy
+-    simpa using hy
+-  have s : ∀ x < x₀, f x ≤ f x₀ := by
+-    intro x hx
+-    apply hf
+-    grind
++  have hy' : ∀ y ∈ f '' Set.Iio x₀, ∃ x < x₀, f x = y := @exists_and_lt_eq_2 f x₀
++  have s : ∀ x < x₀, f x ≤ f x₀ := @le_3 f x₀ hf
+   show Convergesto (Set.Iio x₀) f (sSup (f '' Set.Iio x₀)) x₀
+   show Convergesto (Set.Iio x₀) f (sSup (f '' Set.Iio x₀)) x₀
+   rw [Convergesto.iff]
+@@ -159,12 +175,8 @@
+ 
+ theorem jump_of_monotone {f: ℝ → ℝ} (x₀:ℝ) (hf: Monotone f) :
+   0 ≤ jump f x₀  := by
+-  have ha' : ∀ a ∈ f '' Set.Iio x₀, ∃ x < x₀, f x = a := by
+-    intro a ha
+-    simpa using ha
+-  have hb' : ∀ b ∈ f '' Set.Ioi x₀, ∃ x, x₀ < x ∧ f x = b := by
+-    intro b hb
+-    simpa using hb
++  have ha' : ∀ a ∈ f '' Set.Iio x₀, ∃ x < x₀, f x = a := @exists_and_lt_eq_2 f x₀
++  have hb' : ∀ b ∈ f '' Set.Ioi x₀, ∃ x, x₀ < x ∧ f x = b := @exists_and_lt_eq f x₀
+   have s : ∀ x < x₀, ∀ (y : ℝ), x₀ < y → f x ≤ f y := by
+     intro x hx y hy
+     apply hf
+@@ -184,25 +196,15 @@
+ theorem right_lim_le_left_lim_of_monotone {f:ℝ → ℝ} {a b:ℝ} (hab: a < b)
+   (hf: Monotone f) :
+   right_lim f a ≤ left_lim f b := by
+-  have hy' : ∀ y ∈ f '' Set.Ioi a, ∃ x, a < x ∧ f x = y := by
+-    intro y hy
+-    simpa using hy
+-  have s : ∀ (x : ℝ), a < x → f a ≤ f x := by
+-    intro x hx
+-    apply hf
+-    grind
++  have hy' : ∀ y ∈ f '' Set.Ioi a, ∃ x, a < x ∧ f x = y := @exists_and_lt_eq f a
++  have s : ∀ (x : ℝ), a < x → f a ≤ f x := @le_2 f a hf
+   have s_1 : BddBelow (f '' Set.Ioi a) := by
+     rw [bddBelow_def]
+     use f a
+     intro y hy
+     exact match y, (hy' y hy) with | _, ⟨ x, hx, rfl ⟩ => (s x hx)
+-  have hy'_1 : ∀ y ∈ f '' Set.Iio b, ∃ x < b, f x = y := by
+-    intro y hy
+-    simpa using hy
+-  have s_2 : ∀ x < b, f x ≤ f b := by
+-    intro x hx
+-    apply hf
+-    grind
++  have hy'_1 : ∀ y ∈ f '' Set.Iio b, ∃ x < b, f x = y := @exists_and_lt_eq_2 f b
++  have s_2 : ∀ x < b, f x ≤ f b := @le_3 f b hf
+   have s_3 : BddAbove (f '' Set.Iio b) := by
+     rw [bddAbove_def]
+     use f b

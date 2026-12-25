@@ -1,0 +1,30 @@
+--- a/Archive/Examples/Kuratowski.lean
++++ b/Archive/Examples/Kuratowski.lean
+@@ -226,11 +226,15 @@
+     (ne_of_mem_of_not_mem' (a := 3) ?_ ?_).symm⟩
+   all_goals norm_num
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem insert_max_insert_mem : ∀ {s : Set ℝ}, s ∈ theClosedSix fourteenSet → Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := by
++  intro s h
++  rwa [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet, kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++
+ /-- No set from `theClosedSix fourteenSet` is empty. -/
+ theorem nonempty_of_mem_theClosedSix_fourteenSet {s}
+     (h : s ∈ theClosedSix fourteenSet) : s.Nonempty := by
+-  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := by
+-    rwa [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet, kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := @insert_max_insert_mem s h
+   show s.Nonempty
+   show s.Nonempty
+   repeat obtain _ | ⟨_, h'⟩ := h'
+@@ -241,8 +245,7 @@
+ /-- No set from `theClosedSix fourteenSet` is the universal set. -/
+ theorem not_eq_univ_of_mem_theClosedSix_fourteenSet {s}
+     (h : s ∈ theClosedSix fourteenSet) : s ≠ univ := by
+-  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := by
+-    rwa [theClosedSix, kckckc_fourteenSet, kckck_fourteenSet, kckc_fourteenSet, kck_fourteenSet, kc_fourteenSet, k_fourteenSet] at h
++  have h' : Membership.mem (γ := Multiset (Set ℝ)) {Icc 0 2 ∪ {3} ∪ Icc 4 5, (Ioo 0 1 ∪ Ioo 1 2)ᶜ, (Ioo 0 2 ∪ Ioo 4 5)ᶜ, Icc 0 2, Icc 0 2 ∪ Icc 4 5, (Ioo 0 2)ᶜ} s := @insert_max_insert_mem s h
+   have s_1 : ∃ (x : ℝ), x ∉ (Ioo 0 1 ∪ Ioo 1 2)ᶜ := by
+     use 1 / 2
+     norm_num

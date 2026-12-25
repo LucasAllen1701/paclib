@@ -1,0 +1,15 @@
+--- a/CaseStudies/EuclidEuler/Original.lean
++++ b/CaseStudies/EuclidEuler/Original.lean
+@@ -225,11 +225,7 @@
+     intro hk
+     use padicValNat 2 N
+     exact Euler _ h₀ h₁ hk
+-  have s_1 : ∀ (k : ℕ), N = 2 ^ k * mersenne (k + 1) → Nat.Prime (mersenne (k + 1)) → N.Perfect := by
+-    intro k hk hkk
+-    apply Euclid
+-    · exact hk
+-    · exact hkk
++  have s_1 : ∀ (k : ℕ), N = 2 ^ k * mersenne (k + 1) → Nat.Prime (mersenne (k + 1)) → N.Perfect := @Euclid N
+   have s_2 : (∃ k, N = 2 ^ k * mersenne (k + 1) ∧ Nat.Prime (mersenne (k + 1))) → N.Perfect := by
+     intro hk
+     exact match hk with | ⟨k, hk, hkk⟩ => (s_1 k hk hkk)

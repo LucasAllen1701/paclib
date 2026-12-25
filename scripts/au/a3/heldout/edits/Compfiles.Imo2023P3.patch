@@ -1,0 +1,70 @@
+--- a/Compfiles/Imo2023P3.lean
++++ b/Compfiles/Imo2023P3.lean
+@@ -404,6 +404,11 @@
+   by_contra hnot
+   exact match Nat.sInf_mem (hVne_1 (hnot' hnot)) with | ⟨n₀, hn₀, hv₀⟩ => (s_11 (hnot' hnot) n₀ hn₀ hv₀)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma : ∀ {k : ℕ} {P : Polynomial ℤ}, let CN := (Csum P k).toNat; (∀ n ≤ k, 0 ≤ P.coeff n) → ↑CN = Csum P k := by
++  intro k P CN hcoef
++  exact Int.toNat_of_nonneg (Csum_nonneg hcoef)
++
+ /-- Bounded consecutive differences: `A (m+1) ≤ A m + C` where `C = (Csum P k).toNat`. -/
+ lemma diff_le {k : ℕ} (hk : 2 ≤ k) {P : Polynomial ℤ} (hmon : P.Monic)
+     (hdeg : P.degree = k) (hcoef : ∀ n, n ≤ k → 0 ≤ P.coeff n)
+@@ -411,7 +416,7 @@
+     (hpos : ∀ m, 0 < A m) (hmono : Monotone A) (m : ℕ) :
+     A (m + 1) ≤ A m + (Csum P k).toNat := by
+   set CN := (Csum P k).toNat with hCN
+-  have hC : (CN : ℤ) = Csum P k := Int.toNat_of_nonneg (Csum_nonneg hcoef)
++  have hC : (CN : ℤ) = Csum P k := @au_lemma k P hcoef
+   have e_1 : A (m + 1) ^ k = ∏ i ∈ Finset.range k, A (m + 1) := by
+     rw [Finset.prod_const, Finset.card_range]
+   have h1 : A (m + 1) ^ k ≤ ∏ i ∈ Finset.range k, A (m + 1 + i) := by
+@@ -460,7 +465,7 @@
+     (hpos : ∀ m, 0 < A m) (hmono : Monotone A) (m i : ℕ) :
+     0 ≤ (A (m + i) : ℤ) - A m ∧ (A (m + i) : ℤ) - A m ≤ i * Csum P k := by
+   set CN := (Csum P k).toNat with hCN
+-  have hC : (CN : ℤ) = Csum P k := Int.toNat_of_nonneg (Csum_nonneg hcoef)
++  have hC : (CN : ℤ) = Csum P k := @au_lemma k P hcoef
+   have hub : A (m + i) ≤ A m + i * CN := by
+     induction i with
+     | zero => simp
+@@ -569,7 +574,7 @@
+     {A : ℕ → ℕ} (hA : ∀ m, P.eval (A m : ℤ) = ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ))
+     (hpos : ∀ m, 0 < A m) (hmono : Monotone A) (m j : ℕ) :
+     |(Fpoly P A k m).coeff j| ≤ (1 + k * Csum P k) ^ k + Csum P k := by
+-  have hC0 := Csum_nonneg hcoef
++  have hC0 := @Csum_nonneg k P hcoef
+   have hb_1 : ∀ (i : ℕ), 0 ≤ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ∧ HSub.hSub (α := ℤ) ↑(A (m + (1 + i))) ↑(A m) ≤ ↑(1 + i) * Csum P k := by
+     intro i
+     exact shift_bounds hk hmon hdeg hcoef hA hpos hmono m (1 + i)
+@@ -756,8 +761,7 @@
+     intro hF
+     rw [Polynomial.natDegree_lt_iff_degree_lt hF]
+     exact Fpoly_degree_lt hk hmon hdeg A m
+-  have hC0_1 : 0 ≤ Csum P k := by
+-    exact Csum_nonneg hcoef
++  have hC0_1 : 0 ≤ Csum P k := @Csum_nonneg k P hcoef
+   have s : 0 ≤ Csum P k → 0 ≤ (1 + ↑k * Csum P k) ^ k + Csum P k := by
+     intro hC0
+     positivity
+@@ -1185,7 +1189,7 @@
+     {A : ℕ → ℕ} (hA : ∀ m, P.eval (A m : ℤ) = ∏ i ∈ Finset.range k, (A (m + 1 + i) : ℤ))
+     (hpos : ∀ m, 0 < A m) :
+     ∃ a₀ d : ℕ, ∀ m, A m = a₀ + d * m := by
+-  have hmono := seq_monotone hk hmon hdeg hcoef hA hpos
++  have hmono := @seq_monotone k hk P hmon hdeg hcoef A hA hpos
+   have s : ∀ (B : ℕ), (∀ (m : ℕ), A m ≤ B) → ∃ a₀ d, ∀ (m : ℕ), A m = a₀ + d * m := by
+     intro B hB
+     exact backward_bounded hk hmon hdeg hcoef hA hpos hmono hB
+@@ -1196,8 +1200,7 @@
+     intro hbound
+     push Not at hbound
+     exact hbound
+-  have hC0_1 : 0 ≤ Csum P k := by
+-    exact Csum_nonneg hcoef
++  have hC0_1 : 0 ≤ Csum P k := @Csum_nonneg k P hcoef
+   have h1_1 : ∀ (n₀ m : ℕ), m ≥ n₀ → A n₀ ≤ A m := by
+     intro n₀ m hm
+     exact hmono hm

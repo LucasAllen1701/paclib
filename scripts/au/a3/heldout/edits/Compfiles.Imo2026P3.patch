@@ -1,0 +1,551 @@
+--- a/Compfiles/Imo2026P3.lean
++++ b/Compfiles/Imo2026P3.lean
+@@ -87,6 +87,11 @@
+ /-! ## Correctness statements for the definitions
+ 
+ These pin down that the encoded definitions behave as intended. -/
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem piece_lengths : ∀ (S : Finset ℝ), pieceLengths S = List.zipWith (fun a b => b - a) ((0 :: S.sort fun x1 x2 => x1 ≤ x2) ++ [1]) ((0 :: S.sort fun x1 x2 => x1 ≤ x2) ++ [1]).tail := by
++  intro S
++  exact rfl
+ 
+ /-- The piece lengths of an admissible cut set sum to `1` (the total stick
+ length). -/
+@@ -122,7 +127,7 @@
+   have hh : ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).headD 0 = 0 := rfl
+   have h : pieceLengths S = List.zipWith (fun a b => b - a)
+       ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1])
+-      (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := rfl
++      (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := @piece_lengths S
+   show (pieceLengths S).sum = 1
+   show (pieceLengths S).sum = 1
+   rw [h, tele, h0, hh]
+@@ -133,7 +138,7 @@
+     (pieceLengths S).length = S.card + 1 := by
+   have h : pieceLengths S = List.zipWith (fun a b => b - a)
+       ((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1])
+-      (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := rfl
++      (((0 : ℝ) :: (S.sort (· ≤ ·)) ++ [1]).tail) := @piece_lengths S
+   show (pieceLengths S).length = S.card + 1
+   show (pieceLengths S).length = S.card + 1
+   rw [h, List.length_zipWith]
+@@ -325,6 +330,11 @@
+           · exact sub_pos.mpr ((List.pairwise_cons.mp hq).1 b List.mem_cons_self)
+           · exact ih htail x hx
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem eq_one : ∀ {z : ℝ}, z ∈ [1] → z = 1 := by
++  intro y hy
++  simpa using hy
++
+ lemma pieceLengths_pos (S : Finset ℝ) (hS : ↑S ⊆ Set.Ioo (0 : ℝ) 1) :
+     ∀ x ∈ pieceLengths S, 0 < x := by
+   let s := S.sort (· ≤ ·)
+@@ -336,9 +346,7 @@
+   have hs1 : ∀ x ∈ s, x < (1 : ℝ) := by
+     intro x hx
+     exact (hS (Finset.mem_sort (· ≤ ·) |>.mp hx)).2
+-  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := by
+-    intro y hy
+-    simpa using hy
++  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := @eq_one
+   have s_1 : ∀ x ∈ 0 :: s, ∀ y ∈ [1], y = 1 → x < y := by
+     intro x hx y hy hy1
+     subst y
+@@ -459,11 +467,15 @@
+   show z ∈ Set.Ioo 0 1
+   exact ⟨hzpos, hzone⟩
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_length : ∀ (p : List ℝ), p ≠ [] → 0 < p.length := by
++  intro l hne
++  exact List.length_pos_iff.mpr hne
++
+ lemma card_cutsOfLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) :
+     (cutsOfLengths l).card + 1 = l.length := by
+-  have hlen_1 : 0 < l.length := by
+-    exact List.length_pos_iff.mpr hne
++  have hlen_1 : 0 < l.length := @zero_lt_length l hne
+   have s : 0 < l.length → l.length + 1 - 1 - 1 + 1 = l.length := by
+     intro hlen
+     lia
+@@ -478,8 +490,7 @@
+ lemma admissible_cutsOfLengths (n : ℕ) (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1)
+     (hlen : l.length ≤ n + 1) : AdmissibleMark n (cutsOfLengths l) := by
+-  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := by
+-    exact card_cutsOfLengths l hne hpos
++  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := @card_cutsOfLengths l hne hpos
+   have s : (cutsOfLengths l).card + 1 = l.length → (cutsOfLengths l).card ≤ n := by
+     intro hcard
+     lia
+@@ -528,8 +539,7 @@
+     (hsub : A ⊆ cutsOfLengths l) (hlen : l.length ≤ A.card + n + 1) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B = firstPlayerShare l := by
+-  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := by
+-    exact card_cutsOfLengths l hne hpos
++  have hcard_1 : (cutsOfLengths l).card + 1 = l.length := @card_cutsOfLengths l hne hpos
+   have s : (cutsOfLengths l).card + 1 = l.length → (cutsOfLengths l).card - A.card ≤ n := by
+     intro hcard
+     lia
+@@ -647,14 +657,19 @@
+ lemma firstPlayerShare_eq_evenSum (l : List ℝ) :
+     firstPlayerShare l = evenSum (l.mergeSort (· ≥ ·)) := rfl
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem pairwise_ge_merge_sort_decide : ∀ {l₂ : List ℝ}, List.Pairwise (fun x1 x2 => x1 ≥ x2) (l₂.mergeSort fun x1 x2 => decide (x1 ≥ x2)) := by
++  intro l₁
++  exact List.pairwise_mergeSort' _ _
++
+ /-- `firstPlayerShare` is invariant under permutation: both mergeSorts are
+ decreasing-sorted perms of each other, hence equal. -/
+ lemma firstPlayerShare_congr {l₁ l₂ : List ℝ} (h : l₁.Perm l₂) :
+     firstPlayerShare l₁ = firstPlayerShare l₂ := by
+   have hperm : List.Perm (l₁.mergeSort (· ≥ ·)) (l₂.mergeSort (· ≥ ·)) :=
+     (List.mergeSort_perm _ _).trans (h.trans (List.mergeSort_perm _ _).symm)
+-  have hp1 : (l₁.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := List.pairwise_mergeSort' _ _
+-  have hp2 : (l₂.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := List.pairwise_mergeSort' _ _
++  have hp1 : (l₁.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := @pairwise_ge_merge_sort_decide l₁
++  have hp2 : (l₂.mergeSort (· ≥ ·)).Pairwise (· ≥ ·) := @pairwise_ge_merge_sort_decide l₂
+   show firstPlayerShare l₁ = firstPlayerShare l₂
+   show firstPlayerShare l₁ = firstPlayerShare l₂
+   rw [firstPlayerShare_eq_evenSum, firstPlayerShare_eq_evenSum,
+@@ -758,6 +773,11 @@
+   rw [zip_sum_pairDup_aux]
+   ring
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem eq_2 : ∀ (z x : ℝ), z ∈ [x, x] → z = x := by
++  intro z w hz
++  simpa using hz
++
+ lemma pairwise_pairDup {xs : List ℝ} (hxs : xs.Pairwise (· ≥ ·)) :
+     (pairDup xs).Pairwise (· ≥ ·) := by
+   have hxs' : ∀ (x : ℝ) (xs : List ℝ), List.Pairwise (fun x1 x2 => x1 ≥ x2) (x :: xs) → (∀ a' ∈ xs, x ≥ a') ∧ List.Pairwise (fun x1 x2 => x1 ≥ x2) xs := by
+@@ -766,9 +786,7 @@
+   have hz' : ∀ (xs : List ℝ), ∀ z ∈ pairDup xs, ∃ a ∈ xs, z ∈ [a, a] := by
+     intro xs z hz
+     simpa only [pairDup, List.mem_flatMap] using hz
+-  have hzw_1 : ∀ (z w : ℝ), z ∈ [w, w] → z = w := by
+-    intro z w hz
+-    simpa using hz
++  have hzw_1 : ∀ (z w : ℝ), z ∈ [w, w] → z = w := @eq_2
+   have s : ∀ (x : ℝ) (xs : List ℝ), (∀ a' ∈ xs, x ≥ a') ∧ List.Pairwise (fun x1 x2 => x1 ≥ x2) xs → ∀ (z w : ℝ), w ∈ xs → z ∈ [w, w] → x ≥ z := by
+     intro x xs hxs z w hw hz
+     rw [(hzw_1 z w hz)]
+@@ -966,9 +984,13 @@
+   | cons x xs ih =>
+       exact (s x xs ih)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem one_lt_two_pow_add : ∀ (n : ℕ), (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) := by
++  intro n
++  exact one_lt_pow₀ (by norm_num) (by lia)
++
+ lemma codexDenom_pos (n : ℕ) : 0 < codexDenom n := by
+-  have hpow_1 : (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) := by
+-    exact one_lt_pow₀ (by norm_num) (by lia)
++  have hpow_1 : (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) := @one_lt_two_pow_add n
+   have s : (1 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) → (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ) := by
+     intro hpow
+     linarith
+@@ -1485,7 +1507,7 @@
+     rw [hfull]
+     exact (abs_add_le _ _).trans (add_le_add hedge_bound hrem_bound)
+   have hspow : ∀ i, s i = 1 ∨ s i = -1 ∨ s i = 0 := fun i => or_rotate.mp (hs i)
+-  have hpunch := pow_two_punch (ι := ι) p hp s hspow hsne
++  have hpunch := @pow_two_punch ι _ _ p hp s hspow hsne
+   have hsumpow :
+       (∑ i, s i * labelWeight l i) = ∑ i, s i * 2 ^ p i :=
+     Finset.sum_congr rfl fun i _ => by rw [hweight]
+@@ -1695,9 +1717,7 @@
+ lemma boundaryPoints_pairwise (S : Finset ℝ)
+     (hS : ↑S ⊆ Set.Ioo (0 : ℝ) 1) :
+     (boundaryPoints S).Pairwise (· < ·) := by
+-  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := by
+-    intro y hy
+-    simpa using hy
++  have hy1_1 : ∀ y ∈ [(1 : ℝ)], y = (1 : ℝ) := @eq_one
+   have s : ∀ x ∈ 0 :: S.sort fun x1 x2 => x1 ≤ x2, ∀ y ∈ [1], y = 1 → x < y := by
+     intro x hx y hy hy1
+     subst y
+@@ -1750,6 +1770,27 @@
+                                      lia⟩).val := by
+   simp [clippedEmbedding, Nat.min_eq_left hj]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma : ∀ {T : Finset ℝ}, let M := T.card + 1; let r := boundaryPoints T; ∀ (hrLen : r.length = M + 1), r.get ⟨0, (by grind)⟩ = 0 := by
++  intro S N q hqLen
++  simp [q, boundaryPoints]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_4 : ∀ {T : Finset ℝ}, let r := boundaryPoints T; r.getD 0 0 = 0 := by
++  intro S q
++  simp [q, boundaryPoints]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_5 : ∀ {T : Finset ℝ}, let M := T.card + 1; let r := boundaryPoints T; ∀ (hrLen : r.length = M + 1), r.get ⟨M, (by grind)⟩ = 1 := by
++  intro S N q hqLen
++  dsimp [q, N, boundaryPoints]
++  simp [Finset.length_sort]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_7 : ∀ {T : Finset ℝ}, let M := T.card + 1; let r := boundaryPoints T; r.length = M + 1 := by
++  intro S N q
++  exact boundaryPoints_length S
++
+ theorem exists_tagged_piece_refinement {S T : Finset ℝ}
+     (hST : S ⊆ T) (_hS : ↑S ⊆ Set.Ioo (0 : ℝ) 1)
+     (hT : ↑T ⊆ Set.Ioo (0 : ℝ) 1) :
+@@ -1760,8 +1801,8 @@
+   let M := T.card + 1
+   let q := boundaryPoints S
+   let r := boundaryPoints T
+-  have hqLen : q.length = N + 1 := boundaryPoints_length S
+-  have hrLen : r.length = M + 1 := boundaryPoints_length T
++  have hqLen : q.length = N + 1 := @au_lemma_7 S
++  have hrLen : r.length = M + 1 := @au_lemma_7 T
+   have hsub : q <+ r := boundaryPoints_sublist hST
+   rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq] at hsub
+   obtain ⟨e₀, he₀⟩ := hsub
+@@ -1777,16 +1818,12 @@
+     rw [List.getD_eq_getElem (hn := by lia),
+       List.getD_eq_getElem (hn := hri)]
+     simpa [e] using he₀ ((Fin.castOrderIso hqLen.symm) ix)
+-  have hq0 : q.get ⟨0, by lia⟩ = 0 := by simp [q, boundaryPoints]
+-  have hr0 : r.get ⟨0, by lia⟩ = 0 := by simp [r, boundaryPoints]
+-  have hq0D : q.getD 0 0 = 0 := by simp [q, boundaryPoints]
+-  have hr0D : r.getD 0 0 = 0 := by simp [r, boundaryPoints]
+-  have hqLast : q.get ⟨N, by lia⟩ = 1 := by
+-    dsimp [q, N, boundaryPoints]
+-    simp [Finset.length_sort]
+-  have hrLast : r.get ⟨M, by lia⟩ = 1 := by
+-    dsimp [r, M, boundaryPoints]
+-    simp [Finset.length_sort]
++  have hq0 : q.get ⟨0, by lia⟩ = 0 := @au_lemma S hqLen
++  have hr0 : r.get ⟨0, by lia⟩ = 0 := @au_lemma T hrLen
++  have hq0D : q.getD 0 0 = 0 := @au_lemma_4 S
++  have hr0D : r.getD 0 0 = 0 := @au_lemma_4 T
++  have hqLast : q.get ⟨N, by lia⟩ = 1 := @au_lemma_5 S hqLen
++  have hrLast : r.get ⟨M, by lia⟩ = 1 := @au_lemma_5 T hrLen
+   have hrNodup : r.Nodup := by
+     exact (boundaryPoints_pairwise T hT).nodup
+   have he0 : e ⟨0, by lia⟩ = ⟨0, by lia⟩ := by
+@@ -1886,6 +1923,11 @@
+   rw [codexLowerCuts_pieces]
+   rw [List.getD_eq_getElem (hn := hi_1)]
+   simp [codexDyadicWeights]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_pow_add_one : ∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n := by
++  intro n
++  ring
+ 
+ theorem codex_lower_bound_complete (n : ℕ) (_hn : 0 < n) :
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+@@ -1970,7 +2012,7 @@
+   have hsurplus : surplus sorted = 2 * firstPlayerShare (pieceLengths T) - 1 := by
+     rw [← two_mul_evenSum_sub_sum sorted, hsumSorted]
+     rfl
+-  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by ring
++  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := @two_pow_add_one n
+   have hD : D = (2 : ℝ) ^ (n + 1) - 1 := rfl
+   have hshare : (2 : ℝ) ^ n / D ≤ firstPlayerShare (pieceLengths T) := by
+     change 1 ≤ D * surplus sorted at habstract
+@@ -2045,9 +2087,7 @@
+     rcases List.mem_cons.mp hzleft with rfl | hz
+     · exact (lt_irrefl 0 hzIoo.1).elim
+     · exact hz
+-  have hz1_1 : z ∈ [1] → z = 1 := by
+-    intro hzright
+-    simpa using hzright
++  have hz1_1 : z ∈ [1] → z = 1 := @eq_one z
+   have s_1 : z ∈ 0 :: interiorPartialSums l ++ [1] → z ∈ Set.Ioo 0 1 → z ∈ [1] → z = 1 → z ∈ interiorPartialSums l := by
+     intro hzfull hzIoo hzright hz1
+     subst z
+@@ -2061,13 +2101,18 @@
+   · exact (s hzfull' hzIoo hzleft)
+   · exact (s_2 hzfull' hzIoo hzright)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem false_2 : (1 : ℝ) = [].sum → False := by
++  intro h
++  simp at h
++
+ lemma cutsOfLengths_subset_bisectLengths (l : List ℝ) (hne : l ≠ [])
+     (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 1) :
+     cutsOfLengths l ⊆ cutsOfLengths (bisectLengths l) := by
+   intro z hz
+   have hzint : z ∈ interiorPartialSums l := by
+     simpa [cutsOfLengths] using hz
+-  have hzIoo := mem_interiorPartialSums_Ioo l hne hpos hsum hzint
++  have hzIoo := @mem_interiorPartialSums_Ioo l hne hpos hsum z hzint
+   have hzTail : z ∈ (l.scanl (· + ·) 0).tail := by
+     exact List.mem_of_mem_dropLast hzint
+   have hzfull : z ∈ l.scanl (· + ·) 0 := List.mem_of_mem_tail hzTail
+@@ -2078,9 +2123,7 @@
+   have h' : (bisectLengths l).sum = [].sum → (1 : ℝ) = [].sum := by
+     intro h
+     rwa [bisectLengths_sum, hsum] at h
+-  have s : (1 : ℝ) = [].sum → False := by
+-    intro h
+-    simp at h
++  have s : (1 : ℝ) = [].sum → False := @false_2
+   have s_1 : (bisectLengths l).sum = [].sum → False := by
+     intro h
+     exact (s (h' h))
+@@ -2117,37 +2160,64 @@
+       unfold h
+       exact sum_map_half l
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_2 : ∀ (n : ℕ) (A : Finset ℝ), let p := pieceLengths A; AdmissibleMark n A → p.sum = 1 := by
++  intro n A p hA
++  exact pieceLengths_sum A hA.1
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_3 : ∀ (A : Finset ℝ), let p := pieceLengths A; p = [] → p.length = List.length (α := ℝ) [] := by
++  intro A p
++  intro h
++  exact congrArg List.length h
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_6 : ∀ (A : Finset ℝ), let p := pieceLengths A; (p = [] → p.length = List.length (α := ℝ) []) → (p.length = List.length (α := ℝ) [] → False) → p ≠ [] := by
++  intro A p this_1 s_1
++  intro h
++  exact (s_1 (this_1 h))
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_8 : ∀ (A : Finset ℝ), let p := pieceLengths A; p.length = List.length (α := ℝ) [] → A.card + 1 = List.length (α := ℝ) [] := by
++  intro A p
++  intro this
++  rwa [pieceLengths_length] at this
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem false : ∀ (A : Finset ℝ), A.card + 1 = List.length (α := ℝ) [] → False := by
++  intro A
++  intro this
++  simp at this
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_9 : ∀ (n : ℕ) (A : Finset ℝ), let p := pieceLengths A; AdmissibleMark n A → ∀ x ∈ p, 0 < x := by
++  intro n A p hA
++  exact pieceLengths_pos A hA.1
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_10 : ∀ (A : Finset ℝ), let p := pieceLengths A; (p.length = List.length (α := ℝ) [] → A.card + 1 = List.length (α := ℝ) []) → (A.card + 1 = List.length (α := ℝ) [] → False) → p.length = List.length (α := ℝ) [] → False := by
++  intro A p this' s
++  intro this
++  exact (s (this' this))
++
+ lemma exists_bisect_reply (n : ℕ) (A : Finset ℝ)
+     (hA : AdmissibleMark n A) (hsmall : A.card < n) :
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧ L A B = 1 / 2 := by
+   let p := pieceLengths A
+-  have this_1 : p = [] → p.length = List.length (α := ℝ) [] := by
+-    intro h
+-    exact congrArg List.length h
+-  have this' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := by
+-    intro this
+-    rwa [pieceLengths_length] at this
+-  have s : #A + 1 = List.length (α := ℝ) [] → False := by
+-    intro this
+-    simp at this
+-  have s_1 : p.length = List.length (α := ℝ) [] → False := by
+-    intro this
+-    exact (s (this' this))
+-  have hpne : p ≠ [] := by
+-    intro h
+-    exact (s_1 (this_1 h))
+-  have hppos : ∀ x ∈ p, 0 < x :=
+-    pieceLengths_pos A hA.1
+-  have hpsum : p.sum = 1 := pieceLengths_sum A hA.1
++  have this_1 : p = [] → p.length = List.length (α := ℝ) [] := @au_lemma_3 A
++  have this' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := @au_lemma_8 A
++  have s : #A + 1 = List.length (α := ℝ) [] → False := @false A
++  have s_1 : p.length = List.length (α := ℝ) [] → False := @au_lemma_10 A this' s
++  have hpne : p ≠ [] := @au_lemma_6 A this_1 s_1
++  have hppos : ∀ x ∈ p, 0 < x := @au_lemma_9 n A hA
++  have hpsum : p.sum = 1 := @au_lemma_2 n A hA
+   have h_1 : bisectLengths p = [] → (bisectLengths p).sum = [].sum := by
+     intro hb
+     exact congrArg List.sum hb
+   have h' : (bisectLengths p).sum = [].sum → (1 : ℝ) = [].sum := by
+     intro h
+     rwa [bisectLengths_sum, hpsum] at h
+-  have s_2 : (1 : ℝ) = [].sum → False := by
+-    intro h
+-    simp at h
++  have s_2 : (1 : ℝ) = [].sum → False := @false_2
+   have s_3 : (bisectLengths p).sum = [].sum → False := by
+     intro h
+     exact (s_2 (h' h))
+@@ -2374,9 +2444,7 @@
+   have hz'_1 : ∀ z ∈ pairDup hi, ∃ a ∈ hi, z ∈ [a, a] := by
+     intro z hz
+     simpa only [pairDup, List.mem_flatMap] using hz
+-  have hz'_2 : ∀ (z x : ℝ), z ∈ [x, x] → z = x := by
+-    intro z x hz
+-    simpa using hz
++  have hz'_2 : ∀ (z x : ℝ), z ∈ [x, x] → z = x := @eq_2
+   have s : ∀ (z x : ℝ), x ∈ hi → z ∈ [x, x] → z = x → r ≤ z := by
+     intro z x hx hz hz'
+     subst z
+@@ -2661,6 +2729,16 @@
+       exact Multiset.coe_eq_coe.mpr (List.perm_middle.trans (List.perm_middle.cons a)))
+     exact ⟨l, hl, (cutsOfLengths_subset_cut u v a b).trans hsub⟩
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt : ∀ (a : ℝ) (s' : Multiset ℝ), (∀ x ∈ a ::ₘ s', 0 < x) → a ∈ a ::ₘ s' → 0 < a := by
++  intro a s' hs ha
++  exact hs a ha
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_2 : ∀ (a : ℝ) (s' : Multiset ℝ), (∀ x ∈ a ::ₘ s', 0 < x) → ∀ x ∈ s', 0 < x := by
++  intro a s' hs
++  exact fun x hx ↦ hs x (Multiset.mem_cons_of_mem hx)
++
+ /-- **Matching.** Given two groups of pieces `s` and `t`, where `t` has total
+ length at most that of `s`, Xiang Yu can cut the pieces of `s + t` so that all
+ resulting pieces come in pairs of equal length, except for at most one piece, of
+@@ -2700,8 +2778,8 @@
+     · -- a single piece: leave it alone
+       exact ⟨0, {a}, by simpa using Refines.refl {a}, by simp, by simp, by simp⟩
+     · -- halve `a` and continue
+-      have ha0 := hs a ha
+-      have hs' : ∀ x ∈ s', 0 < x := fun x hx ↦ hs x (Multiset.mem_cons_of_mem hx)
++      have ha0 := @zero_lt a s' hs ha
++      have hs' : ∀ x ∈ s', 0 < x := @zero_lt_2 a s' hs
+       have hc : 0 < s'.card := Multiset.card_pos.mpr hs0
+       refine step (a / 2) _ s' 0 ?_ hs' (by simp)
+         (by simpa using Multiset.sum_nonneg fun x hx ↦ (hs' x hx).le)
+@@ -2710,16 +2788,16 @@
+       rw [sub_half] at this
+       simpa using this
+   · obtain ⟨t', rfl⟩ := Multiset.exists_cons_of_mem hb
+-    have hb0 := ht b hb
+-    have ht' : ∀ x ∈ t', 0 < x := fun x hx ↦ ht x (Multiset.mem_cons_of_mem hx)
++    have hb0 := @zero_lt b t' ht hb
++    have ht' : ∀ x ∈ t', 0 < x := @zero_lt_2 b t' ht
+     have ht0 : 0 ≤ t'.sum := Multiset.sum_nonneg fun x hx ↦ (ht' x hx).le
+     obtain ⟨a, ha⟩ : ∃ a, a ∈ s := by
+       obtain rfl | h := s.empty_or_exists_mem
+       · simp at hst; linarith
+       · exact h
+     obtain ⟨s', rfl⟩ := Multiset.exists_cons_of_mem ha
+-    have ha0 := hs a ha
+-    have hs' : ∀ x ∈ s', 0 < x := fun x hx ↦ hs x (Multiset.mem_cons_of_mem hx)
++    have ha0 := @zero_lt a s' hs ha
++    have hs' : ∀ x ∈ s', 0 < x := @zero_lt_2 a s' hs
+     simp only [Multiset.sum_cons, Multiset.card_cons] at hst step ⊢
+     obtain hab | rfl | hab := lt_trichotomy a b
+     · -- cut `b` into `a` and `b - a`
+@@ -2758,7 +2836,7 @@
+       l.length ≤ 2 * p.length - 1 ∧
+       firstPlayerShare l ≤
+         (1 + 1 / ((2 : ℝ) ^ p.length - 1)) / 2 := by
+-  have hm : 0 < p.length := List.length_pos_iff.mpr hpne
++  have hm : 0 < p.length := @zero_lt_length p hpne
+   have hpos : ∀ i : Fin p.length, 0 < p.get i := fun i ↦ hppos _ (List.get_mem p i)
+   have hunivval : (Finset.univ : Finset (Fin p.length)).val.map p.get = ↑p := by
+     rw [Fin.univ_val_map, List.ofFn_get]
+@@ -2831,8 +2909,7 @@
+ 
+ lemma upper_denom_pos (n : ℕ) :
+     0 < (2 : ℝ) ^ (n + 1) - 1 := by
+-  have hpow : (1 : ℝ) < 2 ^ (n + 1) :=
+-    one_lt_pow₀ (by norm_num) (by lia)
++  have hpow : (1 : ℝ) < 2 ^ (n + 1) := @one_lt_two_pow_add n
+   show (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)
+   show (0 : ℝ) < (2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ)
+   linarith
+@@ -2842,8 +2919,7 @@
+       (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+   have hD : (2 : ℝ) ^ (n + 1) - 1 ≠ 0 :=
+     ne_of_gt (upper_denom_pos n)
+-  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by
+-    ring
++  have hpow : (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := @two_pow_add_one n
+   show ((1 : ℝ) + (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))) / (2 : ℝ) = (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
+   show ((1 : ℝ) + (1 : ℝ) / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))) / (2 : ℝ) = (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + (1 : ℕ)) - (1 : ℝ))
+   field_simp [hD]
+@@ -2866,23 +2942,13 @@
+     ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+       L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+   let p := pieceLengths A
+-  have hlen_1 : p = [] → p.length = List.length (α := ℝ) [] := by
+-    intro hnil
+-    exact congrArg List.length hnil
+-  have hlen' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := by
+-    intro hlen
+-    rwa [show p.length = A.card + 1 by exact pieceLengths_length A] at hlen
+-  have s : #A + 1 = List.length (α := ℝ) [] → False := by
+-    intro hlen
+-    simp at hlen
+-  have s_1 : p.length = List.length (α := ℝ) [] → False := by
+-    intro hlen
+-    exact (s (hlen' hlen))
+-  have hpne : p ≠ [] := by
+-    intro hnil
+-    exact (s_1 (hlen_1 hnil))
+-  have hppos : ∀ x ∈ p, 0 < x := pieceLengths_pos A hA.1
+-  have hpsum : p.sum = 1 := pieceLengths_sum A hA.1
++  have hlen_1 : p = [] → p.length = List.length (α := ℝ) [] := @au_lemma_3 A
++  have hlen' : p.length = List.length (α := ℝ) [] → #A + 1 = List.length (α := ℝ) [] := @au_lemma_8 A
++  have s : #A + 1 = List.length (α := ℝ) [] → False := @false A
++  have s_1 : p.length = List.length (α := ℝ) [] → False := @au_lemma_10 A hlen' s
++  have hpne : p ≠ [] := @au_lemma_6 A hlen_1 s_1
++  have hppos : ∀ x ∈ p, 0 < x := @au_lemma_9 n A hA
++  have hpsum : p.sum = 1 := @au_lemma_2 n A hA
+   obtain ⟨l, hlne, hlpos, hlsum, hlcuts, hllen, hlshare⟩ :=
+     exists_close_refinement p hpne hppos hpsum
+   have hplen : p.length = n + 1 := by
+@@ -2940,9 +3006,7 @@
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  exact codex_lower_bound_complete n hn
++  exact @codex_lower_bound_complete n hn
+ 
+ /-- Auxiliary form of the upper bound, declared before `V_eq` so that the main
+ reduction can refer to it.  Its content is identical to `upper_bound`. -/
+@@ -2950,9 +3014,8 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  exact codex_upper_bound_aux n hn
++  intro A x_a3_2
++  exact @codex_upper_bound_aux n hn A x_a3_2
+ 
+ /-- **Lower bound.** Liu Bang has an admissible marking `A` such that for every
+ admissible marking `B` disjoint from `A`, his guaranteed share is at least
+@@ -2961,9 +3024,7 @@
+     ∃ A : Finset ℝ, AdmissibleMark n A ∧
+       ∀ B : Finset ℝ, AdmissibleMark n B → Disjoint A B →
+         (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) ≤ L A B := by
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  show ∃ A, AdmissibleMark n A ∧ ∀ (B : Finset ℝ), AdmissibleMark n B → Disjoint A B → 2 ^ n / (2 ^ (n + 1) - 1) ≤ L A B
+-  exact lower_bound_aux n hn
++  exact @codex_lower_bound_complete n hn
+ 
+ /-- **Upper bound / optimality.** For every admissible marking `A` of Liu Bang,
+ Xiang Yu has an admissible marking `B` disjoint from `A` with
+@@ -2972,9 +3033,8 @@
+     ∀ A : Finset ℝ, AdmissibleMark n A →
+       ∃ B : Finset ℝ, AdmissibleMark n B ∧ Disjoint A B ∧
+         L A B ≤ (2 : ℝ) ^ n / ((2 : ℝ) ^ (n + 1) - 1) := by
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  show ∀ (A : Finset ℝ), AdmissibleMark n A → ∃ B, AdmissibleMark n B ∧ Disjoint A B ∧ L A B ≤ 2 ^ n / (2 ^ (n + 1) - 1)
+-  exact upper_bound_aux n hn
++  intro A x_a3_2
++  exact @codex_upper_bound_aux n hn A x_a3_2
+ 
+ /-! **Main statement.** For every positive integer `n`, Liu Bang's guaranteed value equals `2^n / (2^(n+1) - 1)`. -/
+ snip end

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E1 Stage A (SPEC §8): run the have-factoring census (Paclib/Census.lean) on the C1 sample
+# E1 Stage A (SPEC §8): run the have-factoring census (Paclib/Tactic/Census.lean) on the C1 sample
 # (scripts/c1/files.txt: 24 files plus the Euclid–Euler calibration file) at M1d's pinned commits.
 # Writes data/e1/MODULE.json; then scripts/e1/report.py summarizes against the stop rule.
 # Needs the Mathlib build cache and the corpus builds (as in scripts/c1/check.sh).

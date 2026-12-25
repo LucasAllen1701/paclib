@@ -1,0 +1,819 @@
+--- a/Analysis/MeasureTheory/Section_1_3_2.lean
++++ b/Analysis/MeasureTheory/Section_1_3_2.lean
+@@ -1818,8 +1818,7 @@
+ 
+ /-- Exercise 1.3.3(v) -/
+ theorem UnsignedMeasurable.aeLimit {d:ℕ} {f: EuclideanSpace' d → EReal} (g: ℕ → EuclideanSpace' d → EReal) (hf: ∀ n, UnsignedMeasurable (g n)) (hfn : Unsigned f) (heq: PointwiseAeConvergesTo g f) : UnsignedMeasurable f := by
+-  have hlim : UnsignedMeasurable (fun x => Filter.atTop.limsup (fun n => g n x)) :=
+-    UnsignedMeasurable.limsup hf
++  have hlim : UnsignedMeasurable (fun x => Filter.atTop.limsup (fun n => g n x)) := @_root_.UnsignedMeasurable.limsup d g hf
+   show UnsignedMeasurable f
+   show UnsignedMeasurable f
+   apply hlim.aeEqual hfn
+@@ -1836,16 +1835,18 @@
+   show UnsignedMeasurable (φ ∘ f)
+   exact h_target.mpr fun U hU => h_source.mp hf (φ ⁻¹' U) (hU.preimage hφ)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ne_bot : ∀ {d : ℕ} {g : EuclideanSpace' d → EReal}, Unsigned g → ∀ (x : EuclideanSpace' d), g x ≠ ⊥ := by
++  intro d f hfn
++  intro x
++  exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (hfn x))
++
+ /-- Exercise 1.3.3(vii) -/
+ theorem UnsignedMeasurable.add {d:ℕ} {f g: EuclideanSpace' d → EReal} (hf: UnsignedMeasurable f) (hg: UnsignedMeasurable g) : UnsignedMeasurable (f + g) := by
+   obtain ⟨hfn, u, hu, huf⟩ := hf
+   obtain ⟨hgn, v, hv, hvg⟩ := hg
+-  have hfb_1 : ∀ (x : EuclideanSpace' d), f x ≠ ⊥ := by
+-    intro x
+-    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (hfn x))
+-  have hgb_1 : ∀ (x : EuclideanSpace' d), g x ≠ ⊥ := by
+-    intro x
+-    exact ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (hgn x))
++  have hfb_1 : ∀ (x : EuclideanSpace' d), f x ≠ ⊥ := @ne_bot d f hfn
++  have hgb_1 : ∀ (x : EuclideanSpace' d), g x ≠ ⊥ := @ne_bot d g hgn
+   show UnsignedMeasurable (f + g)
+   show UnsignedMeasurable (f + g)
+   refine ⟨fun x => add_nonneg (hfn x) (hgn x),
+@@ -1944,10 +1945,14 @@
+   show binaryDigit 1 j = 1
+   simp only [binaryDigit, Set.mem_Ico, lt_self_iff_false, and_false, ↓reduceIte]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem tsum_div_pow_unconditional_nat : ∑' (j : ℕ), (1 / 3 : ℝ) ^ j = ((1 : ℝ) - (1 / 3 : ℝ))⁻¹ := by
++  exact
++  tsum_geometric_of_lt_one (by norm_num) (by norm_num)
++
+ /-- The full sum ∑\_\{j≥0\} 2·(1/3)^(j+1) = 1. -/
+ lemma tsum_two_thirds_geometric : ∑' j : ℕ, (2:ℝ) * (1/3:ℝ)^(j + 1) = 1 := by
+-  have h1 : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ :=
+-    tsum_geometric_of_lt_one (by norm_num) (by norm_num)
++  have h1 : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ := @tsum_div_pow_unconditional_nat
+   show ∑' (j : ℕ), (2 : ℝ) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = (1 : ℝ)
+   show ∑' (j : ℕ), (2 : ℝ) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) = (1 : ℝ)
+   calc ∑' j : ℕ, (2:ℝ) * (1/3:ℝ)^(j + 1)
+@@ -1961,8 +1966,7 @@
+ /-- The tail sum bound: ∑\_\{j≥k\} 2·(1/3)^(j+1) = (1/3)^k. -/
+ lemma tsum_tail_bound (k : ℕ) :
+     ∑' j : ℕ, (2:ℝ) * (1/3:ℝ)^(k + j + 1) = (1/3:ℝ)^k := by
+-  have h1 : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ :=
+-    tsum_geometric_of_lt_one (by norm_num) (by norm_num)
++  have h1 : ∑' j : ℕ, (1/3:ℝ)^j = (1 - 1/3)⁻¹ := @tsum_div_pow_unconditional_nat
+   show ∑' (j : ℕ), (2 : ℝ) * (1 / 3 : ℝ) ^ (k + j + (1 : ℕ)) = (1 / 3 : ℝ) ^ k
+   show ∑' (j : ℕ), (2 : ℝ) * (1 / 3 : ℝ) ^ (k + j + (1 : ℕ)) = (1 / 3 : ℝ) ^ k
+   calc ∑' j : ℕ, (2:ℝ) * (1/3:ℝ)^(k + j + 1)
+@@ -1980,21 +1984,38 @@
+     _ = (1/3:ℝ)^k := by field_simp
+                         ring
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_mul_floor_le_floor : ∀ {y : ℝ}, ↑⌊y⌋₊ ≤ y → ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
++  intro z hfloor_1
++  intro hfloor
++  apply Nat.le_floor
++  simp only [Nat.cast_mul, Nat.cast_ofNat]
++  linarith
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_mul_floor_le_floor_2 : ∀ {y : ℝ}, ↑⌊y⌋₊ ≤ y → (↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊) → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
++  intro z hfloor_1 s
++  exact (s hfloor_1)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_le_2 : ∀ {y : ℝ}, 0 ≤ y → ↑⌊y⌋₊ ≤ y := by
++  intro z hz
++  exact Nat.floor_le hz
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_two_mul : ∀ {z : ℝ}, ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := by
++  intro z
++  exact (Nat.div_add_mod _ _).symm
++
+ /-- Helper: if ⌊2z⌋₊ % 2 = 1 then ⌊2z⌋₊ ≥ 2⌊z⌋₊ + 1 -/
+ lemma floor_two_mul_odd_ge {z : ℝ} (hz : 0 ≤ z) (hodd : ⌊2 * z⌋₊ % 2 = 1) :
+     ⌊2 * z⌋₊ ≥ 2 * ⌊z⌋₊ + 1 := by
+-  have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := (Nat.div_add_mod _ _).symm
++  have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := @floor_two_mul z
+   have h_decomp' : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + 1 := by
+     rwa [hodd] at h_decomp
+-  have hfloor_1 : ↑⌊z⌋₊ ≤ z := by
+-    exact Nat.floor_le hz
+-  have s : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
+-    intro hfloor
+-    apply Nat.le_floor
+-    simp only [Nat.cast_mul, Nat.cast_ofNat]
+-    linarith
+-  have h1_1 : 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := by
+-    exact (s hfloor_1)
++  have hfloor_1 : ↑⌊z⌋₊ ≤ z := @floor_le_2 z hz
++  have s : ↑⌊z⌋₊ ≤ z → 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := @two_mul_floor_le_floor z hfloor_1
++  have h1_1 : 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ := @two_mul_floor_le_floor_2 z hfloor_1 s
+   have h1' : 2 * ⌊z⌋₊ ≤ ⌊2 * z⌋₊ → ⌊z⌋₊ * 2 ≤ ⌊2 * z⌋₊ := by
+     intro h1
+     rwa [mul_comm] at h1
+@@ -2010,25 +2031,41 @@
+   show ⌊2 * z⌋₊ ≥ 2 * ⌊z⌋₊ + 1
+   exact (s_2 h_div_1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_mul_lt_two_mul : ∀ {y : ℝ}, y < ↑⌊y⌋₊ + 1 → y < ↑⌊y⌋₊ + 1 → 2 * y < 2 * (↑⌊y⌋₊ + 1) := by
++  intro z this_1
++  intro this
++  linarith
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem lt_floor_add_one_2 : ∀ {y : ℝ}, y < ↑⌊y⌋₊ + 1 := by
++  intro z
++  exact Nat.lt_floor_add_one z
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_mul_lt_mul_add : ∀ {y : ℝ}, ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → y < ↑⌊y⌋₊ + (1 : ℝ) → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ) := by
++  intro z h3_1 this_1
++  intro this h3
++  linarith
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_mul_le_two_mul : ∀ {y : ℝ}, 0 ≤ y → ↑⌊2 * y⌋₊ ≤ 2 * y := by
++  intro z hz
++  exact Nat.floor_le (mul_nonneg (by norm_num) hz)
++
+ /-- Helper: if ⌊2z⌋₊ % 2 = 0 then ⌊2z⌋₊ ≤ 2⌊z⌋₊ -/
+ lemma floor_two_mul_even_le {z : ℝ} (hz : 0 ≤ z) (heven : ⌊2 * z⌋₊ % 2 = 0) :
+     ⌊2 * z⌋₊ ≤ 2 * ⌊z⌋₊ := by
+-  have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := (Nat.div_add_mod _ _).symm
++  have h_decomp : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2 := @floor_two_mul z
+   have h_decomp' : ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) := by
+     rwa [heven, add_zero] at h_decomp
+-  have this_1 : z < ↑⌊z⌋₊ + 1 := by
+-    exact Nat.lt_floor_add_one z
+-  have h2_1 : z < ↑⌊z⌋₊ + 1 → 2 * z < 2 * (↑⌊z⌋₊ + 1) := by
+-    intro this
+-    linarith
+-  have h3_1 : ↑⌊2 * z⌋₊ ≤ 2 * z := by
+-    exact Nat.floor_le (mul_nonneg (by norm_num) hz)
++  have this_1 : z < ↑⌊z⌋₊ + 1 := @lt_floor_add_one_2 z
++  have h2_1 : z < ↑⌊z⌋₊ + 1 → 2 * z < 2 * (↑⌊z⌋₊ + 1) := @two_mul_lt_two_mul z this_1
++  have h3_1 : ↑⌊2 * z⌋₊ ≤ 2 * z := @floor_mul_le_two_mul z hz
+   have h4_1 : (2 : ℝ) * z < (2 : ℝ) * (↑⌊z⌋₊ + (1 : ℝ)) → ↑⌊(2 : ℝ) * z⌋₊ ≤ (2 : ℝ) * z → ↑⌊(2 : ℝ) * z⌋₊ < (2 : ℝ) * (↑⌊z⌋₊ + (1 : ℝ)) := by
+     intro h2 h3
+     exact lt_of_le_of_lt h3 h2
+-  have h5_1 : z < ↑⌊z⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * z⌋₊ ≤ (2 : ℝ) * z → ↑⌊(2 : ℝ) * z⌋₊ < (2 : ℝ) * ↑⌊z⌋₊ + (2 : ℝ) := by
+-    intro this h3
+-    linarith
++  have h5_1 : z < ↑⌊z⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * z⌋₊ ≤ (2 : ℝ) * z → ↑⌊(2 : ℝ) * z⌋₊ < (2 : ℝ) * ↑⌊z⌋₊ + (2 : ℝ) := @floor_mul_lt_mul_add z h3_1 this_1
+   have s : z < ↑⌊z⌋₊ + 1 → ⌊2 * z⌋₊ < 2 * (⌊z⌋₊ + 1) := by
+     intro this
+     exact_mod_cast (h5_1 this h3_1)
+@@ -2046,6 +2083,34 @@
+   show ⌊2 * z⌋₊ ≤ 2 * ⌊z⌋₊
+   exact (s_2 h_div_1)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ge_floor_mul_two_mul : ∀ {y : ℝ}, 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ := by
++  intro x h1_1
++  exact h1_1
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ge_floor_mul_add : ∀ {y : ℝ}, 0 ≤ y → ⌊2 * y⌋₊ % 2 = 1 → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ + 1 := by
++  intro x hx
++  intro hxodd
++  exact floor_two_mul_odd_ge hx hxodd
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_mul_lt_mul_add_2 : ∀ {y : ℝ}, (y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ)) → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ⌊(2 : ℝ) * y⌋₊ < (2 : ℕ) * ⌊y⌋₊ + (2 : ℕ) := by
++  intro x h4_1
++  intro this h3
++  exact_mod_cast (h4_1 this h3)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_mul_lt_mul_add_3 : ∀ {y : ℝ}, (y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2) → y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
++  intro x s_1 this_1
++  exact (s_1 this_1)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_mul_lt_mul_add_4 : ∀ {y : ℝ}, ↑⌊2 * y⌋₊ ≤ 2 * y → (y < ↑⌊y⌋₊ + 1 → ↑⌊2 * y⌋₊ ≤ 2 * y → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2) → y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
++  intro x h3_1 s
++  intro this
++  exact (s this h3_1)
++
+ /-- Helper: equal mod 2 and equal ⌊z⌋ implies equal ⌊2z⌋ -/
+ lemma floor_two_mul_eq_of_mod_eq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+     (h_floor : ⌊x⌋₊ = ⌊y⌋₊) (h_mod : ⌊2 * x⌋₊ % 2 = ⌊2 * y⌋₊ % 2) :
+@@ -2053,48 +2118,22 @@
+   have hyodd_1 : ⌊2 * x⌋₊ % 2 = 1 → ⌊2 * y⌋₊ % 2 = 1 := by
+     intro hxodd
+     exact h_mod ▸ hxodd
+-  have hx_ge_1 : ⌊2 * x⌋₊ % 2 = 1 → ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ + 1 := by
+-    intro hxodd
+-    exact floor_two_mul_odd_ge hx hxodd
+-  have hy_ge_1 : ⌊2 * y⌋₊ % 2 = 1 → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ + 1 := by
+-    intro hyodd
+-    exact floor_two_mul_odd_ge hy hyodd
+-  have this_1 : x < ↑⌊x⌋₊ + 1 := by
+-    exact Nat.lt_floor_add_one x
+-  have h2_1 : x < ↑⌊x⌋₊ + 1 → 2 * x < 2 * (↑⌊x⌋₊ + 1) := by
+-    intro this
+-    linarith
+-  have h3_1 : ↑⌊2 * x⌋₊ ≤ 2 * x := by
+-    exact Nat.floor_le (mul_nonneg (by norm_num) hx)
+-  have h4_1 : x < ↑⌊x⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * x⌋₊ ≤ (2 : ℝ) * x → ↑⌊(2 : ℝ) * x⌋₊ < (2 : ℝ) * ↑⌊x⌋₊ + (2 : ℝ) := by
+-    intro this h3
+-    linarith
+-  have s : x < ↑⌊x⌋₊ + 1 → ↑⌊2 * x⌋₊ ≤ 2 * x → ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := by
+-    intro this h3
+-    exact_mod_cast (h4_1 this h3)
+-  have s_1 : x < ↑⌊x⌋₊ + 1 → ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := by
+-    intro this
+-    exact (s this h3_1)
+-  have hx_lt_1 : ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := by
+-    exact (s_1 this_1)
+-  have this_2 : y < ↑⌊y⌋₊ + 1 := by
+-    exact Nat.lt_floor_add_one y
+-  have h2_2 : y < ↑⌊y⌋₊ + 1 → 2 * y < 2 * (↑⌊y⌋₊ + 1) := by
+-    intro this
+-    linarith
+-  have h3_2 : ↑⌊2 * y⌋₊ ≤ 2 * y := by
+-    exact Nat.floor_le (mul_nonneg (by norm_num) hy)
+-  have h4_2 : y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ) := by
+-    intro this h3
+-    linarith
+-  have s_2 : y < ↑⌊y⌋₊ + 1 → ↑⌊2 * y⌋₊ ≤ 2 * y → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
+-    intro this h3
+-    exact_mod_cast (h4_2 this h3)
+-  have s_3 : y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
+-    intro this
+-    exact (s_2 this h3_2)
+-  have hy_lt_1 : ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := by
+-    exact (s_3 this_2)
++  have hx_ge_1 : ⌊2 * x⌋₊ % 2 = 1 → ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ + 1 := @ge_floor_mul_add x hx
++  have hy_ge_1 : ⌊2 * y⌋₊ % 2 = 1 → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ + 1 := @ge_floor_mul_add y hy
++  have this_1 : x < ↑⌊x⌋₊ + 1 := @lt_floor_add_one_2 x
++  have h2_1 : x < ↑⌊x⌋₊ + 1 → 2 * x < 2 * (↑⌊x⌋₊ + 1) := @two_mul_lt_two_mul x this_1
++  have h3_1 : ↑⌊2 * x⌋₊ ≤ 2 * x := @floor_mul_le_two_mul x hx
++  have h4_1 : x < ↑⌊x⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * x⌋₊ ≤ (2 : ℝ) * x → ↑⌊(2 : ℝ) * x⌋₊ < (2 : ℝ) * ↑⌊x⌋₊ + (2 : ℝ) := @floor_mul_lt_mul_add x h3_1 this_1
++  have s : x < ↑⌊x⌋₊ + 1 → ↑⌊2 * x⌋₊ ≤ 2 * x → ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := @floor_mul_lt_mul_add_2 x h4_1
++  have s_1 : x < ↑⌊x⌋₊ + 1 → ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := @floor_mul_lt_mul_add_4 x h3_1 s
++  have hx_lt_1 : ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 := @floor_mul_lt_mul_add_3 x s_1 this_1
++  have this_2 : y < ↑⌊y⌋₊ + 1 := @lt_floor_add_one_2 y
++  have h2_2 : y < ↑⌊y⌋₊ + 1 → 2 * y < 2 * (↑⌊y⌋₊ + 1) := @two_mul_lt_two_mul y this_2
++  have h3_2 : ↑⌊2 * y⌋₊ ≤ 2 * y := @floor_mul_le_two_mul y hy
++  have h4_2 : y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ) := @floor_mul_lt_mul_add y h3_2 this_2
++  have s_2 : y < ↑⌊y⌋₊ + 1 → ↑⌊2 * y⌋₊ ≤ 2 * y → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := @floor_mul_lt_mul_add_2 y h4_2
++  have s_3 : y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := @floor_mul_lt_mul_add_4 y h3_2 s_2
++  have hy_lt_1 : ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 := @floor_mul_lt_mul_add_3 y s_3 this_2
+   have s_4 : ⌊2 * x⌋₊ % 2 = 1 → ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ + 1 → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ + 1 → ⌊2 * x⌋₊ < 2 * ⌊x⌋₊ + 2 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2 → ⌊2 * x⌋₊ = ⌊2 * y⌋₊ := by
+     intro hxodd hx_ge hy_ge hx_lt hy_lt
+     omega
+@@ -2116,34 +2155,16 @@
+   have hyeven_1 : ⌊2 * x⌋₊ % 2 = 0 → ⌊2 * y⌋₊ % 2 = 0 := by
+     intro hxeven
+     exact h_mod ▸ hxeven
+-  have hx_le_1 : ⌊2 * x⌋₊ % 2 = 0 → ⌊2 * x⌋₊ ≤ 2 * ⌊x⌋₊ := by
+-    intro hxeven
+-    exact floor_two_mul_even_le hx hxeven
+-  have hy_le_1 : ⌊2 * y⌋₊ % 2 = 0 → ⌊2 * y⌋₊ ≤ 2 * ⌊y⌋₊ := by
+-    intro hyeven
+-    exact floor_two_mul_even_le hy hyeven
+-  have hfloor_1 : ↑⌊x⌋₊ ≤ x := by
+-    exact Nat.floor_le hx
+-  have s_9 : ↑⌊x⌋₊ ≤ x → 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := by
+-    intro hfloor
+-    apply Nat.le_floor
+-    simp only [Nat.cast_mul, Nat.cast_ofNat]
+-    linarith
+-  have h1_1 : 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := by
+-    exact (s_9 hfloor_1)
+-  have hx_ge_2 : ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ := by
+-    exact h1_1
+-  have hfloor_2 : ↑⌊y⌋₊ ≤ y := by
+-    exact Nat.floor_le hy
+-  have s_10 : ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
+-    intro hfloor
+-    apply Nat.le_floor
+-    simp only [Nat.cast_mul, Nat.cast_ofNat]
+-    linarith
+-  have h1_2 : 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := by
+-    exact (s_10 hfloor_2)
+-  have hy_ge_2 : ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ := by
+-    exact h1_2
++  have hx_le_1 : ⌊2 * x⌋₊ % 2 = 0 → ⌊2 * x⌋₊ ≤ 2 * ⌊x⌋₊ := @floor_two_mul_even_le x hx
++  have hy_le_1 : ⌊2 * y⌋₊ % 2 = 0 → ⌊2 * y⌋₊ ≤ 2 * ⌊y⌋₊ := @floor_two_mul_even_le y hy
++  have hfloor_1 : ↑⌊x⌋₊ ≤ x := @floor_le_2 x hx
++  have s_9 : ↑⌊x⌋₊ ≤ x → 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := @two_mul_floor_le_floor x hfloor_1
++  have h1_1 : 2 * ⌊x⌋₊ ≤ ⌊2 * x⌋₊ := @two_mul_floor_le_floor_2 x hfloor_1 s_9
++  have hx_ge_2 : ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ := @ge_floor_mul_two_mul x h1_1
++  have hfloor_2 : ↑⌊y⌋₊ ≤ y := @floor_le_2 y hy
++  have s_10 : ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := @two_mul_floor_le_floor y hfloor_2
++  have h1_2 : 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ := @two_mul_floor_le_floor_2 y hfloor_2 s_10
++  have hy_ge_2 : ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ := @ge_floor_mul_two_mul y h1_2
+   have s_11 : ⌊2 * x⌋₊ % 2 = 0 → ⌊2 * x⌋₊ ≤ 2 * ⌊x⌋₊ → ⌊2 * y⌋₊ ≤ 2 * ⌊y⌋₊ → ⌊2 * x⌋₊ ≥ 2 * ⌊x⌋₊ → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊ → ⌊2 * x⌋₊ = ⌊2 * y⌋₊ := by
+     intro hxeven hx_le hy_le hx_ge hy_ge
+     omega
+@@ -2191,14 +2212,15 @@
+     ∑' j : ℕ, (2 * binaryDigit x (j + 1) : ℝ) * (1/3:ℝ)^(j + 1)
+   else 0
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le_mul_pow : ∀ (x : ℝ) (b : ℕ), (0 : ℝ) ≤ (2 : ℝ) * ↑(binaryDigit x (b + (1 : ℕ))) * (1 / 3 : ℝ) ^ (b + (1 : ℕ)) := by
++  intro x
++  intro k; positivity
++
+ /-- The series ∑ 2·bⱼ(x)·3^(-j) is summable for any x. -/
+ lemma binaryToTernary_summable (x : ℝ) :
+     Summable (fun j => (2 * binaryDigit x (j + 1) : ℝ) * (1/3:ℝ)^(j + 1)) := by
+-  have s : ∀ (b : ℕ), (0 : ℝ) ≤ (2 : ℝ) * ↑(binaryDigit x (b + (1 : ℕ))) * (1 / 3 : ℝ) ^ (b + (1 : ℕ)) := by
+-    intro j
+-    apply mul_nonneg
+-    · exact mul_nonneg (by norm_num) (Nat.cast_nonneg _)
+-    · positivity
++  have s : ∀ (b : ℕ), (0 : ℝ) ≤ (2 : ℝ) * ↑(binaryDigit x (b + (1 : ℕ))) * (1 / 3 : ℝ) ^ (b + (1 : ℕ)) := @zero_le_mul_pow x
+   have h1_1 : ∀ (j : ℕ), ↑(binaryDigit x (j + (1 : ℕ))) ≤ (1 : ℝ) := by
+     intro j
+     exact_mod_cast binaryDigit_le_one x (j + 1)
+@@ -2257,11 +2279,15 @@
+     · simp only [Nat.cast_one]; linarith
+   exact ⟨j, by simp only [binaryDigit, ite_eq_left hx_Ico, h_floor_eq]⟩
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_two_pow : ∀ (n : ℕ), (0 : ℝ) < (2 : ℝ) ^ n := by
++  intro n
++  positivity
++
+ /-- The partial sum bounds x from below: Sₙ(x) ≤ x -/
+ lemma binaryDigit_partial_sum_le {x : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (n : ℕ) :
+     (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n ≤ x := by
+-  have h2n_pos : (0:ℝ) < 2^n := by
+-    positivity
++  have h2n_pos : (0:ℝ) < 2^n := @zero_lt_two_pow n
+   show ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x
+   show ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x
+   rw [div_le_iff₀ h2n_pos, mul_comm]
+@@ -2270,8 +2296,7 @@
+ /-- The partial sum bounds x from above: x < Sₙ(x) + 2^(-n) -/
+ lemma binaryDigit_partial_sum_lt (x : ℝ) (n : ℕ) :
+     x < (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n + (1:ℝ) / (2:ℝ)^n := by
+-  have h2n_pos : (0:ℝ) < 2^n := by
+-    positivity
++  have h2n_pos : (0:ℝ) < 2^n := @zero_lt_two_pow n
+   have := Nat.lt_floor_add_one ((2:ℝ)^n * x)
+   have h1 : (2:ℝ)^n * x < ⌊(2:ℝ)^n * x⌋₊ + 1 := this
+   show x < ↑⌊2 ^ n * x⌋₊ / 2 ^ n + 1 / 2 ^ n
+@@ -2281,25 +2306,41 @@
+         apply div_lt_div_of_pos_right h1 h2n_pos
+     _ = (⌊(2:ℝ)^n * x⌋₊ : ℝ) / (2:ℝ)^n + (1:ℝ) / (2:ℝ)^n := by ring
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_pow_add_mul : ∀ {x : ℝ} (k : ℕ), 2 ^ (k + 1) * x = 2 * (2 ^ k * x) := by
++  intro x k
++  ring
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_two_pow_add : ∀ (k : ℕ), (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) := by
++  intro k
++  positivity
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le_pow_mul_2 : ∀ {x : ℝ} (k : ℕ), x ∈ Set.Ico 0 1 → 0 ≤ 2 ^ k * x := by
++  intro x k hx
++  exact mul_nonneg (by positivity) hx.1
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le_two_pow_add : ∀ (k : ℕ), (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ)) := by
++  intro k
++  intro h2k1_pos
++  exact le_of_lt h2k1_pos
++
+ /-- Key lemma: if bₖ(x) = 1, then `x ≥ floor(2^k * x) / 2^k + 2^(-(k+1))` -/
+ lemma binaryDigit_one_implies_lower_bound {x : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (k : ℕ)
+     (hbk : binaryDigit x (k + 1) = 1) :
+     (⌊(2:ℝ)^k * x⌋₊ : ℝ) / (2:ℝ)^k + (1:ℝ) / (2:ℝ)^(k + 1) ≤ x := by
+   have hbk' : ⌊2 ^ (k + 1) * x⌋₊ % 2 = 1 := by
+     simpa only [binaryDigit, ite_eq_left hx] using hbk
+-  have heq_1 : 2 ^ (k + 1) * x = 2 * (2 ^ k * x) := by
+-    ring
++  have heq_1 : 2 ^ (k + 1) * x = 2 * (2 ^ k * x) := @two_pow_add_mul x k
+   have h_floor_odd_1 : ⌊2 ^ (k + 1) * x⌋₊ % 2 = 1 → 2 ^ (k + 1) * x = 2 * (2 ^ k * x) → ⌊2 * (2 ^ k * x)⌋₊ % 2 = 1 := by
+     intro hbk heq
+     rw [← heq]
+     exact hbk
+-  have h2k1_pos_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) := by
+-    positivity
+-  have h2k1_nonneg_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ)) := by
+-    intro h2k1_pos
+-    exact le_of_lt h2k1_pos
+-  have hx_nonneg_1 : 0 ≤ 2 ^ k * x := by
+-    exact mul_nonneg (by positivity) hx.1
++  have h2k1_pos_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) := @zero_lt_two_pow_add k
++  have h2k1_nonneg_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ)) := @zero_le_two_pow_add k
++  have hx_nonneg_1 : 0 ≤ 2 ^ k * x := @zero_le_pow_mul_2 x k hx
+   have h_floor_rel_1 : 2 ^ (k + 1) * x = 2 * (2 ^ k * x) → ⌊2 * (2 ^ k * x)⌋₊ % 2 = 1 → 0 ≤ 2 ^ k * x → ⌊2 ^ (k + 1) * x⌋₊ ≥ 2 * ⌊2 ^ k * x⌋₊ + 1 := by
+     intro heq h_floor_odd hx_nonneg
+     rw [heq]
+@@ -2320,19 +2361,14 @@
+     y < (⌊(2:ℝ)^k * y⌋₊ : ℝ) / (2:ℝ)^k + (1:ℝ) / (2:ℝ)^(k + 1) := by
+   have hbk' : ⌊2 ^ (k + 1) * y⌋₊ % 2 = 0 := by
+     simpa only [binaryDigit, ite_eq_left hy] using hbk
+-  have heq_1 : 2 ^ (k + 1) * y = 2 * (2 ^ k * y) := by
+-    ring
++  have heq_1 : 2 ^ (k + 1) * y = 2 * (2 ^ k * y) := @two_pow_add_mul y k
+   have h_floor_even_1 : ⌊2 ^ (k + 1) * y⌋₊ % 2 = 0 → 2 ^ (k + 1) * y = 2 * (2 ^ k * y) → ⌊2 * (2 ^ k * y)⌋₊ % 2 = 0 := by
+     intro hbk heq
+     rw [← heq]
+     exact hbk
+-  have h2k1_pos_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) := by
+-    positivity
+-  have h2k1_nonneg_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ)) := by
+-    intro h2k1_pos
+-    exact le_of_lt h2k1_pos
+-  have hy_nonneg_1 : 0 ≤ 2 ^ k * y := by
+-    exact mul_nonneg (by positivity) hy.1
++  have h2k1_pos_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) := @zero_lt_two_pow_add k
++  have h2k1_nonneg_1 : (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ)) := @zero_le_two_pow_add k
++  have hy_nonneg_1 : 0 ≤ 2 ^ k * y := @zero_le_pow_mul_2 y k hy
+   have h_floor_rel_1 : 2 ^ (k + 1) * y = 2 * (2 ^ k * y) → ⌊2 * (2 ^ k * y)⌋₊ % 2 = 0 → 0 ≤ 2 ^ k * y → ⌊2 ^ (k + 1) * y⌋₊ ≤ 2 * ⌊2 ^ k * y⌋₊ := by
+     intro heq h_floor_even hy_nonneg
+     rw [heq]
+@@ -2355,14 +2391,23 @@
+     _ = (⌊(2:ℝ)^k * y⌋₊ : ℝ) / (2:ℝ)^k + (1:ℝ) / (2:ℝ)^(k + 1) := by field_simp
+                                                                      ring
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_2 : ∀ ⦃x₂ : ℝ⦄, x₂ ∈ Set.Ico 0 1 → ⌊x₂⌋₊ = 0 := by
++  intro x₁ hx₁_Ico
++  exact Nat.floor_eq_zero.mpr hx₁_Ico.2
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_le_pow_mul : ∀ {y : ℝ}, y ∈ Set.Ico 0 1 → ∀ (n : ℕ), 0 ≤ 2 ^ n * y := by
++  intro x hx
++  intro n
++  exact mul_nonneg (by positivity) hx.1
++
+ /-- Helper: floors of x, y in \[0,1) are equal up to level n if their binary digits agree up to level n-1. -/
+ lemma floor_eq_of_binaryDigit_eq {x y : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (hy : y ∈ Set.Ico (0:ℝ) 1)
+     (heq : ∀ j < n, binaryDigit x (j + 1) = binaryDigit y (j + 1)) :
+     ⌊(2:ℝ)^n * x⌋₊ = ⌊(2:ℝ)^n * y⌋₊ := by
+-  have hx01_1 : ⌊x⌋₊ = 0 := by
+-    exact Nat.floor_eq_zero.mpr (by linarith [hx.2] : x < 1)
+-  have hy01_1 : ⌊y⌋₊ = 0 := by
+-    exact Nat.floor_eq_zero.mpr (by linarith [hy.2] : y < 1)
++  have hx01_1 : ⌊x⌋₊ = 0 := @floor_2 x hx
++  have hy01_1 : ⌊y⌋₊ = 0 := @floor_2 y hy
+   have s : ⌊2 ^ 0 * x⌋₊ = ⌊2 ^ 0 * y⌋₊ := by
+     simp only [pow_zero, one_mul]
+     simp [hx01_1, hy01_1]
+@@ -2378,18 +2423,10 @@
+   have hmod_eq_1 : ∀ (n : ℕ), (∀ j < n + 1, ⌊2 ^ (j + 1) * x⌋₊ % 2 = ⌊2 ^ (j + 1) * y⌋₊ % 2) → ⌊2 ^ (n + 1) * x⌋₊ % 2 = ⌊2 ^ (n + 1) * y⌋₊ % 2 := by
+     intro n heq
+     exact heq n (Nat.lt_succ_self n)
+-  have hx_nonneg_1 : ∀ (n : ℕ), 0 ≤ 2 ^ n * x := by
+-    intro n
+-    exact mul_nonneg (by positivity) hx.1
+-  have hy_nonneg_1 : ∀ (n : ℕ), 0 ≤ 2 ^ n * y := by
+-    intro n
+-    exact mul_nonneg (by positivity) hy.1
+-  have h1_1 : ∀ (n : ℕ), 2 ^ (n + 1) * x = 2 * (2 ^ n * x) := by
+-    intro n
+-    ring
+-  have h2_1 : ∀ (n : ℕ), 2 ^ (n + 1) * y = 2 * (2 ^ n * y) := by
+-    intro n
+-    ring
++  have hx_nonneg_1 : ∀ (n : ℕ), 0 ≤ 2 ^ n * x := @zero_le_pow_mul x hx
++  have hy_nonneg_1 : ∀ (n : ℕ), 0 ≤ 2 ^ n * y := @zero_le_pow_mul y hy
++  have h1_1 : ∀ (n : ℕ), 2 ^ (n + 1) * x = 2 * (2 ^ n * x) := @two_pow_add_mul x
++  have h2_1 : ∀ (n : ℕ), 2 ^ (n + 1) * y = 2 * (2 ^ n * y) := @two_pow_add_mul y
+   have hmod_eq'_1 : ∀ (n : ℕ), ⌊2 ^ (n + 1) * x⌋₊ % 2 = ⌊2 ^ (n + 1) * y⌋₊ % 2 → 2 ^ (n + 1) * x = 2 * (2 ^ n * x) → 2 ^ (n + 1) * y = 2 * (2 ^ n * y) → ⌊2 * (2 ^ n * x)⌋₊ % 2 = ⌊2 * (2 ^ n * y)⌋₊ % 2 := by
+     intro n hmod_eq h1 h2
+     rw [← h1, ← h2]
+@@ -2406,6 +2443,12 @@
+   | succ n ih =>
+     exact (s_1 n ih heq)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem floor_div_pow_le : ∀ {y : ℝ}, y ∈ Set.Ico 0 1 → ∀ (n : ℕ), ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ y := by
++  intro x hx
++  intro n
++  exact binaryDigit_partial_sum_le hx n
++
+ /-- For x, y ∈ \[0,1) with x < y, there exists a first position k where bₖ(x) < bₖ(y). -/
+ lemma binaryDigit_first_diff {x y : ℝ} (hx : x ∈ Set.Ico (0:ℝ) 1) (hy : y ∈ Set.Ico (0:ℝ) 1)
+     (hxy : x < y) :
+@@ -2419,18 +2462,10 @@
+     intro h_all_eq
+     intro n
+     exact floor_eq_of_binaryDigit_eq hx hy (fun j _ => h_all_eq j)
+-  have hx_bounds_1 : ∀ (n : ℕ), ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x := by
+-    intro n
+-    exact binaryDigit_partial_sum_le hx n
+-  have hx_bounds'_1 : ∀ (n : ℕ), x < ↑⌊2 ^ n * x⌋₊ / 2 ^ n + 1 / 2 ^ n := by
+-    intro n
+-    exact binaryDigit_partial_sum_lt x n
+-  have hy_bounds_1 : ∀ (n : ℕ), ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ y := by
+-    intro n
+-    exact binaryDigit_partial_sum_le hy n
+-  have hy_bounds'_1 : ∀ (n : ℕ), y < ↑⌊2 ^ n * y⌋₊ / 2 ^ n + 1 / 2 ^ n := by
+-    intro n
+-    exact binaryDigit_partial_sum_lt y n
++  have hx_bounds_1 : ∀ (n : ℕ), ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x := @floor_div_pow_le x hx
++  have hx_bounds'_1 : ∀ (n : ℕ), x < ↑⌊2 ^ n * x⌋₊ / 2 ^ n + 1 / 2 ^ n := @binaryDigit_partial_sum_lt x
++  have hy_bounds_1 : ∀ (n : ℕ), ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ y := @floor_div_pow_le y hy
++  have hy_bounds'_1 : ∀ (n : ℕ), y < ↑⌊2 ^ n * y⌋₊ / 2 ^ n + 1 / 2 ^ n := @binaryDigit_partial_sum_lt y
+   have hx_bounds'_2 : (∀ (n : ℕ), ⌊2 ^ n * x⌋₊ = ⌊2 ^ n * y⌋₊) → ∀ (n : ℕ), ↑⌊2 ^ n * x⌋₊ / 2 ^ n ≤ x → ↑⌊2 ^ n * y⌋₊ / 2 ^ n ≤ x := by
+     intro h_floor_eq n hx_bounds
+     rwa [h_floor_eq n] at hx_bounds
+@@ -2529,14 +2564,24 @@
+   · exact ⟨k, h, hk_first⟩
+   · exact (s_11 h)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_6 : ∀ {y : ℝ}, let fy := fun j => (2 : ℝ) * ↑(binaryDigit y (j + (1 : ℕ))) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)); Summable fy := by
++  intro x fx
++  exact binaryToTernary_summable x
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem binary_digit_add_le_one : ∀ {y : ℝ} (k : ℕ), binaryDigit y (k + 1) ≤ 1 := by
++  intro x k
++  exact binaryDigit_le_one x (k + 1)
++
+ /-- Monotonicity: if digits agree up to k and bₖ(x) < bₖ(y), then g(x) < g(y). -/
+ lemma binaryToTernary_lt_of_digit_lt {x y : ℝ}
+     (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1) (k : ℕ)
+     (hk_lt : binaryDigit x (k + 1) < binaryDigit y (k + 1))
+     (hk_eq : ∀ j < k, binaryDigit x (j + 1) = binaryDigit y (j + 1)) :
+     binaryToTernaryFn x < binaryToTernaryFn y := by
+-  have hbx_le := binaryDigit_le_one x (k + 1)
+-  have hby_le := binaryDigit_le_one y (k + 1)
++  have hbx_le := @binary_digit_add_le_one x k
++  have hby_le := @binary_digit_add_le_one y k
+   have hbx_zero : binaryDigit x (k + 1) = 0 := by omega
+   have hby_one : binaryDigit y (k + 1) = 1 := by omega
+   simp only [binaryToTernaryFn, ite_eq_left hx, ite_eq_left hy]
+@@ -2577,8 +2622,8 @@
+             _ = (1/3:ℝ)^(k + 1) := by field_simp; ring
+   have h_tail_y_nonneg : 0 ≤ ∑' j, fy (k + 1 + j) := by
+     apply tsum_nonneg; intro j; simp only [fy]; positivity
+-  have hsum_x : Summable fx := binaryToTernary_summable x
+-  have hsum_y : Summable fy := binaryToTernary_summable y
++  have hsum_x : Summable fx := @au_lemma_6 x
++  have hsum_y : Summable fy := @au_lemma_6 y
+   have h_split_x : ∑' j, fx j = ∑ j ∈ Finset.range k, fx j + fx k + ∑' j, fx (k + 1 + j) := by
+     rw [← Summable.sum_add_tsum_nat_add (k + 1) hsum_x, Finset.sum_range_succ]
+     congr 1
+@@ -2984,8 +3029,8 @@
+     (hnd₁ : x₁ ∉ DyadicRationals) (hnd₂ : x₂ ∉ DyadicRationals)
+     (heq : ∀ j, binaryDigit x₁ j = binaryDigit x₂ j) :
+     x₁ = x₂ := by
+-  have h1 := non_dyadic_eq_binary_sum hx₁ hnd₁
+-  have h2 := non_dyadic_eq_binary_sum hx₂ hnd₂
++  have h1 := @non_dyadic_eq_binary_sum x₁ hx₁ hnd₁
++  have h2 := @non_dyadic_eq_binary_sum x₂ hx₂ hnd₂
+   show x₁ = x₂
+   show x₁ = x₂
+   rw [h1, h2]
+@@ -3058,6 +3103,39 @@
+   · rw [← h_one_third_pow]
+     exact add_le_add_right h_tail_bound _
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma : ∀ ⦃x₂ : ℝ⦄, let d₂ := fun j => (2 : ℕ) * binaryDigit x₂ (j + (1 : ℕ)); Summable fun j => ↑(d₂ j) * (1 / 3 : ℝ) ^ (j + (1 : ℕ)) := by
++  intro x d
++  convert binaryToTernary_summable x using 1
++  funext j; simp [d]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_2 : ∀ ⦃x₂ : ℝ⦄, let d₂ : ℕ → ℕ := fun j => 2 * binaryDigit x₂ (j + 1); ∀ (j : ℕ), Membership.mem (γ := Set ℕ) {0, 2} (d₂ j) := by
++  intro x d
++  intro j
++  have h := binaryDigit_le_one x (j + 1)
++  simp only [d]
++  interval_cases binaryDigit x (j + 1) <;> simp
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_3 : let A := Set.Icc 0 1 \ DyadicRationals; ∀ ⦃x₂ : ℝ⦄, x₂ ∈ A → x₂ ≠ 1 → x₂ ∈ Set.Ico 0 1 := by
++  intro A x₁ hx₁ hx₁_ne_1
++  exact ⟨hx₁.1.1, lt_of_le_of_ne hx₁.1.2 hx₁_ne_1⟩
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem au_lemma_4 : let A := Set.Icc 0 1 \ DyadicRationals; ∀ ⦃x₂ : ℝ⦄, 1 ∈ DyadicRationals → x₂ ∈ A → x₂ ≠ 1 := by
++  intro A x₁ h1_dyadic hx₁
++  exact fun h => hx₁.2 (h ▸ h1_dyadic)
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ico_zero_one_mem : ∀ ⦃y : ℝ⦄, y < 1 → y ∈ Set.Icc 0 1 → y ∈ Set.Ico 0 1 := by
++  intro x hx_lt_one hx
++  exact ⟨hx.1, hx_lt_one⟩
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem icc_zero_one_mem_zero : (0 : ℝ) ∈ Set.Icc (0 : ℝ) (1 : ℝ) := by
++  exact ⟨le_refl 0, by norm_num⟩
++
+ /-- Existence of a binary-to-ternary function: g(x) = ∑ 2bⱼ 3^(-j). -/
+ lemma binaryToTernary_exists : ∃ g : ℝ → ℝ, BinaryToTernaryProperties g := by
+   use binaryToTernaryFn
+@@ -3092,7 +3170,7 @@
+       simp only [binaryToTernaryFn, ite_eq_right hx]
+     zero_at_zero := by
+       simp only [binaryToTernaryFn]
+-      have h0 : (0:ℝ) ∈ Set.Icc 0 1 := ⟨le_refl 0, by norm_num⟩
++      have h0 : (0:ℝ) ∈ Set.Icc 0 1 := @icc_zero_one_mem_zero
+       rw [ite_eq_left h0]
+       simp only [binaryDigit_zero, Nat.cast_zero, mul_zero, zero_mul, tsum_zero]
+     zero_set_countable := by
+@@ -3113,8 +3191,7 @@
+       obtain ⟨j, hj_eq⟩ := h_exists_one
+       have h_term_pos : (2 * binaryDigit x (j + 1) : ℝ) * (1/3:ℝ)^(j + 1) > 0 := by
+         rw [hj_eq]; positivity
+-      have h_nonneg : ∀ k, 0 ≤ (2 * binaryDigit x (k + 1) : ℝ) * (1/3:ℝ)^(k + 1) := by
+-        intro k; positivity
++      have h_nonneg : ∀ k, 0 ≤ (2 * binaryDigit x (k + 1) : ℝ) * (1/3:ℝ)^(k + 1) := @zero_le_mul_pow x
+       have h_sum_pos : 0 < ∑' k : ℕ, (2 * binaryDigit x (k + 1) : ℝ) * (1/3:ℝ)^(k + 1) :=
+         (binaryToTernary_summable x).tsum_pos h_nonneg j h_term_pos
+       linarith
+@@ -3125,7 +3202,7 @@
+       ·
+         have hxy_strict : x < y := lt_of_le_of_ne hxy hxy'
+         have hx_lt_one : x < 1 := lt_of_lt_of_le hxy_strict hy.2
+-        have hx_Ico : x ∈ Set.Ico (0:ℝ) 1 := ⟨hx.1, hx_lt_one⟩
++        have hx_Ico : x ∈ Set.Ico (0:ℝ) 1 := @ico_zero_one_mem x hx_lt_one hx
+         by_cases hy1 : y = 1
+         ·
+           subst hy1
+@@ -3178,7 +3255,7 @@
+           exact le_of_lt (binaryToTernary_lt_of_digit_lt hx ⟨zero_le_one, le_refl 1⟩ k hk_lt hk_eq)
+         ·
+           have hy_lt_one : y < 1 := lt_of_le_of_ne hy.2 hy1
+-          have hy_Ico : y ∈ Set.Ico (0:ℝ) 1 := ⟨hy.1, hy_lt_one⟩
++          have hy_Ico : y ∈ Set.Ico (0:ℝ) 1 := @ico_zero_one_mem y hy_lt_one hy
+           obtain ⟨k, hk_lt, hk_eq⟩ := binaryDigit_first_diff hx_Ico hy_Ico hxy_strict
+           exact le_of_lt (binaryToTernary_lt_of_digit_lt hx hy k hk_lt hk_eq)
+     image_in_cantor := by
+@@ -3186,14 +3263,8 @@
+       obtain ⟨x, hx, rfl⟩ := hy
+       simp only [binaryToTernaryFn, ite_eq_left hx]
+       let d : ℕ → ℕ := fun j => 2 * binaryDigit x (j + 1)
+-      have hd : ∀ j, d j ∈ ({0, 2} : Set ℕ) := by
+-        intro j
+-        have h := binaryDigit_le_one x (j + 1)
+-        simp only [d]
+-        interval_cases binaryDigit x (j + 1) <;> simp
+-      have hsum : Summable (fun j => (d j : ℝ) * (1/3:ℝ)^(j + 1)) := by
+-        convert binaryToTernary_summable x using 1
+-        funext j; simp [d]
++      have hd : ∀ j, d j ∈ ({0, 2} : Set ℕ) := @au_lemma_2 x
++      have hsum : Summable (fun j => (d j : ℝ) * (1/3:ℝ)^(j + 1)) := @au_lemma x
+       have hy_eq : ∑' j, (2:ℝ) * ↑(binaryDigit x (j + 1)) * (1 / 3) ^ (j + 1) =
+           ∑' j, (d j : ℝ) * (1/3:ℝ)^(j + 1) := by
+         congr 1; funext j; simp only [d, Nat.cast_mul, Nat.cast_ofNat]
+@@ -3212,20 +3283,12 @@
+         simp only [binaryToTernaryFn, ite_eq_left hx₁.1, ite_eq_left hx₂.1] at heq
+         let d₁ : ℕ → ℕ := fun j => 2 * binaryDigit x₁ (j + 1)
+         let d₂ : ℕ → ℕ := fun j => 2 * binaryDigit x₂ (j + 1)
+-        have hd₁ : ∀ j, d₁ j ∈ ({0, 2} : Set ℕ) := by
+-          intro j; have h := binaryDigit_le_one x₁ (j + 1)
+-          simp only [d₁]; interval_cases binaryDigit x₁ (j + 1) <;> simp
+-        have hd₂ : ∀ j, d₂ j ∈ ({0, 2} : Set ℕ) := by
+-          intro j; have h := binaryDigit_le_one x₂ (j + 1)
+-          simp only [d₂]; interval_cases binaryDigit x₂ (j + 1) <;> simp
++        have hd₁ : ∀ j, d₁ j ∈ ({0, 2} : Set ℕ) := @au_lemma_2 x₁
++        have hd₂ : ∀ j, d₂ j ∈ ({0, 2} : Set ℕ) := @au_lemma_2 x₂
+         have heq' : ∑' j, (d₁ j : ℝ) * (1/3:ℝ)^(j + 1) = ∑' j, (d₂ j : ℝ) * (1/3:ℝ)^(j + 1) := by
+           convert heq using 1 <;> { congr 1; funext j; simp only [d₁, d₂, Nat.cast_mul, Nat.cast_ofNat] }
+-        have hsum₁ : Summable (fun j => (d₁ j : ℝ) * (1/3:ℝ)^(j + 1)) := by
+-          convert binaryToTernary_summable x₁ using 1
+-          funext j; simp only [d₁, Nat.cast_mul, Nat.cast_ofNat]
+-        have hsum₂ : Summable (fun j => (d₂ j : ℝ) * (1/3:ℝ)^(j + 1)) := by
+-          convert binaryToTernary_summable x₂ using 1
+-          funext j; simp only [d₂, Nat.cast_mul, Nat.cast_ofNat]
++        have hsum₁ : Summable (fun j => (d₁ j : ℝ) * (1/3:ℝ)^(j + 1)) := @au_lemma x₁
++        have hsum₂ : Summable (fun j => (d₂ j : ℝ) * (1/3:ℝ)^(j + 1)) := @au_lemma x₂
+         have hdigits_eq := ternary_02_expansion_unique hd₁ hd₂ hsum₁ hsum₂ heq'
+         have hbinary_eq : ∀ j, binaryDigit x₁ (j + 1) = binaryDigit x₂ (j + 1) := by
+           intro j
+@@ -3233,17 +3296,17 @@
+           simp only [d₁, d₂] at this
+           omega
+         have h1_dyadic : (1:ℝ) ∈ DyadicRationals := ⟨1, 0, by norm_num, by norm_num⟩
+-        have hx₁_ne_1 : x₁ ≠ 1 := fun h => hx₁.2 (h ▸ h1_dyadic)
+-        have hx₂_ne_1 : x₂ ≠ 1 := fun h => hx₂.2 (h ▸ h1_dyadic)
+-        have hx₁_Ico : x₁ ∈ Set.Ico (0:ℝ) 1 := ⟨hx₁.1.1, lt_of_le_of_ne hx₁.1.2 hx₁_ne_1⟩
+-        have hx₂_Ico : x₂ ∈ Set.Ico (0:ℝ) 1 := ⟨hx₂.1.1, lt_of_le_of_ne hx₂.1.2 hx₂_ne_1⟩
++        have hx₁_ne_1 : x₁ ≠ 1 := @au_lemma_4 x₁ h1_dyadic hx₁
++        have hx₂_ne_1 : x₂ ≠ 1 := @au_lemma_4 x₂ h1_dyadic hx₂
++        have hx₁_Ico : x₁ ∈ Set.Ico (0:ℝ) 1 := @au_lemma_3 x₁ hx₁ hx₁_ne_1
++        have hx₂_Ico : x₂ ∈ Set.Ico (0:ℝ) 1 := @au_lemma_3 x₂ hx₂ hx₂_ne_1
+         apply eq_of_binaryDigit_eq_of_non_dyadic hx₁_Ico hx₂_Ico hx₁.2 hx₂.2
+         intro j
+         rcases j with _ | j
+         ·
+           simp only [binaryDigit, ite_eq_left hx₁_Ico, ite_eq_left hx₂_Ico, pow_zero, one_mul]
+-          have h1 : ⌊x₁⌋₊ = 0 := Nat.floor_eq_zero.mpr hx₁_Ico.2
+-          have h2 : ⌊x₂⌋₊ = 0 := Nat.floor_eq_zero.mpr hx₂_Ico.2
++          have h1 : ⌊x₁⌋₊ = 0 := @floor_2 x₁ hx₁_Ico
++          have h2 : ⌊x₂⌋₊ = 0 := @floor_2 x₂ hx₂_Ico
+           simp [h1, h2]
+         · exact hbinary_eq j
+       · ext x
+@@ -3265,7 +3328,7 @@
+   · intro h
+     by_contra hx_ne
+     have hx_pos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx_ne)
+-    have h0_in : (0:ℝ) ∈ Set.Icc 0 1 := ⟨le_refl 0, by norm_num⟩
++    have h0_in : (0:ℝ) ∈ Set.Icc 0 1 := @icc_zero_one_mem_zero
+     have h_mono := binaryToTernary_props.monotone_on h0_in hx (le_of_lt hx_pos)
+     rw [binaryToTernary_props.zero_at_zero] at h_mono
+     have h_zero_set : Set.Icc (0:ℝ) x ⊆ Set.Icc 0 1 ∩ {y | binaryToTernary y = 0} := by
+@@ -3338,6 +3401,15 @@
+ lemma f_zero_set_in_interval_countable :
+     (Set.Icc (0:ℝ) 1 ∩ {x | binaryToTernary x = 0}).Countable :=
+   binaryToTernary_props.zero_set_countable
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem continuous_equiv_euclidean_space' : Continuous fun x => Real.equiv_EuclideanSpace' x := by
++  show Continuous (fun x : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => x))
++  exact continuous_induced_rng.mpr (continuous_pi (fun _ => continuous_id))
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem continuous_equiv_real : Continuous fun x => EuclideanSpace'.equiv_Real x := by
++  exact PiLp.continuous_apply 2 (fun _ : Fin 1 => ℝ) ⟨0, by decide⟩
+ 
+ lemma f_lifted_zero_set_measurable : LebesgueMeasurable {x : EuclideanSpace' 1 | f_lifted x = 0} := by
+   have h_decomp : {x : EuclideanSpace' 1 | f_lifted x = 0} =
+@@ -3383,11 +3455,8 @@
+   apply LebesgueMeasurable.union
+   · apply IsOpen.measurable
+     have h_open : IsOpen (Set.Icc (0:ℝ) 1)ᶜ := isOpen_compl_iff.mpr isClosed_Icc
+-    have hf_cont : Continuous (fun x : ℝ => Real.equiv_EuclideanSpace' x) := by
+-      show Continuous (fun x : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => x))
+-      exact continuous_induced_rng.mpr (continuous_pi (fun _ => continuous_id))
+-    have hg_cont : Continuous (fun x : EuclideanSpace' 1 => EuclideanSpace'.equiv_Real x) := by
+-      exact PiLp.continuous_apply 2 (fun _ : Fin 1 => ℝ) ⟨0, by decide⟩
++    have hf_cont : Continuous (fun x : ℝ => Real.equiv_EuclideanSpace' x) := @continuous_equiv_euclidean_space'
++    have hg_cont : Continuous (fun x : EuclideanSpace' 1 => EuclideanSpace'.equiv_Real x) := @continuous_equiv_real
+     let e : ℝ ≃ₜ EuclideanSpace' 1 :=
+       { toEquiv := Real.equiv_EuclideanSpace'
+         continuous_toFun := hf_cont
+@@ -3437,11 +3506,8 @@
+   apply LebesgueMeasurable.union
+   apply LebesgueMeasurable.union
+   · apply IsOpen.measurable
+-    have hf_cont : Continuous (fun x : ℝ => Real.equiv_EuclideanSpace' x) := by
+-      show Continuous (fun x : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => x))
+-      exact continuous_induced_rng.mpr (continuous_pi (fun _ => continuous_id))
+-    have hg_cont : Continuous (fun x : EuclideanSpace' 1 => EuclideanSpace'.equiv_Real x) := by
+-      exact PiLp.continuous_apply 2 (fun _ : Fin 1 => ℝ) ⟨0, by decide⟩
++    have hf_cont : Continuous (fun x : ℝ => Real.equiv_EuclideanSpace' x) := @continuous_equiv_euclidean_space'
++    have hg_cont : Continuous (fun x : EuclideanSpace' 1 => EuclideanSpace'.equiv_Real x) := @continuous_equiv_real
+     let e : ℝ ≃ₜ EuclideanSpace' 1 :=
+       { toEquiv := Real.equiv_EuclideanSpace'
+         continuous_toFun := hf_cont
+@@ -4005,17 +4071,27 @@
+     ].TFAE
+   := by sorry
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem real_measurable_iff : ∀ {d : ℕ} {f : EuclideanSpace' d → ℝ}, RealMeasurable f ↔ ∀ (U : Set ℝ), IsOpen U → LebesgueMeasurable (f ⁻¹' U) := by
++  intro d f
++  exact
++  (RealMeasurable.TFAE (f := f)).out 1 4
++
+ /-- Exercise 1.3.8(i) -/
+ theorem Continuous.RealMeasurable {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: Continuous f) : RealMeasurable f := by
+-  have h_iff : _root_.RealMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) :=
+-    (_root_.RealMeasurable.TFAE (f := f)).out 1 4
++  have h_iff : _root_.RealMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) := @real_measurable_iff d f
+   show _root_.RealMeasurable f
+   show _root_.RealMeasurable f
+   exact h_iff.mpr fun U hU => IsOpen.measurable (hU.preimage hf)
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem complex_measurable_iff : ∀ {d : ℕ} {f : EuclideanSpace' d → ℂ}, ComplexMeasurable f ↔ ∀ (U : Set ℂ), IsOpen U → LebesgueMeasurable (f ⁻¹' U) := by
++  intro d f
++  exact
++  (ComplexMeasurable.TFAE (f := f)).out 1 5
++
+ theorem Continuous.ComplexMeasurable {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: Continuous f) : ComplexMeasurable f := by
+-  have h_iff : _root_.ComplexMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) :=
+-    (_root_.ComplexMeasurable.TFAE (f := f)).out 1 5
++  have h_iff : _root_.ComplexMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) := @complex_measurable_iff d f
+   show _root_.ComplexMeasurable f
+   show _root_.ComplexMeasurable f
+   exact h_iff.mpr fun U hU => IsOpen.measurable (hU.preimage hf)
+@@ -4057,8 +4133,7 @@
+ 
+ /-- Exercise 1.3.8(v) -/
+ theorem RealMeasurable.comp_cts {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealMeasurable f) {φ: ℝ → ℝ} (hφ: Continuous φ)  : RealMeasurable (φ ∘ f) := by
+-  have h_source : RealMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) :=
+-    (RealMeasurable.TFAE (f := f)).out 1 4
++  have h_source : RealMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) := @real_measurable_iff d f
+   have h_target : RealMeasurable (φ ∘ f) ↔ ∀ U, IsOpen U → LebesgueMeasurable ((φ ∘ f) ⁻¹' U) :=
+     (RealMeasurable.TFAE (f := φ ∘ f)).out 1 4
+   show RealMeasurable (φ ∘ f)
+@@ -4066,8 +4141,7 @@
+   exact h_target.mpr fun U hU => h_source.mp hf (φ ⁻¹' U) (hU.preimage hφ)
+ 
+ theorem ComplexMeasurable.comp_cts {d:ℕ} {f: EuclideanSpace' d → ℂ} (hf: ComplexMeasurable f) {φ: ℂ → ℂ} (hφ: Continuous φ)  : ComplexMeasurable (φ ∘ f) := by
+-  have h_source : ComplexMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) :=
+-    (ComplexMeasurable.TFAE (f := f)).out 1 5
++  have h_source : ComplexMeasurable f ↔ ∀ U, IsOpen U → LebesgueMeasurable (f ⁻¹' U) := @complex_measurable_iff d f
+   have h_target : ComplexMeasurable (φ ∘ f) ↔ ∀ U, IsOpen U → LebesgueMeasurable ((φ ∘ f) ⁻¹' U) :=
+     (ComplexMeasurable.TFAE (f := φ ∘ f)).out 1 5
+   show ComplexMeasurable (φ ∘ f)

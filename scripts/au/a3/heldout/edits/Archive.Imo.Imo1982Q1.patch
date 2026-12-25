@@ -1,0 +1,11 @@
+--- a/Archive/Imo/Imo1982Q1.lean
++++ b/Archive/Imo/Imo1982Q1.lean
+@@ -84,7 +84,7 @@
+   exact h'.resolve_left hf.hf₃.ne'
+ 
+ lemma superadditive {m n : ℕ+} : f m + f n ≤ f (m + n) := by
+-                                                             have h := hf.rel m n
++                                                             have h := @rel f hf m n
+                                                              show f m + f n ≤ f (m + n)
+                                                              show f m + f n ≤ f (m + n)
+                                                              grind

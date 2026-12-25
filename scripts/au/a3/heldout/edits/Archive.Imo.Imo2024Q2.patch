@@ -1,0 +1,36 @@
+--- a/Archive/Imo/Imo2024Q2.lean
++++ b/Archive/Imo/Imo2024Q2.lean
+@@ -110,8 +110,13 @@
+   · rw [max_comm]
+   · rw [mul_comm]
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem zero_lt_totient_add : ∀ {a b : ℕ}, 0 < (a * b + 1).totient := by
++  intro a b
++  exact Nat.totient_pos.2 (Nat.add_pos_right _ zero_lt_one)
++
+ lemma N_le_large_n : h.N ≤ h.large_n := by
+-  have hp : 0 < φ (a * b + 1) := Nat.totient_pos.2 (Nat.add_pos_right _ zero_lt_one)
++  have hp : 0 < φ (a * b + 1) := @zero_lt_totient_add a b
+   show h.N ≤ h.large_n
+   show h.N ≤ h.large_n
+   rw [large_n, add_mul, one_mul, Nat.add_sub_assoc (Nat.one_le_of_lt hp)]
+@@ -138,7 +143,7 @@
+   · rw [mul_comm]
+ 
+ lemma N_le_large_n_0 : h.N ≤ h.large_n_0 := by
+-  have hp : 0 < φ (a * b + 1) := Nat.totient_pos.2 (Nat.add_pos_right _ zero_lt_one)
++  have hp : 0 < φ (a * b + 1) := @zero_lt_totient_add a b
+   show h.N ≤ h.large_n_0
+   show h.N ≤ h.large_n_0
+   rw [large_n_0]
+@@ -208,8 +213,7 @@
+   have hle : a * b + 1 ≤ b + 1 := Nat.le_of_dvd (by lia) h.ab_add_one_dvd_b_add_one
+   have hle'_1 : a * b ≤ b := by
+     rwa [add_le_add_iff_right] at hle
+-  have hp_1 : 0 < a := by
+-    exact h.a_pos
++  have hp_1 : 0 < a := @a_pos a b h
+   have s : a ≤ 1 → 0 < a → a = 1 := by
+     intro this hp
+     lia

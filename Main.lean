@@ -363,7 +363,7 @@ unsafe def generalizeMain (args : List String) : IO UInt32 := do
     h.flush
   return 0
 
-/-- E1 Stage A: the have-factoring census of one module (`Paclib/Census.lean`). -/
+/-- E1 Stage A: the have-factoring census of one module (`Paclib/Tactic/Census.lean`). -/
 unsafe def censusMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut cfg : Census.Cfg := {}
@@ -391,7 +391,7 @@ unsafe def censusMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Collapse.lean`). -/
+/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Tactic/Collapse.lean`). -/
 unsafe def cutsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut cfg : Collapse.Cfg := {}
@@ -421,7 +421,7 @@ unsafe def cutsMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1: the H-formalizer metaprogram (`Paclib/HForm.lean`). -/
+/-- E1: the H-formalizer metaprogram (`Paclib/Tactic/HForm.lean`). -/
 unsafe def hformMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -451,7 +451,7 @@ unsafe def hformMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1 batches: what the reshaping passes need from one module (`Paclib/Shape.lean`). -/
+/-- E1 batches: what the reshaping passes need from one module (`Paclib/Tactic/Shape.lean`). -/
 unsafe def shapeMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -475,7 +475,7 @@ unsafe def shapeMain (args : List String) : IO UInt32 := do
   return 0
 
 
-/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/ProofAU.lean`). -/
+/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/Tactic/ProofAU.lean`). -/
 unsafe def proofauMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -508,7 +508,7 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
-/-- A1: the antiunifier, piece 1 (`Paclib/AU/`). -/
+/-- A1: the antiunifier, piece 1 (`Paclib/Tactic/AU/`). -/
 unsafe def auMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -603,6 +603,29 @@ unsafe def runsMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: {reqs.size} runs"
   return 0
 
+/-- A3: the groups of statements that are the same up to renaming variables. -/
+unsafe def sameMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut mod : Option Name := none
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else if mod.isNone then mod := some (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some m) := (out, mod)
+    | IO.eprintln "usage: lake exe paclib same --out FILE [-Dopt=v] MODULE"; return 1
+  let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← AU.runSame path m opts
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{m}: done"
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -615,6 +638,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "hform" :: rest => hformMain rest
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
+  | "same" :: rest => sameMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

@@ -1,0 +1,44 @@
+--- a/Compfiles/Imo2020P4.lean
++++ b/Compfiles/Imo2020P4.lean
+@@ -531,8 +531,13 @@
+         rw [← h_link_l]
+         apply (c.cars head).start_lt_finish
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem ioi_one_mem_val : ∀ (n : (Set.Ioi (OfNat.ofNat 1)).Elem), n.val ∈ Set.Ioi (OfNat.ofNat 1) := by
++  intro n
++  exact Subtype.property n
++
+ lemma aux_succ (n : Set.Ioi 1) : ((↑n - 1 + 1) : ℕ) = ↑n := by
+-  have hn := Subtype.property n
++  have hn := @ioi_one_mem_val n
+   have hn' : OfNat.ofNat 1 < n.val := by
+     rwa [Set.mem_Ioi] at hn
+   show n.val - OfNat.ofNat 1 + OfNat.ofNat 1 = n.val
+@@ -793,18 +798,23 @@
+ 
+ determine answer : (Set.Ioi 1) → ℕ := fun n ↦ n * n - n + 1
+ 
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem card_connected_component_add_card_edge_finset : ∀ (n : ↑(Set.Ioi 1)) (B : Company (↑n) (↑n * ↑n - ↑n + 1)), Fintype.card B.graph.ConnectedComponent + B.graph.edgeFinset.card = Fintype.card (Fin (↑n ^ 2)) := by
++  intro n A
++  exact SimpleGraph.card_connectedComponent_add_card_edge_eq_card_vertex_of_acyclic A.graph_isAcyclic
++
+ problem imo2020_p4 (n : Set.Ioi 1) :
+     IsLeast
+       {k : ℕ | ∀ A B : Company n k, ∃ i j, A.linked i j ∧ B.linked i j}
+       (answer n) := by
+-  have hn := Subtype.property n
++  have hn := @ioi_one_mem_val n
+   rw [Set.mem_Ioi] at hn
+   rw [answer, IsLeast, lowerBounds]
+   dsimp
+   constructor
+   · intro A B
+-    have hA := SimpleGraph.card_connectedComponent_add_card_edge_eq_card_vertex_of_acyclic A.graph_isAcyclic
+-    have hB := SimpleGraph.card_connectedComponent_add_card_edge_eq_card_vertex_of_acyclic B.graph_isAcyclic
++    have hA := @card_connected_component_add_card_edge_finset n A
++    have hB := @card_connected_component_add_card_edge_finset n B
+     rw [Fintype.card_fin, A.graph_edgeFinset_card] at hA
+     rw [Fintype.card_fin, B.graph_edgeFinset_card] at hB
+     apply Nat.eq_sub_of_add_eq at hA

@@ -1,0 +1,64 @@
+--- a/Compfiles/Imo2017P5.lean
++++ b/Compfiles/Imo2017P5.lean
+@@ -78,6 +78,11 @@
+                                              lia⟩ := by
+   unfold prepend
+   rw [dite_eq_right (show ¬x.val = 0 by lia), dite_eq_right (show ¬x.val = 1 by lia)]
++
++/-- Found by the antiunifier (A3, the same statement up to renaming). -/
++theorem two_le : ∀ (j : ℕ), ¬j = 0 → ¬j = 1 → 2 ≤ j := by
++  intro x hx0 hx1
++  lia
+ 
+ theorem prepend_strictMono (N M : ℕ) {s₀ t₀ : Fin M} (hst : s₀ < t₀)
+     (g : Fin (2 * N) ↪o Fin M) (hg : ∀ j, t₀ < g j) :
+@@ -100,7 +105,7 @@
+       have hy2 : 2 ≤ y := by lia
+       rw [prepend_one, prepend_two _ _ _ _ _ _ hy2]
+       exact hg _
+-    · have hx2 : 2 ≤ x := by lia
++    · have hx2 : 2 ≤ x := @two_le x hx0 hx1
+       by_cases hy1 : y = 1
+       · exfalso; lia
+       · have hy2 : 2 ≤ y := by lia
+@@ -344,7 +349,7 @@
+           · subst hj1
+             right; left; rfl
+           · exfalso
+-            have hj2 : 2 ≤ j := by lia
++            have hj2 : 2 ≤ j := @two_le j hj0 hj1
+             rw [hfe, hfe, prepend_zero, prepend_two _ _ _ _ _ ⟨j, hj⟩ hj2, hpc, hgc] at hij
+             exact absurd hij (Fin.ne_succAbove _ _)
+       · by_cases hi1 : i = 1
+@@ -356,10 +361,10 @@
+             · subst hj1
+               left; rfl
+             · exfalso
+-              have hj2 : 2 ≤ j := by lia
++              have hj2 : 2 ≤ j := @two_le j hj0 hj1
+               rw [hfe, hfe, prepend_one, prepend_two _ _ _ _ _ ⟨j, hj⟩ hj2, hpt₀, hgc] at hij
+               exact absurd hij (Fin.ne_succAbove _ _)
+-        · have hi2 : 2 ≤ i := by lia
++        · have hi2 : 2 ≤ i := @two_le i hi0 hi1
+           by_cases hj0 : j = 0
+           · subst hj0
+             exfalso
+@@ -370,7 +375,7 @@
+               exfalso
+               rw [hfe, hfe, prepend_two _ _ _ _ _ ⟨i, hi⟩ hi2, prepend_one, hgc, hpt₀] at hij
+               exact absurd hij (Fin.succAbove_ne _ _)
+-            · have hj2 : 2 ≤ j := by lia
++            · have hj2 : 2 ≤ j := @two_le j hj0 hj1
+               rw [hfe, hfe, prepend_two _ _ _ _ _ ⟨i, hi⟩ hi2, prepend_two _ _ _ _ _ ⟨j, hj⟩ hj2,
+                 hgc, hgc] at hij
+               have hci := Fin.succAbove_right_injective hij
+@@ -632,7 +637,7 @@
+     ∃ f : Fin (2 * N) ↪o Fin (N * (N + 1)), ∀ k : Fin N, ∀ i j : Fin (2 * N),
+       (Finset.univ.filter fun t ↦ a (f t) > a (f i)).card = 2 * k.val →
+       (Finset.univ.filter fun t ↦ a (f t) > a (f j)).card = 2 * k.val + 1 →
+-      i.val + 1 = j.val ∨ j.val + 1 = i.val :=
+-  main_aux N hN a ha
++      i.val + 1 = j.val ∨ j.val + 1 = i.val := by
++  exact @main_aux N hN a ha
+ 
+ end Imo2017P5

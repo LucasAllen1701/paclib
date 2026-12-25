@@ -49,13 +49,13 @@ that). New outputs under `--out`:
 
 | Step | Code | Notes |
 |---|---|---|
-| Normal form on `Expr` | `Paclib/NormalForm.lean` | Done before conversion to IR, because hoisting needs types (what is a proof, what it depends on). |
+| Normal form on `Expr` | `Paclib/Tactic/IR/NormalForm.lean` | Done before conversion to IR, because hoisting needs types (what is a proof, what it depends on). |
 | Hoist | `NF.visit`, `NF.cand` | Candidates are proofs in explicit argument positions; types, motives and data are never touched. Each candidate's scope is the innermost binder it depends on, directly or through types. The `have` goes right after that binder, so it is hoisted as far out as possible. |
 | Share (CSE) | `NF.choose` | Binders get content-derived free variables, so α-equivalent sub-proofs get equal keys. A candidate becomes a `have` when `uses × size > size + size(type) + 2` (IR nodes). Uses inside a larger shared candidate are counted once. |
 | `--flatten full` | `NF.choose` | Also a `have` for every candidate that is not an abstraction. Abstractions are hypotheses, constants, tactic leaves, projections of abstractions, and lemmas applied only to non-proof arguments. `fun` arguments and the pieces of a `rw` chain stay in place. |
 | Order, `show` | `NF.scopeBody` | Post-order of first occurrence, which is topological. When the top level has `have`s, the body becomes `show Goal from …`; with no `have`s it would only repeat the signature. |
-| Notation | `Paclib/ToSyntax.lean` | See the list below. |
-| Printing ladder | `nfLadder` in `Paclib/Extract.lean` | The most readable printing first. Each riskier feature (untyped binders, bare `rw` lemmas, `rfl`, named motives, notation itself) is dropped at a later step, so a failure costs only that feature. The last steps are the M0 erasure ladder. |
+| Notation | `Paclib/Tactic/IR/ToSyntax.lean` | See the list below. |
+| Printing ladder | `nfLadder` in `Paclib/Tactic/Extract.lean` | The most readable printing first. Each riskier feature (untyped binders, bare `rw` lemmas, `rfl`, named motives, notation itself) is dropped at a later step, so a failure costs only that feature. The last steps are the M0 erasure ladder. |
 
 Notation is restored mostly with Lean's own machinery, so it covers Mathlib's notation as well as
 core's:

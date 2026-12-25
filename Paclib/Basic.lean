@@ -3,10 +3,14 @@
 
 Patterns, Abstractions, Constructions. See `SPEC.md`, `docs/M0.md` and `docs/M1a.md`.
 
-* `Paclib.IR`: the stripped proof IR (SPEC §5.2).
-* `Paclib.FromExpr`: `Expr` → IR.
-* `Paclib.ToSyntax`: IR → Lean syntax, optionally with notation restored (M1a).
-* `Paclib.RoundTrip`: re-elaboration and kernel check.
-* `Paclib.NormalForm`: the `have`/`show` normal form (SPEC §5.3, M1a).
-* `Paclib.Extract`: per-file extraction with tactic leaves from the info tree.
+The tools live in `Paclib/Tactic/` (one file or folder per tool, as Mathlib keeps its tactics in
+`Mathlib/Tactic/`; `Paclib.Tactic` imports them all). The mathematics lives beside them:
+`Paclib/Learned/` for now.
+
+* `Paclib.Tactic.IR`: the stripped proof IR (SPEC §5.2).
+* `Paclib.Tactic.IR.FromExpr`: `Expr` → IR.
+* `Paclib.Tactic.IR.ToSyntax`: IR → Lean syntax, optionally with notation restored (M1a).
+* `Paclib.Tactic.IR.RoundTrip`: re-elaboration and kernel check.
+* `Paclib.Tactic.IR.NormalForm`: the `have`/`show` normal form (SPEC §5.3, M1a).
+* `Paclib.Tactic.Extract`: per-file extraction with tactic leaves from the info tree.
 -/

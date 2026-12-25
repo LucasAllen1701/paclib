@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A1 piece 4: lemmas across files (SPEC §8, A1).
 
-Runs the antiunifier over several files at once (`paclib au-cross`, Paclib/AU/Cross.lean) on the
+Runs the antiunifier over several files at once (`paclib au-cross`, Paclib/Tactic/AU/Cross.lean) on the
 files as piece 3 left them (the working copies .lake/e1/src/PATH.lean; their state before this
 script is saved to .lake/a1/cross-in/PATH.lean and every run starts from there), and puts the
 lemmas it finds between files into shared modules:
@@ -77,7 +77,7 @@ def shared_env():
 
 def run_cross(mods, out):
     """Each file in its own process, in order: it writes its portable units for the later files
-    and pairs its own with the earlier files' (Paclib/AU/Cross.lean). The reports are merged."""
+    and pairs its own with the earlier files' (Paclib/Tactic/AU/Cross.lean). The reports are merged."""
     d = ".lake/a1/cross"
     os.makedirs(d, exist_ok=True)
     env = dict(os.environ, PACLIB_SOURCE_ROOT=ROOT)

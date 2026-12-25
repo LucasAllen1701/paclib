@@ -1,0 +1,65 @@
+--- a/Compfiles/Imo2019P2.lean
++++ b/Compfiles/Imo2019P2.lean
+@@ -224,7 +224,7 @@
+ 
+ theorem A_ne_A₁ : cfg.A ≠ cfg.A₁ := by
+   intro h
+-  have h' := cfg.not_collinear_ABC
++  have h' := @not_collinear_ABC V Pt _ _ _ _ cfg
+   have h'' : ¬Collinear ℝ {cfg.B, cfg.A₁, cfg.C} := by
+     rwa [h, Set.insert_comm] at h'
+   show False
+@@ -242,7 +242,7 @@
+ 
+ theorem A₁_ne_C : cfg.A₁ ≠ cfg.C := by
+   intro h
+-  have hsbtw := cfg.sbtw_Q_A₁_Q₁
++  have hsbtw := @sbtw_Q_A₁_Q₁ V Pt _ _ _ _ cfg
+   have hsbtw' : Sbtw ℝ cfg.Q cfg.C cfg.Q₁ := by
+     rwa [h] at hsbtw
+   have ha_1 : Sbtw ℝ cfg.Q cfg.C cfg.Q₁ → ∠ cfg.C cfg.Q₁ cfg.Q = 0 := by
+@@ -276,7 +276,7 @@
+ 
+ theorem Q_ne_B : cfg.Q ≠ cfg.B := by
+   intro h
+-  have h' := cfg.Q_not_mem_CB
++  have h' := @Q_not_mem_CB V Pt _ _ _ _ cfg
+   have h'' : cfg.B ∉ line[ℝ, cfg.C, cfg.B] := by
+     rwa [h] at h'
+   show False
+@@ -319,7 +319,7 @@
+ 
+ theorem A₁_ne_B : cfg.A₁ ≠ cfg.B := by
+   intro h
+-  have hwbtw := cfg.wbtw_A_P_A₁
++  have hwbtw := @wbtw_A_P_A₁ V Pt _ _ _ _ cfg
+   rw [h] at hwbtw
+   have hPQ : line[ℝ, cfg.P, cfg.Q] = line[ℝ, cfg.A, cfg.B] := by
+     rw [AffineSubspace.eq_iff_direction_eq_of_mem (left_mem_affineSpan_pair _ _ _)
+@@ -374,7 +374,7 @@
+ 
+ theorem A₂_ne_B : cfg.A₂ ≠ cfg.B := by
+   intro h
+-  have h₁ := cfg.sbtw_A_A₁_A₂
++  have h₁ := @sbtw_A_A₁_A₂ V Pt _ _ _ _ cfg _
+   have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.B := by
+     rwa [h] at h₁
+   have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.B → Collinear ℝ {cfg.A, cfg.C, cfg.B, cfg.A₁} := by
+@@ -387,7 +387,7 @@
+ 
+ theorem A₂_ne_C : cfg.A₂ ≠ cfg.C := by
+   intro h
+-  have h₁ := cfg.sbtw_A_A₁_A₂
++  have h₁ := @sbtw_A_A₁_A₂ V Pt _ _ _ _ cfg _
+   have h₁' : Sbtw ℝ cfg.A cfg.A₁ cfg.C := by
+     rwa [h] at h₁
+   have hc_1 : Sbtw ℝ cfg.A cfg.A₁ cfg.C → Collinear ℝ {cfg.A, cfg.B, cfg.C, cfg.A₁} := by
+@@ -460,7 +460,7 @@
+ 
+ theorem Q₁_ne_A₂ : cfg.Q₁ ≠ cfg.A₂ := by
+   intro h
+-  have h₁ := cfg.sbtw_Q_A₁_Q₁
++  have h₁ := @sbtw_Q_A₁_Q₁ V Pt _ _ _ _ cfg
+   have h₁' : Sbtw ℝ cfg.Q cfg.A₁ cfg.A₂ := by
+     rwa [h] at h₁
+   have hA₂_1 : cfg.A₂ ∈ line[ℝ, cfg.A, cfg.A₁] := by
