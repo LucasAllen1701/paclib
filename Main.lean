@@ -326,6 +326,38 @@ unsafe def tacticsMain (args : List String) : IO UInt32 := do
     if c != 0 then IO.eprintln s!"tactics: {mod} exited with code {c}"; code := c
   return code
 
+def nameEvalUsage : String :=
+  "usage: lake exe paclib name-eval [--every M] [--from K] [--root LIB] --out FILE MODULE...\n\
+   \n\
+   Imports the modules and writes, for every M-th theorem of the library LIB (default Mathlib),\n\
+   its real name next to all the names the naming tool considers. Read by scripts/naming/rank.py."
+
+/-- The naming tool against real names; see `Paclib.Tactic.Naming.Eval`. -/
+unsafe def nameEvalMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut every := 40
+  let mut first := 0
+  let mut root := `Mathlib
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--every" :: n :: tl => every := max 1 (n.toNat?.getD every); rest := tl
+    | "--from" :: n :: tl => first := n.toNat?.getD first; rest := tl
+    | "--root" :: r :: tl => root := modName r; rest := tl
+    | m :: tl => mods := mods.push (modName m); rest := tl
+    | [] => break
+  let some outF := out | IO.eprintln nameEvalUsage; return 1
+  if mods.isEmpty then IO.eprintln nameEvalUsage; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let env ← importModules (mods.map ({ module := · })) {} (loadExts := true)
+  let (n, _) ← (Naming.dump root first every outF).run'.toIO
+    { fileName := "<name-eval>", fileMap := default, maxHeartbeats := 0 } { env }
+  IO.println s!"{n} theorems written to {outF}"
+  return 0
+
 /-- M4a: generalize statement families. `--job FILE` lists the families (written by
 `scripts/m4a/generalize.py`); the members' modules are imported; one JSON line per family. -/
 unsafe def generalizeMain (args : List String) : IO UInt32 := do
@@ -641,4 +673,5 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "same" :: rest => sameMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
+  | "name-eval" :: rest => nameEvalMain rest
   | _ => IO.eprintln usage; IO.eprintln ""; IO.eprintln compressUsage; return 1

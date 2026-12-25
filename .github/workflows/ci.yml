@@ -47,6 +47,10 @@ jobs:
         run: lake build LearnedSlice
       - name: Build paclib's own definitions and their links to Mathlib (D1)
         run: lake build Definitions
+      - name: The naming tool gives the expected names (docs/naming.md)
+        run: |
+          lake build Paclib.Tactic.Naming
+          lake env lean scripts/naming/Examples.lean
       - name: Build the learned tactic library (M1c)
         run: lake build LearnedTactics
       - name: Every proof rewritten with the learned tactics still compiles (M1c)

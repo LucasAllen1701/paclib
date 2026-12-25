@@ -16,5 +16,7 @@ import Paclib.Tactic.HForm
 import Paclib.Tactic.AU.Cross
 import Paclib.Tactic.AU.Runs
 import Paclib.Tactic.AU.Same
+import Paclib.Tactic.Naming
+import Paclib.Tactic.Naming.Eval
 
 /-! The tools of paclib, one file or folder per tool, as Mathlib keeps its tactics in `Mathlib/Tactic`. -/

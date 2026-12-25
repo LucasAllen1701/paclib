@@ -12,5 +12,6 @@ The tools live in `Paclib/Tactic/` (one file or folder per tool, as Mathlib keep
 * `Paclib.Tactic.IR.ToSyntax`: IR → Lean syntax, optionally with notation restored (M1a).
 * `Paclib.Tactic.IR.RoundTrip`: re-elaboration and kernel check.
 * `Paclib.Tactic.IR.NormalForm`: the `have`/`show` normal form (SPEC §5.3, M1a).
+* `Paclib.Tactic.Naming`: Mathlib-style names for statements (docs/naming.md).
 * `Paclib.Tactic.Extract`: per-file extraction with tactic leaves from the info tree.
 -/
