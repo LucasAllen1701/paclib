@@ -1,0 +1,1527 @@
+--- a/Analysis/MeasureTheory/Section_1_2_1.lean
++++ b/Analysis/MeasureTheory/Section_1_2_1.lean
+@@ -2,6 +2,7 @@
+ import Analysis.MeasureTheory.Section_1_2_0
+ import Analysis.Misc.«Real-EReal-ENNReal»
+ import Analysis.Misc.Combinatorics
++import PaclibA4.Basic.Real.Basic
+ 
+ /-!
+ # Introduction to Measure Theory, Section 1.2.1: Properties of Lebesgue outer measure
+@@ -541,116 +542,180 @@
+ noncomputable def diameter {d:ℕ} (B: Box d) : ℝ :=
+   sSup { r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x i - y i)^2) }
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_Ico : ∀ {d : ℕ} (B : Box d), (∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ y.ofLp i ∧ y.ofLp i < b) → ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ico a b → |(y - z).ofLp i| ≤ (Ico a b).length := by
++  intro d B hy_i'_3
++  have hz_i'_3 := hy_i'_3
++  intro y z i hy_i hz_i a b h_side
++  simp [BoundedInterval.length]
++  left
++  rw [abs_sub_le_iff]
++  constructor <;> linarith [(hy_i'_3 y i hy_i a b h_side).1, (hy_i'_3 y i hy_i a b h_side).2, (hz_i'_3 z i hz_i a b h_side).1, (hz_i'_3 z i hz_i a b h_side).2]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem and_ofLp_le_of_side_eq_Ioc : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioc a b → a < y.ofLp i ∧ y.ofLp i ≤ b := by
++  intro d B
++  intro y i hy_i a b h_side
++  simpa [BoundedInterval.toSet, h_side] using hy_i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem sqrt_sum_univ_sq_ofLp_sub_ofLp_le : ∀ {d : ℕ} (y z : EuclideanSpace' d), √(∑ i, (y.ofLp i - z.ofLp i) ^ 2) ≤ ∑ i, |y.ofLp i - z.ofLp i| := by
++  intro d
++  intro z w
++  calc (∑ i, (z i - w i) ^ 2).sqrt
++      = (∑ i, |(z i - w i)| ^ 2).sqrt := by
++          congr 1
++          congr 1
++          ext i
++          rw [sq_abs]
++    _ ≤ ∑ i, (|(z i - w i)| ^ 2).sqrt := by
++          apply Real.sqrt_sum_le_sum_sqrt
++          intro i
++          exact sq_nonneg _
++    _ = ∑ i, |(z i - w i)| := by
++          congr 1
++          ext i
++          rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_side : ∀ {d : ℕ} (B : Box d), (∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioo a b → |(y - z).ofLp i| ≤ (Ioo a b).length) → (∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Icc a b → |(y - z).ofLp i| ≤ (Icc a b).length) → (∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ico a b → |(y - z).ofLp i| ≤ (Ico a b).length) → (∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioc a b → |(y - z).ofLp i| ≤ (Ioc a b).length) → ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → |(y - z).ofLp i| ≤ (B.side i).length := by
++  intro d B s s_1 s_3 s_2
++  intro y z i hy_i hz_i
++  cases h_side : B.side i with
++  | Ioo a b =>
++      exact (s y z i hy_i hz_i a b h_side)
++  | Icc a b =>
++      exact (s_1 y z i hy_i hz_i a b h_side)
++  | Ioc a b =>
++      exact (s_2 y z i hy_i hz_i a b h_side)
++  | Ico a b =>
++      exact (s_3 y z i hy_i hz_i a b h_side)
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_Ioc : ∀ {d : ℕ} (B : Box d), (∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioc a b → a < y.ofLp i ∧ y.ofLp i ≤ b) → ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioc a b → |(y - z).ofLp i| ≤ (Ioc a b).length := by
++  intro d B hy_i'_2
++  have hz_i'_2 := hy_i'_2
++  intro y z i hy_i hz_i a b h_side
++  simp [BoundedInterval.length]
++  left
++  rw [abs_sub_le_iff]
++  constructor <;> linarith [(hy_i'_2 y i hy_i a b h_side).1, (hy_i'_2 y i hy_i a b h_side).2, (hz_i'_2 z i hz_i a b h_side).1, (hz_i'_2 z i hz_i a b h_side).2]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_coe_side_ofLp_of_mem : ∀ {d : ℕ} (B : Box d), ∀ y ∈ B.toSet, ∀ (i : Fin d), y.ofLp i ∈ (B.side i).toSet := by
++  intro d B
++  intro y hy
++  intro i
++  exact hy i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem bddAbove_setOf : ∀ {d : ℕ} (B : Box d), (∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ B.side i) → (∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (i : Fin d), |(y - z).ofLp i| ≤ (B.side i).length) → (∀ y ∈ B.toSet, ∀ (i : Fin d), y.ofLp i ∈ (B.side i).toSet) → (∀ (y z : EuclideanSpace' d), √(∑ i, (y.ofLp i - z.ofLp i) ^ OfNat.ofNat 2) ≤ ∑ i, |y.ofLp i - z.ofLp i|) → BddAbove {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat (OfNat.ofNat 2))} := by
++  intro d B coord_bound_1 hy_coord_1 sqrt_sum_le_1
++  have hz_coord_1 := hy_coord_1
++  use (∑ i : Fin d, |B.side i|ₗ)
++  intro r ⟨y, hy, z, hz, hr⟩
++  rw [hr]
++  calc √(∑ i, (y i - z i) ^ 2)
++      ≤ ∑ i, |(y i - z i)| := (sqrt_sum_le_1 y z)
++    _ = ∑ i, |(y - z) i| := by rfl
++    _ ≤ ∑ i, |B.side i|ₗ := by
++        apply Finset.sum_le_sum
++        intro i _
++        exact (coord_bound_1 y z (hy_coord_1 y hy) (hz_coord_1 z hz)) i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem and_ofLp_le_of_side_eq_Icc : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ y.ofLp i ∧ y.ofLp i ≤ b := by
++  intro d B
++  intro y i hy_i a b h_side
++  simpa [BoundedInterval.toSet, h_side] using hy_i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem and_ofLp_lt_of_side_eq_Ioo : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioo a b → a < y.ofLp i ∧ y.ofLp i < b := by
++  intro d B
++  intro y i hy_i a b h_side
++  simpa [BoundedInterval.toSet, h_side] using hy_i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_Icc : ∀ {d : ℕ} (B : Box d), (∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ y.ofLp i ∧ y.ofLp i ≤ b) → ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Icc a b → |(y - z).ofLp i| ≤ (Icc a b).length := by
++  intro d B hy_i'_1
++  have hz_i'_1 := hy_i'_1
++  intro y z i hy_i hz_i a b h_side
++  simp [BoundedInterval.length]
++  left
++  rw [abs_sub_le_iff]
++  constructor <;> linarith [(hy_i'_1 y i hy_i a b h_side).1, (hy_i'_1 y i hy_i a b h_side).2, (hz_i'_1 z i hz_i a b h_side).1, (hz_i'_1 z i hz_i a b h_side).2]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le : ∀ {d : ℕ} (B : Box d), (∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → |(y - z).ofLp i| ≤ (B.side i).length) → (∀ (z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (i : Fin d), y.ofLp i ∈ B.side i → |(y - z).ofLp i| ≤ (B.side i).length := by
++  intro d B s_4 hz_i_1
++  intro y z hz_coord i hy_i
++  exact (s_4 y z i hy_i (hz_i_1 z hz_coord i))
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_side_of_abs_ofLp_sub_le_length_side_of_mem_side_ofLp_of_mem_side_ofLp_of_mem_side_ofLp : ∀ {d : ℕ} (B : Box d), (∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (i : Fin d), y.ofLp i ∈ B.side i → |(y - z).ofLp i| ≤ (B.side i).length) → (∀ (y : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ B.side i) → ∀ (i : Fin d), y.ofLp i ∈ B.side i) → ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ B.side i) → (∀ (i : Fin d), z.ofLp i ∈ B.side i) → ∀ (i : Fin d), |(y - z).ofLp i| ≤ (B.side i).length := by
++  intro d B s_5 hy_i_1
++  intro y z hy_coord hz_coord
++  intro i
++  exact (s_5 y z hz_coord i (hy_i_1 y hy_coord i))
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem and_ofLp_lt_of_side_eq_Ico : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ y.ofLp i ∧ y.ofLp i < b := by
++  intro d B
++  intro y i hy_i a b h_side
++  simpa [BoundedInterval.toSet, h_side] using hy_i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem abs_ofLp_sub_le_length_Ioo : ∀ {d : ℕ} (B : Box d), (∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioo a b → a < y.ofLp i ∧ y.ofLp i < b) → ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ B.side i → z.ofLp i ∈ B.side i → ∀ (a b : ℝ), B.side i = Ioo a b → |(y - z).ofLp i| ≤ (Ioo a b).length := by
++  intro d B hy_i'
++  have hz_i' := hy_i'
++  intro y z i hy_i hz_i a b h_side
++  simp [BoundedInterval.length]
++  left
++  rw [abs_sub_le_iff]
++  constructor <;> linarith [(hy_i' y i hy_i a b h_side).1, (hy_i' y i hy_i a b h_side).2, (hz_i' z i hz_i a b h_side).1, (hz_i' z i hz_i a b h_side).2]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_side : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ B.side i) → ∀ (i : Fin d), y.ofLp i ∈ B.side i := by
++  intro d B
++  intro y hy_coord i
++  exact hy_coord i
++
+ /-- Diameter is always nonnegative -/
+ lemma diameter_nonneg {d:ℕ} (B: Box d) : 0 ≤ B.diameter := by
+-  have hy_coord_1 : ∀ y ∈ B.toSet, ∀ (i : Fin d), y.ofLp i ∈ (B.side i).toSet := by
+-    intro y hy
+-    intro i
+-    exact hy i
++  have hy_coord_1 : ∀ y ∈ B.toSet, ∀ (i : Fin d), y.ofLp i ∈ (B.side i).toSet := @mem_coe_side_ofLp_of_mem d B
+   have hz_coord_1 : ∀ z ∈ B.toSet, ∀ (i : Fin d), z.ofLp i ∈ (B.side i).toSet := by
+     intro z hz
+     intro i
+     exact hz i
+-  have hy_i_1 : ∀ (y : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i) := by
+-    intro y hy_coord i
+-    exact hy_coord i
++  have hy_i_1 : ∀ (y : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i) := @mem_side d B
+   have hz_i_1 : ∀ (z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i) := by
+     intro z hz_coord i
+     exact hz_coord i
+-  have hy_i' : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < y.ofLp i ∧ y.ofLp i < b := by
+-    intro y i hy_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hy_i
++  have hy_i' : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < y.ofLp i ∧ y.ofLp i < b := @and_ofLp_lt_of_side_eq_Ioo d B
+   have hz_i' : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < z.ofLp i ∧ z.ofLp i < b := by
+     intro z i hz_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hz_i
+-  have s : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → |(y - z).ofLp i| ≤ (Ioo a b).length := by
+-    intro y z i hy_i hz_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hy_i' y i hy_i a b h_side).1, (hy_i' y i hy_i a b h_side).2, (hz_i' z i hz_i a b h_side).1, (hz_i' z i hz_i a b h_side).2]
+-  have hy_i'_1 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ y.ofLp i ∧ y.ofLp i ≤ b := by
+-    intro y i hy_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hy_i
++  have s : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → |(y - z).ofLp i| ≤ (Ioo a b).length := @abs_ofLp_sub_le_length_Ioo d B hy_i'
++  have hy_i'_1 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ y.ofLp i ∧ y.ofLp i ≤ b := @and_ofLp_le_of_side_eq_Icc d B
+   have hz_i'_1 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ z.ofLp i ∧ z.ofLp i ≤ b := by
+     intro z i hz_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hz_i
+-  have s_1 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → |(y - z).ofLp i| ≤ (Icc a b).length := by
+-    intro y z i hy_i hz_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hy_i'_1 y i hy_i a b h_side).1, (hy_i'_1 y i hy_i a b h_side).2, (hz_i'_1 z i hz_i a b h_side).1, (hz_i'_1 z i hz_i a b h_side).2]
+-  have hy_i'_2 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < y.ofLp i ∧ y.ofLp i ≤ b := by
+-    intro y i hy_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hy_i
++  have s_1 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → |(y - z).ofLp i| ≤ (Icc a b).length := @abs_ofLp_sub_le_length_Icc d B hy_i'_1
++  have hy_i'_2 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < y.ofLp i ∧ y.ofLp i ≤ b := @and_ofLp_le_of_side_eq_Ioc d B
+   have hz_i'_2 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < z.ofLp i ∧ z.ofLp i ≤ b := by
+     intro z i hz_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hz_i
+-  have s_2 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → |(y - z).ofLp i| ≤ (Ioc a b).length := by
+-    intro y z i hy_i hz_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hy_i'_2 y i hy_i a b h_side).1, (hy_i'_2 y i hy_i a b h_side).2, (hz_i'_2 z i hz_i a b h_side).1, (hz_i'_2 z i hz_i a b h_side).2]
+-  have hy_i'_3 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ y.ofLp i ∧ y.ofLp i < b := by
+-    intro y i hy_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hy_i
++  have s_2 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → |(y - z).ofLp i| ≤ (Ioc a b).length := @abs_ofLp_sub_le_length_Ioc d B hy_i'_2
++  have hy_i'_3 : ∀ (y : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ y.ofLp i ∧ y.ofLp i < b := @and_ofLp_lt_of_side_eq_Ico d B
+   have hz_i'_3 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ z.ofLp i ∧ z.ofLp i < b := by
+     intro z i hz_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hz_i
+-  have s_3 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → |(y - z).ofLp i| ≤ (Ico a b).length := by
+-    intro y z i hy_i hz_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hy_i'_3 y i hy_i a b h_side).1, (hy_i'_3 y i hy_i a b h_side).2, (hz_i'_3 z i hz_i a b h_side).1, (hz_i'_3 z i hz_i a b h_side).2]
+-  have s_4 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → |(y - z).ofLp i| ≤ (B.side i).length := by
+-    intro y z i hy_i hz_i
+-    cases h_side : B.side i with
+-    | Ioo a b =>
+-        exact (s y z i hy_i hz_i a b h_side)
+-    | Icc a b =>
+-        exact (s_1 y z i hy_i hz_i a b h_side)
+-    | Ioc a b =>
+-        exact (s_2 y z i hy_i hz_i a b h_side)
+-    | Ico a b =>
+-        exact (s_3 y z i hy_i hz_i a b h_side)
+-  have s_5 : ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i) → |(y - z).ofLp i| ≤ (B.side i).length := by
+-    intro y z hz_coord i hy_i
+-    exact (s_4 y z i hy_i (hz_i_1 z hz_coord i))
+-  have coord_bound_1 : ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i)) → (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), |(y - z).ofLp i| ≤ (B.side i).length := by
+-    intro y z hy_coord hz_coord
+-    intro i
+-    exact (s_5 y z hz_coord i (hy_i_1 y hy_coord i))
+-  have sqrt_sum_le_1 : ∀ (y z : EuclideanSpace' d), √(∑ i, (y.ofLp i - z.ofLp i) ^ 2) ≤ ∑ i, |y.ofLp i - z.ofLp i| := by
+-    intro y z
+-    calc (∑ i, (y i - z i) ^ 2).sqrt
+-        = (∑ i, |(y i - z i)| ^ 2).sqrt := by
+-            congr 1
+-            congr 1
+-            ext i
+-            rw [sq_abs]
+-      _ ≤ ∑ i, (|(y i - z i)| ^ 2).sqrt := by
+-            -- Apply sqrt subadditivity lemma
+-            apply Real.sqrt_sum_le_sum_sqrt
+-            intro i
+-            exact sq_nonneg _
+-      _ = ∑ i, |(y i - z i)| := by
+-            congr 1
+-            ext i
+-            rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
+-  have s_6 : BddAbove {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat 2)} := by
+-    use (∑ i : Fin d, |B.side i|ₗ)
+-    intro r ⟨y, hy, z, hz, hr⟩
+-    rw [hr]
+-    calc √(∑ i, (y i - z i) ^ 2)
+-        ≤ ∑ i, |(y i - z i)| := (sqrt_sum_le_1 y z)
+-      _ = ∑ i, |(y - z) i| := by rfl
+-      _ ≤ ∑ i, |B.side i|ₗ := by
+-          apply Finset.sum_le_sum
+-          intro i _
+-          exact (coord_bound_1 y z (hy_coord_1 y hy) (hz_coord_1 z hz)) i
++  have s_3 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → |(y - z).ofLp i| ≤ (Ico a b).length := @abs_ofLp_sub_le_length_Ico d B hy_i'_3
++  have s_4 : ∀ (y z : EuclideanSpace' d) (i : Fin d), y.ofLp i ∈ ↑(B.side i) → z.ofLp i ∈ ↑(B.side i) → |(y - z).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le_length_side d B s s_1 s_3 s_2
++  have s_5 : ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i) → |(y - z).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le d B s_4 hz_i_1
++  have coord_bound_1 : ∀ (y z : EuclideanSpace' d), (∀ (i : Fin d), y.ofLp i ∈ ↑(B.side i)) → (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), |(y - z).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le_length_side_of_abs_ofLp_sub_le_length_side_of_mem_side_ofLp_of_mem_side_ofLp_of_mem_side_ofLp d B s_5 hy_i_1
++  have sqrt_sum_le_1 : ∀ (y z : EuclideanSpace' d), √(∑ i, (y.ofLp i - z.ofLp i) ^ 2) ≤ ∑ i, |y.ofLp i - z.ofLp i| := @sqrt_sum_univ_sq_ofLp_sub_ofLp_le d
++  have s_6 : BddAbove {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat 2)} := @bddAbove_setOf d B coord_bound_1 hy_coord_1 sqrt_sum_le_1
+   have s_7 : ∀ x ∈ B.toSet, OfNat.ofNat 0 ∈ {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat 2)} := by
+     intro x hx
+     use x, hx, x, hx
+@@ -692,113 +757,40 @@
+ lemma dist_le_diameter {d:ℕ} (B: Box d) {x y: EuclideanSpace' d}
+     (hx: x ∈ B.toSet) (hy: y ∈ B.toSet) :
+     √(∑ i, (x i - y i)^2) ≤ B.diameter := by
+-  have hz_coord_1 : ∀ z ∈ B.toSet, ∀ (i : Fin d), z.ofLp i ∈ (B.side i).toSet := by
+-    intro z hz
+-    intro i
+-    exact hz i
++  have hz_coord_1 : ∀ z ∈ B.toSet, ∀ (i : Fin d), z.ofLp i ∈ (B.side i).toSet := @mem_coe_side_ofLp_of_mem d B
+   have hw_coord_1 : ∀ w ∈ B.toSet, ∀ (i : Fin d), w.ofLp i ∈ (B.side i).toSet := by
+     intro w hw
+     intro i
+     exact hw i
+-  have hz_i_1 : ∀ (z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i) := by
+-    intro z hz_coord i
+-    exact hz_coord i
++  have hz_i_1 : ∀ (z : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i) := @mem_side d B
+   have hw_i_1 : ∀ (w : EuclideanSpace' d), (∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i) := by
+     intro w hw_coord i
+     exact hw_coord i
+-  have hz_i' : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < z.ofLp i ∧ z.ofLp i < b := by
+-    intro z i hz_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hz_i
++  have hz_i' : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < z.ofLp i ∧ z.ofLp i < b := @and_ofLp_lt_of_side_eq_Ioo d B
+   have hw_i' : ∀ (w : EuclideanSpace' d) (i : Fin d), w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → a < w.ofLp i ∧ w.ofLp i < b := by
+     intro w i hw_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hw_i
+-  have s : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → |(z - w).ofLp i| ≤ (Ioo a b).length := by
+-    intro z w i hz_i hw_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hz_i' z i hz_i a b h_side).1, (hz_i' z i hz_i a b h_side).2, (hw_i' w i hw_i a b h_side).1, (hw_i' w i hw_i a b h_side).2]
+-  have hz_i'_1 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ z.ofLp i ∧ z.ofLp i ≤ b := by
+-    intro z i hz_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hz_i
++  have s : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioo a b → |(z - w).ofLp i| ≤ (Ioo a b).length := @abs_ofLp_sub_le_length_Ioo d B hz_i'
++  have hz_i'_1 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ z.ofLp i ∧ z.ofLp i ≤ b := @and_ofLp_le_of_side_eq_Icc d B
+   have hw_i'_1 : ∀ (w : EuclideanSpace' d) (i : Fin d), w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → a ≤ w.ofLp i ∧ w.ofLp i ≤ b := by
+     intro w i hw_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hw_i
+-  have s_1 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → |(z - w).ofLp i| ≤ (Icc a b).length := by
+-    intro z w i hz_i hw_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hz_i'_1 z i hz_i a b h_side).1, (hz_i'_1 z i hz_i a b h_side).2, (hw_i'_1 w i hw_i a b h_side).1, (hw_i'_1 w i hw_i a b h_side).2]
+-  have hz_i'_2 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < z.ofLp i ∧ z.ofLp i ≤ b := by
+-    intro z i hz_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hz_i
++  have s_1 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Icc a b → |(z - w).ofLp i| ≤ (Icc a b).length := @abs_ofLp_sub_le_length_Icc d B hz_i'_1
++  have hz_i'_2 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < z.ofLp i ∧ z.ofLp i ≤ b := @and_ofLp_le_of_side_eq_Ioc d B
+   have hw_i'_2 : ∀ (w : EuclideanSpace' d) (i : Fin d), w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → a < w.ofLp i ∧ w.ofLp i ≤ b := by
+     intro w i hw_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hw_i
+-  have s_2 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → |(z - w).ofLp i| ≤ (Ioc a b).length := by
+-    intro z w i hz_i hw_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hz_i'_2 z i hz_i a b h_side).1, (hz_i'_2 z i hz_i a b h_side).2, (hw_i'_2 w i hw_i a b h_side).1, (hw_i'_2 w i hw_i a b h_side).2]
+-  have hz_i'_3 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ z.ofLp i ∧ z.ofLp i < b := by
+-    intro z i hz_i a b h_side
+-    simpa [BoundedInterval.toSet, h_side] using hz_i
++  have s_2 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ioc a b → |(z - w).ofLp i| ≤ (Ioc a b).length := @abs_ofLp_sub_le_length_Ioc d B hz_i'_2
++  have hz_i'_3 : ∀ (z : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ z.ofLp i ∧ z.ofLp i < b := @and_ofLp_lt_of_side_eq_Ico d B
+   have hw_i'_3 : ∀ (w : EuclideanSpace' d) (i : Fin d), w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → a ≤ w.ofLp i ∧ w.ofLp i < b := by
+     intro w i hw_i a b h_side
+     simpa [BoundedInterval.toSet, h_side] using hw_i
+-  have s_3 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → |(z - w).ofLp i| ≤ (Ico a b).length := by
+-    intro z w i hz_i hw_i a b h_side
+-    simp [BoundedInterval.length]
+-    left
+-    rw [abs_sub_le_iff]
+-    constructor <;> linarith [(hz_i'_3 z i hz_i a b h_side).1, (hz_i'_3 z i hz_i a b h_side).2, (hw_i'_3 w i hw_i a b h_side).1, (hw_i'_3 w i hw_i a b h_side).2]
+-  have s_4 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → |(z - w).ofLp i| ≤ (B.side i).length := by
+-    intro z w i hz_i hw_i
+-    cases h_side : B.side i with
+-    | Ioo a b =>
+-        exact (s z w i hz_i hw_i a b h_side)
+-    | Icc a b =>
+-        exact (s_1 z w i hz_i hw_i a b h_side)
+-    | Ioc a b =>
+-        exact (s_2 z w i hz_i hw_i a b h_side)
+-    | Ico a b =>
+-        exact (s_3 z w i hz_i hw_i a b h_side)
+-  have s_5 : ∀ (z w : EuclideanSpace' d), (∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i) → |(z - w).ofLp i| ≤ (B.side i).length := by
+-    intro z w hw_coord i hz_i
+-    exact (s_4 z w i hz_i (hw_i_1 w hw_coord i))
+-  have coord_bound_1 : ∀ (z w : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → (∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), |(z - w).ofLp i| ≤ (B.side i).length := by
+-    intro z w hz_coord hw_coord
+-    intro i
+-    exact (s_5 z w hw_coord i (hz_i_1 z hz_coord i))
+-  have sqrt_sum_le_1 : ∀ (z w : EuclideanSpace' d), √(∑ i, (z.ofLp i - w.ofLp i) ^ 2) ≤ ∑ i, |z.ofLp i - w.ofLp i| := by
+-    intro z w
+-    calc (∑ i, (z i - w i) ^ 2).sqrt
+-        = (∑ i, |(z i - w i)| ^ 2).sqrt := by
+-            congr 1
+-            congr 1
+-            ext i
+-            rw [sq_abs]
+-      _ ≤ ∑ i, (|(z i - w i)| ^ 2).sqrt := by
+-            apply Real.sqrt_sum_le_sum_sqrt
+-            intro i
+-            exact sq_nonneg _
+-      _ = ∑ i, |(z i - w i)| := by
+-            congr 1
+-            ext i
+-            rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (abs_nonneg _)]
+-  have s_6 : BddAbove {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat 2)} := by
+-    use (∑ i : Fin d, |B.side i|ₗ)
+-    intro r ⟨z, hz, w, hw, hr⟩
+-    rw [hr]
+-    calc √(∑ i, (z i - w i) ^ 2)
+-        ≤ ∑ i, |(z i - w i)| := (sqrt_sum_le_1 z w)
+-      _ = ∑ i, |(z - w) i| := by rfl
+-      _ ≤ ∑ i, |B.side i|ₗ := by
+-          apply Finset.sum_le_sum
+-          intro i _
+-          exact (coord_bound_1 z w (hz_coord_1 z hz) (hw_coord_1 w hw)) i
++  have s_3 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → ∀ (a b : ℝ), B.side i = Ico a b → |(z - w).ofLp i| ≤ (Ico a b).length := @abs_ofLp_sub_le_length_Ico d B hz_i'_3
++  have s_4 : ∀ (z w : EuclideanSpace' d) (i : Fin d), z.ofLp i ∈ ↑(B.side i) → w.ofLp i ∈ ↑(B.side i) → |(z - w).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le_length_side d B s s_1 s_3 s_2
++  have s_5 : ∀ (z w : EuclideanSpace' d), (∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i) → |(z - w).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le d B s_4 hw_i_1
++  have coord_bound_1 : ∀ (z w : EuclideanSpace' d), (∀ (i : Fin d), z.ofLp i ∈ ↑(B.side i)) → (∀ (i : Fin d), w.ofLp i ∈ ↑(B.side i)) → ∀ (i : Fin d), |(z - w).ofLp i| ≤ (B.side i).length := @abs_ofLp_sub_le_length_side_of_abs_ofLp_sub_le_length_side_of_mem_side_ofLp_of_mem_side_ofLp_of_mem_side_ofLp d B s_5 hz_i_1
++  have sqrt_sum_le_1 : ∀ (z w : EuclideanSpace' d), √(∑ i, (z.ofLp i - w.ofLp i) ^ 2) ≤ ∑ i, |z.ofLp i - w.ofLp i| := @sqrt_sum_univ_sq_ofLp_sub_ofLp_le d
++  have s_6 : BddAbove {r | ∃ x ∈ B.toSet, ∃ y ∈ B.toSet, r = √(∑ i, (x.ofLp i - y.ofLp i) ^ OfNat.ofNat 2)} := @bddAbove_setOf d B coord_bound_1 hz_coord_1 sqrt_sum_le_1
+   show √(∑ i, (x.ofLp i - y.ofLp i) ^ 2) ≤ B.diameter
+   show √(∑ i, (x.ofLp i - y.ofLp i) ^ 2) ≤ B.diameter
+   unfold diameter
+@@ -844,7 +836,7 @@
+       exact ht
+     -- Open: use points close to endpoints
+     set δ := ((b - a) - t) / 2 with hδ_def
+-    have h_δ_pos : 0 < δ := by linarith
++    have h_δ_pos : 0 < δ := @_root_.Paclib.lt_sub_imp_eq_sub_sub_div_two_imp_pos t a b h_t_lt hδ_def
+     have hx_mem : a + δ / 2 ∈ Set.Ioo a b := Set.mem_Ioo.mpr ⟨by linarith, by linarith⟩
+     have hy_mem : b - δ / 2 ∈ Set.Ioo a b := Set.mem_Ioo.mpr ⟨by linarith, by linarith⟩
+     refine ⟨a + δ / 2, hx_mem, b - δ / 2, hy_mem, ?_⟩
+@@ -863,7 +855,7 @@
+       exact ht
+     -- Left open, right closed: use point close to a and b
+     set δ := ((b - a) - t) / 2 with hδ_def
+-    have h_δ_pos : 0 < δ := by linarith
++    have h_δ_pos : 0 < δ := @_root_.Paclib.lt_sub_imp_eq_sub_sub_div_two_imp_pos t a b h_t_lt hδ_def
+     have hx_mem : a + δ / 2 ∈ Set.Ioc a b := Set.mem_Ioc.mpr ⟨by linarith, by linarith⟩
+     have hy_mem : b ∈ Set.Ioc a b := Set.mem_Ioc.mpr ⟨h_ab, le_refl b⟩
+     refine ⟨a + δ / 2, hx_mem, b, hy_mem, ?_⟩
+@@ -882,13 +874,19 @@
+       exact ht
+     -- Left closed, right open: use a and point close to b
+     set δ := ((b - a) - t) / 2 with hδ_def
+-    have h_δ_pos : 0 < δ := by linarith
++    have h_δ_pos : 0 < δ := @_root_.Paclib.lt_sub_imp_eq_sub_sub_div_two_imp_pos t a b h_t_lt hδ_def
+     have hx_mem : a ∈ Set.Ico a b := Set.mem_Ico.mpr ⟨le_refl a, h_ab⟩
+     have hy_mem : b - δ / 2 ∈ Set.Ico a b := Set.mem_Ico.mpr ⟨by linarith, by linarith⟩
+     refine ⟨a, hx_mem, b - δ / 2, hy_mem, ?_⟩
+     have h_diff : (b - δ / 2) - a = (b - a) - δ / 2 := by ring
+     rw [abs_sub_comm, abs_of_pos (by linarith : 0 < (b - δ / 2) - a), h_diff]
+     linarith
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Set.Nonempty.coe_side : ∀ {d : ℕ} (B : Box d), B.toSet.Nonempty → ∀ (i : Fin d), (B.side i).toSet.Nonempty := by
++  intro d B h
++  intro i; obtain ⟨x, hx⟩ := h
++  exact ⟨x i, hx i⟩
+ 
+ /-- The diameter of a nonempty box equals the diagonal length √(∑ |side i|ₗ²).
+     This is the key fact: the supremum of pairwise distances equals the diagonal.
+@@ -912,8 +910,8 @@
+     apply Finset.sum_le_sum
+     intro i _
+     -- |x i - y i|² ≤ |B.side i|ₗ²
+-    have hx_i : x i ∈ (B.side i).toSet := hx i
+-    have hy_i : y i ∈ (B.side i).toSet := hy i
++    have hx_i : x i ∈ (B.side i).toSet := @mem_coe_side_of_mem d B x i hx
++    have hy_i : y i ∈ (B.side i).toSet := @mem_coe_side_of_mem d B y i hy
+     have coord_bound : |x i - y i| ≤ |B.side i|ₗ := by
+       cases h_side : B.side i <;>
+           simp [BoundedInterval.toSet, h_side] at hx_i hy_i <;>
+@@ -957,9 +955,7 @@
+       · -- c ≥ 0 case: we need to construct points with large distance
+         -- Strategy: use exists_points_with_diff for positive-length coordinates
+         -- Each interval is nonempty (from h: B.toSet.Nonempty)
+-        have h_interval_nonempty : ∀ i, (B.side i).toSet.Nonempty := by
+-          intro i; obtain ⟨x, hx⟩ := h
+-          exact ⟨x i, hx i⟩
++        have h_interval_nonempty : ∀ i, (B.side i).toSet.Nonempty := @_root_.Box.Set.Nonempty.coe_side d B h
+         -- We'll construct points coordinate-wise with ≥ for all and > for positive-length
+         let ratio := c / √(∑ i, |B.side i|ₗ^2)
+         have h_ratio_lt_one : ratio < 1 := by
+@@ -1089,8 +1085,7 @@
+       exact s
+     · -- The distance from x to y is in the set
+       exact s_1
+-  have h_le_diam : √(∑ i, (x i - y i)^2) ≤ B.diameter :=
+-    dist_le_diameter B hx_box hy_box
++  have h_le_diam : √(∑ i, (x i - y i)^2) ≤ B.diameter := @dist_le_diameter d B x y hx_box hy_box
+   have h_eq : dist x y = √(∑ i, (x i - y i)^2) := by
+     simp only [EuclideanSpace.dist_eq]
+     congr 1
+@@ -1110,7 +1105,7 @@
+     (h : B.diameter < set_dist E F) :
+     ¬((B.toSet ∩ E).Nonempty ∧ (B.toSet ∩ F).Nonempty) := by
+   intro ⟨hE, hF⟩
+-  have := diameter_ge_dist_of_intersects B E F hE hF
++  have := @diameter_ge_dist_of_intersects d B E F hE hF
+   show False
+   show False
+   linarith
+@@ -1312,6 +1307,12 @@
+ noncomputable def subdivide_iter {d:ℕ} (B: Box d) : ℕ → Finset (Box d)
+   | 0 => {B}
+   | k+1 => (subdivide_iter B k).biUnion Box.subdivide
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem eq_of_mem_coe_subdivide_iter_zero : ∀ {d : ℕ} (B : Box d) ⦃B₂ : Box d⦄, B₂ ∈ ↑(B.subdivide_iter 0) → B₂ = B := by
++  intro d B B₁ hB₁
++  simpa [subdivide_iter] using hB₁
++
+ 
+ lemma subdivide_iter_zero {d:ℕ} (B: Box d) : subdivide_iter B 0 = {B} := rfl
+ 
+@@ -1371,6 +1372,12 @@
+   | succ k ih =>
+     exact (s_3 k B' hB')
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem exists_of_mem_subdivide_iter_add_one : ∀ {d : ℕ} (B : Box d) (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := by
++  intro d B
++  intro k B' hB'
++  simpa only [subdivide_iter_succ, Finset.mem_biUnion] using hB'
++
+ /-- All boxes in {name}`Box.subdivide_iter` have the same side lengths at each coordinate -/
+ lemma subdivide_iter_side_length {d:ℕ} (B : Box d) (k : ℕ) (B' : Box d)
+     (hB' : B' ∈ subdivide_iter B k) (i : Fin d) :
+@@ -1381,9 +1388,7 @@
+   have s : ∀ B' ∈ B.subdivide_iter 0, (B'.side i).length = (B.side i).length / 2 ^ 0 := by
+     intro B' hB'
+     simp [(hB''_1 B' hB')]
+-  have hB''_2 : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := by
+-    intro k B' hB'
+-    simpa only [subdivide_iter_succ, Finset.mem_biUnion] using hB'
++  have hB''_2 : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := @exists_of_mem_subdivide_iter_add_one d B
+   have h1_1 : ∀ (k : ℕ), (∀ B' ∈ B.subdivide_iter k, (B'.side i).length = (B.side i).length / 2 ^ k) → ∀ B'' ∈ B.subdivide_iter k, (B''.side i).length = (B.side i).length / 2 ^ k := by
+     intro k ih B'' hB''
+     exact ih B'' hB''
+@@ -1428,9 +1433,7 @@
+   -- The midpoint of B is in all sub-boxes
+   use .toLp 2 (fun i => (B.side i).midpoint)
+   intro i
+-  have h_side_nonempty : (B.side i).toSet.Nonempty := by
+-    obtain ⟨x, hx⟩ := hB
+-    exact ⟨x i, hx i⟩
++  have h_side_nonempty : (B.side i).toSet.Nonempty := @side_nonempty_of_nonempty d B hB i
+   simp only
+   split_ifs with h
+   · exact BoundedInterval.midpoint_mem_bisect_snd (B.side i) h_side_nonempty
+@@ -1444,9 +1447,7 @@
+     intro B' hB'
+     rw [hB']
+     exact hB
+-  have hB'' : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := by
+-    intro k B' hB'
+-    simpa only [subdivide_iter_succ, Finset.mem_biUnion] using hB'
++  have hB'' : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := @exists_of_mem_subdivide_iter_add_one d B
+   have s_1 : ∀ (k : ℕ), (∀ B' ∈ B.subdivide_iter k, B'.toSet.Nonempty) → ∀ (B' B'' : Box d), B'' ∈ B.subdivide_iter k → B' ∈ B''.subdivide → B'.toSet.Nonempty := by
+     intro k ih B' B'' hB''_mem hB'_sub
+     exact subdivide_one_step_nonempty B'' (ih B'' hB''_mem) B' hB'_sub
+@@ -1491,14 +1492,14 @@
+         by_cases h_nondeg : (B''.side i).a ≤ (B''.side i).b
+         · -- Non-degenerate: use midpoint_eq_a_add_half_length
+           rw [BoundedInterval.midpoint_eq_a_add_half_length _ h_nondeg, hj''_eq, h_B''_len]
+-          have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := by ring
++          have h2k : (2 : ℝ) ^ (k + 1) = 2 * 2 ^ k := @_root_.Paclib.two_pow_add_one k
+           rw [h2k]
+-          have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity
++          have h2k_ne : (2 : ℝ) ^ k ≠ 0 := @_root_.Paclib.two_pow_ne_zero k
+           field_simp [h2k_ne]
+           push_cast; ring
+         · -- Degenerate case: impossible for nonempty boxes (all sides have a ≤ b)
+           -- B'' is nonempty since B is nonempty
+-          have hB''_nonempty : B''.toSet.Nonempty := subdivide_iter_nonempty B hB k B'' hB''
++          have hB''_nonempty : B''.toSet.Nonempty := @subdivide_iter_nonempty d B hB k B'' hB''
+           -- Therefore (B''.side i) is nonempty
+           have h_side_nonempty : (B''.side i).toSet.Nonempty :=
+             Box.side_nonempty_of_nonempty B'' hB''_nonempty i
+@@ -1517,6 +1518,60 @@
+         have h2k_ne : (2 : ℝ) ^ k ≠ 0 := by positivity
+         field_simp [h2k_ne]
+         push_cast; ring
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem length_side_of_mem_coe_subdivide_iter_add_one : ∀ {d : ℕ} (B : Box d) ⦃B₂ : Box d⦄ (i : Fin d) (k' : ℕ), B₂ ∈ ↑(B.subdivide_iter (k' + 1)) → (B₂.side i).length = (B.side i).length / 2 ^ (k' + 1) := by
++  intro d B B₁ i k' hB₁
++  exact subdivide_iter_side_length B (k'+1) B₁ hB₁ i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem a_fst_bisect_side : ∀ {d : ℕ} ⦃B₂ : Box d⦄ (i : Fin d), (B₂.side i).bisect.1.a = (B₂.side i).a := by
++  intro d B₁ i
++  exact BoundedInterval.bisect_fst_a (B₁.side i)
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem length_side : ∀ {d : ℕ} (B : Box d) ⦃B₂ : Box d⦄ (i : Fin d) (k' : ℕ), (B₂.side i).length = (B.side i).length / 2 ^ (k' + 1) → (B.side i).length = 0 → (B₂.side i).length = 0 := by
++  intro d B B₁ i k' h_len₁ hL
++  rw [h_len₁, hL]; simp
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem a_side : ∀ {d : ℕ} (B : Box d) ⦃B₂ : Box d⦄ (i : Fin d) (k' j₂ : ℕ), (B₂.side i).a = (B.side i).a + ↑j₂ * ((B.side i).length / 2 ^ (k' + 1)) → (B.side i).length = 0 → (B₂.side i).a = (B.side i).a := by
++  intro d B B₁ i k' j₁ hj₁ hL
++  rw [hj₁, hL]; simp
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem length_side_div_two_pow_add_one_ne_zero : ∀ {d : ℕ} (B : Box d) (i : Fin d) (k' : ℕ), ¬(B.side i).length = 0 → (B.side i).length / 2 ^ (k' + 1) ≠ 0 := by
++  intro d B i k' hL
++  positivity
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem length_side_pos : ∀ {d : ℕ} (B : Box d) (i : Fin d), ¬(B.side i).length = 0 → 0 < (B.side i).length := by
++  intro d B i hL
++  exact lt_of_le_of_ne (BoundedInterval.length_nonneg _) (Ne.symm hL)
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Set.Nonempty.trans : ∀ {d : ℕ} (B : Box d) ⦃B₂ : Box d⦄ (k' : ℕ), B.toSet.Nonempty → B₂ ∈ SetLike.coe (B.subdivide_iter (k' + OfNat.ofNat 1)) → B₂.toSet.Nonempty := by
++  intro d B B₁ k' hB hB₁
++  exact subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem a_snd_bisect_side : ∀ {d : ℕ} ⦃B₁ : Box d⦄ (i : Fin d), (B₁.side i).bisect.2.a = (B₁.side i).midpoint := by
++  intro d B₂ i
++  exact BoundedInterval.bisect_snd_a (B₂.side i)
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem midpoint_side : ∀ {d : ℕ} ⦃B₁ : Box d⦄ (i : Fin d), (B₁.side i).a ≤ (B₁.side i).b → (B₁.side i).midpoint = (B₁.side i).a + (B₁.side i).length / 2 := by
++  intro d B₂ i h_order2
++  exact BoundedInterval.midpoint_eq_a_add_half_length (B₂.side i) h_order2
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem b_side : ∀ {d : ℕ} ⦃B₂ : Box d⦄ (i : Fin d), B₂.toSet.Nonempty → (B₂.side i).length = OfNat.ofNat 0 → (B₂.side i).b = (B₂.side i).a := by
++  intro d B₂ i hB2_nonempty h2len
++  have h_side_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
++  have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
++  unfold BoundedInterval.length at h2len
++  simp only [max_eq_right_iff] at h2len
++  linarith
+ 
+ /-- Volume is preserved through iterative subdivision -/
+ lemma volume_subdivide_iter {d:ℕ} (B: Box d) (hB : B.toSet.Nonempty) (k: ℕ) :
+@@ -1556,8 +1611,8 @@
+       match k with
+       | 0 =>
+         -- subdivide_iter B 0 = {B}, so B₁ = B and B₂ = B
+-        have hB₁' : B₁ = B := by simpa [subdivide_iter] using hB₁
+-        have hB₂' : B₂ = B := by simpa [subdivide_iter] using hB₂
++        have hB₁' : B₁ = B := @eq_of_mem_coe_subdivide_iter_zero d B B₁ hB₁
++        have hB₂' : B₂ = B := @eq_of_mem_coe_subdivide_iter_zero d B B₂ hB₂
+         simp [hB₁', hB₂']
+       | k'+1 =>
+       -- Get Icc structure for both sides
+@@ -1567,8 +1622,8 @@
+       obtain ⟨j₁, _, hj₁⟩ := subdivide_iter_side_grid B hB (k'+1) B₁ hB₁ i
+       obtain ⟨j₂, _, hj₂⟩ := subdivide_iter_side_grid B hB (k'+1) B₂ hB₂ i
+       -- Both have the same length
+-      have h_len₁ := subdivide_iter_side_length B (k'+1) B₁ hB₁ i
+-      have h_len₂ := subdivide_iter_side_length B (k'+1) B₂ hB₂ i
++      have h_len₁ := @length_side_of_mem_coe_subdivide_iter_add_one d B B₁ i k' hB₁
++      have h_len₂ := @length_side_of_mem_coe_subdivide_iter_add_one d B B₂ i k' hB₂
+       have h_same_len : |B₁.side i|ₗ = |B₂.side i|ₗ := by rw [h_len₁, h_len₂]
+       -- Case analysis on c₁ i and c₂ i
+       cases hc₁ : c₁ i <;> cases hc₂ : c₂ i <;> simp only [hc₁, hc₂, ite_true] at h_side_eq
+@@ -1584,38 +1639,27 @@
+         · -- Degenerate case: all sides at dimension i are singletons
+           -- When length = 0 for nonempty box, a = b (singleton)
+           -- All subdivisions have same singleton side
+-          have h1a : (B₁.side i).a = (B.side i).a := by rw [hj₁, hL]; simp
+-          have h2a : (B₂.side i).a = (B.side i).a := by rw [hj₂, hL]; simp
+-          have h1len : |B₁.side i|ₗ = 0 := by rw [h_len₁, hL]; simp
+-          have h2len : |B₂.side i|ₗ = 0 := by rw [h_len₂, hL]; simp
++          have h1a : (B₁.side i).a = (B.side i).a := @a_side d B B₁ i k' j₁ hj₁ hL
++          have h2a : (B₂.side i).a = (B.side i).a := @a_side d B B₂ i k' j₂ hj₂ hL
++          have h1len : |B₁.side i|ₗ = 0 := @length_side d B B₁ i k' h_len₁ hL
++          have h2len : |B₂.side i|ₗ = 0 := @length_side d B B₂ i k' h_len₂ hL
+           -- For nonempty Icc intervals with length 0: a = b
+-          have hB1_nonempty : B₁.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
+-          have hB2_nonempty : B₂.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₂ hB₂
+-          have h1b : (B₁.side i).b = (B₁.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₁ hB1_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            -- For Icc a b, length 0 with a ≤ b means a = b
+-            unfold BoundedInterval.length at h1len
+-            simp only [max_eq_right_iff] at h1len
+-            linarith
+-          have h2b : (B₂.side i).b = (B₂.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h2len
+-            simp only [max_eq_right_iff] at h2len
+-            linarith
++          have hB1_nonempty : B₁.toSet.Nonempty := @_root_.Box.Set.Nonempty.trans d B B₁ k' hB hB₁
++          have hB2_nonempty : B₂.toSet.Nonempty := @_root_.Box.Set.Nonempty.trans d B B₂ k' hB hB₂
++          have h1b : (B₁.side i).b = (B₁.side i).a := @b_side d B₁ i hB1_nonempty h1len
++          have h2b : (B₂.side i).b = (B₂.side i).a := @b_side d B₂ i hB2_nonempty h2len
+           -- Both Icc intervals have same a and b, so they're equal
+           simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢
+           simp [h1a, h2a, h1b, h2b]
+         · -- Non-degenerate case: derive parity contradiction
+           -- From h_side_eq: bisect.fst of B₁ = bisect.snd of B₂
+           -- So (B₁.side i).a = (B₂.side i).midpoint = (B₂.side i).a + |B₂.side i|ₗ/2
+-          have h_fst_a := BoundedInterval.bisect_fst_a (B₁.side i)
+-          have h_snd_a := BoundedInterval.bisect_snd_a (B₂.side i)
++          have h_fst_a := @a_fst_bisect_side d B₁ i
++          have h_snd_a := @a_snd_bisect_side d B₂ i
+           have hB2_nonempty : B₂.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₂ hB₂
+-          have h_side2_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
+-          have h_order2 := BoundedInterval.nonempty_implies_le _ h_side2_nonempty
+-          have h_mid := BoundedInterval.midpoint_eq_a_add_half_length (B₂.side i) h_order2
++          have h_side2_nonempty := @side_nonempty_of_nonempty d B₂ hB2_nonempty i
++          have h_order2 := @a_side_le_b_side d B₂ i h_side2_nonempty
++          have h_mid := @midpoint_side d B₂ i h_order2
+           -- From h_side_eq, left endpoints are equal
+           have h_a_eq : (B₁.side i).bisect.fst.a = (B₂.side i).bisect.snd.a := congrArg (·.a) h_side_eq
+           rw [h_fst_a, h_snd_a, h_mid] at h_a_eq
+@@ -1634,9 +1678,9 @@
+             have := h_a_eq; linarith
+           -- Multiply both sides by 2^(k'+2) / L to get: 2*j₁ = 2*j₂ + 1
+           have h2k1_ne : (2:ℝ) ^ (k' + 1) ≠ 0 := by positivity
+-          have hL_pos : (0:ℝ) < |B.side i|ₗ := lt_of_le_of_ne (BoundedInterval.length_nonneg _) (Ne.symm hL)
+-          have hL_ne : |B.side i|ₗ ≠ 0 := hL
+-          have h_step_ne : |B.side i|ₗ / 2^(k'+1) ≠ 0 := by positivity
++          have hL_pos : (0:ℝ) < |B.side i|ₗ := @length_side_pos d B i hL
++          have hL_ne : |B.side i|ₗ ≠ 0 := @length_side_ne_zero d B i hL
++          have h_step_ne : |B.side i|ₗ / 2^(k'+1) ≠ 0 := @length_side_div_two_pow_add_one_ne_zero d B i k' hL
+           have h_parity : (2 * j₁ : ℝ) = 2 * j₂ + 1 := by
+             -- From h_cancel: j₁ * step = j₂ * step + step/2
+             -- Multiply both sides by 2, then cancel step
+@@ -1653,35 +1697,25 @@
+       · -- snd = fst cross case: symmetric to fst = snd
+         by_cases hL : |B.side i|ₗ = 0
+         · -- Degenerate case: identical to fst = snd case
+-          have h1a : (B₁.side i).a = (B.side i).a := by rw [hj₁, hL]; simp
+-          have h2a : (B₂.side i).a = (B.side i).a := by rw [hj₂, hL]; simp
+-          have h1len : |B₁.side i|ₗ = 0 := by rw [h_len₁, hL]; simp
+-          have h2len : |B₂.side i|ₗ = 0 := by rw [h_len₂, hL]; simp
++          have h1a : (B₁.side i).a = (B.side i).a := @a_side d B B₁ i k' j₁ hj₁ hL
++          have h2a : (B₂.side i).a = (B.side i).a := @a_side d B B₂ i k' j₂ hj₂ hL
++          have h1len : |B₁.side i|ₗ = 0 := @length_side d B B₁ i k' h_len₁ hL
++          have h2len : |B₂.side i|ₗ = 0 := @length_side d B B₂ i k' h_len₂ hL
+           have hB1_nonempty : B₁.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
+           have hB2_nonempty : B₂.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₂ hB₂
+-          have h1b : (B₁.side i).b = (B₁.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₁ hB1_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h1len
+-            simp only [max_eq_right_iff] at h1len
+-            linarith
+-          have h2b : (B₂.side i).b = (B₂.side i).a := by
+-            have h_side_nonempty := Box.side_nonempty_of_nonempty B₂ hB2_nonempty i
+-            have h_order := BoundedInterval.nonempty_implies_le _ h_side_nonempty
+-            unfold BoundedInterval.length at h2len
+-            simp only [max_eq_right_iff] at h2len
+-            linarith
++          have h1b : (B₁.side i).b = (B₁.side i).a := @b_side d B₁ i hB1_nonempty h1len
++          have h2b : (B₂.side i).b = (B₂.side i).a := @b_side d B₂ i hB2_nonempty h2len
+           simp only [h_side₁, h_side₂, BoundedInterval.a, BoundedInterval.b] at h1a h2a h1b h2b ⊢
+           simp [h1a, h2a, h1b, h2b]
+         · -- Non-degenerate case: derive parity contradiction (symmetric argument)
+           -- From h_side_eq: bisect.snd of B₁ = bisect.fst of B₂
+           -- So (B₁.side i).midpoint = (B₂.side i).a
+-          have h_snd_a := BoundedInterval.bisect_snd_a (B₁.side i)
+-          have h_fst_a := BoundedInterval.bisect_fst_a (B₂.side i)
++          have h_snd_a := @a_snd_bisect_side d B₁ i
++          have h_fst_a := @a_fst_bisect_side d B₂ i
+           have hB1_nonempty : B₁.toSet.Nonempty := subdivide_iter_nonempty B hB (k'+1) B₁ hB₁
+-          have h_side1_nonempty := Box.side_nonempty_of_nonempty B₁ hB1_nonempty i
+-          have h_order1 := BoundedInterval.nonempty_implies_le _ h_side1_nonempty
+-          have h_mid := BoundedInterval.midpoint_eq_a_add_half_length (B₁.side i) h_order1
++          have h_side1_nonempty := @side_nonempty_of_nonempty d B₁ hB1_nonempty i
++          have h_order1 := @a_side_le_b_side d B₁ i h_side1_nonempty
++          have h_mid := @midpoint_side d B₁ i h_order1
+           -- From h_side_eq, left endpoints are equal
+           have h_a_eq : (B₁.side i).bisect.snd.a = (B₂.side i).bisect.fst.a := congrArg (·.a) h_side_eq
+           rw [h_snd_a, h_fst_a, h_mid] at h_a_eq
+@@ -1695,9 +1729,9 @@
+             have := h_a_eq; linarith
+           -- Multiply both sides by 2^(k'+2) / L to get: 2*j₁ + 1 = 2*j₂
+           have h2k1_ne : (2:ℝ) ^ (k' + 1) ≠ 0 := by positivity
+-          have hL_pos : (0:ℝ) < |B.side i|ₗ := lt_of_le_of_ne (BoundedInterval.length_nonneg _) (Ne.symm hL)
+-          have hL_ne : |B.side i|ₗ ≠ 0 := hL
+-          have h_step_ne : |B.side i|ₗ / 2^(k'+1) ≠ 0 := by positivity
++          have hL_pos : (0:ℝ) < |B.side i|ₗ := @length_side_pos d B i hL
++          have hL_ne : |B.side i|ₗ ≠ 0 := @length_side_ne_zero d B i hL
++          have h_step_ne : |B.side i|ₗ / 2^(k'+1) ≠ 0 := @length_side_div_two_pow_add_one_ne_zero d B i k' hL
+           have h_parity : (2 * j₁ + 1 : ℝ) = 2 * j₂ := by
+             -- From h_cancel: j₁ * step + step/2 = j₂ * step
+             -- Multiply both sides by 2, then cancel step
+@@ -1725,9 +1759,7 @@
+     simp only [subdivide_iter, Finset.mem_singleton, pow_zero, div_one]
+     intro B' hB'
+     rw [hB']
+-  have hB'' : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := by
+-    intro k B' hB'
+-    simpa only [subdivide_iter_succ, Finset.mem_biUnion] using hB'
++  have hB'' : ∀ (k : ℕ), ∀ B' ∈ B.subdivide_iter (k + 1), ∃ a ∈ B.subdivide_iter k, B' ∈ a.subdivide := @exists_of_mem_subdivide_iter_add_one d B
+   have hB''_diam_1 : ∀ (k : ℕ), (∀ B' ∈ B.subdivide_iter k, B'.diameter ≤ B.diameter / √2 ^ k) → ∀ B'' ∈ B.subdivide_iter k, B''.diameter ≤ B.diameter / √2 ^ k := by
+     intro k ih B'' hB''_mem
+     exact ih B'' hB''_mem
+@@ -2579,9 +2611,7 @@
+   have this_1 : ∀ (n : ℕ), (2 : ℝ) ^ (n + (2 : ℕ)) = (4 : ℝ) * (2 : ℝ) ^ n := by
+     intro n
+     ring
+-  have h2n_1 : ∀ (n : ℕ), (2 : ℝ) ^ n ≠ (0 : ℝ) := by
+-    intro n
+-    positivity
++  have h2n_1 : ∀ (n : ℕ), (2 : ℝ) ^ n ≠ (0 : ℝ) := @_root_.Paclib.two_pow_ne_zero
+   have h_eq : (fun n => δ / 2^(n+2)) = (fun n => δ / 4 * (1/2 : ℝ)^n) := by
+     ext n
+     rw [(this_1 n)]
+@@ -2639,10 +2669,8 @@
+     (h_nonempty : ∀ B (hB : B ∈ P_nonempty), (B' B hB).toSet.Nonempty) :
+     Function.Injective (fun x : { B // B ∈ P_nonempty } => B' x.1 x.2) := by
+   intro ⟨B₁, hB₁⟩ ⟨B₂, hB₂⟩ h_boxes_eq
+-  have hB₁P_1 : B₁ ∈ P := by
+-    exact hP_nonempty_sub hB₁
+-  have hB₂P_1 : B₂ ∈ P := by
+-    exact hP_nonempty_sub hB₂
++  have hB₁P_1 : B₁ ∈ P := @mem_of_mem_of_subset d P P_nonempty B₁ hB₁ hP_nonempty_sub
++  have hB₂P_1 : B₂ ∈ P := @mem_of_mem_of_subset d P P_nonempty B₂ hB₂ hP_nonempty_sub
+   have h_orig_ne_1 : ¬(⟨B₁, hB₁⟩ : ↥P_nonempty) = ⟨B₂, hB₂⟩ → B₁ ≠ B₂ := by
+     intro h_ne
+     exact fun h_eq_B => h_ne (Subtype.ext h_eq_B)
+@@ -2672,29 +2700,7 @@
+ 
+ /-- Every bounded interval ({name}`BoundedInterval.Ioo`, {name}`BoundedInterval.Icc`, {name}`BoundedInterval.Ioc`, {name}`BoundedInterval.Ico`) is a bounded set -/
+ lemma BoundedInterval.isBounded (I: BoundedInterval) : Bornology.IsBounded I.toSet := by
+-  have s : ∀ (a b : ℝ), Bornology.IsBounded (Ioo a b).toSet := by
+-    intro a b
+-    simp only [toSet]
+-    exact Metric.isBounded_Ioo a b
+-  have s_1 : ∀ (a b : ℝ), Bornology.IsBounded (Icc a b).toSet := by
+-    intro a b
+-    simp only [toSet]
+-    exact Metric.isBounded_Icc a b
+-  have s_2 : ∀ (a b : ℝ), Bornology.IsBounded (Ioc a b).toSet := by
+-    intro a b
+-    simp only [toSet]
+-    exact Metric.isBounded_Ioc a b
+-  have s_3 : ∀ (a b : ℝ), Bornology.IsBounded (Ico a b).toSet := by
+-    intro a b
+-    simp only [toSet]
+-    exact Metric.isBounded_Ico a b
+-  show Bornology.IsBounded I.toSet
+-  show Bornology.IsBounded I.toSet
+-  cases I with
+-  | Ioo a b => exact (s a b)
+-  | Icc a b => exact (s_1 a b)
+-  | Ioc a b => exact (s_2 a b)
+-  | Ico a b => exact (s_3 a b)
++  exact @_root_.Bornology.IsBounded.of_boundedInterval I
+ 
+ /-- Every box is bounded (product of bounded intervals) -/
+ lemma Box.isBounded {d:ℕ} (B: Box d) : Bornology.IsBounded B.toSet := by
+@@ -2719,7 +2725,7 @@
+     rw [hB_univ, interior_univ]
+   -- Dimension d > 0: use continuity argument to find small enough ε
+   push Not at hd
+-  have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
++  have hd_pos : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
+   -- Define the expanded volume function f(ε) = ∏ᵢ (Lᵢ + 2ε)
+   let f : ℝ → ℝ := fun ε => ∏ i : Fin d, (|B.side i|ₗ + 2 * ε)
+   -- f is continuous
+@@ -2823,9 +2829,8 @@
+     exact ⟨Set.Subset.refl _, h_closed, by linarith, hB⟩
+   -- Dimension d > 0
+   push Not at hd
+-  have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
+-  have h_sides_nonempty : ∀ i : Fin d, (B.side i).toSet.Nonempty :=
+-    fun i => Box.side_nonempty_of_nonempty B hB i
++  have hd_pos : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
++  have h_sides_nonempty : ∀ i : Fin d, (B.side i).toSet.Nonempty := @_root_.Box.Set.Nonempty.coe_side d B hB
+   -- Check if all sides have strictly positive length
+   by_cases h_all_pos : ∀ i : Fin d, 0 < |B.side i|ₗ
+   · -- Non-degenerate case: all sides have positive length
+@@ -3114,6 +3119,11 @@
+               Finset.sum_le_sum_of_subset_of_nonneg h_image_sub
+                 (fun n _ _ => Box.volume_nonneg (B n))
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Set.Nonempty.of_ne_empty : ∀ {d : ℕ} (E : Set (EuclideanSpace' d)), ¬E = ∅ → E.Nonempty := by
++  intro d E hE_empty
++  exact Set.nonempty_iff_ne_empty.mpr hE_empty
++
+ /-- For any box cover of an elementary set, the sum of volumes bounds the measure from below.
+     This is the key step using Heine-Borel compactness: inflate boxes to open cover,
+     extract finite subcover of compact approximation, use finite subadditivity. -/
+@@ -3126,7 +3136,7 @@
+     simp only [EReal.coe_zero]
+     positivity
+   -- E is nonempty
+-  have hE_nonempty : E.Nonempty := Set.nonempty_iff_ne_empty.mpr hE_empty
++  have hE_nonempty : E.Nonempty := @_root_.IsElementary.Set.Nonempty.of_ne_empty d E hE_empty
+   -- Get partition of E
+   obtain ⟨P, hP_disj, hP_eq⟩ := hE.partition
+   have hP_nonempty : P.Nonempty := by
+@@ -3444,15 +3454,18 @@
+         apply add_le_add_right
+         exact_mod_cast (by linarith : (3 * δ / 4 : ℝ) ≤ δ)
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Lebesgue_outer_measure_le_coe_Jordan_outer_measure : ∀ {d : ℕ} {E : Set (EuclideanSpace' d)}, IsElementary E → Lebesgue_outer_measure E ≤ ↑(Jordan_outer_measure E) := by
++  intro d E hE
++  exact Lebesgue_outer_measure_le_Jordan hE.isBounded
++
+ /-- Direction 1: Elementary measure is a lower bound for outer measure
+     (Partition gives a finite cover, outer measure is infimum over covers)
+     Uses measure\_le\_cover\_sum for the core Heine-Borel argument. -/
+ lemma measure_le_outer_measure {d:ℕ} (hd: 0 < d) {E: Set (EuclideanSpace' d)}
+     (hE: IsElementary E) : (hE.measure : EReal) ≤ Lebesgue_outer_measure E := by
+-  have h1_1 : Lebesgue_outer_measure E ≤ ↑(Jordan_outer_measure E) := by
+-    exact Lebesgue_outer_measure_le_Jordan hE.isBounded
+-  have h2_1 : Jordan_outer_measure E ≤ hE.measure := by
+-    exact Jordan_outer_le hE (Set.Subset.refl E)
++  have h1_1 : Lebesgue_outer_measure E ≤ ↑(Jordan_outer_measure E) := @Lebesgue_outer_measure_le_coe_Jordan_outer_measure d E hE
++  have h2_1 : Jordan_outer_measure E ≤ hE.measure := @Jordan_outer_le_self d E hE
+   have h3_1 : Lebesgue_outer_measure E ≤ ↑(Jordan_outer_measure E) → Jordan_outer_measure E ≤ hE.measure → Lebesgue_outer_measure E ≤ ↑hE.measure := by
+     intro h1 h2
+     exact calc Lebesgue_outer_measure E
+@@ -3460,9 +3473,7 @@
+       _ ≤ (hE.measure : EReal) := by exact_mod_cast h2
+   have h_finite_1 : Lebesgue_outer_measure E ≠ ⊤ := by
+     exact ne_top_of_le_ne_top (EReal.coe_ne_top hE.measure) (h3_1 h1_1 h2_1)
+-  have hε2_pos_1 : ∀ (ε : ℝ), 0 < ε → 0 < ε / 2 := by
+-    intro ε hε_pos
+-    linarith
++  have hε2_pos_1 : ∀ (ε : ℝ), 0 < ε → 0 < ε / 2 := @_root_.Paclib.div_two_pos
+   have h_cover_bound_1 : ∀ (S : ℕ → Box d), E ⊆ ⋃ n, (S n).toSet → hE.measure.toEReal ≤ ∑' (n : ℕ), (S n).volume.toEReal := by
+     intro S hS_cover
+     exact hE.measure_le_cover_sum hd S hS_cover
+@@ -3484,10 +3495,8 @@
+     (Uses: m\*(E) ≤ J\*(E) for bounded E, and J\*(E) ≤ hE.measure for elementary E) -/
+ lemma outer_measure_le_measure {d:ℕ} (_hd: 0 < d) {E: Set (EuclideanSpace' d)}
+     (hE: IsElementary E) : Lebesgue_outer_measure E ≤ (hE.measure : EReal) := by
+-  have h_le_jordan : Lebesgue_outer_measure E ≤ Jordan_outer_measure E :=
+-    Lebesgue_outer_measure_le_Jordan hE.isBounded
+-  have h_jordan_le : Jordan_outer_measure E ≤ hE.measure :=
+-    Jordan_outer_le hE (Set.Subset.refl E)
++  have h_le_jordan : Lebesgue_outer_measure E ≤ Jordan_outer_measure E := @Lebesgue_outer_measure_le_coe_Jordan_outer_measure d E hE
++  have h_jordan_le : Jordan_outer_measure E ≤ hE.measure := @Jordan_outer_le_self d E hE
+   show Lebesgue_outer_measure E ≤ ↑hE.measure
+   show Lebesgue_outer_measure E ≤ ↑hE.measure
+   calc Lebesgue_outer_measure E
+@@ -3496,13 +3505,26 @@
+ 
+ end IsElementary
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem volume_eq_one : let B : Box 0 := { side := fun i => i.elim0 }; B.volume = 1 := by
++  intro B
++  simp only [Box.volume, Finset.univ_eq_empty, Finset.prod_empty]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem eq_empty_of_not_nonempty : ∀ (E : Set (EuclideanSpace' 0)), ¬E.Nonempty → E = ∅ := by
++  intro E hne
++  exact Set.not_nonempty_iff_eq_empty.mp hne
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem eq_antisymm : ∀ (y z : EuclideanSpace' 0), y = z := by
++  intro x y
++  ext i
++  exact i.elim0
++
+ /-- Dimension 0 case of Lemma 1.2.6 -/
+ lemma Lebesgue_outer_measure.elementary_dim_zero (E: Set (EuclideanSpace' 0)) (hE: IsElementary E) :
+     Lebesgue_outer_measure E = hE.measure := by
+-  have this_1 : ∀ (x y : EuclideanSpace' 0), x = y := by
+-    intro x y
+-    ext i
+-    exact i.elim0
++  have this_1 : ∀ (x y : EuclideanSpace' 0), x = y := @eq_antisymm
+   have s : ∀ (x y : EuclideanSpace' 0), y ∈ E → x ∈ E := by
+     intro x y hy
+     rw [(this_1 x y)]
+@@ -3525,9 +3547,7 @@
+     simp only [Box.toSet, Set.mem_univ, iff_true]
+     intro i
+     exact i.elim0
+-  have hB_vol_1 : let B : Box 0 := { side := fun i => i.elim0 }; B.volume = 1 := by
+-    intro B
+-    simp only [Box.volume, Finset.univ_eq_empty, Finset.prod_empty]
++  have hB_vol_1 : let B : Box 0 := { side := fun i => i.elim0 }; B.volume = 1 := @volume_eq_one
+   have h_eq_1 : E = Set.univ → let B : Box (OfNat.ofNat 0) := { side := fun i => i.elim0 }; B.toSet = Set.univ → hE.measure = (IsElementary.box B).measure := by
+     intro hE_eq_univ B hB_univ
+     apply IsElementary.measure_eq_of_set_eq
+@@ -3538,9 +3558,7 @@
+     symm
+     rw [(h_eq_1 (hE_eq_univ_1 hne) hB_univ_1), IsElementary.measure_of_box, hB_vol_1]
+     rfl
+-  have hE_empty_1 : ¬E.Nonempty → E = ∅ := by
+-    intro hne
+-    exact Set.not_nonempty_iff_eq_empty.mp hne
++  have hE_empty_1 : ¬E.Nonempty → E = ∅ := @eq_empty_of_not_nonempty E
+   have h_meas_eq_1 : E = ∅ → hE.measure = (IsElementary.empty 0).measure := by
+     intro hE_empty
+     exact IsElementary.measure_eq_of_set_eq hE (IsElementary.empty 0) hE_empty
+@@ -3677,9 +3695,7 @@
+ 
+ /-- Geometric series: ∑ ε/2^\{n+1\} = ε -/
+ lemma tsum_geometric_eps (ε : ℝ) (_hε : 0 < ε) : ∑' n : ℕ, ε / 2^(n+1) = ε := by
+-  have this_1 : ∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n := by
+-    intro n
+-    ring
++  have this_1 : ∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n := @_root_.Paclib.two_pow_add_one
+   have h_eq : (fun n => ε / 2^(n+1)) = (fun n => ε / 2 * (1/2 : ℝ)^n) := by
+     ext n
+     rw [(this_1 n)]
+@@ -3701,9 +3717,7 @@
+ 
+ /-- Summability of the geometric series -/
+ lemma tsum_interval_summable (ε : ℝ) : Summable (fun n => 2 * ε / 2^(n+1) : ℕ → ℝ) := by
+-  have h_pow_1 : ∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n := by
+-    intro n
+-    ring
++  have h_pow_1 : ∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n := @_root_.Paclib.two_pow_add_one
+   have h_eq : (fun n => 2 * ε / 2^(n+1)) = (fun n => ε * (1/2 : ℝ)^n) := by
+     ext n
+     rw [(h_pow_1 n)]
+@@ -3866,9 +3880,7 @@
+   have hn' : ∀ (n : ℕ), x ∈ Set.Ioo (q n - ε / 2 ^ (n + 1)) (q n + ε / 2 ^ (n + 1)) → q n - ε / 2 ^ (n + 1) < x ∧ x < q n + ε / 2 ^ (n + 1) := by
+     intro n hn
+     simpa only [Set.mem_Ioo] using hn
+-  have hq_1 : ∀ (n : ℕ), q n ∈ Set.Icc 0 1 := by
+-    intro n
+-    exact q_in_unit_interval n
++  have hq_1 : ∀ (n : ℕ), q n ∈ Set.Icc 0 1 := @q_in_unit_interval
+   have hr_1 : ∀ (n : ℕ), radius ε n ≤ ε := by
+     intro n
+     unfold radius
+@@ -4030,7 +4042,7 @@
+ /-- Closure of U contains the preimage of \[0,1\] -/
+ lemma U_closure_contains_unit_box (ε : ℝ) (hε : 0 < ε) :
+     unit_box_1D.toSet ⊆ closure (U ε) := by
+-  have h_closure_real := U_real_closure_contains_unit_interval ε hε
++  have h_closure_real := @U_real_closure_contains_unit_interval ε hε
+   have hx' : ∀ x ∈ ⇑EuclideanSpace'.equiv_Real ⁻¹' Set.Icc 0 1, EuclideanSpace'.equiv_Real x ∈ Set.Icc 0 1 := by
+     intro x hx
+     rwa [Set.mem_preimage] at hx
+@@ -4080,7 +4092,7 @@
+ lemma U_jordan_outer_ge (ε : ℝ) (hε : 0 < ε) :
+     Jordan_outer_measure (U ε) ≥ 1 := by
+   have h_closure_eq := JordanMeasurable.outer_measure_of_closure (U_isBounded ε hε)
+-  have h_closure_contains := U_closure_contains_unit_box ε hε
++  have h_closure_contains := @U_closure_contains_unit_box ε hε
+   have h_unit_bound : Jordan_outer_measure unit_box_1D.toSet ≤ Jordan_outer_measure (closure (U ε)) := by
+     apply Jordan_outer_measure_mono h_closure_contains
+     exact Bornology.IsBounded.closure (U_isBounded ε hε)
+@@ -4114,13 +4126,11 @@
+     intro n
+     apply div_nonneg (by linarith : 0 ≤ 2 * ε)
+     exact pow_nonneg (by norm_num : (0:ℝ) ≤ 2) _
+-  have h_tsum_eq_1 : ∑' (n : ℕ), 2 * ε / 2 ^ (n + 1) = 2 * ε := by
+-    exact tsum_interval_lengths ε hε
++  have h_tsum_eq_1 : ∑' (n : ℕ), 2 * ε / 2 ^ (n + 1) = 2 * ε := @tsum_interval_lengths ε hε
+   have h_f_nonneg_1 : ∀ (n : ℕ), 0 ≤ Lebesgue_outer_measure (E n) := by
+     exact fun n =>
+       Lebesgue_outer_measure.nonneg (E n)
+-  have h_summable_1 : Summable fun n => 2 * ε / 2 ^ (n + 1) := by
+-    exact tsum_interval_summable ε
++  have h_summable_1 : Summable fun n => 2 * ε / 2 ^ (n + 1) := @tsum_interval_summable ε
+   have h_sum_bound : ∑' n, Lebesgue_outer_measure (E n) ≤ ((2 * ε : ℝ) : EReal) := by
+     rw [← h_tsum_eq_1]
+     rw [EReal.coe_tsum_of_nonneg h_g_nonneg_1 h_summable_1]
+@@ -4329,18 +4339,14 @@
+       · exact Or.inl hx_E
+       · exact Or.inr hx_F
+   -- Step 2: F \ E is elementary and disjoint from E
+-  have hF_sdiff_E : IsElementary (F \ E) := IsElementary.sdiff hF hE
+-  have h_disj : Disjoint E (F \ E) := by
+-    rw [Set.disjoint_iff]
+-    intro x ⟨hx_E, _, hx_not_E⟩
+-    exact hx_not_E hx_E
++  have hF_sdiff_E : IsElementary (F \ E) := @isElementary_sdiff d E F hE hF
++  have h_disj : Disjoint E (F \ E) := @disjoint_sdiff d E F
+   -- Step 3: Apply measure_of_disjUnion
+-  have h_decomp_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure :=
+-    IsElementary.measure_of_disjUnion hE hF_sdiff_E h_disj
++  have h_decomp_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure := @measure_eq_measure d E F hE h_disj hF_sdiff_E
+   -- Step 4: Show both unions represent the same set
+   set T := (hE.union hF).partition.choose
+-  have hT_disj : (T : Set (Box d)).PairwiseDisjoint Box.toSet := (hE.union hF).partition.choose_spec.1
+-  have h_eq : E ∪ F = ⋃ B ∈ T, B.toSet := (hE.union hF).partition.choose_spec.2
++  have hT_disj : (T : Set (Box d)).PairwiseDisjoint Box.toSet := @_root_.IsElementary.pairwiseDisjoint d E F hE hF
++  have h_eq : E ∪ F = ⋃ B ∈ T, B.toSet := @_root_.IsElementary.union_eq_iUnion_iUnion_const d E F hE hF
+   have h_measure_eq : (hE.union hF_sdiff_E).measure = (hE.union hF).measure := by
+     rw [(hE.union hF_sdiff_E).measure_eq hT_disj (by rw [← h_union_decomp, h_eq]),
+         (hE.union hF).measure_eq hT_disj h_eq]
+@@ -4814,14 +4820,17 @@
+   calc (∑' n, g n : ENNReal).toEReal ≤ (c.toENNReal).toEReal := (h_coe_le_1 (h_tsum_enn_1 (h_enn_1 hc_nn_1)))
+     _ = c := EReal.coe_toENNReal hc_nn_1
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Lebesgue_outer_measure_def : ∀ {d : ℕ} {B : ℕ → Box d} (i : ℕ), Lebesgue_outer_measure (B i).toSet = (B i).volume.toEReal := by
++  intro d B
++  intro i
++  rw [Lebesgue_outer_measure.elementary _ (IsElementary.box _), IsElementary.measure_of_box]
++
+ /-- Lemma 1.2.9 (Outer measure of countable unions of almost disjoint boxes).
+     For pairwise almost disjoint boxes, m*(⋃ Bᵢ) = ∑' m*(Bᵢ) = ∑' |Bᵢ|. -/
+ theorem Lebesgue_outer_measure.union_of_almost_disjoint {d:ℕ} {B : ℕ → Box d} (h : Pairwise (Function.onFun AlmostDisjoint B)) :
+     Lebesgue_outer_measure (⋃ i, (B i).toSet) = ∑' i, Lebesgue_outer_measure (B i).toSet := by
+-  have h_box_measure : ∀ i, Lebesgue_outer_measure (B i).toSet = (B i).volume.toEReal := by
+-    intro i
+-    rw [Lebesgue_outer_measure.elementary _ (IsElementary.box (B i)),
+-        IsElementary.measure_of_box]
++  have h_box_measure : ∀ i, Lebesgue_outer_measure (B i).toSet = (B i).volume.toEReal := @Lebesgue_outer_measure_def d B
+   have h_subset_1 : ∀ (N : ℕ), ⋃ (i : Fin N), (B i.val).toSet ⊆ ⋃ (i : ℕ), (B i).toSet := by
+     intro N
+     apply Set.iUnion_subset
+@@ -4985,38 +4994,47 @@
+   intro r
+   exact match exists_nat_gt r with | ⟨N, hN⟩ => (s_3 r N hN)
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem le_volume : ∀ {d : ℕ} (B' : ℕ → Box d) (n : ℕ), 0 ≤ (B' n).volume := by
++  intro d B
++  exact fun n => Box.volume_nonneg _
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem forall_coe_volume_eq : ∀ {d : ℕ} (B' : ℕ → Box d), (∀ (n : ℕ), OfNat.ofNat (OfNat.ofNat 0) ≤ (B' n).volume) → let f' := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), (B' n).volume.toEReal = (f' n).toEReal := by
++  intro d B
++  intro h_vol_nn f
++  exact fun n => by
++    simp only [f, EReal.coe_ennreal_ofReal, max_eq_left (h_vol_nn n)]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Lebesgue_outer_measure_iUnion : ∀ {d : ℕ} (B' : ℕ → Box d), Lebesgue_outer_measure (⋃ i, (B' i).toSet) = ∑' (i : ℕ), Lebesgue_outer_measure (B' i).toSet → (∀ (i : ℕ), Lebesgue_outer_measure (B' i).toSet = (B' i).volume.toEReal) → Lebesgue_outer_measure (⋃ i, (B' i).toSet) = ∑' (i : ℕ), (B' i).volume.toEReal := by
++  intro d B hB h_box
++  simpa only [h_box] using hB
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem au_lemma_2 : ∀ {d : ℕ} (B' : ℕ → Box d), let f' := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), f' n ≠ ⊤ := by
++  intro d B
++  intro f
++  exact fun n => ENNReal.ofReal_ne_top
++
+ /-- Remark 1.2.10 -/
+ theorem Box.sum_volume_eq {d:ℕ} (B B': ℕ → Box d) (hdisj: Pairwise (Function.onFun AlmostDisjoint B)) (hdisj': Pairwise (Function.onFun AlmostDisjoint B')) (hcover: (⋃ n, (B n).toSet) = (⋃ n, (B' n).toSet)) :
+     ∑' n, (B n).volume = ∑' n, (B' n).volume := by
+-  have hB := Lebesgue_outer_measure.union_of_almost_disjoint hdisj
+-  have hB' := Lebesgue_outer_measure.union_of_almost_disjoint hdisj'
+-  have h_box : ∀ i, Lebesgue_outer_measure (B i).toSet = (B i).volume.toEReal := by
+-    intro i
+-    rw [Lebesgue_outer_measure.elementary _ (IsElementary.box _), IsElementary.measure_of_box]
+-  have h_box' : ∀ i, Lebesgue_outer_measure (B' i).toSet = (B' i).volume.toEReal := by
+-    intro i
+-    rw [Lebesgue_outer_measure.elementary _ (IsElementary.box _), IsElementary.measure_of_box]
+-  have hB'_1 : Lebesgue_outer_measure (⋃ i, (B i).toSet) = ∑' (i : ℕ), (B i).volume.toEReal := by
+-    simpa only [h_box] using hB
+-  have hB'' : Lebesgue_outer_measure (⋃ i, (B' i).toSet) = ∑' (i : ℕ), (B' i).volume.toEReal := by
+-    simpa only [h_box'] using hB'
++  have hB := @_root_.Lebesgue_outer_measure.union_of_almost_disjoint d B hdisj
++  have hB' := @_root_.Lebesgue_outer_measure.union_of_almost_disjoint d B' hdisj'
++  have h_box : ∀ i, Lebesgue_outer_measure (B i).toSet = (B i).volume.toEReal := @Lebesgue_outer_measure_def d B
++  have h_box' : ∀ i, Lebesgue_outer_measure (B' i).toSet = (B' i).volume.toEReal := @Lebesgue_outer_measure_def d B'
++  have hB'_1 : Lebesgue_outer_measure (⋃ i, (B i).toSet) = ∑' (i : ℕ), (B i).volume.toEReal := @Lebesgue_outer_measure_iUnion d B hB h_box
++  have hB'' : Lebesgue_outer_measure (⋃ i, (B' i).toSet) = ∑' (i : ℕ), (B' i).volume.toEReal := @Lebesgue_outer_measure_iUnion d B' hB' h_box'
+   have h_eq_1 : Lebesgue_outer_measure (⋃ i, (B i).toSet) = ∑' (i : ℕ), (B i).volume.toEReal → Lebesgue_outer_measure (⋃ i, (B' i).toSet) = ∑' (i : ℕ), (B' i).volume.toEReal → ∑' (n : ℕ), (B n).volume.toEReal = ∑' (n : ℕ), (B' n).volume.toEReal := by
+     intro hB hB'
+     rw [← hB, hcover, hB']
+-  have h_vol_nn_1 : ∀ (n : ℕ), 0 ≤ (B n).volume := by
+-    exact fun n => Box.volume_nonneg _
+-  have h_vol_nn'_1 : ∀ (n : ℕ), 0 ≤ (B' n).volume := by
+-    exact fun n => Box.volume_nonneg _
++  have h_vol_nn_1 : ∀ (n : ℕ), 0 ≤ (B n).volume := @le_volume d B
++  have h_vol_nn'_1 : ∀ (n : ℕ), 0 ≤ (B' n).volume := @le_volume d B'
+   let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume
+   let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume
+-  have hf_eq_1 : (∀ (n : ℕ), OfNat.ofNat 0 ≤ (B n).volume) → let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; ∀ (n : ℕ), (B n).volume.toEReal = (f n).toEReal := by
+-    intro h_vol_nn f
+-    exact fun n => by
+-      simp only [f, EReal.coe_ennreal_ofReal, max_eq_left (h_vol_nn n)]
+-  have hf'_eq_1 : (∀ (n : ℕ), OfNat.ofNat 0 ≤ (B' n).volume) → let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), (B' n).volume.toEReal = (f' n).toEReal := by
+-    intro h_vol_nn' f'
+-    exact fun n => by
+-      simp only [f', EReal.coe_ennreal_ofReal, max_eq_left (h_vol_nn' n)]
++  have hf_eq_1 : (∀ (n : ℕ), OfNat.ofNat 0 ≤ (B n).volume) → let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; ∀ (n : ℕ), (B n).volume.toEReal = (f n).toEReal := @forall_coe_volume_eq d B
++  have hf'_eq_1 : (∀ (n : ℕ), OfNat.ofNat 0 ≤ (B' n).volume) → let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), (B' n).volume.toEReal = (f' n).toEReal := @forall_coe_volume_eq d B'
+   have h_eq' : ∑' (n : ℕ), (B n).volume.toEReal = ∑' (n : ℕ), (B' n).volume.toEReal → let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; (∀ (n : ℕ), (B n).volume.toEReal = (f n).toEReal) → (∀ (n : ℕ), (B' n).volume.toEReal = (f' n).toEReal) → ∑' (n : ℕ), (f n).toEReal = ∑' (n : ℕ), (f' n).toEReal := by
+     intro h_eq f f' hf_eq hf'_eq
+     simpa only [hf_eq, hf'_eq] using h_eq
+@@ -5037,12 +5055,8 @@
+   have h_toReal_eq_1 : let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; ∑' (n : ℕ), f n = ∑' (n : ℕ), f' n → (∑' (n : ℕ), f n).toReal = (∑' (n : ℕ), f' n).toReal := by
+     intro f f' h_ennreal_eq
+     rw [h_ennreal_eq]
+-  have hf_ne_top_1 : let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; ∀ (n : ℕ), f n ≠ ⊤ := by
+-    intro f
+-    exact fun n => ENNReal.ofReal_ne_top
+-  have hf'_ne_top_1 : let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), f' n ≠ ⊤ := by
+-    intro f'
+-    exact fun n => ENNReal.ofReal_ne_top
++  have hf_ne_top_1 : let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; ∀ (n : ℕ), f n ≠ ⊤ := @au_lemma_2 d B
++  have hf'_ne_top_1 : let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; ∀ (n : ℕ), f' n ≠ ⊤ := @au_lemma_2 d B'
+   have h_toReal_eq' : let f : ℕ → ENNReal := fun n => ENNReal.ofReal (B n).volume; let f' : ℕ → ENNReal := fun n => ENNReal.ofReal (B' n).volume; (∑' (n : ℕ), f n).toReal = (∑' (n : ℕ), f' n).toReal → (∀ (n : ℕ), f n ≠ ⊤) → (∀ (n : ℕ), f' n ≠ ⊤) → ∑' (a : ℕ), (f a).toReal = ∑' (a : ℕ), (f' a).toReal := by
+     intro f f' h_toReal_eq hf_ne_top hf'_ne_top
+     rwa [ENNReal.tsum_toReal_eq hf_ne_top, ENNReal.tsum_toReal_eq hf'_ne_top] at h_toReal_eq
+@@ -5080,12 +5094,16 @@
+ 
+ noncomputable def DyadicCube {d:ℕ} (n:ℤ) (a: Fin d → ℤ) : Box d := { side := fun i ↦ Icc (a i/2^n) ((a i + 1)/2^n) }
+ 
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem intCast_add_one_div_two_zpow_sub_intCast_div_two_zpow : ∀ {d : ℕ} (n : ℤ) (a : Fin d → ℤ) (i : Fin d), (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n - ↑(a i) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-n) := by
++  intro d n a i
++  simp only [zpow_neg, ← sub_div]
++  norm_cast
++  simp [add_sub_cancel_left]
++
+ lemma DyadicCube.isCube {d:ℕ} (n:ℤ) (a: Fin d → ℤ) : IsCube (DyadicCube n a) := by
+-  have h_1 : ∀ (i : Fin d), (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n - ↑(a i) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-n) := by
+-    intro i
+-    simp only [zpow_neg, ← sub_div]
+-    norm_cast
+-    simp [add_sub_cancel_left]
++  have h_1 : ∀ (i : Fin d), (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n - ↑(a i) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-n) := @intCast_add_one_div_two_zpow_sub_intCast_div_two_zpow d n a
+   show IsCube (DyadicCube n a)
+   show IsCube (DyadicCube n a)
+   use |2^(-n : ℤ)|
+@@ -5114,10 +5132,7 @@
+ /-- The sidelength of a dyadic cube at scale n is 2^(-n). -/
+ lemma sidelength {d:ℕ} (n:ℤ) (a: Fin d → ℤ) (i : Fin d) :
+     |(DyadicCube n a).side i|ₗ = (2:ℝ)^(-n) := by
+-  have h_1 : (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n - ↑(a i) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-n) := by
+-    simp only [zpow_neg, ← sub_div]
+-    norm_cast
+-    simp [add_sub_cancel_left]
++  have h_1 : (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n - ↑(a i) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-n) := @intCast_add_one_div_two_zpow_sub_intCast_div_two_zpow d n a i
+   show ((DyadicCube n a).side i).length = 2 ^ (-n)
+   show ((DyadicCube n a).side i).length = 2 ^ (-n)
+   simp only [DyadicCube, BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]
+@@ -5149,39 +5164,39 @@
+   Set.mem_ofPred_eq, DyadicCube, BoundedInterval.toSet, interior_Icc]
+   rfl
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_of_mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_ofLp : ∀ {d : ℕ} {n : ℤ} {b : Fin d → ℤ} (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat (OfNat.ofNat 2) ^ n) (((b i).cast + OfNat.ofNat (OfNat.ofNat 1)) / OfNat.ofNat (OfNat.ofNat 2) ^ n)) → ∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat (OfNat.ofNat 2) ^ n) (((b i).cast + OfNat.ofNat (OfNat.ofNat 1)) / OfNat.ofNat (OfNat.ofNat 2) ^ n) := by
++  intro d n a
++  intro x ha i
++  exact ha i
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem floor_ofLp : ∀ {d : ℕ} {n : ℤ} {b : Fin d → ℤ}, (0 : ℝ) < (2 : ℝ) ^ n → ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(b i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → ⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ = b i := by
++  intro d n a h2n_pos_1
++  intro x i hai h2n_pos
++  apply Int.floor_eq_iff.mpr
++  constructor
++  · calc (a i : ℝ) = (a i : ℝ) / 2^n * 2^n := by field_simp
++      _ ≤ x i * 2^n := by nlinarith [hai.1]
++  · calc x i * 2^n < ((a i : ℝ) + 1) / 2^n * 2^n := by nlinarith [hai.2]
++      _ = (a i : ℝ) + 1 := by field_simp
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem intCast_div_ofNat_two_zpow_lt_ofLp_and_ofLp_lt_intCast_add_ofNat_one_div_ofNat_two_zpow : ∀ {d : ℕ} {n : ℤ} {b : Fin d → ℤ} (x : EuclideanSpace' d) (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat (OfNat.ofNat 2) ^ n) (((b i).cast + OfNat.ofNat (OfNat.ofNat 1)) / OfNat.ofNat (OfNat.ofNat 2) ^ n) → (b i).cast / OfNat.ofNat (OfNat.ofNat 2) ^ n < x.ofLp i ∧ x.ofLp i < ((b i).cast + OfNat.ofNat (OfNat.ofNat 1)) / OfNat.ofNat (OfNat.ofNat 2) ^ n := by
++  intro d n a
++  intro x i hai
++  rwa [Set.mem_Ioo] at hai
++
+ /-- Dyadic cubes at the same scale with different indices have disjoint interiors. -/
+ lemma almost_disjoint_same_scale {d:ℕ} {n:ℤ} {a b : Fin d → ℤ} (hab : a ≠ b) :
+     AlmostDisjoint (DyadicCube n a) (DyadicCube n b) := by
+-  have hai_1 : ∀ (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n)) → ∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) := by
+-    intro x ha i
+-    exact ha i
+-  have hbi_1 : ∀ (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n)) → ∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) := by
+-    intro x hb i
+-    exact hb i
+-  have hai' : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) → (a i).cast / OfNat.ofNat 2 ^ n < x.ofLp i ∧ x.ofLp i < ((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n := by
+-    intro x i hai
+-    rwa [Set.mem_Ioo] at hai
+-  have hbi' : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) → (b i).cast / OfNat.ofNat 2 ^ n < x.ofLp i ∧ x.ofLp i < ((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n := by
+-    intro x i hbi
+-    rwa [Set.mem_Ioo] at hbi
+-  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := by
+-    exact zpow_pos (by norm_num : (0:ℝ) < 2) n
+-  have ha_floor_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(a i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → ⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ = a i := by
+-    intro x i hai h2n_pos
+-    apply Int.floor_eq_iff.mpr
+-    constructor
+-    · calc (a i : ℝ) = (a i : ℝ) / 2^n * 2^n := by field_simp
+-        _ ≤ x i * 2^n := by nlinarith [hai.1]
+-    · calc x i * 2^n < ((a i : ℝ) + 1) / 2^n * 2^n := by nlinarith [hai.2]
+-        _ = (a i : ℝ) + 1 := by field_simp
+-  have hb_floor_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(b i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → ⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ = b i := by
+-    intro x i hbi h2n_pos
+-    apply Int.floor_eq_iff.mpr
+-    constructor
+-    · calc (b i : ℝ) = (b i : ℝ) / 2^n * 2^n := by field_simp
+-        _ ≤ x i * 2^n := by nlinarith [hbi.1]
+-    · calc x i * 2^n < ((b i : ℝ) + 1) / 2^n * 2^n := by nlinarith [hbi.2]
+-        _ = (b i : ℝ) + 1 := by field_simp
++  have hai_1 : ∀ (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n)) → ∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) := @mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_of_mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_ofLp d n a
++  have hbi_1 : ∀ (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n)) → ∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) := @mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_of_mem_Ioo_intCast_div_ofNat_two_zpow_intCast_add_ofNat_one_div_ofNat_two_zpow_ofLp d n b
++  have hai' : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i ∈ Set.Ioo ((a i).cast / OfNat.ofNat 2 ^ n) (((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) → (a i).cast / OfNat.ofNat 2 ^ n < x.ofLp i ∧ x.ofLp i < ((a i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n := @intCast_div_ofNat_two_zpow_lt_ofLp_and_ofLp_lt_intCast_add_ofNat_one_div_ofNat_two_zpow d n a
++  have hbi' : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ n) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n) → (b i).cast / OfNat.ofNat 2 ^ n < x.ofLp i ∧ x.ofLp i < ((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ n := @intCast_div_ofNat_two_zpow_lt_ofLp_and_ofLp_lt_intCast_add_ofNat_one_div_ofNat_two_zpow d n b
++  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := @_root_.Paclib.two_zpow_pos n
++  have ha_floor_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(a i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → ⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ = a i := @floor_ofLp d n a h2n_pos_1
++  have hb_floor_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(b i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → ⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ = b i := @floor_ofLp d n b h2n_pos_1
+   have s : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑(a i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(a i) + (1 : ℝ)) / (2 : ℝ) ^ n → ↑(b i) / (2 : ℝ) ^ n < x.ofLp i ∧ x.ofLp i < (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ n → (0 : ℝ) < (2 : ℝ) ^ n → a i = b i := by
+     intro x i hai hbi h2n_pos
+     exact (ha_floor_1 x i hai h2n_pos).symm.trans (hb_floor_1 x i hbi h2n_pos)
+@@ -5202,27 +5217,39 @@
+   funext i
+   exact (s_2 x hb i (hai_1 x ha i))
+ 
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem intCast_floor_ofLp_mul_two_zpow_le : ∀ {d : ℕ} (n : ℤ) (x : EuclideanSpace' d) (i : Fin d), ↑⌊x.ofLp i * 2 ^ n⌋ ≤ x.ofLp i * 2 ^ n := by
++  intro d n x i
++  exact Int.floor_le _
++
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem ofLp_mul_two_zpow_lt_intCast_floor_ofLp_mul_two_zpow_add_one : ∀ {d : ℕ} (n : ℤ) (x : EuclideanSpace' d) (i : Fin d), x.ofLp i * 2 ^ n < ↑⌊x.ofLp i * 2 ^ n⌋ + 1 := by
++  intro d n x i
++  exact Int.lt_floor_add_one _
++
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem ofLp_lt_intCast_floor_ofLp_mul_two_zpow_add_one_div_two_zpow : ∀ {d : ℕ} (n : ℤ) (x : EuclideanSpace' d) (i : Fin d), (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i * (2 : (fun x => ℝ) i) ^ n < ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i) → x.ofLp i < (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n := by
++  intro d n x i
++  intro h2n_pos h2
++  calc x i = x i * 2^n / 2^n := by field_simp
++    _ < (⌊x i * 2^n⌋ + 1) / 2^n := div_lt_div_of_pos_right h2 h2n_pos
++    _ = ((⌊x i * 2^n⌋ : ℝ) + 1) / 2^n := by ring
++
+ /-- The dyadic cubes at scale n cover all of ℝᵈ. -/
+ lemma cover_univ {d:ℕ} (n:ℤ) :
+     (⋃ (a : Fin d → ℤ), (DyadicCube n a).toSet) = Set.univ := by
+-  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := by
+-    exact zpow_pos (by norm_num : (0:ℝ) < 2) n
+-  have h1_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑⌊x.ofLp i * 2 ^ n⌋ ≤ x.ofLp i * 2 ^ n := by
+-    intro x i
+-    exact Int.floor_le _
++  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := @_root_.Paclib.two_zpow_pos n
++  have h1_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), ↑⌊x.ofLp i * 2 ^ n⌋ ≤ x.ofLp i * 2 ^ n := @intCast_floor_ofLp_mul_two_zpow_le d n
+   have s : ∀ (x : EuclideanSpace' d) (i : Fin d), (0 : ℝ) < (2 : ℝ) ^ n → ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ / (2 : ℝ) ^ n ≤ x.ofLp i := by
+     intro x i h2n_pos
+     calc (⌊x i * 2^n⌋ : ℝ) / 2^n ≤ x i * 2^n / 2^n :=
+         div_le_div_of_nonneg_right (h1_1 x i) h2n_pos.le
+       _ = x i := by field_simp
+-  have h2_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i * 2 ^ n < ↑⌊x.ofLp i * 2 ^ n⌋ + 1 := by
+-    intro x i
+-    exact Int.lt_floor_add_one _
+-  have hle_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i * (2 : (fun x => ℝ) i) ^ n < ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i) → x.ofLp i < (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n := by
+-    intro x i h2n_pos h2
+-    calc x i = x i * 2^n / 2^n := by field_simp
+-      _ < (⌊x i * 2^n⌋ + 1) / 2^n := div_lt_div_of_pos_right h2 h2n_pos
+-      _ = ((⌊x i * 2^n⌋ : ℝ) + 1) / 2^n := by ring
++  have h2_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), x.ofLp i * 2 ^ n < ↑⌊x.ofLp i * 2 ^ n⌋ + 1 := @ofLp_mul_two_zpow_lt_intCast_floor_ofLp_mul_two_zpow_add_one d n
++  have hle_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i * (2 : (fun x => ℝ) i) ^ n < ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i) → x.ofLp i < (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n := @ofLp_lt_intCast_floor_ofLp_mul_two_zpow_add_one_div_two_zpow d n
+   have s_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i ≤ (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : ℝ)) / (2 : ℝ) ^ n := by
+     intro x i h2n_pos
+     exact (hle_1 x i h2n_pos (h2_1 x i)).le
+@@ -5245,6 +5272,11 @@
+   show Function.onFun AlmostDisjoint (DyadicCube n) a b
+   simp only [Function.onFun]
+   exact DyadicCube.almost_disjoint_same_scale hab
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem ofLp_mem : ∀ {d : ℕ} {m : ℤ} {b : Fin d → ℤ} (i : Fin d) (x : EuclideanSpace' d), (∀ (i : Fin d), x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ m) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ m)) → x.ofLp i ∈ Set.Ioo ((b i).cast / OfNat.ofNat 2 ^ m) (((b i).cast + OfNat.ofNat 1) / OfNat.ofNat 2 ^ m) := by
++  intro d n a i x ha
++  exact ha i
+ 
+ /-- Two dyadic cubes are either almost disjoint or one contains the other. -/
+ lemma nesting {d:ℕ} {n m : ℤ} {a : Fin d → ℤ} {b : Fin d → ℤ} :
+@@ -5271,10 +5303,10 @@
+       ext x
+       simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+       intro ha hb
+-      have hai := ha i
+-      have hbi := hb i
+-      have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num : (0:ℝ) < 2) n
+-      have h2m_pos : (0:ℝ) < 2^m := zpow_pos (by norm_num : (0:ℝ) < 2) m
++      have hai := @ofLp_mem d n a i x ha
++      have hbi := @ofLp_mem d m b i x hb
++      have h2n_pos : (0:ℝ) < 2^n := @_root_.Paclib.two_zpow_pos n
++      have h2m_pos : (0:ℝ) < 2^m := @_root_.Paclib.two_zpow_pos m
+       have h_mn_pos : 0 < m - n := Int.sub_pos_of_lt hn
+       have h_zpow_eq : (2:ℝ)^(m-n) * 2^n = 2^m := by
+         rw [← zpow_add₀ (by norm_num : (2:ℝ) ≠ 0)]
+@@ -5376,8 +5408,8 @@
+       ext x
+       simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+       intro ha hb
+-      have hai := ha i
+-      have hbi := hb i
++      have hai := @ofLp_mem d n a i x ha
++      have hbi := @ofLp_mem d m b i x hb
+       have h2n_pos : (0:ℝ) < 2^n := zpow_pos (by norm_num : (0:ℝ) < 2) n
+       have h2m_pos : (0:ℝ) < 2^m := zpow_pos (by norm_num : (0:ℝ) < 2) m
+       have h_nm_pos : 0 < n - m := Int.sub_pos_of_lt hm
+@@ -5468,7 +5500,7 @@
+   -- Find the dyadic cube containing x at scale n
+   let a : Fin d → ℤ := fun i => ⌊x i * 2^n⌋
+   use a
+-  have h2n_pos : (0:ℝ) < 2^n := by positivity
++  have h2n_pos : (0:ℝ) < 2^n := @_root_.Paclib.zero_lt n
+   constructor
+   · -- x ∈ DyadicCube n a
+     intro i
+@@ -5545,21 +5577,14 @@
+ lemma dyadicCubeContaining_mem {d:ℕ} (n:ℤ) (x : EuclideanSpace' d) :
+     x ∈ (dyadicCubeContaining n x).toSet := by
+   intro i
+-  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := by
+-    exact zpow_pos (by norm_num : (0:ℝ) < 2) n
+-  have h1_1 : ↑⌊x.ofLp i * 2 ^ n⌋ ≤ x.ofLp i * 2 ^ n := by
+-    exact Int.floor_le _
++  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := @_root_.Paclib.two_zpow_pos n
++  have h1_1 : ↑⌊x.ofLp i * 2 ^ n⌋ ≤ x.ofLp i * 2 ^ n := @_root_.DyadicCube.intCast_floor_ofLp_mul_two_zpow_le d n x i
+   have s : (0 : ℝ) < (2 : ℝ) ^ n → ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ / (2 : ℝ) ^ n ≤ x.ofLp i := by
+     intro h2n_pos
+     calc (⌊x i * 2^n⌋ : ℝ) / 2^n ≤ x i * 2^n / 2^n := div_le_div_of_nonneg_right h1_1 (le_of_lt h2n_pos)
+       _ = x i := by field_simp
+-  have h2_1 : x.ofLp i * 2 ^ n < ↑⌊x.ofLp i * 2 ^ n⌋ + 1 := by
+-    exact Int.lt_floor_add_one _
+-  have h3_1 : (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i * (2 : (fun x => ℝ) i) ^ n < ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i) → x.ofLp i < (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n := by
+-    intro h2n_pos h2
+-    calc x i = x i * 2^n / 2^n := by field_simp
+-      _ < (⌊x i * 2^n⌋ + 1) / 2^n := div_lt_div_of_pos_right h2 h2n_pos
+-      _ = ((⌊x i * 2^n⌋ : ℝ) + 1) / 2^n := by ring
++  have h2_1 : x.ofLp i * 2 ^ n < ↑⌊x.ofLp i * 2 ^ n⌋ + 1 := @_root_.DyadicCube.ofLp_mul_two_zpow_lt_intCast_floor_ofLp_mul_two_zpow_add_one d n x i
++  have h3_1 : (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i * (2 : (fun x => ℝ) i) ^ n < ↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i) → x.ofLp i < (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n := @_root_.DyadicCube.ofLp_lt_intCast_floor_ofLp_mul_two_zpow_add_one_div_two_zpow d n x i
+   have s_1 : (0 : ℝ) < (2 : ℝ) ^ n → x.ofLp i ≤ (↑⌊x.ofLp i * (2 : (fun x => ℝ) i) ^ n⌋ + (1 : ℝ)) / (2 : ℝ) ^ n := by
+     intro h2n_pos
+     exact (h3_1 h2n_pos h2_1).le
+@@ -5616,8 +5641,7 @@
+     apply zpow_lt_zpow_right₀ (by norm_num : 1 < (2:ℝ))
+     omega
+   let x_left : EuclideanSpace' d := .toLp 2 (fun j => (a j : ℝ) / 2^n)
+-  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := by
+-    exact zpow_pos (by norm_num) n
++  have h2n_pos_1 : (0 : ℝ) < (2 : ℝ) ^ n := @_root_.Paclib.two_zpow_pos n
+   have s : ∀ (j : Fin d), ↑(a j) / (2 : (fun x => ℝ) j) ^ n ≤ (↑(a j) + (1 : ℝ)) / (2 : ℝ) ^ n := by
+     intro j
+     apply le_of_lt
+@@ -5651,8 +5675,7 @@
+     simpa only [x_left, x_right, DyadicCube, BoundedInterval.toSet, Set.mem_Icc] using h_right_in
+   have h2n_pos_3 : (0 : ℝ) < (2 : ℝ) ^ n := by
+     exact zpow_pos (by norm_num) n
+-  have h2m_pos_1 : (0 : ℝ) < (2 : ℝ) ^ m := by
+-    exact zpow_pos (by norm_num) m
++  have h2m_pos_1 : (0 : ℝ) < (2 : ℝ) ^ m := @_root_.Paclib.two_zpow_pos m
+   have h_len_sub_1 : ↑(b i) / (2 : ℝ) ^ m ≤ ↑(a i) / (2 : (fun x => ℝ) i) ^ n ∧ ↑(a i) / (2 : (fun x => ℝ) i) ^ n ≤ (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ m → ↑(b i) / (2 : ℝ) ^ m ≤ (↑(a i) + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n ∧ (↑(a i) + (1 : (fun x => ℝ) i)) / (2 : (fun x => ℝ) i) ^ n ≤ (↑(b i) + (1 : ℝ)) / (2 : ℝ) ^ m → (2 : ℝ) ^ (-n) ≤ (2 : ℝ) ^ (-m) := by
+     intro h_left_in h_right_in
+     calc (2:ℝ)^(-n) = ((a i : ℝ) + 1) / 2^n - (a i : ℝ) / 2^n := by
+@@ -5960,7 +5983,7 @@
+       let B : Box 0 := ⟨fun i => i.elim0⟩
+       have hB_univ : B.toSet = Set.univ := by
+         ext x; simp only [Box.toSet, Set.mem_univ, iff_true]; intro i; exact i.elim0
+-      have hB_vol : |B|ᵥ = 1 := by simp only [Box.volume, Finset.univ_eq_empty, Finset.prod_empty]
++      have hB_vol : |B|ᵥ = 1 := @volume_eq_one
+       -- Jordan_inner_measure E ≥ measure of B (since B ⊆ E = univ)
+       have h_ge : (IsElementary.box B).measure ≤ Jordan_inner_measure E := by
+         unfold Jordan_inner_measure
+@@ -6016,7 +6039,7 @@
+       rw [h_jordan_eq_1]
+       norm_num
+     · -- Case: E is empty
+-      have hE_empty : E = ∅ := Set.not_nonempty_iff_eq_empty.mp hne
++      have hE_empty : E = ∅ := @eq_empty_of_not_nonempty E hne
+       simp only [hne, ite_false]
+       subst hE_empty
+       -- Show (0 : EReal) = ↑(Jordan_inner_measure ∅)
+@@ -6041,7 +6064,7 @@
+       rw [h_jordan_empty]
+       norm_num
+   · push Not at hd
+-    have hd' : 0 < d := Nat.pos_of_ne_zero hd
++    have hd' : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
+     by_cases hE_empty : E = ∅
+     · -- Empty set case: use Lebesgue_outer_measure.of_empty and Jordan_inner_measure ∅ = 0
+       subst hE_empty
+@@ -6069,7 +6092,7 @@
+       rw [h_jordan_empty]
+       norm_num
+     · -- Main case: E nonempty open set in dimension > 0
+-      have hE_nonempty : E.Nonempty := Set.nonempty_iff_ne_empty.mpr hE_empty
++      have hE_nonempty : E.Nonempty := @_root_.IsElementary.Set.Nonempty.of_ne_empty d E hE_empty
+       -- Decompose E into almost-disjoint dyadic boxes
+       obtain ⟨B, hE_eq, hB_dyadic, hB_disj⟩ := IsOpen.eq_union_boxes hd' E hE hE_nonempty
+       -- Apply lemma eq_Jordan_inner_of_boxes (Exercise 1.2.5)
+@@ -6092,8 +6115,7 @@
+     by_cases hd : d = 0
+     · -- d = 0: In dimension 0, EuclideanSpace' 0 is a singleton type
+       subst hd
+-      have h_singleton : ∀ (y z : EuclideanSpace' 0), y = z := fun y z =>
+-        PiLp.ext fun i => Fin.elim0 i
++      have h_singleton : ∀ (y z : EuclideanSpace' 0), y = z := @eq_antisymm
+       by_cases hE_empty : E = ∅
+       · -- E = ∅: m*(∅) = 0, and sInf S ≥ 0 (all outer measures are ≥ 0)
+         -- Actually we need sInf S ≤ m*(E) = 0
+@@ -6125,7 +6147,7 @@
+         · exact le_refl _
+     -- d > 0: main argument
+     push Not at hd
+-    have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
++    have hd_pos : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
+     -- Case split on whether m*(E) = ⊤
+     by_cases h_top : Lebesgue_outer_measure E = ⊤
+     · -- m*(E) = ⊤: trivially sInf S ≤ ⊤
+@@ -6135,7 +6157,7 @@
+     apply EReal.le_of_forall_pos_le_add'
+     intro ε hε
+     -- Use ε/2 for the cover and ε/2 for the inflation to get total bound m*(E) + ε
+-    have hε2_pos : 0 < ε / 2 := by linarith
++    have hε2_pos : 0 < ε / 2 := @_root_.Paclib.div_two_pos ε hε
+     -- Get cover close to m*(E): ∃ B₁, B₂,... with ∑|Bₙ| ≤ m*(E) + ε/2
+     obtain ⟨B, hB_cover, hB_sum⟩ := exists_cover_close hd_pos E (ε/2) hε2_pos h_top
+     -- Inflate each box Bₙ to open box B'ₙ with |B'ₙ| ≤ |Bₙ| + (ε/2)/2^{n+1}
+@@ -6355,7 +6377,7 @@
+     This follows from outer regularity (Lemma 1.2.12). -/
+ lemma Lebesgue_outer_measure.exists_open_superset_measure_le {d:ℕ} (E: Set (EuclideanSpace' d)) (ε : EReal) (hε : 0 < ε) :
+     ∃ U : Set (EuclideanSpace' d), IsOpen U ∧ E ⊆ U ∧ Lebesgue_outer_measure U ≤ Lebesgue_outer_measure E + ε := by
+-  have h_outer_reg := Lebesgue_outer_measure.eq (d := d) E
++  have h_outer_reg := @_root_.Lebesgue_outer_measure.eq d E
+   let S := {M | ∃ U, E ⊆ U ∧ IsOpen U ∧ M = Lebesgue_outer_measure U}
+   have h_set_nonempty : S.Nonempty := by
+     use Lebesgue_outer_measure (Set.univ : Set (EuclideanSpace' d))
+@@ -6364,9 +6386,7 @@
+   have h_inf' : sInf S = ⊥ → IsGLB S ⊥ := by
+     intro h_eq
+     rwa [h_eq] at h_inf
+-  have s : ∀ (U : Set (EuclideanSpace' d)), 0 ≤ Lebesgue_outer_measure U := by
+-    intro U
+-    exact Lebesgue_outer_measure.nonneg U
++  have s : ∀ (U : Set (EuclideanSpace' d)), 0 ≤ Lebesgue_outer_measure U := @_root_.Lebesgue_outer_measure.nonneg d
+   have h_zero_lb_1 : 0 ∈ lowerBounds S := by
+     intro v hv
+     exact match v, hv with | _, ⟨U, _, _, rfl⟩ => (s U)
+@@ -6478,9 +6498,7 @@
+   have h_abs_1 : ∀ (x : EuclideanSpace' d) (r : ℝ) (y : EuclideanSpace' d) (i : Fin d), ‖y - x‖ ≤ r → |(y - x).ofLp i| ≤ ‖y - x‖ → |y.ofLp i - x.ofLp i| ≤ r := by
+     intro x r y i h_dist h_coord_diff
+     exact le_trans h_coord_diff h_dist
+-  have h_xi_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), |x.ofLp i| ≤ ‖x‖ := by
+-    intro x i
+-    exact EuclideanSpace'.coord_le_norm x i
++  have h_xi_1 : ∀ (x : EuclideanSpace' d) (i : Fin d), |x.ofLp i| ≤ ‖x‖ := @_root_.EuclideanSpace'.coord_le_norm d
+   have h_abs' : ∀ (x : EuclideanSpace' d) (r : ℝ) (y : EuclideanSpace' d) (i : Fin d), |y.ofLp i - x.ofLp i| ≤ r → -r ≤ y.ofLp i - x.ofLp i ∧ y.ofLp i - x.ofLp i ≤ r := by
+     intro x r y i h_abs
+     rwa [abs_le] at h_abs

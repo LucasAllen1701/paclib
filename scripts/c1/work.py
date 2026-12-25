@@ -34,10 +34,11 @@ WS = re.compile(r"\s+")
 
 
 HELDOUT = "scripts/au/heldout/files.txt"  # A1's held-out sample, same format
+A4FILES = "scripts/au/a4/files.txt"  # A4's cross-file run, same format
 
 
 def corpus_of(mod):
-    for fn in (FILES, HELDOUT):
+    for fn in (FILES, HELDOUT, A4FILES):
         if not os.path.exists(fn):
             continue
         for line in open(fn):
@@ -45,7 +46,7 @@ def corpus_of(mod):
                 c, m = line.split()[:2]
                 if m == mod:
                     return c
-    sys.exit(f"{mod} is not in {FILES} or {HELDOUT}")
+    sys.exit(f"{mod} is not in {FILES}, {HELDOUT} or {A4FILES}")
 
 
 def lean_args(mod):

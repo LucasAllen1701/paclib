@@ -1,0 +1,243 @@
+--- a/Analysis/MeasureTheory/Section_1_1_3.lean
++++ b/Analysis/MeasureTheory/Section_1_1_3.lean
+@@ -1,4 +1,5 @@
+ import Analysis.MeasureTheory.Section_1_1_2
++import PaclibA4.Basic.Real.Basic
+ 
+ /-!
+ # Introduction to Measure Theory, Section 1.1.3: Connections with the Riemann integral
+@@ -121,12 +122,16 @@
+   unfold TaggedPartition.norm
+   exact (s_3 (h_le_1 h_eq_1) h_nonempty_1 (h_ge_1 h_eq_1 h_bdd_1))
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem b_sub_a_pos : ∀ (I : BoundedInterval), I.a < I.b → 0 < I.b - I.a := by
++  intro I hab
++  linarith
++
+ /-- For any positive interval and δ > 0, there exists a tagged partition with norm ≤ δ. -/
+ lemma TaggedPartition.exists_norm_le (I: BoundedInterval) (hI: I = Icc I.a I.b) (hab: I.a < I.b) (δ : ℝ) (hδ : 0 < δ) :
+     ∃ (n : ℕ) (P : TaggedPartition I n), P.norm ≤ δ := by
+   obtain ⟨N, hN⟩ := exists_nat_gt ((I.b - I.a) / δ)
+-  have h_width_pos : 0 < I.b - I.a := by
+-    linarith
++  have h_width_pos : 0 < I.b - I.a := @b_sub_a_pos I hab
+   have h_ratio_pos : 0 < (I.b - I.a) / δ := div_pos h_width_pos hδ
+   have hN' : N = 0 → (I.b - I.a) / δ < ↑0 := by
+     intro h
+@@ -208,7 +213,7 @@
+     rfl
+   · -- When n > 0 and |I| = 0, we derive a contradiction from StrictMono
+     exfalso
+-    have h_n_pos : 0 < n := Nat.pos_of_ne_zero hn
++    have h_n_pos : 0 < n := @_root_.Nat.pos_of_ne_zero n hn
+     -- Fin.last n has value n, so 0 < n means 0 < (Fin.last n).val
+     have h_last_pos : 0 < (Fin.last n).val := by rw [Fin.val_last]; exact h_n_pos
+     -- This means (0 : Fin (n+1)) < Fin.last n as Fin values
+@@ -241,8 +246,8 @@
+       x_start := rfl
+       x_end := by show I.a = I.b; exact h_eq
+       x_mono := fun i j hij => by
+-        have hi : i = 0 := Fin.eq_zero i
+-        have hj : j = 0 := Fin.eq_zero j
++        have hi : i = 0 := @_root_.Fin.eq_zero i
++        have hj : j = 0 := @_root_.Fin.eq_zero j
+         rw [hi, hj] at hij
+         exact absurd rfl (ne_of_lt hij)
+       x_tag_between := fun i => i.elim0
+@@ -321,8 +326,7 @@
+ /-- Definition 1.1.15 (Riemann integrability, characterization) -/
+ -- Characterization of the Riemann integral: R is the integral iff the Riemann sums converge to R.
+ lemma riemann_integral_eq_iff_of_integrable {f:ℝ → ℝ} {I: BoundedInterval} (h: RiemannIntegrableOn f I) (R:ℝ): riemann_integral_eq f I R ↔ R = riemannIntegral f I := by
+-  have hRI_1 : riemann_integral_eq f I (riemannIntegral f I) := by
+-    exact riemann_integral_of_integrable h
++  have hRI_1 : riemann_integral_eq f I (riemannIntegral f I) := by grind [riemann_integral_of_integrable]
+   have this_1 : I.a < I.b → (TaggedPartition.nhds_zero I).NeBot := by
+     intro hab
+     exact TaggedPartition.nhds_zero_neBot I h.1 hab
+@@ -343,9 +347,7 @@
+   have h_eq_1 : I.length = 0 → I.a = I.b := by
+     intro h_len
+     exact eq_of_length_zero_of_Icc h.1 h_len h.2.1
+-  have hR_zero_1 : riemann_integral_eq f I R → I.length = 0 → I.a = I.b → R = 0 := by
+-    intro hR h_len h_eq
+-    exact riemann_integral_eq_zero_of_zero_length h_eq h_len hR
++  have hR_zero_1 : riemann_integral_eq f I R → I.length = 0 → I.a = I.b → R = 0 := by grind [riemann_integral_eq_zero_of_zero_length]
+   have hRI_zero_1 : riemann_integral_eq f I (riemannIntegral f I) → I.length = 0 → I.a = I.b → riemannIntegral f I = 0 := by
+     intro hRI h_len h_eq
+     exact riemann_integral_eq_zero_of_zero_length h_eq h_len hRI
+@@ -681,7 +683,7 @@
+     rw [riemann_integral_eq_iff] at hR
+     obtain ⟨δ, hδ_pos, hδ_bound⟩ := hR 1 one_pos
+     -- Choose n large enough that (b-a)/n ≤ δ
+-    have h_width_pos : 0 < I.b - I.a := sub_pos.mpr h_lt
++    have h_width_pos : 0 < I.b - I.a := @b_sub_a_pos I h_lt
+     obtain ⟨N, hN⟩ := exists_nat_gt ((I.b - I.a) / δ)
+     have hN_pos : 0 < N := by
+       by_contra h_not_pos
+@@ -820,9 +822,21 @@
+ 
+ -- Two functions agree if they are equal on the interval I.
+ abbrev PiecewiseConstantFunction.agreesWith {I: BoundedInterval} (F: PiecewiseConstantFunction I) (f: ℝ → ℝ) : Prop := I.toSet.EqOn f F.f
++open PiecewiseConstantFunction BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem agreesWith_f : ∀ {I : BoundedInterval} (h : PiecewiseConstantFunction I), h.agreesWith h.f := by
++  intro I g
++  exact fun x hx => rfl
++
+ 
+ -- A function is piecewise constant on I if it can be represented as a piecewise constant function.
+ def PiecewiseConstantOn (f: ℝ → ℝ) (I: BoundedInterval) : Prop := ∃ F: PiecewiseConstantFunction I, F.agreesWith f
++open PiecewiseConstantFunction BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem PiecewiseConstantFunction.agreesWith.piecewiseConstantOn_f : ∀ {I : BoundedInterval} (h : PiecewiseConstantFunction I), h.agreesWith h.f → PiecewiseConstantOn h.f I := by
++  intro I g hg_agrees
++  exact ⟨g, hg_agrees⟩
++
+ 
+ -- The integral of a piecewise constant function: sum of (constant value × interval length) over all intervals.
+ def PiecewiseConstantFunction.integral {I: BoundedInterval} (g: PiecewiseConstantFunction I) : ℝ :=
+@@ -919,11 +933,17 @@
+ /-- Helper: Convert a {name}`PiecewiseConstantFunction` to {name}`PiecewiseConstantOn` and relate integrals -/
+ lemma to_PiecewiseConstantOn {I: BoundedInterval} (g: PiecewiseConstantFunction I) :
+     ∃ (h: PiecewiseConstantOn g.f I), h.integral = g.integral := by
+-  have hg_agrees : g.agreesWith g.f := fun x hx => rfl
++  have hg_agrees : g.agreesWith g.f := @agreesWith_f I g
+   show ∃ (h : PiecewiseConstantOn g.f I), PiecewiseConstantOn.integral g.f h = g.integral
+   show ∃ (h : PiecewiseConstantOn g.f I), PiecewiseConstantOn.integral g.f h = g.integral
+   use ⟨g, hg_agrees⟩
+   exact PiecewiseConstantOn.integral_eq g.f ⟨g, hg_agrees⟩ g hg_agrees
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem integral_f : ∀ {I : BoundedInterval} (h : PiecewiseConstantFunction I) (hh_pc : PiecewiseConstantOn h.f I), h.agreesWith h.f → PiecewiseConstantOn.integral h.f hh_pc = h.integral := by
++  intro I g hg_pc hg_agrees
++  exact
++  PiecewiseConstantOn.integral_eq g.f hg_pc g hg_agrees
+ 
+ /--
+ Helper: Apply {name}`PiecewiseConstantFunction.integral_mono` between two
+@@ -932,14 +952,12 @@
+ lemma integral_mono' {I: BoundedInterval}
+     (g h: PiecewiseConstantFunction I) (h_pointwise: ∀ x ∈ I.toSet, g.f x ≤ h.f x) :
+     g.integral ≤ h.integral := by
+-  have hg_agrees : g.agreesWith g.f := fun x hx => rfl
+-  have hh_agrees : h.agreesWith h.f := fun x hx => rfl
+-  have hg_pc : PiecewiseConstantOn g.f I := ⟨g, hg_agrees⟩
+-  have hh_pc : PiecewiseConstantOn h.f I := ⟨h, hh_agrees⟩
+-  have h_integral_eq_g : hg_pc.integral = g.integral :=
+-    PiecewiseConstantOn.integral_eq g.f hg_pc g hg_agrees
+-  have h_integral_eq_h : hh_pc.integral = h.integral :=
+-    PiecewiseConstantOn.integral_eq h.f hh_pc h hh_agrees
++  have hg_agrees : g.agreesWith g.f := @agreesWith_f I g
++  have hh_agrees : h.agreesWith h.f := @agreesWith_f I h
++  have hg_pc : PiecewiseConstantOn g.f I := @_root_.PiecewiseConstantFunction.agreesWith.piecewiseConstantOn_f I g hg_agrees
++  have hh_pc : PiecewiseConstantOn h.f I := @_root_.PiecewiseConstantFunction.agreesWith.piecewiseConstantOn_f I h hh_agrees
++  have h_integral_eq_g : hg_pc.integral = g.integral := @integral_f I g hg_pc hg_agrees
++  have h_integral_eq_h : hh_pc.integral = h.integral := @integral_f I h hh_pc hh_agrees
+   have h_mono : hg_pc.integral ≤ hh_pc.integral :=
+     PiecewiseConstantFunction.integral_mono hg_pc hh_pc h_pointwise
+   have h_mono' : g.integral ≤ h.integral := by
+@@ -958,9 +976,7 @@
+   have h_abs_1 : ∀ x ∈ ↑I, |f x| ≤ M := by
+     intro x hx
+     exact hM x hx
+-  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := by
+-    intro x h_abs
+-    rwa [abs_le] at h_abs
++  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := @_root_.Paclib.neg_le_and_le f M
+   have h_g_f_1 : ∀ (g : PiecewiseConstantFunction I), (∀ x ∈ ↑I, g.f x ≤ f x) → ∀ x ∈ ↑I, g.f x ≤ f x := by
+     intro g hg_lower x hx
+     exact hg_lower x hx
+@@ -997,6 +1013,18 @@
+   intro R hR
+   exact match R, hR with | _, ⟨g, rfl, hg_lower⟩ => (s_3 g hg_lower)
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem forall_f_le_f_imp_integral_le_integral : ∀ {I : BoundedInterval} (M : ℝ) (h : PiecewiseConstantFunction I), let h_const := PiecewiseConstantFunction.mkConst I (-M); (∀ x ∈ I, h_const.f x ≤ h.f x) → h_const.integral ≤ h.integral := by
++  intro I M
++  intro h h_const h_pointwise
++  exact PiecewiseConstantFunction.integral_mono' h_const h h_pointwise
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem integral_le_integral_imp_neg_mul_length_le_integral : ∀ {I : BoundedInterval} (M : ℝ) (h : PiecewiseConstantFunction I), let h_const := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := by
++  intro I M
++  intro h h_const h_mono
++  rwa [PiecewiseConstantFunction.integral_mkConst] at h_mono
++
+ /-- Helper: The upper Darboux set is bounded below -/
+ lemma UpperDarbouxIntegral.bddBelow {f:ℝ → ℝ} {I: BoundedInterval} (M: ℝ) (hM: ∀ x ∈ I, |f x| ≤ M) :
+     BddBelow ({ R | ∃ h: PiecewiseConstantFunction I, h.integral = R ∧ ∀ x ∈ I.toSet, f x ≤ h.f x } : Set ℝ) := by
+@@ -1004,9 +1032,7 @@
+   have h_abs_1 : ∀ x ∈ ↑I, |f x| ≤ M := by
+     intro x hx
+     exact hM x hx
+-  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := by
+-    intro x h_abs
+-    rwa [abs_le] at h_abs
++  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := @_root_.Paclib.neg_le_and_le f M
+   have h_ineq_1 : ∀ (h : PiecewiseConstantFunction I), (∀ x ∈ ↑I, f x ≤ h.f x) → ∀ x ∈ ↑I, f x ≤ h.f x := by
+     intro h hh_upper x hx
+     exact hh_upper x hx
+@@ -1019,12 +1045,8 @@
+     intro h hh_upper h_const
+     intro x hx
+     exact (s h hh_upper x hx (h_abs_1 x hx))
+-  have h_mono_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); (∀ x ∈ ↑I, h_const.f x ≤ h.f x) → h_const.integral ≤ h.integral := by
+-    intro h h_const h_pointwise
+-    exact PiecewiseConstantFunction.integral_mono' h_const h h_pointwise
+-  have h_mono' : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := by
+-    intro h h_const h_mono
+-    rwa [PiecewiseConstantFunction.integral_mkConst] at h_mono
++  have h_mono_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); (∀ x ∈ ↑I, h_const.f x ≤ h.f x) → h_const.integral ≤ h.integral := @forall_f_le_f_imp_integral_le_integral I M
++  have h_mono' : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := @integral_le_integral_imp_neg_mul_length_le_integral I M
+   have s_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := by
+     intro h h_const h_mono
+     exact (h_mono' h h_mono)
+@@ -1046,9 +1068,7 @@
+   have h_abs_1 : ∀ x ∈ ↑I, |f x| ≤ M := by
+     intro x hx
+     exact hM x hx
+-  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := by
+-    intro x h_abs
+-    rwa [abs_le] at h_abs
++  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := @_root_.Paclib.neg_le_and_le f M
+   have s : let g_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); ∀ (x : ℝ), |f x| ≤ M → g_const.f x ≤ f x := by
+     intro g_const x h_abs
+     simp [g_const, PiecewiseConstantFunction.mkConst]
+@@ -1132,9 +1152,7 @@
+   have h_abs_1 : ∀ x ∈ ↑I, |f x| ≤ M := by
+     intro x hx
+     exact hM x hx
+-  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := by
+-    intro x h_abs
+-    rwa [abs_le] at h_abs
++  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := @_root_.Paclib.neg_le_and_le f M
+   have h_ineq_1 : ∀ (h : PiecewiseConstantFunction I), (∀ x ∈ ↑I, (-f) x ≤ h.f x) → ∀ x ∈ ↑I, (-f) x ≤ h.f x := by
+     intro h hh_upper x hx
+     exact hh_upper x hx
+@@ -1147,12 +1165,8 @@
+     intro h hh_upper h_const
+     intro x hx
+     exact (s h hh_upper x hx (h_abs_1 x hx))
+-  have h_mono_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); (∀ x ∈ ↑I, h_const.f x ≤ h.f x) → h_const.integral ≤ h.integral := by
+-    intro h h_const h_pointwise
+-    exact PiecewiseConstantFunction.integral_mono' h_const h h_pointwise
+-  have h_mono' : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := by
+-    intro h h_const h_mono
+-    rwa [PiecewiseConstantFunction.integral_mkConst] at h_mono
++  have h_mono_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); (∀ x ∈ ↑I, h_const.f x ≤ h.f x) → h_const.integral ≤ h.integral := @forall_f_le_f_imp_integral_le_integral I M
++  have h_mono' : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := @integral_le_integral_imp_neg_mul_length_le_integral I M
+   have s_1 : ∀ (h : PiecewiseConstantFunction I), let h_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); h_const.integral ≤ h.integral → -M * I.length ≤ h.integral := by
+     intro h h_const h_mono
+     exact (h_mono' h h_mono)
+@@ -1174,9 +1188,7 @@
+   have h_abs_1 : ∀ x ∈ ↑I, |f x| ≤ M := by
+     intro x hx
+     exact hM x hx
+-  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := by
+-    intro x h_abs
+-    rwa [abs_le] at h_abs
++  have h_abs' : ∀ (x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M := @_root_.Paclib.neg_le_and_le f M
+   have s : let g_const : PiecewiseConstantFunction I := PiecewiseConstantFunction.mkConst I (-M); ∀ (x : ℝ), |f x| ≤ M → g_const.f x ≤ f x := by
+     intro g_const x h_abs
+     simp [g_const, PiecewiseConstantFunction.mkConst]

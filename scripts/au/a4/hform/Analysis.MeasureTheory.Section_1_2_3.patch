@@ -1,0 +1,164 @@
+--- a/Analysis/MeasureTheory/Section_1_2_3.lean
++++ b/Analysis/MeasureTheory/Section_1_2_3.lean
+@@ -70,74 +70,100 @@
+ lemma VitaliSet_subset_unit_interval : VitaliSet ⊆ Set.Icc 0 1 := by
+   intro x hx
+   obtain ⟨c, rfl⟩ := hx
++  show (fun c => (coset_intersects_unit_interval c).choose) c ∈ Set.Icc 0 1
++  show (fun c => (coset_intersects_unit_interval c).choose) c ∈ Set.Icc 0 1
+   exact (coset_intersects_unit_interval c).choose_spec.1
+ 
+ /-- Key lemma: \[0,1\] is covered by translates of E by rationals in \[-1,1\] -/
+ lemma unit_interval_covered_by_translates :
+     Set.Icc (0:ℝ) 1 ⊆ ⋃ (q : ℚ) (_ : q ∈ Set.Icc (-1:ℚ) 1), (VitaliSet + {(q:ℝ)}) := by
+   intro y hy
+-  -- y is in some coset c of ℝ/ℚ
+   let c : RealModRat := QuotientAddGroup.mk (s := Rat.addSubgroup) y
+-  -- The Vitali set contains an element x representing coset c
+   let x := (coset_intersects_unit_interval c).choose
+   have hx_in : x ∈ Set.Icc 0 1 := (coset_intersects_unit_interval c).choose_spec.1
+   have hx_coset : QuotientAddGroup.mk (s := Rat.addSubgroup) x = c :=
+     (coset_intersects_unit_interval c).choose_spec.2
+-  -- x and y are in the same coset, so y - x ∈ ℚ
+   have h_same_coset : QuotientAddGroup.mk (s := Rat.addSubgroup) x =
+       QuotientAddGroup.mk (s := Rat.addSubgroup) y := hx_coset
+-  rw [QuotientAddGroup.eq] at h_same_coset
+-  obtain ⟨q, hq⟩ := h_same_coset
+-  -- So y = x + q for some rational q
+-  have hy_eq : y = x + q := by linarith [hq]
+-  -- Since x, y ∈ [0,1], we have q = y - x ∈ [-1,1]
+-  have hq_bound : (q : ℝ) ∈ Set.Icc (-1) 1 := by
++  have h_same_coset' : -x + y ∈ Rat.addSubgroup := by
++    rwa [QuotientAddGroup.eq] at h_same_coset
++  have hy_eq_1 : ∀ (q : ℚ), ↑q = -x + y → y = x + ↑q := by
++    intro q hq
++    linarith [hq]
++  have h1_1 : ∀ (q : ℚ), ↑q = -x + y → ↑q = y - x := by
++    intro q hq
++    linarith [(hy_eq_1 q hq)]
++  have s : ∀ (q : ℚ), ↑q = -x + y → (-1 : ℝ) ≤ ↑q := by
++    intro q hq
++    linarith [hy.1, hx_in.2]
++  have h1_2 : ∀ (q : ℚ), ↑q = -x + y → ↑q = y - x := by
++    intro q hq
++    linarith [(hy_eq_1 q hq)]
++  have s_1 : ∀ (q : ℚ), ↑q = -x + y → ↑q ≤ (1 : ℝ) := by
++    intro q hq
++    linarith [hy.2, hx_in.1]
++  have hq_bound_1 : ∀ (q : ℚ), ↑q = -x + y → ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) := by
++    intro q hq
+     constructor
+-    · have h1 : (q : ℝ) = y - x := by linarith [hy_eq]
+-      linarith [hy.1, hx_in.2]
+-    · have h1 : (q : ℝ) = y - x := by linarith [hy_eq]
+-      linarith [hy.2, hx_in.1]
+-  have hq_bound_rat : q ∈ Set.Icc (-1:ℚ) 1 := by
++    · exact (s q hq)
++    · exact (s_1 q hq)
++  have this_1 : ∀ (q : ℚ), ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) → (-1 : ℝ) ≤ ↑q := by
++    intro q hq_bound
++    exact hq_bound.1
++  have s_2 : ∀ (q : ℚ), ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) → (-1 : ℚ) ≤ q := by
++    intro q hq_bound
++    exact_mod_cast (this_1 q hq_bound)
++  have this_2 : ∀ (q : ℚ), ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) → ↑q ≤ (1 : ℝ) := by
++    intro q hq_bound
++    exact hq_bound.2
++  have s_3 : ∀ (q : ℚ), ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) → q ≤ (1 : ℚ) := by
++    intro q hq_bound
++    exact_mod_cast (this_2 q hq_bound)
++  have hq_bound_rat_1 : ∀ (q : ℚ), ↑q ∈ Set.Icc (-1 : ℝ) (1 : ℝ) → q ∈ Set.Icc (-1 : ℚ) (1 : ℚ) := by
++    intro q hq_bound
+     constructor
+-    · have : (-1 : ℝ) ≤ q := hq_bound.1
+-      exact_mod_cast this
+-    · have : (q : ℝ) ≤ 1 := hq_bound.2
+-      exact_mod_cast this
+-  -- Therefore y ∈ E + {q}
+-  rw [Set.mem_iUnion]
+-  use q
+-  rw [Set.mem_iUnion]
+-  use hq_bound_rat
+-  rw [Set.mem_add]
+-  use x
+-  constructor
+-  · exact ⟨c, rfl⟩
+-  use (q : ℝ)
+-  constructor
+-  · rfl
+-  · linarith [hy_eq]
++    · exact (s_2 q hq_bound)
++    · exact (s_3 q hq_bound)
++  have s_4 : ∀ (q : ℚ), (↑q : ℝ) = -x + y → y ∈ ⋃ q ∈ Set.Icc (-1 : ℚ) (1 : ℚ), VitaliSet + {(↑q : ℝ)} := by
++    intro q hq
++    rw [Set.mem_iUnion]
++    use q
++    rw [Set.mem_iUnion]
++    use (hq_bound_rat_1 q (hq_bound_1 q hq))
++    rw [Set.mem_add]
++    use x
++    constructor
++    · exact ⟨c, rfl⟩
++    use (q : ℝ)
++    constructor
++    · rfl
++    · linarith [(hy_eq_1 q hq)]
++  show y ∈ ⋃ q ∈ Set.Icc (-1 : ℚ) (1 : ℚ), VitaliSet + {(↑q : ℝ)}
++  show y ∈ ⋃ q ∈ Set.Icc (-1 : ℚ) (1 : ℚ), VitaliSet + {(↑q : ℝ)}
++  exact match h_same_coset' with | ⟨q, hq⟩ => (s_4 q hq)
+ 
+ /-- The rationals in \[-1,1\] are countable -/
+ lemma rat_Icc_countable : Set.Countable {q : ℚ | q ∈ Set.Icc (-1:ℚ) 1} := by
++  show {q : ℚ | q ∈ Set.Icc (-1) 1}.Countable
++  show {q : ℚ | q ∈ Set.Icc (-1) 1}.Countable
+   exact Set.countable_univ.mono (Set.subset_univ _)
+ 
+ /-- The Lebesgue measure of a closed interval \[a,b\] in ℝ (embedded in {lean}`EuclideanSpace' 1`) equals b - a -/
+ lemma Lebesgue_measure.Icc_eq (a b : ℝ) (hab : a ≤ b) :
+     Lebesgue_measure (Real.equiv_EuclideanSpace' '' Set.Icc a b) = (b - a : ℝ) := by
+-  -- Use the fact that Set.Icc a b = (BoundedInterval.Icc a b).toSet
+-  have h_interval : Set.Icc a b = (BoundedInterval.Icc a b).toSet := by rfl
+-  -- And (I:Box 1).toSet = Real.equiv_EuclideanSpace' '' I.toSet
++  have h_interval : Set.Icc a b = (BoundedInterval.Icc a b).toSet := by
++    rfl
+   have h_box : Real.equiv_EuclideanSpace' '' Set.Icc a b = (BoundedInterval.Icc a b : Box 1).toSet := by
+     rw [h_interval, ← BoundedInterval.coe_of_box]
++  have hE_1 : IsElementary (BoundedInterval.Icc a b).toBox.toSet := by
++    exact IsElementary.box _
++  show Lebesgue_measure (⇑Real.equiv_EuclideanSpace' '' Set.Icc a b) = ↑(b - a)
++  show Lebesgue_measure (⇑Real.equiv_EuclideanSpace' '' Set.Icc a b) = ↑(b - a)
+   rw [h_box]
+-  -- Now use Lebesgue_outer_measure.elementary (Lebesgue_measure = Lebesgue_outer_measure)
+-  have hE : IsElementary (BoundedInterval.Icc a b : Box 1).toSet := IsElementary.box _
+   unfold Lebesgue_measure
+-  rw [Lebesgue_outer_measure.elementary _ hE, IsElementary.measure_of_box]
+-  -- Box volume = product of side lengths = b - a for 1D
++  rw [Lebesgue_outer_measure.elementary _ hE_1, IsElementary.measure_of_box]
+   simp only [Box.volume, Finset.univ_unique, Fin.default_eq_zero, Finset.prod_singleton]
+   simp only [BoundedInterval.length, BoundedInterval.b, BoundedInterval.a]
+-  -- max (b - a) 0 = b - a since a ≤ b
+   rw [max_eq_left (sub_nonneg.mpr hab)]
+ 
+ /-- The Vitali set (lifted to {lean}`EuclideanSpace' 1`) is not Lebesgue measurable.
+@@ -345,12 +371,18 @@
+ 
+ /-- Proposition 1.2.18 -/
+ theorem LebesgueMeasurable.nonmeasurable : ∃ E : Set (EuclideanSpace' 1), E ⊆ Real.equiv_EuclideanSpace' '' (Set.Icc 0 1) ∧ ¬ LebesgueMeasurable E := by
++  have s : ∀ r ∈ VitaliSet, Real.equiv_EuclideanSpace' r ∈ ⇑Real.equiv_EuclideanSpace' '' Set.Icc 0 1 := by
++    intro r hr
++    exact ⟨r, VitaliSet_subset_unit_interval hr, rfl⟩
++  have s_1 : ⇑Real.equiv_EuclideanSpace' '' VitaliSet ⊆ ⇑Real.equiv_EuclideanSpace' '' Set.Icc 0 1 := by
++    intro x hx
++    exact match x, hx with | _, ⟨r, hr, rfl⟩ => (s r hr)
++  show ∃ E ⊆ ⇑Real.equiv_EuclideanSpace' '' Set.Icc 0 1, ¬LebesgueMeasurable E
++  show ∃ E ⊆ ⇑Real.equiv_EuclideanSpace' '' Set.Icc 0 1, ¬LebesgueMeasurable E
+   use Real.equiv_EuclideanSpace' '' VitaliSet
+   constructor
+   · -- E ⊆ Real.equiv_EuclideanSpace' '' [0,1]
+-    intro x hx
+-    obtain ⟨r, hr, rfl⟩ := hx
+-    exact ⟨r, VitaliSet_subset_unit_interval hr, rfl⟩
++    exact s_1
+   · exact VitaliSet.nonmeasurable
+ 
+ /-- Exercise 1.2.26 (Outer measure is not finitely additive). -/

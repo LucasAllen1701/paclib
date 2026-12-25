@@ -74,8 +74,9 @@ def member_span(rep, f, m):
 
 
 def proof_start(f, s, e):
-    """Line and column of the step's `:=`: the first one outside brackets (`(α := ℝ)` is not)."""
-    depth = 0
+    """Line and column of the step's `:=`: the first one outside brackets (`(α := ℝ)` is not) that
+    does not belong to a `let` in the statement (`have h : let x := a; P x := …`)."""
+    depth, lets = 0, 0
     for j in range(s, e):
         line = f.lines[j]
         k = 0
@@ -87,8 +88,13 @@ def proof_start(f, s, e):
                 depth += 1
             elif c in ")]}⟩":
                 depth -= 1
+            elif depth == 0 and re.match(r"(?<![\w'.])let\s", line[k:]) and (k == 0 or not re.match(r"[\w'.]", line[k - 1])):
+                lets += 1
             elif depth == 0 and line.startswith(":=", k):
-                return j, k
+                if lets:
+                    lets -= 1
+                else:
+                    return j, k
             k += 1
     return None
 
@@ -218,6 +224,29 @@ def theorem_call(m, name, lemma=None):
     return head + [f"exact @{name} {' '.join(xs)}".rstrip()]
 
 
+def uses_name(text, name):
+    """Whether the text uses the name, as a whole name or as its last component (`Condition.le_k`
+    would capture `le_k` inside `namespace Condition`)."""
+    last = name.split(".")[-1]
+    return any(re.search(r"(?<![\w'])" + re.escape(x) + r"(?![\w'])", text) for x in {name, last})
+
+
+def choose_name(g, taken, free=lambda n: True):
+    """The lemma's name (A4): the naming tool's first suggestion (`#suggest_name`,
+    Paclib/Tactic/Naming) that no constant has (`paclib same` checks the environment) and that
+    `free` accepts; else the old name made from the head constants, with a number when needed."""
+    for c in g.get("names") or []:
+        n = c["name"]
+        if not c.get("taken") and n not in taken and free(n):
+            taken.add(n)
+            return n
+    name, base, k = g["name"], g["name"], 2
+    while name in taken or not free(name):
+        name, k = f"{base}_{k}", k + 1
+    taken.add(name)
+    return name
+
+
 def pos(rep, f, m):
     sp = member_span(rep, f, m)
     return sp[0] if sp else 10 ** 9
@@ -242,12 +271,7 @@ def plan(rep, f, groups, taken):
                 plans.append(dict(p, skip=True, name=g["name"], result="statement does not print back",
                                   insts=[dict(m=m, why="", cands=[]) for m in ms]))
                 continue
-            name, base, k = g["name"], g["name"], 2
-            # not a name the file already uses, as a whole name or as its last component
-            # (`Condition.le_k` would capture `le_k` inside `namespace Condition`)
-            while name in taken or re.search(r"(?<![\w'])" + re.escape(name) + r"(?![\w'])", f.src.decode()):
-                name, k = f"{base}_{k}", k + 1
-            taken.add(name)
+            name = choose_name(g, taken, lambda n: not uses_name(f.src.decode(), n))
             # the members' own proofs, shortest first
             proofs = []
             for m in ms:

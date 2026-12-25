@@ -61,6 +61,12 @@ The naming tool, `#suggest_name`, takes a statement and suggests Mathlib-style n
 Mathlib files kept aside, Mathlib's own name is the first suggestion for 29% of theorems and among the
 first five for 42%. See [docs/naming.md](docs/naming.md).
 
+Milestone A4 (the antiunifier names its lemmas with the naming tool, matches statements across
+files, and places each lemma by the rule of SPEC §9.1) is done: on 13 files of Tao's measure theory
+companion, 228 of 268 groups of the same statement are factored out, 18 of the 22 that span files,
+and every file passes the gate. The 53 lemmas that mention only Mathlib are staged for the library
+in `scripts/au/a4/library`. See [docs/A4.md](docs/A4.md).
+
 Independent reviews of each milestone from M1c on are in [docs/reviews/](docs/reviews/).
 
 ```sh

@@ -640,20 +640,22 @@ unsafe def sameMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
   let mut mod : Option Name := none
+  let mut all := false
   let mut rest := args
   while !rest.isEmpty do
     match rest with
     | "--out" :: f :: tl => out := some f; rest := tl
+    | "--all" :: tl => all := true; rest := tl
     | o :: tl =>
       if o.startsWith "-D" then opts := parseOpt opts o else if mod.isNone then mod := some (modName o)
       rest := tl
     | [] => break
   let (some outF, some m) := (out, mod)
-    | IO.eprintln "usage: lake exe paclib same --out FILE [-Dopt=v] MODULE"; return 1
+    | IO.eprintln "usage: lake exe paclib same --out FILE [--all] [-Dopt=v] MODULE"; return 1
   let some path ← findSource m | IO.eprintln s!"cannot find the source of {m}"; return 1
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let j ← AU.runSame path m opts
+  let j ← AU.runSame path m opts all
   IO.FS.writeFile outF j.pretty
   IO.println s!"{m}: done"
   return 0

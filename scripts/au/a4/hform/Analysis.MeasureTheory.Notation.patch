@@ -1,0 +1,37 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -41,6 +41,8 @@
+ abbrev Real.toEuclideanSpace' (x: ℝ) : EuclideanSpace' 1 := Real.equiv_EuclideanSpace' x
+ 
+ theorem EuclideanSpace'.norm_eq {n:ℕ} (x: EuclideanSpace' n) : ‖x‖ = √(∑ i, (x i)^2) := by
++  show ‖x‖ = √(∑ i, x.ofLp i ^ 2)
++  show ‖x‖ = √(∑ i, x.ofLp i ^ 2)
+   convert EuclideanSpace.norm_eq x using 3 with i
+   simp
+ 
+@@ -49,12 +51,16 @@
+     |x i| ≤ ‖x‖ := by
+   have h1 : (x i)^2 ≤ ∑ j, (x j)^2 :=
+     Finset.single_le_sum (f := fun j => (x j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
++  show |x.ofLp i| ≤ ‖x‖
++  show |x.ofLp i| ≤ ‖x‖
+   rw [EuclideanSpace'.norm_eq, (Real.sqrt_sq_eq_abs _).symm]
+   exact Real.sqrt_le_sqrt h1
+ 
+ infix:100 " ⬝ " => inner ℝ
+ 
+ theorem EuclideanSpace'.dot_apply {n:ℕ} (x y: EuclideanSpace' n) : x ⬝ y = ∑ i, (x i)*(y i) := by
++  show inner ℝ x y = ∑ i, x.ofLp i * y.ofLp i
++  show inner ℝ x y = ∑ i, x.ofLp i * y.ofLp i
+   convert PiLp.inner_apply x y using 2 with i
+   simp [inner, mul_comm]
+ 
+@@ -225,6 +231,8 @@
+ 
+ /-- Theorem 0.0.2 -/
+ theorem ENNReal.tsum_of_tsum' (x: ℕ → ℕ → ENNReal) : ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' m, ∑' n, x n m := by
++  show ∑' (p : ℕ × ℕ), x p.1 p.2 = ∑' (m : ℕ) (n : ℕ), x n m
++  show ∑' (p : ℕ × ℕ), x p.1 p.2 = ∑' (m : ℕ) (n : ℕ), x n m
+   calc
+     ∑' p:ℕ × ℕ, x p.1 p.2 = ∑' n, ∑' m, x n m := ENNReal.tsum_of_tsum x
+     _ = ∑' m, ∑' n, x n m := ENNReal.tsum_comm (f := x)

@@ -1,0 +1,16 @@
+# A4: the files of the cross-file run, in import order (each imports the ones before it).
+# Tao's measure theory companion, chapters 1.1 to 1.3, from the Analysis I repository (teorth/analysis).
+# corpus module
+analysis Analysis.MeasureTheory.Notation
+analysis Analysis.MeasureTheory.Section_1_1_1
+analysis Analysis.MeasureTheory.Section_1_1_2
+analysis Analysis.MeasureTheory.Section_1_1_3
+analysis Analysis.MeasureTheory.Section_1_2_0
+analysis Analysis.MeasureTheory.Section_1_2_1
+analysis Analysis.MeasureTheory.Section_1_2_2
+analysis Analysis.MeasureTheory.Section_1_2_3
+analysis Analysis.MeasureTheory.Section_1_3_1
+analysis Analysis.MeasureTheory.Section_1_3_2
+analysis Analysis.MeasureTheory.Section_1_3_3
+analysis Analysis.MeasureTheory.Section_1_3_4
+analysis Analysis.MeasureTheory.Section_1_3_5

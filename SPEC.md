@@ -20,7 +20,7 @@ paclib is a Lean 4 library, together with the tools that build it **(open)**.
 There are two main tools:
 
 1. The **H-formalizer** puts a proof into *H-form*: a series of `have` steps, then `show` and a proof of the goal, with no steps inside steps (§6). It works, and is good enough for now.
-2. The **antiunifier** finds statements that are the same up to relabeling variables and factors them out into one lemma (§7). Its current, simpler version works within one file.
+2. The **antiunifier** finds statements that are the same up to relabeling variables and factors them out into one lemma (§7). It works within a file and across the files of a project, names each lemma with the naming tool, and puts it where the rule of §9.1 says.
 
 Every result is checked by Lean, and the original theorems keep their exact statements.
 
@@ -99,7 +99,8 @@ original Lean file
 |---|---|---|
 | **H-formalizer** | `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
-| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`, `scripts/au/same.py`) | Works within one file (§7) |
+| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
+| **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 29% of theorems, among the first five for 42% ([naming](docs/naming.md)). The antiunifier uses it |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
@@ -214,7 +215,8 @@ In practice:
 
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
-- Matching is within one file. Matching across files comes later. Where such a lemma goes is settled (§9.1).
+- Matching works within one file and across the files of a run (A4). A lemma shared across files goes where §9.1 says.
+- Each new lemma gets the naming tool's first suggestion that is not taken (A4). If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
 
 **How well it works** (milestone A3, 2026-12-24, [docs/A1.md](docs/A1.md) §12):
 
@@ -228,6 +230,19 @@ In practice:
 | Places that now use a shared lemma | 310 | 296 |
 
 The test files are the 28 that A2 had already been run on, so they were not unseen. Most of the test groups that were not factored out failed because the lemma, or a use of it, did not compile (57 of 74). These are concentrated in two files, Imo 2014 P6 and Imo 2020 P4.
+
+**Across files, with names** (milestone A4, 2026-12-25, [docs/A4.md](docs/A4.md)). Run on 13 files of Tao's measure theory companion (chapters 1.1 to 1.3), each importing the one before:
+
+| | Within one file | Across files |
+|---|---|---|
+| Files that pass the gate (§10.1) | 13 of 13 | |
+| Groups of the same statement (members) | 246 (594) | 22 (64) |
+| Factored out | 210 (85%) | 18 (82%) |
+| New lemmas: in the library, after a definition, before the first member | 51, 24, 106 | 2, 2, 3 |
+| Existing theorems now used instead (of them in Lean or Mathlib) | 29 (3) | 11 (1) |
+| Places that now use a shared lemma | 477 | 46 |
+
+The web does reach between files, but thinly: 22 of 268 groups. Half of them are facts of chapter 1.1 that chapter 1.2 proves again, and in 10 of the 18 the later file had re-proved an earlier file's theorem. The library lemmas are staged in `scripts/au/a4/library`, not yet in paclib.
 
 ### 7.2 What the earlier versions taught us
 
@@ -269,6 +284,7 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A1** | Can the antiunifier find the lemmas a careful person would? | **FAIL.** 1 of 22 ([A1](docs/A1.md) §5) |
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
+| **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
 
 **What we learned.** Across five corpora and about 13,000 theorems, a learned library never saved more than 1.5% ([docs/M1-summary.md](docs/M1-summary.md)). What repeats across files is mostly routine tactic text that `simp` and `grind` already handle. What is worth sharing is a repeated *fact*. In the [Euclid–Euler case study](docs/case-studies/euclid-euler/README.md), copying the repeated text into a macro saved less than 1%, while a clean-up by hand that stated the repeated fact as a lemma shortened the proof by 42%. H-form and the antiunifier come from that observation.
 
@@ -329,7 +345,8 @@ A lemma about definitions that only one project has is not covered by this. For 
 
 **To settle before publishing**
 
-- **Names.** Lemmas need Mathlib-style names made from their statements.
+- **Names.** Lemmas need Mathlib-style names made from their statements. The antiunifier now takes them from the naming tool (A4); long statements still get long names.
+- **What Mathlib already has.** A lemma whose statement Mathlib already proves under another name should not be copied. A4 catches this only when the naming tool suggests that name.
 - **Statements.** Variables and hypotheses go before the colon, each hypothesis on its own line when there are many. This is only partly done.
 - **Long statements.** Statements that Lean prints can be much longer than a person would write. Prefer the source text, or break them up.
 - **Proofs inside statements.** Lift a `(by grind)` inside a statement out to a `have` where possible.
@@ -425,7 +442,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
-- **Sharing across files and projects.** A web that links big theorems should eventually reach across files. A1 looked for this and found nothing worth sharing, in files that are mostly one problem or chapter each. A3 has not been tried across files. The rule for where such lemmas go is in §9.1.
+- **Sharing across projects.** A web that links big theorems should eventually reach across files and projects. A1 looked across files and found nothing worth sharing, in files that are mostly one problem or chapter each. A4 matched across 13 chapter files of one book and found 22 groups that span files (§7.1). Across projects is untried.
 - **A linter.** An opt-in report that points at repeated proof text. It would be right about 2 times in 5 at best ([docs/C1.md](docs/C1.md) §9).
 
 ### What remains of DreamCoder

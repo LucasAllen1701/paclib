@@ -1,0 +1,232 @@
+--- a/Analysis/MeasureTheory/Section_1_3_1.lean
++++ b/Analysis/MeasureTheory/Section_1_3_1.lean
+@@ -1,5 +1,7 @@
+ import Analysis.MeasureTheory.Section_1_2_3
+ import Analysis.Misc.NatBitwise
++import PaclibA4.Algebra.Group.Nat.Defs
++import PaclibA4.Data.Set.Defs
+ 
+ /-!
+ # Introduction to Measure Theory, Section 1.3.1: Integration of simple functions
+@@ -107,14 +109,18 @@
+     exact ⟨hmes i |>.1, mul_nonneg ha (hmes i |>.2)⟩
+   · exact s
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem lebesgueMeasurable_dite : ∀ {d : ℕ} (k₁ : ℕ) (E₁ : Fin k₁ → Set (EuclideanSpace' d)) (k₂ : ℕ) (E₂ : Fin k₂ → Set (EuclideanSpace' d)), (∀ (i : Fin k₂), LebesgueMeasurable (E₂ i)) → (∀ (i : Fin k₁), LebesgueMeasurable (E₁ i)) → ∀ (i : Fin (k₁ + k₂)), LebesgueMeasurable (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := by
++  intro d k₁ E₁ k₂ E₂ hmes₂ hmes₁
++  intro i
++  split_ifs with h
++  · exact hmes₁ ⟨i, h⟩
++  · exact hmes₂ ⟨i - k₁, by omega⟩
++
+ lemma RealSimpleFunction.add {d:ℕ} {f g: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) (hg: RealSimpleFunction g) : RealSimpleFunction (f + g) := by
+   obtain ⟨k₁, c₁, E₁, ⟨hmes₁, heq₁⟩⟩ := hf
+   obtain ⟨k₂, c₂, E₂, ⟨hmes₂, heq₂⟩⟩ := hg
+-  have s : ∀ (i : Fin (k₁ + k₂)), LebesgueMeasurable (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := by
+-    intro i
+-    split_ifs with h
+-    · exact hmes₁ ⟨i, h⟩
+-    · exact hmes₂ ⟨i - k₁, by omega⟩
++  have s : ∀ (i : Fin (k₁ + k₂)), LebesgueMeasurable (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := @lebesgueMeasurable_dite d k₁ E₁ k₂ E₂ hmes₂ hmes₁
+   have s_1 : f + g = ∑ i : Fin (k₁ + k₂), (if h : ↑i < k₁ then c₁ ⟨↑i, h⟩ else c₂ ⟨↑i - k₁, (by grind)⟩) • (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩).indicator' := by
+     ext x
+     rw [heq₁, heq₂]
+@@ -127,11 +133,7 @@
+ lemma ComplexSimpleFunction.add {d:ℕ} {f g: EuclideanSpace' d → ℂ} (hf: ComplexSimpleFunction f) (hg: ComplexSimpleFunction g) : ComplexSimpleFunction (f + g) := by
+   obtain ⟨k₁, c₁, E₁, ⟨hmes₁, heq₁⟩⟩ := hf
+   obtain ⟨k₂, c₂, E₂, ⟨hmes₂, heq₂⟩⟩ := hg
+-  have s : ∀ (i : Fin (k₁ + k₂)), LebesgueMeasurable (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := by
+-    intro i
+-    split_ifs with h
+-    · exact hmes₁ ⟨i, h⟩
+-    · exact hmes₂ ⟨i - k₁, by omega⟩
++  have s : ∀ (i : Fin (k₁ + k₂)), LebesgueMeasurable (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := @lebesgueMeasurable_dite d k₁ E₁ k₂ E₂ hmes₂ hmes₁
+   have s_1 : f + g = ∑ i : Fin (k₁ + k₂), (if h : ↑i < k₁ then c₁ ⟨↑i, h⟩ else c₂ ⟨↑i - k₁, (by grind)⟩) • Complex.indicator (if h : ↑i < k₁ then E₁ ⟨↑i, h⟩ else E₂ ⟨↑i - k₁, (by grind)⟩) := by
+     ext x
+     rw [heq₁, heq₂]
+@@ -214,33 +216,30 @@
+ def atom {X : Type*} {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) (n : Fin (2^(k+k'))) : Set X :=
+   {x | (∀ i : Fin k, atomMembership k k' n i ↔ x ∈ E i) ∧
+        (∀ i : Fin k', atomMembership k k' n (k + i) ↔ x ∈ E' i)}
++open UnsignedSimpleFunction in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem forall_testBit_eq_true_iff_mem_and_forall_testBit_add_eq_true_iff_mem : ∀ {X : Type u_1} {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄, ∀ x ∈ UnsignedSimpleFunction.IntegralWellDef.atom E E' j, (∀ (i : Fin k), j.val.testBit i.val = true ↔ x ∈ E i) ∧ ∀ (i : Fin k'), j.val.testBit (k + i.val) = true ↔ x ∈ E' i := by
++  intro X k k' E E' i
++  intro x hxi
++  simpa only [atom, Set.mem_ofPred_eq, atomMembership_eq_testBit] using hxi
++
+ 
+ /-- Atoms are pairwise disjoint -/
+ lemma atom_pairwiseDisjoint {X : Type*} {k k' : ℕ} (E : Fin k → Set X) (E' : Fin k' → Set X) :
+     Set.univ.PairwiseDisjoint (atom E E') := by
+   intro i _ j _ hij
+-  have hxi' : ∀ x ∈ atom E E' i, (∀ (i_1 : Fin k), i.val.testBit i_1.val = true ↔ x ∈ E i_1) ∧ ∀ (i_1 : Fin k'), i.val.testBit (k + i_1.val) = true ↔ x ∈ E' i_1 := by
+-    intro x hxi
+-    simpa only [atom, Set.mem_ofPred_eq, atomMembership_eq_testBit] using hxi
+-  have hxj' : ∀ x ∈ atom E E' j, (∀ (i : Fin k), j.val.testBit i.val = true ↔ x ∈ E i) ∧ ∀ (i : Fin k'), j.val.testBit (k + i.val) = true ↔ x ∈ E' i := by
+-    intro x hxj
+-    simpa only [atom, Set.mem_ofPred_eq, atomMembership_eq_testBit] using hxj
++  have hxi' : ∀ x ∈ atom E E' i, (∀ (i_1 : Fin k), i.val.testBit i_1.val = true ↔ x ∈ E i_1) ∧ ∀ (i_1 : Fin k'), i.val.testBit (k + i_1.val) = true ↔ x ∈ E' i_1 := @forall_testBit_eq_true_iff_mem_and_forall_testBit_add_eq_true_iff_mem X k k' E E' i
++  have hxj' : ∀ x ∈ atom E E' j, (∀ (i : Fin k), j.val.testBit i.val = true ↔ x ∈ E i) ∧ ∀ (i : Fin k'), j.val.testBit (k + i.val) = true ↔ x ∈ E' i := @forall_testBit_eq_true_iff_mem_and_forall_testBit_add_eq_true_iff_mem X k k' E E' j
+   have hne_1 : i.val ≠ j.val := by
+     exact Fin.val_ne_of_ne hij
+-  have hi_lt_1 : i.val < OfNat.ofNat 2 ^ (k + k') := by
+-    exact i.isLt
+-  have hj_lt_1 : j.val < OfNat.ofNat 2 ^ (k + k') := by
+-    exact j.isLt
++  have hi_lt_1 : i.val < OfNat.ofNat 2 ^ (k + k') := @_root_.Paclib.lt_ofNat_two_pow_add k k' i
++  have hj_lt_1 : j.val < OfNat.ofNat 2 ^ (k + k') := @_root_.Paclib.lt_ofNat_two_pow_add k k' j
+   have h' : ∀ (bit : ℕ), ¬bit < k + k' → k + k' ≤ bit := by
+     intro bit h
+     push Not at h
+     exact h
+-  have hi_false_1 : ∀ (bit : ℕ), i.val < OfNat.ofNat 2 ^ (k + k') → k + k' ≤ bit → i.val.testBit bit = false := by
+-    intro bit hi_lt h
+-    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hi_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
+-  have hj_false_1 : ∀ (bit : ℕ), j.val < OfNat.ofNat 2 ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false := by
+-    intro bit hj_lt h
+-    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hj_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
++  have hi_false_1 : ∀ (bit : ℕ), i.val < OfNat.ofNat 2 ^ (k + k') → k + k' ≤ bit → i.val.testBit bit = false := @_root_.Paclib.testBit_eq_false k k' i
++  have hj_false_1 : ∀ (bit : ℕ), j.val < OfNat.ofNat 2 ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false := @_root_.Paclib.testBit_eq_false k k' j
+   have hbit_bound_1 : ∀ (bit : ℕ), i.val.testBit bit ≠ j.val.testBit bit → i.val < OfNat.ofNat 2 ^ (k + k') → j.val < OfNat.ofNat 2 ^ (k + k') → bit < k + k' := by
+     intro bit hbit hi_lt hj_lt
+     by_contra h
+@@ -294,21 +293,13 @@
+   have hj_iff' : ∀ (x : X) (bit : Nat) (hbit_k' : @LT.lt Nat instLTNat (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) bit k) k'), @Eq Nat (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) k (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) bit k)) bit → Iff (@Eq Bool ((@Fin.val (@HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@NPow.toPow Nat (@Monoid.toNPow Nat Nat.instMonoid))) (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) k k')) j).testBit (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) k (@Fin.val k' (@Fin.mk k' (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) bit k) hbit_k')))) true) (@Membership.mem X (Set X) (@Set.instMembership X) (E' (@Fin.mk k' (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) bit k) hbit_k')) x) → Iff (@Eq Bool ((@Fin.val (@HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@NPow.toPow Nat (@Monoid.toNPow Nat Nat.instMonoid))) (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) k k')) j).testBit bit) true) (@Membership.mem X (Set X) (@Set.instMembership X) (E' (@Fin.mk k' (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) bit k) hbit_k')) x) := by
+     intro x bit hbit_k' h_add hj_iff
+     simpa only [h_add] using hj_iff
+-  have hx_in_3 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → j.val.testBit bit = true → x ∈ E' ⟨bit - k, hbit_k'⟩ := by
+-    intro x bit hbit_k' hj_iff h_j
+-    exact hj_iff.mp h_j
+-  have hx_out_3 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = false → x ∉ E' ⟨bit - k, hbit_k'⟩ := by
+-    intro x bit hbit_k' hi_iff h_i
+-    exact fun h => by simp [hi_iff.mpr h] at h_i
++  have hx_in_3 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → j.val.testBit bit = true → x ∈ E' ⟨bit - k, hbit_k'⟩ := @_root_.Paclib.mem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_true X k k' E' j
++  have hx_out_3 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = false → x ∉ E' ⟨bit - k, hbit_k'⟩ := @_root_.Paclib.notMem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_false X k k' E' i
+   have s_3 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = false → j.val.testBit bit = true → False := by
+     intro x bit hbit_k' hi_iff hj_iff h_i h_j
+     exact (hx_out_3 x bit hbit_k' hi_iff h_i) (hx_in_3 x bit hbit_k' hj_iff h_j)
+-  have hx_in_4 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = true → x ∈ E' ⟨bit - k, hbit_k'⟩ := by
+-    intro x bit hbit_k' hi_iff h_i
+-    exact hi_iff.mp h_i
+-  have hx_out_4 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → j.val.testBit bit = false → x ∉ E' ⟨bit - k, hbit_k'⟩ := by
+-    intro x bit hbit_k' hj_iff h_j
+-    exact fun h => by simp [hj_iff.mpr h] at h_j
++  have hx_in_4 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = true → x ∈ E' ⟨bit - k, hbit_k'⟩ := @_root_.Paclib.mem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_true X k k' E' i
++  have hx_out_4 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → j.val.testBit bit = false → x ∉ E' ⟨bit - k, hbit_k'⟩ := @_root_.Paclib.notMem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_false X k k' E' j
+   have s_4 : ∀ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = true → j.val.testBit bit = false → False := by
+     intro x bit hbit_k' hi_iff hj_iff h_i h_j
+     exact (hx_out_4 x bit hbit_k' hj_iff h_j) (hx_in_4 x bit hbit_k' hi_iff h_i)
+@@ -1088,12 +1079,8 @@
+ lemma singleAtom_pairwiseDisjoint {X : Type*} {k : ℕ} (E : Fin k → Set X) :
+     Set.univ.PairwiseDisjoint (singleAtom E) := by
+   intro i _ j _ hij
+-  have hlt_i_1 : i.val < OfNat.ofNat 2 ^ (k + OfNat.ofNat 0) := by
+-    simp only [add_zero]
+-    exact i.isLt
+-  have hlt_j_1 : j.val < OfNat.ofNat 2 ^ (k + OfNat.ofNat 0) := by
+-    simp only [add_zero]
+-    exact j.isLt
++  have hlt_i_1 : i.val < OfNat.ofNat 2 ^ (k + OfNat.ofNat 0) := @_root_.Paclib.lt_ofNat_two_pow_add_ofNat_zero k i
++  have hlt_j_1 : j.val < OfNat.ofNat 2 ^ (k + OfNat.ofNat 0) := @_root_.Paclib.lt_ofNat_two_pow_add_ofNat_zero k j
+   have hij'_1 : ∀ (hlt_i : ↑i < (2 : ℕ) ^ (k + (0 : ℕ))) (hlt_j : ↑j < (2 : ℕ) ^ (k + (0 : ℕ))), (⟨↑i, hlt_i⟩ : Fin ((2 : ℕ) ^ (k + (0 : ℕ)))) ≠ ⟨↑j, hlt_j⟩ := by
+     intro hlt_i hlt_j
+     intro h
+@@ -1203,6 +1190,12 @@
+ /-- Definition 1.3.5 (almost everywhere equal) -/
+ def AlmostEverywhereEqual {d:ℕ} {X: Type*} (f g: EuclideanSpace' d → X) : Prop :=
+   AlmostAlways (fun x ↦ f x = g x)
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Lebesgue_outer_measure_setOf_not_eq : ∀ {d : ℕ} {X : Type u_1} {f g : EuclideanSpace' d → X}, AlmostEverywhereEqual f g → Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := by
++  intro d X f g h
++  unfold AlmostEverywhereEqual AlmostAlways IsNull at h
++  exact h
++
+ 
+ /-- Definition 1.3.5 (support) -/
+ def Support {X Y: Type*} [Zero Y] (f: X → Y) : Set X := { x | f x ≠ 0 }
+@@ -1357,9 +1350,7 @@
+ /-- Almost everywhere equality is symmetric -/
+ lemma AlmostEverywhereEqual.symm {d:ℕ} {X: Type*} {f g: EuclideanSpace' d → X}
+     (h: AlmostEverywhereEqual f g) : AlmostEverywhereEqual g f := by
+-  have h' : Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := by
+-    unfold AlmostEverywhereEqual AlmostAlways IsNull at h
+-    exact h
++  have h' : Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := @Lebesgue_outer_measure_setOf_not_eq d X f g h
+   show AlmostEverywhereEqual g f
+   show AlmostEverywhereEqual g f
+   unfold AlmostEverywhereEqual AlmostAlways IsNull at ⊢
+@@ -1371,16 +1362,10 @@
+ lemma AlmostEverywhereEqual.trans {d:ℕ} {X: Type*} {f g h: EuclideanSpace' d → X}
+     (hfg: AlmostEverywhereEqual f g) (hgh: AlmostEverywhereEqual g h) :
+     AlmostEverywhereEqual f h := by
+-  have hfg' : Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := by
+-    unfold AlmostEverywhereEqual AlmostAlways IsNull at hfg
+-    exact hfg
+-  have hgh' : Lebesgue_outer_measure {x | ¬(fun x => g x = h x) x} = 0 := by
+-    unfold AlmostEverywhereEqual AlmostAlways IsNull at hgh
+-    exact hgh
+-  have hfg'_1 : Lebesgue_outer_measure {x | ¬f x = g x} = 0 := by
+-    simpa only [Set.mem_ofPred_eq, Set.mem_union] using hfg'
+-  have hgh'_1 : Lebesgue_outer_measure {x | ¬g x = h x} = 0 := by
+-    simpa only [Set.mem_ofPred_eq, Set.mem_union] using hgh'
++  have hfg' : Lebesgue_outer_measure {x | ¬(fun x => f x = g x) x} = 0 := @Lebesgue_outer_measure_setOf_not_eq d X f g hfg
++  have hgh' : Lebesgue_outer_measure {x | ¬(fun x => g x = h x) x} = 0 := @Lebesgue_outer_measure_setOf_not_eq d X g h hgh
++  have hfg'_1 : Lebesgue_outer_measure {x | ¬f x = g x} = 0 := @Lebesgue_outer_measure_setOf_ne d X f g hfg'
++  have hgh'_1 : Lebesgue_outer_measure {x | ¬g x = h x} = 0 := @Lebesgue_outer_measure_setOf_ne d X g h hgh'
+   have hx' : ∀ x ∈ {x | f x ≠ h x}, f x ≠ h x := by
+     intro x hx
+     simpa only [Set.mem_ofPred_eq, Set.mem_union] using hx
+@@ -1602,6 +1587,19 @@
+   · exact UnsignedSimpleFunction.IntegralWellDef.singleAtom_pairwiseDisjoint E
+   · exact s
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem notMem_of_onFun_disjoint_of_false_of_mem_of_ne : ∀ {d : ℕ} (n : ℕ) (A : Fin n → Set (EuclideanSpace' d)), (∀ (j i : Fin n), i ≠ j → Function.onFun Disjoint A i j) → (∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False) → ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), i ≠ j → x ∉ A i := by
++  intro d n A this_1 s_1
++  intro x j hj i hi_ne
++  intro hx_in_i
++  exact (s_1 x j hj i hx_in_i (this_1 j i hi_ne))
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Function.onFun.false : ∀ {d : ℕ} (n : ℕ) (A : Fin n → Set (EuclideanSpace' d)), (∀ (j i : Fin n), Function.onFun Disjoint A i j → ∀ ⦃a : EuclideanSpace' d⦄, a ∈ A i → a ∉ A j) → ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False := by
++  intro d n A this'
++  intro x j hj i hx_in_i this
++  exact (this' j i this) hx_in_i hj
++
+ lemma RealSimpleFunction.pos {d:ℕ} {f: EuclideanSpace' d → ℝ} (hf: RealSimpleFunction f) : UnsignedSimpleFunction (EReal.pos_fun f) := by
+   obtain ⟨n, v, A, hA_meas, hA_disj, heq⟩ := hf.disjoint_representation
+   have s : ∀ (i : Fin n), LebesgueMeasurable (A i) ∧ (max (v i) (OfNat.ofNat 0)).toEReal ≥ OfNat.ofNat 0 := by
+@@ -1615,13 +1613,8 @@
+   have this' : ∀ (j i : Fin n), Function.onFun Disjoint A i j → ∀ ⦃a : EuclideanSpace' d⦄, a ∈ A i → a ∉ A j := by
+     intro j i this
+     simpa only [Function.onFun, Set.disjoint_left] using this
+-  have s_1 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False := by
+-    intro x j hj i hx_in_i this
+-    exact (this' j i this) hx_in_i hj
+-  have hx_notin_1 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), i ≠ j → x ∉ A i := by
+-    intro x j hj i hi_ne
+-    intro hx_in_i
+-    exact (s_1 x j hj i hx_in_i (this_1 j i hi_ne))
++  have s_1 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False := @_root_.Function.onFun.false d n A this'
++  have hx_notin_1 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), i ≠ j → x ∉ A i := @notMem_of_onFun_disjoint_of_false_of_mem_of_ne d n A this_1 s_1
+   have s_2 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ b ∈ Finset.univ, b ≠ j → v b * (A b).indicator' x = 0 := by
+     intro x j hj
+     intro i _ hi_ne
+@@ -1641,13 +1634,8 @@
+   have this'_1 : ∀ (j i : Fin n), Function.onFun Disjoint A i j → ∀ ⦃a : EuclideanSpace' d⦄, a ∈ A i → a ∉ A j := by
+     intro j i this
+     simpa only [Function.onFun, Set.disjoint_left] using this
+-  have s_3 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False := by
+-    intro x j hj i hx_in_i this
+-    exact (this'_1 j i this) hx_in_i hj
+-  have hx_notin_2 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), i ≠ j → x ∉ A i := by
+-    intro x j hj i hi_ne
+-    intro hx_in_i
+-    exact (s_3 x j hj i hx_in_i (this_2 j i hi_ne))
++  have s_3 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), x ∈ A i → Function.onFun Disjoint A i j → False := @_root_.Function.onFun.false d n A this'_1
++  have hx_notin_2 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ (i : Fin n), i ≠ j → x ∉ A i := @notMem_of_onFun_disjoint_of_false_of_mem_of_ne d n A this_2 s_3
+   have s_4 : ∀ (x : EuclideanSpace' d) (j : Fin n), x ∈ A j → ∀ b ∈ Finset.univ, b ≠ j → ↑(max (v b) 0) * EReal.indicator (A b) x = 0 := by
+     intro x j hj
+     intro i _ hi_ne
