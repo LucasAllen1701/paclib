@@ -63,3 +63,9 @@ srcDir = ".lake/corpora/compfiles"
 [[lean_lib]]
 name = "Compfiles"
 srcDir = ".lake/corpora/compfiles"
+
+# paclib's own definitions, linked to Mathlib's (D1, docs/D1.md). Not a default target, because it
+# imports Mathlib. One module per Mathlib file whose definitions share a part, at the same path.
+[[lean_lib]]
+name = "Definitions"
+roots = ["Paclib.Algebra.Order.Floor.Div", "Paclib.Probability.Martingale.Basic"]
