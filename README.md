@@ -3,7 +3,9 @@ paclib: Patterns, Abstractions, Constructions. A Lean 4 library of shared struct
 
 ## Design
 
-The full design, including the DreamCoder mapping, the IR, and the milestones, is in [SPEC.md](SPEC.md).
+The philosophy, the goals, the tools and the milestones are in [SPEC.md](SPEC.md). The original design,
+including the DreamCoder mapping and the IR, is in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md); section numbers
+in the code and in older write-ups refer to it.
 
 ## Status
 
