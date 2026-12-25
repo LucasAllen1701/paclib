@@ -97,13 +97,14 @@ original Lean file
 
 | Tool | Where | State |
 |---|---|---|
-| **H-formalizer** | `lake exe paclib hform` (`Paclib/HForm.lean`) | Works: 85–88% of theorems (§6) |
+| **H-formalizer** | `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
-| **Antiunifier** | `lake exe paclib same` (`Paclib/AU/Same.lean`, `scripts/au/same.py`) | Works within one file (§7) |
+| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`, `scripts/au/same.py`) | Works within one file (§7) |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
-| **Extractor** | `lake exe paclib extract` (`Paclib/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
+| **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
-| **Constructions finder** | — | A small trial by hand comes first (§8.2) |
+| **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
+| **Constructions finder** | — | Planned: write the definitions and links, and bundle shared hypotheses (§9.2) |
 | **Generalization tools** | — | Wanted once the basics are done (§11) |
 | **Statement inventor** | — | An idea for later (§11) |
 
@@ -111,11 +112,13 @@ original Lean file
 
 ```
 Paclib/
-  Tactic/        one entry per tool: the H-formalizer, the antiunifier, …
-  …              folders of mathematics, by subject
+  Tactic/        the tools: the H-formalizer (HForm), the antiunifier (AU), …
+  Algebra/       mathematics, in folders named by subject as in Mathlib
+  Probability/
+  Learned/       results of the old compression pipeline
 ```
 
-The tools are being moved there. Until that is done, the table above gives their old places.
+The Python scripts that run the tools and keep score are in `scripts/`.
 
 The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository, and CI still checks its results, but nothing new is built on it.
 
@@ -273,9 +276,23 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 
 ### 8.2 Now: shared parts of definitions
 
-The antiunifier now produces shared lemmas. The next step is to do the same for definitions (§9.2). It starts with a small trial: search some definitions for parts that match exactly, up to renaming, and carry one or two all the way through by hand. A tool comes after that, if the trial goes well.
+The antiunifier produces shared lemmas. The next step is to do the same for definitions (§9.2). A small trial (**D1**, 2026-12-25, [docs/D1.md](docs/D1.md)) asked whether definitions have parts that match exactly, up to renaming. **They do.**
 
-Alongside it, the tools are moving to their new folder (§5).
+| In Mathlib | Groups |
+|---|---|
+| Definitions that share a part | 243 |
+| … of these, only constructors of inductive types | 37 |
+| … Mathlib already names or links the shared part | 110 |
+| … no name or link that the search could see | 96 |
+
+Most of the 96 share only one short condition, such as "`s` is open".
+
+Two shared parts were carried through by hand. They are paclib's first definitions of its own:
+
+- **`IsRoundedDiv`** is what floor division and ceiling division have in common.
+- **`AdaptedIntegrable`** is what submartingales and supermartingales have in common.
+
+Each is linked to Mathlib's originals, and lemmas proved once for it give back several of Mathlib's lemmas, with their statements unchanged. No tool writes such definitions yet. That is the natural next step.
 
 ### 8.3 Next
 
@@ -283,7 +300,7 @@ Alongside it, the tools are moving to their new folder (§5).
 2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2).
 3. **The library.** Collect, name and publish (§9).
 
-The order of the first two is the owner's (2026-12-21). The trial in §8.2 has since brought the part of constructions about definitions forward.
+The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
 
 **Generalization comes back once the basics are done** (project owner, 2026-12-25), with tools of its own (§11). Whether that is before or after a first published version is **open**.
 
@@ -338,7 +355,7 @@ theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves
   fun a b h => hg _ _ (hf a b h)
 ```
 
-`Preserves` turns `≤` and `<` into variables, so finding it is generalization, which is for later (§11). The first step looks only for parts that already match up to renaming, such as the same fields in two structures.
+`Preserves` turns `≤` and `<` into variables, which is a step towards generalization (§11). The first step looks only for parts that already match up to renaming. The two found so far are in `Paclib/Algebra/Order/Floor/Div.lean` and `Paclib/Probability/Martingale/Basic.lean` (§8.2).
 
 **Structures and classes.** Fields that several structures or classes share become a smaller paclib structure, with a proof that each original gives one. The originals are not changed. The same idea applies to the constructors of inductive types, but how it would work there is not worked out yet.
 
@@ -404,7 +421,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 
 ## 11. Later ideas
 
-- **Generalization.** The original idea of paclib was that two lemmas that could be generalized would be. It is parked until the basics are done, and then it gets its own tools (project owner, 2026-12-25). `Preserves` (§9.2) is an example of what they should find. The owner's proposal for lemmas is to start from the proof: change whatever constants you can into variables, then read off the statement that the generalized proof proves. That avoids false statements, because the proof shows which constants can change.
+- **Generalization.** The original idea of paclib was that two lemmas that could be generalized would be. It is parked until the basics are done, and then it gets its own tools (project owner, 2026-12-25). `Preserves` (§9.2) is an example of what they should find. The definitions trial found a cheap first step: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)). The owner's proposal for lemmas is to start from the proof: change whatever constants you can into variables, then read off the statement that the generalized proof proves. That avoids false statements, because the proof shows which constants can change.
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
@@ -423,7 +440,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 - **Versions.** Lean v4.36.0 and Mathlib v4.36.0. Bump both together.
 - **Licence.** Apache 2.0, matching Mathlib.
 - **Compute.** CPU only. Nothing planned needs a GPU. Runs have used cloud sessions and the owner's machines ([docs/compute.md](docs/compute.md)).
-- **CI** builds the project and checks the committed results of M0 to C1 on every pull request. The H-form and antiunifier results are checked by their scripts, not by CI.
+- **CI** builds the project and checks the committed results of M0 to C1, and paclib's own definitions (D1), on every pull request. The H-form and antiunifier results are checked by their scripts, not by CI.
 
 ---
 
