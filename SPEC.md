@@ -38,6 +38,8 @@ What follows from this:
 - **paclib does not compete with other libraries**, such as Mathlib or Tau Ceti. They hold the muscles, and paclib is the tissue between them.
 - **The analogy only goes so far.** Theorems that are interesting to humans are not ruled out, and are welcome in paclib when they turn up.
 
+**An example.** The definition `Preserves` in §9.2 shows what paclib is after. Mathlib defines `Monotone` and `StrictMono` separately. Both say that a function carries one relation to another, and `Preserves` names that shared idea and links the two.
+
 **A proof is a graph.** The nodes are lemmas and steps, and the edges say which ones use which. The main theorem sits at the center and everything radiates out from it, as in the dependency graph of the formalization of Fermat's Last Theorem. A step's own proof is a small graph of the same kind, and at the very bottom are Lean's axioms. The nodes should be close enough together that a person can make each leap unaided. That makes a Lean proof easier for people to read, and easier for machines to put into words.
 
 ---
@@ -48,7 +50,7 @@ The three words of the slogan, as the tools now see them:
 
 - **Pattern.** *How* a goal is proved from facts, whatever the facts are: the shape of the proof that comes after the steps. Examples are `⟨_, _⟩`, `fun h => _`, `h.elim _ _`, `le_antisymm _ _`, or an induction with one fact per case.
 - **Abstraction.** A *fact* that proofs can use: a lemma, a theorem, or the statement of a step.
-- **Construction.** A *bundle* of variables and hypotheses that several statements share, made into a `structure` or a `class`. Shared parts of existing definitions, such as a common parent structure, are constructions too.
+- **Construction.** A *bundle* of variables and hypotheses that several statements share, made into a `structure` or a `class`. A definition that names what several existing definitions share is a construction too (§9.2).
 
 Other terms:
 
@@ -67,7 +69,7 @@ Other terms:
 3. **G3. Find patterns and constructions** in proofs that are already in H-form, once abstractions work.
 4. **G4. Correct by construction.** Every output is checked by Lean, and every original theorem keeps its name and its exact statement.
 5. **G5. Publish paclib** as a Lean 4 library that other projects can import.
-6. **G6. Later: build new theory.** Generalize lemmas, and propose statements that no file contains (§11).
+6. **G6. Later: build new theory.** Once the basics are done, build tools that generalize lemmas and definitions. After that, propose statements that no file contains (§11).
 
 **What is not a goal**
 
@@ -101,8 +103,9 @@ original Lean file
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
-| **Constructions finder** | — | Planned |
-| **Generalizer, statement inventor** | — | Ideas for later (§11) |
+| **Constructions finder** | — | A small trial by hand comes first (§8.2) |
+| **Generalization tools** | — | Wanted once the basics are done (§11) |
+| **Statement inventor** | — | An idea for later (§11) |
 
 **Where the tools live.** The repository follows Mathlib's structure (project owner, 2026-12-25): the mathematics in its own folders, and the tools in a folder next to them. Each tool is treated the way Mathlib treats a tactic.
 
@@ -268,9 +271,11 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 
 **Dropped.** Wake search (M2) and dreaming (M3) needed a learned library, and there wasn't one. Reorganizing files (M5) was a way to save space, so it is set aside too **(open)**.
 
-### 8.2 Now: a home for the lemmas
+### 8.2 Now: shared parts of definitions
 
-The antiunifier now produces shared lemmas, but they still sit in the files they came from. Before they can become a library, two things have to be worked out: paclib's own definitions, and what to do with Mathlib's. Where lemmas shared by several files go is settled (§9.1). Alongside that, the tools are moving to their new folder (§5).
+The antiunifier now produces shared lemmas. The next step is to do the same for definitions (§9.2). It starts with a small trial: search some definitions for parts that match exactly, up to renaming, and carry one or two all the way through by hand. A tool comes after that, if the trial goes well.
+
+Alongside it, the tools are moving to their new folder (§5).
 
 ### 8.3 Next
 
@@ -278,7 +283,9 @@ The antiunifier now produces shared lemmas, but they still sit in the files they
 2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2).
 3. **The library.** Collect, name and publish (§9).
 
-The order of the first two is the owner's (2026-12-21). Working out paclib's definitions (§9.1) may bring constructions forward **(open)**. Where generalization (§11) fits is **open**.
+The order of the first two is the owner's (2026-12-21). The trial in §8.2 has since brought the part of constructions about definitions forward.
+
+**Generalization comes back once the basics are done** (project owner, 2026-12-25), with tools of its own (§11). Whether that is before or after a first published version is **open**.
 
 ---
 
@@ -288,11 +295,14 @@ The order of the first two is the owner's (2026-12-21). Working out paclib's def
 
 The starting point is every shared lemma the antiunifier finds, with no selection by quality (§2).
 
-paclib processes existing libraries for connective tissue, and processing their definitions is part of that. The project owner set this direction on 2026-12-25. How it will work is still being discussed **(open)**:
+**paclib builds on Mathlib** (settled with the project owner, 2026-12-25)
 
-- **paclib has its own definitions.** Every lemma in paclib is stated using only paclib. This is the constructions part of the slogan (§9.2).
-- **What paclib uses from Mathlib moves into paclib.** If paclib uses a definition or lemma from Mathlib, it is moved into paclib and processed from there.
-- **Definitions can share parts too.** If two definitions match, what they share becomes a new definition, as with lemmas. The same goes for the constructors of inductive types, structures and classes. This pulls against building on Mathlib, because changing a definition changes the statements that use it.
+- Lemmas are stated using Mathlib's definitions and paclib's own. Mathlib's definitions are not copied: to Lean, a copy is a different thing, and theorems about the original would not apply to it.
+- paclib adds its own definitions for the parts that existing definitions share, and links each original to the new one (§9.2).
+- Existing statements do not change. A new lemma may be stated with the new definition. The old lemma keeps its statement and gets a short proof through the link.
+- What this gives up: Mathlib's own definitions keep their repetition. The shared part sits beside them instead of replacing anything, which suits the fascia idea (§2).
+
+A lemma about definitions that only one project has is not covered by this. For now it stays in the rewritten file **(open)**.
 
 **Where a lemma shared across files goes** (settled with the project owner, 2026-12-25)
 
@@ -310,17 +320,40 @@ paclib processes existing libraries for connective tissue, and processing their 
 
 ### 9.2 Constructions
 
-- **Bundles.** When several steps, lemmas or theorems share a set of variables and hypotheses, that set becomes a `structure`, and the statements take it as one argument.
+**Shared parts of definitions.** When definitions have a part in common, the shared part becomes a new paclib definition, and each original is linked to it. The lead example:
+
+```lean
+-- Mathlib:  Monotone f    says  a ≤ b → f a ≤ f b
+--           StrictMono f  says  a < b → f a < f b
+
+def Preserves (r : α → α → Prop) (s : β → β → Prop) (f : α → β) : Prop :=
+  ∀ a b, r a b → s (f a) (f b)
+
+-- the links
+theorem monotone_iff_preserves   : Monotone f   ↔ Preserves (· ≤ ·) (· ≤ ·) f := Iff.rfl
+theorem strictMono_iff_preserves : StrictMono f ↔ Preserves (· < ·) (· < ·) f := Iff.rfl
+
+-- proved once; the versions for Monotone and StrictMono follow through the links
+theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves r t (g ∘ f) :=
+  fun a b h => hg _ _ (hf a b h)
+```
+
+`Preserves` turns `≤` and `<` into variables, so finding it is generalization, which is for later (§11). The first step looks only for parts that already match up to renaming, such as the same fields in two structures.
+
+**Structures and classes.** Fields that several structures or classes share become a smaller paclib structure, with a proof that each original gives one. The originals are not changed. The same idea applies to the constructors of inductive types, but how it would work there is not worked out yet.
+
+**Bundles.** When several steps, lemmas or theorems share a set of variables and hypotheses, that set becomes a `structure`, and the statements take it as one argument.
+
+**Rules**
+
 - **Classes or structures.** Follow Mathlib's rule: a `class` is for an interface that many types can satisfy, and a `structure` or `inductive` is for concrete data. A concrete inductive type is never turned into a class.
-- **Shared parents.** Fields that recur across structures or classes can move into a common parent, linked with `extends`.
 - **Inductive types** with several constructors are not restructured. The code around them can be shared instead, for example through a common recursion principle.
-- **No new diamonds.** When two parents would provide the same field, the field goes into one common ancestor, and Lean checks that both paths to it agree.
+- **No new diamonds.** When paclib's own structures would provide the same field twice, the field goes into one common ancestor, and Lean checks that both paths to it agree.
 
 ### 9.3 Safety for code that depends on a rewritten file
 
 - Lemmas and constructions are added next to the originals. Theorems may be re-proved from them right away.
-- Definitions stay as written. A new construction comes with a lemma that links it to the original.
-- If an original definition is ever replaced, it stays as a thin wrapper marked `@[deprecated]`, and is deleted only after a waiting period.
+- Definitions stay as written, and are never replaced. A new construction comes with a lemma that links it to each original.
 - A change is accepted only if everything that depends on the file still builds.
 
 ### 9.4 Versions
@@ -371,7 +404,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 
 ## 11. Later ideas
 
-- **Generalization.** The original idea of paclib was that two lemmas that could be generalized would be. It is parked, not abandoned. The owner's proposal is to start from the proof: change whatever constants you can into variables, then read off the statement that the generalized proof proves. That avoids false statements, because the proof shows which constants can change.
+- **Generalization.** The original idea of paclib was that two lemmas that could be generalized would be. It is parked until the basics are done, and then it gets its own tools (project owner, 2026-12-25). `Preserves` (§9.2) is an example of what they should find. The owner's proposal for lemmas is to start from the proof: change whatever constants you can into variables, then read off the statement that the generalized proof proves. That avoids false statements, because the proof shows which constants can change.
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
@@ -412,9 +445,9 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 The text above contains a best guess for each of these. They are for the owner to settle.
 
 1. **What is the product?** §1 says the library is the product and the tools are how it is made. The alternative is a tool that people run on their own projects, with the library as a by-product.
-2. **How do paclib's own definitions work?** §9.1 records the direction: lemmas stated using only paclib, and whatever is used from Mathlib moved in. It also records the difficulty: abstracting parts of definitions suggests not depending on Mathlib, while building on Mathlib keeps lemmas about the same objects. This is being discussed.
+2. **What about lemmas on one project's own definitions?** paclib's own definitions are settled (§9.1), but this is not. In a sample of 20 generalizations from E1, about 13 were facts about a file's own definitions ([docs/E1.md](docs/E1.md) §4), so leaving them in their files could leave out a lot.
 3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
-4. **When do generalization and reorganizing files come back?** §8.3 leaves both out. Generalization could come before patterns and constructions, or after them.
+4. **What counts as "the basics"?** Generalization comes back once they are done (§8.3). Is that before or after a first published version? When reorganizing files (M5) comes back, if it does, is open too.
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 
