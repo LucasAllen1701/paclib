@@ -1,0 +1,548 @@
+--- a/Analysis/MeasureTheory/Section_1_1_1.lean
++++ b/Analysis/MeasureTheory/Section_1_1_1.lean
+@@ -1,5 +1,7 @@
+ import Analysis.MeasureTheory.Notation
+ import Analysis.Section_9_1
++import PaclibA4.Basic.Real.Basic
++import PaclibA4.Init.Prelude
+ 
+ /-!
+ # Introduction to Measure Theory, Section 1.1.1: Elementary measure
+@@ -108,22 +110,16 @@
+ lemma Icc_eq_endpoints {a₁ b₁ a₂ b₂ : ℝ}
+     (h : Set.Icc a₁ b₁ = Set.Icc a₂ b₂) (ha₁b₁ : a₁ ≤ b₁) (ha₂b₂ : a₂ ≤ b₂) :
+     a₁ = a₂ ∧ b₁ = b₂ := by
+-  have h₁_1 : a₁ ∈ Set.Icc a₁ b₁ := by
+-    simp [Set.mem_Icc, ha₁b₁]
++  have h₁_1 : a₁ ∈ Set.Icc a₁ b₁ := @_root_.Paclib.mem_Icc_of_le a₁ b₁ ha₁b₁
+   have h₁' : a₁ ∈ Set.Icc a₁ b₁ → a₁ ∈ Set.Icc a₂ b₂ := by
+     intro h₁
+     rwa [h] at h₁
+-  have h₁'_1 : a₁ ∈ Set.Icc a₂ b₂ → a₂ ≤ a₁ ∧ a₁ ≤ b₂ := by
+-    intro h₁
+-    simpa [Set.mem_Icc] using h₁
+-  have h₂_1 : a₂ ∈ Set.Icc a₂ b₂ := by
+-    simp [Set.mem_Icc, ha₂b₂]
++  have h₁'_1 : a₁ ∈ Set.Icc a₂ b₂ → a₂ ≤ a₁ ∧ a₁ ≤ b₂ := @_root_.Paclib.le_and a₁ a₂ b₂
++  have h₂_1 : a₂ ∈ Set.Icc a₂ b₂ := @_root_.Paclib.mem_Icc_of_le a₂ b₂ ha₂b₂
+   have h₂' : a₂ ∈ Set.Icc a₂ b₂ → a₂ ∈ Set.Icc a₁ b₁ := by
+     intro h₂
+     rwa [← h] at h₂
+-  have h₂'_1 : a₂ ∈ Set.Icc a₁ b₁ → a₁ ≤ a₂ ∧ a₂ ≤ b₁ := by
+-    intro h₂
+-    simpa [Set.mem_Icc] using h₂
++  have h₂'_1 : a₂ ∈ Set.Icc a₁ b₁ → a₁ ≤ a₂ ∧ a₂ ≤ b₁ := @_root_.Paclib.le_and_le a₁ b₁ a₂
+   have s : a₂ ≤ a₁ ∧ a₁ ≤ b₂ → a₁ ≤ a₂ ∧ a₂ ≤ b₁ → a₁ = a₂ := by
+     intro h₁ h₂
+     linarith
+@@ -144,22 +140,16 @@
+     exact (s_4 (h₁' h₁))
+   have s_6 : a₁ = a₂ := by
+     exact (s_5 h₁_1)
+-  have h₁_2 : b₁ ∈ Set.Icc a₁ b₁ := by
+-    simp [Set.mem_Icc, ha₁b₁]
++  have h₁_2 : b₁ ∈ Set.Icc a₁ b₁ := @_root_.Paclib.mem_of_le a₁ b₁ ha₁b₁
+   have h₁'_2 : b₁ ∈ Set.Icc a₁ b₁ → b₁ ∈ Set.Icc a₂ b₂ := by
+     intro h₁
+     rwa [h] at h₁
+-  have h₁'_3 : b₁ ∈ Set.Icc a₂ b₂ → a₂ ≤ b₁ ∧ b₁ ≤ b₂ := by
+-    intro h₁
+-    simpa [Set.mem_Icc] using h₁
+-  have h₂_2 : b₂ ∈ Set.Icc a₂ b₂ := by
+-    simp [Set.mem_Icc, ha₂b₂]
++  have h₁'_3 : b₁ ∈ Set.Icc a₂ b₂ → a₂ ≤ b₁ ∧ b₁ ≤ b₂ := @_root_.Paclib.le_and b₁ a₂ b₂
++  have h₂_2 : b₂ ∈ Set.Icc a₂ b₂ := @_root_.Paclib.mem_of_le a₂ b₂ ha₂b₂
+   have h₂'_2 : b₂ ∈ Set.Icc a₂ b₂ → b₂ ∈ Set.Icc a₁ b₁ := by
+     intro h₂
+     rwa [← h] at h₂
+-  have h₂'_3 : b₂ ∈ Set.Icc a₁ b₁ → a₁ ≤ b₂ ∧ b₂ ≤ b₁ := by
+-    intro h₂
+-    simpa [Set.mem_Icc] using h₂
++  have h₂'_3 : b₂ ∈ Set.Icc a₁ b₁ → a₁ ≤ b₂ ∧ b₂ ≤ b₁ := @_root_.Paclib.le_and_le a₁ b₁ b₂
+   have s_7 : a₂ ≤ b₁ ∧ b₁ ≤ b₂ → a₁ ≤ b₂ ∧ b₂ ≤ b₁ → b₁ = b₂ := by
+     intro h₁ h₂
+     linarith
+@@ -198,8 +188,7 @@
+     simp [Set.mem_Ioo]
+     intro
+     linarith
+-  have this_2 : a₂ ∈ Set.Icc a₂ b₂ := by
+-    simp [Set.mem_Icc, ha₂b₂]
++  have this_2 : a₂ ∈ Set.Icc a₂ b₂ := @_root_.Paclib.mem_Icc_of_le a₂ b₂ ha₂b₂
+   have this' : a₂ ∈ Set.Icc a₂ b₂ → a₂ ∈ Set.Ioo a₁ b₁ := by
+     intro this
+     rwa [← h] at this
+@@ -226,14 +215,11 @@
+   have h_cl := congr_arg closure h
+   have h_cl' : Set.Icc a₁ b₁ = Set.Icc a₂ b₂ := by
+     rwa [closure_Ioo ha₁b₁.ne, closure_Ioc ha₂b₂.ne] at h_cl
+-  have this_1 : b₂ ∈ Set.Ioc a₂ b₂ := by
+-    exact ⟨ha₂b₂, le_refl b₂⟩
++  have this_1 : b₂ ∈ Set.Ioc a₂ b₂ := @_root_.Paclib.mem_Ioc_of_lt a₂ b₂ ha₂b₂
+   have this' : b₂ ∈ Set.Ioc a₂ b₂ → b₂ ∈ Set.Ioo a₁ b₁ := by
+     intro this
+     rwa [← h] at this
+-  have this'_1 : b₂ ∈ Set.Ioo a₁ b₁ → a₁ < b₂ ∧ b₂ < b₁ := by
+-    intro this
+-    simpa [Set.mem_Ioo] using this
++  have this'_1 : b₂ ∈ Set.Ioo a₁ b₁ → a₁ < b₂ ∧ b₂ < b₁ := @_root_.Paclib.lt_and_lt a₁ b₁ b₂
+   have s : b₁ = b₂ → a₁ < b₂ ∧ b₂ < b₁ → False := by
+     intro hb this
+     linarith
+@@ -262,9 +248,7 @@
+   have this' : a₂ ∈ Set.Ico a₂ b₂ → a₂ ∈ Set.Ioo a₁ b₁ := by
+     intro this
+     rwa [← h] at this
+-  have this'_1 : a₂ ∈ Set.Ioo a₁ b₁ → a₁ < a₂ ∧ a₂ < b₁ := by
+-    intro this
+-    simpa [Set.mem_Ioo] using this
++  have this'_1 : a₂ ∈ Set.Ioo a₁ b₁ → a₁ < a₂ ∧ a₂ < b₁ := @_root_.Paclib.lt_and_lt a₁ b₁ a₂
+   have s : a₁ = a₂ → a₁ < a₂ ∧ a₂ < b₁ → False := by
+     intro ha this
+     linarith
+@@ -288,20 +272,13 @@
+   have h_cl := congr_arg closure h
+   have h_cl' : Set.Icc a₁ b₁ = Set.Icc a₂ b₂ := by
+     rwa [closure_Ioc ha₁b₁.ne, closure_Ico ha₂b₂.ne] at h_cl
+-  have this_1 : b₁ ∈ Set.Ioc a₁ b₁ := by
+-    exact ⟨ha₁b₁, le_refl b₁⟩
++  have this_1 : b₁ ∈ Set.Ioc a₁ b₁ := @_root_.Paclib.mem_Ioc_of_lt a₁ b₁ ha₁b₁
+   have this' : b₁ ∈ Set.Ioc a₁ b₁ → b₁ ∈ Set.Ico a₂ b₂ := by
+     intro this
+     rwa [h] at this
+-  have this'_1 : b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ := by
+-    intro this
+-    simpa [Set.mem_Ico] using this
+-  have s : b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False := by
+-    intro hb this
+-    linarith
+-  have s_1 : b₁ = b₂ → b₁ ∈ Set.Ico a₂ b₂ → False := by
+-    intro hb this
+-    exact (s hb (this'_1 this))
++  have this'_1 : b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ := @_root_.Paclib.le_and_lt b₁ a₂ b₂
++  have s : b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False := @_root_.Paclib.false_of_eq_of_le_and_lt b₁ a₂ b₂
++  have s_1 : b₁ = b₂ → b₁ ∈ Set.Ico a₂ b₂ → False := @_root_.Paclib.false_of_false_of_le_and_lt_of_eq_of_mem_Ico b₁ a₂ b₂ s this'_1
+   have s_2 : b₁ = b₂ → b₁ ∈ Set.Ioc a₁ b₁ → False := by
+     intro hb this
+     exact (s_1 hb (this' this))
+@@ -319,8 +296,7 @@
+   have h_cl := congr_arg closure h
+   have h_cl' : Set.Icc a₁ b₁ = Set.Icc a₂ b₂ := by
+     rwa [isClosed_Icc.closure_eq, closure_Ioc ha₂b₂.ne] at h_cl
+-  have this_1 : a₁ ∈ Set.Icc a₁ b₁ := by
+-    simp [Set.mem_Icc, ha₁b₁]
++  have this_1 : a₁ ∈ Set.Icc a₁ b₁ := @_root_.Paclib.mem_Icc_of_le a₁ b₁ ha₁b₁
+   have this' : a₁ ∈ Set.Icc a₁ b₁ → a₁ ∈ Set.Ioc a₂ b₂ := by
+     intro this
+     rwa [h] at this
+@@ -350,20 +326,13 @@
+   have h_cl := congr_arg closure h
+   have h_cl' : Set.Icc a₁ b₁ = Set.Icc a₂ b₂ := by
+     rwa [isClosed_Icc.closure_eq, closure_Ico ha₂b₂.ne] at h_cl
+-  have this_1 : b₁ ∈ Set.Icc a₁ b₁ := by
+-    simp [Set.mem_Icc, ha₁b₁]
++  have this_1 : b₁ ∈ Set.Icc a₁ b₁ := @_root_.Paclib.mem_of_le a₁ b₁ ha₁b₁
+   have this' : b₁ ∈ Set.Icc a₁ b₁ → b₁ ∈ Set.Ico a₂ b₂ := by
+     intro this
+     rwa [h] at this
+-  have this'_1 : b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ := by
+-    intro this
+-    simpa [Set.mem_Ico] using this
+-  have s : b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False := by
+-    intro hb this
+-    linarith
+-  have s_1 : b₁ = b₂ → b₁ ∈ Set.Ico a₂ b₂ → False := by
+-    intro hb this
+-    exact (s hb (this'_1 this))
++  have this'_1 : b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ := @_root_.Paclib.le_and_lt b₁ a₂ b₂
++  have s : b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False := @_root_.Paclib.false_of_eq_of_le_and_lt b₁ a₂ b₂
++  have s_1 : b₁ = b₂ → b₁ ∈ Set.Ico a₂ b₂ → False := @_root_.Paclib.false_of_false_of_le_and_lt_of_eq_of_mem_Ico b₁ a₂ b₂ s this'_1
+   have s_2 : b₁ = b₂ → b₁ ∈ Set.Icc a₁ b₁ → False := by
+     intro hb this
+     exact (s_1 hb (this' this))
+@@ -709,14 +678,17 @@
+         simp [set_Ico, Set.mem_Ico] at hx hy hz; simp [Set.mem_Ico]
+         exact ⟨le_trans hx.1 hz.1, lt_of_le_of_lt hz.2 hy.2⟩
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem ord_connected_to_set : ∀ (J : BoundedInterval), J.toSet.OrdConnected := by
++  intro I
++  exact (BoundedInterval.ordConnected_iff (I:Set ℝ)).mpr ⟨I, rfl⟩ |>.2
++
+ /-- The intersection of two bounded intervals is again a bounded interval. -/
+ theorem BoundedInterval.inter (I J: BoundedInterval) : ∃ K : BoundedInterval, (I:Set ℝ) ∩ (J:Set ℝ) = (K:Set ℝ) := by
+   have hBounded : Bornology.IsBounded ((I:Set ℝ) ∩ (J:Set ℝ)) := by
+     exact (Bornology.IsBounded.of_boundedInterval I).subset Set.inter_subset_left
+-  have hI_ordConn_1 : I.toSet.OrdConnected := by
+-    exact (BoundedInterval.ordConnected_iff (I:Set ℝ)).mpr ⟨I, rfl⟩ |>.2
+-  have hJ_ordConn_1 : J.toSet.OrdConnected := by
+-    exact (BoundedInterval.ordConnected_iff (J:Set ℝ)).mpr ⟨J, rfl⟩ |>.2
++  have hI_ordConn_1 : I.toSet.OrdConnected := @ord_connected_to_set I
++  have hJ_ordConn_1 : J.toSet.OrdConnected := @ord_connected_to_set J
+   have hOrdConn : ((I:Set ℝ) ∩ (J:Set ℝ)).OrdConnected := by
+     exact Set.OrdConnected.inter hI_ordConn_1 hJ_ordConn_1
+   show ∃ (K : BoundedInterval), I.toSet ∩ J.toSet = K.toSet
+@@ -769,6 +741,12 @@
+   | Icc _ b => b
+   | Ioc _ b => b
+   | Ico _ b => b
++open BoundedInterval Pointwise in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem au_lemma : ∀ (S : Finset BoundedInterval), let endpoints := Finset.image BoundedInterval.a S ∪ Finset.image BoundedInterval.b S; let k := endpoints.card; let sorted := endpoints.orderIsoOfFin (Eq.refl endpoints.card); ∀ (y : ℝ) (hy : y ∈ endpoints), let m := sorted.symm ⟨y, hy⟩; y = ↑(sorted m) := by
++  intro S endpoints k sorted x hx n
++  simp [n]
++
+ 
+ /-- Any nonempty {name}`BoundedInterval` has a ≤ b -/
+ lemma BoundedInterval.nonempty_implies_le (I : BoundedInterval) (h : I.toSet.Nonempty) : I.a ≤ I.b := by
+@@ -809,11 +787,35 @@
+ @[ext]
+ structure Box (d:ℕ) where
+   side : Fin d → BoundedInterval
++open Box BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem length_side_ne_zero : ∀ {d : ℕ} (B : Box d) (i : Fin d), ¬(B.side i).length = 0 → (B.side i).length ≠ 0 := by
++  intro d B i hL
++  exact hL
++
++open Box BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem a_side_le_b_side : ∀ {d : ℕ} ⦃B₁ : Box d⦄ (i : Fin d), (B₁.side i).toSet.Nonempty → (B₁.side i).a ≤ (B₁.side i).b := by
++  intro d B₂ i h_side2_nonempty
++  exact BoundedInterval.nonempty_implies_le _ h_side2_nonempty
++
++open BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_of_mem_of_subset : ∀ {d : ℕ} {P P_nonempty : Finset (Box d)}, ∀ B₂ ∈ P_nonempty, P_nonempty ⊆ P → B₂ ∈ P := by
++  intro d P P_nonempty B₁ hB₁ hP_nonempty_sub
++  exact hP_nonempty_sub hB₁
++
+ 
+ /-- Coerces a {name}`Box` to its underlying set in d-dimensional Euclidean space. -/
+ @[coe]
+ def Box.toSet {d:ℕ} (B: Box d) : Set (EuclideanSpace' d) :=
+   {x | ∀ i, x i ∈ (B.side i : Set ℝ)}
++open Box BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_coe_side_of_mem : ∀ {d : ℕ} (B : Box d) (y : EuclideanSpace' d) (i : Fin d), y ∈ B.toSet → y.ofLp i ∈ (B.side i).toSet := by
++  intro d B x i hx
++  exact hx i
++
+ 
+ @[simp]
+ theorem Box.mem_toSet {d:ℕ} {B: Box d} {x : EuclideanSpace' d} :
+@@ -997,6 +999,18 @@
+ 
+ /-- A set is elementary if it can be expressed as a finite union of boxes. -/
+ abbrev IsElementary {d:ℕ} (E: Set (EuclideanSpace' d)) : Prop := ∃ S : Finset (Box d), E = ⋃ B ∈ S, ↑B
++open Pointwise BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem isElementary_of_isElementary : ∀ {d : ℕ} (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), (∀ E ∈ insert a S', IsElementary E) → IsElementary a := by
++  intro d a S' hE
++  exact hE a (Finset.mem_insert_self _ _)
++
++open Pointwise BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem isElementary_of_mem : ∀ {d : ℕ} (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), (∀ E ∈ insert a S', IsElementary E) → ∀ E ∈ S', IsElementary E := by
++  intro d a S' hE
++  exact fun E hE_mem => hE E (Finset.mem_insert_of_mem hE_mem)
++
+ 
+ /-- Every box is an elementary set (witnessed by the singleton finset). -/
+ theorem IsElementary.box {d:ℕ} (B: Box d) : IsElementary B.toSet := by
+@@ -1028,9 +1042,7 @@
+   have hrest_1 : ∀ (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), ((∀ E ∈ S', IsElementary E) → IsElementary (⋃ E ∈ S', E)) → (∀ E ∈ insert a S', IsElementary E) → IsElementary (⋃ E ∈ S', E) := by
+     intro a S' ih hE
+     exact ih (fun E hE' ↦ hE E (Finset.mem_insert_of_mem hE'))
+-  have ha'_1 : ∀ (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), (∀ E ∈ insert a S', IsElementary E) → IsElementary a := by
+-    intro a S' hE
+-    exact hE a (Finset.mem_insert_self a S')
++  have ha'_1 : ∀ (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), (∀ E ∈ insert a S', IsElementary E) → IsElementary a := @isElementary_of_isElementary d
+   have s : ∀ (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), ((∀ E ∈ S', IsElementary E) → IsElementary (⋃ E ∈ S', E)) → (∀ E ∈ insert a S', IsElementary E) → IsElementary (⋃ E ∈ insert a S', E) := by
+     intro a S' ih hE
+     simpa using (ha'_1 a S' hE).union (hrest_1 a S' ih hE)
+@@ -1379,13 +1391,13 @@
+     . rw [show x=y by grind]
+     . rw [this.1] at this
+       set n := sorted.symm ⟨ x, hx ⟩
+-      have hax : x = sorted n := by simp [n]
++      have hax : x = sorted n := @au_lemma S x hx
+       obtain ⟨ n, hn ⟩ := n
+       simp [a, show m < k by omega, show m+1 < k by omega, hax] at this
+       omega
+     . rw [this.2] at this
+       set m := sorted.symm ⟨ y, hy ⟩
+-      have hay : y = sorted m := by simp [m]
++      have hay : y = sorted m := @au_lemma S y hy
+       obtain ⟨ m, hm ⟩ := m
+       simp [a, show n < k by omega, show n+1 < k by omega, hay] at this
+       omega
+@@ -1495,6 +1507,20 @@
+   ext
+   simp
+   grind
++open IsElementary Pointwise BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
++theorem IsElementary.union_eq_iUnion_iUnion_const : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)} (hE : IsElementary E) (hF : IsElementary F), let T := (IsElementary.partition (IsElementary.union hE hF)).choose; E ∪ F = ⋃ B ∈ T, ↑B := by
++  intro d E F hE hF
++  intro T
++  exact (hE.union hF).partition.choose_spec.2
++
++open IsElementary Pointwise BoundedInterval in
++/-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
++theorem IsElementary.pairwiseDisjoint : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)} (hE : IsElementary E) (hF : IsElementary F), let T := (IsElementary.partition (IsElementary.union hE hF)).choose; (SetLike.coe T).PairwiseDisjoint Box.toSet := by
++  intro d E F hE hF
++  intro T
++  exact (hE.union hF).partition.choose_spec.1
++
+ 
+ /-- Helper lemma for Lemma 1.1.2(ii): The set of lattice points (multiples of 1/N) in an interval is finite. -/
+ theorem BoundedInterval.sample_finite (I : BoundedInterval) {N:ℕ} (hN: N ≠ 0):
+@@ -1663,7 +1689,7 @@
+  (hT₂: (T₂ : Set (Box d)).PairwiseDisjoint Box.toSet)
+  (heq: ⋃ B ∈ T₁, B.toSet = ⋃ B ∈ T₂, B.toSet) :
+  ∑ B ∈ T₁, |B|ᵥ = ∑ B ∈ T₂, |B|ᵥ := by
+- sorry
++  exact @_root_.Box.measure_uniq d T₁ T₂ hT₁ hT₂ heq
+ 
+ /-- Example: the measure of (1,2) ∪ \[3,6\] is 1 + 3 = 4. -/
+ example :
+@@ -1851,6 +1877,17 @@
+     -- Both sides should now match
+     simp
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem iUnion_iUnion_const : ∀ {d : ℕ} (a : Set (EuclideanSpace' d)) (S' : Finset (Set (EuclideanSpace' d))), ⋃ E ∈ insert a S', E = a ∪ ⋃ E ∈ S', E := by
++  intro d a S'
++  ext x; simp [Set.mem_iUnion, Set.mem_union, Finset.mem_insert]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem measure_congr : ∀ {d : ℕ}, Eq (α := Set (EuclideanSpace' d)) (⋃ E, ⋃ (_ : Membership.mem (γ := Finset (Set (EuclideanSpace' d))) ∅ E), E) ∅ → ∀ (hE : ∀ (E : Set (EuclideanSpace' d)), Membership.mem (γ := Finset (Set (EuclideanSpace' d))) ∅ E → IsElementary E), (IsElementary.union' hE).measure = (IsElementary.empty d).measure := by
++  intro d h_set_eq hE
++  exact
++  IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (IsElementary.empty d) h_set_eq
++
+ /-- Measure is additive on pairwise disjoint finsets of elementary sets. -/
+ lemma IsElementary.measure_of_disjUnion' {d:ℕ} {S: Finset (Set (EuclideanSpace' d))}
+ (hE: ∀ E ∈ S, IsElementary E) (hdisj: (S : Set (Set (EuclideanSpace' d))).PairwiseDisjoint id):
+@@ -1863,9 +1900,8 @@
+   induction S using Finset.induction_on with
+   | empty =>
+     -- Base case: S = ∅, both sides are 0
+-    have h_set_eq := IsElementary.union'_empty_eq (d := d)
+-    have h_measure_eq : (IsElementary.union' hE).measure = (IsElementary.empty d).measure :=
+-      IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (IsElementary.empty d) h_set_eq
++    have h_set_eq := @_root_.IsElementary.union'_empty_eq d
++    have h_measure_eq : (IsElementary.union' hE).measure = (IsElementary.empty d).measure := @measure_congr d h_set_eq hE
+     rw [h_measure_eq]
+     -- Show (IsElementary.empty d).measure = 0
+     have h_empty_measure : (IsElementary.empty d).measure = 0 := by
+@@ -1877,21 +1913,17 @@
+     simp [Finset.sum_empty]
+   | @insert a S' ha_notin ih =>
+     -- Extract hypotheses for S' and element a
+-    have hE_S' : ∀ E ∈ S', IsElementary E := by
+-      intro E hE_mem
+-      exact hE E (Finset.mem_insert_of_mem hE_mem)
++    have hE_S' : ∀ E ∈ S', IsElementary E := @isElementary_of_mem d a S' hE
+     have hdisj_S' : Set.PairwiseDisjoint (S' : Set (Set (EuclideanSpace' d))) id := by
+       intro E₁ hE₁ E₂ hE₂ hne
+       apply hdisj
+       · simp [hE₁]
+       · simp [hE₂]
+       · exact hne
+-    have hE_a : IsElementary a := hE a (Finset.mem_insert_self _ _)
++    have hE_a : IsElementary a := @isElementary_of_isElementary d a S' hE
+ 
+     -- Show the union over insert a S' equals a ∪ (union over S')
+-    have h_union_split : ⋃ E ∈ insert a S', E = a ∪ (⋃ E ∈ S', E) := by
+-      ext x
+-      simp [Set.mem_iUnion, Set.mem_union, Finset.mem_insert]
++    have h_union_split : ⋃ E ∈ insert a S', E = a ∪ (⋃ E ∈ S', E) := @iUnion_iUnion_const d a S'
+ 
+     -- Prove a is disjoint from the union over S'
+     have h_disj : Disjoint a (⋃ E ∈ S', E) := by
+@@ -1931,7 +1963,7 @@
+       IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (hE_a.union hE_rest) h_union_split
+ 
+     -- Split the sum into measure of a plus sum over S'
+-    have h_sum_split := IsElementary.sum_insert_split ha_notin hE
++    have h_sum_split := @_root_.IsElementary.sum_insert_split d a S' ha_notin hE
+     -- Apply inductive hypothesis to the union over S', reconciling proof differences
+     have h_ih_applied : hE_rest.measure = ∑ E : S', (hE_S' E.val E.property).measure := ih hE_S' hdisj_S'
+     -- hE_S' is defined as hE_S' E hE_mem = hE E (Finset.mem_insert_of_mem hE_mem),
+@@ -1976,6 +2008,24 @@
+   show (box B).measure = B.volume
+   rw [(IsElementary.box B).measure_eq h_box_disj h_box_eq]
+   simp [Finset.sum_singleton]
++
++/-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
++theorem disjoint_sdiff : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)}, Disjoint E (F \ E) := by
++  intro d E F
++  rw [Set.disjoint_iff]
++  intro x ⟨hx_E, _, hx_not_E⟩
++  exact hx_not_E hx_E
++
++/-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
++theorem isElementary_sdiff : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)}, IsElementary E → IsElementary F → IsElementary (F \ E) := by
++  intro d E F hE hF
++  exact IsElementary.sdiff hF hE
++
++/-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
++theorem measure_eq_measure : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)} (hE : IsElementary E), Disjoint E (F \ E) → ∀ (hF_sdiff_E : IsElementary (F \ E)), (IsElementary.union hE hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure := by
++  intro d E F hE h_disj hF_sdiff_E
++  exact
++  IsElementary.measure_of_disjUnion hE hF_sdiff_E h_disj
+ 
+ /-- Elementary measure is monotone: if E ⊆ F then μ(E) ≤ μ(F). -/
+ lemma IsElementary.measure_mono  {d:ℕ} {E F: Set (EuclideanSpace' d)}
+@@ -2007,13 +2057,9 @@
+     constructor
+     · exact (s_2 x)
+     · exact (s_3 x)
+-  have hF_sdiff_E : IsElementary (F \ E) := IsElementary.sdiff hF hE
+-  have h_disj : Disjoint E (F \ E) := by
+-    rw [Set.disjoint_iff]
+-    intro x ⟨hx_E, _, hx_not_E⟩
+-    exact hx_not_E hx_E
+-  have h_union_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure :=
+-    IsElementary.measure_of_disjUnion hE hF_sdiff_E h_disj
++  have hF_sdiff_E : IsElementary (F \ E) := @isElementary_sdiff d E F hE hF
++  have h_disj : Disjoint E (F \ E) := by simp [disjoint_sdiff]
++  have h_union_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure := @measure_eq_measure d E F hE h_disj hF_sdiff_E
+   set T_F := hF.partition.choose
+   have hT_F_disj_1 : let T_F : Finset (Box d) := (partition hF).choose; (SetLike.coe T_F).PairwiseDisjoint Box.toSet := by
+     intro T_F
+@@ -2055,20 +2101,12 @@
+     constructor
+     · exact (s x)
+     · exact (s_1 x)
+-  have hF_sdiff_E : IsElementary (F \ E) := IsElementary.sdiff hF hE
+-  have h_disj : Disjoint E (F \ E) := by
+-    rw [Set.disjoint_iff]
+-    intro x ⟨hx_E, _, hx_not_E⟩
+-    exact hx_not_E hx_E
+-  have h_union_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure :=
+-    IsElementary.measure_of_disjUnion hE hF_sdiff_E h_disj
++  have hF_sdiff_E : IsElementary (F \ E) := @isElementary_sdiff d E F hE hF
++  have h_disj : Disjoint E (F \ E) := @disjoint_sdiff d E F
++  have h_union_measure : (hE.union hF_sdiff_E).measure = hE.measure + hF_sdiff_E.measure := @measure_eq_measure d E F hE h_disj hF_sdiff_E
+   set T := (hE.union hF).partition.choose
+-  have hT_disj_1 : let T : Finset (Box d) := (partition (union hE hF)).choose; (SetLike.coe T).PairwiseDisjoint Box.toSet := by
+-    intro T
+-    exact (hE.union hF).partition.choose_spec.1
+-  have h_eq_1 : let T : Finset (Box d) := (partition (union hE hF)).choose; E ∪ F = ⋃ B ∈ T, ↑B := by
+-    intro T
+-    exact (hE.union hF).partition.choose_spec.2
++  have hT_disj_1 : let T : Finset (Box d) := (partition (union hE hF)).choose; (SetLike.coe T).PairwiseDisjoint Box.toSet := @_root_.IsElementary.pairwiseDisjoint d E F hE hF
++  have h_eq_1 : let T : Finset (Box d) := (partition (union hE hF)).choose; E ∪ F = ⋃ B ∈ T, ↑B := @_root_.IsElementary.union_eq_iUnion_iUnion_const d E F hE hF
+   have h_union_measure_eq_1 : let T : Finset (Box d) := (partition (union hE hF)).choose; (SetLike.coe T).PairwiseDisjoint Box.toSet → E ∪ F = ⋃ B ∈ T, B.toSet → (union hE hF_sdiff_E).measure = (union hE hF).measure := by
+     intro T hT_disj h_eq
+     rw [(hE.union hF_sdiff_E).measure_eq hT_disj (by rw [← h_union_decomp, h_eq]),
+@@ -2094,17 +2132,15 @@
+   induction S using Finset.induction_on with
+   | empty =>
+     -- Base case: S = ∅, both sides are 0
+-    have h_set_eq := IsElementary.union'_empty_eq (d := d)
+-    have h_measure_eq : (IsElementary.union' hE).measure = (IsElementary.empty d).measure :=
+-      IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (IsElementary.empty d) h_set_eq
++    have h_set_eq := @_root_.IsElementary.union'_empty_eq d
++    have h_measure_eq : (IsElementary.union' hE).measure = (IsElementary.empty d).measure := @measure_congr d h_set_eq hE
+     simp [IsElementary.measure_of_empty]
+   | @insert a S' ha_notin ih =>
+     -- Extract hypotheses for S' and element a
+-    have hE_S' : ∀ E ∈ S', IsElementary E := fun E hE_mem => hE E (Finset.mem_insert_of_mem hE_mem)
+-    have hE_a : IsElementary a := hE a (Finset.mem_insert_self _ _)
++    have hE_S' : ∀ E ∈ S', IsElementary E := @isElementary_of_mem d a S' hE
++    have hE_a : IsElementary a := @isElementary_of_isElementary d a S' hE
+     -- Show the union over insert a S' equals a ∪ (union over S')
+-    have h_union_split : ⋃ E ∈ insert a S', E = a ∪ (⋃ E ∈ S', E) := by
+-      ext x; simp [Set.mem_iUnion, Set.mem_union, Finset.mem_insert]
++    have h_union_split : ⋃ E ∈ insert a S', E = a ∪ (⋃ E ∈ S', E) := @iUnion_iUnion_const d a S'
+     -- Apply the two-set subadditivity lemma
+     let hE_rest : IsElementary (⋃ E ∈ S', E) := IsElementary.union' hE_S'
+     have h_two_set : (hE_a.union hE_rest).measure ≤ hE_a.measure + hE_rest.measure :=
+@@ -2113,7 +2149,7 @@
+     have h_measure_eq : (IsElementary.union' hE).measure = (hE_a.union hE_rest).measure :=
+       IsElementary.measure_eq_of_set_eq (IsElementary.union' hE) (hE_a.union hE_rest) h_union_split
+     -- Split the sum into measure of a plus sum over S'
+-    have h_sum_split := IsElementary.sum_insert_split ha_notin hE
++    have h_sum_split := @_root_.IsElementary.sum_insert_split d a S' ha_notin hE
+     -- Apply inductive hypothesis
+     have h_ih : hE_rest.measure ≤ ∑ E : S', (hE_S' E.val E.property).measure := ih hE_S'
+     have h_ih_adjusted : hE_rest.measure ≤ ∑ E : S', (hE E.val (Finset.mem_insert_of_mem E.property)).measure :=
+@@ -2188,21 +2224,29 @@
+     ext i
+     exact (hI' i).2
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem mem_of_mem_of_mem_of_eq : ∀ {d : ℕ} (x : EuclideanSpace' d) (S₁ : Set (EuclideanSpace' d)), (∀ (y a b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → a + x = y + x) → ∀ (y a : EuclideanSpace' d), a ∈ S₁ → ∀ (b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → y ∈ S₁ := by
++  intro d x S₂ hab'
++  intro y a ha b hb hab
++  exact (add_right_cancel (hab' y a b hb hab)) ▸ ha
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem add_mem : ∀ {d : ℕ} (x : EuclideanSpace' d) (S₂ : Set (EuclideanSpace' d)), ∀ y ∈ S₂, y + x ∈ S₂ + {x} := by
++  intro d x S₁
++  intro y hy
++  exact Set.mem_add.mpr ⟨y, hy, x, Set.mem_singleton x, rfl⟩
++
+ /-- Translation is injective on sets: if S₁ + \{x\} = S₂ + \{x\}, then S₁ = S₂ -/
+ lemma Set.translate_inj {d:ℕ} (x: EuclideanSpace' d) (S₁ S₂ : Set (EuclideanSpace' d))
+   (h_eq : S₁ + {x} = S₂ + {x}) : S₁ = S₂ := by
+-  have this_1 : ∀ y ∈ S₁, y + x ∈ S₁ + {x} := by
+-    intro y hy
+-    exact Set.mem_add.mpr ⟨y, hy, x, Set.mem_singleton x, rfl⟩
++  have this_1 : ∀ y ∈ S₁, y + x ∈ S₁ + {x} := @add_mem d x S₁
+   have this' : ∀ (y : EuclideanSpace' d), y + x ∈ S₁ + {x} → y + x ∈ S₂ + {x} := by
+     intro y this
+     rwa [h_eq] at this
+   have hab' : ∀ (y a b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → a + x = y + x := by
+     intro y a b hb hab
+     rwa [Set.mem_singleton_iff.mp hb] at hab
+-  have s : ∀ (y a : EuclideanSpace' d), a ∈ S₂ → ∀ (b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → y ∈ S₂ := by
+-    intro y a ha b hb hab
+-    exact (add_right_cancel (hab' y a b hb hab)) ▸ ha
++  have s : ∀ (y a : EuclideanSpace' d), a ∈ S₂ → ∀ (b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → y ∈ S₂ := @mem_of_mem_of_mem_of_eq d x S₂ hab'
+   have s_1 : ∀ (y : EuclideanSpace' d), y + x ∈ S₁ + {x} → y ∈ S₂ := by
+     intro y this
+     exact match Set.mem_add.mp (this' y this) with | ⟨a, ha, b, hb, hab⟩ => (s y a ha b hb hab)
+@@ -2210,18 +2254,14 @@
+     intro y
+     intro hy
+     exact (s_1 y (this_1 y hy))
+-  have this_2 : ∀ y ∈ S₂, y + x ∈ S₂ + {x} := by
+-    intro y hy
+-    exact Set.mem_add.mpr ⟨y, hy, x, Set.mem_singleton x, rfl⟩
++  have this_2 : ∀ y ∈ S₂, y + x ∈ S₂ + {x} := @add_mem d x S₂
+   have this'_1 : ∀ (y : EuclideanSpace' d), y + x ∈ S₂ + {x} → y + x ∈ S₁ + {x} := by
+     intro y this
+     rwa [← h_eq] at this
+   have hab'_1 : ∀ (y a b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → a + x = y + x := by
+     intro y a b hb hab
+     rwa [Set.mem_singleton_iff.mp hb] at hab
+-  have s_3 : ∀ (y a : EuclideanSpace' d), a ∈ S₁ → ∀ (b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → y ∈ S₁ := by
+-    intro y a ha b hb hab
+-    exact (add_right_cancel (hab'_1 y a b hb hab)) ▸ ha
++  have s_3 : ∀ (y a : EuclideanSpace' d), a ∈ S₁ → ∀ (b : EuclideanSpace' d), Membership.mem (γ := Set (EuclideanSpace' d)) {x} b → a + b = y + x → y ∈ S₁ := @mem_of_mem_of_mem_of_eq d x S₁ hab'_1
+   have s_4 : ∀ (y : EuclideanSpace' d), y + x ∈ S₂ + {x} → y ∈ S₁ := by
+     intro y this
+     exact match Set.mem_add.mp (this'_1 y this) with | ⟨a, ha, b, hb, hab⟩ => (s_3 y a ha b hb hab)
+@@ -2448,7 +2488,7 @@
+       simp [Box.prod, EuclideanSpace'.prod_equiv, dite_eq_left i.isLt] at hx' ⊢
+       exact hx'
+     · intro j
+-      have hnot : ¬ (j : ℕ) + d₁ < d₁ := Nat.not_lt.mpr (Nat.le_add_left d₁ _)
++      have hnot : ¬ (j : ℕ) + d₁ < d₁ := @_root_.Paclib.not_add_lt d₁ d₂ j
+       have hx' := hx ⟨(j : ℕ) + d₁, by omega⟩
+       simp [Box.prod, EuclideanSpace'.prod_equiv, dite_eq_right hnot] at hx' ⊢
+       convert hx' <;> (apply Fin.ext; exact Nat.add_sub_cancel (j : ℕ) d₁)
+@@ -2464,7 +2504,7 @@
+     rw [Box.prod_side, Box.prod_side, dite_eq_left i.isLt, dite_eq_left i.isLt] at this
+     exact this
+   · ext j
+-    have hnot : ¬ (j : ℕ) + d₁ < d₁ := Nat.not_lt.mpr (Nat.le_add_left d₁ _)
++    have hnot : ¬ (j : ℕ) + d₁ < d₁ := @_root_.Paclib.not_add_lt d₁ d₂ j
+     have := congrFun hside ⟨(j : ℕ) + d₁, by omega⟩
+     rw [Box.prod_side, Box.prod_side, dite_eq_right hnot, dite_eq_right hnot] at this
+     have hj (C : Box d₂) : C.side ⟨(j : ℕ) + d₁ - d₁,

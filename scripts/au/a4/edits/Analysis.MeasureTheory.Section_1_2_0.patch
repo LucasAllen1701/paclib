@@ -1,0 +1,23 @@
+--- a/Analysis/MeasureTheory/Section_1_2_0.lean
++++ b/Analysis/MeasureTheory/Section_1_2_0.lean
+@@ -759,6 +759,11 @@
+ /-- This definition deviates from the text by working with countable families of boxes rather than boxes indexed by the natural numbers.  This becomes important in dimension zero, when all boxes are non-empty. -/
+ noncomputable def Lebesgue_outer_measure {d:ℕ} (E: Set (EuclideanSpace' d)) : EReal :=
+   sInf { V | ∃ (X : Set ℕ) (S: X → Box d), E ⊆ ⋃ n, (S n).toSet ∧ V = ∑' n, (S n).volume.toEReal }
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem Lebesgue_outer_measure_setOf_ne : ∀ {d : ℕ} {X : Type u_1} {g h : EuclideanSpace' d → X}, Lebesgue_outer_measure {x | ¬(fun x => g x = h x) x} = 0 → Lebesgue_outer_measure {x | ¬g x = h x} = 0 := by
++  intro d X f g hfg'
++  simpa only [Set.mem_ofPred_eq, Set.mem_union] using hfg'
++
+ 
+ /-- When d > 0, the Lebesgue outer measure can be computed using ℕ-indexed box sequences,
+     which is equivalent to the definition using countable families. This is because we can
+@@ -1365,7 +1370,7 @@
+       -- Need to show (0 : EReal) ≤ ↑(Jordan_outer_measure E), which follows from nonnegativity
+       exact EReal.coe_nonneg.mpr (Jordan_outer_measure_nonneg E)
+ 
+-  have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
++  have hd_pos : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
+ 
+   -- Rewrite Jordan outer measure using Jordan_outer_eq
+   rw [Jordan_outer_eq hE]

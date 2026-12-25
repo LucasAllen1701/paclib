@@ -1,0 +1,240 @@
+--- a/Analysis/MeasureTheory/Section_1_2_2.lean
++++ b/Analysis/MeasureTheory/Section_1_2_2.lean
+@@ -1,5 +1,9 @@
+ import Mathlib.Analysis.Calculus.ContDiff.Defs
+ import Analysis.MeasureTheory.Section_1_2_1
++import PaclibA4.Basic.Real.Basic
++import PaclibA4.Data.EReal.Basic
++import PaclibA4.Data.EReal.Inv
++import PaclibA4.Topology.MetricSpace.Pseudo.Defs
+ 
+ /-!
+ # Introduction to Measure Theory, Section 1.2.2: Lebesgue measurability
+@@ -297,13 +301,10 @@
+     | bot => exact absurd hε (not_lt.mpr bot_le)
+     | top => exact ⟨1, one_pos, le_top⟩
+     | coe r =>
+-      have hr : 0 < r := EReal.coe_pos.mp hε
++      have hr : 0 < r := @_root_.Paclib.pos_of_pos r hε
+       exact ⟨r, hr, le_refl _⟩
+   -- For each n, get U_n open with (E ∩ closedBall 0 n) ⊆ U_n and m*(U_n \ (E ∩ closedBall 0 n)) ≤ ε'/2^(n+1)
+-  have hδ_pos : ∀ n, (0:EReal) < ε' / 2^(n+1) := fun n => by
+-    apply EReal.div_pos (EReal.coe_pos.mpr hε'_pos)
+-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_pos.mpr (by positivity)
+-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_ne_top ((2:ℝ)^(n+1))
++  have hδ_pos : ∀ n, (0:EReal) < ε' / 2^(n+1) := @_root_.Paclib.div_two_pow_add_one_pos ε' hε'_pos
+   choose U hU_open hE_sub hU_diff using fun n => h_meas n (ε' / 2^(n+1)) (hδ_pos n)
+   -- The open set is ⋃ n, U n
+   use ⋃ n, U n
+@@ -326,9 +327,8 @@
+       _ ≤ ∑' (n : ℕ), Lebesgue_outer_measure (U n \ (E ∩ Metric.closedBall 0 ↑n)) :=
+           Lebesgue_outer_measure.union_le _
+       _ ≤ ∑' (n : ℕ), ((ε' / 2^(n+1) : ℝ) : EReal) := by
+-          have h_nonneg : ∀ n, 0 ≤ ε' / 2^(n+1) := fun n => by positivity
+-          have h_summable : Summable (fun n => ε' / 2^(n+1)) :=
+-            (summable_geometric_two' ε').congr (fun n => by ring)
++          have h_nonneg : ∀ n, 0 ≤ ε' / 2^(n+1) := @_root_.Paclib.div_two_pow_add_one_nonneg ε' hε'_pos
++          have h_summable : Summable (fun n => ε' / 2^(n+1)) := @_root_.Paclib.summable_const ε'
+           have h_f_nonneg : ∀ n, 0 ≤ Lebesgue_outer_measure (U n \ (E ∩ Metric.closedBall 0 ↑n)) :=
+             fun n => Lebesgue_outer_measure.nonneg _
+           have h_le_coe : ∀ n, Lebesgue_outer_measure (U n \ (E ∩ Metric.closedBall 0 ↑n)) ≤ ((ε' / 2^(n+1) : ℝ) : EReal) := by
+@@ -341,7 +341,7 @@
+                   exact Eq.symm (EReal.coe_pow 2 (n + 1))
+           exact EReal.tsum_le_coe_tsum_of_forall_le h_f_nonneg h_nonneg h_summable h_le_coe
+       _ = ε' := by
+-          have h_sum : ∑' n : ℕ, (ε' : ℝ) / 2^(n+1) = ε' := tsum_geometric_eps ε' hε'_pos
++          have h_sum : ∑' n : ℕ, (ε' : ℝ) / 2^(n+1) = ε' := @tsum_geometric_eps ε' hε'_pos
+           have h_summable : Summable (fun n => ε' / 2^(n+1)) :=
+             (summable_geometric_two' ε').congr (fun n => by ring)
+           have h_nonneg : ∀ n, 0 ≤ ε' / 2^(n+1) := fun n => by positivity
+@@ -376,7 +376,7 @@
+       exact le_of_lt hε
+   -- Now d > 0
+   push Not at hd
+-  have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
++  have hd_pos : 0 < d := @_root_.Nat.pos_of_ne_zero d hd
+   -- m*(E) = 0 implies m*(E) ≠ ⊤
+   have h_finite : Lebesgue_outer_measure E ≠ ⊤ := by rw [hE]; exact EReal.zero_ne_top
+   -- Convert EReal ε to a real number
+@@ -386,10 +386,10 @@
+     | bot => exact absurd hε (not_lt.mpr bot_le)
+     | top => exact ⟨1, one_pos, le_top⟩
+     | coe r =>
+-      have hr : 0 < r := EReal.coe_pos.mp hε
++      have hr : 0 < r := @_root_.Paclib.pos_of_pos r hε
+       exact ⟨r, hr, le_refl _⟩
+   -- Get an ε'/2-close box cover
+-  have hε2_pos : 0 < ε' / 2 := by linarith
++  have hε2_pos : 0 < ε' / 2 := @_root_.Paclib.div_two_pos ε' hε'_pos
+   obtain ⟨S, hS_cover, hS_vol⟩ := Lebesgue_outer_measure.exists_cover_close hd_pos E (ε' / 2) hε2_pos h_finite
+   -- hS_vol : ∑' n, (S n).volume.toEReal ≤ m*(E) + ε'/2 = 0 + ε'/2 = ε'/2
+   rw [hE] at hS_vol
+@@ -522,21 +522,7 @@
+   IsOpen.measurable isOpen_empty
+ 
+ theorem LebesgueMeasurable.empty' {d:ℕ} : LebesgueMeasurable (∅: Set (EuclideanSpace' d)) := by
+-  intro ε hε
+-  have h_empty_1 : Eq (α := Set (EuclideanSpace' d)) (∅ \ ∅) ∅ := by
+-    exact Set.sdiff_self
+-  have s : Lebesgue_outer_measure (d := d) (∅ \ ∅) ≤ ε := by
+-    rw [h_empty_1]
+-    rw [Lebesgue_outer_measure.of_empty d]
+-    exact le_of_lt hε
+-  show ∃ (U : Set (EuclideanSpace' d)), IsOpen U ∧ ∅ ⊆ U ∧ Lebesgue_outer_measure (U \ ∅) ≤ ε
+-  show ∃ (U : Set (EuclideanSpace' d)), IsOpen U ∧ ∅ ⊆ U ∧ Lebesgue_outer_measure (U \ ∅) ≤ ε
+-  use ∅
+-  constructor
+-  · exact isOpen_empty
+-  constructor
+-  · exact Set.empty_subset ∅
+-  · exact s
++  exact @_root_.LebesgueMeasurable.empty d
+ 
+ /-- Lemma 1.2.13(vi) (Countable union of measurable sets is measurable). -/
+ theorem LebesgueMeasurable.countable_union {d:ℕ} {E: ℕ → Set (EuclideanSpace' d)} (hE: ∀ n, LebesgueMeasurable (E n)) : LebesgueMeasurable (⋃ n, E n) := by
+@@ -553,10 +539,7 @@
+     | top => exact ⟨1, one_pos, le_top⟩
+     | coe r =>
+       exact (s r hε)
+-  have hδ_pos : ∀ n, (0:EReal) < ε' / 2^(n+1) := fun n => by
+-    apply EReal.div_pos (EReal.coe_pos.mpr hε'_pos)
+-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_pos.mpr (by positivity)
+-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_ne_top ((2:ℝ)^(n+1))
++  have hδ_pos : ∀ n, (0:EReal) < ε' / 2^(n+1) := @_root_.Paclib.div_two_pow_add_one_pos ε' hε'_pos
+   choose U hU_open hE_sub hU_diff using fun n => hE n (ε' / 2^(n+1)) (hδ_pos n)
+   have s_1 : ⋃ n, E n ⊆ ⋃ n, U n := by
+     apply Set.iUnion_mono
+@@ -579,10 +562,8 @@
+     intro x ⟨hx_in_U, hx_not_in_E⟩
+     simp only [Set.mem_iUnion] at ⊢
+     exact match (hx_in_U' x hx_in_U) with | ⟨k, hxk⟩ => (s_2 x (hx_not_in_E' x hx_not_in_E) k hxk)
+-  have h_nonneg_1 : ∀ (n : ℕ), 0 ≤ ε' / 2 ^ (n + 1) := by
+-    exact fun n => by positivity
+-  have h_summable_1 : Summable fun n => ε' / 2 ^ (n + 1) := by
+-    exact (summable_geometric_two' ε').congr (fun n => by ring)
++  have h_nonneg_1 : ∀ (n : ℕ), 0 ≤ ε' / 2 ^ (n + 1) := @_root_.Paclib.div_two_pow_add_one_nonneg ε' hε'_pos
++  have h_summable_1 : Summable fun n => ε' / 2 ^ (n + 1) := @_root_.Paclib.summable_const ε'
+   have h_f_nonneg_1 : ∀ (n : ℕ), 0 ≤ Lebesgue_outer_measure (U n \ E n) := by
+     exact fun n => Lebesgue_outer_measure.nonneg _
+   have h_le_coe_1 : ∀ (n : ℕ), Lebesgue_outer_measure (U n \ E n) ≤ ↑(ε' / 2 ^ (n + 1)) := by
+@@ -593,8 +574,7 @@
+           rw [EReal.coe_div]
+           congr 1
+           exact Eq.symm (EReal.coe_pow 2 (n + 1))
+-  have h_sum_1 : ∑' (n : ℕ), ε' / 2 ^ (n + 1) = ε' := by
+-    exact tsum_geometric_eps ε' hε'_pos
++  have h_sum_1 : ∑' (n : ℕ), ε' / 2 ^ (n + 1) = ε' := @tsum_geometric_eps ε' hε'_pos
+   have h_summable_2 : Summable fun n => ε' / 2 ^ (n + 1) := by
+     exact (summable_geometric_two' ε').congr (fun n => by ring)
+   have h_nonneg_2 : ∀ (n : ℕ), 0 ≤ ε' / 2 ^ (n + 1) := by
+@@ -773,9 +753,15 @@
+   rw [h_eq]
+   exact LebesgueMeasurable.countable_union hE'_meas
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem lebesgueMeasurable_imp_lebesgueMeasurable_imp_forall_lebesgueMeasurable : ∀ {d : ℕ} {E F : Set (EuclideanSpace' d)}, let S := ![E, F]; LebesgueMeasurable E → LebesgueMeasurable F → ∀ (i : Fin 2), LebesgueMeasurable (S i) := by
++  intro d E F S hE hF
++  intro n
++  fin_cases n <;> simp [S, hE, hF]
++
+ theorem LebesgueMeasurable.union {d :ℕ} {E F: Set (EuclideanSpace' d)} (hE: LebesgueMeasurable E) (hF: LebesgueMeasurable F) : LebesgueMeasurable (E ∪ F) := by
+   let S : Fin 2 → Set (EuclideanSpace' d) := ![E, F]
+-  have hS : ∀ i, LebesgueMeasurable (S i) := fun i => by fin_cases i <;> simp [S, hE, hF]
++  have hS : ∀ i, LebesgueMeasurable (S i) := @lebesgueMeasurable_imp_lebesgueMeasurable_imp_forall_lebesgueMeasurable d E F hE hF
+   have s : ∀ (x : EuclideanSpace' d), x ∈ E ∨ x ∈ F → ∃ i, x ∈ ![E, F] i := by
+     intro x
+     rintro (hx | hx)
+@@ -851,7 +837,7 @@
+ 
+ theorem LebesgueMeasurable.inter {d :ℕ} {E F: Set (EuclideanSpace' d)} (hE: LebesgueMeasurable E) (hF: LebesgueMeasurable F) : LebesgueMeasurable (E ∩ F) := by
+   let S : Fin 2 → Set (EuclideanSpace' d) := ![E, F]
+-  have hS : ∀ i, LebesgueMeasurable (S i) := fun i => by fin_cases i <;> simp [S, hE, hF]
++  have hS : ∀ i, LebesgueMeasurable (S i) := @lebesgueMeasurable_imp_lebesgueMeasurable_imp_forall_lebesgueMeasurable d E F hE hF
+   have h_eq : E ∩ F = ⋂ i : Fin 2, S i := by
+     ext x
+     simp only [Set.mem_inter_iff, Set.mem_iInter, S]
+@@ -865,6 +851,24 @@
+   rw [h_eq]
+   exact LebesgueMeasurable.finite_inter hS
+ 
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem lebesgueMeasurable_of_lebesgueMeasurable_and_forall_lebesgueMeasurable : ∀ {d : ℕ} {α : Type u_1} {E : α → Set (EuclideanSpace' d)} (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) := by
++  intro d α E
++  intro a S' hE
++  exact hE.1
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem lebesgueMeasurable_of_mem : ∀ {d : ℕ} {α : Type u_1} {E : α → Set (EuclideanSpace' d)} (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → ∀ i ∈ S', LebesgueMeasurable (E i) := by
++  intro d α E
++  intro a S' hE
++  exact fun i hi => hE.2 i hi
++
++/-- Found by the antiunifier (A4: the same statement up to renaming). -/
++theorem lebesgueMeasurable_and_forall_lebesgueMeasurable : ∀ {d : ℕ} {α : Type u_1} [x2 : DecidableEq α] {E : α → Set (EuclideanSpace' d)} (a : α) (S' : Finset α), (∀ i ∈ insert a S', LebesgueMeasurable (E i)) → LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a) := by
++  intro d α x2 E
++  intro a S' hE
++  simpa only [Finset.mem_insert, forall_eq_or_imp] using hE
++
+ /-- Finite intersection indexed by a {name}`Finset` is Lebesgue measurable. -/
+ lemma LebesgueMeasurable.finset_inter {d : ℕ} {α : Type*} [DecidableEq α]
+     {E : α → Set (EuclideanSpace' d)} {S : Finset α}
+@@ -874,15 +878,9 @@
+     simp only [Finset.notMem_empty, Set.iInter_of_empty, Set.iInter_univ]
+     rw [← Set.compl_empty]
+     exact LebesgueMeasurable.empty.complement
+-  have hE' : ∀ (a : α) (S' : Finset α), (∀ i ∈ insert a S', LebesgueMeasurable (E i)) → LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a) := by
+-    intro a S' hE
+-    simpa only [Finset.mem_insert, forall_eq_or_imp] using hE
+-  have hE_a_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) := by
+-    intro a S' hE
+-    exact hE.1
+-  have hE_rest_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → ∀ i ∈ S', LebesgueMeasurable (E i) := by
+-    intro a S' hE
+-    exact fun i hi => hE.2 i hi
++  have hE' : ∀ (a : α) (S' : Finset α), (∀ i ∈ insert a S', LebesgueMeasurable (E i)) → LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a) := @lebesgueMeasurable_and_forall_lebesgueMeasurable d α _ E
++  have hE_a_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) := @lebesgueMeasurable_of_lebesgueMeasurable_and_forall_lebesgueMeasurable d α E
++  have hE_rest_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → ∀ i ∈ S', LebesgueMeasurable (E i) := @lebesgueMeasurable_of_mem d α E
+   have s_1 : ∀ (a : α) (S' : Finset α), a ∉ S' → (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) → ∀ (x : EuclideanSpace' d), (x ∈ E a ∧ ∀ i ∈ S', x ∈ E i) → ∀ i ∈ insert a S', x ∈ E i := by
+     intro a S' ha hE hE_a x
+     intro ⟨ha', h⟩ i hi
+@@ -915,15 +913,9 @@
+   have s : LebesgueMeasurable (d := d) (⋃ i, ⋃ (_ : Membership.mem (γ := Finset α) ∅ i), E i) := by
+     simp only [Finset.notMem_empty, Set.iUnion_of_empty, Set.iUnion_empty]
+     exact LebesgueMeasurable.empty
+-  have hE' : ∀ (a : α) (S' : Finset α), (∀ i ∈ insert a S', LebesgueMeasurable (E i)) → LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a) := by
+-    intro a S' hE
+-    simpa only [Finset.mem_insert, forall_eq_or_imp] using hE
+-  have hE_a_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) := by
+-    intro a S' hE
+-    exact hE.1
+-  have hE_rest_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → ∀ i ∈ S', LebesgueMeasurable (E i) := by
+-    intro a S' hE
+-    exact fun i hi => hE.2 i hi
++  have hE' : ∀ (a : α) (S' : Finset α), (∀ i ∈ insert a S', LebesgueMeasurable (E i)) → LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a) := @lebesgueMeasurable_and_forall_lebesgueMeasurable d α _ E
++  have hE_a_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → LebesgueMeasurable (E a) := @lebesgueMeasurable_of_lebesgueMeasurable_and_forall_lebesgueMeasurable d α E
++  have hE_rest_1 : ∀ (a : α) (S' : Finset α), (LebesgueMeasurable (E a) ∧ ∀ a ∈ S', LebesgueMeasurable (E a)) → ∀ i ∈ S', LebesgueMeasurable (E i) := @lebesgueMeasurable_of_mem d α E
+   have s_1 : ∀ (S' : Finset α) (x : EuclideanSpace' d) (i : α), x ∈ E i → x ∈ E i ∨ ∃ i, ∃ (_ : i ∈ S'), x ∈ E i := by
+     intro S' x i hx
+     left
+@@ -1752,9 +1744,7 @@
+       | inl hl => exact ⟨0, hl⟩
+       | inr hr => exact ⟨1, hr⟩
+     · exact (s_2 x)
+-  have hmes : ∀ n, LebesgueMeasurable (S n) := by
+-    intro n
+-    fin_cases n <;> simp [S, hE, hF]
++  have hmes : ∀ n, LebesgueMeasurable (S n) := @lebesgueMeasurable_imp_lebesgueMeasurable_imp_forall_lebesgueMeasurable d E F hE hF
+   have s_3 : Function.onFun Disjoint S ((fun i => i) ⟨0, Nat.le_of_lt (Nat.le_refl 2)⟩) ((fun i => i) ⟨1, Nat.le_refl 2⟩) := by
+     simp only [S, Function.onFun]
+     exact Set.disjoint_iff_inter_eq_empty.mpr hdisj
+@@ -1840,8 +1830,8 @@
+     ].TFAE
+   := by sorry
+ 
+-theorem Bornology.IsBounded.inElementary {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: Bornology.IsBounded E) : ∃ (A: Set (EuclideanSpace' d)), IsElementary A ∧ E ⊆ A :=
+-  IsElementary.contains_bounded hE
++theorem Bornology.IsBounded.inElementary {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: Bornology.IsBounded E) : ∃ (A: Set (EuclideanSpace' d)), IsElementary A ∧ E ⊆ A := by
++  exact @_root_.IsElementary.contains_bounded d E hE
+ 
+ noncomputable def inner_measure {d:ℕ} {E: Set (EuclideanSpace' d)} (hE: Bornology.IsBounded E) : ℝ := (Lebesgue_measure hE.inElementary.choose).toReal - (Lebesgue_measure (hE.inElementary.choose \ E)).toReal
+ 

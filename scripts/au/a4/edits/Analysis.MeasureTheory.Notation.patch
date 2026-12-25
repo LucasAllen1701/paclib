@@ -1,0 +1,53 @@
+--- a/Analysis/MeasureTheory/Notation.lean
++++ b/Analysis/MeasureTheory/Notation.lean
+@@ -1,5 +1,7 @@
+ import Mathlib.Tactic
+ import Mathlib.Analysis.InnerProductSpace.PiL2
++import PaclibA4.Basic.ENNReal.Basic
++import PaclibA4.Topology.Order.Real
+ 
+ /-!
+ # Introduction to Measure Theory, Chapter 0: Notation
+@@ -98,27 +100,17 @@
+  (hy_lim: atTop.Tendsto y (nhds y₀)) :
+   atTop.Tendsto (fun n ↦ x n * y n) (nhds (x₀ * y₀)) := by
+   -- This proof is written to follow the structure of the original text.
+-  have hx_lt : ∀ n, x n ≤ x₀ := hx.ge_of_tendsto hx_lim
+-  have hy_lt : ∀ n, y n ≤ y₀ := hy.ge_of_tendsto hy_lim
++  have hx_lt : ∀ n, x n ≤ x₀ := @_root_.Paclib.Filter.Tendsto.le x x₀ hx_lim hx
++  have hy_lt : ∀ n, y n ≤ y₀ := @_root_.Paclib.Filter.Tendsto.le y y₀ hy_lim hy
+   have zero_conv : atTop.Tendsto (fun n:ℕ ↦ (0:ENNReal)) (nhds 0) := tendsto_const_nhds
+   have top_conv : atTop.Tendsto (fun n:ℕ ↦ (⊤:ENNReal)) (nhds ⊤) := tendsto_const_nhds
+   obtain rfl | hx₀ := eq_zero_or_pos x₀
+   . simp; convert zero_conv with n; simp [nonpos_iff_eq_zero.mp (hx_lt n)]
+   obtain rfl | hy₀ := eq_zero_or_pos y₀
+   . simp; convert zero_conv with n; simp [nonpos_iff_eq_zero.mp (hy_lt n)]
+-  have hx_pos : ∃ n, 0 < x n := by
+-    by_contra!
+-    have hx0 : x = 0 := by ext n; exact nonpos_iff_eq_zero.mp (this n)
+-    subst hx0
+-    have := tendsto_nhds_unique hx_lim zero_conv
+-    order
++  have hx_pos : ∃ n, 0 < x n := @_root_.Paclib.exists_pos x x₀ hx_lim hx zero_conv hx_lt hx₀
+   choose nx hnx using hx_pos
+-  have hy_pos : ∃ n, 0 < y n := by
+-    by_contra!
+-    have hy0 : y = 0 := by ext n; exact nonpos_iff_eq_zero.mp (this n)
+-    subst hy0
+-    have := tendsto_nhds_unique hy_lim zero_conv
+-    order
++  have hy_pos : ∃ n, 0 < y n := @_root_.Paclib.exists_pos y y₀ hy_lim hy zero_conv hy_lt hy₀
+   choose ny hny using hy_pos
+   obtain rfl | hx₀' := eq_top_or_lt_top x₀
+   . rw [top_mul (by order)]
+@@ -152,8 +144,8 @@
+   set y' : ℕ → NNReal := fun n ↦ (y n).toNNReal
+   set x₀' : NNReal := x₀.toNNReal
+   set y₀' : NNReal := y₀.toNNReal
+-  have hxx₀' : x₀ = x₀' := by rw [coe_toNNReal]; order
+-  have hyy₀' : y₀ = y₀' := by rw [coe_toNNReal]; order
++  have hxx₀' : x₀ = x₀' := @_root_.Paclib.lt_top_imp_eq x₀ hx₀'
++  have hyy₀' : y₀ = y₀' := @_root_.Paclib.lt_top_imp_eq y₀ hy₀'
+   have hxx' (n:ℕ) : x n = x' n := by rw [coe_toNNReal]; specialize hx_lt n; order
+   have hyy' (n:ℕ) : y n = y' n := by rw [coe_toNNReal]; specialize hy_lt n; order
+   change atTop.Tendsto (fun n ↦ x n) (nhds x₀) at hx_lim

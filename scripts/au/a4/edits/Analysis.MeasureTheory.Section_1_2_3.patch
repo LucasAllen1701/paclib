@@ -1,0 +1,11 @@
+--- a/Analysis/MeasureTheory/Section_1_2_3.lean
++++ b/Analysis/MeasureTheory/Section_1_2_3.lean
+@@ -172,7 +172,7 @@
+   let E := Real.equiv_EuclideanSpace' '' VitaliSet
+   intro hE_meas
+   -- The rationals in [-1,1] form a denumerable set
+-  have hQ_countable : Set.Countable {q : ℚ | q ∈ Set.Icc (-1:ℚ) 1} := rat_Icc_countable
++  have hQ_countable : Set.Countable {q : ℚ | q ∈ Set.Icc (-1:ℚ) 1} := @rat_Icc_countable
+   have hQ_inf : Set.Infinite {q : ℚ | q ∈ Set.Icc (-1:ℚ) 1} :=
+     Set.Icc_infinite (by norm_num : (-1:ℚ) < 1)
+   -- Get bijection from ℕ to the subtype using Denumerable structure

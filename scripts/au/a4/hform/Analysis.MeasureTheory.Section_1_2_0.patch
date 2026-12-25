@@ -1,0 +1,252 @@
+--- a/Analysis/MeasureTheory/Section_1_2_0.lean
++++ b/Analysis/MeasureTheory/Section_1_2_0.lean
+@@ -912,41 +912,35 @@
+     (mapping elements of X to 1 and others to 0) diverges to ⊤ in {name}`EReal`. -/
+ lemma hasSum_indicator_top_of_infinite (X : Set ℕ) (hX : ¬X.Finite) :
+     HasSum (fun n => if n ∈ X then (1 : EReal) else 0) ⊤ := by
+-  -- Strategy: Show that finite sums grow unboundedly.
+-  -- For any n, we can find n elements in X (since X is infinite),
+-  -- so there exists a finite sum ≥ n. This proves convergence to ⊤.
+-
++  have hX_inf_1 : X.Infinite := by
++    exact hX
++  have s_1 : ∀ (r : ℝ) (n : ℕ), r < n.cast → ∀ (F : Finset ℕ), SetLike.coe F ⊆ X → F.card = n → ∀ᶠ (a : Finset ℕ) in (SummationFilter.unconditional ℕ).filter, r.toEReal < ∑ b ∈ a, (fun n => if n ∈ X then OfNat.ofNat 1 else OfNat.ofNat 0) b := by
++    intro r n hn F hF_sub hF_card
++    apply Filter.eventually_atTop.mpr
++    use F
++    intro s hFs
++    calc (r : EReal) < (n : EReal) := EReal.coe_lt_coe_iff.mpr hn
++         _ = ↑F.card := by rw [hF_card]
++         _ = ∑ i ∈ F, (1 : EReal) := by
++             rw [Finset.sum_const, nsmul_one]
++         _ = ∑ i ∈ F, if i ∈ X then (1 : EReal) else 0 := by
++             apply Finset.sum_congr rfl
++             intro i hi
++             rw [ite_eq_left]
++             exact hF_sub (Finset.mem_coe.mpr hi)
++         _ ≤ ∑ i ∈ s, if i ∈ X then (1 : EReal) else 0 := by
++             apply Finset.sum_le_sum_of_subset_of_nonneg hFs
++             intro i _ _
++             split_ifs <;> norm_num
++  have s_2 : ∀ (r : ℝ) (n : ℕ), r < n.cast → ∀ᶠ (a : Finset ℕ) in (SummationFilter.unconditional ℕ).filter, r.toEReal < ∑ b ∈ a, (fun n => if n ∈ X then OfNat.ofNat 1 else OfNat.ofNat 0) b := by
++    intro r n hn
++    exact match Set.Infinite.exists_subset_card_eq hX_inf_1 n with | ⟨F, hF_sub, hF_card⟩ => (s_1 r n hn F hF_sub hF_card)
++  show HasSum (α := EReal) (fun n => if n ∈ X then 1 else 0) ⊤
++  show HasSum (α := EReal) (fun n => if n ∈ X then 1 else 0) ⊤
+   unfold HasSum
+   rw [EReal.tendsto_nhds_top_iff_real]
+   intro r
+-
+-  -- For any real bound r, we need to show eventually sums exceed r
+-  -- Choose n > r (using ceiling), then find n elements in X
+-  obtain ⟨n, hn⟩ := exists_nat_gt r
+-
+-  -- Since X is infinite, we can extract a finite subset with exactly n elements
+-  have hX_inf : X.Infinite := hX
+-  obtain ⟨F, hF_sub, hF_card⟩ := Set.Infinite.exists_subset_card_eq hX_inf n
+-
+-  -- Show that eventually (in the atTop filter), finite sums are ≥ n
+-  apply Filter.eventually_atTop.mpr
+-  use F
+-  intro s hFs
+-
+-  -- For any finset s containing F, we have ∑ i ∈ s, (indicator) ≥ n
+-  calc (r : EReal) < (n : EReal) := EReal.coe_lt_coe_iff.mpr hn
+-       _ = ↑F.card := by rw [hF_card]
+-       _ = ∑ i ∈ F, (1 : EReal) := by
+-           rw [Finset.sum_const, nsmul_one]
+-       _ = ∑ i ∈ F, if i ∈ X then (1 : EReal) else 0 := by
+-           apply Finset.sum_congr rfl
+-           intro i hi
+-           rw [ite_eq_left]
+-           exact hF_sub (Finset.mem_coe.mpr hi)
+-       _ ≤ ∑ i ∈ s, if i ∈ X then (1 : EReal) else 0 := by
+-           apply Finset.sum_le_sum_of_subset_of_nonneg hFs
+-           intro i _ _
+-           split_ifs <;> norm_num
++  exact match exists_nat_gt r with | ⟨n, hn⟩ => (s_2 r n hn)
+ 
+ open Classical in
+ /-- In dimension 0, the Lebesgue outer measure is 1 for non-empty sets and 0 for the empty set.
+@@ -1491,89 +1485,111 @@
+ 
+ -- Any countable set (in positive dimension) has Lebesgue outer measure zero.
+ theorem Countable.Lebesgue_measure {d:ℕ} (hd : 0 < d) {E: Set (EuclideanSpace' d)} (hE: E.Countable) : Lebesgue_outer_measure E = 0 := by
+-  unfold Lebesgue_outer_measure
+-  -- Strategy: Cover E with singleton boxes, each with volume 0
+-
+-  -- Get an enumeration: E ⊆ range f for some f : ℕ → EuclideanSpace' d
+-  haveI : Nonempty (EuclideanSpace' d) := inferInstance
+-  obtain ⟨f, hf⟩ := Set.countable_iff_exists_subset_range.mp hE
+-
+-  -- Construct singleton box for each f(n)
+-  let singleton_box : ℕ → Box d := fun n => ⟨fun i => BoundedInterval.Icc (f n i) (f n i)⟩
+-
+-  -- Show E is covered by these boxes
+-  have h_cover : E ⊆ ⋃ n, (singleton_box n).toSet := by
++  have this_1 : Nonempty (EuclideanSpace' d) := by
++    exact inferInstance
++  have s : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; ∀ (n : ℕ), f n ∈ ⋃ n, ↑(singleton_box n) := by
++    intro f singleton_box n
++    simp [Set.mem_iUnion]
++    use n
++    intro i
++    simp [BoundedInterval.toSet]
++    exact ⟨le_refl _, le_refl _⟩
++  have h_cover_1 : ∀ (f : ℕ → EuclideanSpace' d), E ⊆ Set.range f → let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ n, ↑(singleton_box n) := by
++    intro f hf singleton_box
+     calc E ⊆ Set.range f := hf
+        _ ⊆ ⋃ n, (singleton_box n).toSet := by
+          intro x hx
+-         obtain ⟨n, rfl⟩ := hx
+-         simp [Set.mem_iUnion]
+-         use n
+-         intro i
+-         simp [BoundedInterval.toSet]
+-         exact ⟨le_refl _, le_refl _⟩
+-
+-  -- Each singleton box has volume 0
+-  have h_vol : ∀ n, (singleton_box n).volume = 0 := by
++         exact match x, hx with | _, ⟨n, rfl⟩ => (s f n)
++  have h_vol_1 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; ∀ (n : ℕ), (singleton_box n).volume = 0 := by
++    intro f singleton_box
+     intro n
+     exact Box.volume_singleton hd (f n)
+-
+-  -- Sum of volumes is 0
+-  have h_sum : ∑' n, (singleton_box n).volume.toEReal = 0 := by
++  have h_sum_1 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; (∀ (n : ℕ), (singleton_box n).volume = OfNat.ofNat 0) → ∑' (n : ℕ), (singleton_box n).volume.toEReal = OfNat.ofNat 0 := by
++    intro f singleton_box h_vol
+     simp only [h_vol]
+     simp [EReal.coe_zero, tsum_zero]
+-
+-  -- Apply this cover to show the infimum is at most 0
+-  have h_le : sInf { V | ∃ (X : Set ℕ) (S: X → Box d), E ⊆ ⋃ n, (S n).toSet ∧ V = ∑' n, (S n).volume.toEReal } ≤ 0 := by
++  have s_1 : BddBelow {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} := by
++    use 0
++    intro V ⟨X, S, _, hV⟩
++    rw [hV]
++    apply tsum_nonneg
++    intro n
++    exact EReal.coe_nonneg.mpr (by
++      unfold Box.volume
++      apply Finset.prod_nonneg
++      intro i _
++      unfold BoundedInterval.length
++      exact le_max_right _ _)
++  have this_2 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ n, ↑(singleton_box n) → ∀ x ∈ E, x ∈ ⋃ n, ↑(singleton_box n) := by
++    intro f singleton_box h_cover x hx
++    exact h_cover hx
++  have this' : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun n => { side := fun i => Icc ((f n).ofLp i) ((f n).ofLp i) }; ∀ x ∈ ⋃ n, (singleton_box n).toSet, ∃ i, x ∈ (singleton_box i).toSet := by
++    intro f singleton_box x this
++    simpa only [Set.mem_iUnion] using this
++  have s_2 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; ∀ (x : EuclideanSpace' d) (n : ℕ), x ∈ (singleton_box n).toSet → ∃ (i : Set.univ.Elem), x ∈ (singleton_box i.val).toSet := by
++    intro f singleton_box x n hn
++    exact ⟨⟨n, Set.mem_univ n⟩, hn⟩
++  have s_3 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; ∀ x ∈ ⋃ (n : ℕ), (singleton_box n).toSet, ∃ (i : Set.univ.Elem), x ∈ (singleton_box i.val).toSet := by
++    intro f singleton_box x this
++    exact match (this' f x this) with | ⟨n, hn⟩ => (s_2 f x n hn)
++  have s_4 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ (n : ℕ), (singleton_box n).toSet → E ⊆ ⋃ (n : Set.univ.Elem), ((fun (n : Set.univ.Elem) => singleton_box n.val) n).toSet := by
++    intro f singleton_box h_cover
++    intro x hx
++    simp only [Set.mem_iUnion]
++    exact (s_3 f x (this_2 f h_cover x hx))
++  have s_5 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ (n : ℕ), ↑(singleton_box n) → (∀ (n : ℕ), (singleton_box n).volume = 0) → 0 ∈ {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} := by
++    intro f singleton_box h_cover h_vol
++    use Set.univ
++    use fun (n : Set.univ) => singleton_box n.val
++    refine ⟨?_, ?_⟩
++    · -- E ⊆ ⋃ n : Set.univ, (singleton_box n.val).toSet
++      exact (s_4 f h_cover)
++    · -- ∑' n : Set.univ, (singleton_box n.val).volume.toEReal = 0
++      simp only [h_vol, EReal.coe_zero, tsum_zero]
++  have h_le_1 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ (n : ℕ), ↑(singleton_box n) → (∀ (n : ℕ), (singleton_box n).volume = 0) → sInf {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} ≤ 0 := by
++    intro f singleton_box h_cover h_vol
+     apply csInf_le
+     · -- Show the set is bounded below by 0
+-      use 0
+-      intro V ⟨X, S, _, hV⟩
+-      rw [hV]
+-      -- Box volumes are non-negative, so their sum is non-negative
+-      apply tsum_nonneg
+-      intro n
+-      exact EReal.coe_nonneg.mpr (by
+-        unfold Box.volume
+-        apply Finset.prod_nonneg
+-        intro i _
+-        unfold BoundedInterval.length
+-        exact le_max_right _ _)
++      exact s_1
+     · -- Show 0 is in the set (via our singleton cover)
+-      use Set.univ
+-      use fun (n : Set.univ) => singleton_box n.val
+-      refine ⟨?_, ?_⟩
+-      · -- E ⊆ ⋃ n : Set.univ, (singleton_box n.val).toSet
+-        intro x hx
+-        simp only [Set.mem_iUnion]
+-        have : x ∈ ⋃ n, (singleton_box n).toSet := h_cover hx
+-        simp only [Set.mem_iUnion] at this
+-        obtain ⟨n, hn⟩ := this
+-        exact ⟨⟨n, Set.mem_univ n⟩, hn⟩
+-      · -- ∑' n : Set.univ, (singleton_box n.val).volume.toEReal = 0
+-        simp only [h_vol, EReal.coe_zero, tsum_zero]
+-
+-  -- Show the infimum is at least 0
+-  have h_ge : 0 ≤ sInf { V | ∃ (X : Set ℕ) (S: X → Box d), E ⊆ ⋃ n, (S n).toSet ∧ V = ∑' n, (S n).volume.toEReal } := by
++      exact (s_5 f h_cover h_vol)
++  have s_6 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ (n : ℕ), ↑(singleton_box n) → (∀ (n : ℕ), (singleton_box n).volume = 0) → {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume}.Nonempty := by
++    intro f singleton_box h_cover h_vol
++    use 0
++    use Set.univ
++    use fun (n : Set.univ) => singleton_box n.val
++    exact ⟨h_cover.trans (by intro x
++                             simp only [Set.mem_iUnion]
++                             intro ⟨n, hn⟩
++                             exact ⟨⟨n, Set.mem_univ n⟩, hn⟩), by simp only [h_vol, EReal.coe_zero, tsum_zero]⟩
++  have s_7 : ∀ b ∈ {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume}, 0 ≤ b := by
++    intro V ⟨X, S, _, hV⟩
++    rw [hV]
++    apply tsum_nonneg
++    intro n
++    exact EReal.coe_nonneg.mpr (by
++      unfold Box.volume
++      apply Finset.prod_nonneg
++      intro i _
++      unfold BoundedInterval.length
++      exact le_max_right _ _)
++  have h_ge_1 : ∀ (f : ℕ → EuclideanSpace' d), let singleton_box : ℕ → Box d := fun (n : ℕ) => { side := fun (i : Fin d) => Icc ((f n).ofLp i) ((f n).ofLp i) }; E ⊆ ⋃ (n : ℕ), ↑(singleton_box n) → (∀ (n : ℕ), (singleton_box n).volume = 0) → 0 ≤ sInf {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} := by
++    intro f singleton_box h_cover h_vol
+     apply le_csInf
+     · -- Show the set is nonempty (we have the singleton cover)
+-      use 0
+-      use Set.univ
+-      use fun (n : Set.univ) => singleton_box n.val
+-      exact ⟨h_cover.trans (by intro x; simp only [Set.mem_iUnion]; intro ⟨n, hn⟩; exact ⟨⟨n, Set.mem_univ n⟩, hn⟩), by simp only [h_vol, EReal.coe_zero, tsum_zero]⟩
++      exact (s_6 f h_cover h_vol)
+     · -- Show all elements are ≥ 0
+-      intro V ⟨X, S, _, hV⟩
+-      rw [hV]
+-      apply tsum_nonneg
+-      intro n
+-      exact EReal.coe_nonneg.mpr (by
+-        unfold Box.volume
+-        apply Finset.prod_nonneg
+-        intro i _
+-        unfold BoundedInterval.length
+-        exact le_max_right _ _)
+-
+-  exact le_antisymm h_le h_ge
++      exact s_7
++  have s_8 : ∀ (f : ℕ → EuclideanSpace' d), E ⊆ Set.range f → sInf {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} = 0 := by
++    intro f hf
++    exact le_antisymm (h_le_1 f (h_cover_1 f hf) (h_vol_1 f)) (h_ge_1 f (h_cover_1 f hf) (h_vol_1 f))
++  have s_9 : Nonempty (EuclideanSpace' d) → sInf {V : EReal | ∃ (X : Set ℕ) (S : ↑X → Box d), E ⊆ ⋃ (n : ↑X), ↑(S n) ∧ V = ∑' (n : ↑X), ↑(S n).volume} = 0 := by
++    intro this
++    exact match Set.countable_iff_exists_subset_range.mp hE with | ⟨f, hf⟩ => (s_8 f hf)
++  show Lebesgue_outer_measure E = 0
++  show Lebesgue_outer_measure E = 0
++  unfold Lebesgue_outer_measure
++  exact (s_9 this_1)
+ 
+ -- The Lebesgue outer measure of the rationals in a bounded interval is zero.
+ example {R:ℝ} : Lebesgue_outer_measure (Real.equiv_EuclideanSpace' '' (Set.Icc (-R) R ∩ Set.range (fun q:ℚ ↦ (q:ℝ)))) = 0 := by
