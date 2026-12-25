@@ -1,4 +1,4 @@
-import Paclib.AU.Print
+import Paclib.Tactic.AU.Print
 
 /-!
 # A1, the antiunifier: pairs (piece 1)

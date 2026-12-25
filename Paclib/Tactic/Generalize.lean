@@ -1,4 +1,4 @@
-import Paclib.Extract
+import Paclib.Tactic.Extract
 
 /-!
 # Statement generalization (M4a, Stage B)

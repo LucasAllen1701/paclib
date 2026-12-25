@@ -1,4 +1,4 @@
-import Paclib.ToSyntax
+import Paclib.Tactic.IR.ToSyntax
 
 /-!
 # IR as Stitch s-expressions (M1b)

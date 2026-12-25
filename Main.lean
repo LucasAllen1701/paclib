@@ -363,7 +363,7 @@ unsafe def generalizeMain (args : List String) : IO UInt32 := do
     h.flush
   return 0
 
-/-- E1 Stage A: the have-factoring census of one module (`Paclib/Census.lean`). -/
+/-- E1 Stage A: the have-factoring census of one module (`Paclib/Tactic/Census.lean`). -/
 unsafe def censusMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut cfg : Census.Cfg := {}
@@ -391,7 +391,7 @@ unsafe def censusMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Collapse.lean`). -/
+/-- E1 Stage B, piece 2: one-call plans for the blocks of one module (`Paclib/Tactic/Collapse.lean`). -/
 unsafe def cutsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut cfg : Collapse.Cfg := {}
@@ -421,7 +421,7 @@ unsafe def cutsMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1: the H-formalizer metaprogram (`Paclib/HForm.lean`). -/
+/-- E1: the H-formalizer metaprogram (`Paclib/Tactic/HForm.lean`). -/
 unsafe def hformMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -451,7 +451,7 @@ unsafe def hformMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
-/-- E1 batches: what the reshaping passes need from one module (`Paclib/Shape.lean`). -/
+/-- E1 batches: what the reshaping passes need from one module (`Paclib/Tactic/Shape.lean`). -/
 unsafe def shapeMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -475,7 +475,7 @@ unsafe def shapeMain (args : List String) : IO UInt32 := do
   return 0
 
 
-/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/ProofAU.lean`). -/
+/-- E1 gold set: anti-unify proof subterms of sibling theorems (`Paclib/Tactic/ProofAU.lean`). -/
 unsafe def proofauMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}
@@ -508,7 +508,7 @@ unsafe def proofauMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
-/-- A1: the antiunifier, piece 1 (`Paclib/AU/`). -/
+/-- A1: the antiunifier, piece 1 (`Paclib/Tactic/AU/`). -/
 unsafe def auMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut opts : Options := {}

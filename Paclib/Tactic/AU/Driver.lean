@@ -1,4 +1,4 @@
-import Paclib.AU.Copy
+import Paclib.Tactic.AU.Copy
 
 /-!
 # A1, the antiunifier: the run over a file

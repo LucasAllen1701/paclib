@@ -52,7 +52,7 @@ ordered algebra.
 
 ## 2. Extraction: `lake exe paclib tactics`
 
-`Paclib/Tactics.lean` re-elaborates each file with info trees, as M0 does. For every `theorem` and
+`Paclib/Tactic/TacticScripts.lean` re-elaborates each file with info trees, as M0 does. For every `theorem` and
 `lemma` command, including those under `open … in`, it writes one record to
 `data/m1c/MODULE.tactics.jsonl` with:
 

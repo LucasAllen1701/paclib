@@ -1,4 +1,4 @@
-import Paclib.FromExpr
+import Paclib.Tactic.IR.FromExpr
 
 /-!
 # The `have`/`show` normal form (SPEC §5.3, milestone M1a)

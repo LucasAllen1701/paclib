@@ -1,4 +1,4 @@
-import Paclib.Generalize
+import Paclib.Tactic.Generalize
 
 /-!
 # E1 Stage A: the have-factoring census

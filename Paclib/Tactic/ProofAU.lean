@@ -1,4 +1,4 @@
-import Paclib.Census
+import Paclib.Tactic.Census
 
 /-!
 # E1, gold set: anti-unification of sibling proofs

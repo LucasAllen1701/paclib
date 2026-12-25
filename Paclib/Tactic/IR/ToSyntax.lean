@@ -1,4 +1,4 @@
-import Paclib.IR
+import Paclib.Tactic.IR
 
 /-!
 # IR → Lean syntax

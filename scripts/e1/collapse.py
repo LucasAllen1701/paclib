@@ -2,7 +2,7 @@
 """E1 Stage B, piece 2: one call per step (SPEC §8, E1).
 
 Works on the working copy left by piece 1 (.lake/e1/src/PATH.lean, see hoist.py). Each pass runs
-the planner (`paclib cuts`, Paclib/Collapse.lean) and applies its plans as text edits, from the end
+the planner (`paclib cuts`, Paclib/Tactic/Collapse.lean) and applies its plans as text edits, from the end
 of the file backwards, each kept only if the file still elaborates without errors:
 
 * **collapse:** a step's proof (or a theorem's tail after its last step) becomes the one call

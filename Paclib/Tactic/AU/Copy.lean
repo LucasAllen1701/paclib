@@ -1,4 +1,4 @@
-import Paclib.AU.Run
+import Paclib.Tactic.AU.Run
 
 /-!
 # A1, the antiunifier: route (c), the first instance's own proof (piece 3)

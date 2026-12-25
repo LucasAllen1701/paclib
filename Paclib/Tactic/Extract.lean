@@ -1,7 +1,7 @@
-import Paclib.FromExpr
-import Paclib.NormalForm
-import Paclib.RoundTrip
-import Paclib.Sexp
+import Paclib.Tactic.IR.FromExpr
+import Paclib.Tactic.IR.NormalForm
+import Paclib.Tactic.IR.RoundTrip
+import Paclib.Tactic.IR.Sexp
 
 /-!
 # Extraction

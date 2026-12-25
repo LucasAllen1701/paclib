@@ -1,5 +1,5 @@
-import Paclib.AU.Driver
-import Paclib.AU.Ser
+import Paclib.Tactic.AU.Driver
+import Paclib.Tactic.AU.Ser
 
 /-!
 # A1, the antiunifier: across files (piece 4)

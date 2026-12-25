@@ -1,4 +1,4 @@
-import Paclib.IR
+import Paclib.Tactic.IR
 import Lean.PrettyPrinter.Delaborator.FieldNotation
 
 /-!

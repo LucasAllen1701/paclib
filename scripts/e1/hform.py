@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E1: the H-formalizer metaprogram (Paclib/HForm.lean) on one working copy.
+"""E1: the H-formalizer metaprogram (Paclib/Tactic/HForm.lean) on one working copy.
 
 Runs `paclib hform` on the theorems listed in data/e1/hform/MODULE.only (default: every theorem),
 replaces each checked new proof in the working copy, and keeps the ones with which the file still

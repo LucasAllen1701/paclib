@@ -66,7 +66,7 @@ and proof), measured the same way. "Net saving" is (characters saved in the memb
 
 ### Extraction (`lake exe paclib tactics`, extended)
 
-M1c's extractor (`Paclib/Tactics.lean`) now also records, for every written theorem:
+M1c's extractor (`Paclib/Tactic/TacticScripts.lean`) now also records, for every written theorem:
 
 * its **elaborated statement** as paclib IR (implicit and instance arguments erased, de Bruijn
   binders), and the kind of every constant in it (type, type former, predicate, term);
@@ -97,7 +97,7 @@ Order-dual pairs are flagged with a name swap table (`Ici`↔`Iic`, `⊤`↔`⊥
 
 ### Stage B: generalize, rewrite, check
 
-**Generalizer (`Paclib/Generalize.lean`, `lake exe paclib generalize`).** Stage A works on erased
+**Generalizer (`Paclib/Tactic/Generalize.lean`, `lake exe paclib generalize`).** Stage A works on erased
 IR, so Stage B redoes the anti-unification on the elaborated Lean `Expr`s. The steps are:
 
 1. **Anti-unification on `Expr`s.** The leading implicit and instance binders form the statement's

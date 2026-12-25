@@ -1,4 +1,4 @@
-"""Run `paclib shape` on a module's working copy (Paclib/Shape.lean) and return its JSON."""
+"""Run `paclib shape` on a module's working copy (Paclib/Tactic/Shape.lean) and return its JSON."""
 import json, os, subprocess, sys
 
 HERE = os.path.dirname(__file__)

@@ -9,7 +9,7 @@ occurrence a theorem of its own and merges those as sibling theorems:
      the same block, proves the goal before the run); occurrences whose block goes on for more
      than TAIL characters past the run are left out;
   2. `paclib runs` states the goal before the run's first tactic on its own: the hypotheses that
-     the goal or its proof mentions become premises (Paclib/AU/Runs.lean);
+     the goal or its proof mentions become premises (Paclib/Tactic/AU/Runs.lean);
   3. each statement becomes a scratch theorem proved by `intro …` and the block, placed before
      the theorem it came from (with that theorem's `set_option … in`); those that compile stay;
   4. the antiunifier runs on the scratch theorems, each group's occurrences paired as a family,

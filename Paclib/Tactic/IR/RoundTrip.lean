@@ -1,4 +1,4 @@
-import Paclib.ToSyntax
+import Paclib.Tactic.IR.ToSyntax
 
 /-!
 # Round trip: IR → Lean syntax → elaborate → kernel check

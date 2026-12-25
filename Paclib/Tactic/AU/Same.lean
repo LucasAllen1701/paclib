@@ -1,4 +1,4 @@
-import Paclib.AU.Driver
+import Paclib.Tactic.AU.Driver
 
 /-!
 # A3: statements that are the same up to renaming variables

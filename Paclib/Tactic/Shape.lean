@@ -1,4 +1,4 @@
-import Paclib.Collapse
+import Paclib.Tactic.Collapse
 
 /-!
 # E1, batch work: what the reshaping passes need from a file

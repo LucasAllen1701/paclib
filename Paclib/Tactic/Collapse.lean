@@ -1,4 +1,4 @@
-import Paclib.Census
+import Paclib.Tactic.Census
 
 /-!
 # E1 Stage B, piece 2: plans for one call per step

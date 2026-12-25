@@ -56,7 +56,7 @@ def member_span(rep, f, m):
     if m["kind"] == "theorem":
         return a, b
     # the `have NAME`s of the declaration that are not inside another `have`'s proof, in order
-    # (as Paclib/AU/Units.lean counts them: a step inside a `·` block or a `refine` counts)
+    # (as Paclib/Tactic/AU/Units.lean counts them: a step inside a `·` block or a `refine` counts)
     same, inside = [], -1
     for ln in range(a + 1, b):
         # `have : T` is the step `this`

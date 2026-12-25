@@ -1,4 +1,4 @@
-import Paclib.Extract
+import Paclib.Tactic.Extract
 
 /-!
 # Compression: library learning over the normal forms (M1b, SPEC §5.4)

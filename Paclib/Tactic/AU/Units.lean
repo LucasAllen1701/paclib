@@ -1,4 +1,4 @@
-import Paclib.ProofAU
+import Paclib.Tactic.ProofAU
 
 /-!
 # A1, the antiunifier: units

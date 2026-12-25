@@ -1,4 +1,4 @@
-import Paclib.Collapse
+import Paclib.Tactic.Collapse
 
 /-!
 # E1: the H-formalizer as a metaprogram (prototype)

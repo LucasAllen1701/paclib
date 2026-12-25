@@ -1,4 +1,4 @@
-import Paclib.Extract
+import Paclib.Tactic.Extract
 
 /-!
 # Tactic-script extraction (M1c)
