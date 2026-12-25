@@ -64,8 +64,10 @@ first five for 42%. See [docs/naming.md](docs/naming.md).
 Milestone A4 (the antiunifier names its lemmas with the naming tool, matches statements across
 files, and places each lemma by the rule of SPEC §9.1) is done: on 13 files of Tao's measure theory
 companion, 228 of 268 groups of the same statement are factored out, 18 of the 22 that span files,
-and every file passes the gate. The 53 lemmas that mention only Mathlib are staged for the library
-in `scripts/au/a4/library`. See [docs/A4.md](docs/A4.md).
+and every file passes the gate. See [docs/A4.md](docs/A4.md). Of the 53 lemmas that mention only
+Mathlib, the 27 that `exact?` cannot prove from Mathlib are now in `Paclib/` (the `Lemmas`
+library). A lemma that `exact?` proves stays out of paclib and is recorded with its Mathlib proof
+(SPEC §9.1, [docs/exact-rule.md](docs/exact-rule.md)).
 
 Independent reviews of each milestone from M1c on are in [docs/reviews/](docs/reviews/).
 

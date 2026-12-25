@@ -23,7 +23,8 @@ one and a left adjoint in the other. The other two laws are the same up to renam
 
 ## Proved once
 
-* `IsRoundedDiv.zero_right`, from which Mathlib's `floorDiv_zero` and `ceilDiv_zero` follow.
+* `IsRoundedDiv.zero_right`, from which Mathlib's `floorDiv_zero` and `ceilDiv_zero` follow
+  (checked by examples at the end).
 * `IsRoundedDiv.pi` and `IsRoundedDiv.finsupp`, which are the two shared laws of Mathlib's `Pi` and
   `Finsupp` instances of both classes.
 -/
@@ -105,20 +106,19 @@ end Links
 
 /-! ### Mathlib's lemmas and instances, from the shared part
 
-Each `example` checks that the statement is Mathlib's, or that the instance is Mathlib's. -/
+Each `example` proves Mathlib's statement from the shared part, or checks that the instance is
+Mathlib's. They are examples, not theorems, because `exact?` proves them from Mathlib (the exact?
+rule, SPEC §9.1): paclib does not restate them. -/
 
 section Originals
 
 variable [AddCommMonoid α] [PartialOrder α] [AddCommMonoid β] [PartialOrder β] [SMulZeroClass α β]
 
-theorem floorDiv_zero [FloorDiv α β] (b : β) : b ⌊/⌋ (0 : α) = 0 :=
-  (FloorDiv.isRoundedDiv α β).zero_right b
+example : type_of% @floorDiv_zero := by
+  intros; exact (FloorDiv.isRoundedDiv _ _).zero_right _
 
-theorem ceilDiv_zero [CeilDiv α β] (b : β) : b ⌈/⌉ (0 : α) = 0 :=
-  (CeilDiv.isRoundedDiv α β).zero_right b
-
-example : type_of% @_root_.floorDiv_zero := @floorDiv_zero
-example : type_of% @_root_.ceilDiv_zero := @ceilDiv_zero
+example : type_of% @ceilDiv_zero := by
+  intros; exact (CeilDiv.isRoundedDiv _ _).zero_right _
 
 variable {π : ι → Type*} [∀ i, AddCommMonoid (π i)] [∀ i, PartialOrder (π i)]
   [∀ i, SMulZeroClass α (π i)]

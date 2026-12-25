@@ -69,3 +69,20 @@ srcDir = ".lake/corpora/compfiles"
 [[lean_lib]]
 name = "Definitions"
 roots = ["Paclib.Algebra.Order.Floor.Div", "Paclib.Probability.Martingale.Basic"]
+
+# Shared lemmas that the antiunifier found and that `exact?` cannot prove from Mathlib (A4 and
+# the exact? rule, SPEC §9.1, docs/exact-rule.md). Not a default target, because it imports Mathlib.
+# Each module sits at the path of the Mathlib file its lemmas can first follow.
+[[lean_lib]]
+name = "Lemmas"
+roots = [
+  "Paclib.Init.Prelude",
+  "Paclib.Algebra.Group.Nat.Defs",
+  "Paclib.Algebra.Order.Archimedean.Real.Basic",
+  "Paclib.Basic.ENNReal.Basic",
+  "Paclib.Basic.Real.Basic",
+  "Paclib.Data.EReal.Inv",
+  "Paclib.Data.Set.Defs",
+  "Paclib.Topology.MetricSpace.Pseudo.Defs",
+  "Paclib.Topology.Order.Real",
+]

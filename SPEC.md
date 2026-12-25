@@ -343,10 +343,19 @@ A lemma about definitions that only one project has is not covered by this. For 
 - Often several places fit. Pick the earliest, which is usually next to the last definition its statement mentions.
 - The proof is the shortest one that fits there. The shortest proof overall may need a later file, or may depend on a theorem that uses the lemma.
 
+**What Mathlib already proves: the exact? rule** (settled with the project owner, 2026-12-25, [docs/exact-rule.md](docs/exact-rule.md))
+
+- A lemma does not go into paclib if `exact?` proves it from Mathlib alone. The proof `exact?` finds applies one theorem that Mathlib or Lean already has, so the lemma is an instance of a pattern that is already there.
+- Each lemma removed this way is recorded with the proof `exact?` found. That record is the start of paclib's patterns.
+- `exact?` runs with Mathlib imported and nothing from paclib, so it cannot find the lemma itself or a neighbour. For lemmas about paclib's own definitions, the check has a copy of the definitions and none of the lemmas. A proof counts only once it compiles, and a time-out counts as not proved (`scripts/exact/check.py`).
+- A statement that restates a Mathlib theorem on purpose, to show that a shared part gives it back (§9.2), is an `example`, not a theorem.
+- First use (2026-12-25): 10 of the 27 D1 lemmas, all of them such restatements, and 26 of the 53 lemmas A4 staged. The other 27 A4 lemmas are now in `Paclib/` (the `Lemmas` library).
+- The rule is a floor: a lemma one step from Mathlib that `exact?` misses still passes.
+
 **To settle before publishing**
 
 - **Names.** Lemmas need Mathlib-style names made from their statements. The antiunifier now takes them from the naming tool (A4); long statements still get long names.
-- **What Mathlib already has.** A lemma whose statement Mathlib already proves under another name should not be copied. A4 catches this only when the naming tool suggests that name.
+- **What Mathlib already has.** Settled by the exact? rule above. The antiunifier does not apply it yet: it catches a Mathlib theorem only when the naming tool suggests its name, and the rule is run afterwards. The lemmas A4 placed in the corpus files have not been checked.
 - **Statements.** Variables and hypotheses go before the colon, each hypothesis on its own line when there are many. This is only partly done.
 - **Long statements.** Statements that Lean prints can be much longer than a person would write. Prefer the source text, or break them up.
 - **Proofs inside statements.** Lift a `(by grind)` inside a statement out to a `have` where possible.
