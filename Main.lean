@@ -660,6 +660,27 @@ unsafe def sameMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
+/-- A5: theorem statements read from a build (`Paclib.AU.runStmts`). -/
+unsafe def stmtsMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut prefixes : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut print : Option System.FilePath := none
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--prefix" :: p :: tl => prefixes := prefixes.push (modName p); rest := tl
+    | "--print" :: f :: tl => print := some f; rest := tl
+    | m :: tl => roots := roots.push (modName m); rest := tl
+    | [] => break
+  let some outD := out
+    | IO.eprintln "usage: lake exe paclib stmts --out DIR [--print KEYS] --prefix MODULE_PREFIX... ROOT_MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  AU.runStmts roots prefixes outD print
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -673,6 +694,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest
+  | "stmts" :: rest => stmtsMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
   | "name-eval" :: rest => nameEvalMain rest
