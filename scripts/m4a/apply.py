@@ -16,7 +16,7 @@ Reads the generalizer results (data/m4a/gen/out*.jsonl) and:
    error, drops general theorems that do not compile in place, re-selects and repeats until every
    file compiles;
 5. writes scripts/m4a/edits.json (for scripts/m4a/check.py and CI), data/m4a/selected.json (for
-   the report) and the listing Paclib/Learned/Statements.lean.
+   the report) and the listing deprecated/Learned/Statements.lean.
 """
 import argparse, collections, glob, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -149,7 +149,7 @@ def compile_all(files_src, work, jobs):
 
 
 def write_listing(data):
-    """Paclib/Learned/Statements.lean: the kept general theorems, then the proved ones that the keep
+    """deprecated/Learned/Statements.lean: the kept general theorems, then the proved ones that the keep
     rule rejected (from selected.json and selected-all.json, whichever exist)."""
     def load(name):
         p = os.path.join(data, name)
@@ -187,7 +187,7 @@ def write_listing(data):
             "`scripts/m4a/check.py` too). -/", ""]
     for d in sorted(unkept, key=lambda d: -d["saving"]):
         out += entry(d)
-    open(os.path.join(ROOT, "Paclib", "Learned", "Statements.lean"), "w").write("\n".join(out))
+    open(os.path.join(ROOT, "deprecated", "Learned", "Statements.lean"), "w").write("\n".join(out))
 
 
 def main():
@@ -204,7 +204,7 @@ def main():
                     help="where to write the edits (default: scripts/m4a/edits.json, or "
                          "edits-unkept.json with --all)")
     ap.add_argument("--no-listing", action="store_true",
-                    help="do not write the listing Paclib/Learned/Statements.lean (M1d)")
+                    help="do not write the listing deprecated/Learned/Statements.lean (M1d)")
     args = ap.parse_args()
     if args.all:
         args.work += "-all"

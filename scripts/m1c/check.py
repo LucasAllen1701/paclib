@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """M1c check (used by CI): apply the committed rewrites (`scripts/m1c/edits.json`) to the pinned
-Mathlib sources, add `import Paclib.Learned.Tactics` (or the module given as the third argument),
+Mathlib sources, add `import Learned.Tactics` (or the module given as the third argument),
 and compile every rewritten file with
 `lean`. Fails if a rewrite no longer matches the source or if any rewritten file has an error.
 
@@ -18,7 +18,7 @@ from compress import LEAN_ARGS, header_end_of  # noqa: E402
 def main():
     edits_path = sys.argv[1] if len(sys.argv) > 1 else "scripts/m1c/edits.json"
     work = sys.argv[2] if len(sys.argv) > 2 else ".lake/m1c-check"
-    learned = sys.argv[3] if len(sys.argv) > 3 else "Paclib.Learned.Tactics"
+    learned = sys.argv[3] if len(sys.argv) > 3 else "Learned.Tactics"
     jobs = int(os.environ.get("M1C_JOBS", "2"))
     edits = json.load(open(edits_path, encoding="utf-8"))
     by_mod = collections.defaultdict(list)

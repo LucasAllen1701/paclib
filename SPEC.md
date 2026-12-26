@@ -116,12 +116,13 @@ Paclib/
   Tactic/        the tools: the H-formalizer (HForm), the antiunifier (AU), …
   Algebra/       mathematics, in folders named by subject as in Mathlib
   Probability/
+deprecated/      retired code, outside the library
   Learned/       results of the old compression pipeline
 ```
 
 The Python scripts that run the tools and keep score are in `scripts/`.
 
-The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository, and CI still checks its results, but nothing new is built on it.
+The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository. Its results are in `deprecated/`, and CI still checks them, but nothing new is built on it.
 
 ---
 

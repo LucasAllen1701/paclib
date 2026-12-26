@@ -17,7 +17,7 @@ python3 scripts/m4a/census.py | tee data/m4a/census.log
 rm -rf data/m4a/gen
 python3 scripts/m4a/generalize.py --jobs "$JOBS"
 # 4. place, rewrite, keep rule, compile every edited file, revert, repeat; writes
-#    scripts/m4a/edits.json, data/m4a/selected.json and Paclib/Learned/Statements.lean
+#    scripts/m4a/edits.json, data/m4a/selected.json and deprecated/Learned/Statements.lean
 python3 scripts/m4a/apply.py --jobs "$JOBS"
 # 5. the check CI runs: re-apply the edits and compile every edited file
 python3 scripts/m4a/check.py

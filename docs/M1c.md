@@ -93,12 +93,12 @@ proofs use it. After each choice the remaining candidates are scored again. Uses
 
 **Verification** runs in rounds until nothing changes:
 
-1. **The library compiles.** `Paclib/Learned/Tactics.lean` is compiled. When a macro fails to
+1. **The library compiles.** `deprecated/Learned/Tactics.lean` is compiled. When a macro fails to
    compile, its antiquotations are tried in three forms in turn: `$x`, then `$x:ident` (for an
    identifier in a slot that holds a term, such as a `cases` target), then the kind-agnostic
    `$(⟨x.raw⟩)`. If none compiles, the macro is banned and the selection is redone.
 2. **Every rewritten proof compiles.** Each corpus file is copied with its proofs rewritten and
-   `import Paclib.Learned.Tactics` added, and compiled with `lean`. A proof with an error gets its
+   `import Learned.Tactics` added, and compiled with `lean`. A proof with an error gets its
    original text back. The library imports only `Mathlib.Tactic.Common` and a few tactic modules
    that are upstream of every corpus file (checked with `scripts/m1c/imports.py`), so a copy never
    declares a constant twice.
@@ -125,7 +125,7 @@ In both cases the compile check caught the failure and reverted the proofs.
 
 ## 4. The top 20 abstractions
 
-The first 4 are kept, and their Lean text is exactly what is in `Paclib/Learned/Tactics.lean`. The
+The first 4 are kept, and their Lean text is exactly what is in `deprecated/Learned/Tactics.lean`. The
 other 16 are the strongest candidates that were not kept, each scored on its own (as if the library
 were empty). "Saved (gross)" is the number of characters removed from the proofs; "net" subtracts the
 size of the declaration. "Overlaps a kept macro" means the candidate's uses are the same text as a

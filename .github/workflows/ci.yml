@@ -30,7 +30,7 @@ jobs:
       - name: Compress the toy corpus (M1b); the learned library must be the committed one
         run: |
           lake exe paclib compress --data data/toy --out data/toy-m1b --learned /tmp/LearnedToy.lean ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
-          diff -u Paclib/Learned/Toy.lean /tmp/LearnedToy.lean
+          diff -u deprecated/Learned/Toy.lean /tmp/LearnedToy.lean
 
   learned-slice:
     # The slice's learned library imports Mathlib: fetch the build cache (never build Mathlib).

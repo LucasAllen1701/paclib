@@ -4,8 +4,8 @@
 Patterns, Abstractions, Constructions. See `SPEC.md`, `docs/M0.md` and `docs/M1a.md`.
 
 The tools live in `Paclib/Tactic/` (one file or folder per tool, as Mathlib keeps its tactics in
-`Mathlib/Tactic/`; `Paclib.Tactic` imports them all). The mathematics lives beside them:
-`Paclib/Learned/` for now.
+`Mathlib/Tactic/`; `Paclib.Tactic` imports them all). The mathematics lives beside them, in folders
+named by subject. Retired code is outside the library, in `deprecated/`.
 
 * `Paclib.Tactic.IR`: the stripped proof IR (SPEC §5.2).
 * `Paclib.Tactic.IR.FromExpr`: `Expr` → IR.

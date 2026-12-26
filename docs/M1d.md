@@ -79,7 +79,7 @@ INCONCLUSIVE.**
 into `.lake/corpora/` (ignored by git). No corpus source is committed. The repository holds only
 the module lists (`scripts/m1d/NAME.txt`), each corpus's lakefile options
 (`scripts/m1d/NAME.opts`), the rewrites (`scripts/m1d/NAME/edits.json`) and the learned libraries
-(`Paclib/Learned/M1d/`). No corpus is part of paclib's default `lake build`; the new `lean_lib`s
+(`deprecated/Learned/M1d/`). No corpus is part of paclib's default `lake build`; the new `lean_lib`s
 (`LearnedCorpora`, `ProblemExtraction`, `Compfiles`) are not default targets.
 
 * **Analysis I.** Its lake-manifest pins Lean v4.36.0 and the same Mathlib commit as paclib, so the
@@ -389,7 +389,7 @@ general proof exists: every member is a different geometric fact with a matching
 ## 6. Top abstractions
 
 The top 20 of each corpus: the kept macros first (their Lean text is exactly what is in
-`Paclib/Learned/M1d/`), then the strongest candidates that were not kept, each scored on its own.
+`deprecated/Learned/M1d/`), then the strongest candidates that were not kept, each scored on its own.
 "Saved (gross)" is what the proofs lose; "net" subtracts the declaration. For each kept macro,
 the list after the Lean text gives the theorems that use it and one before ⇒ after example. All
 examples compile in their files.

@@ -3,7 +3,7 @@
 
 Reads DATA/MODULE.tactics.jsonl (written by `lake exe paclib tactics`), finds recurring tactic
 text across proofs, and turns each candidate into a Lean macro in the learned library
-(`Paclib/Learned/Tactics.lean`). Three kinds of candidate:
+(`deprecated/Learned/Tactics.lean`). Three kinds of candidate:
 
 * **sequence**: a run of consecutive tactics in one tactic block. Identifiers that are not global
   constants (hypotheses, bound variables, pattern names) may become `ident` parameters; with
@@ -17,7 +17,7 @@ Candidates are chosen greedily by the characters they save (MDL: the saving over
 exceed the size of the macro's declaration, and at least two proofs must use it). Then:
 
 1. the library is compiled; macros that do not compile are dropped;
-2. every corpus file is copied with its proofs rewritten and `import Paclib.Learned.Tactics`
+2. every corpus file is copied with its proofs rewritten and `import Learned.Tactics`
    added, and compiled with `lean`; a theorem with an error gets its original proof back;
 3. candidates that no longer pay for themselves are dropped and their uses reverted;
 
@@ -31,8 +31,8 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(__file__))
 import imports as impgraph  # noqa: E402
 
-LEARNED_MOD = "Paclib.Learned.Tactics"
-LEARNED_FILE = "Paclib/Learned/Tactics.lean"
+LEARNED_MOD = "Learned.Tactics"
+LEARNED_FILE = "deprecated/Learned/Tactics.lean"
 CORPUS = "scripts/m1c/corpus.txt"
 LIB_IMPORTS = ["Mathlib.Tactic.Common", "Mathlib.Tactic.SimpRw", "Mathlib.Tactic.GCongr",
                "Mathlib.Tactic.Tauto", "Mathlib.Tactic.Contrapose", "Mathlib.Tactic.Push",
@@ -632,7 +632,7 @@ def main():
     ap.add_argument("--corpus", default="scripts/m1c/corpus.txt")
     ap.add_argument("--out", default="data/m1c/compress.json")
     ap.add_argument("--learned", default=LEARNED_FILE)
-    ap.add_argument("--learned-module", default="Paclib.Learned.Tactics",
+    ap.add_argument("--learned-module", default="Learned.Tactics",
                     help="module name of --learned (the rewritten files import it)")
     ap.add_argument("--edits", default="scripts/m1c/edits.json")
     ap.add_argument("--max-len", type=int, default=6)
