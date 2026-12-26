@@ -1,0 +1,373 @@
+{
+ "scripts/au/a4/library/Paclib/Algebra/Group/Nat/Defs.lean::lt_ofNat_two_pow_add": {
+  "statement": "∀ {k k' : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄, j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + k')",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact j.isLt)"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Group/Nat/Defs.lean::testBit_eq_false": {
+  "statement": "∀ {k k' : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (bit : ℕ), j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Group/Nat/Defs.lean::lt_ofNat_two_pow_add_ofNat_zero": {
+  "statement": "∀ {k : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ k)⦄, j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + OfNat.ofNat (OfNat.ofNat 0))",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact j.isLt)"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_two_mul_ge_two_mul_floor": {
+  "statement": "∀ {y : ℝ}, 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊ → ⌊2 * y⌋₊ ≥ 2 * ⌊y⌋₊",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact String.Pos.Raw.mk_le_mk.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::two_mul_lt_two_mul_natCast_floor_add_one": {
+  "statement": "∀ {y : ℝ}, y < ↑⌊y⌋₊ + 1 → y < ↑⌊y⌋₊ + 1 → 2 * y < 2 * (↑⌊y⌋₊ + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_two_mul_lt_two_mul_floor_add_two": {
+  "statement": "∀ {y : ℝ}, (y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ)) → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ⌊(2 : ℝ) * y⌋₊ < (2 : ℕ) * ⌊y⌋₊ + (2 : ℕ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::lt_natCast_floor_add_one": {
+  "statement": "∀ {y : ℝ}, y < ↑⌊y⌋₊ + 1",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.lt_floor_add_one y)"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::natCast_floor_two_mul_lt_two_mul_natCast_floor_add_two": {
+  "statement": "∀ {y : ℝ}, ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → y < ↑⌊y⌋₊ + (1 : ℝ) → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::natCast_floor_two_mul_le_two_mul": {
+  "statement": "∀ {y : ℝ}, 0 ≤ y → ↑⌊2 * y⌋₊ ≤ 2 * y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_two_mul": {
+  "statement": "∀ {z : ℝ}, ⌊2 * z⌋₊ = 2 * (⌊2 * z⌋₊ / 2) + ⌊2 * z⌋₊ % 2",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Eq.symm (Nat.div_add_mod ⌊2 * z⌋₊ 2))"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::two_mul_floor_le_floor_two_mul": {
+  "statement": "∀ {y : ℝ}, ↑⌊y⌋₊ ≤ y → ↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_two_mul_lt_two_mul_floor_add_two_of_floor_two_mul_lt_two_mul_floor_add_two_of_lt_natCast_floor_add_one": {
+  "statement": "∀ {y : ℝ}, (y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2) → y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.lt_of_succ_le (h h_1))"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_two_mul_lt_two_mul_floor_add_two_of_natCast_floor_two_mul_le_two_mul_of_floor_two_mul_lt_two_mul_floor_add_two_of_lt_natCast_floor_add_one": {
+  "statement": "∀ {y : ℝ}, ↑⌊2 * y⌋₊ ≤ 2 * y → (y < ↑⌊y⌋₊ + 1 → ↑⌊2 * y⌋₊ ≤ 2 * y → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2) → y < ↑⌊y⌋₊ + 1 → ⌊2 * y⌋₊ < 2 * ⌊y⌋₊ + 2",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.lt_of_succ_le (h_1 h_2 h))"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::two_mul_floor_le": {
+  "statement": "∀ {y : ℝ}, ↑⌊y⌋₊ ≤ y → (↑⌊y⌋₊ ≤ y → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊) → 2 * ⌊y⌋₊ ≤ ⌊2 * y⌋₊",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact String.Pos.Raw.mk_le_mk.mp (h_1 h))"
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::floor_of_mem_Ico_zero_one": {
+  "statement": "∀ ⦃x₂ : ℝ⦄, x₂ ∈ Set.Ico 0 1 → ⌊x₂⌋₊ = 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Algebra/Order/Archimedean/Real/Basic.lean::natCast_floor_le": {
+  "statement": "∀ {y : ℝ}, 0 ≤ y → ↑⌊y⌋₊ ≤ y",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.floor_le h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/ENNReal/Basic.lean::lt_top_imp_eq": {
+  "statement": "∀ {y₀ : ENNReal}, let y₀' := y₀.toNNReal; y₀ < ⊤ → y₀ = ↑y₀'",
+  "open": "open ENNReal Filter in",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::le_and_le": {
+  "statement": "∀ {a₁ b₁ b₂ : ℝ}, b₂ ∈ Set.Icc a₁ b₁ → a₁ ≤ b₂ ∧ b₂ ≤ b₁",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Prod.mk_le_mk.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::lt_and_lt": {
+  "statement": "∀ {a₁ b₁ b₂ : ℝ}, b₂ ∈ Set.Ioo a₁ b₁ → a₁ < b₂ ∧ b₂ < b₁",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Set.mem_Ioo.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::false_of_eq_of_le_and_lt": {
+  "statement": "∀ {b₁ a₂ b₂ : ℝ}, b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::mem_Ioc_of_lt": {
+  "statement": "∀ {a₂ b₂ : ℝ}, a₂ < b₂ → b₂ ∈ Set.Ioc a₂ b₂",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Set.right_mem_Ioc.mpr h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::le_and_lt": {
+  "statement": "∀ {b₁ a₂ b₂ : ℝ}, b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Set.mem_Ico.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::false_of_false_of_le_and_lt_of_eq_of_mem_Ico": {
+  "statement": "∀ {b₁ a₂ b₂ : ℝ}, (b₁ = b₂ → a₂ ≤ b₁ ∧ b₁ < b₂ → False) → (b₁ ∈ Set.Ico a₂ b₂ → a₂ ≤ b₁ ∧ b₁ < b₂) → b₁ = b₂ → b₁ ∈ Set.Ico a₂ b₂ → False",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact (iff_false_intro (h h_2)).mp (h_1 (h_1 h_3)))"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::mem_Icc_of_le": {
+  "statement": "∀ {a₂ b₂ : ℝ}, a₂ ≤ b₂ → a₂ ∈ Set.Icc a₂ b₂",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Set.left_mem_Icc.mpr h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::mem_of_le": {
+  "statement": "∀ {a₂ b₂ : ℝ}, a₂ ≤ b₂ → b₂ ∈ Set.Icc a₂ b₂",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Set.right_mem_Icc.mpr h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::le_and": {
+  "statement": "∀ {b₁ a₂ b₂ : ℝ}, b₁ ∈ Set.Icc a₂ b₂ → a₂ ≤ b₁ ∧ b₁ ≤ b₂",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Prod.mk_le_mk.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::neg_le_and_le": {
+  "statement": "∀ {f : ℝ → ℝ} (M x : ℝ), |f x| ≤ M → -M ≤ f x ∧ f x ≤ M",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact abs_le.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_ne_zero": {
+  "statement": "∀ (n : ℕ), (2 : ℝ) ^ n ≠ (0 : ℝ)",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Ne.symm (NeZero.ne' (2 ^ n)))"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_zpow_pos": {
+  "statement": "∀ {n : ℤ}, (0 : ℝ) < (2 : ℝ) ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::div_two_pos": {
+  "statement": "∀ (ε : ℝ), 0 < ε → 0 < ε / 2",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact half_pos h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::lt_sub_imp_eq_sub_sub_div_two_imp_pos": {
+  "statement": "∀ {t : ℝ} (a b : ℝ), let δ := (b - a - t) / 2; t < b - a → δ = (b - a - t) / 2 → 0 < δ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::zero_lt": {
+  "statement": "∀ (n : ℕ), (0 : ℝ) < (2 : ℝ) ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_add_one": {
+  "statement": "∀ (n : ℕ), (2 : ℝ) ^ (n + (1 : ℕ)) = (2 : ℝ) * (2 : ℝ) ^ n",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact pow_succ' 2 n)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::div_two_pow_add_one_nonneg": {
+  "statement": "∀ (ε' : ℝ), 0 < ε' → ∀ (n : ℕ), 0 ≤ ε' / 2 ^ (n + 1)",
+  "open": "open IsClosed in",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_add_one_pos": {
+  "statement": "∀ (k : ℕ), (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::mem_Ico_zero_one_of_lt_one_of_mem_Icc_zero_one": {
+  "statement": "∀ ⦃y : ℝ⦄, y < 1 → y ∈ Set.Icc 0 1 → y ∈ Set.Ico 0 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_add_one_mul": {
+  "statement": "∀ {x : ℝ} (k : ℕ), 2 ^ (k + 1) * x = 2 * (2 ^ k * x)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_mul_nonneg": {
+  "statement": "∀ {y : ℝ}, y ∈ Set.Ico 0 1 → ∀ (n : ℕ), 0 ≤ 2 ^ n * y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_mul_nonneg_of_mem_Ico_zero_one": {
+  "statement": "∀ {x : ℝ} (k : ℕ), x ∈ Set.Ico 0 1 → 0 ≤ 2 ^ k * x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::mem_Icc_zero_one": {
+  "statement": "(0 : ℝ) ∈ Set.Icc (0 : ℝ) (1 : ℝ)",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact unitInterval.zero_mem"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::two_pow_add_one_nonneg": {
+  "statement": "∀ (k : ℕ), (0 : ℝ) < (2 : ℝ) ^ (k + (1 : ℕ)) → (0 : ℝ) ≤ (2 : ℝ) ^ (k + (1 : ℕ))",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Std.le_of_lt h)"
+ },
+ "scripts/au/a4/library/Paclib/Basic/Real/Basic.lean::neg_nonneg_of_neg": {
+  "statement": "∀ c < (0 : ℝ), (0 : ℝ) ≤ -c",
+  "open": "open EReal in",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Data/EReal/Basic.lean::pos_of_pos": {
+  "statement": "∀ (r : ℝ), r.toEReal > OfNat.ofNat 0 → OfNat.ofNat 0 < r",
+  "open": "open IsClosed in",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact EReal.coe_pos.mp h)"
+ },
+ "scripts/au/a4/library/Paclib/Data/EReal/Inv.lean::div_two_pow_add_one_pos": {
+  "statement": "∀ (ε' : ℝ), OfNat.ofNat 0 < ε' → ∀ (n : ℕ), OfNat.ofNat 0 < ε'.toEReal / OfNat.ofNat 2 ^ (n + OfNat.ofNat 1)",
+  "open": "open IsClosed in",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Data/Set/Defs.lean::mem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_true": {
+  "statement": "∀ {X : Type u_1} {k k' : ℕ} (E' : Fin k' → Set X) ⦃i : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (i.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → i.val.testBit bit = true → x ∈ E' ⟨bit - k, hbit_k'⟩",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Data/Set/Defs.lean::notMem_mk_sub_of_sub_lt_of_testBit_eq_true_iff_mem_mk_sub_of_testBit_eq_false": {
+  "statement": "∀ {X : Type u_1} {k k' : ℕ} (E' : Fin k' → Set X) ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (x : X) (bit : ℕ) (hbit_k' : bit - k < k'), (j.val.testBit bit = true ↔ x ∈ E' ⟨bit - k, hbit_k'⟩) → j.val.testBit bit = false → x ∉ E' ⟨bit - k, hbit_k'⟩",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Init/Prelude.lean::not_add_lt": {
+  "statement": "∀ {d₁ d₂ : ℕ} (j : Fin d₂), ¬↑j + d₁ < d₁",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Init/Prelude.lean::val_lt_2": {
+  "statement": "∀ {d₂ : ℕ} (j : Fin d₂), ↑j < d₂",
+  "open": "open Pointwise in",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact j.isLt)"
+ },
+ "scripts/au/a4/library/Paclib/Topology/MetricSpace/Pseudo/Defs.lean::summable_const": {
+  "statement": "∀ (ε' : ℝ), Summable fun n => ε' / 2 ^ (n + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Topology/MetricSpace/Pseudo/Defs.lean::tsum_one_div_three_pow": {
+  "statement": "∑' (j : ℕ), (1 / 3 : ℝ) ^ j = ((1 : ℝ) - (1 / 3 : ℝ))⁻¹",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Topology/MetricSpace/Pseudo/Defs.lean::summable_one": {
+  "statement": "Summable fun j => (1 / 3 : ℝ) ^ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "scripts/au/a4/library/Paclib/Topology/Order/Real.lean::Filter.Tendsto.le": {
+  "statement": "∀ {y : ℕ → ENNReal} {y₀ : ENNReal}, Filter.Tendsto y Filter.atTop (nhds y₀) → Monotone y → ∀ (n : ℕ), y n ≤ y₀",
+  "open": "open ENNReal Filter in",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Monotone.ge_of_tendsto h_1 h n)"
+ },
+ "scripts/au/a4/library/Paclib/Topology/Order/Real.lean::exists_pos": {
+  "statement": "∀ {y : ℕ → ENNReal} {y₀ : ENNReal}, Filter.Tendsto y Filter.atTop (nhds y₀) → Monotone y → Filter.Tendsto (fun (n : ℕ) => (0 : ENNReal)) Filter.atTop (nhds (0 : ENNReal)) → (∀ (n : ℕ), y n ≤ y₀) → (0 : ENNReal) < y₀ → ∃ (n : ℕ), (0 : ENNReal) < y n",
+  "open": "open ENNReal Filter in",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ }
+}

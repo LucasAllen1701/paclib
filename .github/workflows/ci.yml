@@ -47,6 +47,8 @@ jobs:
         run: lake build LearnedSlice
       - name: Build paclib's own definitions and their links to Mathlib (D1)
         run: lake build Definitions
+      - name: Build the shared lemmas that exact? cannot prove from Mathlib (A4, SPEC §9.1)
+        run: lake build Lemmas
       - name: The naming tool gives the expected names (docs/naming.md)
         run: |
           lake build Paclib.Tactic.Naming

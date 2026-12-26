@@ -23,8 +23,8 @@ every time. The first and the last are the same in both. `AdaptedIntegrable` sta
 ## Proved once
 
 `AdaptedIntegrable` is closed under `+`, `-`, `•` and almost-everywhere equality. Mathlib proves
-this inside each lemma about sub- and supermartingales. The last section derives some of them, with
-Mathlib's statements, from the shared versions.
+this inside each lemma about sub- and supermartingales. The examples at the end derive some of
+them, with Mathlib's statements, from the shared versions.
 -/
 
 open Filter MeasureTheory
@@ -103,70 +103,59 @@ theorem Supermartingale.adaptedIntegrable [LE E] (hf : Supermartingale f ℱ μ)
 
 /-! ### Mathlib's lemmas, from the shared part
 
-Each `example` checks that the statement is Mathlib's. What is left in the proofs below is the
-inequality, which is the part that differs. -/
+Each `example` proves Mathlib's statement, with the shared part doing the strong adaptedness and
+the integrability. What is left in each proof is the inequality, which is the part that differs.
+They are examples, not theorems, because `exact?` proves them from Mathlib (the exact? rule,
+SPEC §9.1): paclib does not restate them. -/
 
-theorem Submartingale.stronglyMeasurable [LE E] (hf : Submartingale f ℱ μ) (i : ι) :
-    StronglyMeasurable[ℱ i] (f i) :=
-  (Submartingale.adaptedIntegrable hf).stronglyMeasurable i
+example : type_of% @MeasureTheory.Submartingale.stronglyMeasurable := by
+  intros; rename_i hf i
+  exact (Submartingale.adaptedIntegrable hf).stronglyMeasurable i
 
-theorem Supermartingale.stronglyMeasurable [LE E] (hf : Supermartingale f ℱ μ) (i : ι) :
-    StronglyMeasurable[ℱ i] (f i) :=
-  (Supermartingale.adaptedIntegrable hf).stronglyMeasurable i
+example : type_of% @MeasureTheory.Supermartingale.stronglyMeasurable := by
+  intros; rename_i hf i
+  exact (Supermartingale.adaptedIntegrable hf).stronglyMeasurable i
 
-variable [CompleteSpace E]
-
-theorem Submartingale.congr [LE E] (hf : Submartingale f ℱ μ) (hg : StronglyAdapted ℱ g)
-    (h_eq : ∀ t, f t =ᵐ[μ] g t) : Submartingale g ℱ μ := by
+example : type_of% @MeasureTheory.Submartingale.congr := by
+  intros; rename_i hf hg h_eq
   have shared := (Submartingale.adaptedIntegrable hf).congr hg h_eq
   refine submartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   exact (eventuallyLE_congr (h_eq i) (condExp_congr_ae (h_eq j))).mp (hf.ae_le_condExp hij)
 
-theorem Supermartingale.congr [LE E] (hf : Supermartingale f ℱ μ) (hg : StronglyAdapted ℱ g)
-    (h_eq : ∀ t, f t =ᵐ[μ] g t) : Supermartingale g ℱ μ := by
+example : type_of% @MeasureTheory.Supermartingale.congr := by
+  intros; rename_i hf hg h_eq
   have shared := (Supermartingale.adaptedIntegrable hf).congr hg h_eq
   refine supermartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   exact (eventuallyLE_congr (condExp_congr_ae (h_eq j)) (h_eq i)).mp (hf.condExp_ae_le hij)
 
-theorem Submartingale.add [Preorder E] [AddLeftMono E] (hf : Submartingale f ℱ μ)
-    (hg : Submartingale g ℱ μ) : Submartingale (f + g) ℱ μ := by
+example : type_of% @MeasureTheory.Submartingale.add := by
+  intros; rename_i hf hg
   have shared := (Submartingale.adaptedIntegrable hf).add (Submartingale.adaptedIntegrable hg)
   refine submartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   refine EventuallyLE.trans ?_ (condExp_add (hf.integrable j) (hg.integrable j) _).symm.le
   filter_upwards [hf.ae_le_condExp hij, hg.ae_le_condExp hij] with _ h₁ h₂
   exact add_le_add h₁ h₂
 
-theorem Supermartingale.add [Preorder E] [AddLeftMono E] (hf : Supermartingale f ℱ μ)
-    (hg : Supermartingale g ℱ μ) : Supermartingale (f + g) ℱ μ := by
+example : type_of% @MeasureTheory.Supermartingale.add := by
+  intros; rename_i hf hg
   have shared := (Supermartingale.adaptedIntegrable hf).add (Supermartingale.adaptedIntegrable hg)
   refine supermartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   refine (condExp_add (hf.integrable j) (hg.integrable j) _).le.trans ?_
   filter_upwards [hf.condExp_ae_le hij, hg.condExp_ae_le hij] with _ h₁ h₂
   exact add_le_add h₁ h₂
 
-theorem Submartingale.neg [Preorder E] [AddLeftMono E] (hf : Submartingale f ℱ μ) :
-    Supermartingale (-f) ℱ μ := by
+example : type_of% @MeasureTheory.Submartingale.neg := by
+  intros; rename_i hf
   have shared := (Submartingale.adaptedIntegrable hf).neg
   refine supermartingale_iff.2 ⟨shared, fun i j hij => (condExp_neg ..).le.trans ?_⟩
   filter_upwards [hf.ae_le_condExp hij] with _ _
   simpa
 
-theorem Supermartingale.neg [Preorder E] [AddLeftMono E] (hf : Supermartingale f ℱ μ) :
-    Submartingale (-f) ℱ μ := by
+example : type_of% @MeasureTheory.Supermartingale.neg := by
+  intros; rename_i hf
   have shared := (Supermartingale.adaptedIntegrable hf).neg
   refine submartingale_iff.2 ⟨shared, fun i j hij => EventuallyLE.trans ?_ (condExp_neg ..).symm.le⟩
   filter_upwards [hf.condExp_ae_le hij] with _ _
   simpa
-
-example : type_of% @MeasureTheory.Submartingale.stronglyMeasurable :=
-  @Submartingale.stronglyMeasurable
-example : type_of% @MeasureTheory.Supermartingale.stronglyMeasurable :=
-  @Supermartingale.stronglyMeasurable
-example : type_of% @MeasureTheory.Submartingale.congr := @Submartingale.congr
-example : type_of% @MeasureTheory.Supermartingale.congr := @Supermartingale.congr
-example : type_of% @MeasureTheory.Submartingale.add := @Submartingale.add
-example : type_of% @MeasureTheory.Supermartingale.add := @Supermartingale.add
-example : type_of% @MeasureTheory.Submartingale.neg := @Submartingale.neg
-example : type_of% @MeasureTheory.Supermartingale.neg := @Supermartingale.neg
 
 end Paclib
