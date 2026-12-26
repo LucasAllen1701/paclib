@@ -53,6 +53,10 @@ jobs:
         run: |
           lake build Paclib.Tactic.Naming
           lake env lean scripts/naming/Examples.lean
+      - name: The generalizer gives the expected statements (docs/generalize.md)
+        run: |
+          lake build Paclib.Tactic.Gen
+          lake env lean scripts/gen/Examples.lean
       - name: Build the learned tactic library (M1c)
         run: lake build LearnedTactics
       - name: Every proof rewritten with the learned tactics still compiles (M1c)

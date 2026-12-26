@@ -2,7 +2,7 @@
 
 > **Patterns - Abstractions - Constructions**
 >
-> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-25) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
+> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-26) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
 >
 > **Old section numbers.** A reference such as "SPEC §8" in the code, or in a write-up dated before 2026-12-24, means v0.7.
 >
@@ -69,7 +69,7 @@ Other terms:
 3. **G3. Find patterns and constructions** in proofs that are already in H-form, once abstractions work.
 4. **G4. Correct by construction.** Every output is checked by Lean, and every original theorem keeps its name and its exact statement.
 5. **G5. Publish paclib** as a Lean 4 library that other projects can import.
-6. **G6. Later: build new theory.** Once the basics are done, build tools that generalize lemmas and definitions. After that, propose statements that no file contains (§11).
+6. **G6. Build new theory.** Build tools that generalize lemmas and definitions (§9.4). Later, propose statements that no file contains (§11).
 
 **What is not a goal**
 
@@ -106,7 +106,7 @@ original Lean file
 | **Patterns census** | — | Planned |
 | **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
 | **Constructions finder** | — | Planned: write the definitions and links, and bundle shared hypotheses (§9.2) |
-| **Generalization tools** | — | Wanted once the basics are done (§11) |
+| **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems | First version. Results are correct, but only 13 of 30 were worth stating, under a bar of half (§9.4, [generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
 **Where the tools live.** The repository follows Mathlib's structure (project owner, 2026-12-25): the mathematics in its own folders, and the tools in a folder next to them. Each tool is treated the way Mathlib treats a tactic.
@@ -115,6 +115,7 @@ original Lean file
 Paclib/
   Tactic/        the tools: the H-formalizer (HForm), the antiunifier (AU), …
   Algebra/       mathematics, in folders named by subject as in Mathlib
+  Computability/
   Probability/
 deprecated/      retired code, outside the library
   Learned/       results of the old compression pipeline
@@ -285,6 +286,7 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A1** | Can the antiunifier find the lemmas a careful person would? | **FAIL.** 1 of 22 ([A1](docs/A1.md) §5) |
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
+| **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **FAIL** against its bar, on the quality of the results: 13 of 30 worth stating. A general version exists for 69 of 105 unseen theorems, and both VP ≠ VNP circuit definitions generalize ([generalize](docs/generalize.md)) |
 | **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
 
 **What we learned.** Across five corpora and about 13,000 theorems, a learned library never saved more than 1.5% ([docs/M1-summary.md](docs/M1-summary.md)). What repeats across files is mostly routine tactic text that `simp` and `grind` already handle. What is worth sharing is a repeated *fact*. In the [Euclid–Euler case study](docs/case-studies/euclid-euler/README.md), copying the repeated text into a macro saved less than 1%, while a clean-up by hand that stated the repeated fact as a lemma shortened the proof by 42%. H-form and the antiunifier come from that observation.
@@ -319,7 +321,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
 
-**Generalization comes back once the basics are done** (project owner, 2026-12-25), with tools of its own (§11). Whether that is before or after a first published version is **open**.
+**Generalization comes sooner** (project owner, 2026-12-26). It was parked until the basics were done; the first tools now exist (§9.4). The next step for them is to keep only results worth stating, and to notice when two general definitions are cases of one.
 
 ---
 
@@ -382,7 +384,7 @@ theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves
   fun a b h => hg _ _ (hf a b h)
 ```
 
-`Preserves` turns `≤` and `<` into variables, which is a step towards generalization (§11). The first step looks only for parts that already match up to renaming. The two found so far are in `Paclib/Algebra/Order/Floor/Div.lean` and `Paclib/Probability/Martingale/Basic.lean` (§8.2).
+`Preserves` turns `≤` and `<` into variables, which is generalization (§9.4): `generalize_decl` writes it from `Monotone`. The first step looks only for parts that already match up to renaming. The two found so far are in `Paclib/Algebra/Order/Floor/Div.lean` and `Paclib/Probability/Martingale/Basic.lean` (§8.2).
 
 **Structures and classes.** Fields that several structures or classes share become a smaller paclib structure, with a proof that each original gives one. The originals are not changed. The same idea applies to the constructors of inductive types, but how it would work there is not worked out yet.
 
@@ -400,7 +402,18 @@ theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves
 - Definitions stay as written, and are never replaced. A new construction comes with a lemma that links it to each original.
 - A change is accepted only if everything that depends on the file still builds.
 
-### 9.4 Versions
+### 9.4 Generalization
+
+There are two kinds (project owner, 2026-12-26):
+
+- **Definitions.** Constants become variables, and the old definition is the new one at those constants.
+- **Lemmas.** Start from an existing proof. Constants become variables, and the properties of the constants that the proof uses become new hypotheses. This avoids false statements, because the proof shows which constants can change.
+
+The rules of §9.2 apply: the general form is added next to the original, the original keeps its statement, and a link gives it back.
+
+**First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. The tool generalized each definition. The common one was written by hand. Details and limits are in [docs/generalize.md](docs/generalize.md).
+
+### 9.5 Versions
 
 paclib uses semantic versioning. Removing or changing a published declaration is a major version, and adding one is a minor version. Each release pins a Lean version and a Mathlib commit, so people who build on paclib don't see definitions shift.
 
@@ -448,7 +461,7 @@ Tau Ceti and the Lean code released by AI labs are candidates for later. Their l
 
 ## 11. Later ideas
 
-- **Generalization.** The original idea of paclib was that two lemmas that could be generalized would be. It is parked until the basics are done, and then it gets its own tools (project owner, 2026-12-25). `Preserves` (§9.2) is an example of what they should find. The definitions trial found a cheap first step: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)). The owner's proposal for lemmas is to start from the proof: change whatever constants you can into variables, then read off the statement that the generalized proof proves. That avoids false statements, because the proof shows which constants can change.
+- **Finding what to generalize.** The tools of §9.4 generalize what they are told to. The definitions trial found a cheap way to find candidates: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)).
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
@@ -475,7 +488,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 
 | Risk | What we do about it |
 |---|---|
-| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | Accepted for now. This is the case for taking up generalization later (§11). |
+| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | Accepted for now. The generalization tools (§9.4) are a start on it. |
 | **Clutter.** With no filters, a file could gain many tiny lemmas. | Accepted by design (§2). Look at real output before changing anything. |
 | **Statements that don't print back.** What Lean prints can fail to read back, or be very long. | Prefer the source text, check that each statement reads back, and list the ones that don't. |
 | **Fitting the tools to the files we know.** This happened with A2. | Test on unseen files, and pick new ones when the old have been used. |
@@ -491,7 +504,7 @@ The text above contains a best guess for each of these. They are for the owner t
 1. **What is the product?** §1 says the library is the product and the tools are how it is made. The alternative is a tool that people run on their own projects, with the library as a by-product.
 2. **What about lemmas on one project's own definitions?** paclib's own definitions are settled (§9.1), but this is not. In a sample of 20 generalizations from E1, about 13 were facts about a file's own definitions ([docs/E1.md](docs/E1.md) §4), so leaving them in their files could leave out a lot.
 3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
-4. **What counts as "the basics"?** Generalization comes back once they are done (§8.3). Is that before or after a first published version? When reorganizing files (M5) comes back, if it does, is open too.
+4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§8.3). When reorganizing files (M5) comes back, if it does, is still open.
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 
@@ -502,4 +515,5 @@ The text above contains a best guess for each of these. They are for the owner t
 - Ellis et al. *DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep Bayesian program learning.* PLDI 2021. arXiv:2006.08381.
 - Bowers et al. *Top-Down Synthesis for Library Learning* (Stitch). POPL 2023.
 - Cao et al. *babble: Learning Better Abstractions with E-Graphs and Anti-Unification.* POPL 2023.
+- Gandhi, Tadipatri and Gowers. *Automatically Generalizing Proofs and Statements.* ITP 2025.
 - Grand et al. *LILO: Learning Interpretable Libraries by Compressing and Documenting Code.* 2023.
