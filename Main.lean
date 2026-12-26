@@ -660,6 +660,29 @@ unsafe def sameMain (args : List String) : IO UInt32 := do
   IO.println s!"{m}: done"
   return 0
 
+/-- Try the lemma generalizer on the theorems of built modules (docs/generalize.md). -/
+unsafe def genMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut mods : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut limit := 1000000
+  let mut heartbeats := 200000
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--limit" :: k :: tl => limit := k.toNat?.getD limit; rest := tl
+    | "--heartbeats" :: k :: tl => heartbeats := k.toNat?.getD heartbeats; rest := tl
+    | m :: tl => mods := mods.push (modName m); rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib gen --out FILE [--root MODULE]... [--limit N] [--heartbeats K] MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Gen.runBatch (roots ++ mods) mods outF limit heartbeats
+  return 0
+
 /-- A5: theorem statements read from a build (`Paclib.AU.runStmts`). -/
 unsafe def stmtsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -694,6 +717,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest
+  | "gen" :: rest => genMain rest
   | "stmts" :: rest => stmtsMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
