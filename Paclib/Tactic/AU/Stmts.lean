@@ -26,7 +26,7 @@ def auxTheorem (env : Environment) (n : Name) : Bool :=
     s.startsWith pre && (s.drop pre.length).toString.all Char.isDigit && s.length > pre.length
   n.isInternal || n.hasMacroScopes || isPrivateName n ||
     match n with
-    | .str p s => numbered s "eq_" || s == "eq_def" || numbered s "proof_" || numbered s "match_" ||
+    | .str p s => numbered s "eq_" || s == "eq_def" || s == "congr_simp" || numbered s "proof_" || numbered s "match_" ||
         ((s == "inj" || s == "injEq" || s == "sizeOf_spec") && (env.find? p |>.any (·.isCtor)))
     | _ => false
 
