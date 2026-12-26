@@ -16,6 +16,7 @@ import Paclib.Tactic.HForm
 import Paclib.Tactic.AU.Cross
 import Paclib.Tactic.AU.Runs
 import Paclib.Tactic.AU.Same
+import Paclib.Tactic.AU.Stmts
 import Paclib.Tactic.Naming
 import Paclib.Tactic.Naming.Eval
 
