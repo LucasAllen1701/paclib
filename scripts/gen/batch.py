@@ -28,6 +28,8 @@ def run(a):
     mods = sample(int(a.sample[0]), int(a.sample[1])) if a.sample else a.modules
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*.jsonl"):  # a run with more jobs leaves files that would be counted again
+        f.unlink()
 
     def one(shard):
         i, ms = shard

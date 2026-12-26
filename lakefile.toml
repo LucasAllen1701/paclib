@@ -70,10 +70,15 @@ name = "Compfiles"
 srcDir = ".lake/corpora/compfiles"
 
 # paclib's own definitions, linked to Mathlib's (D1, docs/D1.md). Not a default target, because it
-# imports Mathlib. One module per Mathlib file whose definitions share a part, at the same path.
+# imports Mathlib. One module per Mathlib file whose definitions share a part, at the same path, and
+# the circuit definition behind the two VP ≠ VNP proofs (docs/generalize.md).
 [[lean_lib]]
 name = "Definitions"
-roots = ["Paclib.Algebra.Order.Floor.Div", "Paclib.Probability.Martingale.Basic"]
+roots = [
+  "Paclib.Algebra.Order.Floor.Div",
+  "Paclib.Computability.Circuit.Basic",
+  "Paclib.Probability.Martingale.Basic",
+]
 
 # Shared lemmas that the antiunifier found and that `exact?` cannot prove from Mathlib (A4 and
 # the exact? rule, SPEC §9.1, docs/exact-rule.md). Not a default target, because it imports Mathlib.

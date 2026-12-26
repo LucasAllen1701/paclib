@@ -477,7 +477,7 @@ def Result.toLink (r : Result) : MetaM Link := do
 
 /-- Have the kernel check the general declaration, and the old one as an instance of it. The
 environment is left as it was. -/
-def Result.verify (r : Result) : MetaM Unit := do
+def Result.verify (r : Result) : MetaM Unit := withOptions (Elab.async.set · false) do
   let env ← getEnv
   try
     addDecl (← r.decl)

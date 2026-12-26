@@ -255,8 +255,7 @@ def stepVars : GenM (Array Expr) := do
       if !dy.type.containsFVar x.fvarId! then return false
       if dy.binderInfo.isInstImplicit then return true
       if ← isProp dy.type then return false
-      let ty ← whnfR dy.type
-      return ty.isForall || ty.isSort)
+      isMapType dy.type)
   return ps ++ ctx.locals
 
 /-- The variables of `e` among `stepVars`, with those their types use, in context order. -/
