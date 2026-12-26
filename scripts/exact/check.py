@@ -12,7 +12,10 @@ paclib, so `exact?` cannot find the lemma itself or its neighbours. Each proof t
 is then compiled on its own, to make sure it is a proof.
 
 Usage:
-  python3 scripts/exact/check.py [--jobs 4] [--heartbeats 1000000] [--out FILE] FILE.lean...
+  python3 scripts/exact/check.py [--jobs 4] [--heartbeats 1000000] [--out FILE] [--root DIR] FILE.lean...
+
+--root DIR runs Lean in another Lake project (default: paclib), for statements written against
+that project's Mathlib (A5: the outside corpora are on older Mathlib versions).
 
 Writes JSON: {"FILE::NAME": {"statement", "open", "closed", "timeout", "proof"}}. A lemma is
 `closed` when `exact?` proved it and the proof compiled; such a lemma does not go into paclib.
@@ -28,6 +31,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+LEAN_ROOT = ROOT
 THM = re.compile(r'theorem (\S+) : (.*) := by$')
 
 
@@ -45,7 +49,7 @@ def lemmas(path):
 
 
 def run_lean(path):
-    out = subprocess.run(['lake', 'env', 'lean', '--json', str(path)], cwd=ROOT,
+    out = subprocess.run(['lake', 'env', 'lean', '--json', str(path)], cwd=LEAN_ROOT,
                          capture_output=True, text=True)
     msgs = []
     for line in out.stdout.splitlines():
@@ -88,7 +92,10 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--heartbeats', type=int, default=1000000)
     ap.add_argument('--out', type=pathlib.Path)
+    ap.add_argument('--root', type=pathlib.Path, default=ROOT)
     a = ap.parse_args()
+    global LEAN_ROOT
+    LEAN_ROOT = a.root.resolve()
 
     items = []
     for f in a.files:
