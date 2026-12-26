@@ -1,0 +1,131 @@
+# AI-written Lean repositories for paclib
+
+The owner asked on 2026-12-26 for a list of repositories for paclib to work through, starting from definitions and
+basic lemmas and leaving the main results for later. This is the list, with the order we suggest. Everything was
+counted on 2026-12-26 from the commits below. Nothing was built for this page, and no proof was checked.
+
+## 1. The suggested order
+
+Three things decide it: how much of the repository is definitions that many files share, whether it is on
+paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
+
+| | Repository, part | Why here | Lines | Definitions | Lean | Where to build |
+|---|---|---|---|---|---|---|
+| 1 | crypto-notes, `lean/shared`, `common` and `block-ciphers` of note 000017 | One library of machines, circuits, probability and cryptography that 206 of the other 221 notes with Lean code import | 192k | 3,859 | 4.34.1 | cloud, about 45 min |
+| 2 | CSLib, tag `v4.36.0` | Small, on paclib's version, and the base that cslib-frontier builds on | 54k | 1,573 | 4.36.0 | cloud, about 15 min |
+| 3 | Tau Ceti, tag `v4.36.0` | A general library of basic mathematics, on paclib's version; go folder by folder | 7.6M | 59,389 | 4.36.0 | small folders in the cloud, the rest on the test machine |
+| 4 | abc-lean, `src/Definitions` and `src/Lib` | Background theory kept apart from the new argument, on paclib's version | 320k | 3,144 | 4.36.0 | cloud, 1 to 2 hours |
+| 5 | riemann-hypothesis (Lean community), `src/Lib` | The same split; background analysis and number theory | 286k | 3,286 | 4.38.0-rc2 | test machine: 380 of its 497 files import Tau Ceti. The older grh-lean needs only Mathlib and would build in the cloud |
+| 6 | cslib-frontier, `Computability` first | The largest set of machine, circuit and complexity definitions | 3.0M | 52,344 | 4.37.0 | test machine |
+| 7 | formal-math, the parts not read yet | `eth` and `vp-vnp` are done (A5); `lattices` is most of the rest | 1.3M | 34,739 | 4.33.1, 4.34.1 | cloud, project by project |
+| 8 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
+| 9 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
+
+Row 6 is counted at tag `v4.37.0`. The definitions of rows 7 to 9 are those of the whole repository.
+
+The first two fit the question of the two models of computation (A5 §8):
+
+* Note 000017 has one `Circuit` "for every choice of gates": a gate is any Boolean function, and a predicate on
+  gates says which ones are allowed. That is a generalization of the kind the owner describes, already written.
+* It also proves that its polynomial time is the same as that of Mathlib's Turing machines (`polyTime_iff_tm2`). Anthropic's
+  ETH proof uses Mathlib's machines, so the two can be linked.
+* CSLib has a third model, the multitape machine `MultiTapeTM`, which cslib-frontier builds on.
+
+**Build times are estimates.** A5 built 73k and 152k lines in 17 and 33 minutes on the cloud's four cores,
+about 4,500 lines a minute, with Mathlib from the cache. Single files can need far more memory than the average:
+one in openai/math needed more than 12 GB (A5 §6), and the cloud machine has 15 GB in all. The test machine
+(i5-10400, 6 cores, 32 GB) has room for those. At this rate Tau Ceti from source is about 28 hours on four cores
+and PaperLib about 6 days, so both should come from their own caches. The Tau Ceti cache hosts
+(`cache.taucetiproject.org`, `trusted-cache.taucetiproject.org`) are not among the hosts this cloud environment may
+reach. PaperLib's cache is on `storage.googleapis.com`, which it may, but PaperLib needs Tau Ceti too.
+Neither cache has been tried.
+
+## 2. All the sources
+
+### The ones the owner named
+
+| Repository | Commit | Licence | Files | Lines | Theorems | Definitions | Lean, Mathlib |
+|---|---|---|---|---|---|---|---|
+| [anthropics/formal-math](https://github.com/anthropics/formal-math) | `6bb031d` | Apache 2.0 | 6,480 | 1.3M | 86,170 | 34,739 | 4.33.0-rc2 to 4.34.1, by project |
+| [openai/math](https://github.com/openai/math) | `25d68c0` | Apache 2.0 | 235,903 | 41.5M | 3,179,097 | 1,684,645 | 4.34.1, `d13f23b7` |
+| [anthropics/crypto-notes](https://github.com/anthropics/crypto-notes) | `a9d52cd` | MIT or CC0 | 139,383 | 20.6M | 1,277,233 | 761,265 | 4.34.1, `d13f23b7` |
+| [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (PaperLib) | `a83cc06` | Apache 2.0 | 43,617 | 39.1M | 2,005,975 | 302,287 | 4.37.0, `b19a33db` |
+| the 43 `formal-papers-PERIOD` repositories | 2026-12-26 | Apache 2.0 | 215,132 | 190.3M | 8,485,371 | 1,851,091 | 4.36.0, `fc4f59e5` |
+| Alpöge's Riemann hypothesis release, [copy](https://github.com/tamnd/riemann-lean) | `54f24d4` | **none** | 175,187 | 17.4M | 818,755 | 234,471 | 4.33.1, `0df444a3` |
+
+* **crypto-notes**: two thirds of the lines (13.7M) are note 000001, a threshold signature implementation verified in Lean.
+  The notes that share note 000017's library are the ones that suit paclib.
+* **openai/math**: one library, and definitions are shared by importing. Many definitions are tables of data: one short
+  definition of a map `Fin 3 → Fin 2` occurs 45,147 times under different names. Filter these out first.
+* **formal-papers**: 24,834 papers, each its own package on top of PaperLib. The papers hold main results, so they are
+  not in the order above. PaperLib states about 180 deep theorems as axioms ("megatheorems") at this commit, and tags about
+  1,200 more results that depend on them. A lemma taken from PaperLib must be checked with `#print axioms`.
+  Its tag `v4.36.0` is on paclib's version but twice the size (81M lines), because unused modules were removed on 2026-12-08.
+
+### Alpöge's Riemann hypothesis and the other results
+
+The zip files are not needed: everything is on GitHub now, and rewrites with a licence replace the originals.
+
+| Repository | What it is | Commit | Licence | Lines | Lean, Mathlib |
+|---|---|---|---|---|---|
+| [leanprover-community/riemann-hypothesis](https://github.com/leanprover-community/riemann-hypothesis) | The Lean community's clean-up of the short proof; the version to use | `cd18123` | Apache 2.0 | 480k | 4.38.0-rc2, `3b556f81` |
+| [lsernau/grh-lean](https://github.com/lsernau/grh-lean) | The short proof of RH and GRH it started from, in a readable and a compact edition | `72fead1` | Apache 2.0 | 477k and 113k | 4.35.0, `56a00585` |
+| [lsernau/abc-lean](https://github.com/lsernau/abc-lean) | The other results: abc, Vojta, Mordell, Szpiro, Artin and more, rewritten in one tree | `6b1a33c` | Apache 2.0 | 559k | 4.36.0, `fc4f59e5` |
+| [AndrewVSutherland/alpoge-anon-claude](https://github.com/AndrewVSutherland/alpoge-anon-claude) | Those results as released, with the coded names replaced by machine-made ones | `d4095ec` | Apache 2.0 | 14.6M | 4.34.1, `d13f23b7` |
+
+The original RH release has no licence, no comments and 17.4M lines. One group reports a full build in 16 hours on 32
+threads ([riemann-lean-account](https://github.com/vincitamore/riemann-lean-account)), which would be days on the test
+machine. Sutherland's README says that abc-lean supersedes his edition as a place to work from. We suggest leaving both large ones out.
+
+### Others we found
+
+| Repository | What it is | Commit | Licence | Lines | Lean, Mathlib |
+|---|---|---|---|---|---|
+| [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti) | A general library written only by AI models, on roadmaps set by people; from the Lean FRO and the Mathlib Initiative | `d91980b` (`v4.36.0`) | Apache 2.0 | 7.6M (22.5M on 2026-12-26) | 4.36.0, `fc4f59e5` |
+| [cslib-community/cslib-frontier](https://github.com/cslib-community/cslib-frontier) | Computer science on top of CSLib, by people and AI agents | `f0eaf35` (`v4.37.0`) | Apache 2.0 | 9.4M | 4.37.0, `b19a33db` |
+| [leanprover/cslib](https://github.com/leanprover/cslib) | The computer science library below it; listed because the others build on it; we did not check how much of it AI wrote | `22b3963` (`v4.36.0`) | Apache 2.0 | 54k | 4.36.0, `fc4f59e5` |
+| [Vilin97/lean-pool](https://github.com/Vilin97/lean-pool) | 289 projects by people and by AI, brought to one Mathlib version | `01db1d7` | Apache 2.0 | 9.9M | 4.35.0-rc3, `c55e6e78` |
+| [math-inc/Sphere-Packing-Lean](https://github.com/math-inc/Sphere-Packing-Lean) | Sphere packing in dimensions 8 and 24 | `1e98fb4` | Apache 2.0 | 181k | 4.28.0, `8f9d9cff` |
+| [math-inc/strongpnt](https://github.com/math-inc/strongpnt) | The strong prime number theorem | `2f5835c` | **none** | 28k | 4.21.0, `308445d7` |
+| [AxiomMath/erh-totally-real](https://github.com/AxiomMath/erh-totally-real) | An extension of the RH proof; rests on 3 axioms | `c578e9b` | Apache 2.0 | 1.3M | 4.36.0, `fc4f59e5` |
+| [elliotglazer/ternary-goldbach](https://github.com/elliotglazer/ternary-goldbach) | Ternary Goldbach, from the RH proof | `bfc85f9` | Apache 2.0 | 219k | 4.36.0, `fc4f59e5` |
+| [pmaronow/llm-audit-lean](https://github.com/pmaronow/llm-audit-lean) | One statistician's papers, checked by AI | `46b3e3f` | Apache 2.0 | 858k | 4.34.1, `d13f23b7` |
+
+**Licences.** Everything in the order above may be reused: Apache 2.0 for all but crypto-notes, which is MIT or CC0. Apache
+2.0 asks us to keep copyright notices and to say what we changed. Only the original RH release and strongpnt have no licence:
+read them, but do not copy from them.
+
+## 3. How definitions are shared
+
+**Inside a repository, by import.** The libraries (Tau Ceti, PaperLib, cslib-frontier, note 000017) are written so that
+later files import earlier definitions. Exact copies are rare there: of Tau Ceti's 59,389 definitions, 342 have the same text as another.
+
+**Between repositories, almost not at all.** We compared the text of every definition of at least 40 characters, with its name removed,
+across ten repositories:
+
+* 2,585 texts occur in two or more, and only 62 in three or more, out of about 2.4 million.
+* Most of the 2,585 were copied on purpose. cslib-frontier shares 1,219 with openai/math and 664 with formal-math, and
+  its `NOTICE` file says that it adapted code from both.
+* What three or more share is tiny: `if b then 1 else -1`, `EuclideanSpace ℝ (Fin n)`, a unary code for numbers.
+* The same names come back with different contents. `Circuit` is defined in seven of the ten repositories, 103 times in all,
+  `Computes` in eight (213 times), and `Formula` in six (138 times).
+
+So matching texts will not join these repositories. Definitions have to be compared after their constants have been
+turned into variables, which is the generalization step. This count sees only the text: two definitions that mean the same but are
+written differently count as different, and so do copies whose variables were renamed.
+
+## 4. How it was counted
+
+`scripts/corpora/measure.py` reads a clone without building it. It finds declarations with a regular expression, so the numbers are close
+but not exact; `theorem` and `lemma` count as theorems, and `def`, `abbrev`, `structure`, `class` and `inductive`
+as definitions. `scripts/corpora/overlap.py` makes the comparison of §3.
+
+```sh
+git clone --depth 1 --no-checkout https://github.com/anthropics/crypto-notes /tmp/crypto-notes
+python3 scripts/corpora/measure.py /tmp/crypto-notes --defs /tmp/crypto.pkl
+python3 scripts/corpora/measure.py /tmp/crypto-notes notes/000017-index-of-encryption-and-complexity-notes/lean/shared
+python3 scripts/corpora/overlap.py --name Circuit crypto=/tmp/crypto.pkl openai=/tmp/openai.pkl
+```
+
+The ten repositories of §3: Tau Ceti and CSLib at `v4.36.0`, cslib-frontier at `v4.37.0`, and PaperLib, openai/math (`lean/OAI`),
+crypto-notes, formal-math, abc-lean, riemann-hypothesis and lean-pool at the commits above.
