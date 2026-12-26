@@ -77,6 +77,8 @@ name = "Definitions"
 roots = [
   "Paclib.Algebra.Order.Floor.Div",
   "Paclib.Computability.Circuit.Basic",
+  "Paclib.Computability.Circuit.Derivation",
+  "Paclib.Logic.Derivation.Basic",
   "Paclib.Probability.Martingale.Basic",
 ]
 

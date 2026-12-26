@@ -1,0 +1,157 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+The definition and the lemmas marked "crypto-notes" are adapted from `Shared/ProofSystems/Derivation.lean` and
+`Shared/ProofSystems/Derivation/Basic.lean` in note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd),
+which is dual licensed, MIT or CC0.
+-/
+import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Data.List.OfFn
+
+/-!
+# Derivations
+
+A derivation is a list in which every entry follows from earlier ones. What "follows" means is a variable:
+`Infers ps c` says that `c` follows from the list `ps`. An axiom follows from the empty list.
+
+A proof is a derivation, and so is a circuit: a gate follows from the values that it reads. The definition is the one
+that the crypto-notes library uses for its proof systems (resolution, cutting planes, Lovász–Schrijver, polynomial calculus,
+resolution over parities and Frege systems). `Paclib.StraightLine` is another case of it
+(`Paclib/Computability/Circuit/Derivation.lean`), and so are the Boolean circuits of that library
+(`CaseStudies/CryptoNotes/Circuit.lean`).
+
+## Main definitions
+
+* `Paclib.IsDerivation Infers l`: `l`, newest entry first, is a derivation.
+* `Paclib.Derivable Infers c`: some derivation contains `c`.
+
+## Proved once
+
+* `IsDerivation.forall_mem`: what every inference preserves holds for every entry.
+* `IsDerivation.map`, `IsDerivation.imp`: translations of derivations.
+* `IsDerivation.append`: two derivations, one after the other.
+* `IsDerivation.simulate`: if each inference can be imitated in `c` entries, a derivation can be imitated in `c` times
+  as many.
+* `isDerivation_reverse_ofFn`: the same notion for a table `Fin s → α`.
+-/
+
+namespace Paclib
+
+variable {α β : Type*} {R R' : List α → α → Prop} {S : List β → β → Prop} {l l' : List α} {a : α}
+
+/-- A list, newest entry first, in which each entry is inferred from earlier ones. An entry can be used any number of
+times. (crypto-notes: `ProofSystems.Derivation`.) -/
+inductive IsDerivation (Infers : List α → α → Prop) : List α → Prop
+  | nil : IsDerivation Infers []
+  | cons {l ps : List α} {a : α} : IsDerivation Infers l → Infers ps a → ps ⊆ l → IsDerivation Infers (a :: l)
+
+theorem isDerivation_cons : IsDerivation R (a :: l) ↔ IsDerivation R l ∧ ∃ ps, R ps a ∧ ps ⊆ l :=
+  ⟨fun | .cons h hr hs => ⟨h, _, hr, hs⟩, fun ⟨h, _, hr, hs⟩ => h.cons hr hs⟩
+
+namespace IsDerivation
+
+/-- A property that every inference preserves holds for all entries. (crypto-notes) -/
+theorem forall_mem (h : IsDerivation R l) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) :
+    ∀ a ∈ l, P a := by
+  induction h with
+  | nil => simp
+  | cons _ hr hs ih => exact List.forall_mem_cons.2 ⟨step _ _ hr fun p hp => ih p (hs hp), ih⟩
+
+/-- (crypto-notes) -/
+theorem exists_premises (h : IsDerivation R l) : ∀ a ∈ l, ∃ ps, R ps a ∧ ps ⊆ l := by
+  induction h with
+  | nil => simp
+  | cons _ hr hs ih =>
+    exact List.forall_mem_cons.2 ⟨⟨_, hr, List.subset_cons_of_subset _ hs⟩,
+      fun a ha => (ih a ha).imp fun _ h => ⟨h.1, List.subset_cons_of_subset _ h.2⟩⟩
+
+/-- A translation of entries that respects inferences translates derivations. (crypto-notes) -/
+theorem map (h : IsDerivation R l) (f : α → β) (hf : ∀ ps a, R ps a → ∃ qs, S qs (f a) ∧ qs ⊆ ps.map f) :
+    IsDerivation S (l.map f) := by
+  induction h with
+  | nil => exact nil
+  | cons _ hr hs ih =>
+    obtain ⟨qs, hq, hsub⟩ := hf _ _ hr
+    exact ih.cons hq (List.Subset.trans hsub (List.map_subset f hs))
+
+/-- Allowing more inferences. (crypto-notes) -/
+theorem imp (h : IsDerivation R l) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivation R' l := by
+  simpa using h.map id fun ps a hr => ⟨ps, hR ps a hr, by simp⟩
+
+/-- (crypto-notes) -/
+theorem append (h : IsDerivation R l) (h' : IsDerivation R l') : IsDerivation R (l ++ l') := by
+  induction h with
+  | nil => exact h'
+  | cons _ hr hs ih => exact ih.cons hr (List.subset_append_of_subset_left _ hs)
+
+/-- If each inference can be imitated in at most `c` entries, then a derivation can be imitated in `c` times as many.
+(crypto-notes) -/
+theorem simulate (h : IsDerivation R l) (f : α → β) (c : ℕ)
+    (step : ∀ ps a, R ps a → ∀ old, IsDerivation S old → (∀ p ∈ ps, f p ∈ old) →
+      ∃ new, IsDerivation S new ∧ old ⊆ new ∧ f a ∈ new ∧ new.length ≤ old.length + c) :
+    ∃ new, IsDerivation S new ∧ (∀ a ∈ l, f a ∈ new) ∧ new.length ≤ c * l.length := by
+  induction h with
+  | nil => exact ⟨[], nil, by simp, by simp⟩
+  | cons _ hr hs ih =>
+    obtain ⟨old, hold, hmem, hlen⟩ := ih
+    obtain ⟨new, hnew, hsub, ha, hlen'⟩ := step _ _ hr old hold fun p hp => hmem p (hs hp)
+    refine ⟨new, hnew, List.forall_mem_cons.2 ⟨ha, fun a h => hsub (hmem a h)⟩, ?_⟩
+    rw [List.length_cons, Nat.mul_succ]; omega
+
+end IsDerivation
+
+/-- A table is a derivation when each value is inferred from values with smaller numbers. -/
+theorem isDerivation_reverse_ofFn {s : ℕ} {v : Fin s → α} :
+    IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
+  induction s with
+  | zero => simpa using IsDerivation.nil
+  | succ s ih =>
+    rw [List.ofFn_succ', List.concat_eq_append, List.reverse_append, List.reverse_singleton, List.singleton_append,
+      isDerivation_cons, ih, Fin.forall_fin_succ']
+    refine and_congr (forall_congr' fun i => exists_congr fun ps => and_congr .rfl <|
+      forall₂_congr fun p _ => ?_) (exists_congr fun ps => and_congr .rfl <| forall₂_congr fun p _ => ?_)
+    · simp only [Fin.exists_fin_succ', Fin.castSucc_lt_castSucc_iff, (Fin.castSucc_lt_last i).not_gt, false_and,
+        or_false]
+    · simp [Fin.exists_fin_succ', Fin.castSucc_lt_last]
+
+/-- Every derivation of length `s` is a table of `s` values. -/
+theorem exists_isDerivation_length {s : ℕ} {P : List α → Prop} :
+    (∃ l, IsDerivation R l ∧ l.length = s ∧ P l) ↔
+      ∃ v : Fin s → α, (∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p) ∧ P (List.ofFn v).reverse := by
+  simp only [← isDerivation_reverse_ofFn]
+  constructor
+  · rintro ⟨l, h, rfl, hP⟩
+    have e : (List.ofFn fun i : Fin l.length => l.reverse.get (i.cast l.length_reverse.symm)).reverse = l := by
+      rw [List.reverse_eq_iff]
+      exact List.ext_get (by simp) (by simp)
+    exact ⟨_, e.symm ▸ h, e.symm ▸ hP⟩
+  · rintro ⟨v, h, hP⟩
+    exact ⟨_, h, by simp, hP⟩
+
+/-- `c` has a derivation, of any length. (crypto-notes) -/
+def Derivable (R : List α → α → Prop) (a : α) : Prop := ∃ l, IsDerivation R l ∧ a ∈ l
+
+namespace Derivable
+
+/-- One derivation contains all the premises. (crypto-notes) -/
+theorem together {ps : List α} (h : ∀ p ∈ ps, Derivable R p) : ∃ l, IsDerivation R l ∧ ps ⊆ l := by
+  induction ps with
+  | nil => exact ⟨[], .nil, by simp⟩
+  | cons p ps ih =>
+    obtain ⟨⟨a, ha, hp⟩, h⟩ := List.forall_mem_cons.1 h
+    obtain ⟨b, hb, hps⟩ := ih h
+    exact ⟨a ++ b, ha.append hb, List.cons_subset.2 ⟨by simp [hp], List.subset_append_of_subset_right _ hps⟩⟩
+
+/-- (crypto-notes) -/
+theorem infer {ps : List α} (hr : R ps a) (h : ∀ p ∈ ps, Derivable R p) : Derivable R a :=
+  let ⟨l, hd, hs⟩ := together h
+  ⟨a :: l, hd.cons hr hs, .head _⟩
+
+/-- (crypto-notes) -/
+theorem induct {P : α → Prop} (h : Derivable R a) (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) : P a :=
+  let ⟨_, hd, ha⟩ := h
+  hd.forall_mem step a ha
+
+end Derivable
+
+end Paclib
