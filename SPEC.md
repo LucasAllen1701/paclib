@@ -442,7 +442,8 @@ These habits have served well, and they stay:
 | compfiles | Competition problems, `dwrensha/compfiles` (Apache 2.0) |
 | Euclid–Euler | `CaseStudies/EuclidEuler/`, the owner's own proof |
 
-Tau Ceti and the Lean code released by AI labs are candidates for later. Their licences still need checking.
+The AI-written repositories to work through next, with sizes, versions, licences and a suggested order, are in
+[docs/corpora.md](docs/corpora.md).
 
 ---
 
