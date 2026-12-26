@@ -6,7 +6,7 @@ Reads the `paclib same --all` output of each project (same_all.py) and groups st
 and files of its members and whether its statement mentions only Mathlib and Lean (a candidate for
 paclib's library, SPEC §9.1).
 
-usage: cross.py --out FILE.json [--lean FILE.lean] NAME=DIR...
+usage: cross.py --out FILE.json [--lean FILE.lean [--only PREFIX]] NAME=DIR... [--sources DIR...]
 
 --lean writes the Mathlib-only statements that occur at least twice, one per line, as
 `theorem NAME : STATEMENT := by`, for scripts/exact/check.py (the exact? rule).
@@ -34,7 +34,10 @@ def load(name, d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--lean")
+    ap.add_argument("--lean", help="write the Mathlib-only statements here, for the exact? check")
+    ap.add_argument("--sources", nargs="*", default=[], metavar="DIR",
+                    help="output of `paclib stmts --print KEYS`, for the statements it printed as source")
+    ap.add_argument("--only", default="", help="for --lean: only groups with a project whose name starts so")
     ap.add_argument("projects", nargs="+")
     a = ap.parse_args()
     groups = {}
@@ -73,6 +76,10 @@ def main():
         if G["same"]:
             summary[f"groups whose statement Mathlib/Lean already has, by name"] += 1
     multi.sort(key=lambda G: (-len(G["projects"]), -len(G["files"]), -len(G["members"])))
+    for d in a.sources:
+        printed = {g["key"]: g["source"] for j in load("", d).values() for g in j["groups"] if g["source"]}
+        for G in multi:
+            G["source"] = G["source"] or printed.get(G["key"])
     json.dump(dict(stats=stats, summary=summary, groups=multi), open(a.out, "w"), indent=1,
               ensure_ascii=False)
     for k, v in stats.items():
@@ -82,11 +89,14 @@ def main():
     if a.lean:
         with open(a.lean, "w") as f:
             f.write("import Mathlib\n\n")
-            for i, G in enumerate(G for G in multi if G["lib"]):
+            for i, G in enumerate(G for G in multi if G["lib"]
+                                   and any(p.startswith(a.only) for p in G["projects"])):
                 if not G["source"]:
                     continue  # the statement does not print back to source (A4: such groups are not factored)
                 s = re.sub(r"\s+", " ", G["source"]).strip()
                 f.write(f"/-- {G['key']}: {len(G['members'])} members in {len(G['files'])} files -/\n")
+                if "#" in s:
+                    f.write("open Finset in\n")  # the notation #S for Finset.card
                 f.write(f"theorem a5_{i}_{G['key']} : {s} := by\n  sorry\n\n")
 
 

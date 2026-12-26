@@ -20,14 +20,17 @@ namespace Paclib.AU
 open Lean Meta
 
 /-- An auxiliary theorem that Lean or a tactic made (equation lemmas, `proof_1`, injectivity of
-constructors, …). -/
+constructors, …). A `private` theorem is not one: it is judged by the name its author wrote. -/
 def auxTheorem (env : Environment) (n : Name) : Bool :=
   let numbered (s pre : String) : Bool :=
     s.startsWith pre && (s.drop pre.length).toString.all Char.isDigit && s.length > pre.length
-  n.isInternal || n.hasMacroScopes || isPrivateName n ||
-    match n with
-    | .str p s => numbered s "eq_" || s == "eq_def" || s == "congr_simp" || numbered s "proof_" || numbered s "match_" ||
-        ((s == "inj" || s == "injEq" || s == "sizeOf_spec") && (env.find? p |>.any (·.isCtor)))
+  let u := (privateToUserName? n).getD n
+  u.isInternal || u.hasMacroScopes ||
+    match u with
+    | .str _ s => numbered s "eq_" || s == "eq_def" || s == "congr_simp" || numbered s "proof_" ||
+        numbered s "match_" ||
+        ((s == "inj" || s == "injEq" || s == "sizeOf_spec") &&
+          (env.find? n.getPrefix |>.any (·.isCtor)))
     | _ => false
 
 /-- The statements of the theorems of one module, grouped by key, as `same --all` writes them. -/

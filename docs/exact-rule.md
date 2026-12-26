@@ -18,6 +18,9 @@ paclib's patterns.
   statement per line, as the antiunifier writes them. Its output for the A4 lemmas is
   [scripts/exact/a4.json](../scripts/exact/a4.json). With four Lean processes the 53 lemmas take
   about 8 minutes.
+* The first version of the script counted a statement as kept when its Lean process died before reaching it
+  ([A5.md](A5.md) §9). With the corrected script, `exact?` still proves none of the 27 A4 lemmas and none of
+  the 17 D1 lemmas kept below (2026-12-26).
 
 ## Results
 

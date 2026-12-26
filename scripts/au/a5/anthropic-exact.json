@@ -506,9 +506,10 @@
  "data/a5/cross/anthropic-lib.lean::a5_72_d0169e918b6988ef": {
   "statement": "∀ {κ : Type} [x1 : Fintype κ] (δ : ℝ), let ε := δ / (↑(Fintype.card κ) + 1); ε = δ / (↑(Fintype.card κ) + 1)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "rfl",
+  "note": "exact? found a proof that did not elaborate as printed; `rfl` proves it"
  },
  "data/a5/cross/anthropic-lib.lean::a5_73_73024059ac428d34": {
   "statement": "∀ {X : ℕ}, 10 ≤ X → 10 * X ^ 2 ≤ X ^ 3",
@@ -1159,7 +1160,8 @@
   "open": "",
   "closed": false,
   "timeout": false,
-  "proof": null
+  "proof": null,
+  "note": "maxRecDepth raised to 100000"
  },
  "data/a5/cross/anthropic-lib.lean::a5_166_d6f6b0acc2973574": {
   "statement": "∀ {k : ℕ} (A : Finset (Fin k)), (3 : ℕ) * A.card ≤ (2 : ℕ) * k → (3 : ℝ) * ↑A.card ≤ (2 : ℝ) * ↑k",
@@ -1312,8 +1314,9 @@
   "statement": "∀ (x₀ : ℕ), 18 ≤ x₀ → 2 ^ 10 * (3 * x₀ + 6) ≤ 2 ^ x₀",
   "open": "",
   "closed": false,
-  "timeout": false,
-  "proof": null
+  "timeout": true,
+  "proof": null,
+  "note": "maxRecDepth raised to 100000"
  },
  "data/a5/cross/anthropic-lib.lean::a5_188_02ba3da5d0039eb3": {
   "statement": "∀ (k b : ℕ), (2 ^ k * b).size ≤ (2 ^ k).size + b.size",
@@ -1429,7 +1432,7 @@
  },
  "data/a5/cross/anthropic-lib.lean::a5_204_531f69874a96a5a6": {
   "statement": "∀ {α : Type} (T : Finset α), ∑ S ∈ T.powerset, (-2) ^ #S = (-1) ^ #T",
-  "open": "",
+  "open": "open Finset in",
   "closed": false,
   "timeout": false,
   "proof": null
@@ -1820,11 +1823,12 @@
   "proof": null
  },
  "data/a5/cross/anthropic-lib.lean::a5_260_32b67194a4636a76": {
-  "statement": "∀ (n : ℕ), ∀ p ∈ Finset.antidiagonal n, p.1 + p.2 = n",
+  "statement": "∀ (n : ℕ), ∀ p ∈ (Finset.HasAntidiagonal.antidiagonal n : Finset (ℕ × ℕ)), p.1 + p.2 = n",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact List.Nat.mem_antidiagonal.mp h",
+  "note": "type of the antidiagonal added by hand"
  },
  "data/a5/cross/anthropic-lib.lean::a5_261_82394f8fc9e0bf5f": {
   "statement": "∀ (p : ℕ × ℕ), ↑p.2.factorial ≠ (0 : ℚ)",
@@ -2221,9 +2225,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_317_68b331046e0be2ef": {
   "statement": "∀ {Γ : Type} (u : List Γ) (a : Fin (u.length + 1)), ↑a < u.length + 1",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact a.isLt)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_318_7a085e9e60c6bc49": {
   "statement": "∀ {I : Type} (q : I) (j : { j // id j = q }), q = ↑j",
@@ -2235,23 +2239,25 @@
  "data/a5/cross/anthropic-lib.lean::a5_319_c0134d76d809456a": {
   "statement": "∀ {J : ℕ} (j j' : Fin J), j.castSucc = j'.castSucc → j = j'",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Fin.castSucc_inj.mp h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_320_a33aa540f9e0fc56": {
   "statement": "∀ {T : ℕ}, let θ := (1 : ℝ) / ↑T; (1 : ℝ) / ↑T = θ",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "rfl",
+  "note": "exact? found a proof that did not elaborate as printed; `rfl` proves it"
  },
  "data/a5/cross/anthropic-lib.lean::a5_321_e743567c353002d2": {
   "statement": "∀ {T : ℕ}, let θ := (1 : ℝ) / ↑T; θ = (1 : ℝ) / ↑T",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "rfl",
+  "note": "exact? found a proof that did not elaborate as printed; `rfl` proves it"
  },
  "data/a5/cross/anthropic-lib.lean::a5_322_23c8d3cc367b903e": {
   "statement": "∀ (b : ℕ), b < 2 ^ b.size",
@@ -2263,9 +2269,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_323_d0ed18fbc7a7cd51": {
   "statement": "∀ (a p : ℕ), p + 1 + a = p + (a + 1)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.succ_add_eq_add_succ p a)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_324_5a6a493e71eed22a": {
   "statement": "∀ (n : ℕ), n ≠ (0 : ℕ) → (0 : ℝ) < ↑n",
@@ -2291,9 +2297,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_327_b9357426edb537ab": {
   "statement": "∀ {J : ℕ} (j : Fin (J + 1)), ↑j < J + 1",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact j.isLt)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_328_c098f4b22c5deee0": {
   "statement": "∀ (G0 : ℕ), G0 ≤ G0 ^ 9",
@@ -2361,16 +2367,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_337_480d55f17d08c62d": {
   "statement": "∀ {Γ : Type u_1} {c : ℕ} (X : List Γ), 0 < c → 0 < (X.length + 1) * c",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.succ_mul_pos X.length h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_338_59cb7c3f9db9f72b": {
   "statement": "∀ (α : Type) [x1 : Fintype α] {L : ℕ} (b : α), Fintype.card α ≤ OfNat.ofNat 2 ^ L → (DFunLike.coe (Fintype.equivFin α) b).val < OfNat.ofNat 2 ^ L",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Fin.val_lt_of_le ((Fintype.equivFin α) b) h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_339_88a0c6f71ce38bfe": {
   "statement": "∀ {X Lc : ℕ}, X * (8 * Lc + 9 + 1) = 8 * (X * Lc) + 10 * X",
@@ -2396,16 +2402,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_342_21789c39ede5a858": {
   "statement": "∀ {s : ℕ} {t : ℕ} (a k i j : ℕ), j < k → k < s → j < s",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.lt_trans h h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_343_4cd0639de2ea31a6": {
   "statement": "∀ {s : ℕ} {t : ℕ} (a k i j : ℕ), i < k → k < s → i < s",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.lt_trans h h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_344_894cccfeb7982424": {
   "statement": "∀ {μ : Type u_1} {κ : Type u_2} {ι : Type u_3} (e : μ × κ ↪ ι) (i : ι), (¬∃ x, e x = i) → ∀ (y : μ × κ), i ≠ e y",
@@ -2445,16 +2451,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_349_beb7d6726fc5aee2": {
   "statement": "∀ {ub Lc : ℕ}, let W := 330 * (ub + Lc + 1); 330 * (ub + Lc + 1) = W",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact MonCat.mul_of 330 (ub + Lc + 1))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_350_ea4c5c0819e31c24": {
   "statement": "∀ {ub Lc : ℕ}, let W := 330 * (ub + Lc + 1); W = 330 * (ub + Lc + 1)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact MonCat.mul_of 330 (ub + Lc + 1))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_351_2220c68f8682c295": {
   "statement": "∀ {Γ : Type} (T : ℕ) (l : List Γ), ∀ j ∈ Finset.range (l.length + 1), decide (List.drop (l.length - j) l ≠ []) = decide (0 < j)",
@@ -2466,44 +2472,44 @@
  "data/a5/cross/anthropic-lib.lean::a5_352_7715d65bd92b1efd": {
   "statement": "∀ {N : Type u_2} {σ : Equiv.Perm N} {s : N → Bool} ⦃m : N⦄, (∀ (n : N), s (σ n) = s n) → s (σ m) = s m",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Bool.bne_right_inj.mp (congrArg (bne (s m)) (h m)))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_353_1ab1e8bf4d2db793": {
   "statement": "∀ {I A : Type} (π : A → I) [x3 : Nonempty A], Nonempty I",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nonempty.map2 (fun a => π) x3 x3)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_354_07c14cccd78a7db4": {
   "statement": "∀ {β : Type} [x1 : Fintype β], let D' := Fintype.card β; D' = Fintype.card β",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Fintype.card_congr' rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_355_6e70b5484dc5b55a": {
   "statement": "∀ {β : Type} [x1 : Fintype β], let D' := Fintype.card β; Fintype.card β = D'",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Fintype.card_congr' rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_356_6c5c1b53c3b5e739": {
   "statement": "∀ {I A : Type} (π : A → I) (q : I), (∀ (a : A), π a = q) → π = fun x => q",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact (Set.eqOn_univ π fun x => q).mp fun ⦃x⦄ a => h x)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_357_58e1ea27992d31a8": {
   "statement": "∀ {m : ℕ} (s : Fin (2 * m)), ↑s < 2 * m",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact s.isLt)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_358_e6beb7ece5b1042a": {
   "statement": "∀ {h : ℕ} (i a b : Fin h) [x4 : NeZero h], ¬a = b → a - i ≠ b - i",
@@ -2522,9 +2528,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_360_ab149feba2d88bfc": {
   "statement": "∀ {h : ℕ} {i : Fin h}, ↑i < h",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact i.isLt)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_361_bb5e7f1f24311841": {
   "statement": "∀ {I : Type} (j : I) (j_1 : { j_1 // id j_1 = id j }), id j = ↑j_1",
@@ -2536,72 +2542,72 @@
  "data/a5/cross/anthropic-lib.lean::a5_362_de96f8cd5dc12f8c": {
   "statement": "∀ {M : Type u_1} {ι : Type u_2} {P : ι → M → ℝ} (t : M), let B := ⨅ i, P i t; (∀ (t : M), 0 ≤ ⨅ i, P i t) → 0 ≤ B",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact RCLike.ofReal_nonneg.mp (h t))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_363_b679f22d42e9ac82": {
   "statement": "∀ {M : Type u_1} {ι : Type u_2} {P : ι → M → ℝ} (t : M), let B := ⨅ i, P i t; B = ⨅ i, P i t",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact iInf_congr (congrFun rfl)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_364_1d77042a86cddd68": {
   "statement": "∀ {M : Type u_1} {ι : Type u_2} {P : ι → M → ℝ} (t : M), let B := ⨅ i, P i t; ⨅ i, P i t = B",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact iInf_congr (congrFun rfl)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_365_37f451f81a1c17b9": {
   "statement": "∀ {h Δ cΔ b₀ : ℕ} {u : ℕ}, 2000 ≤ u → 1 ≤ u",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.one_le_of_lt h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_366_5c8fe893d8e5c163": {
   "statement": "∀ {h : ℕ} (l : ℕ), 2000 * h * l = 2000 * (h * l)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.mul_assoc 2000 h l)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_367_d5f36944a49efaa9": {
   "statement": "∀ {Y : Type} {d : Y → Y → ℝ} (w w' : Y) (τ l : ℝ), (∀ (a b : ℝ), a * b ≤ τ / 2 * a ^ 2 + b ^ 2 / (2 * τ)) → l * d w w' ≤ τ / 2 * l ^ 2 + d w w' ^ 2 / (2 * τ)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact RCLike.ofReal_le_ofReal.mp (h l (d w w')))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_368_531c5a09d84284d7": {
   "statement": "∀ (β : Type) (x1 : Fintype β), let B := Real.log ↑(Fintype.card β); Real.log ↑(Fintype.card β) = B",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Real.ext_cauchy rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_369_6cdf74170ae0b610": {
   "statement": "∀ {p q : ℝ}, let ρ := 2 * (p ^ 2 + q ^ 2); ρ = 2 * (p ^ 2 + q ^ 2)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact (mul_right_inj_of_invertible 2).mpr rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_370_0a5106f8b12e65e6": {
   "statement": "∀ {p q : ℝ}, let ρ := 2 * (p ^ 2 + q ^ 2); 2 * (p ^ 2 + q ^ 2) = ρ",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact (mul_right_inj_of_invertible 2).mpr rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_371_bdb1147195ffe7a8": {
   "statement": "∀ (β : Type) (x1 : Fintype β), let B := Real.log ↑(Fintype.card β); B = Real.log ↑(Fintype.card β)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Real.ext_cauchy rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_372_c7b809bb2edbca70": {
   "statement": "∀ {p q : ℝ}, let ρ := 2 * (p ^ 2 + q ^ 2); 0 ≤ ρ",
@@ -2613,16 +2619,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_373_87a307692c0b95ca": {
   "statement": "∀ (N₁ N₂ N₃ k : ℕ), k ≥ max N₁ (max N₂ N₃) → N₁ ≤ k",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact le_of_max_le_left h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_374_cce4a66fc4f444b9": {
   "statement": "∀ {X : Type u_1} [x1 : MetricSpace X] {b : ℕ → X} {x v : X} (ε : ℝ), let R := dist x v + 1; let δ := min 1 (ε ^ 2 / (2 * (2 * R + 4))); ∀ (N₂ l k : ℕ), (∀ m ≥ N₂, ∀ n ≥ N₂, dist (b m) (b n) < δ / 2) → N₂ ≤ k → N₂ ≤ l → dist (b l) (b k) < δ / 2",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Metric.mem_ball.mp (h l h_2 k h_1))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_375_5693e41b8256116c": {
   "statement": "∀ (N₁ N₂ N₃ k : ℕ), k ≥ max N₁ (max N₂ N₃) → N₂ ≤ k",
@@ -2641,9 +2647,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_377_4b3eba1e712c4749": {
   "statement": "∀ {B : Type} [x1 : Fintype B] (N : ℕ) (κ' : Type) (u' : κ' → ℕ) (v' : κ' → B → ℕ) (μ : κ' → Type) (x : (j : κ') × μ j), (∀ (j : κ'), u' j + ∑ β, v' j β = N) → u' x.fst + ∑ β, v' x.fst β = N",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.add_right_cancel (congrFun (congrArg HAdd.hAdd (h x.fst)) N))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_378_4a65bf6504195726": {
   "statement": "∀ {h u L : ℕ}, (L + 1) * u = h → ∀ (a : Fin L), ↑a * u + 2 * u ≤ h",
@@ -2655,9 +2661,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_379_fcb3eb33e6f5967a": {
   "statement": "∀ {N K : Type} [x2 : Fintype N] [x3 : Fintype K] (w : N → K), Function.Surjective w → Fintype.card K ≤ Fintype.card N",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Fintype.card_le_of_surjective w h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_380_cb7a698ebf29acda": {
   "statement": "∀ {Inp : Type} {D D' : ℕ} (hD : D ≤ D') (fn : ℕ → Inp → Fin D), let cast : Fin D → Fin D' := fun a => ⟨↑a, lt_of_lt_of_le a.isLt hD⟩; ∀ (j : ℕ) (x : Inp), ↑(cast (fn j x)) < D",
@@ -2676,23 +2682,23 @@
  "data/a5/cross/anthropic-lib.lean::a5_382_e0a082988e31e5a9": {
   "statement": "∀ {N : ℤ × ℤ → ℝ} (q e : ℤ × ℤ) {M R : ℕ} {κ : ℝ}, N e ≤ κ → |N q - ↑M * N e| ≤ 2 * ↑R * κ → (∀ (Z c : ℤ × ℤ), N c ≤ κ → |N Z - ↑M * N c| ≤ 2 * ↑R * κ → 1 / (2 * ↑M) * N Z ^ 2 ≤ ↑M * N c ^ 2 / 2 + 4 * ↑R * κ ^ 2) → 1 / (2 * ↑M) * N q ^ 2 ≤ ↑M * N e ^ 2 / 2 + 4 * ↑R * κ ^ 2",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact RCLike.ofReal_le_ofReal.mp (h_2 q e h h_1))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_383_4dfb984bc6f8dcc0": {
   "statement": "(2 : ℝ) ≠ (0 : ℝ)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Ne.symm (NeZero.ne' 2)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_384_13a4fee262f98f9d": {
   "statement": "∀ {k : ℕ}, (0 : ℝ) < ↑k → (0 : ℝ) < √↑k",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Real.sqrt_pos_of_pos h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_385_94c8af90175413b4": {
   "statement": "∀ {cE c₀ a₀ G m n Nv : ℕ}, n ≤ c₀ * (m + 1) → Nv ≤ 3 * n + a₀ * (m + 1) + G → m + 1 + (m + n + 1 + n * (4 + 2 * (m + n))) + cE * (Nv + 2) ^ cE + 1 ≤ (8 + cE) * (3 * c₀ + a₀ + G + 2) ^ (cE + 2) * (m + 2) ^ (cE + 2)",
@@ -2725,16 +2731,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_389_846c415a23b0ef19": {
   "statement": "∀ (i : ℕ) (c : ℤ × List ℕ), ((i + 1) :: c.2).sum = i + 1 + c.2.sum",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact List.sum_cons"
  },
  "data/a5/cross/anthropic-lib.lean::a5_390_cbf927ab6c28852c": {
   "statement": "∀ (c lam sd Y : ℕ), sd ≤ (2 * lam) ^ c → (2 * lam) ^ c ≤ Y → sd ≤ Y",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.le_trans h h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_391_ebc688256ad2c22c": {
   "statement": "∀ (a : ℕ), (8 * a).size ≤ a.size + 3",
@@ -2746,23 +2752,23 @@
  "data/a5/cross/anthropic-lib.lean::a5_392_2b3a47fad71f4bdc": {
   "statement": "∀ {σ : List ℕ}, ∀ k ∈ σ.dedup, k ∈ σ",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact List.mem_dedup.mp h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_393_50e51b5dedd71b94": {
   "statement": "∀ {flat : List (List ℕ)} {σ : List ℕ}, σ ∈ flat → List.idxOf σ flat < flat.length",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact List.idxOf_lt_length_of_mem h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_394_fec2295c8686c853": {
   "statement": "∀ {E : Type} [x1 : DecidableEq E] {D : Finset E} {e : E}, e ∈ D → #D = #(D.erase e) + 1",
-  "open": "",
-  "closed": false,
+  "open": "open Finset in",
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Eq.symm (card_erase_add_one h))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_395_7bfd257485296219": {
   "statement": "∀ {e : ℕ}, ∀ x ∈ [e], x = e",
@@ -2774,9 +2780,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_396_33c9d4d41c86ef46": {
   "statement": "-2 = -1 * 2",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Int.neg_eq_neg_one_mul 2"
  },
  "data/a5/cross/anthropic-lib.lean::a5_397_d8c9244924b24603": {
   "statement": "∀ (E : ℕ), E * (E + 1) ≤ 2 * ∑ v ∈ Finset.Icc 1 E, v",
@@ -2788,9 +2794,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_398_9981403b04e1f337": {
   "statement": "∀ {s : ℝ}, 0 < s → 0 < s ^ 2",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact sq_pos_of_pos h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_399_575066d201c13883": {
   "statement": "∀ {K : ℕ}, OfNat.ofNat 1 ≤ K → Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 - OfNat.ofNat 1 / K.cast ≤ ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2",
@@ -2837,9 +2843,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_405_86f0c6c348d55f75": {
   "statement": "∀ (g lam B s T E : ℕ), 3 ≤ g → 1 ≤ g",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.one_le_of_lt h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_406_f54db59164385392": {
   "statement": "∀ {l j : ℕ}, j < l → l - (l - (j + 1) + 1) = j",
@@ -2858,16 +2864,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_408_c0909a9a3d1f205c": {
   "statement": "∀ {X s : ℕ}, 0 < X → 1 ≤ X ^ s",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.one_le_pow s X h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_409_fd71cfba5ff293b7": {
   "statement": "∀ {lam c : ℕ}, 1 ≤ c → 2 * lam ≤ (2 * lam) ^ c",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.le_pow h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_410_7b04fd77b032abb3": {
   "statement": "∀ {g : ℕ} {c : Fin g → Fin g → ℕ} {P : ℕ}, (∀ (a : Fin g), ∑ b ∈ Finset.univ.erase a, c a b ≤ P) → ∑ a, ∑ b ∈ Finset.univ.erase a, c a b ≤ g * P",
@@ -2900,23 +2906,23 @@
  "data/a5/cross/anthropic-lib.lean::a5_414_38d9391c8c40a55c": {
   "statement": "∀ {n : ℕ}, 1 ≤ n → n ≠ 0",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.ne_zero_of_lt h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_416_1196e0b429639d32": {
   "statement": "(fun x ↦ (0 : ℚ)) = (0 : ℕ → ℚ)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Eq.symm Pi.zero_def"
  },
  "data/a5/cross/anthropic-lib.lean::a5_417_a636f66702f493f4": {
   "statement": "∀ {E : ℕ} {σ : Multiset ℕ} (n : ℕ), ¬n = 0 → 1 ≤ n",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.one_le_iff_ne_zero.mpr h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_418_a1a186e1ea952569": {
   "statement": "∀ (ρ : ℝ) (l : ℕ), 1 / 2 ≤ ρ → 0 < ρ ^ l",
@@ -2935,16 +2941,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_420_a79fac46f59f3a82": {
   "statement": "∀ (d : ℕ), (2 : ℕ) ≤ d → (0 : ℝ) ≤ ↑d",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.cast_nonneg' d)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_421_5ddf45b81ad4ec11": {
   "statement": "∀ (C₀ : ℕ), (0 : ℝ) ≤ ↑((2 : ℕ) * C₀ + (15 : ℕ))",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.cast_nonneg' (2 * C₀ + 15))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_422_980606cbf6de68c7": {
   "statement": "∀ (m d : ℕ), (1 : ℕ) ≤ d → HPow.hPow (α := ℝ) (↑m) ((1 : ℝ) / ((9 : ℝ) * ↑d)) ^ ((9 : ℕ) * d) = ↑m",
@@ -2977,30 +2983,30 @@
  "data/a5/cross/anthropic-lib.lean::a5_426_803f49ab9a9904f4": {
   "statement": "∀ (e' G4 lm : ℝ), 0 ≤ e' → 0 ≤ G4 * lm → 0 ≤ e' * (G4 * lm)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Left.mul_nonneg h h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_427_31262d047d2817d6": {
   "statement": "∀ (cnt z : ℕ), (0 : ℝ) ≤ ↑(z + cnt.size).size",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.cast_nonneg' (z + cnt.size).size)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_428_3c741c80dc9f911f": {
   "statement": "∀ (c₂ : ℝ) (lam : ℕ), 0 ≤ c₂ → Real.logb 2 (2 * ↑lam) ≤ ↑lam → c₂ * Real.logb 2 (2 * ↑lam) ≤ c₂ * ↑lam",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact PosMulMono.mul_le_mul_of_nonneg_left h h_1)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_429_184e67c6fa3fd46c": {
   "statement": "∀ (ks : List ℤ) (x : ℤ), (∀ k ∈ ks, 1 ≤ k) → x ∈ ks → 1 ≤ x",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Int.le_of_sub_one_lt (h x h_1))"
  },
  "data/a5/cross/anthropic-lib.lean::a5_430_811b71ee621e1d8e": {
   "statement": "∀ {x0 : List ℕ+} {x1 : List ℤ}, List.Forall₂ (fun n k ↦ ↑↑n ≤ k) x0 x1 → (List.map (fun n ↦ ↑↑n) x0).sum ≤ x1.sum",
@@ -3012,9 +3018,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_431_8cdf371568155608": {
   "statement": "∀ {n : ℕ+}, OfNat.ofNat 0 < n.val",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact PNat.pos n)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_432_4dab8abef2fdaf18": {
   "statement": "∀ (n : ℕ+), ↑↑n - (1 : ℤ) = ↑(↑n - (1 : ℕ))",
@@ -3047,16 +3053,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_436_7064834c8df05b9a": {
   "statement": "∀ {n i : ℕ} (S : Finset (Fin n)), Membership.mem (γ := Finset (Finset (Fin n))) (Finset.powersetCard i Finset.univ) S → S.card = i",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Finset.mem_powersetCard_univ.mp h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_437_43deb7a618f04ac5": {
   "statement": "∀ {J : Type u_1} [x1 : Fintype J] [x2 : LinearOrder J] (v b : J), b ∈ Finset.univ.erase v → b ≠ v",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Finset.ne_of_mem_erase h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_438_0363a7fdd4b17d10": {
   "statement": "∀ (z : ℝ), 1 ≤ z → 0 < √z",
@@ -3069,8 +3075,9 @@
   "statement": "∀ {s : ℕ}, 8963 ^ 19 * (8 * (s + 3 + 2 ^ 15) ^ 6) ≤ 10000 ^ 19 * (s + 2 ^ 15) ^ 6",
   "open": "",
   "closed": false,
-  "timeout": false,
-  "proof": null
+  "timeout": true,
+  "proof": null,
+  "note": "maxRecDepth raised to 100000"
  },
  "data/a5/cross/anthropic-lib.lean::a5_440_656f20988b76aa24": {
   "statement": "∀ {K : ℕ}, (2 * K) ^ 3 = 8 * K ^ 3",
@@ -3082,23 +3089,23 @@
  "data/a5/cross/anthropic-lib.lean::a5_441_65af04d8a0a13149": {
   "statement": "∀ {K r : ℕ}, 0 < K → r ≤ K * r",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.le_mul_of_pos_left r h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_442_b5f957193709e9eb": {
   "statement": "∀ (s : ℕ), 4 * (s + 8) ^ 6 ≤ 2 ^ (6 * s + 20)",
   "open": "",
   "closed": false,
-  "timeout": false,
+  "timeout": true,
   "proof": null
  },
  "data/a5/cross/anthropic-lib.lean::a5_443_0e45210e915930ee": {
   "statement": "∀ (κ d : ℕ), 2 ^ (κ + d + 3) = 2 * 2 ^ (κ + d + 2)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Nat.pow_succ'"
  },
  "data/a5/cross/anthropic-lib.lean::a5_444_3160c847df7e57a9": {
   "statement": "∀ {p q b s n : ℕ}, 0 < q → p * (n.log2.log2 + 2) ≤ q * (s + b) → Real.logb 2 (↑n + 2) ^ HDiv.hDiv (α := ℝ) ↑p ↑q ≤ 2 ^ (s + b)",
@@ -3124,16 +3131,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_447_a2a2270a1a6d26fb": {
   "statement": "∀ {g : ℕ} (a b : Fin g), a ≠ b → a.val ≠ b.val",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Fin.val_ne_of_ne h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_448_ad9f038b78a818d0": {
   "statement": "∀ {B : ℕ}, (1 : ℤ) ≤ (2 : ℤ) ^ B - (1 : ℤ) → (0 : ℤ) ≤ (2 : ℤ) ^ B - (1 : ℤ)",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Int.le_of_lt h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_449_4ec376bec5d5c044": {
   "statement": "∀ (K : ℕ), 3 * K ^ 8 ≤ (3 * K ^ 8) ^ 2",
@@ -3145,16 +3152,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_450_6b2fabd354a6f774": {
   "statement": "∀ (k : ℕ), (2 ^ k).size = k + 1",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Nat.size_pow"
  },
  "data/a5/cross/anthropic-lib.lean::a5_451_30669bd0b8144596": {
   "statement": "Nat.size 2 ≤ 2",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Nat.primeCounting'_eq_zero_iff.mp rfl"
  },
  "data/a5/cross/anthropic-lib.lean::a5_452_25be2553af1c1aaa": {
   "statement": "∀ (n : ℕ), (n + 2) ^ 2 = n * n + 4 * n + 4",
@@ -3180,9 +3187,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_455_cfe0116973109bca": {
   "statement": "∀ (a : ℕ) (δ : ℝ), (0 : ℝ) < ↑a + (1 : ℝ) → (0 : ℝ) < δ → (0 : ℝ) < δ / (↑a + (1 : ℝ))",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact div_pos h_1 h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_456_27e0e67df0bdcb40": {
   "statement": "∀ {x : ℚ}, 1 ≤ x → ↑(Nat.clog 2 ⌈x⌉₊) < Real.logb 2 ↑x + 1",
@@ -3194,16 +3201,16 @@
  "data/a5/cross/anthropic-lib.lean::a5_457_ca3076f6aed58f30": {
   "statement": "∀ (k : ℕ), (3 : ℕ) ≤ k → (3 : ℚ) ≤ ↑k",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.ofNat_le_cast.mpr h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_458_d9bfeee47ba9f1f4": {
   "statement": "∀ {ε : ℚ}, (0 : ℝ) < ↑ε → (0 : ℝ) < √↑ε",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Real.sqrt_pos_of_pos h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_459_718c5caaf898beb7": {
   "statement": "∀ {x : ℝ}, 128 ≤ x → Real.logb 2 x ≤ √x - 9 / 8",
@@ -3257,9 +3264,9 @@
  "data/a5/cross/anthropic-lib.lean::a5_466_d9952edafee2aaee": {
   "statement": "∀ (g : ℕ) {a b : Fin g}, a ≠ b → min a b < max a b",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact inf_lt_sup.mpr h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_467_e93a068f47f5f759": {
   "statement": "∀ {N : ℕ}, 1 ≤ N → N ≤ N ^ 2",
@@ -3292,23 +3299,23 @@
  "data/a5/cross/anthropic-lib.lean::a5_471_3ebf743c8d63b9e2": {
   "statement": "∀ (b : ℕ), 1 ≤ 2 ^ b.bits.length",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "exact Nat.one_le_two_pow"
  },
  "data/a5/cross/anthropic-lib.lean::a5_472_ae38ddbd83b5ce1e": {
   "statement": "∀ (ℓ0 l : ℕ), l ≤ ℓ0 → l.size ≤ ℓ0.size",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.size_le_size h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_473_9ef3d3dcfe958d01": {
   "statement": "∀ {β k : ℕ} {K : ℕ} {n C₀ : ℕ}, 2 ≤ K → 1 ≤ K",
   "open": "",
-  "closed": false,
+  "closed": true,
   "timeout": false,
-  "proof": null
+  "proof": "(expose_names; exact Nat.one_le_of_lt h)"
  },
  "data/a5/cross/anthropic-lib.lean::a5_474_a201e5b7f58fc2b9": {
   "statement": "∀ {y : ℝ}, 0 < y → 0 < √√y",

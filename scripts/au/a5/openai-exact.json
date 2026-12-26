@@ -1,0 +1,534 @@
+{
+ "data/a5/cross/openai-lib.lean::a5_0_2b33e66a41f0d3e1": {
+  "statement": "0 < Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_1_85f2929d81312c08": {
+  "statement": "∀ {A : Type u_2} {B : Type u_3} (xs : List A) (f : A → List B) (b : ℕ), (∀ x ∈ xs, (f x).length ≤ b) → (List.flatMap f xs).length ≤ xs.length * b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_2_9d61f5362317dc7a": {
+  "statement": "∀ {α : Type u_1} (xs : List α) (f : α → ℕ) (B : ℕ), (∀ x ∈ xs, f x ≤ B) → (List.map f xs).sum ≤ xs.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_3_04c2afba7349d4f6": {
+  "statement": "∀ {b i B q : ℕ}, b < B → i < q → b * q + i < B * q",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_4_10895011af8d0bd8": {
+  "statement": "∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin a) (x : α), Function.update (Fin.append f g) (Fin.castAdd b i) x = Fin.append (Function.update f i x) g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_5_424e0384450a0079": {
+  "statement": "∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin b) (x : α), Function.update (Fin.append f g) (Fin.natAdd a i) x = Fin.append f (Function.update g i x)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_6_85b12766381fbb9e": {
+  "statement": "∀ (b : Bool), b.toNat ≤ 1",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Bool.toNat_le b)"
+ },
+ "data/a5/cross/openai-lib.lean::a5_7_bdd582288b86fd9d": {
+  "statement": "∀ {b i q : ℕ}, i < q → (b * q + i) / q = b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_8_85a40ac249961d83": {
+  "statement": "∀ (t : ℕ), Nat.clog 2 t ≤ t",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_9_2ac9c87168743bee": {
+  "statement": "∀ {Q : Type u_1} [x1 : Fintype Q] (start : Q), 0 < Fintype.card Q",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_10_9e284a1722967a65": {
+  "statement": "∀ {s b a j l : ℕ}, j < s → l < s → b * s + j = a * s + l → b = a ∧ j = l",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_11_0867c452945595d8": {
+  "statement": "∀ {A : Type u_2} (f : A → ℕ) (xs : List A) (T : ℕ), (∀ x ∈ xs, f x ≤ T) → (List.map f xs).sum ≤ xs.length * T",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_12_a352cba90128bbec": {
+  "statement": "∀ (s : ℕ), s.bits.length ≤ s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_13_74e4b86e80beabe6": {
+  "statement": "∀ (X : ℕ), 1 ≤ X → X ≤ X ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_14_7c8c0224791f5ab2": {
+  "statement": "∀ (n : ℕ), List.map Fin.val (List.finRange n) = List.range n",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact List.map_coe_finRange_eq_range"
+ },
+ "data/a5/cross/openai-lib.lean::a5_15_6d9e6cd12b65bf78": {
+  "statement": "∀ {A : Type u_1} {m n : ℕ} (f : Fin (m * n) → A), List.ofFn f = (List.ofFn fun i => List.ofFn fun j => f (finProdFinEquiv (i, j))).flatten",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_16_72b11302b86bd17a": {
+  "statement": "∀ (n : ℕ) (tail : List Bool), List.replicate n true ++ true :: tail = true :: (List.replicate n true ++ tail)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_17_bcc12104028b463d": {
+  "statement": "Fact (Nat.Prime 3)",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact Nat.fact_prime_three"
+ },
+ "data/a5/cross/openai-lib.lean::a5_18_6be9f90306e77af6": {
+  "statement": "∀ (p : Nat.Primes), Fact (Nat.Prime ↑p)",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact instFactPrimeValNat p)"
+ },
+ "data/a5/cross/openai-lib.lean::a5_19_e42f6527c8a498cf": {
+  "statement": "∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B) (g : B → C), Function.extend f (g ∘ f) g = g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_20_d2aa5f8741a6b06f": {
+  "statement": "∀ (records : List (List Bool)), (records.any fun x => false) = false",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_21_b6245fb468ac9593": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (f : α ↪ β) (values : α → γ) (frame : β → γ), (∀ (i : α), frame (f i) = values i) → Function.extend (⇑f) values frame = frame",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_22_db8fce88c36bbba0": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} (f : α → β) (ys : List β), (∀ y ∈ ys, ∃ x, f x = y) → ∃ xs, List.map f xs = ys",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_23_ea2124140e60b358": {
+  "statement": "∀ (i j : Fin 40), 16 ≤ ↑i → ↑j < 16 → i ≠ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_24_1baf6acbaa1a486a": {
+  "statement": "∀ {R : Type} [x1 : DecidableEq R] {i : R} {left right : Finset R}, i ∉ left ∪ right ↔ i ∉ left ∧ i ∉ right",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact Finset.notMem_union"
+ },
+ "data/a5/cross/openai-lib.lean::a5_25_509cb478bd03cba8": {
+  "statement": "∀ (m : ℕ), List.map Fin.val (List.finRange m) = List.range' 0 (List.finRange m).length",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_26_2faec93ce61c7705": {
+  "statement": "∀ (earlier : List (List Bool)) (width : ℕ), (∀ row ∈ earlier, row.length = width) → earlier.flatten.length = earlier.length * width",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_27_176c2b14e750cb72": {
+  "statement": "∀ {β : Type u_2} (xs : List β) (f : β → ℚ) (d : ℚ), (List.map (fun x => f x / d) xs).sum = (List.map f xs).sum / d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_28_b97c95d26ccefb11": {
+  "statement": "∀ (input output : List Bool), Function.update (fun (x : Fin 1) => input) 0 output = fun (x : Fin 1) => output",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact List.ofFn_inj.mp rfl"
+ },
+ "data/a5/cross/openai-lib.lean::a5_29_a155e97a000edaea": {
+  "statement": "∀ {α β γ : Type} (f : α → β) (g : β → γ), Function.Injective f → Function.extend f (g ∘ f) g = g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_30_a1ab511705370e4b": {
+  "statement": "∀ (N : ℕ), List.map Fin.val (List.finRange N) = List.range' 0 N",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_31_52399d373e8bee5d": {
+  "statement": "∀ {q Q i d : ℕ}, q < Q → i < d → q * d + i < Q * d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_32_b5879cb9db33b641": {
+  "statement": "∀ {B k stride b j : ℕ}, b < B → k ≤ stride → j < k → b * stride + j < B * stride",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_33_e9d86ce6509eb17b": {
+  "statement": "∀ {w : ℕ} (k : ℕ), Fin.ofNat (2 ^ w) k + 1 = Fin.ofNat (2 ^ w) (k + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_34_c7b88044d590fd0e": {
+  "statement": "∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) / n = h",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_35_4a80aa6f05613155": {
+  "statement": "∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) % n = ↑x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_36_7895391e8e769227": {
+  "statement": "∀ {w : ℕ} (i : ℕ), Fin.ofNat (2 ^ w) i + 1 = Fin.ofNat (2 ^ w) (i + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_37_975daf19203d395b": {
+  "statement": "∀ {D : ℕ} (j : Fin D), 1 < D → (finRotate D) j ≠ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_38_f4b8de3de05489b5": {
+  "statement": "∀ {E : Type u_1} [x1 : Field E] {n : ℕ} (p : MvPolynomial (Fin n) E), (MvPolynomial.finSuccEquiv E n) ((MvPolynomial.rename Fin.succ) p) = Polynomial.C p",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_39_f2783f635f770523": {
+  "statement": "∀ {t Z : ℕ} (a : Fin t) (j : Fin Z), ↑a * Z + ↑j < t * Z",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_40_6f36a37277182531": {
+  "statement": "∀ {α : Type u_2} (value : Option (α × List Bool)) (tail : List Bool), Option.map Prod.snd value = some tail ↔ ∃ x, value = some (x, tail)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_41_025baff90ee0b075": {
+  "statement": "∀ {D : ℕ} [x1 : NeZero D], ↑((Equiv.symm (finRotate D)) 0) = D - 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_42_e1387c9e5e574393": {
+  "statement": "∀ (e : ℕ), 2 ^ (2 + e) = 4 * 2 ^ e",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_43_e1a9733946058534": {
+  "statement": "∀ (a : ZMod 2), a ≠ 1 ↔ a = 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_44_dd3a691b0357bd15": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} {f : α → β} (inner : α → γ) (frame target : β → γ), (∀ (i : α), target (f i) = inner i) → Function.Injective f → (∀ (i : β), (¬∃ j, f j = i) → target i = frame i) → Function.extend f inner frame = target",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_45_d725db5784c499eb": {
+  "statement": "∀ {ma mb m : ℕ}, ma < m → mb < m → 3 ^ ma + 3 ^ mb < 3 ^ m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_46_5ee51d93daacbdd5": {
+  "statement": "∀ {α : Type u_1} (a b : α), Function.update (fun (x : Fin 1) => a) 0 b = fun (x : Fin 1) => b",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact List.ofFn_inj.mp rfl"
+ },
+ "data/a5/cross/openai-lib.lean::a5_47_bc38ea032222d8aa": {
+  "statement": "∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K), (∀ (x : K), x ∈ xs) → xs.Nodup → xs.length = Fintype.card K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_48_3fba75daa97e6ced": {
+  "statement": "∀ {A : Type u_6} {B : Type u_7} (xs : List A) (ys : List B), (xs.product ys).length = xs.length * ys.length",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_49_f004f579c5cbb69a": {
+  "statement": "∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K) (f : K → ℚ), (∀ (x : K), x ∈ xs) → xs.Nodup → (List.map f xs).sum = ∑ x, f x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_50_89fc3910013dd09f": {
+  "statement": "∀ {A : Type u_6} {B : Type u_7} (xs : List A) (ys : List B) (f : A × B → ℚ), (List.map f (xs.product ys)).sum = (List.map (fun x => (List.map (fun y => f (x, y)) ys).sum) xs).sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_51_e900aad57ff800ab": {
+  "statement": "∀ (K : Type u_1) [x1 : Field K] {x : K}, x = -x → (2 : K) ≠ (0 : K) → x = (0 : K)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_52_c48c298ddc0c9724": {
+  "statement": "∀ {α : Type u_1} {γ : Type u_2} (g base : α → γ), Function.extend id g base = g",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Function.extend_id g base)"
+ },
+ "data/a5/cross/openai-lib.lean::a5_53_001b532d2535f2c1": {
+  "statement": "∀ (σ : ℚ), 0 < σ → 0 < σ.num.natAbs ∧ HDiv.hDiv (α := ℝ) ↑σ.num.natAbs ↑σ.den = ↑σ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_54_354ba700170acd92": {
+  "statement": "∀ (xs : List (List Bool)) (B : ℕ), (∀ x ∈ xs, x.length ≤ B) → (List.map List.length xs).sum ≤ xs.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_55_b717f624cf87710a": {
+  "statement": "∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B → C) {d : ℕ} (a : Fin d → A) (b : Fin d → B), List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_56_88583f4811fba3a4": {
+  "statement": "∀ (d B : ℕ), (List.replicate d (List.replicate B false)).flatten = List.replicate (d * B) false",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact List.flatten_replicate_replicate"
+ },
+ "data/a5/cross/openai-lib.lean::a5_57_f08a3f9894eeb654": {
+  "statement": "∀ (t : ℕ), 2 ≤ t → Nat.clog 2 t = (t - 1).log2 + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_58_2499bffa9fbe90f8": {
+  "statement": "∀ {C : Type u_1} (encode : C → List Bool) (W : ℕ) (xs : List C), (∀ (x : C), (encode x).length = W) → (List.flatMap encode xs).length = xs.length * W",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_59_850d19ee3b966f77": {
+  "statement": "∀ {D : ℕ} {x y : Fin D}, List.replicate (↑x) true = List.replicate (↑y) true ↔ x = y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_60_2f5d073e11902cf0": {
+  "statement": "∀ (P : Prop) [x1 : Decidable P] (x y : List Bool) (M : ℕ), y.length ≤ M → x.length ≤ M → (if P then x else y).length ≤ M",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_61_949eeab6a338667b": {
+  "statement": "∀ (B : ℕ) (words : List (List Bool)), (∀ word ∈ words, word.length = B) → words.flatten.length = words.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_62_81ccc1682a72890b": {
+  "statement": "∀ (k : ℕ) (acc : List Bool), List.replicate k false ++ false :: acc = List.replicate (k + 1) false ++ acc",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_63_a8e6a705cc7b5e4e": {
+  "statement": "∀ {J : Type u_3} (xs : List J) (f : J → ℕ) (B : ℕ), (∀ (j : J), f j ≤ B) → (List.map f xs).sum ≤ xs.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_64_1e0f3d4dbb1eedcd": {
+  "statement": "∀ (query value : List Bool) (rest : List (List Bool × List Bool)), List.lookup query ((query, value) :: rest) = some value",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact List.lookup_cons_self"
+ },
+ "data/a5/cross/openai-lib.lean::a5_65_1bd8cb74fc924e9e": {
+  "statement": "∀ (query key value : List Bool) (rest : List (List Bool × List Bool)), key ≠ query → List.lookup query ((key, value) :: rest) = List.lookup query rest",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_66_c9c7db216c665690": {
+  "statement": "∀ (ranks : List ℕ) (reject : ℕ → Bool) (b : Bool), List.foldl (fun word rank => [word.headD false || reject rank]) [b] ranks = [b || ranks.any reject]",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_67_b8157ab4846d5d7c": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ≃ β) (f : α → γ) (frame : β → γ), Function.extend (⇑e) f frame = fun b => f (e.symm b)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_68_f033cc97d9432005": {
+  "statement": "∀ (n : ℕ), Nat.digits 2 n = List.map Bool.toNat n.bits",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_69_a4531abc317cd812": {
+  "statement": "∀ {R : Type} [x1 : DecidableEq R] {i : R} {left right : Finset R}, i ∉ right → i ∉ left → i ∉ left ∪ right",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_70_fa188dd5fb21d079": {
+  "statement": "∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 32 j = i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_72_3b0a267168c79dee": {
+  "statement": "∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 24 j = i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_73_d43c76e57bd1ea92": {
+  "statement": "∀ {α : Type u_1} [x1 : DecidableEq α] {a : α} {s t : Finset α}, a ∉ s → a ∉ t → a ∉ s ∪ t",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_74_31fac7ef82ec3fff": {
+  "statement": "∀ (D N : ℕ), (D ^ 2 * N ^ 2).size ≤ 2 * D.size + 2 * N.size + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_75_cdc5bb3fabb4ea60": {
+  "statement": "∀ (p μ : ℕ), 0 < μ → ∀ [x3 : Fact (Nat.Prime p)], 1 < p ^ μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "data/a5/cross/openai-lib.lean::a5_76_8a4cfcae6d2f524b": {
+  "statement": "∀ (U V X d : ℕ), U * (V * X ^ 6) ^ d = U * V ^ d * X ^ (6 * d)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ }
+}
