@@ -56,7 +56,7 @@ def report(a):
     thms = {r["theorem"] for r in rows}
     print(f"{len({r['module'] for r in rows})} modules, {len(thms)} theorems, {len(rows)} attempts, "
           f"{sum(r['ms'] for r in rows) / 1000:.0f} process-seconds")
-    kinds = ["general", "trivial", "stuck", "kernel", "timeout"]
+    kinds = ["general", "weak", "trivial", "stuck", "kernel", "timeout"]
     print(f"\n| Target | Attempts | {' | '.join(kinds)} |\n|---|---|{'---|' * len(kinds)}")
     for name, sel in [("a type", True), ("another constant", False)]:
         rs = [r for r in rows if r["isType"] == sel]

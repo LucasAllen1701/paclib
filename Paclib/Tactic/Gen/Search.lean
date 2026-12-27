@@ -52,7 +52,7 @@ swallowed is missing. -/
 def Common.share (c : Common) (ns : Array Name) : MetaM Nat := do
   let size (e : Expr) : Nat := go e.getLambdaBody
   let total ← ns.foldlM (init := 0) fun k n => return k + size (← sourceOf n "").term
-  return 100 * ns.size * size c.value / max total 1
+  return min 100 (100 * ns.size * size c.value / max total 1)
 where
   go (e : Expr) : Nat := match e with
     | .app f a => go f + go a
@@ -64,6 +64,8 @@ where
 def isCandidate (env : Environment) (n : Name) (ci : ConstantInfo) : Bool :=
   !(n.isInternal || n.hasMacroScopes || isPrivateName n || n.isInternalDetail) &&
   !Meta.isInstanceCore env n && !isClass env n && !env.isProjectionFn n &&
+  -- syntax and tactics are not mathematics
+  ci.type.getForallBody.getAppFn.constName?.all (·.getRoot != `Lean) &&
   match ci with
   | .defnInfo v => !isAuxRecursor env n && !isNoConfusion env n && !isMatcherCore env n && !v.type.getForallBody.isSort
       || v.type.getForallBody.isProp && !isAuxRecursor env n && !isNoConfusion env n && !isMatcherCore env n
@@ -84,14 +86,20 @@ structure Group where
   share : Nat
 
 def mkGroup (ns : Array Name) : MetaM (Option Group) := do
-  let some c ← bounded 20000 (commonDef ns) | return none
-  let vars ← c.numVars
+  let some c ← bounded 4000 (commonDef ns) | return none
+  -- instances count here: `[LE α]` against a relation is no gain
+  let (vars, proofs) ← lambdaTelescope c.value fun xs _ => do
+    return (xs.size, (← xs.filterM fun x => isProof x).size)
+  if proofs > 0 then return none
   return some { members := ns, common := c, vars, score := ← c.score isLogical, share := ← c.share ns }
+
+/-- Fewer variables and more in common is better. -/
+def Group.badness (g : Group) : Int := (g.vars : Int) - g.score
 
 /-- Enough in common to look for lemmas: something is shared, and the variables did not swallow most of it. -/
 def Group.promising (g : Group) : Bool := g.score ≥ 2 && g.share ≥ 50
 
-/-- Groups among definitions of one shape. -/
+/-- Groups among definitions of one shape. A group is started by the best of `maxPairs` pairs. -/
 partial def cluster (ns : Array Name) (skip : Name → Name → Bool) (maxPairs : Nat) : MetaM (Array Group) := do
   if ns.size < 2 then return #[]
   let mut best : Option Group := none
@@ -102,7 +110,7 @@ partial def cluster (ns : Array Name) (skip : Name → Name → Bool) (maxPairs 
       if skip ns[i]! ns[j]! then continue
       k := k + 1
       if let some g ← mkGroup #[ns[i]!, ns[j]!] then
-        if g.promising && best.all fun b => (g.vars : Int) - g.score < (b.vars : Int) - b.score then best := some g
+        if g.promising && best.all (g.badness < ·.badness) then best := some g
   let some g := best | return #[]
   let mut g := g
   for n in ns do
@@ -127,17 +135,19 @@ def runCommon (roots prefixes : Array Name) (out : System.FilePath) (twins : Std
   let defs := ds
   -- shapes
   let parallel {α β : Type} (xs : Array α) (f : α → MetaM β) : IO (Array β) := do
-    let tasks ← (List.range jobs).mapM fun t => IO.asTask (prio := .dedicated) do
+    let next ← IO.mkRef 0
+    let tasks ← (List.range jobs).mapM fun _ => IO.asTask (prio := .dedicated) do
       let mut res := #[]
-      let mut i := t
-      while h : i < xs.size do
+      repeat
+        let i ← next.modifyGet fun i => (i, i + 1)
+        let some x := xs[i]? | break
         try
-          let (r, _) ← ((f xs[i]).run' {} {}).toIO ctx { env }
-          res := res.push r
+          let (r, _) ← ((f x).run' {} {}).toIO ctx { env }
+          res := res.push (i, r)
         catch _ => pure ()
-        i := i + jobs
       return res
-    return (← tasks.mapM fun t => IO.ofExcept t.get).toArray.flatten
+    let all := (← tasks.mapM fun t => IO.ofExcept t.get).toArray.flatten
+    return (all.qsort fun a b => a.1 < b.1).map (·.2)
   let shapes ← parallel defs fun n => do return (n, ← bounded 20000 (shapeOf n))
   let mut buckets : Std.HashMap String (Array Name) := {}
   for (n, s?) in shapes do
@@ -147,7 +157,7 @@ def runCommon (roots prefixes : Array Name) (out : System.FilePath) (twins : Std
   let work := work.qsort fun a b => a.2.size > b.2.size || (a.2.size == b.2.size && a.1 < b.1)
   IO.eprintln s!"{ds.size} definitions, {buckets.size} shapes, {work.size} shared by two or more"
   let isTwin (a b : Name) : Bool := twins[a]? == some b || twins[b]? == some a
-  let groups ← parallel work fun (_, ns) => cluster (ns.extract 0 maxShape) isTwin 200
+  let groups ← parallel work fun (_, ns) => cluster (ns.extract 0 maxShape) isTwin 100
   let groups := groups.flatten
   IO.eprintln s!"{groups.size} groups"
   let heads := groups.foldl (init := ({} : NameSet)) fun s g => g.members.foldl (·.insert ·) s

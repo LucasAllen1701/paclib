@@ -351,8 +351,9 @@ partial def generalizeWith (n newName : Name) (targets : Array Target) (cfg : Co
     let bodyL ← useLinks links body
     let valL ← useLinks links val
     let mut ts ← exact params
+    let typesL ← if links.isEmpty then pure #[] else params.mapM fun x => do useLinks links (← inferType x)
     for t in targets do
-      let es ← findTargets t.pattern #[body, bodyL, val, valL] params
+      let es ← findTargets t.pattern (#[body, bodyL, val, valL] ++ typesL) params
       if es.isEmpty then
         throwError "no occurrence of{indentExpr t.pattern.expr}\nin {n} that uses only its parameters"
       ts := ts ++ es.map (·, t.name?)
@@ -450,6 +451,71 @@ def generalizeDecl (n newName : Name) (targets : Array Target) (cfg : Config := 
           best := r
           break
   return best
+
+/-- The constants and variables of a term with how often each occurs, instances left out. -/
+def contents (e : Expr) : MetaM (Std.HashMap Expr Nat) := do
+  let out ← IO.mkRef ({} : Std.HashMap Expr Nat)
+  let rec visit (fuel : Nat) (e : Expr) : MetaM Unit := do
+    let fuel + 1 := fuel | return
+    match e with
+    | .app .. =>
+      visit fuel e.getAppFn
+      for a in e.getAppArgs do
+        unless ← (try return (← isClass? (← inferType a)).isSome catch _ => return true) do visit fuel a
+    | .const n _ => out.modify fun m => m.alter (.const n []) fun k => some (k.getD 0 + 1)
+    | .fvar _ => out.modify fun m => m.alter e fun k => some (k.getD 0 + 1)
+    | .lam n t b bi | .forallE n t b bi =>
+      visit fuel t
+      withLocalDecl n bi t fun x => visit fuel (b.instantiate1 x)
+    | .letE _ _ v b _ => visit fuel (b.instantiate1 v)
+    | .mdata _ e | .proj _ _ e => visit fuel e
+    | _ => return
+  visit 10000 e
+  out.get
+
+/-- How much the conclusion of a hypothesis has in common with the conclusion of the theorem, in percent.
+Bound variables count as one thing, since the two bind their own. -/
+def nearness (newVars : Array Expr) (hyp concl : Expr) : MetaM Nat := do
+  let cs (e : Expr) : MetaM (Std.HashMap Expr Nat) := do
+    forallTelescope e fun _ b => do
+      let m ← contents b
+      return m.fold (init := {}) fun m k n =>
+        let k := if k.isFVar && !newVars.contains k then .const `x [] else k
+        m.alter k fun o => some (o.getD 0 + n)
+  let a ← cs hyp
+  let b ← cs concl
+  let total (m : Std.HashMap Expr Nat) := m.fold (init := 0) fun s _ n => s + n
+  let common := a.fold (init := 0) fun s k n => s + min n (b.getD k 0)
+  return 200 * common / max 1 (total a + total b)
+
+/-- For each new hypothesis that is a lemma, how near it is to the theorem; and the largest one. -/
+def Result.nearest (r : Result) : MetaM Nat :=
+  let plain : List Name := [``Eq, ``Iff, ``And, ``Or, ``Not, ``Ne, ``Exists, ``True, ``False]
+  forallTelescope r.type fun xs concl => do
+    let new ← xs.filterM fun x => return r.new.any (·.name == (← x.fvarId!.getUserName))
+    let mut out := 0
+    for x in new do
+      let t ← inferType x
+      if ← isProp t then
+        -- a law of the variables alone, such as `∀ a b, op a b = op b a`, is a plain property
+        let law ← forallTelescope t fun _ b => do
+          (← contents b).toList.allM fun (k, _) => do
+            let .const n _ := k | return true
+            if plain.contains n then return true
+            let .sort u := (← getConstInfo n).type.getForallBody | return false
+            return !u.isZero
+        unless law do out := max out (← nearness new t concl)
+    return out
+
+/-- Above this, a hypothesis counts as nearly the theorem (chosen on the 30 results of docs/generalize-sample.md). -/
+def nearLimit : Nat := 75
+
+/-- Why a general lemma is not worth stating, if a rule of SPEC §9.4 says so. -/
+def Result.weakness (r : Result) : MetaM (Option String) := do
+  if r.trivial then return some "the proof is one of the new hypotheses"
+  if r.new.any (·.kind == .step) then return some "a new hypothesis is a step of the proof"
+  if (← r.nearest) ≥ nearLimit then return some "a new hypothesis is nearly the theorem"
+  return none
 
 /-- The general declaration. -/
 def Result.decl (r : Result) : MetaM Declaration := do

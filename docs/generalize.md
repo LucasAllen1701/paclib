@@ -143,6 +143,29 @@ them during development. The clearest gain is with the real numbers: 21 of the l
 **17 of those hold with no new hypothesis for a more general type**, such as any ordered ring. For example,
 `neg_nonneg_of_neg` holds in any ring with an order that respects addition. The library has not been changed.
 
+## The second bar: with the rules
+
+The project owner's rules (2026-12-27, SPEC §9.4) are now in the tool. This bar was written on 2026-12-27 and
+committed before the runs it applies to.
+
+**Lemmas.** 24 more Mathlib files picked at random (`--sample 2 24 --limit 5`), none of them in the earlier samples.
+A result counts as `general` only if it passes the rules. The limit for "nearly the theorem" was chosen on the 30 marked
+results above, where 12 are left and 11 of those are worth stating.
+
+**Definitions.** All of Mathlib outside `Mathlib.Order`, on which the search was developed (there: 26 groups, 13
+kept). `paclib common` finds the groups and keeps those that pass the rules.
+
+| | Measure | Bar |
+|---|---|---|
+| 1 | Lemmas: attempts whose result the kernel rejects | at most 1% |
+| 2 | Lemmas: theorems with at least one `general` result | at least 30% (earlier files: 42% and 41%) |
+| 3 | Lemmas: of 30 `general` results picked at random, those worth stating (as above) | at least half |
+| 4 | Definitions: groups kept | at least 20 |
+| 5 | Definitions: of 30 kept groups picked at random (or all, if fewer), those worth stating | at least two thirds |
+
+For 5, a group is **worth stating** if its general definition is a notion a person could name, and at least one of
+the lemmas shown for it is about that notion. Claude judges both by reading, and the marks are published.
+
 ## Limits
 
 - The tool generalizes what it is told to. It does not choose the constants, and it does not merge two general

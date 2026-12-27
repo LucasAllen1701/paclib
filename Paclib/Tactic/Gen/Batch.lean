@@ -9,6 +9,7 @@ For each theorem of the modules whose names start with a prefix, and each consta
 over that constant alone. One JSON line per attempt:
 
 * `general`: the kernel accepts the general theorem, and the old one as an instance of it;
+* `weak`: it does, but a new hypothesis is a step of the proof, or nearly the theorem (SPEC §9.4);
 * `trivial`: it does, but the proof is one of the new hypotheses;
 * `stuck`: no general theorem, with the reason;
 * `kernel`: the kernel rejects it (a bug in the tool);
@@ -52,7 +53,7 @@ partial def candidates (params : Array Expr) (body : Expr) : MetaM (Array Expr) 
         -- a type with arguments (`Set α`) is taken whole
         let p := mkAppN f (args.extract 0 k)
         let isInst := (← isClass? (← inferType p)).isSome || isClass env n || Meta.isInstanceCore env n
-        unless isInst || isLogical n || p.hasLooseBVars do
+        unless isInst || ci.isTheorem || isLogical n || p.hasLooseBVars do
           if (← out.get).all (· != p) then out.modify (·.push p)
       else visit f
       for a in args do
@@ -78,6 +79,12 @@ structure Attempt where
   hyps : Nat := 0
   data : Nat := 0
   classes : Array String := #[]
+  /-- how many hypotheses are steps of the proof -/
+  steps : Nat := 0
+  /-- how near a hypothesis is to the theorem, in percent -/
+  near : Nat := 0
+  /-- how many theorems the general proof uses -/
+  uses : Nat := 0
   text : String := ""
 
 /-- Try to generalize `n` over its `i`-th candidate. -/
@@ -95,11 +102,16 @@ def attempt (n : Name) (i : Nat) (heartbeats : Nat) (print : Expr → Result →
         try r.verify catch ex =>
           if ex.isRuntime then throw ex
           return { outcome := "kernel", reason := ← ex.toMessageData.toString }
-        return { outcome := if r.trivial then "trivial" else "general"
+        let weak ← r.weakness
+        return { outcome := if r.trivial then "trivial" else if weak.isSome then "weak" else "general"
+                 reason := weak.getD ""
                  hyps := (r.new.filter (·.kind.isProof)).size
                  data := (r.new.filter fun b => b.kind == .data).size
                  classes := ← (r.new.filter (·.kind == .inst)).mapM fun b => do
                    lambdaTelescope b.orig fun _ i => return toString ((← inferType i).getAppFn.constName?.getD `none)
+                 steps := (r.new.filter (·.kind == .step)).size
+                 near := ← r.nearest
+                 uses := (← r.value.getUsedConstants.filterM fun c => return (← getConstInfo c).isTheorem).size
                  text := ← print r.type r }
   tryCatchRuntimeEx act fun ex => do
     let m ← ex.toMessageData.toString
@@ -135,7 +147,7 @@ def runBatch (roots prefixes : Array Name) (out : System.FilePath) (limit heartb
           h.putStrLn (Json.mkObj [("module", toJson (toString mods[i]!)), ("theorem", toJson (toString n)),
             ("target", toJson s), ("const", toJson c), ("isType", toJson isType), ("outcome", toJson a.outcome),
             ("reason", toJson (a.reason.take 400).toString), ("hyps", toJson a.hyps), ("data", toJson a.data),
-            ("classes", toJson a.classes), ("ms", toJson ms), ("text", toJson a.text)]).compress
+            ("steps", toJson a.steps), ("near", toJson a.near), ("uses", toJson a.uses), ("classes", toJson a.classes), ("ms", toJson ms), ("text", toJson a.text)]).compress
           h.flush
       try discard <| (act.run' {} {}).toIO coreCtx { env }
       catch ex => IO.eprintln s!"{n}: {ex}"

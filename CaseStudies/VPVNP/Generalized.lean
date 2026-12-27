@@ -1,72 +1,34 @@
 import CaseStudies.VPVNP.Anthropic
-import CaseStudies.VPVNP.OpenAI
 import Paclib.Tactic.Gen
 
 /-!
-# The two circuit definitions, generalized by the tool
+# Anthropic's two circuit definitions, covered by one
 
-Everything named `General…` or `…_gen` here is written by `generalize_decl` (docs/generalize.md). The
-type of polynomials, its operations, the variables and the constants become variables, in both
-projects' definitions of a circuit and in Anthropic's lemmas about them.
+Anthropic's proof states a circuit twice: `Statement.Computes` in the statement of the theorem, and
+`Nc.Computes`, through `Nc.IsStep`, in the proof. `generalize_decl` finds that both are cases of one definition
+(docs/generalize.md), and links them. Its rules ask for a lemma that holds for both, and it finds
+`Nc.Computes.mono` and others.
 
-* A definition gets its old form back by `rfl` (`GeneralComputes.eq_old`).
-* A lemma gets the properties its proof uses. `Computes.mono` and `Computes.join` use none, so they hold
-  for any two operations on any type. `Computes.map` asks that the map respects `+`, `*`, the variables and
-  the constants.
-
-The one definition that covers both projects is `Paclib.StraightLine`. It was written by hand, after
-reading these (`CaseStudies/VPVNP/Links.lean`).
+It does not find a common definition with OpenAI's circuits, because those are written in another way: a table
+on `Fin s` with free inputs, not a list with inputs as gates. That one is `Paclib.StraightLine`, written by hand
+(`CaseStudies/VPVNP/Links.lean`).
 -/
 
-open MvPolynomial
+namespace Paclib.VPVNP
 
-/-! ## Anthropic's -/
+generalize_decl AnthropicComputes := Nc.Computes, Statement.Computes
 
-namespace Nc
+-- both ways of writing it come back
+example {F σ : Type*} [CommSemiring F] (p : MvPolynomial σ F) (s : ℕ) :
+    Nc.Computes p s ↔ AnthropicComputes σ F s p := AnthropicComputes.computes_iff p s
 
-generalize_decl GeneralIsStep := IsStep over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
+example {R : Type*} {V : Type} [CommSemiring R] (f : MvPolynomial V R) (s : ℕ) :
+    Statement.Computes f s ↔ AnthropicComputes V R s f := AnthropicComputes.computes_iff_2 f s
 
-generalize_decl GeneralComputes := Computes over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
+-- so a lemma about one is a lemma about the other
+theorem _root_.Statement.Computes.mono {R : Type*} {V : Type} [CommSemiring R] {f : MvPolynomial V R} {s t : ℕ}
+    (h : Statement.Computes f s) (hst : s ≤ t) : Statement.Computes f t :=
+  (AnthropicComputes.computes_iff_2 f t).2 <| (AnthropicComputes.computes_iff f t).1 <|
+    Nc.Computes.mono ((AnthropicComputes.computes_iff f s).2 ((AnthropicComputes.computes_iff_2 f s).1 h)) hst
 
-generalize_decl Computes.mono_gen := Computes.mono over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
-
-generalize_decl Computes.join_gen := Computes.join over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
-
-generalize_decl Computes.map_gen := Computes.map over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
-
--- what the tool wrote, in full: `add` and `mul` are any two functions
-example {P F X : Type*} [CommSemiring F] (add mul : P → P → P) (C : F → P) (x : X → P) {p : P} {s t : ℕ}
-    (h : GeneralComputes P add mul C x p s) (hst : s ≤ t) : GeneralComputes P add mul C x p t :=
-  Computes.mono_gen P add mul C x h hst
-
-example {P F X : Type*} (add mul : P → P → P) (C : F → P) (x : X → P) {p q r : P} {s t : ℕ}
-    (hp : GeneralComputes P add mul C x p s) (hq : GeneralComputes P add mul C x q t)
-    (hr : r = add p q ∨ r = mul p q) : GeneralComputes P add mul C x r (s + t + 1) :=
-  Computes.join_gen P add mul C x hp hq hr
-
-example {P Q F K X : Type*} [CommSemiring F] [CommSemiring K] (add mul : P → P → P) (add' mul' : Q → Q → Q)
-    (C : F → P) (C' : K → Q) (x : X → P) (x' : X → Q) (f : P → Q) (φ : F →+* K)
-    (hadd : ∀ a b, f (add a b) = add' (f a) (f b)) (hmul : ∀ a b, f (mul a b) = mul' (f a) (f b))
-    (hx : ∀ i, f (x i) = x' i) (hC : ∀ a, f (C a) = C' (φ a)) {p : P} {s : ℕ}
-    (h : GeneralComputes P add mul C x p s) : GeneralComputes Q add' mul' C' x' (f p) s :=
-  Computes.map_gen P add mul Q add' mul' f hadd hmul C x x' hx C' φ hC h
-
-end Nc
-
-/-! ## OpenAI's -/
-
-namespace OAI.Computability.VPVNP.Valiant.Project
-
-generalize_decl GeneralComputes := Computes over (P := MvPolynomial _ _),
-  (add := (· + · : MvPolynomial _ _ → _ → _)), (mul := (· * · : MvPolynomial _ _ → _ → _)),
-  (sub := (· - · : MvPolynomial _ _ → _ → _)), (X := MvPolynomial.X), (C := ⇑MvPolynomial.C)
-
-example {F σ : Type*} [Field F] (s : ℕ) (p : MvPolynomial σ F) :
-    Computes s p = GeneralComputes _ (· + ·) (· * ·) (· - ·) C X s p := rfl
-
-end OAI.Computability.VPVNP.Valiant.Project
+end Paclib.VPVNP

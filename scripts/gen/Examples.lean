@@ -51,15 +51,49 @@ example {R : Type*} [CommSemiring R] {a b c : R} : a * c + b * c = c * (a + b) :
 
 def double (n : ℕ) : ℕ := n + n
 
-generalize_decl diagonal := double over (op := (· + · : ℕ → ℕ → ℕ))
+generalize_decl (keep) diagonal := double over (op := (· + · : ℕ → ℕ → ℕ))
 
 example (op : ℕ → ℕ → ℕ) (n : ℕ) : diagonal op n = op n n := rfl
 example (n : ℕ) : double n = diagonal (· + ·) n := diagonal.eq_old n
 
--- SPEC §9.2's lead example: `Monotone` with its two orders as variables is `Preserves`
-generalize_decl Preserves := Monotone over LE.le
+/-! ## Several definitions: the one that covers them, with a link to each -/
 
-example {α β : Type*} [Preorder α] [Preorder β] (f : α → β) : StrictMono f ↔ Preserves (· < ·) (· < ·) f :=
-  Iff.rfl
+-- SPEC §9.2's lead example
+generalize_decl Preserves := Monotone, StrictMono, Antitone
+
+example {α β : Type*} (r : α → α → Prop) (s : β → β → Prop) (f : α → β) :
+    Preserves α r β s f = ∀ ⦃a b : α⦄, r a b → s (f a) (f b) := rfl
+
+example {α β : Type*} [Preorder α] [Preorder β] (f : α → β) : Monotone f ↔ Preserves α (· ≤ ·) β (· ≤ ·) f :=
+  Preserves.monotone_iff f
+
+example {α β : Type*} [Preorder α] [Preorder β] (f : α → β) : Antitone f ↔ Preserves α (· ≤ ·) β (· ≥ ·) f :=
+  Preserves.antitone_iff f
+
+generalize_decl Preserves.comp := Monotone.comp over LE.le
+
+example {α β γ : Type*} (r : α → α → Prop) (s : β → β → Prop) (t : γ → γ → Prop) {g : β → γ} {f : α → β}
+    (hg : Preserves β s γ t g) (hf : Preserves α r β s f) : Preserves α r γ t (g ∘ f) :=
+  Preserves.comp r s t hg hf
+
+-- two structures
+generalize_decl PullsBack := Continuous, Measurable
+
+example {X Y : Type*} (o : Set Y → Prop) (o' : Set X → Prop) (f : X → Y) :
+    PullsBack Y o X o' f = ∀ s, o s → o' (f ⁻¹' s) := rfl
+
+/-! ## The rules of SPEC §9.4 -/
+
+/-- error: not kept: no useful lemma was found that holds for all of them. -/
+#guard_msgs (error, substring := true) in
+generalize_decl Nothing := Function.Injective, Function.Surjective
+
+/-- error: not kept: it covers one definition; -/
+#guard_msgs (error, substring := true) in
+generalize_decl diagonal' := double over (op := (· + · : ℕ → ℕ → ℕ))
+
+/-- error: not kept: a new hypothesis is nearly the theorem. -/
+#guard_msgs (error, substring := true) in
+generalize_decl isLUB_image_gen := OrderIso.isLUB_image' over IsLUB
 
 end Paclib.GenExamples
