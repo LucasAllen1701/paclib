@@ -393,12 +393,12 @@ A lemma about definitions that only one project has is not covered by this. For 
 **Names** (2026-12-27; the owner left the choice to Claude, and either may change a name later)
 
 - **A lemma has the name that the naming tool gives it, unless there is a clear reason against it.** That name is the first suggestion that is not taken and has at most 40 characters after the namespace. In Mathlib, 96% of names are that short. The namespace is still chosen by hand.
-- **The reasons are:** the name is too long, it reads as a different or a false statement, it says too little (`le`, `eq_zero`), or it goes against Mathlib's own habit. [naming](docs/naming.md) has the list, with examples.
+- **The reasons are:** the name is too long, it reads as a different or a false statement, it says too little (`pos`, `exists_and`), or it goes against Mathlib's own habit. [naming](docs/naming.md) has the list, with examples.
 - **Definitions are named by hand.** The tool only reads statements.
 - **Steps** follow §6.3.
 - Each pull request lists the lemmas that do not have the tool's name, with the reason for each, and the new definitions. The review check finds them (§9.6).
 - Until paclib is published, a lemma that is renamed does not keep its old name. Every use changes with it.
-- First use (2026-12-27): 167 of the 367 lemmas were renamed, at 329 places. 112 keep a name that is not the tool's.
+- First use (2026-12-27): 167 of the 367 lemmas were renamed, at 329 places. 110 have a name that is not the tool's.
 
 **To settle before publishing**
 

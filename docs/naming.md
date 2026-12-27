@@ -84,12 +84,12 @@ and the H-formalizer use them, so they always agree:
 
 ### When a lemma does not get the tool's name
 
-On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 112 of them kept or got another name, for these reasons:
+On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 110 of them kept or got another name, for these reasons:
 
 | Reason | Lemmas |
 |---|---|
 | The name reads as a different statement, or a false one | 39 |
-| It says too little (`le`, `eq_zero`) | 29 |
+| It says too little (`pos`, `exists_and`) | 28 |
 | It reads something Lean inserted, such as a coercion (`subtype_mem`, `ofLp`, `ofNat`) | 9 |
 | Its words are in another order than Mathlib's (`sum_one_map`, `dotProduct_star`) | 7 |
 | It stops before the bound, which is the point of the lemma | 7 |
@@ -97,7 +97,7 @@ On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 112 of them kept
 | It leaves out that the statement is an `↔` | 5 |
 | It says `_def`, and the statement is not a definition | 4 |
 | It says `inf` or `sup` for `min` or `max` | 3 |
-| Every suggestion is taken, or there is none | 2 |
+| It has no suggestion that is short enough and not taken | 1 |
 
 Four of these could be mended in the tool: the coercions, `iff`, `_def`, and `min` and `max`. That has not been done.
 
