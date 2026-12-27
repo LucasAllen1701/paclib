@@ -65,7 +65,7 @@ Other terms:
 ## 4. Goals
 
 1. **G1. Readable proofs.** Put Lean proofs into H-form.
-2. **G2. State each fact once.** Where a statement appears more than once, up to relabeling variables, factor it out as one lemma, with the shortest of the proofs found.
+2. **G2. State each fact once.** Where a statement appears more than once, up to relabeling variables, factor it out as one lemma, with a proof in H-form (§9.1).
 3. **G3. Find patterns and constructions** in proofs that are already in H-form, once abstractions work.
 4. **G4. Correct by construction.** Every output is checked by Lean, and every original theorem keeps its name and its exact statement.
 5. **G5. Publish paclib** as a Lean 4 library that other projects can import.
@@ -73,7 +73,7 @@ Other terms:
 
 **What is not a goal**
 
-- **Shorter code.** A file may get longer. A proof that is flat and clear is a success even if it takes more characters.
+- **Shorter code.** A file may get longer, and H-form comes before a shorter proof (§9.1). A proof that is flat and clear is a success even if it takes more characters.
 - **Picking out only impressive lemmas** (§2).
 - **Competing with existing libraries or theorem provers.**
 - **Changing Mathlib.** We read Mathlib. We don't open pull requests against it.
@@ -207,15 +207,15 @@ It judges a theorem by the first `by` block of its proof. A proof that is a term
 
 ### 7.1 What it does
 
-Set by the project owner on 2026-12-24:
+Set by the project owner on 2026-12-24, and changed on 2026-12-27 to put H-form before length:
 
-Determine whether two statements are equal up to relabeling variables. If they are the same, factor them out, and take the shortest proof.
+Determine whether two statements are equal up to relabeling variables. If they are the same, factor them out, and take a proof in H-form.
 
 In practice:
 
 1. Take every theorem in a file, and every step of its H-form proofs as a closed statement (§3).
 2. Group the statements that are the same up to relabeling variables.
-3. Turn each group into one lemma, with the shortest proof in the group (or the next shortest, if that one does not compile). If one of the statements is already a theorem, use that theorem.
+3. Turn each group into one lemma, with a proof from the group that is in H-form, the shortest if there are several (or the next one, if that one does not compile). If one of the statements is already a theorem, use that theorem. The scripts still choose by length alone. In a file that is in H-form this rarely matters, because the proof of a step has no steps of its own.
 4. Replace each place in the group with a use of the lemma.
 5. Check the file (§10.1).
 
@@ -354,12 +354,13 @@ A lemma about definitions that only one project has is not covered by this. For 
 
 - The dependency graph sets the limits. The lemma comes after everything its statement and proof use, and before everything that uses it.
 - Often several places fit. Pick the earliest, which is usually next to the last definition its statement mentions.
-- The proof is the shortest one that fits there. The shortest proof overall may need a later file, or may depend on a theorem that uses the lemma.
+- The proof must fit there too: it may not need a later file, or depend on a theorem that uses the lemma.
 
-**Proofs are in H-form** (2026-12-27)
+**H-form comes before a shorter proof** (settled with the project owner, 2026-12-27)
 
 - Every proof that goes into paclib is in H-form (§6), and CI checks it. A proof that is one term or one tactic has no steps, so it is in H-form as it is and needs no `show`.
-- For a longer proof this can disagree with the rule above, because stating the steps makes it longer. That happened for 19 of the 61 proofs changed on 2026-12-27, even without counting the `show`. Until the owner settles it, such a proof is in H-form and as short as H-form allows **(open)**.
+- The reason is what the steps are for. When the `have` statements of different theorems antiunify, even across files, they are abstracted out into theorems of their own (§7). A shorter proof that hides its steps gives the antiunifier nothing to find.
+- Length only decides between proofs that are both in H-form.
 
 **What Mathlib already proves: the exact? rule** (settled with the project owner, 2026-12-25, [docs/exact-rule.md](docs/exact-rule.md))
 
@@ -531,7 +532,7 @@ The text above contains a best guess for each of these. They are for the owner t
 4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§8.3). When reorganizing files (M5) comes back, if it does, is still open.
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
-7. **H-form or the shortest proof?** When stating the steps makes a proof longer, which rule of §9.1 wins? H-form does for now.
+7. ~~H-form or the shortest proof?~~ **Settled** on 2026-12-27: H-form (§9.1).
 
 ---
 
