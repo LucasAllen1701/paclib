@@ -93,8 +93,8 @@ The other half of Kleene's theorem (CSLib's `iff_regex`) is left for later.
 | `Finset.tendsto_card_atTop` | `Filter.tendsto_card_atTop_atTop` |
 
 All but the first are from formal-conjectures. Eight of the lemmas in paclib timed out, which counts as not proved: `PFunctor.ext`, `Real.sigmoid_sub_log`,
-`MvPolynomial.eval_uniqueAlgEquiv`, `PowerSeries.coeff_subst_eq_sum_range`, `Multipliable.tendsto_tprod_one`, `Summable.tendsto_tsum_zero` and
-`summable_div_pow` (which is an older lemma of paclib in general form).
+`MvPolynomial.eval_uniqueAlgEquiv`, `PowerSeries.coeff_subst_eq_sum_range`, `Multipliable.tendsto_tprod_one`, `Summable.tendsto_tsum_zero`,
+`SimpleGraph.Walk.IsPath.eq_of_mem_edges` and `summable_div_pow` (which is an older lemma of paclib in general form).
 
 **Cases of one Mathlib theorem**, or the same by definition.
 
