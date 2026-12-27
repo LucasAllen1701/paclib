@@ -25,9 +25,14 @@ theorem Function.ne_of_not_exists_eq {α β : Type*} {f : α → β} {b : β} (h
 theorem Function.extend_eq {α β γ : Type*} {f : α → β} {g : α → γ} {e t : β → γ} (h : ∀ a, t (f a) = g a)
     (h' : ∀ b, (¬∃ a, f a = b) → t b = e b) : Function.extend f g e = t := by
   classical
+  have h_extend_of_exists (b : β) (hb : ∃ a, f a = b) : Function.extend f g e b = t b := by
+    rw [Function.extend_def, dite_eq_left hb, ← h, hb.choose_spec]
+  have h_extend_of_not_exists (b : β) (hb : ¬∃ a, f a = b) : Function.extend f g e b = t b := by
+    rw [Function.extend_apply' _ _ _ hb, h' b hb]
+  show Function.extend f g e = t
   ext b
   by_cases hb : ∃ a, f a = b
-  · rw [Function.extend_def, dite_eq_left hb, ← h, hb.choose_spec]
-  · rw [Function.extend_apply' _ _ _ hb, h' b hb]
+  · exact h_extend_of_exists b hb
+  · exact h_extend_of_not_exists b hb
 
 end Paclib

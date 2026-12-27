@@ -21,9 +21,16 @@ namespace Paclib
 /-- (CSLib: `mem_sum_matches'`) -/
 theorem RegularExpression.mem_matches'_sum_iff {α : Type*} (rs : List (RegularExpression α)) (x : List α) :
     x ∈ rs.sum.matches' ↔ ∃ r ∈ rs, x ∈ r.matches' := by
+  have h_mem_matches'_sum_nil_iff : x ∈ ([] : List (RegularExpression α)).sum.matches' ↔
+      ∃ r ∈ ([] : List (RegularExpression α)), x ∈ r.matches' := by
+    simp
+  have h_mem_matches'_sum_cons_iff (s : RegularExpression α) (rs : List (RegularExpression α))
+      (ih : x ∈ rs.sum.matches' ↔ ∃ r ∈ rs, x ∈ r.matches') : x ∈ (s :: rs).sum.matches' ↔ ∃ r ∈ s :: rs, x ∈ r.matches' := by
+    simp [Language.mem_add, ih]
+  show x ∈ rs.sum.matches' ↔ ∃ r ∈ rs, x ∈ r.matches'
   induction rs with
-  | nil => simp
-  | cons _ _ ih => simp [Language.mem_add, ih]
+  | nil => exact h_mem_matches'_sum_nil_iff
+  | cons s rs ih => exact h_mem_matches'_sum_cons_iff s rs ih
 
 /-- A finite union of languages of regular expressions is the language of one. (CSLib: `iSup_matches'`) -/
 theorem RegularExpression.exists_iSup_iSup_const_eq_matches' {α ι : Type*} {s : Set ι} (hs : s.Finite) {l : ι → Language α}

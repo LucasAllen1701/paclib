@@ -36,10 +36,13 @@ theorem SimpleGraph.Colorable.card_le_indepNum_mul {V : Type*} [Finite V] {G : S
 /-- (formal-conjectures: `card_div_indepNum_le_chromaticNumber`) -/
 theorem SimpleGraph.card_div_indepNum_le_chromaticNumber {V : Type*} (G : SimpleGraph V) :
     ⌈(Nat.card V / G.indepNum : ℚ≥0)⌉₊ ≤ G.chromaticNumber := by
+  have h_of_infinite [Infinite V] : ⌈(Nat.card V / G.indepNum : ℚ≥0)⌉₊ ≤ G.chromaticNumber := by
+    simp
+  show ⌈(Nat.card V / G.indepNum : ℚ≥0)⌉₊ ≤ G.chromaticNumber
   rcases finite_or_infinite V with _ | _
   · exact SimpleGraph.le_chromaticNumber_iff_colorable.2 fun n h => Nat.ceil_le.2
       (div_le_of_le_mul₀ (by simp) (by simp) (by exact_mod_cast (SimpleGraph.Colorable.card_le_indepNum_mul h).trans_eq (mul_comm _ _)))
-  · simp
+  · exact h_of_infinite
 
 /-- (formal-conjectures: `colorable_iff_induce_eq_bot`) -/
 theorem SimpleGraph.colorable_iff_exists_induce_eq_bot {V : Type*} {G : SimpleGraph V} {n : ℕ} :
@@ -74,6 +77,11 @@ theorem SimpleGraph.colorable_add_one_of_degree_le {V : Type*} [Fintype V] {G : 
       Function.update c v i v ≠ Function.update c v i w := by
     rw [Function.update_self, Function.update_of_ne hvw.ne']
     exact (hi w hvw).symm
+  have h_update_of_ne {c : V → Fin (d + 1)} {v : V} {i : Fin (d + 1)} {s : Finset V}
+      (hc : ∀ a ∈ s, ∀ b ∈ s, G.Adj a b → c a ≠ c b) {a b : V} (ha : a ∈ insert v s) (hb : b ∈ insert v s) (hab : G.Adj a b)
+      (hav : a ≠ v) (hbv : b ≠ v) : Function.update c v i a ≠ Function.update c v i b := by
+    simpa only [Function.update_of_ne hav, Function.update_of_ne hbv] using
+      hc a (Finset.mem_of_mem_insert_of_ne ha hav) b (Finset.mem_of_mem_insert_of_ne hb hbv) hab
   have h_update {c : V → Fin (d + 1)} {v : V} {i : Fin (d + 1)} {s : Finset V} (hc : ∀ a ∈ s, ∀ b ∈ s, G.Adj a b → c a ≠ c b)
       (hi : ∀ w, G.Adj v w → c w ≠ i) (a : V) (ha : a ∈ insert v s) (b : V) (hb : b ∈ insert v s) (hab : G.Adj a b) :
       Function.update c v i a ≠ Function.update c v i b := by
@@ -81,8 +89,7 @@ theorem SimpleGraph.colorable_add_one_of_degree_le {V : Type*} [Fintype V] {G : 
     · exact absurd rfl hab.ne
     · exact h_update_self hi hab
     · exact (h_update_self hi hab.symm).symm
-    · simpa only [Function.update_of_ne hav, Function.update_of_ne hbv] using
-        hc a (Finset.mem_of_mem_insert_of_ne ha hav) b (Finset.mem_of_mem_insert_of_ne hb hbv) hab
+    · exact h_update_of_ne hc ha hb hab hav hbv
   have h_exists (s : Finset V) : ∃ c : V → Fin (d + 1), ∀ v ∈ s, ∀ w ∈ s, G.Adj v w → c v ≠ c w := by
     induction s using Finset.induction_on with
     | empty => exact ⟨0, by simp⟩

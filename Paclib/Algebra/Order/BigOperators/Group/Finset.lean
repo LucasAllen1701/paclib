@@ -37,9 +37,11 @@ theorem one_sub_sum_le_prod_one_sub {ι R : Type*} [CommRing R] [LinearOrder R] 
       (hs : 0 ≤ ∑ i ∈ s, f i) : 1 - ∑ i ∈ cons a s ha, f i ≤ ∏ i ∈ cons a s ha, (1 - f i) := by
     rw [sum_cons, prod_cons]
     linarith [mul_le_mul_of_nonneg_left ih (sub_nonneg.2 h1), mul_nonneg h0 hs]
+  have h_one_sub_sum_empty_le : 1 - ∑ i ∈ (∅ : Finset ι), f i ≤ ∏ i ∈ (∅ : Finset ι), (1 - f i) := by
+    simp
   show 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)
   induction s using Finset.cons_induction with
-  | empty => simp
+  | empty => exact h_one_sub_sum_empty_le
   | cons a s ha ih =>
     exact cons_le a s ha (ih (fun i hi => h0 i (mem_cons_of_mem hi)) fun i hi => h1 i (mem_cons_of_mem hi))
       (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))

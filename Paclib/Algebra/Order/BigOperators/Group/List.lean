@@ -36,8 +36,14 @@ theorem List.sum_map_le_mul_sum_map {ι R : Type*} [Semiring R] [PartialOrder R]
 theorem List.sum_map_le_sum {α M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]
     {f : α → M} {l : List α} {l' : List M}
     (h : List.Forall₂ (fun a b => f a ≤ b) l l') : (l.map f).sum ≤ l'.sum := by
+  have h_sum_map_nil_le : (([] : List α).map f).sum ≤ ([] : List M).sum := by
+    simp
+  have h_sum_map_cons_le_sum_cons {a : α} {b : M} {l : List α} {l' : List M} (h : f a ≤ b) (ih : (l.map f).sum ≤ l'.sum) :
+      ((a :: l).map f).sum ≤ (b :: l').sum := by
+    simpa using add_le_add h ih
+  show (l.map f).sum ≤ l'.sum
   induction h with
-  | nil => simp
-  | cons h _ ih => simpa using add_le_add h ih
+  | nil => exact h_sum_map_nil_le
+  | cons h _ ih => exact h_sum_map_cons_le_sum_cons h ih
 
 end Paclib

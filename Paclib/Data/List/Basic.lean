@@ -38,9 +38,13 @@ theorem List.lookup_cons_prodMk_of_ne {α β : Type*} [BEq α] [LawfulBEq α] {k
 /-- (A5: 2 statements, found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
 theorem List.replicate_append_cons {α : Type*} (n : ℕ) (a : α) (l : List α) :
     List.replicate n a ++ a :: l = a :: (List.replicate n a ++ l) := by
+  have h_replicate_add_one_append_cons (n : ℕ) (ih : List.replicate n a ++ a :: l = a :: (List.replicate n a ++ l)) :
+      List.replicate (n + 1) a ++ a :: l = a :: (List.replicate (n + 1) a ++ l) := by
+    simp [List.replicate_succ, ih]
+  show List.replicate n a ++ a :: l = a :: (List.replicate n a ++ l)
   induction n with
   | zero => rfl
-  | succ n ih => simp [List.replicate_succ, ih]
+  | succ n ih => exact h_replicate_add_one_append_cons n ih
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem List.take_append_append_of_length_eq {α : Type*} {n : ℕ} {l₁ : List α} (h : l₁.length = n) (l₂ l₃ : List α) :
@@ -50,8 +54,12 @@ theorem List.take_append_append_of_length_eq {α : Type*} {n : ℕ} {l₁ : List
 /-- (A5: found 2 times in OpenAI SAT) -/
 theorem List.foldl_headD_or {α : Type*} (l : List α) (p : α → Bool) (b : Bool) :
     l.foldl (fun w a => [w.headD false || p a]) [b] = [b || l.any p] := by
+  have h_foldl_headD_or_nil (b : Bool) :
+      ([] : List α).foldl (fun w a => [w.headD false || p a]) [b] = [b || ([] : List α).any p] := by
+    simp
+  show l.foldl (fun w a => [w.headD false || p a]) [b] = [b || l.any p]
   induction l generalizing b with
-  | nil => simp
+  | nil => exact h_foldl_headD_or_nil b
   | cons a l ih => exact (ih (b || p a)).trans (by rw [List.any_cons, Bool.or_assoc])
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/

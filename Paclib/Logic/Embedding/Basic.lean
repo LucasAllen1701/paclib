@@ -29,12 +29,24 @@ theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : 
 theorem exists_trans_eq_trans_inl {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
   have h_extend_inl_inr := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
   have h_extend_inl_inr_eq_inr := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
+  have h_eq_of_exists_of_exists (k l : κ)
+      (h : extend v (fun k => Sum.inl (u k)) Sum.inr (v k) = extend v (fun k => Sum.inl (u k)) Sum.inr (v l)) : v k = v l := by
+    simpa [h_extend_inl_inr] using h
+  have h_eq_of_exists_of_not (k : κ) (b : μ) (hb : ¬∃ k, v k = b)
+      (h : extend v (fun k => Sum.inl (u k)) Sum.inr (v k) = extend v (fun k => Sum.inl (u k)) Sum.inr b) : v k = b := by
+    simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr b hb] at h
+  have h_eq_of_not_of_exists (a : μ) (ha : ¬∃ k, v k = a) (l : κ)
+      (h : extend v (fun k => Sum.inl (u k)) Sum.inr a = extend v (fun k => Sum.inl (u k)) Sum.inr (v l)) : a = v l := by
+    simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr a ha] at h
+  have h_eq_of_not_of_not (a b : μ) (ha : ¬∃ k, v k = a) (hb : ¬∃ k, v k = b)
+      (h : extend v (fun k => Sum.inl (u k)) Sum.inr a = extend v (fun k => Sum.inl (u k)) Sum.inr b) : a = b := by
+    simpa [h_extend_inl_inr_eq_inr a ha, h_extend_inl_inr_eq_inr b hb] using h
   show ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans Embedding.inl
   refine ⟨⟨extend v (fun k => .inl (u k)) .inr, fun a b => ?_⟩, Embedding.ext h_extend_inl_inr⟩
   rcases em (∃ k, v k = a) with ⟨k, rfl⟩ | ha <;> rcases em (∃ k, v k = b) with ⟨l, rfl⟩ | hb
-  · simp [h_extend_inl_inr]
-  · simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr b hb]
-  · simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr a ha]
-  · simp [h_extend_inl_inr_eq_inr a ha, h_extend_inl_inr_eq_inr b hb]
+  · exact h_eq_of_exists_of_exists k l
+  · exact h_eq_of_exists_of_not k b hb
+  · exact h_eq_of_not_of_exists a ha l
+  · exact h_eq_of_not_of_not a b ha hb
 
 end Paclib

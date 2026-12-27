@@ -53,14 +53,20 @@ namespace IsDerivation
 /-- A property that every inference preserves holds for all entries. (crypto-notes) -/
 theorem induction_on (h : IsDerivation R l) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) :
     ∀ a ∈ l, P a := by
+  have h_of_mem_nil : ∀ a ∈ ([] : List α), P a := by
+    simp
+  show ∀ a ∈ l, P a
   induction h with
-  | nil => simp
+  | nil => exact h_of_mem_nil
   | cons _ hr hs ih => exact List.forall_mem_cons.2 ⟨step _ _ hr fun p hp => ih p (hs hp), ih⟩
 
 /-- (crypto-notes) -/
 theorem exists_premises (h : IsDerivation R l) : ∀ a ∈ l, ∃ ps, R ps a ∧ ps ⊆ l := by
+  have h_exists_of_mem_nil : ∀ a ∈ ([] : List α), ∃ ps, R ps a ∧ ps ⊆ [] := by
+    simp
+  show ∀ a ∈ l, ∃ ps, R ps a ∧ ps ⊆ l
   induction h with
-  | nil => simp
+  | nil => exact h_exists_of_mem_nil
   | cons _ hr hs ih =>
     exact List.forall_mem_cons.2 ⟨⟨_, hr, List.subset_cons_of_subset _ hs⟩,
       fun a ha => (ih a ha).imp fun _ h => ⟨h.1, List.subset_cons_of_subset _ h.2⟩⟩
@@ -113,6 +119,15 @@ end IsDerivation
 /-- A table is a derivation when each value is inferred from values with smaller numbers. -/
 theorem isDerivation_reverse_ofFn_iff {s : ℕ} {v : Fin s → α} :
     IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
+  have h_exists_lt_castSucc_iff {s : ℕ} (v : Fin (s + 1) → α) (i : Fin s) (p : α) :
+      (∃ j < i, v j.castSucc = p) ↔ ∃ j < i.castSucc, v j = p := by
+    simp only [Fin.exists_fin_succ', Fin.castSucc_lt_castSucc_iff, (Fin.castSucc_lt_last i).not_gt, false_and, or_false]
+  have h_mem_reverse_ofFn_iff {s : ℕ} (v : Fin (s + 1) → α) (p : α) :
+      p ∈ (List.ofFn fun i => v i.castSucc).reverse ↔ ∃ j < Fin.last s, v j = p := by
+    simp [Fin.exists_fin_succ', Fin.castSucc_lt_last]
+  have h_isDerivation_reverse_ofFn_zero (v : Fin 0 → α) :
+      IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
+    simpa using IsDerivation.nil
   have h_isDerivation_reverse_ofFn_iff (s : ℕ) (ih : ∀ {v : Fin s → α}, IsDerivation R (List.ofFn v).reverse ↔
       ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p) (v : Fin (s + 1) → α) :
       IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
@@ -120,12 +135,11 @@ theorem isDerivation_reverse_ofFn_iff {s : ℕ} {v : Fin s → α} :
       isDerivation_cons, ih, Fin.forall_fin_succ']
     refine and_congr (forall_congr' fun i => exists_congr fun ps => and_congr .rfl <|
       forall₂_congr fun p _ => ?_) (exists_congr fun ps => and_congr .rfl <| forall₂_congr fun p _ => ?_)
-    · simp only [Fin.exists_fin_succ', Fin.castSucc_lt_castSucc_iff, (Fin.castSucc_lt_last i).not_gt, false_and,
-        or_false]
-    · simp [Fin.exists_fin_succ', Fin.castSucc_lt_last]
+    · exact h_exists_lt_castSucc_iff v i p
+    · exact h_mem_reverse_ofFn_iff v p
   show IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p
   induction s with
-  | zero => simpa using IsDerivation.nil
+  | zero => exact h_isDerivation_reverse_ofFn_zero v
   | succ s ih => exact h_isDerivation_reverse_ofFn_iff s ih v
 
 /-- Every derivation of length `s` is a table of `s` values. -/

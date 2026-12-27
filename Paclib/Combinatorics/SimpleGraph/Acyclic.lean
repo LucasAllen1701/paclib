@@ -28,9 +28,11 @@ theorem SimpleGraph.Walk.IsPath.eq_of_mem_edges {V : Type*} {G : SimpleGraph V} 
       (hy : s(u, y) ∈ (SimpleGraph.Walk.cons h q).edges) : y = c :=
     Sym2.congr_right.1 ((List.mem_cons.1 hy).resolve_right fun h' =>
       ((SimpleGraph.Walk.cons_isPath_iff h q).1 hp).2 (q.fst_mem_support_of_mem_edges h'))
+  have h_of_mem_edges_nil (hw : s(u, w) ∈ (SimpleGraph.Walk.nil : G.Walk u u).edges) : w = x := by
+    simp at hw
   show w = x
   cases p with
-  | nil => simp at hw
+  | nil => exact h_of_mem_edges_nil hw
   | cons h q => exact (h_eq hp hw).trans (h_eq hp hx).symm
 
 /-- Any two vertices of a walk are joined by a path inside the walk. (formal-conjectures: `exists_subpath_between`, there for a

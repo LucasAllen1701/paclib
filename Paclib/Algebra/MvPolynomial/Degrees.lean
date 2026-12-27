@@ -44,9 +44,12 @@ theorem MvPolynomial.totalDegree_le_sum_univ_degreeOf [Fintype σ] (p : MvPolyno
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_X_le`) -/
 theorem MvPolynomial.degreeOf_X_le [DecidableEq σ] (i j : σ) : degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0 := by
+  have h_of_subsingleton [Subsingleton R] : degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0 := by
+    simp [Subsingleton.elim (X j : MvPolynomial σ R) 0]
+  show degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0
   rcases subsingleton_or_nontrivial R with _ | _
-  · simp [Subsingleton.elim (X j : MvPolynomial σ R) 0]
-  · rw [degreeOf_X]
+  · exact h_of_subsingleton
+  · exact (degreeOf_X i j).le
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_smul_le`) -/
 theorem MvPolynomial.degreeOf_smul_le (i : σ) (a : R) (p : MvPolynomial σ R) : degreeOf i (a • p) ≤ degreeOf i p :=

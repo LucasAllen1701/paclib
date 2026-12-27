@@ -51,9 +51,11 @@ theorem Real.natCast_le_logb_two_natCast_mul_natCast {K k m e : ℕ} (hK : 2 ≤
 /-- (A5: found 4 times in Anthropic ETH) -/
 theorem Real.logb_two_two_mul_natCast_le (n : ℕ) : Real.logb 2 (2 * n) ≤ n := by
   have h_two_mul_natCast_le : (2 : ℝ) * n ≤ 2 ^ n := by exact_mod_cast Nat.two_mul_le_two_pow n
+  have h_logb_two_two_mul_zero_le : Real.logb 2 (2 * (0 : ℕ)) ≤ (0 : ℕ) := by
+    simp
   show Real.logb 2 (2 * n) ≤ n
   rcases n.eq_zero_or_pos with rfl | hn
-  · simp
+  · exact h_logb_two_two_mul_zero_le
   · exact (Real.logb_le_logb_of_le one_lt_two (by positivity) h_two_mul_natCast_le).trans_eq (Real.logb_self_pow one_lt_two n)
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
@@ -87,9 +89,12 @@ theorem Real.natCast_clog_two_ceil_lt {x : ℝ} (hx : 1 ≤ x) : (Nat.clog 2 ⌈
     Nat.lt_ceil.1 ((Nat.lt_clog_iff_pow_lt one_lt_two).1 (Nat.sub_one_lt h.ne'))
   have h3 : 0 < Nat.clog 2 ⌈x⌉₊ → ((Nat.clog 2 ⌈x⌉₊ - 1 : ℕ) : ℝ) < Real.logb 2 x := fun h =>
     (Real.logb_self_pow one_lt_two _).symm.trans_lt (Real.logb_lt_logb one_lt_two (by positivity) (by exact_mod_cast h2 h))
+  have h_natCast_clog_lt_of_eq_zero (h : Nat.clog 2 ⌈x⌉₊ = 0) : (Nat.clog 2 ⌈x⌉₊ : ℝ) < Real.logb 2 x + 1 := by
+    rw [h]
+    exact_mod_cast h_logb_two_nonneg.trans_lt (lt_add_one _)
   show (Nat.clog 2 ⌈x⌉₊ : ℝ) < Real.logb 2 x + 1
   rcases Nat.eq_zero_or_pos (Nat.clog 2 ⌈x⌉₊) with h | h
-  · exact (by rw [h]; exact_mod_cast h_logb_two_nonneg.trans_lt (lt_add_one _))
+  · exact h_natCast_clog_lt_of_eq_zero h
   · exact sub_lt_iff_lt_add.1 ((Nat.cast_pred h).symm.trans_lt (h3 h))
 
 /-- (A5: found 2 times in Anthropic ETH) -/
