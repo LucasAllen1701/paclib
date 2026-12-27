@@ -2,7 +2,8 @@
 
 The owner asked on 2026-12-26 for a list of repositories for paclib to work through, starting from definitions and
 basic lemmas and leaving the main results for later. This is the list, with the order we suggest. Everything was
-counted on 2026-12-26 from the commits below (fermats-last-theorem on 2026-12-27). Nothing was built for this page, and no proof was checked.
+counted on 2026-12-26 from the commits below (fermats-last-theorem and
+ten-proofs on 2026-12-27). Nothing was built for this page, and no proof was checked.
 
 ## 1. The suggested order
 
@@ -13,16 +14,19 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 |---|---|---|---|---|---|---|
 | 1 | crypto-notes, `lean/shared`, `common` and `block-ciphers` of note 000017 | One library of machines, circuits, probability and cryptography that 206 of the other 221 notes with Lean code import | 192k | 3,859 | 4.34.1 | cloud, about 45 min |
 | 2 | CSLib, tag `v4.36.0` | Small, on paclib's version, and the base that cslib-frontier builds on | 54k | 1,573 | 4.36.0 | cloud, about 15 min |
-| 3 | Tau Ceti, tag `v4.36.0` | A general library of basic mathematics, on paclib's version; go folder by folder | 7.6M | 59,389 | 4.36.0 | small folders in the cloud, the rest on the test machine |
-| 4 | abc-lean, `src/Definitions` and `src/Lib` | Background theory kept apart from the new argument, on paclib's version | 320k | 3,144 | 4.36.0 | cloud, 1 to 2 hours |
-| 5 | riemann-hypothesis (Lean community), `src/Lib` | The same split; background analysis and number theory | 286k | 3,286 | 4.38.0-rc2 | test machine: 380 of its 497 files import Tau Ceti. The older grh-lean needs only Mathlib and would build in the cloud |
-| 6 | cslib-frontier, `Computability` first | The largest set of machine, circuit and complexity definitions | 3.0M | 52,344 | 4.37.0 | test machine |
-| 7 | formal-math, the parts not read yet | `eth` and `vp-vnp` are done (A5); `lattices` is most of the rest | 1.3M | 34,739 | 4.33.1, 4.34.1 | cloud, project by project |
-| 8 | fermats-last-theorem, `Definitions` | Number theory and algebraic geometry, with the definitions in a folder of their own; names are machine-made and most comments were removed | 279k | 9,490 | 4.33.1 | cloud, but Mathlib must be compiled first |
-| 9 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
-| 10 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
+| 3 | formal-conjectures, `FormalConjecturesForMathlib`, then the proved statements | Small, on paclib's version, and everything in that folder has a proof | 28k | 814 | 4.36.0 | cloud, about 10 min |
+| 4 | Tau Ceti, tag `v4.36.0` | A general library of basic mathematics, on paclib's version; go folder by folder | 7.6M | 59,389 | 4.36.0 | small folders in the cloud, the rest on the test machine |
+| 5 | abc-lean, `src/Definitions` and `src/Lib` | Background theory kept apart from the new argument, on paclib's version | 320k | 3,144 | 4.36.0 | cloud, 1 to 2 hours |
+| 6 | riemann-hypothesis (Lean community), `src/Lib` | The same split; background analysis and number theory | 286k | 3,286 | 4.38.0-rc2 | test machine: 380 of its 497 files import Tau Ceti. The older grh-lean needs only Mathlib and would build in the cloud |
+| 7 | cslib-frontier, `Computability` first | The largest set of machine, circuit and complexity definitions | 3.0M | 52,344 | 4.37.0 | test machine |
+| 8 | formal-math, the parts not read yet | `eth` and `vp-vnp` are done (A5); `lattices` is most of the rest | 1.3M | 34,739 | 4.33.1, 4.34.1 | cloud, project by project |
+| 9 | fermats-last-theorem, `Definitions` | Number theory and algebraic geometry, with the definitions in a folder of their own; names are machine-made and most comments were removed | 279k | 9,490 | 4.33.1 | cloud, but Mathlib must be compiled first |
+| 10 | ten-proofs, in the version that lean-pool keeps | Ten results of OpenAI; the definitions are mixed in with the proofs | 550k | 9,423 | 4.32.0 (4.35.0-rc3 in lean-pool) | cloud, one result at a time |
+| 11 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
+| 12 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
 
-Row 6 is counted at tag `v4.37.0`. The definitions of rows 7, 9 and 10 are those of the whole repository.
+Row 7 is counted at tag `v4.37.0`. The definitions of rows 8, 11 and 12 are those of the whole repository. Row 10 is counted in
+ten-proofs itself.
 
 The first row has been started: [crypto-notes.md](crypto-notes.md) has the results of its first batch.
 
@@ -54,6 +58,8 @@ Neither cache has been tried.
 | [anthropics/crypto-notes](https://github.com/anthropics/crypto-notes) | `a9d52cd` | MIT or CC0 | 139,383 | 20.6M | 1,277,233 | 761,265 | 4.34.1, `d13f23b7` |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (PaperLib) | `a83cc06` | Apache 2.0 | 43,617 | 39.1M | 2,005,975 | 302,287 | 4.37.0, `b19a33db` |
 | [anthropics/fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem) | `6e837e7` | Apache 2.0 | 60,478 | 13.5M | 611,659 | 102,936 | 4.33.1, `db584cd6` |
+| [openai/ten-proofs](https://github.com/openai/ten-proofs) | `94bc0fe` | Apache 2.0 | 23 | 550k | 18,261 | 9,423 | 4.32.0, `81a5d257` |
+| [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `d3dbc6f` | Apache 2.0 | 2,841 | 302k | 13,608 | 5,711 | 4.36.0, `fc4f59e5` |
 | the 43 `formal-papers-PERIOD` repositories | 2026-12-26 | Apache 2.0 | 215,132 | 190.3M | 8,485,371 | 1,851,091 | 4.36.0, `fc4f59e5` |
 | Alpöge's Riemann hypothesis release, [copy](https://github.com/tamnd/riemann-lean) | `54f24d4` | **none** | 175,187 | 17.4M | 818,755 | 234,471 | 4.33.1, `0df444a3` |
 
@@ -68,6 +74,21 @@ Neither cache has been tried.
   `ATTRIBUTION.md` names their authors: a lemma taken from one of those files must keep that credit.
   Its README says that no ready-made Mathlib fits its versions. Compiling Mathlib took its authors 13 minutes with 96 jobs, so about five
   hours on four cores. Some modules of the full proof need up to 36 GB, more than the test machine has.
+* **ten-proofs** (added on 2026-12-27): OpenAI's ten results of the summer, in ten files of 3k to 130k lines. It is not part of openai/math: the
+  two share 11 definition texts. lean-pool has a copy of it, on a newer Lean and mostly split into smaller files
+  (the 130k-line `GapCVP.lean` is 70 files there), with 7,058 of the 8,651 definition texts unchanged. Use that copy,
+  and do not count the two as separate sources: a lemma found in both is one lemma.
+* **formal-conjectures** (added on 2026-12-27): mostly statements, and the owner asked to use only what is proved. By
+  the source text (no `sorry` in the declaration), that is:
+  * all of `FormalConjecturesForMathlib/` (290 files, 1,109 theorems, 814 definitions): background that Mathlib lacks. The
+    repository does not allow `sorry` there. This is the part to start with.
+  * in `FormalConjectures/`: 232 statements tagged as solved research problems, 214 textbook facts, 1,420 helper lemmas without a tag, and
+    4,037 tests of the definitions. Three of the 232 use `native_decide`. Check the others with `#print axioms`, because a
+    proof can still call a lemma that has none.
+  * left out: 2,559 open problems and 3,764 solved ones that end in `sorry`. For about 2,250 of the solved ones the
+    repository links a Lean proof kept somewhere else, 422 of them in [plby/lean-proofs](https://github.com/plby/lean-proofs).
+  * the Lean code is Apache 2.0, but the repository says that text taken from Wikipedia, MathOverflow and the OEIS keeps its own
+    licence (CC BY-SA), so do not copy the comments.
 * **formal-papers**: 24,834 papers, each its own package on top of PaperLib. The papers hold main results, so they are
   not in the order above. PaperLib states about 180 deep theorems as axioms ("megatheorems") at this commit, and tags about
   1,200 more results that depend on them. A lemma taken from PaperLib must be checked with `#print axioms`.
@@ -112,7 +133,8 @@ read them, but do not copy from them.
 later files import earlier definitions. Exact copies are rare there: of Tau Ceti's 59,389 definitions, 342 have the same text as another.
 
 **Between repositories, almost not at all.** We compared the text of every definition of at least 40 characters, with its name removed,
-across ten repositories (fermats-last-theorem came later and is not among them):
+across ten repositories (fermats-last-theorem, ten-proofs and
+formal-conjectures came later and are not among them):
 
 * 2,585 texts occur in two or more, and only 62 in three or more, out of about 2.4 million.
 * Most of the 2,585 were copied on purpose. cslib-frontier shares 1,219 with openai/math and 664 with formal-math, and
