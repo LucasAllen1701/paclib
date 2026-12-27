@@ -69,10 +69,11 @@ Mathlib, the 27 that `exact?` cannot prove from Mathlib are now in `Paclib/` (th
 library). A lemma that `exact?` proves stays out of paclib and is recorded with its Mathlib proof
 (SPEC §9.1, [docs/exact-rule.md](docs/exact-rule.md)).
 
-The generalization tools, `#generalize` and `generalize_decl`, turn constants of a definition or a lemma into
-variables. For a lemma, the properties of the constants that its proof uses become hypotheses. They work
-on the circuit definitions of Anthropic's and OpenAI's VP ≠ VNP proofs, which are shown to be cases of one
-definition. On unseen Mathlib files they miss their bar (**FAIL**): 13 of 30 results were worth stating. See
+The generalization tools turn constants into variables. `generalize_decl Preserves := Monotone, StrictMono, Antitone` writes
+the definition that covers all three, with a link to each, and `lake exe paclib common` searches a library for such groups.
+For a lemma, the properties of the constants that its proof uses become hypotheses. Results that say nothing new are
+dropped (SPEC §9.4). On unseen Mathlib files, 23 of 30 general lemmas and 21 of 30 general definitions were worth stating,
+which passes the bar, the second one narrowly (**PASS**, after a first version that failed). See
 [docs/generalize.md](docs/generalize.md).
 
 Independent reviews of each milestone from M1c on are in [docs/reviews/](docs/reviews/).

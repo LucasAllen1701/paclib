@@ -1,4 +1,4 @@
-import Paclib.Tactic.Gen.Decl
+import Paclib.Tactic.Gen.Shared
 
 /-!
 # `#generalize` and `generalize_decl`
@@ -6,6 +6,8 @@ import Paclib.Tactic.Gen.Decl
 ```
 #generalize Set.Ioo_subset_Icc_self over Set.Icc
 generalize_decl mono_gen := mono over (· + · : ℕ → ℕ → ℕ)
+#generalize Monotone, StrictMono, Antitone
+generalize_decl Preserves := Monotone, StrictMono, Antitone
 ```
 
 `#generalize d over t₁, t₂` shows what the declaration `d` says with each `tᵢ` replaced by a variable.
@@ -21,7 +23,13 @@ the equation `new.eq_old`. In both, the kernel checks the general declaration an
 an instance of it. If a type is replaced, the general
 declaration asks for the weakest classes on it that the proof can do with. If operations on the type are
 replaced too, or with `(ops)` after the command's name, every operation on it becomes a variable.
-See `docs/generalize.md`.
+
+With several definitions and no `over`, the tool finds the one that covers them, and links each original to
+it.
+
+`generalize_decl` follows the rules of SPEC §9.4. A general definition has to cover two definitions or more, and
+a useful lemma has to hold for it. A general lemma must not have a hypothesis that is a step of the proof or
+nearly the theorem. `(keep)` after the command's name adds the declaration anyway. See `docs/generalize.md`.
 -/
 
 namespace Paclib.Gen
@@ -79,7 +87,7 @@ def Result.show (r : Result) : MetaM MessageData := do
     m := m ++ m!"\n\nThe proof is one of the new hypotheses, so this says nothing new."
   return m
 
-def runGeneralize (d : Ident) (ts : Array (TSyntax ``genTarget)) (ops : Bool) (new? : Option Ident) :
+def runGeneralize (d : Ident) (ts : Array (TSyntax ``genTarget)) (ops keep : Bool) (new? : Option Ident) :
     CommandElabM Unit := liftTermElabM do
   let n ← realizeGlobalConstNoOverloadWithInfo d
   let targets ← ts.mapM elabTarget
@@ -88,10 +96,18 @@ def runGeneralize (d : Ident) (ts : Array (TSyntax ``genTarget)) (ops : Bool) (n
     | none => pure (n.appendAfter "_gen")
   let r ← generalizeDecl n name targets { ops }
   r.verify
+  let weak ← if r.isTheorem then r.weakness else
+    pure (some "it covers one definition; a general definition is kept if it covers two or more")
   match new? with
-  | none => logInfo (← r.show)
+  | none =>
+    let m ← r.show
+    logInfo (match weak with
+      | some w => if r.trivial then m else m!"{m}\n\nNot kept by the rules: {w}."
+      | none => m)
   | some i =>
     if r.trivial then throwErrorAt i "the proof is one of the new hypotheses:\n{← r.show}"
+    if let some w := weak then
+      unless keep do throwErrorAt i "not kept: {w}. Use `generalize_decl (keep)` to add it anyway.\n{← r.show}"
     addDecl (← r.decl)
     unless r.isTheorem do
       addDecl (← r.linkDecl (name ++ `eq_old))
@@ -101,17 +117,64 @@ def runGeneralize (d : Ident) (ts : Array (TSyntax ``genTarget)) (ops : Bool) (n
     addDeclarationRangesFromSyntax name (← getRef) i
     addTermInfo' i (← mkConstWithLevelParams name) (isBinder := true)
 
+/-- The general definition of several, as text. -/
+def showCommon (c : Common) (name : Name) (links : Array Name) (ls : Array SharedLemma) : MetaM MessageData := do
+  let mut m := m!"def {name} : {c.type} :=\n  {c.value}"
+  for l in links do m := m ++ m!"\n\n{l} :{indentExpr (← getConstInfo l).type}"
+  if ls.isEmpty then m := m ++ m!"\n\nNo lemma about one of them holds for all."
+  else
+    m := m ++ m!"\n\nLemmas that hold for all of them, for example:"
+    for l in ls do m := m ++ m!"\n\nfrom {l.result.source}:{indentExpr l.result.type}"
+  addMessageContextFull m
+
+def runCommonDef (ds : Array Ident) (keep : Bool) (new? : Option Ident) : CommandElabM Unit := liftTermElabM do
+  let ns ← ds.mapM fun d => realizeGlobalConstNoOverloadWithInfo d
+  let c ← commonDef ns
+  let name ← match new? with
+    | some i => pure ((← getCurrNamespace) ++ i.getId)
+    | none => pure ((← getCurrNamespace) ++ `General)
+  let env ← getEnv
+  let links ← c.add name ns
+  let about ← lemmasAbout (ns.foldl (·.insert ·) {})
+  let ls ← sharedLemmas c name ns (about.getD · #[]) 24 3
+  match new? with
+  | none =>
+    logInfo (← showCommon c name links ls)
+    setEnv env
+  | some i =>
+    if ls.isEmpty && !keep then
+      let m ← showCommon c name links ls
+      setEnv env
+      throwErrorAt i "not kept: no useful lemma was found that holds for all of them. Use `generalize_decl (keep)` to add it anyway.\n{m}"
+    let ci ← getConstInfo name
+    if let .defnInfo v := ci then
+      try compileDecl (.defnDecl v) catch _ => modifyEnv (addNoncomputable · name)
+    for n in #[name] ++ links do addDeclarationRangesFromSyntax n (← getRef) i
+    addTermInfo' i (← mkConstWithLevelParams name) (isBinder := true)
+
 syntax genOps := atomic("(" &"ops" ")")
+syntax genKeep := atomic("(" &"keep" ")")
 
 /-- Show a declaration with constants replaced by variables, and the hypotheses its proof needs. -/
-syntax (name := generalizeCmd) "#generalize " (genOps)? ident &" over " genTarget,+ : command
+syntax (name := generalizeCmd) "#generalize " (genOps)? ident,+ (&" over " genTarget,+)? : command
 
 /-- Add a declaration with constants replaced by variables, and the hypotheses its proof needs. -/
-syntax (name := generalizeDeclCmd) "generalize_decl " (genOps)? ident " := " ident &" over " genTarget,+ : command
+syntax (name := generalizeDeclCmd) "generalize_decl " (genKeep)? (genOps)? ident " := " ident,+ (&" over " genTarget,+)? : command
+
+/-- One declaration with `over`, or several definitions without. -/
+def dispatch (ds : Array Ident) (ts? : Option (Array (TSyntax ``genTarget))) (ops keep : Bool)
+    (new? : Option Ident) : CommandElabM Unit := do
+  match ts?, ds with
+  | some ts, #[d] => runGeneralize d ts ops keep new?
+  | some _, _ => throwError "`over` goes with one declaration"
+  | none, ds =>
+    if ds.size < 2 then throwError "say what to generalize over, or name a second definition"
+    runCommonDef ds keep new?
 
 elab_rules : command
-  | `(#generalize $[$o:genOps]? $d:ident over $ts:genTarget,*) => runGeneralize d ts o.isSome none
-  | `(generalize_decl $[$o:genOps]? $i:ident := $d:ident over $ts:genTarget,*) =>
-    runGeneralize d ts o.isSome (some i)
+  | `(#generalize $[$o:genOps]? $ds:ident,* $[over $ts:genTarget,*]?) =>
+    dispatch ds (ts.map (·.getElems)) o.isSome false none
+  | `(generalize_decl $[$k:genKeep]? $[$o:genOps]? $i:ident := $ds:ident,* $[over $ts:genTarget,*]?) =>
+    dispatch ds (ts.map (·.getElems)) o.isSome k.isSome (some i)
 
 end Paclib.Gen

@@ -1,14 +1,18 @@
 # The generalization tools
 
-Two kinds of generalization, both as the project owner described them (2026-12-26):
+Two kinds of generalization, as the project owner described them (2026-12-26):
 
 - **Definitions.** Constants become variables. The old definition is the new one at those constants.
 - **Lemmas.** Start from the proof. Constants become variables, and the properties of those constants that
   the proof uses become new hypotheses.
 
-**In short.** Both work on the circuit definitions of the two VP ≠ VNP proofs, and those two definitions are cases
-of one. On Mathlib files the tool had not seen, it **misses its bar**: it finds a general version of 66% of
-theorems, and what it finds is correct, but fewer than half of the results are worth stating.
+The tools keep a result only if it follows the rules of SPEC §9.4: a general definition must cover two or more
+definitions and have a lemma in common to all of them, and a general lemma must not have a hypothesis that is nearly the
+theorem or a step of its proof.
+
+**In short.** The first version, without the rules, **missed its bar**: 13 of 30 general lemmas were worth stating. With
+the rules, on files not seen before, the tools **pass**: 23 of 30 general lemmas, and 21 of 30 general definitions, which is
+one more than needed. In all of Mathlib, the search finds 47 general definitions that cover two or more definitions.
 
 ## Using them
 
@@ -22,8 +26,19 @@ theorem le_of_mem {α : Type*} [Preorder α] {a b x : α} (h : x ∈ Set.Icc a b
 -- (icc : α → α → Set α) (h_mem_Icc : ∀ {a b x : α}, x ∈ icc a b ↔ a ≤ x ∧ x ≤ b) … (h : x ∈ icc a b) : a ≤ b
 ```
 
-`#generalize d over t₁, t₂` shows the general form. `generalize_decl new := d over t₁, t₂` adds it to the file,
-and for a definition also the equation `new.eq_old`. A target is a constant or a term with holes, such as
+For definitions, name the ones to cover:
+
+```lean
+generalize_decl Preserves := Monotone, StrictMono, Antitone
+-- Preserves α r β s f := ∀ ⦃a b : α⦄, r a b → s (f a) (f b)
+-- Preserves.monotone_iff f : Monotone f ↔ Preserves α (· ≤ ·) β (· ≤ ·) f, and two more links
+
+generalize_decl Preserves.comp := Monotone.comp over LE.le
+-- one lemma about Preserves, from a proof about Monotone
+```
+
+`#generalize` shows the general form, and `generalize_decl` adds it to the file with its links. A result that breaks a rule
+gives an error that says which one, and `generalize_decl (keep)` adds it anyway. Constants are named after `over`. A target is a constant or a term with holes, such as
 `(· + · : ℕ → ℕ → ℕ)`. `(name := t)` names the variable, and `⇑f` is the function of a bundled map. In both
 commands the kernel checks the general form, and the old declaration as a case of it.
 
@@ -32,7 +47,6 @@ commands the kernel checks the general form, and the old declaration as a case o
 | A type, `ℝ` in `0 ≤ x ^ 2 + 1` | The weakest classes the proof can do with: any strictly ordered ring |
 | An operation, `+` in `a + b + c = c + b + a` | Any operation that is commutative and associative |
 | A type and its operations | Any type with any operations, and the laws the proof uses |
-| `≤` in `Monotone` | `Preserves` of SPEC §9.2 |
 
 More examples, checked by CI, are in `scripts/gen/Examples.lean`.
 
@@ -53,6 +67,19 @@ ITP 2025). This is a separate implementation. The tool imports only Lean's own l
 The code is in `Paclib/Tactic/Gen/`: `Core.lean` (the walk), `Decl.lean` (whole declarations and classes) and
 `Batch.lean` (`paclib gen`, for many theorems).
 
+## How the definition tool works
+
+1. **Compare.** Walk through the definitions side by side. Where they agree, keep the text. Where they differ, put a
+   variable. The same difference gets the same variable. The tool walks in a few ways, unfolding more or less, and takes the
+   result with the fewest variables. The kernel checks that each original is a case.
+2. **Look for a shared lemma.** Take the lemmas the library has about one of the originals, and generalize each over the
+   parts that differ. A lemma counts if it needs no new hypothesis, says more than the definition does, and is really about
+   the definition: it must fail for an arbitrary function in its place.
+3. **Search.** `paclib common` groups the definitions of a library by shape, with constants left out, and compares those that
+   have the same shape. A group is tried if most of the text is shared.
+
+The code is `Common.lean`, `Shared.lean` and `Search.lean` in the same folder.
+
 ## The two VP ≠ VNP proofs
 
 The two circuit definitions are copied, with their licences, into `CaseStudies/VPVNP/`.
@@ -64,16 +91,13 @@ The two circuit definitions are copied, with their licences, into `CaseStudies/V
 
 So subtraction is one difference. The other is that inputs cost a gate in the first and nothing in the second.
 
-**What the tool wrote** (`Generalized.lean`). Both definitions become definitions about any type with any
-operations, and the old ones come back by `rfl`. Of Anthropic's lemmas:
+**What the tool wrote** (`Generalized.lean`). Anthropic's proof defines a circuit twice: `Statement.Computes` in the
+statement, and `Nc.Computes`, through `Nc.IsStep`, in the proof. The tool writes the definition that covers both, and
+finds the lemma `Nc.Computes.mono` (more gates are allowed) for both.
 
-- `Computes.mono` (more gates are allowed) and `Computes.join` (two circuits side by side) need no
-  hypothesis on the operations.
-- `Computes.map` holds for any function that respects the two operations, the variables and the constants.
-- `Computes.rename` generalizes too, but one of its hypotheses is a step of the proof, so it is left out.
-
-**What was written by hand, after reading those.** The tool generalizes each definition by itself. It does
-not see that the two results are cases of one. That definition is `Paclib.StraightLine free leaf gate s f`
+**What was written by hand, after reading those.** The tool finds no definition
+that covers Anthropic's and OpenAI's circuits, because they are written differently: a list with inputs as gates, and a
+table with free inputs. The one that covers them is `Paclib.StraightLine free leaf gate s f`
 (`Paclib/Computability/Circuit/Basic.lean`), with three variables: what is free, what a gate can hold by itself, and
 what a gate can make. `Links.lean` proves that
 
@@ -83,7 +107,7 @@ what a gate can make. `Links.lean` proves that
 
 So both projects agree on which families of polynomials have circuits of polynomial size.
 
-## The bar
+## The first bar
 
 Written on 2026-12-26 and committed (`3ed75bd`) before the run it applies to (SPEC §10.3).
 
@@ -107,7 +131,7 @@ The tool passes if all three hold.
 
 (Corrected after the run: the committed version said 0 of 424, which counted a leftover output file twice.)
 
-## The result: FAIL
+## The first result: FAIL
 
 | | Measure | Bar | Held-out files | |
 |---|---|---|---|---|
@@ -143,10 +167,64 @@ them during development. The clearest gain is with the real numbers: 21 of the l
 **17 of those hold with no new hypothesis for a more general type**, such as any ordered ring. For example,
 `neg_nonneg_of_neg` holds in any ring with an order that respects addition. The library has not been changed.
 
+## The second bar: with the rules
+
+The project owner's rules (2026-12-27, SPEC §9.4) are now in the tool. This bar was written on 2026-12-27 and
+committed before the runs it applies to.
+
+**Lemmas.** 24 more Mathlib files picked at random (`--sample 2 24 --limit 5`), none of them in the earlier samples.
+A result counts as `general` only if it passes the rules. The limit for "nearly the theorem" was chosen on the 30 marked
+results above, where 12 are left and 11 of those are worth stating.
+
+**Definitions.** All of Mathlib outside `Mathlib.Order`, on which the search was developed (there: 26 groups, 13
+kept). `paclib common` finds the groups and keeps those that pass the rules.
+
+| | Measure | Bar |
+|---|---|---|
+| 1 | Lemmas: attempts whose result the kernel rejects | at most 1% |
+| 2 | Lemmas: theorems with at least one `general` result | at least 30% (earlier files: 42% and 41%) |
+| 3 | Lemmas: of 30 `general` results picked at random, those worth stating (as above) | at least half |
+| 4 | Definitions: groups kept | at least 20 |
+| 5 | Definitions: of 30 kept groups picked at random (or all, if fewer), those worth stating | at least two thirds |
+
+For 5, a group is **worth stating** if its general definition is a notion a person could name, and at least one of
+the lemmas shown for it is about that notion. Claude judges both by reading, and the marks are published.
+
+## The second result: PASS
+
+| | Measure | Bar | Result | |
+|---|---|---|---|---|
+| 1 | Lemmas: rejected by the kernel | at most 1% | 0 of 756 | pass |
+| 2 | Lemmas: theorems with a `general` result | at least 30% | 43 of 101 (43%) | pass |
+| 3 | Lemmas: worth stating | at least half | 23 of 30 (77%) | pass |
+| 4 | Definitions: groups kept | at least 20 | 34 | pass |
+| 5 | Definitions: worth stating | at least two thirds | 21 of 30 (70%) | pass, by one |
+
+The marks are in [generalize-sample-2.md](generalize-sample-2.md) and
+[generalize-definitions.md](generalize-definitions.md), with the statements. Claude wrote the tool and also gave the marks,
+and measure 5 passes by one, so a second reader could turn it into a fail.
+
+**The rules cost results.** They drop 230 of the 368 correct general lemmas. The first version had one for 66% of theorems
+(on other files), and this one for 43%.
+
+**The definition search** looked at 36,180 definitions in 9 minutes. 3,496 shapes are shared by two or more. It compared
+definitions in 267 groups, got an answer for 264, and found no shared lemma in 230 of them.
+
+**What is still wrong in the definitions.** Of the 9 that are not worth stating, 5 have a general definition that is only a
+formula or something Mathlib can already write, 2 (numbers 27 and 30) are one of the originals again, 1 joins two
+formulas that only look alike (`b₂` and `b₆` of an elliptic curve), and 1 covers two tree operations with a variable that no one would name.
+
+**Changed after the run.** One lemma result replaced the text of a default tactic (`foo._auto_1`). The tool no longer
+tries those. The numbers above are from before the change.
+
 ## Limits
 
-- The tool generalizes what it is told to. It does not choose the constants, and it does not merge two general
-  forms into one.
+- For lemmas, the tool generalizes what it is told to. It does not choose the constants.
+- Definitions must be written in the same way to be compared. Two that say the same thing differently, such as the two
+  projects' circuits, are not found.
+- A shared lemma is looked for among the lemmas the library has. If there is none yet, the group is dropped, even if
+  one could be proved.
+- The rules are simple tests. A person still has to read what goes into the library.
 - It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
 - `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.
 - Names of hypotheses come from the lemmas they replace (`h_mem_Icc`).
@@ -155,7 +233,11 @@ them during development. The clearest gain is with the real numbers: 21 of the l
 
 ```sh
 lake build paclib
-python3 scripts/gen/batch.py run --out OUT --limit 5 --sample 1 24   # the held-out run: 3.5 minutes, 4 jobs
+python3 scripts/gen/batch.py run --out OUT --limit 5 --sample 2 24   # the second held-out run: 2 minutes, 2 jobs
 python3 scripts/gen/batch.py report OUT --show general               # the statements
 lake env lean scripts/gen/Examples.lean
+
+# definitions that are cases of one: about a minute for this folder, 9 minutes and 7 GB for the rest of Mathlib
+lake env lean --run scripts/gen/Twins.lean twins.txt   # optional: pairs that `to_additive` made
+lake env .lake/build/bin/paclib common --out FILE --twins twins.txt --jobs 3 --root Mathlib Mathlib.Order
 ```

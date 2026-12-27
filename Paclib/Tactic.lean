@@ -19,6 +19,7 @@ import Paclib.Tactic.AU.Same
 import Paclib.Tactic.AU.Stmts
 import Paclib.Tactic.Gen
 import Paclib.Tactic.Gen.Batch
+import Paclib.Tactic.Gen.Search
 import Paclib.Tactic.Naming
 import Paclib.Tactic.Naming.Eval
 
