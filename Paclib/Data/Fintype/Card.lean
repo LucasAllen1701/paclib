@@ -1,0 +1,36 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
+https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+-/
+import Mathlib.Data.Fintype.Card
+import Mathlib.Tactic
+
+/-!
+# Basic lemmas from the VP ≠ VNP and ETH projects
+
+General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
+only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
+They are at the place of `Mathlib.Data.Fintype.Card`.
+-/
+
+namespace Paclib
+
+/-- (A5: found 2 times in OpenAI SAT) -/
+theorem List.length_eq_card {α : Type*} [Fintype α] {l : List α} (h : ∀ a, a ∈ l) (hl : l.Nodup) :
+    l.length = Fintype.card α := by
+  classical
+  rw [← List.toFinset_card_of_nodup hl, ← Finset.card_univ]
+  congr 1
+  ext; simp [h]
+
+/-- (A5: found 3 times in Anthropic ETH, OpenAI VP ≠ VNP) -/
+theorem Fintype.card_pos_of_elem {α : Type*} [Fintype α] (a : α) : 0 < Fintype.card α := Fintype.card_pos_iff.2 ⟨a⟩
+
+/-- (A5: 2 statements, found 10 times in Anthropic VP ≠ VNP) -/
+theorem Fintype.cast_card_pos {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] :
+    (0 : R) < Fintype.card α :=
+  Nat.cast_pos.2 Fintype.card_pos
+
+end Paclib
