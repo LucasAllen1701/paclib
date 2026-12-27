@@ -37,8 +37,8 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
   1. no steps of their own;
   2. no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h`,
      `specialize h x` all become steps);
-  3. every arm of a split and every bullet is **one tactic**, after any `intro`s (`intro x; t` is
-     `refine fun x => …`), `obtain`s and `choose`s. Longer arms and bullets become steps;
+  3. every arm of a split and every bullet is **one `exact`** (or `rfl`), after any `intro`s, `obtain`s and `choose`s, and not
+     `exact by …`. Every other arm or bullet becomes a step, also when it is a single `simp` (the owner, 2026-12-28);
   4. what follows an `obtain` or a `choose` is **one tactic**, after any further `intro`s, `obtain`s and `choose`s. The rest becomes steps.
 - **Tactics that change hypotheses and the goal.** Split them when you can: `simp at h ⊢` becomes a
   step for `h` plus `simp` on the goal. Ones that cannot be split (`subst`, `cases h`, `simp_all`,
@@ -87,7 +87,7 @@ same. Steps 1 and 2 as written are for the working copies of the E1 experiment.
    `python3 scripts/e1/score.py .lake/e1/src MOD`. It prints `MOD hform strict total` and writes
    per-theorem records (`hform`, `why`, `strict`, `whyStrict`) to `/tmp/score-MOD.json`. The reason
    names the first thing that fails, for example `in a step: nested step (line N)`,
-   `arm or bullet of several tactics` or `hypothesis rewrite in a proof`. erdos_613 needs more than
+   ``arm or bullet that is not an `exact` `` or `hypothesis rewrite in a proof`. erdos_613 needs more than
    6 GB, so run it on its own with `PACLIB_HF_MEM_KB=11000000`.
 2. **Try the metaprogram first.** List the theorem names in `data/e1/hform/MOD.only` (one per
    line), then run `python3 scripts/e1/hform.py MOD`. It rewrites each theorem it can, checks the

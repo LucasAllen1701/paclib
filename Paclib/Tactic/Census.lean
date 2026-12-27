@@ -913,8 +913,8 @@ things), then the proof of the goal (`show T` and any tactics). An `obtain` or `
 proof of the goal, with one tactic after it (the owner, 2026-12-27; SPEC §6.3). A step's own
 proof and the proof of the goal are *leaf proofs*: tactics that work on the goal, with no steps of
 their own, no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw … at h`,
-`specialize h`: those become steps), and every arm of a split and every bullet one tactic (longer
-arms and bullets become steps). Tactics that change hypotheses and the goal together and cannot be
+`specialize h`: those become steps), and every arm of a split and every bullet one `exact` (every
+other arm or bullet becomes a step, the owner, 2026-12-28). Tactics that change hypotheses and the goal together and cannot be
 split (`subst`, `cases h`, `simp_all`, `contrapose`) are goal tactics. The old definition (one call
 per step, §13–§23 of docs/E1.md) is kept as the strict level. -/
 
@@ -1002,8 +1002,17 @@ def unpacks (src : String) (it : Syntax) : Bool :=
 def obtainStates (it : Syntax) : Bool :=
   it.getKind == ``Lean.Parser.Tactic.obtain && it[2].getNumArgs > 0
 
+/-- An arm or bullet that is done: after what opens it, one `exact` (or `rfl`). Everything else is a step for its goal, and the arm becomes
+`exact s …` (SPEC §6.1, step 2). -/
+def armDone (src : String) (items : Array Syntax) : Bool :=
+  match items.toList.dropWhile fun it => onlyIntros (ownText src it) || unpacks src it with
+  | [it] =>
+    let t := trimS ((((rangeOf it).map fun (a, b) => slice src a b).getD "").replace "\n" " ")
+    t == "rfl" || (firstWord t == "exact" && firstWord (trimS (String.ofList (t.toList.drop 5))) != "by")
+  | _ => false
+
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
-sequence is an arm or a bullet, which must be one tactic. -/
+sequence is an arm or a bullet, which must be one `exact` (`armDone`). -/
 partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
   let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
@@ -1013,6 +1022,8 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
   let opens (it : Syntax) := isIntro it || unpacks src it
   if arm && (items.toList.dropWhile opens).length > 1 then
     return some s!"arm or bullet of several tactics (line {line items[0]!})"
+  if arm && !armDone src items then
+    return some s!"arm or bullet that is not an `exact` (line {line items[0]!})"
   -- what follows an `obtain` is about its witness: one tactic, the rest is a step for every such witness
   if let some k := items.findIdx? (unpacks src) then
     if ((items.toList.drop k).dropWhile opens).length > 1 then

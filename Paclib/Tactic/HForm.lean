@@ -1393,7 +1393,7 @@ the goals Lean recorded:
 * a `have`/`obtain`/`let`/`set`/`choose`/`replace` inside a leaf proof is hoisted to the top, its
   statement closed over the variables and hypotheses it needs (`∀ Δ, T`), and later uses become
   `(h Δ)`;
-* an arm or bullet of several tactics becomes a step for its goal (`∀ Δ, G`), and the arm becomes
+* an arm or bullet that is not one `exact` becomes a step for its goal (`∀ Δ, G`), and the arm becomes
   `exact s Δ`;
 * a tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h ⊢`)
   becomes a step `h'` per hypothesis (the goal part stays), and `h` is renamed `h'` in what
@@ -1905,9 +1905,8 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
     let items := seqOf sq
     let c := colOf env.src x
     let text (s : Syntax) := ((rangeOf s).map fun (a, b) => slice env.src a b).getD ""
-    let opens (s : Syntax) := onlyIntros (ownText env.src s) || unpacks env.src s
-    let body ← if arm && (items.toList.dropWhile opens).length > 1 then do
-        -- an arm or bullet of several tactics: a step for its goal
+    let body ← if arm && !armDone env.src items then do
+        -- an arm or bullet that is more than an `exact`: a step for its goal
         match ← goalIn (x, y) with
         | none => fail "an arm without a goal"; pure #[]
         | some ga =>

@@ -162,12 +162,12 @@ A step's proof, and the proof of the goal, may use any tactics on the goal, with
 
 - no steps of its own;
 - no tactic that rewrites a hypothesis and leaves the goal open;
-- each case or bullet is a single tactic, after any `intro`s, `obtain`s and `choose`s;
+- each case or bullet is one `exact` (or `rfl`), after any `intro`s, `obtain`s and `choose`s. Everything else in it is a step of its own (§6.1, step 2), also when it is a single tactic such as `simp` (project owner, 2026-12-28);
 - what follows an `obtain` or a `choose` is a single tactic, after any further `intro`s, `obtain`s and `choose`s (it is about the witness, so the rest belongs in steps, §6.3).
 
 Tactic proofs and proof terms are both fine.
 
-What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. `generalize` and `lift` count as tactics on the goal. `obtain` and `choose` are not steps (§6.3). A `rintro` with a bare `rfl` in it is a `subst`, and one with `|` is a split, so in a case or bullet each of them is already the single tactic.
+What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. `generalize` and `lift` count as tactics on the goal. `obtain` and `choose` are not steps (§6.3). A `rintro` with a bare `rfl` in it is a `subst`, and one with `|` is a split, so neither may stand in a case or bullet.
 
 ### 6.3 Details
 
