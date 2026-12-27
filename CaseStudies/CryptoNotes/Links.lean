@@ -1,5 +1,6 @@
 import CaseStudies.CryptoNotes.Original
 import Mathlib.Data.Fin.VecNotation
+import CaseStudies.VPVNP.Links
 import Paclib.Computability.Circuit.Derivation
 
 /-!
@@ -14,6 +15,8 @@ kind of gates. Both are cases of `Paclib.IsDerivation`:
 
 With gates of at most two arguments and one output, its circuits are also a case of `Paclib.StraightLine`
 (`inSize_binary_iff`), the definition behind the circuits of the two VP ≠ VNP proofs (`CaseStudies/VPVNP/Links.lean`).
+So are its arithmetic circuits (`arithCircuit_iff`), and over the ring of polynomials these are the circuits of OpenAI's
+VP ≠ VNP proof (`arithCircuit_iff_openAI`).
 -/
 
 namespace Paclib.CryptoNotes
@@ -136,5 +139,68 @@ theorem inSize_binary_iff {f : (ι → Bool) → Bool} {s : ℕ} :
     exact ⟨_, hs, l, h.imp fun _ _ => boolInfers_binary_iff.1, rfl, hf⟩
   · rintro ⟨_, hs, l, h, rfl, hf⟩
     exact ⟨l, h.imp fun _ _ => boolInfers_binary_iff.2, hs, hf⟩
+
+/-! ## Arithmetic circuits -/
+
+section Arith
+
+variable {R A : Type} [CommRing R] [Ring A] [Algebra R A] {x : ι → A} {s : ℕ} {f : A}
+
+/-- An input or a constant, in an algebra over the ring of constants. -/
+def IsArithInput (R : Type) [CommRing R] [Algebra R A] (x : ι → A) (a : A) : Prop :=
+  (∃ i, x i = a) ∨ ∃ c : R, algebraMap R A c = a
+
+/-- A sum, a difference or a product. -/
+def IsArithGate (a b c : A) : Prop := c = a + b ∨ c = a - b ∨ c = a * b
+
+/-- What an operand can hold. -/
+theorem available_iff_operand {v : Fin s → A} {k : ℕ} (hk : k ≤ s) {a : A} :
+    Available (IsArithInput R x) v k a ↔
+      ∃ w : ι ⊕ R ⊕ Fin k, Sum.elim x (Sum.elim (algebraMap R A) fun j => v (j.castLE hk)) w = a := by
+  simp only [Available, IsArithInput, Sum.exists, Sum.elim_inl, Sum.elim_inr, or_assoc]
+  refine or_congr .rfl (or_congr .rfl ⟨fun ⟨j, hj, e⟩ => ⟨⟨j, hj⟩, e⟩, fun ⟨j, e⟩ => ⟨j.castLE hk, j.isLt, e⟩⟩)
+
+/-- The library's arithmetic circuits, with one output, are straight-line computations, in every algebra. -/
+theorem arithCircuit_iff : (∃ C : ArithCircuit R ι Unit, C.size = s ∧ C.eval x () = f) ↔
+    StraightLine (IsArithInput R x) (fun _ => False) IsArithGate s f := by
+  have value_eq (C : ArithCircuit R ι Unit) (j : Fin C.size) : C.value x j = (C.op j).eval
+      (Sum.elim x (Sum.elim (algebraMap R A) fun i : Fin j => C.value x (i.castLE j.isLt.le)) (C.left j))
+      (Sum.elim x (Sum.elim (algebraMap R A) fun i : Fin j => C.value x (i.castLE j.isLt.le)) (C.right j)) := by
+    rw [ArithCircuit.value]; rfl
+  constructor
+  · rintro ⟨C, rfl, rfl⟩
+    refine ⟨C.value x, (available_iff_operand le_rfl).2 ⟨C.out (), rfl⟩, fun j => .inr ⟨_, _,
+      (available_iff_operand j.isLt.le).2 ⟨C.left j, rfl⟩, (available_iff_operand j.isLt.le).2 ⟨C.right j, rfl⟩, ?_⟩⟩
+    rw [value_eq]
+    cases C.op j
+    exacts [.inl rfl, .inr (.inl rfl), .inr (.inr rfl)]
+  · rintro ⟨v, hout, hv⟩
+    obtain ⟨out, hout⟩ := (available_iff_operand le_rfl).1 hout
+    have hv (j : Fin s) : ∃ (op : ArithOp) (l r : ι ⊕ R ⊕ Fin j), v j = op.eval
+        (Sum.elim x (Sum.elim (algebraMap R A) fun i => v (i.castLE j.isLt.le)) l)
+        (Sum.elim x (Sum.elim (algebraMap R A) fun i => v (i.castLE j.isLt.le)) r) := by
+      obtain ⟨a, b, ha, hb, e⟩ := (hv j).resolve_left id
+      obtain ⟨l, rfl⟩ := (available_iff_operand j.isLt.le).1 ha
+      obtain ⟨r, rfl⟩ := (available_iff_operand j.isLt.le).1 hb
+      exact e.elim (⟨.add, l, r, ·⟩) (·.elim (⟨.sub, l, r, ·⟩) (⟨.mul, l, r, ·⟩))
+    choose op l r hv using hv
+    let C : ArithCircuit R ι Unit := ⟨s, op, l, r, fun _ => out⟩
+    have val (j : Fin s) : C.value x j = v j := by
+      induction j using WellFoundedLT.induction with
+      | ind j ih =>
+        have earlier : (fun i : Fin j => C.value x (i.castLE j.isLt.le)) = fun i => v (i.castLE j.isLt.le) :=
+          funext fun i => ih _ i.isLt
+        rw [value_eq, hv j, earlier]
+    refine ⟨C, rfl, ?_⟩
+    rw [← hout, ArithCircuit.eval, show C.value x = v from funext val]
+    rfl
+
+/-- Over the ring of polynomials, they are the circuits of OpenAI's VP ≠ VNP proof, with the same number of gates. -/
+theorem arithCircuit_iff_openAI {F : Type} [Field F] {p : MvPolynomial ι F} :
+    (∃ C : ArithCircuit F ι Unit, C.size = s ∧ C.eval MvPolynomial.X () = p) ↔
+      OAI.Computability.VPVNP.Valiant.Project.Computes s p :=
+  arithCircuit_iff.trans VPVNP.openAI_iff.symm
+
+end Arith
 
 end Paclib.CryptoNotes

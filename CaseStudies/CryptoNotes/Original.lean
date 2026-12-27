@@ -1,8 +1,10 @@
 /-
 Copied from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0:
-`lean/shared/Shared/Complexity/Definitions/Circuit.lean` (its first part, and the gate set `binary`) and
+`lean/shared/Shared/Complexity/Definitions/Circuit.lean` (its first part, and the gate set `binary`),
+`lean/shared/Shared/Complexity/Definitions/ArithCircuit.lean`, and
 `lean/shared/Shared/ProofSystems/Derivation.lean` (the definition of a derivation). Nothing was changed inside a definition.
 -/
+import Mathlib.Algebra.Algebra.Defs
 
 /-!
 # Circuits and proofs in the crypto-notes library
@@ -72,6 +74,39 @@ end
 
 /-- The full binary basis `B₂`: all functions of at most two arguments. -/
 def GateSet.binary : GateSet := fun g => g.arity ≤ 2
+
+/-- The arithmetic operations. -/
+inductive ArithOp
+  | add | sub | mul
+deriving DecidableEq
+
+def ArithOp.eval {A : Type} [Ring A] : ArithOp → A → A → A
+  | .add, a, b => a + b
+  | .sub, a, b => a - b
+  | .mul, a, b => a * b
+
+/-- A circuit with constants in `R`, inputs indexed by `ι` and outputs indexed by `κ`. Each operand of the gate `j` is an
+input, a constant or one of the `j` earlier gates. -/
+structure ArithCircuit (R ι κ : Type) where
+  size : ℕ
+  op : Fin size → ArithOp
+  (left right : (j : Fin size) → ι ⊕ R ⊕ Fin j)
+  out : κ → ι ⊕ R ⊕ Fin size
+
+namespace ArithCircuit
+
+variable {R ι κ A : Type} [CommRing R] [Ring A] [Algebra R A] (C : ArithCircuit R ι κ) (x : ι → A)
+
+/-- The value of the gate `j` on the input `x`. -/
+def value (j : Fin C.size) : A :=
+  let read : ι ⊕ R ⊕ Fin j → A := Sum.elim x (Sum.elim (algebraMap R A) fun i => value ⟨i, i.2.trans j.2⟩)
+  (C.op j).eval (read (C.left j)) (read (C.right j))
+termination_by j.val
+
+/-- The outputs on the input `x`. -/
+def eval (k : κ) : A := Sum.elim x (Sum.elim (algebraMap R A) (C.value x)) (C.out k)
+
+end ArithCircuit
 
 end Complexity
 
