@@ -22,5 +22,6 @@ import Paclib.Tactic.Gen.Batch
 import Paclib.Tactic.Gen.Search
 import Paclib.Tactic.Naming
 import Paclib.Tactic.Naming.Eval
+import Paclib.Tactic.Review
 
 /-! The tools of paclib, one file or folder per tool, as Mathlib keeps its tactics in `Mathlib/Tactic`. -/

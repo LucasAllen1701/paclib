@@ -732,6 +732,42 @@ unsafe def stmtsMain (args : List String) : IO UInt32 := do
   AU.runStmts roots prefixes outD print
   return 0
 
+/-- The declarations of built modules, for the review of a pull request (`Paclib.Review`). -/
+unsafe def declsMain (args : List String) : IO UInt32 := do
+  let "--out" :: out :: mods := args | IO.eprintln "usage: lake exe paclib decls --out FILE MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Review.runDecls (mods.map modName).toArray out
+  return 0
+
+/-- Which theorems follow from one theorem of Mathlib, or of the library (`Paclib.Review`). -/
+unsafe def reviewMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut todo : Array (String × Name) := #[]
+  let mut news : Std.HashSet Name := {}
+  let mut mods : Array Name := #[]
+  let mut heartbeats := 1000000
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--todo" :: f :: tl =>
+      for l in ← IO.FS.lines f do
+        if let [scope, n] := l.splitOn " " then todo := todo.push (scope, n.toName)
+      rest := tl
+    | "--new" :: f :: tl =>
+      for l in ← IO.FS.lines f do news := news.insert l.toName
+      rest := tl
+    | "--heartbeats" :: k :: tl => heartbeats := k.toNat?.getD heartbeats; rest := tl
+    | m :: tl => mods := mods.push (modName m); rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib review --out FILE --todo FILE [--new FILE] [--heartbeats K] MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Review.runSearch (#[`Mathlib] ++ mods) mods todo news outF heartbeats
+  return 0
+
 unsafe def main (args : List String) : IO UInt32 := do
   match args with
   | "extract" :: rest => extractMain rest
@@ -748,6 +784,8 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "gen" :: rest => genMain rest
   | "common" :: rest => commonMain rest
   | "stmts" :: rest => stmtsMain rest
+  | "decls" :: rest => declsMain rest
+  | "review" :: rest => reviewMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest
   | "name-eval" :: rest => nameEvalMain rest
