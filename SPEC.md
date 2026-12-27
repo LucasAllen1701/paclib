@@ -185,11 +185,12 @@ What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only nam
 - **A new existence is a step of its own.** `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a fact, so it becomes `have ex : ∃ x, P x := by …`, and `obtain ⟨x, hx⟩ := ex` below the `show`. When the existence is a hypothesis, or a lemma applied to arguments, there is no new fact to state. (This part was proposed while carrying out the rule and is not yet confirmed by the owner.)
 - **Bullets that share a witness.** When bullets prove `∃ x, P x ∧ Q x` with one unknown `x`, the `Q` bullet becomes `∀ x, P x → Q x`, the `P` bullet becomes its own step, and the witness is filled in after the `show`. If the general statement is false, the bullet stays in the proof of the goal.
 - **Rewritten hypotheses.** The new step is `h'`, and everything after it uses `h'` in place of `h`. A rewrite that turns a hypothesis into `False` becomes `have s : False`.
-- **Names.** A step is named by the naming tool, with `h_` in front: `have h_pow_pos : 0 < a ^ n := …`. Without the `h_`, a step called `pow_pos` would hide Mathlib's `pow_pos` for the rest of the proof. If the tool's name has more than 30 characters, the step stays `h1`. A name only matters inside its proof, so anyone may change it, and the command leaves a name that a person chose alone. (The owner left the choice to Claude, 2026-12-27. The limit of 30 is Claude's too.)
+- **Names.** A step is named by the naming tool, with `h_` in front: `have h_pow_pos : 0 < a ^ n := …`. Without the `h_`, a step called `pow_pos` would hide Mathlib's `pow_pos` for the rest of the proof. A step that proves the goal itself in one case is named after the case: `have h_of_not_reachable (hu : ¬G.Reachable w u) : …`. If the tool's name has more than 30 characters, the step stays `h1`. A name only matters inside its proof, so anyone may change it, and the command leaves a name that a person chose alone. (The owner left the choice to Claude, 2026-12-27. The limit of 30 is Claude's too.)
 - **Order.** Steps come in dependency order, and a step may use earlier steps by name.
 - **`let` and `set`** move up as far as their values allow. A value is substituted in only when its `let` can't be moved above a use.
 - **Facts used without being named (open).** Some tactics use hypotheses silently (`grind`, `linarith`, `simp_all`) or need a local one (`subst h`). The rest of such a proof becomes a step that takes the fact as a hypothesis. This rule was proposed on 2026-12-20 and has been used since.
-- **Printing.** A step's statement is taken from the source text when there is one. Otherwise Lean prints it, and it is checked to read back as the same statement.
+- **Statements of new steps.** A step takes what it needs before the colon, `have s (x : α) (hx : P x) : Q x := …`, and only the hypotheses that its proof uses. A step that uses an earlier step calls it, and does not take it as a hypothesis. When a step needs a `let` from the middle of the proof, it is stated for every value if that is still true, and otherwise with the value put in.
+- **Printing.** A statement is written as the file writes it, whenever the file spells out the same statement for other values: the `nil` case of `(l.map f).sum ≤ l'.sum` is `(([] : List α).map f).sum ≤ ([] : List M).sum`. Otherwise Lean prints it. Either way it is checked to read back as the same statement.
 
 There is also a **strict level**, the earlier definition, in which one tactic call closes each step. It is still scored, but it is not the target. Its rules, with the many decisions on particular tactics, are in v0.7 §8 (E1).
 
@@ -216,6 +217,16 @@ These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain
 First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 59 were not in H-form, 37 of them only for the missing `show`. The command finished 52 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
 
 When `obtain` and `choose` moved below the `show` (2026-12-27), 14 of the 114 tactic proofs had to change. The command can do 12 of them, and they were written by hand to keep the statements of the steps short. On the 121 proofs of the first use it now ends at 115, against 114 before.
+
+The way new steps are written was redone on 2026-12-28, after the owner approved work on the tool. Until then the raw output needed much tidying by hand. The new version was compared with the old one on the proofs that PR 53 had put into H-form by tool and by hand:
+
+| Proofs | Before | After |
+|---|---|---|
+| the 57 of PR 53, which the work was based on | 50 | 56 |
+| 56 in 14 Mathlib files picked at random, some of whose failures were then fixed | 47 | 49 |
+| 45 in 11 more random Mathlib files, not looked at before (new proofs only, before compiling the files) | 32 | 36 |
+
+The text of the proofs that both versions could do was 41% longer than the hand-tidied text before, and is 8% longer now. What still fails: tactics that rewrite a hypothesis and leave side goals, `all_goals` with open ends, statements that Lean prints in a form it can't read back, and proofs by recursion on the theorem itself.
 
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 

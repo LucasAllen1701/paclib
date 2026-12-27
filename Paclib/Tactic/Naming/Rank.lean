@@ -89,4 +89,18 @@ def stepName? (type : Expr) (taken : String → Bool) : MetaM (Option String) :=
   if (cs[0]?.map (·.length)).getD 0 > maxStepName then return none
   return cs.findSome? fun b => if b.length > maxStepName || taken ("h_" ++ b) then none else some ("h_" ++ b)
 
+/-- The name of a step that proves the `goal` of the theorem under one or two hypotheses, as the cases of a proof do: only the hypotheses say
+which case it is, so `(hu : ¬G.Reachable w u) : …` is `h_of_not_reachable`. -/
+def caseName? (type goal : Expr) (taken : String → Bool) : MetaM (Option String) := do
+  let ctx := mkCtx (← getEnv)
+  forallTelescope type fun xs concl => do
+    if (← instantiateMVars concl).consumeMData != (← instantiateMVars goal).consumeMData then return none
+    let mut ws : Array String := #[]
+    for x in xs do
+      let t ← instantiateMVars (← inferType x)
+      if (← isProp t) || (← isClass? t).isSome then ws := ws.push (join (hypWords ctx t))
+    if ws.isEmpty || ws.size > 2 || ws.contains "" then return none
+    let n := "of_" ++ "_of_".intercalate ws.toList
+    return if n.length > maxStepName || taken ("h_" ++ n) then none else some ("h_" ++ n)
+
 end Paclib.Naming

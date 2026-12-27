@@ -1,4 +1,5 @@
 import Paclib.Tactic.Collapse
+import Paclib.Tactic.StepText
 
 /-!
 # E1: the H-formalizer as a metaprogram (prototype)
@@ -29,6 +30,7 @@ Every new proof is checked in Lean before it is written out.
 namespace Paclib.HForm
 
 open Lean Meta Elab Paclib.Census
+open Paclib.StepText (isIdChar substId substAll mark resolve usesIn Source stateText? readsAs)
 
 /-- Tactic words whose term binds the new variables (`fun`, `funext`, anonymous constructors). -/
 def termBoundWords : List String :=
@@ -99,6 +101,8 @@ structure GInfo where
   deriving Inhabited
 
 structure St where
+  /-- hypotheses that a step proves, and what the step needs: their uses are uses of the step, and no other step takes them as a hypothesis -/
+  proved : Std.HashMap FVarId (Array FVarId) := {}
   roles : Std.HashMap MVarId Role := {}
   steps : Array Step := #[]
   haveBound : Std.HashSet FVarId := {}
@@ -131,6 +135,8 @@ structure Env where
   /-- keep the user's `refine`/`apply` and prove each goal it leaves in a bullet (the owner's
   rule of 2026-12-19) -/
   applySplit : Bool := false
+  /-- write the proof as a person would: a step uses the earlier steps instead of taking them as hypotheses, and `by exact e` is `e` -/
+  tidy : Bool := false
 
 abbrev M := ReaderT Env (StateRefT St IO)
 
@@ -202,6 +208,7 @@ def isHiddenIn (lctx : LocalContext) (f : FVarId) : Bool :=
 not in `base`, in context order. -/
 def deltaOf (g : MVarId) (base : Std.HashSet FVarId) (shadowOK : Bool := false) : M (Array FVarId) := do
   let gi ← info g
+  let proved := (← get).proved
   let r ← inMeta do
     let v ← instantiateMVars (mkMVar g)
     let mut used : Std.HashSet FVarId := {}
@@ -215,11 +222,12 @@ def deltaOf (g : MVarId) (base : Std.HashSet FVarId) (shadowOK : Bool := false) 
         if used.contains d.fvarId then
           let mut fs := (collectFVars {} (← instantiateMVars d.type)).fvarIds
           if let some val := d.value? then fs := fs ++ (collectFVars {} (← instantiateMVars val)).fvarIds
+          if let some gs := proved[d.fvarId]? then fs := gs.filter gi.lctx.contains
           for f in fs do
             if !used.contains f then used := used.insert f; changed := true
     let mut out : Array FVarId := #[]
     for d in gi.lctx do
-      if d.isImplementationDetail then continue
+      if d.isImplementationDetail || proved.contains d.fvarId then continue
       if base.contains d.fvarId then continue
       if used.contains d.fvarId then out := out.push d.fvarId
     return out
@@ -258,6 +266,7 @@ def usedOf (g : MVarId) : M (Std.HashSet FVarId) := do
 /-- The variables and hypotheses of `lctx` that `seed` needs (closed under types and values), not
 in `base`, in context order. -/
 def deltaSeed (lctx : LocalContext) (seed : Array FVarId) (base : Std.HashSet FVarId) : M (Array FVarId) := do
+  let proved := (← get).proved
   let r ← inMeta do
     let mut used : Std.HashSet FVarId := seed.foldl (fun s f => s.insert f) {}
     let mut changed := true
@@ -267,11 +276,12 @@ def deltaSeed (lctx : LocalContext) (seed : Array FVarId) (base : Std.HashSet FV
         if used.contains d.fvarId then
           let mut fs := (collectFVars {} (← instantiateMVars d.type)).fvarIds
           if let some val := d.value? then fs := fs ++ (collectFVars {} (← instantiateMVars val)).fvarIds
+          if let some gs := proved[d.fvarId]? then fs := gs.filter lctx.contains
           for f in fs do
             if !used.contains f then used := used.insert f; changed := true
     let mut out : Array FVarId := #[]
     for d in lctx do
-      if d.isImplementationDetail || base.contains d.fvarId then continue
+      if d.isImplementationDetail || base.contains d.fvarId || proved.contains d.fvarId then continue
       if used.contains d.fvarId then out := out.push d.fvarId
     return out
   let names : Array Name := r.map fun f => (lctx.get! f).userName
@@ -1403,8 +1413,15 @@ the goals Lean recorded:
 /-- One tactic of a leaf proof: its text and the column its continuation lines are relative to. -/
 abbrev Piece := String × Nat
 
+/-- What stands above the `show`, in order: text, or a step that the tool made. -/
+inductive Above where
+  /-- the lines of a step that was at the top already, and the same step with `sorry` for its proof, to check later steps with -/
+  | text (lines stub : Array String)
+  | step (id : Nat)
+
 structure V2 where
-  out : Array String := #[]
+  above : Array Above := #[]
+  steps : Array StepText.Step := #[]
   /-- values put in for local `let`s: dropped from `simp [...]` lists at the end -/
   letVals : Array String := #[]
   names : Std.HashSet String := {}
@@ -1413,60 +1430,37 @@ structure V2 where
   nHyps : Nat := 0
   nHoist : Nat := 0
 
-def isIdChar (c : Char) : Bool :=
-  c.isAlphanum || c == '_' || c == '\'' || c == '!' || c == '?' || (c.val ≥ 0x2080 && c.val ≤ 0x209C) ||
-    (c.val ≥ 0x1D62 && c.val ≤ 0x1D6A) || (c.val > 0x7F && c.isAlpha) ||
-    (c.val ≥ 0x370 && c.val ≤ 0x3FF && c != 'λ' && c != 'Π' && c != 'Σ')
-
-/-- Replace the identifier `x` (whole word, not after a `.`) by `r` in `t`. -/
-def substId (t x r : String) : String := Id.run do
-  let cs := t.toList.toArray
-  let xs := x.toList.toArray
-  let mut out := ""
-  let mut i := 0
-  while i < cs.size do
-    let isHit := i + xs.size ≤ cs.size && (List.range xs.size).all (fun j => cs[i + j]! == xs[j]!) &&
-      (i == 0 || (!isIdChar cs[i - 1]! && cs[i - 1]! != '.')) &&
-      (i + xs.size == cs.size || !isIdChar cs[i + xs.size]!)
-    if isHit then out := out ++ r; i := i + xs.size
-    else out := out.push cs[i]!; i := i + 1
-  return out
-
-/-- Replace each identifier that `sub` maps (newest entry first), all at once. -/
-def substAll (t : String) (sub : List (String × String)) : String := Id.run do
-  if sub.isEmpty then return t
-  let cs := t.toList.toArray
-  let mut out := ""
-  let mut i := 0
-  while i < cs.size do
-    if isIdChar cs[i]! && (i == 0 || (!isIdChar cs[i - 1]! && cs[i - 1]! != '.')) then
-      -- the identifier token starting here (up to a `.` or a non-identifier character)
-      let mut j := i
-      while j < cs.size && isIdChar cs[j]! do j := j + 1
-      let tok := String.ofList (cs.extract i j).toList
-      match sub.find? (·.1 == tok) with
-      | some (_, r) => out := out ++ r
-      | none => out := out ++ tok
-      i := j
-    else
-      out := out.push cs[i]!; i := i + 1
-  return out
-
 def dropNames (sub : List (String × String)) (lctx : LocalContext) (delta : Array FVarId) :
     List (String × String) :=
   let ns := delta.toList.map fun f => (lctx.get! f).userName.toString
   sub.filter fun (x, _) => !ns.contains x
 
+/-- Without the blanks at the end. -/
+def trimS_ (s : String) : String := String.ofList (s.toList.reverse.dropWhile Char.isWhitespace).reverse
+
+/-- The substitution in a later context: a variable that is no longer there (`rcases … with rfl`) is left for Lean to find. -/
+partial def refresh (lctx : LocalContext) (sub : List (String × String)) : List (String × String) :=
+  sub.map fun (x, t) => (x, marks t)
+where
+  marks (t : String) : String := Id.run do
+    let cs := t.toList.toArray
+    if cs[0]? != some StepText.markOpen then return t
+    let (id, args, j) := StepText.readMark cs 0
+    if j != cs.size then return t
+    return mark id <| args.map fun a =>
+      if !a.isEmpty && a.all isIdChar && a != "_" && (lctx.findFromUserName? a.toName).isNone then "_" else marks a
+
 def renderPieces (ps : Array Piece) (ind : Nat) : Array String :=
-  ps.foldl (fun acc (t, c) => acc ++ reindent t c ind) #[]
+  ps.foldl (fun acc (t, c) => acc ++ reindent t (StepText.tacticCol t c) ind) #[]
 
 def freshV2 (ref : IO.Ref V2) (base : String) (own : Bool := false) : M String := do
   let env ← read
   let st ← ref.get
   let ok (n : String) := (!env.taken.contains n || (own && n == base && env.once.contains n)) && !st.names.contains n
-  let mut n := base
-  let mut k := 1
-  while !ok n do n := s!"{base}_{k}"; k := k + 1
+  -- steps without a name are `h1`, `h2`, … until the naming tool has named them
+  let mut n := if base == "h" then "h1" else base
+  let mut k := if base == "h" then 2 else 1
+  while !ok n do n := if base == "h" then s!"h{k}" else s!"{base}_{k}"; k := k + 1
   ref.modify fun s => { s with names := s.names.insert n }
   return n
 
@@ -1475,8 +1469,15 @@ def replacedHyps (g g' : MVarId) : M (Array (LocalDecl × LocalDecl)) := do
   let gi ← info g
   let gi' ← info g'
   let mut out := #[]
+  -- `rw … at h` introduces what stands below `h` again: these are the variables of `g` still
+  let same? := gi'.lctx.foldl (init := (#[], #[])) fun (acc : Array Expr × Array Expr) d' =>
+    if d'.isImplementationDetail || gi.lctx.contains d'.fvarId then acc else match gi.lctx.findFromUserName? d'.userName with
+      | some d => (acc.1.push d'.toExpr, acc.2.push d.toExpr)
+      | none => acc
   for d' in gi'.lctx do
     if d'.isImplementationDetail then continue
+    let t ← inMeta (instantiateMVars d'.type)
+    let d' := d'.setType (t.replaceFVars same?.1 same?.2)
     -- a definitional change (`dsimp`, `unfold`, `simp only` with `rfl` lemmas) keeps the fvar
     if let some d := gi.lctx.find? d'.fvarId then
       let same ← inMeta (withLCtx gi'.lctx #[] (do
@@ -1497,52 +1498,12 @@ def namedIn (lctx : LocalContext) (t : String) : Array FVarId :=
   lctx.foldl (fun acc d => if !d.isImplementationDetail && !d.userName.hasMacroScopes &&
     substId t d.userName.toString "\u0000" != t then acc.push d.fvarId else acc) #[]
 
-/-- The name a step's `intro` gives to the `k`-th variable of its context. -/
-def introName (lctx : LocalContext) (f : FVarId) (k : Nat) : String :=
-  let n := (lctx.get! f).userName
-  if isHiddenIn lctx f then s!"{n.eraseMacroScopes.toString.replace "✝" ""}_h{k}"
-  else n.toString
-
-/-- `(name a b)`, or `name` with no arguments. -/
-def appText (name : String) (lctx : LocalContext) (delta : Array FVarId) (sub : List (String × String) := [])
-    (hidden : Std.HashMap FVarId Bool := {}) : String :=
-  let args := delta.filter fun f => !((lctx.find? f).any (·.isLet))
-  if args.isEmpty then name
-  else "(" ++ name ++ " " ++ " ".intercalate ((List.range args.size).map fun k =>
-    let n := (lctx.get! args[k]!).userName
-    if isHiddenIn lctx args[k]! then
-      if hidden.getD args[k]! true then "(by assumption)" else "_"
-    else substAll n.toString sub) ++ ")"
-
-def introText (lctx : LocalContext) (delta : Array FVarId) : Option String :=
-  if delta.isEmpty then none
-  else some ("intro " ++ " ".intercalate ((List.range delta.size).map fun k =>
-    introName lctx delta[k]! k))
-
-/-- The first binders of `e` renamed (inaccessible names get the names `introName` gives). -/
-def renameBinders : List Name → Expr → Expr
-  | n :: ns, .forallE _ t b bi => .forallE n t (renameBinders ns b) bi
-  | n :: ns, .letE _ t v b nd => .letE n t v (renameBinders ns b) nd
-  | _, e => e
-
-/-- The first `n` binders of `e` made explicit (the step is applied to its arguments). -/
-def explicitBinders : Nat → Expr → Expr
-  | n + 1, .forallE x t b _ => .forallE x t (explicitBinders n b) .default
-  | n + 1, .letE x t v b nd => .letE x t v (explicitBinders n b) nd
-  | _, e => e
-
-/-- Print `∀ Δ, ty` in `lctx`. -/
-def stmtV2 (lctx : LocalContext) (delta : Array FVarId) (ty : Expr) : M (Option String) := do
-  let env ← read
-  let e ← inMeta (withLCtx lctx #[] (do mkForallFVars (delta.map mkFVar) (← instantiateMVars ty) (usedLetOnly := false)))
-  let e := explicitBinders delta.size e
-  let e := renameBinders ((List.range delta.size).map fun k => Name.mkSimple (introName lctx delta[k]! k)) e
-  -- leftover mvars (instances, delayed assignments) are fine when the text prints back without them
-  let r := (← ppPaste env.ctx lctx e (strict := true)).map oneLine
-  let r := r.filter fun t => !(e.hasMVar && (t.splitOn "?").length > 1)
-  if r.isNone && (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
-    IO.eprintln s!"[stmt] does not print (mvars {e.hasMVar}): {← inMeta (withLCtx lctx #[] (do return toString (← ppExpr e)))}"
-  return r
+/-- The use of step `id` in the context `lctx`: every variable and hypothesis that it may take is an argument. -/
+def useOf (id : Nat) (lctx : LocalContext) (delta : Array FVarId) (sub : List (String × String) := []) (hidden : Std.HashMap FVarId Bool := {}) :
+    String :=
+  mark id <| delta.map fun f =>
+    if isHiddenIn lctx f then if hidden.getD f true then "(by assumption)" else "_"
+    else substAll (lctx.get! f).userName.toString sub
 
 /-- Does `t` use the hypothesis `x` where a tactic needs a local name (`at x`, `subst x`,
 `fin_cases x`, …), so that `x` cannot be replaced by a term? -/
@@ -1557,12 +1518,11 @@ def needsName (t x : String) : Bool :=
         c.toNat > 127))).any (fun j => toks[j]! == "at") ||
     (k > 1 && toks[k-2]! == "at"))
 
-/-- Push a step `have name : stmt := by intro Δ; body` to the output. -/
-def pushStep (ref : IO.Ref V2) (name stmt : String) (intro? : Option String) (body : Array Piece) : M Unit := do
-  let mut ls : Array String := #[s!"have {name} : {stmt} := by"]
-  if let some i := intro? then ls := ls.push ("  " ++ i)
-  ls := ls ++ renderPieces body 2
-  ref.modify fun s => { s with out := s.out ++ ls, nSteps := s.nSteps + 1 }
+/-- Add a step, and return its number. -/
+def pushStep (ref : IO.Ref V2) (s : StepText.Step) : M Nat := do
+  let id := (← ref.get).steps.size
+  ref.modify fun st => { st with above := st.above.push (.step id), steps := st.steps.push s, nSteps := st.nSteps + 1 }
+  return id
 
 /-- The names bound before the `:` in `have h (i : ι) (hi : P i) : T := …`. -/
 def haveBinders (it : Syntax) : List String :=
@@ -1574,12 +1534,12 @@ def haveBinders (it : Syntax) : List String :=
     else if b.isIdent || b[1].getNumArgs == 0 then [name b]
     else b[1].getArgs.toList.map name
 
-/-- `intro` of the variables `delta`, then of the binders `bs` of the step itself. -/
-def introAll (lctx : LocalContext) (delta : Array FVarId) (bs : List String) : Option String :=
-  match introText lctx delta, bs with
-  | i?, [] => i?
-  | none, bs => some ("intro " ++ " ".intercalate bs)
-  | some i, bs => some (i ++ " " ++ " ".intercalate bs)
+/-- The binders and the statement of a `have`, as the file writes them. -/
+def haveStatement? (src : String) (it : Syntax) : Option (String × String) := do
+  let d ← (findNodes (fun s => s.getKind == ``Lean.Parser.Term.letIdDecl) it)[0]?
+  let text (s : Syntax) := (rangeOf s).map fun (a, b) => oneLine (slice src a b)
+  let t ← (← typeSpec? d[2]) |> text
+  return ((text d[1]).getD "", t)
 
 /-- The type `T` written in a tactic, elaborated in the context `g` starts with. -/
 def elabTypeIn (g : MVarId) (T : Syntax) : M (Option Expr) := do
@@ -1590,6 +1550,20 @@ def elabTypeIn (g : MVarId) (T : Syntax) : M (Option Expr) := do
         let e ← Lean.Elab.Term.TermElabM.run' (Lean.Elab.Term.withSynthesize (Lean.Elab.Term.elabType T))
         return some (← instantiateMVars e)
   catch _ => return none
+
+/-- `exact (by t₁; t₂)` as `t₁; t₂`. -/
+def insideExactBy (items : Array Syntax) : Array Syntax :=
+  match items with
+  | #[it] => match exactBy? it with
+    | some sq => seqOf sq
+    | none => items
+  | _ => items
+
+/-- The proof of an arm, if it is one `exact`. -/
+def oneExact? (ps : Array Piece) : Option String :=
+  match ps with
+  | #[(t, _)] => if t.startsWith "exact " && !(t.startsWith "exact by") then some t else none
+  | _ => none
 
 mutual
 
@@ -1623,15 +1597,23 @@ partial def stepProofV2 (ref : IO.Ref V2) (p : Syntax) (lctx : LocalContext) (ty
       | some m => inMeta do
         let v ← instantiateMVars (mkMVar m)
         pure (acc ++ (collectFVars {} v).fvarIds.filter (lctx.contains ·))
-    let delta ← deltaSeed lctx seed B
+    -- and the instances, which it uses without naming them (those that it does not need are left out later)
+    let insts ← inMeta (withLCtx lctx {} (lctx.foldlM (init := #[]) fun acc d => do
+      if d.isImplementationDetail || B.contains d.fvarId then return acc
+      return if (← Meta.isClass? d.type).isSome then acc.push d.fvarId else acc))
+    let delta ← deltaSeed lctx (seed ++ insts) B
     let pt ← spliceV2 ref p B (dropNames sub lctx delta)
+    -- a term on its own lines keeps its shape, and one that starts after the `:=` has its other lines two further right
+    let before := (((slice env.src 0 pa).splitOn "\n").getLast!)
+    let col := if trimS before == "" then colOf env.src pa else (StepText.minLead tt).elim col (· - 2)
     pure (#[(s!"exact {pt}", col)], delta)
 
 /-- The leaf proof of a tactic sequence (its items), hoisting what the procedure hoists. `B`: what is
 in scope at the top, where hoisted steps go. -/
-partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVarId)
+partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B0 : Std.HashSet FVarId)
     (sub0 : List (String × String)) : M (Array Piece) := do
   let env ← read
+  let mut B := B0
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice env.src a b).getD ""
   let mut sub := sub0
   let mut out : Array Piece := #[]
@@ -1644,6 +1626,14 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
     let w := firstWord t
     let last := i + 1 == items.size
     let g? ← goalIn (a, b)
+    -- a `show` that says the goal again (`by_contra h; show False`)
+    if env.tidy && w == "show" && !last then
+      if let some g := g? then
+        if let some (_, _, n) := env.first.get? g then
+          if let [g'] := newGoals n then
+            let (t, t') := ((← info g).type, (← info g').type)
+            if ← inMeta (return (← instantiateMVars t).consumeMData == (← instantiateMVars t').consumeMData) then
+              i := i + 1; continue
     -- `obtain PAT := E` (and `choose`) stays in the proof of the goal, below the `show` (the owner, 2026-12-27). The steps after it are closed
     -- over what it binds (that is not in `B`), and so is the rest of the proof when it is more than one tactic
     if g?.isSome && (unpacks env.src it || (w == "obtain" && unpackOnly (ownText env.src it))) then
@@ -1674,11 +1664,9 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         let some ty ← elabTypeIn g T | fail s!"the type of an `obtain` does not elaborate (`{trunc tt 60}`)"; return out
         pat := trimS ((lhs.splitOn " : ").head!)
         let (pf, delta) ← stepProofV2 ref p gi.lctx ty col B sub
-        let some stmt ← stmtV2 gi.lctx delta ty | fail "the type of an `obtain` does not print"; return out
-        let nm ← freshV2 ref "ex"
-        pushStep ref nm stmt (introText gi.lctx delta) pf
+        let id ← pushStep ref { name := ← freshV2 ref "ex", lctx := gi.lctx, delta, type := ty, own? := some ("", oneLine (text T)), body := pf }
         ref.modify fun s => { s with nHoist := s.nHoist + 1 }
-        eT := appText nm gi.lctx delta sub (← get).hidden
+        eT := useOf id gi.lctx delta sub (← get).hidden
       else if whole then eT ← spliceV2 ref it B sub
       else
         let some p := if w == "rcases" then some it[1] else afterAssign? it | fail s!"`{w}` without `:=`"; return out
@@ -1697,11 +1685,11 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       -- the rest of the proof becomes a step over what the `obtain` binds
       let delta' ← deltaOf g' B
       let rest ← leafV2 ref restItems B (dropNames sub gi'.lctx delta')
-      let some stmt ← stmtV2 gi'.lctx delta' gi'.type | fail "the rest after an `obtain` does not print"; return out
-      let nm ← freshV2 ref "s"
-      pushStep ref nm stmt (introText gi'.lctx delta') rest
+      if let some e := oneExact? rest then
+        return out.push (substAll e (subNew.filter fun x => !(dropNames sub gi'.lctx delta').contains x), rest.back!.2)
+      let id ← pushStep ref { name := ← freshV2 ref "h", lctx := gi'.lctx, delta := delta', type := gi'.type, body := rest }
       ref.modify fun s => { s with nArms := s.nArms + 1 }
-      out := out.push (s!"exact {appText nm gi'.lctx delta' subNew (← get).hidden}", col)
+      out := out.push (s!"exact {useOf id gi'.lctx delta' subNew (← get).hidden}", col)
       return out
     -- a step inside a leaf proof: hoisted
     if contextWords.contains w && g?.isSome then
@@ -1727,7 +1715,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
           let tt := oneLineTac t
           let body := trimS (String.ofList (tt.toList.drop (firstWord tt).length))
           -- `let x : T := v` of something local: `v` is put in for `x` (rule 6)
-          if (w == "let" || w == "letI") && !((tt.splitOn " with ").length > 1) then
+          if (w == "let" || w == "letI" || w == "set") && !((tt.splitOn " with ").length > 1) then
             match body.splitOn " := " with
             | lhs :: rhs :: rest =>
               let rhs := " := ".intercalate (rhs :: rest)
@@ -1745,7 +1733,10 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         -- the names it binds must be new at the top
         if fresh.any (fun d => d.userName.hasMacroScopes) then fail s!"`{w}` binds an inaccessible name"; return out
         let txt ← spliceV2 ref it B sub
-        ref.modify fun s => { s with out := s.out ++ reindent txt col 0, nHoist := s.nHoist + 1 }
+        let ls := reindent txt col 0
+        ref.modify fun s => { s with above := s.above.push (.text ls ls), nHoist := s.nHoist + 1 }
+        -- what is defined at the top is in scope for the steps that follow
+        B := fresh.foldl (fun B d => B.insert d.fvarId) B
         i := i + 1; continue
       -- have/replace: one new hypothesis
       let some d' := fresh.find? (fun d => !d.isImplementationDetail) | fail s!"`{w}` added nothing"; return out
@@ -1754,11 +1745,15 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         | none => do
           fail s!"`{w}` without `:=`"
           pure ((#[] : Array Piece), (#[] : Array FVarId))
-      let some stmt ← stmtV2 gi.lctx delta d'.type | fail s!"a step statement does not print ({d'.userName})"; return out
       let nm ← freshV2 ref (if d'.userName.hasMacroScopes then "this" else d'.userName.toString) (own := true)
-      pushStep ref nm stmt (introAll gi.lctx delta (haveBinders it)) body
+      let id ← pushStep ref
+        { name := nm, lctx := gi.lctx, delta, type := d'.type, own? := haveStatement? env.src it, ownNames := haveBinders it, body }
       ref.modify fun s => { s with nHoist := s.nHoist + 1 }
-      sub := (d'.userName.eraseMacroScopes.toString, appText nm gi.lctx delta sub (← get).hidden) :: sub
+      sub := (d'.userName.eraseMacroScopes.toString, useOf id gi.lctx delta sub (← get).hidden) :: sub
+      -- a step that needs nothing from here is in scope for everything that follows
+      if delta.isEmpty then
+        B := B.insert d'.fvarId
+        i := i + 1; continue
       -- the rest uses the step without naming it (`lia`, `grind`), or where a tactic needs a name:
       -- the rest becomes a step taking the step's instance as a hypothesis (SPEC §8, implicit uses)
       let restItems := items.extract (i + 1) items.size
@@ -1768,15 +1763,15 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         else inMeta do
           let v ← instantiateMVars (mkMVar g')
           pure ((collectFVars {} v).fvarIds.contains d'.fvarId)
-      if !restItems.isEmpty && !d'.userName.hasMacroScopes && (unnamedUse || needsName restText hn) then
+      let asRest := !restItems.isEmpty && !d'.userName.hasMacroScopes && (unnamedUse || needsName restText hn)
+      if env.tidy && !asRest then modify fun s => { s with proved := s.proved.insert d'.fvarId delta }
+      if asRest then
         let delta' ← deltaOf g' B (shadowOK := true)
         let subRest := sub.filter fun (x, _) => x != hn
         let rest ← leafV2 ref restItems B (dropNames subRest gi'.lctx delta')
-        let some stmt ← stmtV2 gi'.lctx delta' gi'.type | fail "the rest after a step does not print"; return out
-        let nm' ← freshV2 ref "s"
-        pushStep ref nm' stmt (introText gi'.lctx delta') rest
+        let id ← pushStep ref { name := ← freshV2 ref "h", lctx := gi'.lctx, delta := delta', type := gi'.type, body := rest }
         ref.modify fun s => { s with nArms := s.nArms + 1 }
-        out := out.push (s!"exact {appText nm' gi'.lctx delta' sub (← get).hidden}", col)
+        out := out.push (s!"exact {useOf id gi'.lctx delta' sub (← get).hidden}", col)
         return out
       i := i + 1; continue
     -- `t <;> rest` with a hypothesis rewrite in it: `t`, then `rest` on each goal, as bullets
@@ -1821,6 +1816,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let pairs ← replacedHyps g g'
       if pairs.isEmpty then fail s!"`{trunc (oneLine t) 50}` changed no hypothesis"; return out
       let subBefore := sub
+      let mut fromStep : Array (LocalDecl × LocalDecl × Array FVarId) := #[]
       let atPart := ((oneLine t).splitOn " at ").getLast!
       let tacHead := String.intercalate " at " (((oneLine t).splitOn " at ").dropLast)
       for (d, d') in pairs do
@@ -1833,7 +1829,9 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         let hdr := firstWord tacH
         let rest := String.ofList (tacH.toList.drop hdr.length)
         let rules := (rest.splitOn " at ").head!
-        let cands := (if hdr == "rw" || hdr == "rewrite" then [s!"rwa{rules} at {hn}"] else []) ++
+        let cands := (if hdr == "specialize" then ["exact" ++ rest] else []) ++
+          (if hdr == "push" || hdr == "push_neg" then [s!"exact not_le.1 {hn}", s!"exact not_lt.1 {hn}", s!"simpa using {hn}"] else []) ++
+          (if hdr == "rw" || hdr == "rewrite" then [s!"rwa{rules} at {hn}"] else []) ++
           (if hdr == "simp" || hdr == "norm_num" || hdr == "field_simp" || hdr == "push_cast" then
             [s!"simpa{(rules.replace " only" " only")} using {hn}"] else []) ++
           (if hdr == "simp_rw" then [s!"simpa only{rules} using {hn}"] else []) ++
@@ -1845,18 +1843,21 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
           if chosen.isEmpty then
             let (ok, e) ← closes env.ctx gi.lctx d'.type ("(" ++ c ++ ")") env.heartbeats
             if ok then chosen := c else lastErr := e
+        if chosen.isEmpty && (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+          let fs := (collectFVars {} (← inMeta (instantiateMVars d'.type))).fvarIds
+          IO.eprintln s!"[rewritten] {fs.map (·.name)} missing {(fs.filter (!gi.lctx.contains ·)).map (·.name)}; {d'.type}"
         if chosen.isEmpty then fail s!"no proof of the rewritten `{hn}` ({trunc lastErr 150})"; return out
-        let some stmt ← stmtV2 gi.lctx delta d'.type | fail s!"the rewritten `{hn}` does not print"; return out
-        let nm ← freshV2 ref (hn ++ "'")
         let body : Array Piece := #[(substAll chosen (dropNames sub gi.lctx delta), 0)]
-        pushStep ref nm stmt (introText gi.lctx delta) body
+        let id ← pushStep ref { name := ← freshV2 ref (hn ++ "'"), lctx := gi.lctx, delta, type := d'.type, body }
         ref.modify fun s => { s with nHyps := s.nHyps + 1 }
-        sub := (hn, appText nm gi.lctx delta sub (← get).hidden) :: sub
+        sub := (hn, useOf id gi.lctx delta sub (← get).hidden) :: sub
+        if delta.isEmpty && d.fvarId != d'.fvarId then B := B.insert d'.fvarId
+        fromStep := fromStep.push (d, d', delta)
       -- the goal part stays
       let tgts := (trimS atPart).splitOn " "
       if tgts.contains "⊢" || (tgts.contains "*" && !(← inMeta (withLCtx gi.lctx #[] (do
           return (← instantiateMVars gi.type) == (← instantiateMVars gi'.type))))) then
-        out := out.push (substAll tacHead subBefore ++ " at ⊢", col)
+        out := out.push (substAll tacHead subBefore, col)
       -- the rest uses a rewritten hypothesis without naming it (`lia`, `simp_all`, `assumption`):
       -- the rest becomes a step over the new context, applied to the renamed hypotheses
       let restItems := items.extract (i + 1) items.size
@@ -1866,17 +1867,18 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let used ← if unnamed.isEmpty || restItems.isEmpty then pure #[] else inMeta do
         let v ← instantiateMVars (mkMVar g')
         pure (collectFVars {} v).fvarIds
-      let implicit := unnamed.any (fun (_, d') => used.contains d'.fvarId) ||
-        pairs.any (fun (d, _) => needsName restText d.userName.toString)
+      let implicit := unnamed.any (fun (_, d') => used.contains d'.fvarId && !B.contains d'.fvarId) ||
+        pairs.any (fun (d, d') => !B.contains d'.fvarId && needsName restText d.userName.toString)
+      if env.tidy && !implicit then
+        for (d, d', delta) in fromStep do
+          if d.fvarId != d'.fvarId && !delta.isEmpty then modify fun s => { s with proved := s.proved.insert d'.fvarId delta }
       if implicit && !restItems.isEmpty then
         let delta' ← deltaOf g' B (shadowOK := true)
         let subRest := sub.filter fun (x, _) => !(pairs.any (·.1.userName.toString == x))
         let rest ← leafV2 ref restItems B (dropNames subRest gi'.lctx delta')
-        let some stmt ← stmtV2 gi'.lctx delta' gi'.type | fail "the rest after a hypothesis rewrite does not print"; return out
-        let nm ← freshV2 ref "s"
-        pushStep ref nm stmt (introText gi'.lctx delta') rest
+        let id ← pushStep ref { name := ← freshV2 ref "h", lctx := gi'.lctx, delta := delta', type := gi'.type, body := rest }
         ref.modify fun s => { s with nArms := s.nArms + 1 }
-        out := out.push (s!"exact {appText nm gi'.lctx delta' sub (← get).hidden}", col)
+        out := out.push (s!"exact {useOf id gi'.lctx delta' sub (← get).hidden}", col)
         return out
       i := i + 1; continue
     -- `subst h` of a rewritten `h`: `obtain rfl` from the step instead (the same variable goes)
@@ -1902,29 +1904,37 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
   let mut reps : Array ((Nat × Nat) × String) := #[]
   for (sq, arm) in inner do
     let some (x, y) := rangeOf sq | continue
-    let items := seqOf sq
+    let items := if arm then insideExactBy (seqOf sq) else seqOf sq
+    let ga? ← goalIn (x, y)
+    -- what the arm's `rcases … with rfl` removed is not named any more
+    let sub ← match ga? with
+      | some ga => (do return refresh (← info ga).lctx sub) <|> pure sub
+      | none => pure sub
     let c := colOf env.src x
     let text (s : Syntax) := ((rangeOf s).map fun (a, b) => slice env.src a b).getD ""
     let body ← if arm && !armDone env.src items then do
         -- an arm or bullet that is more than an `exact`: a step for its goal
-        match ← goalIn (x, y) with
+        match ga? with
         | none => fail "an arm without a goal"; pure #[]
         | some ga =>
           let gai ← info ga
           let delta ← deltaOf ga B
-          let leaf ← leafV2 ref items B (dropNames sub gai.lctx delta)
-          match ← stmtV2 gai.lctx delta gai.type with
-          | none => fail "an arm's goal does not print (a shared witness?)"; pure #[]
-          | some stmt =>
-            let nm ← freshV2 ref "s"
-            pushStep ref nm stmt (introText gai.lctx delta) leaf
+          let inside := dropNames sub gai.lctx delta
+          let leaf ← leafV2 ref items B inside
+          -- its own steps may leave one `exact`: then the arm is done
+          if let some e := oneExact? leaf then
+            pure #[(substAll e (sub.filter (!inside.contains ·)), leaf.back!.2)]
+          else
+            let id ← pushStep ref { name := ← freshV2 ref "h", lctx := gai.lctx, delta, type := gai.type, body := leaf }
             ref.modify fun s => { s with nArms := s.nArms + 1 }
-            pure #[("exact " ++ appText nm gai.lctx delta sub (← get).hidden, c)]
+            pure #[("exact " ++ useOf id gai.lctx delta sub (← get).hidden, c)]
       else leafV2 ref items B sub
+    -- a `by` block on one line stays on one line
+    let short := !(slice env.src x y).contains '\n' && body.all fun (t, _) => !t.contains '\n'
     let ls := renderPieces body c
     let txt := match ls.toList with
       | [] => "skip"
-      | l :: rest => "\n".intercalate (trimS l :: rest)
+      | l :: rest => if short then "; ".intercalate (body.toList.map (trimS ·.1)) else "\n".intercalate (trimS l :: rest)
     reps := reps.push ((x, y), txt)
   -- splice, with the substitution applied between the replaced ranges
   let sorted := reps.qsort (fun p q => p.1.1 < q.1.1)
@@ -1932,12 +1942,166 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
   let mut pos := a
   for ((x, y), r) in sorted do
     if x < pos then continue
-    out := out ++ substAll (slice env.src pos x) sub ++ r
+    let before := substAll (slice env.src pos x) sub
+    -- `… := fun x hx => by exact e` is `… := fun x hx => e`
+    let head := out ++ before
+    let short := trimS_ head
+    if env.tidy && r.startsWith "exact " && !r.startsWith "exact by" && (short == "by" || short.endsWith " by" || short.endsWith "(by" || short.endsWith "⟨by") &&
+        StepText.opensTerm (String.ofList (short.toList.take (short.length - 2))) then
+      out := String.ofList (short.toList.take (short.length - 2)) ++ String.ofList (r.toList.drop 6)
+    else out := head ++ r
     pos := y
   out := out ++ substAll (slice env.src pos b) sub
   return out
 
 end
+
+/-- `classical` for everything that is printed and read back: its instance is in no environment that Lean recorded. -/
+def withClassical (ctx : ContextInfo) : IO ContextInfo := do
+  let env ← ctx.runMetaM {} do
+    modifyEnv Meta.instanceExtension.pushScope
+    Meta.addInstance ``Classical.propDecidable .local 10
+    getEnv
+  return { ctx with env }
+
+/-- A `let` name in a `simp [...]` list unfolded it, and its value needs no unfolding. -/
+def dropLets (vals : Array String) (t : String) : String :=
+  vals.foldl (fun l r => (((l.replace (", " ++ r ++ "]") "]").replace ("[" ++ r ++ ", ") "[").replace (", " ++ r ++ ",") ",").replace
+    ("[" ++ r ++ "]") "") t
+
+/-- The number of variables that `∀ x y (z : α), …` binds; `∀ x ∈ s, …` is not of this kind. -/
+def forallBinders? (stx : Syntax) : Option Nat :=
+  if stx.getKind != ``Lean.Parser.Term.forall then none else
+    some <| stx[1].getArgs.foldl (fun n b => n + (if b.isIdent || b[1].getNumArgs == 0 then 1 else b[1].getNumArgs)) 0
+
+/-- What a statement `∀ x, A → B` spells out: `A → B`, `A` and `B`. -/
+partial def statementParts (text : Syntax → String) (lctx : LocalContext) (stx : Syntax) (type : Expr) : MetaM (Array Source) :=
+  withLCtx lctx #[] do
+    let type ← instantiateMVars type
+    if let some n := forallBinders? stx then
+      return ← forallBoundedTelescope type n fun xs T => do
+        if xs.size != n then return #[]
+        let l ← getLCtx
+        return #[{ text := text stx[4], lctx := l, type := T }] ++ (← statementParts text l stx[4] T)
+    if stx.getKind == ``Lean.Parser.Term.arrow then
+      if let .forallE _ a b _ := type then
+        if !b.hasLooseBVars then
+          return #[{ text := text stx[0], lctx, type := a }, { text := text stx[2], lctx, type := b }] ++
+            (← statementParts text lctx stx[0] a) ++ (← statementParts text lctx stx[2] b)
+    return #[]
+
+/-- What the file spells out: the theorem's statement and hypotheses, and those of the proof's `have`s. Longer ones first. -/
+def sourcesOf (src : String) (nodes : Array (ContextInfo × Info)) (root : TacticInfo) (g0 : MVarId) : M (Array Source) := do
+  let env ← read
+  let some (ra, _) := rangeOf root.stx | return #[]
+  let text (s : Syntax) := ((rangeOf s).map fun (a, b) => oneLine (slice src a b)).getD ""
+  let mut out : Array Source := #[]
+  let mut whole : Array (Source × Syntax) := #[]
+  -- the hypotheses `(h : T)` that `lctx` has
+  let binders (bs : Syntax) (lctx : LocalContext) : Array Source := Id.run do
+    let mut out := #[]
+    for b in bs.getArgs do
+      if ![``Lean.Parser.Term.explicitBinder, ``Lean.Parser.Term.implicitBinder].contains b.getKind || b[2].getNumArgs < 2 then continue
+      for x in b[1].getArgs do
+        if let some d := lctx.findFromUserName? x.getId then out := out.push { text := text b[2][1], lctx, type := d.type }
+    return out
+  let gi ← info g0
+  for (_, i) in nodes do
+    let .ofCommandInfo ci := i | continue
+    let some (a, b) := rangeOf ci.stx | continue
+    if !(a ≤ ra && ra < b) then continue
+    if let some d := (findNodes (fun s => s.getKind == ``Lean.Parser.Command.declSig) ci.stx)[0]? then
+      out := out ++ binders d[0] gi.lctx
+      if let some t := typeSpec? d[1] then
+        out := out.push { text := text t, lctx := gi.lctx, type := gi.type }
+        whole := whole.push (out.back!, t)
+      break
+  for (a, b, ti) in env.nodes do
+    if firstAtom ti.stx != "have" then continue
+    let some d := (findNodes (fun s => s.getKind == ``Lean.Parser.Term.letIdDecl) ti.stx)[0]? | continue
+    let some t := typeSpec? d[2] | continue
+    let some g ← goalIn (a, b) | continue
+    let some (_, _, n) := env.first.get? g | continue
+    let [g'] := newGoals n | continue
+    -- a `have` of another `by` block of the same proof is not known here
+    let some (gi, gi') ← (do return some (← info g, ← info g')) <|> pure none | continue
+    let some x := gi'.lctx.foldl (fun acc x => if gi.lctx.contains x.fvarId then acc else some x) none | continue
+    let some (lctx, type) ← inMeta (do
+        try withLCtx gi.lctx #[] <| forallBoundedTelescope (← instantiateMVars x.type) (haveBinders ti.stx).length fun _ T => return some (← getLCtx, T)
+        catch _ => return none) | continue
+    out := out ++ binders d[1] lctx
+    out := out.push { text := text t, lctx, type }
+    whole := whole.push (out.back!, t)
+  for (s, stx) in whole do
+    out := out ++ (← inMeta (try statementParts text s.lctx stx s.type catch _ => pure #[]))
+  let good ← out.filterM fun s => return !s.type.getAppFn.isFVar && (← readsAs env.ctx s.lctx s.text s.type)
+  return good.qsort fun a b => a.text.length > b.text.length
+
+/-- How a use of a step is written. -/
+def callOf (built : Array StepText.Built) (id : Nat) (args : Array String) : String × Array String :=
+  let b := built[id]!
+  (b.name, (args.zipIdx.filter fun (_, k) => b.passes[k]?.getD true).map (·.1))
+
+/-- Write the steps down, each in the first way that Lean accepts, and leave out the hypotheses that its proof does not need. The lines above the
+`show`, the steps, and an error. -/
+def writeSteps (src : String) (ctx : ContextInfo) (gi0 : GInfo) (srcs : Array Source) (st : V2) (top : Array String) (leaf : Array Piece) (giveAll plain : Bool)
+    (heartbeats : Nat) : IO (Array String × Array StepText.Built × Option String) := do
+  -- every use of a step
+  let texts := st.steps.flatMap (·.body.map (·.1)) ++ (st.above.flatMap fun | .text ls _ => ls | _ => #[]) ++ leaf.map (·.1)
+  let uses := usesIn ("\n".intercalate texts.toList)
+  let mut lines : Array String := #[]
+  let mut stubs := top
+  let mut built : Array StepText.Built := #[]
+  for x in st.above do
+    match x with
+    | .text ls ss =>
+      lines := lines ++ StepText.foldLines (ls.map (resolve (callOf built))) src 2
+      stubs := stubs ++ ss.map (resolve (callOf built))
+    | .step id =>
+      let s := st.steps[id]!
+      let calls := (uses.filter (·.1 == id)).map (·.2)
+      let body := s.body.map fun (t, c) => (resolve (callOf built) t, c)
+      -- the proof's own `show`, when the step says the same
+      let body ← match body[0]? with
+        | some (t, _) => if body.size > 1 && firstWord t == "show" &&
+            (← readsAs ctx s.lctx (trimS (String.ofList (t.toList.drop 4))) s.type) then pure (body.extract 1 body.size) else pure body
+        | none => pure body
+      let before := stubs
+      -- the ways that may fail get less time than the last one
+      let accepts (b : StepText.Built) (heartbeats : Nat := heartbeats / 4) : IO (Bool × String) :=
+        closes ctx gi0.lctx gi0.type ("(\n" ++ "\n".intercalate ((before ++ b.lines).toList.map ("  " ++ ·)) ++ "\n  sorry)") heartbeats (stubs := true)
+      let lets := s.delta.filter fun f => (s.lctx.get! f).isLet
+      let ways : List StepText.Choice := if plain then [{ plain }] else
+        (if lets.isEmpty then [] else [{ opened := .ofArray lets, giveAll }, { inlined := .ofArray lets, giveAll }]) ++ [{ giveAll }, { plain := true }]
+      let mut best : Option (StepText.Choice × StepText.Built) := none
+      let mut err := s!"the statement of the step `{s.name}` does not print"
+      for c in ways do
+        if best.isSome then break
+        let some b ← StepText.build ctx srcs s c body calls | continue
+        let (ok, e) ← if c.plain then accepts b heartbeats else accepts b
+        if !ok && (← IO.getEnv "PACLIB_HF_DEBUG").isSome then
+          IO.eprintln s!"[way] {"\n".intercalate b.lines.toList}\n[way] {trunc e 1500}"
+        if ok then best := some (c, b) else err := s!"in the step `{s.name}`: {e}"
+      let some (c0, b0) := best | return (lines, built, some err)
+      let mut (c, b) := (c0, b0)
+      -- hypotheses that its proof does not name: without all of them, or without one after the other
+      if !c.plain then
+        let text := "\n".intercalate (body.toList.map (·.1))
+        let extra := (b.binders.filter fun x => (x.isProp || x.info == .instImplicit) && (x.name.isEmpty || !StepText.names text x.name)).map (·.fvar)
+        let mut todo := (if extra.size > 1 then #[extra] else #[]) ++ extra.reverse.map (#[·])
+        while !todo.isEmpty do
+          let fs := todo[0]!
+          todo := todo.extract 1 todo.size
+          let c' := { c with drop := fs.foldl (·.insert ·) c.drop }
+          let some b' ← StepText.build ctx srcs s c' body calls | continue
+          if b'.binders.size ≥ b.binders.size then continue
+          if (← accepts b').1 then
+            c := c'; b := b'
+            if fs.size > 1 then break
+      built := built.push b
+      lines := lines ++ StepText.foldLines b.lines src 2
+      stubs := stubs ++ b.lines (stub := true)
+  return (lines, built, none)
 
 /-- The new proof of one theorem under the owner's procedure. -/
 def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
@@ -1965,8 +2129,9 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
       taken := taken.insert d.userName.toString
       owners := owners.insert d.userName.toString ((owners.getD d.userName.toString {}).insert d.fvarId)
   let once := owners.fold (fun s n fs => if fs.size == 1 then s.insert n else s) {}
-  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken, once }
   let classicalTop := ns.any fun (_, _, ti) => firstAtom ti.stx == "classical"
+  let ctx ← if classicalTop then withClassical ctx else pure ctx
+  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken, once }
   let ref ← IO.mkRef ({} : V2)
   let go : M Json := do
     let items := mainSeq root.stx
@@ -1993,14 +2158,16 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
           let sq := (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented ||
             s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) p)[0]!
           let body ← leafV2 ref (seqOf sq) B []
-          let hd := trimS (slice src a pa)
-          ref.modify fun s => { s with out := s.out.push (oneLine hd ++ " by") ++ renderPieces body 2 }
+          let hd := reindent (slice src a pa) col 0
+          let hd := hd.modify (hd.size - 1) (trimS_ · ++ " ")
+          let withEnd (e : String) := hd.modify (hd.size - 1) (· ++ e)
+          ref.modify fun s => { s with above := s.above.push (.text (withEnd "by" ++ renderPieces body 2) (withEnd "sorry")) }
         else
-          let txt ← spliceV2 ref it B []
-          ref.modify fun s => { s with out := s.out ++ reindent txt col 0 }
+          let ls := reindent (← spliceV2 ref it B []) col 0
+          ref.modify fun s => { s with above := s.above.push (.text ls ls) }
       | none =>
-        let txt ← spliceV2 ref it B []
-        ref.modify fun s => { s with out := s.out ++ reindent txt col 0 }
+        let ls := reindent (← spliceV2 ref it B []) col 0
+        ref.modify fun s => { s with above := s.above.push (.text ls ls) }
       B := (← info g').lctx.foldl (fun s d => s.insert d.fvarId) B
       gShow := g'
       i := i + 1
@@ -2019,39 +2186,53 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
     let leaf ← leafV2 ref leafItems B []
     if let some f := (← get).fail then return Json.mkObj [("ok", false), ("why", f)]
     let gsi ← info gShow
-    let showL ← if let some s := ownShow then pure #[s] else pure <| match ← ppPaste ctx gsi.lctx gsi.type (strict := true) with
-      | some s => if (s.splitOn "✝").length > 1 then #[] else #["show " ++ oneLine s]
-      | none => #[]
-    let st ← ref.get
     let gi0 ← info g0
-    let mut leafLs := renderPieces leaf 0
+    let srcs ← sourcesOf src nodes root g0
+    let goal? ← match ownShow with
+      | some s => pure (some (trimS (String.ofList (s.toList.drop 4))))
+      | none => stateText? ctx gsi.lctx srcs gsi.type
+    let showL := (goal?.map fun t => StepText.header "show" #[] t "" 2).getD #[]
+    let st ← ref.get
+    let st := { st with
+      steps := st.steps.map fun s => { s with body := s.body.map fun (t, c) => (dropLets st.letVals t, c) }
+      above := st.above.map fun | .text ls ss => .text (ls.map (dropLets st.letVals)) (ss.map (dropLets st.letVals)) | x => x }
+    let leaf := leaf.map fun (t, c) => (dropLets st.letVals t, c)
+    let top := if classicalTop then #["classical"] else #[]
     let mut lines := #[]
     let mut ok := false
     let mut err := ""
     let mut body := ""
-    -- a tactic of the leaf may now close the goal early (a hoisted step found by `use`, `simp`,
-    -- `assumption`): drop the leaf's last tactics while Lean says "No goals"
-    repeat
-      lines := (if classicalTop then #["classical"] else #[]) ++ st.out ++ showL ++ leafLs
-      -- a `let` name in a `simp [...]` list unfolded it; its value needs no unfolding
-      lines := lines.map fun l => st.letVals.foldl (fun l r =>
-        ((((l.replace (", " ++ r ++ "]") "]").replace ("[" ++ r ++ ", ") "[").replace (", " ++ r ++ ",") ",").replace
-          ("[" ++ r ++ "]") "")) l
-      body := "\n".intercalate (lines.toList.map ("  " ++ ·))
-      (ok, err) ← closes ctx gi0.lctx gi0.type ("(\n" ++ body ++ ")") heartbeats
-      if ok || !((err.splitOn "No goals").length > 1) then break
-      -- the start of the last top-level tactic of the leaf
-      let starts := (List.range leafLs.size).filter fun k =>
-        let l := leafLs[k]!
-        !l.isEmpty && !l.startsWith " " && !l.startsWith "·" && !l.startsWith "|" && !l.startsWith "<;>"
-      match starts.getLast? with
-      | some k => if k == 0 then break else leafLs := leafLs.extract 0 k
-      | none => break
+    for (giveAll, plain) in [(false, false), (true, false), (true, true)] do
+      let (above, built, e) ← writeSteps src ctx gi0 srcs st top leaf giveAll plain heartbeats
+      if let some e := e then err := e; lines := above; continue
+      let mut leafLs := StepText.foldLines ((leaf.map fun (t, c) => (resolve (callOf built) t, c)) |> (renderPieces · 0)) src 2
+      -- a tactic of the leaf may now close the goal early (a hoisted step found by `use`, `simp`,
+      -- `assumption`): drop the leaf's last tactics while Lean says "No goals"
+      repeat
+        lines := top ++ above ++ showL ++ leafLs
+        body := "\n".intercalate (lines.toList.map ("  " ++ ·))
+        (ok, err) ← closes ctx gi0.lctx gi0.type ("(\n" ++ body ++ ")") heartbeats
+        if ok || !((err.splitOn "No goals").length > 1) then break
+        -- the start of the last top-level tactic of the leaf
+        let starts := (List.range leafLs.size).filter fun k =>
+          let l := leafLs[k]!
+          !l.isEmpty && !l.startsWith " " && !l.startsWith "·" && !l.startsWith "|" && !l.startsWith "<;>"
+        match starts.getLast? with
+        | some k => if k == 0 then break else leafLs := leafLs.extract 0 k
+        | none => break
+      if ok then break
     if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[v2] {ok} {trunc err 300}\n{body}"
     let res := Json.mkObj [("ok", ok), ("lines", toJson lines), ("steps", toJson st.nSteps),
       ("arms", toJson st.nArms), ("hyps", toJson st.nHyps), ("hoisted", toJson st.nHoist)]
     return if ok then res else res.setObjVal! "why" (toJson ("check: " ++ err))
-  let (j, _) ← try (go.run env).run {} catch ex => pure (Json.mkObj [("ok", false), ("why", "exception: " ++ trunc (toString ex) 300)], {})
+  let attempt (tidy : Bool) : IO Json := do
+    ref.set {}
+    let (j, _) ← try (go.run { env with tidy }).run {} catch ex => pure (Json.mkObj [("ok", false), ("why", "exception: " ++ trunc (toString ex) 300)], {})
+    return j
+  let j ← attempt true
+  let j ← if j.getObjValD "ok" == Json.bool true then pure j else do
+    if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[tidy] {(j.getObjValD "why").compress.take 300}"
+    attempt false
   let r := (rangeOf root.stx).getD (0, 0)
   let items := mainSeq root.stx
   let col := match items[0]? >>= rangeOf with | some (a, _) => colOf src a | none => 2

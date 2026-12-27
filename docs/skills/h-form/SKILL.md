@@ -31,7 +31,7 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
   - `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a new fact: `have ex : ∃ x, P x := by …` first, then `obtain ⟨x, hx⟩ := ex`.
   - `obtain h | h := e` is a split, and `obtain rfl := e` is a `subst`. Both are goal tactics.
 - **Names.** A step is called `h_` and the naming tool's name for its statement: `have h_pow_pos : 0 < a ^ n` (SPEC §6.3). If that is too long,
-  use `h1`, `h2`, …. `lake exe paclib steps --out FILE MODULE` finds the names, and `scripts/hform/run.py` puts them in.
+  use `h1`, `h2`, …. A step that proves the goal in one case is named after the case (`h_of_not_reachable`). `lake exe paclib steps --out FILE MODULE` finds the names, and `scripts/hform/run.py` puts them in.
 - **Leaf proofs.** A step's proof and the proof of the goal can be any tactics on the goal, with
   four limits:
   1. no steps of their own;
@@ -80,8 +80,8 @@ count a theorem as converted by moving a proof that is not in H-form into an `e1
 
 For any file or folder, start with the command (SPEC §6.5): `python3 scripts/hform/run.py PATH...`. It does steps 1 and 2 below,
 checks that the file compiles with the same statements, and lists what is left for step 3. It also asks for the `show` after the
-steps. Read its results: the statements it writes for new steps can be long, and often a shorter step or a one-line term does the
-same. Steps 1 and 2 as written are for the working copies of the E1 experiment.
+steps. Read its results: often a shorter step or a one-line term does the same, a hypothesis `∀ i, …` can sometimes be one instance,
+and a step that got no name (`h1`) can use one. Steps 1 and 2 as written are for the working copies of the E1 experiment.
 
 1. **Measure.** Score the module from the repo root (`export PATH=$HOME/.elan/bin:$PATH`):
    `python3 scripts/e1/score.py .lake/e1/src MOD`. It prints `MOD hform strict total` and writes

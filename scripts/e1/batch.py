@@ -74,7 +74,7 @@ def apply_batch(mod, wp, edits, max_rounds=8):
     tmp = wp[:-5] + ".e1tmp.lean"
     for _ in range(max_rounds):
         if not live:
-            return []
+            break
         out, regions, pos = [], [], 0
         for e in live:
             out.append(src[pos:e["start"]])

@@ -334,9 +334,15 @@ def localInstancesOf (lctx : LocalContext) : MetaM LocalInstances := do
       if let some c ← isClass? d.type then out := out.push { className := c, fvar := d.toExpr }
     return out
 
-/-- Run tactic `text` on goal `type` in `lctx`. True iff it closes the goal without errors. -/
+/-- The universe parameters of a goal: printed statements may name them (`ZFSet.{u_1}`). -/
+def levelNamesOf (lctx : LocalContext) (type : Expr) : MetaM (List Name) := do
+  let mut s := collectLevelParams {} (← instantiateMVars type)
+  for d in lctx do s := collectLevelParams s (← instantiateMVars d.type)
+  return s.params.toList
+
+/-- Run tactic `text` on goal `type` in `lctx`. True iff it closes the goal without errors (and without `sorry`, unless `stubs`). -/
 def closes (ctx : ContextInfo) (lctx : LocalContext) (type : Expr) (text : String)
-    (heartbeats : Nat) : IO (Bool × String) := do
+    (heartbeats : Nat) (stubs : Bool := false) : IO (Bool × String) := do
   let env := ctx.env
   if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then IO.eprintln s!"[closes] {(text.replace "\n" " ").take 120}"
   if (← IO.getEnv "PACLIB_HF_DEBUG") == some "2" then IO.eprintln text
@@ -352,15 +358,17 @@ def closes (ctx : ContextInfo) (lctx : LocalContext) (type : Expr) (text : Strin
             let g ← mkFreshExprMVar type
             let msgs ← Core.getMessageLog
             Core.resetMessageLog
+            let levels ← levelNamesOf lctx type
             try
               let rest ← Term.TermElabM.run' (ctx := { declName? := ctx.parentDecl? }) do
-                Term.withoutErrToSorry do
+                Term.withLevelNames levels <| Term.withoutErrToSorry do
                   Tactic.run g.mvarId! (Tactic.evalTactic stx)
               let log ← Core.getMessageLog
               if log.hasErrors then
                 let m ← (log.toList.filter (·.severity == .error)).head!.toString
                 return (false, "error: " ++ trunc m (if (← IO.getEnv "PACLIB_HF_DEBUG").isSome then 3000 else 200))
               if !rest.isEmpty then return (false, "goals left")
+              if stubs then return (true, "")
               let v ← instantiateMVars g
               if v.hasSorry || v.hasExprMVar then return (false, "sorry or mvars")
               return (true, "")
@@ -495,6 +503,7 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
     (strict : Bool := false) : IO (Option String) := do
   try
     ctx.runMetaM lctx do
+     withLCtx lctx (← localInstancesOf lctx) do
       -- binder types taken from a goal's context may still name assigned metavariables
       let e ← instantiateMVars e
       -- strict (statements pasted as `have` types): `let` values keep their types
@@ -503,9 +512,9 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
       let render (extra0 : Options → Options) : MetaM (Option String) := do
         let extra := fun o => extra0 (letT o)
         let full ← withOptions (fun o => extra (o.setBool `pp.proofs true |>.setBool `pp.mvars mvars)) do
-          return (← ppExpr e).pretty 100000
+          return (← PrettyPrinter.ppExpr e).pretty 100000
         let el ← withOptions (fun o => extra (o.setBool `pp.proofs false |>.setBool `pp.mvars mvars)) do
-          return (← ppExpr e).pretty 100000
+          return (← PrettyPrinter.ppExpr e).pretty 100000
         -- shown proofs are used unless they name auxiliary declarations or are long
         if !hasAuxNames full && full.length ≤ el.length + 60 then return some full
         let t := fillProofs el
@@ -519,7 +528,8 @@ def ppPaste (ctx : ContextInfo) (lctx : LocalContext) (e : Expr) (mvars : Bool :
         | .error _ => return false
         | .ok stx =>
           try
-            let e' ← (do
+            let levels ← levelNamesOf lctx e
+            let e' ← (Term.withLevelNames levels do
               let x ← Term.elabTerm stx none
               Term.synthesizeSyntheticMVarsNoPostponing
               instantiateMVars x).run'
@@ -1002,13 +1012,21 @@ def unpacks (src : String) (it : Syntax) : Bool :=
 def obtainStates (it : Syntax) : Bool :=
   it.getKind == ``Lean.Parser.Tactic.obtain && it[2].getNumArgs > 0
 
+/-- The tactics of `exact by …`, also with brackets around the `by`. -/
+def exactBy? (it : Syntax) : Option Syntax := do
+  guard (it.getKind == ``Lean.Parser.Tactic.exact)
+  let mut e := it[1]
+  while e.getKind == ``Lean.Parser.Term.paren do e := e[1]
+  guard (e.getKind == ``Lean.Parser.Term.byTactic)
+  (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented || s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) e)[0]?
+
 /-- An arm or bullet that is done: after what opens it, one `exact` (or `rfl`). Everything else is a step for its goal, and the arm becomes
 `exact s …` (SPEC §6.1, step 2). -/
 def armDone (src : String) (items : Array Syntax) : Bool :=
   match items.toList.dropWhile fun it => onlyIntros (ownText src it) || unpacks src it with
   | [it] =>
     let t := trimS ((((rangeOf it).map fun (a, b) => slice src a b).getD "").replace "\n" " ")
-    t == "rfl" || (firstWord t == "exact" && firstWord (trimS (String.ofList (t.toList.drop 5))) != "by")
+    t == "rfl" || (firstWord t == "exact" && (exactBy? it).isNone)
   | _ => false
 
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
