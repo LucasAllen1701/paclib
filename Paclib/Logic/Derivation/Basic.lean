@@ -18,7 +18,7 @@ A proof is a derivation, and so is a circuit: a gate follows from the values tha
 that the crypto-notes library uses for its proof systems (resolution, cutting planes, Lovász–Schrijver, polynomial calculus,
 resolution over parities and Frege systems). `Paclib.StraightLine` is another case of it
 (`Paclib/Computability/Circuit/Derivation.lean`), and so are the Boolean circuits of that library
-(`CaseStudies/CryptoNotes/Circuit.lean`).
+(`CaseStudies/CryptoNotes/Links.lean`).
 
 ## Main definitions
 

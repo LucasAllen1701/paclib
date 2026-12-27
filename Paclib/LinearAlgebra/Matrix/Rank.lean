@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+-/
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Paclib.LinearAlgebra.Matrix.ToLin
+
+/-!
+# Basic lemmas from the crypto-notes library
+
+Lemmas that at least two other files of the library use, whose statements mention only Lean and Mathlib, and which `exact?`
+does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.LinearAlgebra.Matrix.Rank`.
+-/
+
+namespace Paclib
+
+open Module
+open _root_.Matrix
+variable {K ι m n : Type*} [Field K] [Fintype n]
+
+/-- **Rank and nullity.** (crypto-notes: `Matrix.rank_add_finrank_ker`) -/
+theorem Matrix.rank_add_finrank_ker (A : Matrix m n K) : A.rank + finrank K (LinearMap.ker A.mulVecLin) = Fintype.card n :=
+  A.mulVecLin.finrank_range_add_finrank_ker.trans (finrank_fintype_fun_eq_card K)
+
+/-- (crypto-notes: `Matrix.rank_add_le`) -/
+theorem Matrix.rank_add_le (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.rank :=
+  (Submodule.finrank_mono (mulVecLin_add A B ▸ LinearMap.range_add_le _ _)).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
+
+/-- The rank is at most the number of nonzero rows. (crypto-notes: `Matrix.rank_le_card_of_row_eq_zero`) -/
+theorem Matrix.rank_le_card_of_row_eq_zero {A : Matrix m n K} (s : Finset m) (h : ∀ i ∉ s, A i = 0) : A.rank ≤ s.card :=
+  A.rank_le_card_of_support_subset s (Function.support_subset_iff'.2 h)
+
+/-- (crypto-notes: `Matrix.rank_le_iff_exists_mul`) -/
+theorem Matrix.rank_le_iff_exists_mul {A : Matrix m n K} {r : ℕ} :
+    A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C := by
+  refine ⟨fun h => ?_, fun ⟨B, C, h⟩ => h ▸ (rank_mul_le_left B C).trans (by simpa using B.rank_le_card_width)⟩
+  obtain ⟨g, hg⟩ := (_root_.finrank_le_iff_exists_linearMap (R := K) (M := LinearMap.range A.mulVecLin)
+    (M' := Fin r → K)).1 (h.trans_eq (by simp))
+  obtain ⟨g', hg'⟩ := g.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 hg)
+  refine ⟨LinearMap.toMatrix' ((LinearMap.range A.mulVecLin).subtype ∘ₗ g'), Matrix.range_mulVecLin_le_iff.1 ?_⟩
+  rintro _ ⟨x, rfl⟩
+  refine ⟨g ⟨_, x, rfl⟩, ?_⟩
+  rw [← toLin'_apply', toLin'_toMatrix']
+  exact congrArg Subtype.val (LinearMap.congr_fun hg' _)
+
+/-- A triangular submatrix with nonzero diagonal bounds the rank from below. The order is given by a weight `w`.
+(crypto-notes: `Matrix.card_le_rank_of_triangular`) -/
+theorem Matrix.card_le_rank_of_triangular {α : Type*} [Fintype ι] [LinearOrder α] {A : Matrix m n K} (f : ι → m) (c : ι → n)
+    (w : ι → α) (diag : ∀ i, A (f i) (c i) ≠ 0) (tri : ∀ i j, i ≠ j → A (f i) (c j) ≠ 0 → w i < w j) :
+    Fintype.card ι ≤ A.rank := by
+  classical
+  refine le_trans ?_ (rank_submatrix_le A f c)
+  have h := Matrix.rank_add_finrank_ker (A.submatrix f c)
+  rw [LinearMap.ker_eq_bot'.2 fun v hv => funext fun k => by_contra fun hk => ?_, finrank_bot] at h
+  · exact h.ge
+  obtain ⟨i, hi, max⟩ := (Finset.univ.filter (v · ≠ 0)).exists_max_image w ⟨k, by simpa using hk⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi max
+  refine mul_ne_zero (diag i) hi (Eq.trans (Fintype.sum_eq_single (f := fun j => A (f i) (c j) * v j) i ?_).symm (congrFun hv i))
+  exact fun j hj => by_contra fun h => (tri i j hj.symm (left_ne_zero_of_mul h)).not_ge (max j (right_ne_zero_of_mul h))
+
+end Paclib

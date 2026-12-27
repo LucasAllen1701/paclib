@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+-/
+import Mathlib.Data.Set.Operations
+import Mathlib.Logic.Embedding.Basic
+import Mathlib.Tactic
+
+/-!
+# Basic lemmas from the crypto-notes library
+
+Lemmas that at least two other files of the library use, whose statements mention only Lean and Mathlib, and which `exact?`
+does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Logic.Embedding.Basic`.
+-/
+
+namespace Paclib
+
+open Function
+
+/-- (crypto-notes: `Shared.Quantum.exists_trans_eq`) -/
+theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : ∀ m, u m ∈ Set.range w) : ∃ v : μ ↪ κ, v.trans w = u := by
+  choose v hv using h
+  exact ⟨⟨v, fun a b e => u.injective (by rw [← hv, ← hv, e])⟩, Embedding.ext hv⟩
+
+/-- Two sets of qubits can be joined along a common part. (crypto-notes: `Shared.Quantum.exists_glue`) -/
+theorem exists_glue {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
+  have hit := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
+  have off := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
+  refine ⟨⟨extend v (fun k => .inl (u k)) .inr, fun a b => ?_⟩, Embedding.ext hit⟩
+  rcases em (∃ k, v k = a) with ⟨k, rfl⟩ | ha <;> rcases em (∃ k, v k = b) with ⟨l, rfl⟩ | hb
+  · simp [hit]
+  · simp [hit, off b hb]
+  · simp [hit, off a ha]
+  · simp [off a ha, off b hb]
+
+end Paclib

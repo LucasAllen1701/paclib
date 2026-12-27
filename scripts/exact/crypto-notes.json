@@ -1,0 +1,888 @@
+{
+ "crypto-notes/shared::Code.card_hammingNorm_eq": {
+  "statement": "∀ {ι : Type u_1} {A : Type u_2} [x2 : Fintype ι] [x3 : DecidableEq ι] [x4 : Fintype A] [x5 : DecidableEq A] [x6 : Zero A] (j : ℕ), Finset.card (α := ι → A) {x | hammingNorm (β := fun i => A) x = j} = (Fintype.card ι).choose j * (Fintype.card A - 1) ^ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.Diophantine.diophFn_const": {
+  "statement": "∀ {α : Type} (c : ℕ), Dioph.DiophFn fun (x : α → ℕ) => c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.add_two_pow_le": {
+  "statement": "∀ (n c : ℕ), (n + 2) ^ c ≤ 3 ^ c * n ^ c + 3 ^ c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.haltList_stk": {
+  "statement": "∀ (tm : Turing.FinTM2) (l : List (tm.Γ tm.k₁)), (Turing.haltList tm l).stk tm.k₁ = l",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.initList_eq": {
+  "statement": "∀ (tm : Turing.FinTM2) (l : List (tm.Γ tm.k₀)), Turing.initList tm l = { l := some tm.main, var := tm.initialState, stk := Function.update (fun x => []) tm.k₀ l }",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.nthRoot_bounds": {
+  "statement": "∀ {k u₀ t : ℕ}, (u₀ + 2) ^ k ≤ t → 0 < k → u₀ ≤ k.nthRoot t ∧ k.nthRoot t ^ k ≤ t ∧ t ≤ k.nthRoot t ^ (2 * k)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.pow_le_pow_mul": {
+  "statement": "∀ {t u k : ℕ} (a : ℕ), t ≤ u ^ k → t ^ a ≤ u ^ (k * a)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Complexity.two_pow_mul_log_le": {
+  "statement": "∀ (a t : ℕ), 2 ^ (a * Nat.log 2 t) ≤ t ^ a + a",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Cryptography.Noise.exists_rightInverse": {
+  "statement": "∀ {F ι κ : Type} [x3 : Field F] [x4 : Fintype ι] [x5 : Fintype κ] [x6 : DecidableEq ι] [x7 : DecidableEq κ] {B : Matrix ι κ F}, (∀ (s : ι → F), B.transpose.mulVec s = 0 → s = 0) → ∃ (G : Matrix κ ι F), B * G = 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Cryptography.exp_neg_le_one_div_two_pow": {
+  "statement": "∀ {x : ℝ} {k : ℕ}, ↑k ≤ x → Real.exp (-x) ≤ 1 / 2 ^ k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Cryptography.one_div_natCast_le": {
+  "statement": "∀ {S T : ℕ}, (0 : ℕ) < S → S ≤ T → (1 : ℝ) / ↑T ≤ (1 : ℝ) / ↑S",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Cryptography.tendsto_of_le_pow": {
+  "statement": "∀ {k : ℕ → ℕ} {c : ℕ}, (∀ᶠ (n : ℕ) in Filter.atTop, n ≤ k n ^ c) → Filter.Tendsto k Filter.atTop Filter.atTop",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Equiv.Perm.adjacent_induction": {
+  "statement": "∀ {n : ℕ} {motive : Equiv.Perm (Fin n) → Prop} (g : Equiv.Perm (Fin n)), motive (OfNat.ofNat 1) → (∀ (g h : Equiv.Perm (Fin n)), motive g → motive h → motive (g * h)) → (∀ (i j : Fin n), i.val + OfNat.ofNat 1 = j.val → motive (Equiv.swap i j)) → motive g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Equiv.Perm.exists_monoidHom_of_coxeter": {
+  "statement": "∀ {n : ℕ} {M : Type u_1} [x2 : Monoid M] (s : Fin n → Fin n → M), (∀ (i j : Fin n), ↑i + (1 : ℕ) = ↑j → s i j * s i j = (1 : M)) → (∀ (i j k l : Fin n), ↑i + (1 : ℕ) = ↑j → ↑j < ↑k → ↑k + (1 : ℕ) = ↑l → s i j * s k l = s k l * s i j) → (∀ (i j k : Fin n), ↑i + (1 : ℕ) = ↑j → ↑j + (1 : ℕ) = ↑k → s i j * s j k * s i j = s j k * s i j * s j k) → ∃ (f : Equiv.Perm (Fin n) →* M), ∀ (i j : Fin n), ↑i + (1 : ℕ) = ↑j → f (Equiv.swap i j) = s i j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::FiniteField.exists_extension": {
+  "statement": "∀ (K : Type u) [x1 : Field K] {n : ℕ} [x3 : Finite K], n ≠ 0 → ∃ (E : Type u) (x : Field E) (x_1 : Fintype E) (x_2 : Algebra K E), Module.finrank K E = n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null,
+  "error": "unknown universe level `u`",
+  "note": "the printed statement does not elaborate; checked by hand (docs/crypto-notes.md)"
+ },
+ "crypto-notes/shared::FiniteField.frobeniusAlgHom_pow_apply": {
+  "statement": "∀ (K : Type u_1) [x1 : Field K] [x2 : Fintype K] (R : Type u_2) [x4 : CommRing R] [x5 : Algebra K R] (n : ℕ) (x : R), (FiniteField.frobeniusAlgHom K R ^ n) x = x ^ Fintype.card K ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::FiniteField.pow_card_eq_self_iff": {
+  "statement": "∀ {K : Type u_1} [x1 : Field K] [x2 : Fintype K] {L : Type u_3} [x4 : Field L] [x5 : Algebra K L] {x : L}, x ^ Fintype.card K = x ↔ ∃ a, (algebraMap K L) a = x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::FiniteField.sum_pow_card_pow": {
+  "statement": "∀ (K : Type u_1) [x1 : Field K] [x2 : Fintype K] {R : Type u_2} [x4 : CommRing R] [x5 : Algebra K R] {ι : Type u_3} (s : Finset ι) (x : ι → R) (n : ℕ), (∑ i ∈ s, x i) ^ Fintype.card K ^ n = ∑ i ∈ s, x i ^ Fintype.card K ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Finsupp.sum_id_add": {
+  "statement": "∀ {σ : Type u_1} (s t : σ →₀ ℕ), ((s + t).sum fun x e => e) = (s.sum fun x e => e) + t.sum fun x e => e",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact Finsupp.sum_add_index' (congrFun rfl) fun a b₁ => congrFun rfl"
+ },
+ "crypto-notes/shared::Finsupp.sum_id_eq_sum": {
+  "statement": "∀ {σ : Type u_1} [x1 : Fintype σ] (s : σ →₀ ℕ), (s.sum fun x e => e) = ∑ i, s i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Fintype.sum_sq_sub_const": {
+  "statement": "∀ {V : Type u_1} [x1 : Fintype V] (x : V → ℝ) (m : ℝ), ∑ v, (x v - m) ^ 2 = ∑ v, x v ^ 2 - (2 * ∑ v, x v) * m + ↑(Fintype.card V) * m ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::HasSum.congr_value": {
+  "statement": "∀ {ι : Type u_1} {M : Type u_2} [x2 : AddCommMonoid M] [x3 : TopologicalSpace M] {f : ι → M} {a b : M}, HasSum f a → a = b → HasSum f b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::IsStarProjection.isHermitian": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] {P : Matrix n n 𝕜}, IsStarProjection P → P.IsHermitian",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::IsStarProjection.mul_self": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] {P : Matrix n n 𝕜}, IsStarProjection P → P * P = P",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::IsStarProjection.of_isHermitian": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] {P : Matrix n n 𝕜}, P.IsHermitian → P * P = P → IsStarProjection P",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact { isIdempotentElem := h_1, isSelfAdjoint := h })"
+ },
+ "crypto-notes/shared::Law.hoeffding_exponent": {
+  "statement": "∀ (t c : ℝ), t ^ 2 / (2 * (c / 4)) = 2 * t ^ 2 / c",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Law.hoeffding_exponent_mul": {
+  "statement": "∀ (n ε c : ℝ), 2 * (n * ε) ^ 2 / (n * c) = 2 * n * ε ^ 2 / c",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_congr": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} {f g : ℝ → ℝ} (hA : A.IsHermitian), (∀ (i : n), f (hA.eigenvalues i) = g (hA.eigenvalues i)) → cfc f A = cfc g A",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_const_mul": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (c : ℝ) (f : ℝ → ℝ), A.IsHermitian → cfc (fun x => c * f x) A = c • cfc f A",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_id": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜}, A.IsHermitian → cfc (fun (x : ℝ) => x) A = A",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact cfc_id' ℝ A h)"
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_isometry_conj": {
+  "statement": "∀ {𝕜 : Type u_1} {m : Type u_2} {n : Type u_3} [x3 : RCLike 𝕜] [x4 : Fintype m] [x5 : DecidableEq m] [x6 : Fintype n] [x7 : DecidableEq n] {A : Matrix n n 𝕜} {f : ℝ → ℝ} {V : Matrix m n 𝕜}, A.IsHermitian → f 0 = 0 → V.conjTranspose * V = 1 → cfc f (V * A * V.conjTranspose) = V * cfc f A * V.conjTranspose",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_mul": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (f g : ℝ → ℝ), A.IsHermitian → cfc (fun x => f x * g x) A = cfc f A * cfc g A",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_one": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜}, A.IsHermitian → cfc (fun (x : ℝ) => 1) A = 1",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact cfc_const_one ℝ A h)"
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.cfc_sub": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (f g : ℝ → ℝ), A.IsHermitian → cfc (fun x => f x - g x) A = cfc f A - cfc g A",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.commute_cfc": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A B : Matrix n n 𝕜} (f : ℝ → ℝ), Commute A B → A.IsHermitian → Commute (cfc f A) B",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Commute.cfc_real h f)"
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.re_trace_cfc": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (f : ℝ → ℝ) (hA : A.IsHermitian), RCLike.re (cfc f A).trace = ∑ i, f (hA.eigenvalues i)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.real_smul": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] {A : Matrix n n 𝕜} (c : ℝ), A.IsHermitian → (c • A).IsHermitian",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Matrix.IsHermitian.smul h rfl)"
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.self_mul_cfc": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (f : ℝ → ℝ), A.IsHermitian → A * cfc f A = cfc (fun x => x * f x) A",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.star_mulVec_dotProduct": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] {A : Matrix n n 𝕜} [x4 : Fintype n] (u v : n → 𝕜), A.IsHermitian → star (A.mulVec u) ⬝ᵥ v = star u ⬝ᵥ A.mulVec v",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.sum_eigenvalues": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (hA : A.IsHermitian), ∑ i, hA.eigenvalues i = RCLike.re A.trace",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.IsHermitian.trace_cfc": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] {A : Matrix n n 𝕜} (f : ℝ → ℝ) (hA : A.IsHermitian), (cfc f A).trace = ∑ i, ↑(f (hA.eigenvalues i))",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.card_le_rank_of_triangular": {
+  "statement": "∀ {K : Type u_1} {ι : Type u_2} {m : Type u_4} {n : Type u_6} [x4 : Field K] [x5 : Fintype n] {α : Type u_9} [x7 : Fintype ι] [x8 : LinearOrder α] {A : Matrix m n K} (f : ι → m) (c : ι → n) (w : ι → α), (∀ (i : ι), A (f i) (c i) ≠ 0) → (∀ (i j : ι), i ≠ j → A (f i) (c j) ≠ 0 → w i < w j) → Fintype.card ι ≤ A.rank",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.conjTranspose_mul_self_eq_one_iff_cols": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} {ι : Type u_3} [x3 : RCLike 𝕜] [x4 : Fintype n] [x5 : DecidableEq ι] {U : Matrix n ι 𝕜}, U.conjTranspose * U = 1 ↔ ∀ (i j : ι), star (U.transpose i) ⬝ᵥ U.transpose j = if i = j then 1 else 0",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact Iff.symm Matrix.ext_iff"
+ },
+ "crypto-notes/shared::Matrix.exists_isometry_extension": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} {ι : Type u_3} [x3 : RCLike 𝕜] [x4 : Fintype n] [x5 : DecidableEq ι] [x6 : Fintype ι] (s : Finset ι) (v : ι → n → 𝕜), Fintype.card ι ≤ Fintype.card n → (∀ i ∈ s, ∀ j ∈ s, star (v i) ⬝ᵥ v j = if i = j then 1 else 0) → ∃ (U : Matrix n ι 𝕜), U.conjTranspose * U = 1 ∧ ∀ i ∈ s, U.transpose i = v i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.exists_isometry_range_eq": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} {ι : Type u_3} [x3 : RCLike 𝕜] [x4 : Fintype n] [x5 : DecidableEq ι] [x6 : Fintype ι] (V : Submodule 𝕜 (n → 𝕜)), Fintype.card ι = Module.finrank 𝕜 ↥V → ∃ (U : Matrix n ι 𝕜), U.conjTranspose * U = 1 ∧ U.mulVecLin.range = V",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.exists_smul_star_dotProduct_self_eq_one": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] {v : n → 𝕜}, v ≠ 0 → ∃ (c : 𝕜), star (c • v) ⬝ᵥ c • v = 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.isHermitian_cfc": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_3} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (A : Matrix n n 𝕜) (f : ℝ → ℝ), (cfc f A).IsHermitian",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.range_mulVecLin_le_iff": {
+  "statement": "∀ {K : Type u_1} {m : Type u_4} {n : Type u_6} {o : Type u_8} [x4 : Field K] [x5 : Fintype n] [x6 : Fintype o] {A : Matrix m n K} {B : Matrix m o K}, B.mulVecLin.range ≤ A.mulVecLin.range ↔ ∃ (X : Matrix n o K), B = A * X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.rank_add_finrank_ker": {
+  "statement": "∀ {K : Type u_1} {m : Type u_4} {n : Type u_6} [x3 : Field K] [x4 : Fintype n] (A : Matrix m n K), A.rank + Module.finrank K ↥A.mulVecLin.ker = Fintype.card n",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.rank_add_le": {
+  "statement": "∀ {K : Type u_1} {m : Type u_4} {n : Type u_6} [x3 : Field K] [x4 : Fintype n] (A B : Matrix m n K), (A + B).rank ≤ A.rank + B.rank",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.rank_le_card_of_row_eq_zero": {
+  "statement": "∀ {K : Type u_1} {m : Type u_4} {n : Type u_6} [x3 : Field K] [x4 : Fintype n] {A : Matrix m n K} (s : Finset m), (∀ i ∉ s, A i = 0) → A.rank ≤ s.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.rank_le_iff_exists_mul": {
+  "statement": "∀ {K : Type u_1} {m : Type u_4} {n : Type u_6} [x3 : Field K] [x4 : Fintype n] {A : Matrix m n K} {r : ℕ}, A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.re_dotProduct_smul_one_mulVec": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (c : ℝ) (v : n → 𝕜), RCLike.re (star v ⬝ᵥ (c • (1 : Matrix n n 𝕜)).mulVec v) = c * ∑ i, ‖v i‖ ^ (2 : ℕ)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.star_dotProduct_self_eq_ofReal_sum": {
+  "statement": "∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] (v : n → 𝕜), star v ⬝ᵥ v = ↑(∑ i, ‖v i‖ ^ 2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Matrix.sum_eigenvalues_mul_conjTranspose_comm": {
+  "statement": "∀ {𝕜 : Type u_1} {m : Type u_2} {n : Type u_3} [x3 : RCLike 𝕜] [x4 : Fintype m] [x5 : DecidableEq m] [x6 : Fintype n] [x7 : DecidableEq n] {f : ℝ → ℝ} (X : Matrix m n 𝕜), f 0 = 0 → Eq (α := ℝ) (∑ i : m, f (Matrix.IsHermitian.eigenvalues (A := X * X.conjTranspose) (by grind) i)) (∑ j : n, f (Matrix.IsHermitian.eigenvalues (A := X.conjTranspose * X) (by grind) j))",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null,
+  "error": "`grind` failed\ncase grind\n𝕜 : Type u_1\nm : Type u_2\nn : Type u_3\nx3 : RCLike 𝕜\nx",
+  "note": "the printed statement does not elaborate; checked by hand (docs/crypto-notes.md)"
+ },
+ "crypto-notes/shared::Measurable.dotProduct": {
+  "statement": "∀ {α : Type u_1} {ι : Type u_4} [x2 : MeasurableSpace α] [x3 : Fintype ι] {u v : α → ι → ℝ}, Measurable v → Measurable u → Measurable fun a => u a ⬝ᵥ v a",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Measurable.mulVec": {
+  "statement": "∀ {α : Type u_1} {ι : Type u_4} {κ : Type u_5} [x3 : MeasurableSpace α] [x4 : Fintype ι] {u : α → ι → ℝ} {A : α → Matrix κ ι ℝ}, Measurable A → Measurable u → Measurable fun a => (A a).mulVec (u a)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Measurable.round": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {f : α → ℝ}, Measurable f → Measurable fun a => round (f a)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.Integrable.of_abs_le": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ}, Measurable f → (∀ (a : α), |f a| ≤ g a) → MeasureTheory.Integrable g μ → MeasureTheory.Integrable f μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.abs_integral_le_const": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {μ : MeasureTheory.Measure α} {f : α → ℝ} {C : ℝ}, (∀ (a : α), |f a| ≤ C) → ∀ [x6 : MeasureTheory.IsProbabilityMeasure μ], |∫ (a : α), f a ∂μ| ≤ C",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.abs_integral_le_of_abs_le": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ}, (∀ (a : α), |f a| ≤ g a) → MeasureTheory.Integrable g μ → |∫ (a : α), f a ∂μ| ≤ ∫ (a : α), g a ∂μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.integral_comp_affine": {
+  "statement": "∀ {f : ℝ → ℝ} {a : ℝ} (b : ℝ), Measurable f → a ≠ 0 → ∫ (x : ℝ), f (a * x + b) = |a|⁻¹ * ∫ (x : ℝ), f x",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.integral_congr": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ}, (∀ (a : α), f a = g a) → ∫ (a : α), f a ∂μ = ∫ (a : α), g a ∂μ",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::MeasureTheory.integral_ite_one": {
+  "statement": "∀ {α : Type u_1} [x1 : MeasurableSpace α] {μ : MeasureTheory.Measure α} {p : α → Prop} [x4 : DecidablePred p], MeasurableSet {a | p a} → ∫ (a : α), if p a then 1 else 0 ∂μ = μ.real {a | p a}",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.degreeOf_X_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] [x3 : DecidableEq σ] (i j : σ), MvPolynomial.degreeOf.{u_4, u_1} (R := R) i (MvPolynomial.X j) ≤ if i = j then 1 else 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.degreeOf_finsetSum_le": {
+  "statement": "∀ {σ : Type u_1} {ι : Type u_3} {R : Type u_4} [x3 : CommSemiring R] {d : ℕ} {i : σ} {I : Finset ι} {p : ι → MvPolynomial σ R}, (∀ j ∈ I, MvPolynomial.degreeOf i (p j) ≤ d) → MvPolynomial.degreeOf i (∑ j ∈ I, p j) ≤ d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.degreeOf_smul_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] (i : σ) (a : R) (p : MvPolynomial σ R), MvPolynomial.degreeOf i (a • p) ≤ MvPolynomial.degreeOf i p",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.exists_add_of_mem_support_mul": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] {p q : MvPolynomial σ R} {s : σ →₀ ℕ}, s ∈ (p * q).support → ∃ t ∈ p.support, ∃ u ∈ q.support, t + u = s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.footprint_bound": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_3} [x2 : CommRing R] [x3 : Fintype σ] [x4 : DecidableEq σ] [x5 : DecidableEq R] {p : MvPolynomial σ R} (S : σ → Finset R) [x8 : IsDomain R], p ≠ 0 → ∃ s ∈ p.support, ∏ i, ((S i).card - s i) ≤ {x ∈ Fintype.piFinset S | (MvPolynomial.eval x) p ≠ 0}.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.sum_le_totalDegree": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] {p : MvPolynomial σ R} {s : σ →₀ ℕ} [x5 : Fintype σ], s ∈ p.support → ∑ i, s i ≤ p.totalDegree",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_C_mul_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] (a : R) (p : MvPolynomial σ R), (MvPolynomial.C a * p).totalDegree ≤ p.totalDegree",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_X_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] (i : σ), MvPolynomial.totalDegree.{u_4, u_1} (R := R) (MvPolynomial.X i) ≤ 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_add_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] {p q : MvPolynomial σ R} {d : ℕ}, q.totalDegree ≤ d → p.totalDegree ≤ d → (p + q).totalDegree ≤ d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_bind₁_le": {
+  "statement": "∀ {σ : Type u_1} {τ : Type u_2} {R : Type u_4} [x3 : CommSemiring R] {e : ℕ} {q : σ → MvPolynomial τ R} (p : MvPolynomial σ R), (∀ (i : σ), (q i).totalDegree ≤ e) → ((MvPolynomial.bind₁ q) p).totalDegree ≤ p.totalDegree * e",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_le_sum_degreeOf": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] [x3 : Fintype σ] (p : MvPolynomial σ R), p.totalDegree ≤ ∑ i, MvPolynomial.degreeOf i p",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::MvPolynomial.totalDegree_mul_le": {
+  "statement": "∀ {σ : Type u_1} {R : Type u_4} [x2 : CommSemiring R] {p q : MvPolynomial σ R} {d e : ℕ}, q.totalDegree ≤ e → p.totalDegree ≤ d → (p * q).totalDegree ≤ d + e",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::PermGroups.inv_mul_mem_stabilizer": {
+  "statement": "∀ {A X : Type} [x2 : Group A] [x3 : MulAction A X] {g h : A} {p : X}, g⁻¹ * h ∈ MulAction.stabilizer A p ↔ h • p = g • p",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::PermGroups.relIndex_stabilizer_le": {
+  "statement": "∀ {A X : Type} [x2 : Group A] [x3 : MulAction A X] {G : Subgroup A} {Γ : Finset X} {p : X} (b : A), (∀ g ∈ G, (b * g) • p ∈ Γ) → (MulAction.stabilizer A p).relIndex G ≤ Γ.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::PermGroups.smul_eq_of_smul_eq": {
+  "statement": "∀ {A X : Type} [x2 : Group A] [x3 : MulAction A X] {a b c : A} {p q : X}, b • p = c • p → a • p = q → (a * b⁻¹ * c) • p = q",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.Chebyshev.natDegree_T_le": {
+  "statement": "∀ (R : Type u_1) [x1 : CommRing R] (n : ℕ), (Polynomial.Chebyshev.T R ↑n).natDegree ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.card_le_natDegree_of_eval_eq_zero": {
+  "statement": "∀ {R : Type u_1} [x1 : CommRing R] {p : Polynomial R} {Z : Finset R}, p ≠ 0 → (∀ a ∈ Z, Polynomial.eval a p = 0) → ∀ [x6 : IsDomain R], Z.card ≤ p.natDegree",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.degreeLTEquiv_apply": {
+  "statement": "∀ {R : Type u_1} [x1 : Semiring R] {n : ℕ} (p : ↥(Polynomial.degreeLT R n)) (i : Fin n), DFunLike.coe (Polynomial.degreeLTEquiv R n) p i = DFunLike.coe p.val.coeff i.val",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.eval_degreeLTEquiv_symm": {
+  "statement": "∀ {R : Type u_1} [x1 : Semiring R] {n : ℕ} (c : Fin n → R) (x : R), Polynomial.eval x (DFunLike.coe (Polynomial.degreeLTEquiv R n).symm c).val = ∑ i, c i * x ^ i.val",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.natDegree_lt_of_mem_degreeLT": {
+  "statement": "∀ {R : Type u_1} [x1 : Semiring R] {n : ℕ} {p : Polynomial R}, p ∈ Polynomial.degreeLT R n → p ≠ 0 → p.natDegree < n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.prod_X_sub_C_dvd_of_eval_eq_zero": {
+  "statement": "∀ {R : Type u_1} [x1 : CommRing R] {p : Polynomial R} {s : Finset R}, (∀ a ∈ s, Polynomial.eval a p = 0) → ∀ [x5 : IsDomain R], ∏ a ∈ s, (Polynomial.X - Polynomial.C a) ∣ p",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Polynomial.sum_rootMultiplicity_le_natDegree": {
+  "statement": "∀ {R : Type u_1} [x1 : CommRing R] (p : Polynomial R) (s : Finset R) [x4 : IsDomain R], ∑ a ∈ s, Polynomial.rootMultiplicity a p ≤ p.natDegree",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::ProofSystems.sum_map_one": {
+  "statement": "∀ {Line : Type} (lines : List Line), (List.map (fun x => 1) lines).sum = lines.length",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.exp_le_quadratic_of_nonpos": {
+  "statement": "∀ {x : ℝ}, x ≤ 0 → Real.exp x ≤ 1 + x + x ^ 2 / 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.log_sub_log_le": {
+  "statement": "∀ {x y : ℝ}, 0 < x → 0 < y → Real.log y - Real.log x ≤ (y - x) / x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.log_two_pos": {
+  "statement": "0 < Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.logb_mul_log": {
+  "statement": "∀ {b x : ℝ}, 1 < b → Real.logb b x * Real.log b = Real.log x",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.logb_one_div": {
+  "statement": "∀ (b x : ℝ), Real.logb b (1 / x) = -Real.logb b x",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.logb_two_le_logb_two": {
+  "statement": "∀ {x y : ℝ}, 0 < x → x ≤ y → Real.logb 2 x ≤ Real.logb 2 y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.one_sub_sum_le_prod_one_sub": {
+  "statement": "∀ {ι : Type u_1} {f : ι → ℝ} (s : Finset ι), (∀ i ∈ s, 0 ≤ f i) → (∀ i ∈ s, f i ≤ 1) → 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Real.sum_rpow_mul_rpow_le": {
+  "statement": "∀ {ι : Type u_1} (s : Finset ι) {f g : ι → ℝ} {a b : ℝ}, 0 ≤ a → a + b = 1 → 0 ≤ b → (∀ i ∈ s, 0 ≤ f i) → (∀ i ∈ s, 0 ≤ g i) → ∑ i ∈ s, f i ^ a * g i ^ b ≤ (∑ i ∈ s, f i) ^ a * (∑ i ∈ s, g i) ^ b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.Kim.gram_submatrix": {
+  "statement": "∀ {ι κ : Type} [x2 : Fintype κ] (T : Matrix κ ι ℂ) (τ : κ ≃ κ) (σ : ι ≃ ι), (T.submatrix ⇑τ ⇑σ).conjTranspose * T.submatrix ⇑τ ⇑σ = (T.conjTranspose * T).submatrix ⇑σ ⇑σ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.exists_glue": {
+  "statement": "∀ {ι κ μ : Type} (u : κ ↪ ι) (v : κ ↪ μ), ∃ (g : μ ↪ ι ⊕ μ), v.trans g = u.trans Function.Embedding.inl",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.exists_trans_eq": {
+  "statement": "∀ {ι κ μ : Type} (u : μ ↪ ι) (w : κ ↪ ι), (∀ (m : μ), u m ∈ Set.range ⇑w) → ∃ (v : μ ↪ κ), v.trans w = u",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.invSqrtTwo_mul_self": {
+  "statement": "Complex.ofReal (√(OfNat.ofNat 2))⁻¹ * Complex.ofReal (√(OfNat.ofNat 2))⁻¹ = (OfNat.ofNat 2)⁻¹",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.sum_oneQubit": {
+  "statement": "∀ {R : Type} [x1 : AddCommMonoid R] (f : (Fin 1 → Bool) → R), ∑ x, f x = (f fun x => false) + f fun x => true",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Shared.Quantum.sum_sumElim": {
+  "statement": "∀ {ι κ : Type} [x2 : Fintype ι] [x3 : DecidableEq ι] [x4 : Fintype κ] [x5 : DecidableEq κ] {R : Type} [x7 : AddCommMonoid R] (f : (ι ⊕ κ → Bool) → R), ∑ z, f z = ∑ x, ∑ v, f (Sum.elim x v)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::SimpleGraph.Reachable.apply_eq": {
+  "statement": "∀ {V : Type u_1} {W : Type u_2} {G : SimpleGraph V} {u v : V} {f : V → W}, G.Reachable u v → (∀ ⦃a b : V⦄, G.Adj a b → f a = f b) → f u = f v",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::SimpleGraph.Reachable.exists_boundary_edge": {
+  "statement": "∀ {V : Type u_1} {G : SimpleGraph V} {u v : V} {S : Set V}, v ∉ S → u ∈ S → G.Reachable u v → ∃ a ∈ S, ∃ b ∉ S, G.Adj a b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::SimpleGraph.card_interedges": {
+  "statement": "∀ {V : Type u_1} (G : SimpleGraph V) [x2 : DecidableRel G.Adj] (S T : Finset V), (G.interedges S T).card = ∑ v ∈ S, ∑ w ∈ T, if G.Adj v w then 1 else 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Submodule.finrank_add_finrank_le_finrank_inf_add": {
+  "statement": "∀ {K : Type u_1} {V : Type u_2} [x2 : Field K] [x3 : AddCommGroup V] [x4 : Module K V] (S T : Submodule K V) [x7 : FiniteDimensional K V], Module.finrank K ↥S + Module.finrank K ↥T ≤ Module.finrank K ↥(S ⊓ T) + Module.finrank K V",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Submodule.finrank_map_add_finrank_inf_ker": {
+  "statement": "∀ {K : Type u_1} {V : Type u_2} {W : Type u_3} [x3 : Field K] [x4 : AddCommGroup V] [x5 : Module K V] [x6 : AddCommGroup W] [x7 : Module K W] (f : V →ₗ[K] W) (S : Submodule K V) [x10 : FiniteDimensional K ↥S], Module.finrank K ↥(Submodule.map f S) + Module.finrank K ↥(S ⊓ f.ker) = Module.finrank K ↥S",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Submodule.finrank_map_of_injective": {
+  "statement": "∀ {K : Type u_1} {V : Type u_2} {W : Type u_3} [x3 : Field K] [x4 : AddCommGroup V] [x5 : Module K V] [x6 : AddCommGroup W] [x7 : Module K W] {f : V →ₗ[K] W} (S : Submodule K V), Function.Injective ⇑f → Module.finrank K ↥(Submodule.map f S) = Module.finrank K ↥S",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "crypto-notes/shared::Summable.ite": {
+  "statement": "∀ {ι : Type u_1} {f : ι → ℝ} (p : ι → Prop) [x3 : DecidablePred p], Summable f → Summable fun i => if p i then f i else 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::Summable.of_abs_le": {
+  "statement": "∀ {ι : Type u_1} {f g : ι → ℝ}, Summable g → (∀ (i : ι), |f i| ≤ g i) → Summable f",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Summable.of_norm_bounded h h_1)"
+ },
+ "crypto-notes/shared::YoungDiagram.add_lt_card": {
+  "statement": "∀ {μ : YoungDiagram} {c : ℕ × ℕ}, c ∈ μ → c.1 + c.2 < μ.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::YoungDiagram.card_le_card": {
+  "statement": "∀ {μ ν : YoungDiagram}, μ ≤ ν → μ.card ≤ ν.card",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Finset.card_le_card h)"
+ },
+ "crypto-notes/shared::YoungDiagram.eq_of_le_of_card_le": {
+  "statement": "∀ {μ ν : YoungDiagram}, ν.card ≤ μ.card → μ ≤ ν → μ = ν",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::YoungDiagram.ext_mem": {
+  "statement": "∀ {μ ν : YoungDiagram}, (∀ (c : ℕ × ℕ), c ∈ μ ↔ c ∈ ν) → μ = ν",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::YoungDiagram.le_def": {
+  "statement": "∀ {μ ν : YoungDiagram}, μ ≤ ν ↔ ∀ c ∈ μ, c ∈ ν",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "exact IsConcreteLE.le_iff"
+ },
+ "crypto-notes/shared::YoungDiagram.mem_of_le": {
+  "statement": "∀ {μ : YoungDiagram} {c d : ℕ × ℕ}, c ∈ μ → d ≤ c → d ∈ μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::YoungDiagram.notMem_of_card_eq_zero": {
+  "statement": "∀ {μ : YoungDiagram} {c : ℕ × ℕ}, μ.card = 0 → c ∉ μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::abs_sub_le_mul_of_hasDerivAt": {
+  "statement": "∀ {f f' : ℝ → ℝ} {x y C : ℝ} {s : Set ℝ}, (∀ x ∈ s, |f' x| ≤ C) → ∀ [hs : s.OrdConnected], y ∈ s → (∀ x ∈ s, HasDerivAt f (f' x) x) → x ∈ s → |f y - f x| ≤ C * |y - x|",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::card_agree_add_hammingDist": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] (x y : (i : ι) → β i), Finset.card.{u_2} (α := ι) {i | x i = y i} + hammingDist (β := β) x y = Fintype.card ι",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::card_zero_add_hammingNorm": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] [x4 : (i : ι) → Zero (β i)] (x : (i : ι) → β i), Finset.card.{u_2} (α := ι) {i | x i = 0} + hammingNorm (β := β) x = Fintype.card ι",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::hammingDist_eq_hammingNorm_sub": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] [x4 : (i : ι) → AddGroup (β i)] (x y : (i : ι) → β i), hammingDist x y = hammingNorm (x - y)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::hammingDist_eq_sum": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] (x y : (i : ι) → β i), hammingDist x y = ∑ i, if x i = y i then 0 else 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::hammingNorm_comp_equiv": {
+  "statement": "∀ {ι : Type u_2} [x1 : Fintype ι] {κ : Type u_4} {A : Type u_5} [x4 : Fintype κ] [x5 : DecidableEq A] [x6 : Zero A] (e : κ ≃ ι) (x : ι → A), hammingNorm (x ∘ ⇑e) = hammingNorm x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::hammingNorm_eq_sum": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] [x4 : (i : ι) → Zero (β i)] (x : (i : ι) → β i), hammingNorm x = ∑ i, if x i = 0 then 0 else 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::hammingNorm_le_card": {
+  "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [x2 : Fintype ι] [x3 : (i : ι) → DecidableEq (β i)] [x4 : (i : ι) → Zero (β i)] {x : (i : ι) → β i} {s : Finset ι}, (∀ i ∉ s, x i = 0) → hammingNorm x ≤ s.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::sqrt_two_pi_pos": {
+  "statement": "0 < √(2 * Real.pi)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "crypto-notes/shared::two_le_cast_card": {
+  "statement": "∀ (K : Type u_1) [x1 : Field K] [x2 : Fintype K], (2 : ℝ) ≤ ↑(Fintype.card K)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ }
+}

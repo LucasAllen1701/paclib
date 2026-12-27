@@ -23,6 +23,8 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 
 Row 6 is counted at tag `v4.37.0`. The definitions of rows 7 to 9 are those of the whole repository.
 
+The first row has been started: [crypto-notes.md](crypto-notes.md) has the results of its first batch.
+
 The first two fit the question of the two models of computation (A5 §8):
 
 * Note 000017 has one `Circuit` "for every choice of gates": a gate is any Boolean function, and a predicate on
