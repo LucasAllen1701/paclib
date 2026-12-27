@@ -2,6 +2,9 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
+Copyright (c) 2025 Sorrachai Yingchareonthawornhcai.
 -/
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Log
@@ -17,6 +20,11 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Data.
 
 The lemmas marked "A5" generalize statements that repeat in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0. `docs/A5-library.md` says how they were chosen.
+
+## From CSLib
+
+The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -53,5 +61,15 @@ theorem Nat.clog_le (b n : ℕ) : Nat.clog b n ≤ n := by
   rcases Nat.lt_or_ge 1 b with h | h
   · exact Nat.clog_le_of_le_pow (Nat.lt_pow_self h).le
   · simp [Nat.clog_of_left_le_one h]
+
+/-- Rounding up. (CSLib: `clog2_half_le`) -/
+theorem Nat.clog_add_sub_one_div {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b ((n + b - 1) / b) = Nat.clog b n - 1 := by
+  rcases Nat.lt_or_ge 1 n with hn | hn
+  · rw [Nat.clog_of_one_lt hb hn, Nat.add_sub_cancel]
+  · rw [Nat.clog_of_right_le_one hn, Nat.clog_of_right_le_one (Nat.div_le_of_le_mul (by omega))]
+
+/-- Rounding down. (CSLib: `clog2_floor_half_le`) -/
+theorem Nat.clog_div_le_clog_sub_one {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b (n / b) ≤ Nat.clog b n - 1 :=
+  (Nat.clog_mono_right b (Nat.div_le_div_right (by omega))).trans_eq (Nat.clog_add_sub_one_div hb n)
 
 end Paclib

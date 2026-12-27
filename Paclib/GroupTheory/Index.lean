@@ -15,7 +15,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Group
 
 namespace Paclib
 
-open _root_.Equiv MulAction
+open _root_.Equiv _root_.MulAction
 variable {A X : Type*} [Group A] [MulAction A X]
 
 /-- The index of a stabilizer is at most the number of possible images. (crypto-notes:
