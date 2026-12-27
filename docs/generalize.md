@@ -71,7 +71,7 @@ The code is in `Paclib/Tactic/Gen/`: `Core.lean` (the walk), `Decl.lean` (whole 
 
 1. **Compare.** Walk through the definitions side by side. Where they agree, keep the text. Where they differ, put a
    variable. The same difference gets the same variable. The tool walks in a few ways, unfolding more or less, and takes the
-   result with the fewest variables. The kernel checks that each original is a case.
+   result with the fewest variables, and among those the one that keeps the most constants. The kernel checks that each original is a case.
 2. **Look for a shared lemma.** Take the lemmas the library has about one of the originals, and generalize each over the
    parts that differ. A lemma counts if it needs no new hypothesis, says more than the definition does, and is really about
    the definition: it must fail for an arbitrary function in its place.
@@ -217,13 +217,28 @@ formulas that only look alike (`b₂` and `b₆` of an elliptic curve), and 1 co
 **Changed after the run.** One lemma result replaced the text of a default tactic (`foo._auto_1`). The tool no longer
 tries those. The numbers above are from before the change.
 
+## On the crypto-notes library
+
+On 2026-12-27 the definition tool was run on the 18 families of [crypto-notes.md](crypto-notes.md) §3. Four general
+definitions went into paclib. The run changed the tool in two ways:
+
+- **One variable for a whole rule.** Resolution infers with `Infers Φ`, where `Φ` is the formula to refute. The tool compared
+  `Infers` and `Φ` one by one and lost the common part. It now also tries one variable for all of `Infers Φ`.
+- **Types with two names.** `Clause V` is an abbreviation of `List (Literal V)`. The tool now sees that they are one type.
+
+With both, it writes "a derivation that contains the contradiction" from the refutations of six proof systems. On `Mathlib.Order` the
+changed tool keeps the same 13 groups as before.
+
 ## Limits
 
 - For lemmas, the tool generalizes what it is told to. It does not choose the constants.
 - Definitions must be written in the same way to be compared. Two that say the same thing differently, such as the two
   projects' circuits, are not found.
 - A shared lemma is looked for among the lemmas the library has. If there is none yet, the group is dropped, even if
-  one could be proved.
+  one could be proved. This happened to refutations and to "computed at cost at most `s`" in crypto-notes, where the shared lemmas were then
+  proved by hand.
+- Inductive types with several constructors are not compared.
+- Two general definitions of the same originals get in each other's way. Name one, or undo the first before trying a second.
 - The rules are simple tests. A person still has to read what goes into the library.
 - It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
 - `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.

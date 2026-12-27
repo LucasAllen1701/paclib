@@ -60,6 +60,8 @@ structure AUContext where
   deep : Bool := false
   /-- unfold before trying different heads on the same arguments, not after -/
   unfoldFirst : Bool := false
+  /-- try one variable for two different functions, such as the rules `Infers Φ` of two proof systems -/
+  whole : Bool := false
   baseLCtx : LocalContext
   baseInsts : LocalInstances
 
@@ -234,6 +236,9 @@ partial def auApp (a b : Expr) : AUM Expr := do
   let ways := if (← read).unfoldFirst then ways else match ways with
     | s :: u :: h :: rest => s :: h :: rest ++ [u]
     | ws => ws
+  let ways := if (← read).whole then ways ++ [do
+    unless !as.isEmpty && !bs.isEmpty && (← whnfR (← inferType a)).isForall do return none
+    return some (← mkHole a b)] else ways
   -- the first way that makes no function of bound variables; otherwise the one with the fewest variables
   let s0 ← get
   let mut best : Option (Expr × AUState × Nat) := none
@@ -303,6 +308,11 @@ partial def mkHole (a b : Expr) : AUM Expr := do
   let news := us.map (·.2.2)
   for h in (← get).holes do
     if h.left == left && h.right == right then return mkAppN h.mvar news
+  -- one type can be written in two ways, such as `Clause V` and `List (Literal V)`
+  if (← isType left) && (← isType right) then
+    for h in (← get).holes do
+      if h.type.isSort then
+        if (← rigidDefEq h.left left) && (← rigidDefEq h.right right) then return mkAppN h.mvar news
   if us.size == 2 || us.isEmpty then
     -- the same two relations, both the other way around
     let turned ← try pure (some (← flipFun left, ← flipFun right)) catch _ => pure none
@@ -380,7 +390,7 @@ def nameLevels (pre : String) (es : Array Expr) : MetaM (Array Expr × List Name
   return (← es.mapM (instantiateMVars ·), names)
 
 /-- One step: a common definition of two terms, and for each the arguments that give it back. -/
-def commonOf (l r : Source) (deep unfoldFirst : Bool) : MetaM (Expr × Expr × Expr × NameSet) :=
+def commonOf (l r : Source) (deep unfoldFirst whole : Bool) : MetaM (Expr × Expr × Expr × NameSet) :=
   lambdaTelescope l.term fun xs a => lambdaTelescope r.term fun ys b => do
     let act : AUM Expr := do
       let e ← au a b
@@ -388,7 +398,7 @@ def commonOf (l r : Source) (deep unfoldFirst : Bool) : MetaM (Expr × Expr × E
       discard <| au (← inferType a) (← inferType b)
       return e
     let ctx : AUContext := {
-      unfoldL := l.unfold, unfoldR := r.unfold, deep, unfoldFirst
+      unfoldL := l.unfold, unfoldR := r.unfold, deep, unfoldFirst, whole
       baseLCtx := ← getLCtx, baseInsts := ← getLocalInstances }
     let (body, s) ← (act.run ctx).run {}
     let body ← instantiateMVars body
@@ -431,8 +441,10 @@ def sourceOf (n : Name) (suffix : String) : MetaM Source := do
   let ci ← getConstInfo n
   let us := ci.levelParams.map fun u => Level.param (u.appendAfter suffix)
   let mod := env.getModuleIdxFor? n
-  let unfold (c : Name) : Bool := env.getModuleIdxFor? c == mod && match env.find? c with
-    | some (.defnInfo _) => !Meta.isInstanceCore env c && !env.isProjectionFn c
+  -- the definitions of the same file, and abbreviations of types from anywhere
+  let unfold (c : Name) : Bool := match env.find? c with
+    | some (.defnInfo v) => !Meta.isInstanceCore env c && !env.isProjectionFn c &&
+      (env.getModuleIdxFor? c == mod || v.type.getForallBody.isSort && getReducibilityStatusCore env c matches .reducible)
     | _ => false
   let term ← match ci with
     | .defnInfo v => pure (v.value.instantiateLevelParams ci.levelParams us)
@@ -470,7 +482,7 @@ def commonDef (ns : Array Name) : MetaM Common := do
   if ns.size < 2 then throwError "a common definition needs at least two definitions"
   if ns.toList.eraseDups.length != ns.size then throwError "the same definition twice"
   let srcs ← ns.mapIdxM fun i n => sourceOf n (srcSuffix i)
-  let run (deep unfoldFirst : Bool) : MetaM Common := do
+  let run (deep unfoldFirst whole : Bool) : MetaM Common := do
     let mut g := srcs[0]!.term
     let mut unfold := srcs[0]!.unfold
     -- each original as a function of its parameters that applies the general definition
@@ -479,7 +491,7 @@ def commonDef (ns : Array Name) : MetaM Common := do
     let mut unfolded : NameSet := {}
     for i in [1:srcs.size] do
       let s := srcs[i]!
-      let (g', cl, cr, us) ← commonOf { term := g, unfold } s deep unfoldFirst
+      let (g', cl, cr, us) ← commonOf { term := g, unfold } s deep unfoldFirst whole
       check g'
       let (es, names) ← nameLevels (if i + 1 == srcs.size then "u_" else s!"stage{i}_u_") #[g']
       let old := cases
@@ -492,14 +504,16 @@ def commonDef (ns : Array Name) : MetaM Common := do
     let type ← instantiateMVars (← inferType g)
     let hole := mkConst `_general (← lps.mapM fun _ => mkFreshLevelMVar)
     return { value := g, type, levelParams := lps, cases := ← cases.mapM (· hole), unfolded }
-  -- of the ways to walk, the one that needs the fewest variables
-  let mut best : Option (Common × Nat) := none
+  -- of the ways to walk, the one that needs the fewest variables; then the one that keeps the most
+  let mut best : Option (Common × Nat × Nat) := none
   let mut err : Option Exception := none
-  for (deep, unfoldFirst) in [(false, false), (true, false), (false, true), (true, true)] do
+  for (deep, unfoldFirst, whole) in [(false, false, false), (true, false, false), (false, true, false),
+      (true, true, false), (false, false, true)] do
     try
-      let c ← run deep unfoldFirst
+      let c ← run deep unfoldFirst whole
       let k ← c.numVars
-      if best.all fun (_, k') => k < k' then best := some (c, k)
+      let kept := c.value.getUsedConstants.size
+      if best.all fun (_, k', kept') => k < k' || k == k' && kept > kept' then best := some (c, k, kept)
     catch ex => if ex.isRuntime then throw ex else err := some ex
   match best, err with
   | some (c, _), _ => return c
