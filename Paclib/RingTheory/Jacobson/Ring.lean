@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
+https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+-/
+import Mathlib.RingTheory.Jacobson.Ring
+import Mathlib.Tactic
+
+/-!
+# Basic lemmas from the VP ≠ VNP and ETH projects
+
+General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
+only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
+They are at the place of `Mathlib.RingTheory.Jacobson.Ring`.
+-/
+
+namespace Paclib
+
+/-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
+theorem isJacobsonRing_int : IsJacobsonRing ℤ := by
+  have h1 : ∀ p : ℕ, p.Prime → (Ideal.span {(p : ℤ)}).IsMaximal := fun p hp =>
+    PrincipalIdealRing.isMaximal_of_irreducible (Nat.prime_iff_prime_int.1 hp).irreducible
+  have h2 : ∀ x ∈ (⊥ : Ideal ℤ).jacobson, ∀ p : ℕ, p.Prime → (p : ℤ) ∣ x := fun x hx p hp =>
+    Ideal.mem_span_singleton.1 (Ideal.mem_sInf.1 hx ⟨bot_le, h1 p hp⟩)
+  have h3 : ∀ x ∈ (⊥ : Ideal ℤ).jacobson, x = 0 := fun x hx =>
+    (Nat.exists_infinite_primes (x.natAbs + 1)).elim fun p hp => Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (h2 x hx p hp.2) hp.1
+  have h4 : ∀ P : Ideal ℤ, P.IsPrime → P.jacobson = P := fun P hP => by
+    rcases eq_or_ne P ⊥ with rfl | hP0
+    · exact le_antisymm h3 Ideal.le_jacobson
+    · exact Ideal.jacobson_eq_self_of_isMaximal (H := hP.isMaximal hP0)
+  show IsJacobsonRing ℤ
+  exact isJacobsonRing_iff_prime_eq.2 h4
+
+end Paclib

@@ -29,7 +29,8 @@ paclib's patterns.
 | Already in `Paclib/` (D1: `Paclib.Algebra.Order.Floor.Div`, `Paclib.Probability.Martingale.Basic`) | 27 | 10 | 17 |
 | Staged by A4 in `scripts/au/a4/library` | 53 | 26 | 27 |
 
-Later lemmas are checked on their own pages: [crypto-notes.md](crypto-notes.md) §2 (134 statements, 11 proved by `exact?`).
+Later lemmas are checked on their own pages: [crypto-notes.md](crypto-notes.md) §2 (134 statements, 11 proved by `exact?`),
+and [A5-library.md](A5-library.md) (341 statements from the VP ≠ VNP and ETH projects, sorted by their general form).
 
 **D1.** The 10 lemmas that `exact?` proves are the ones D1 wrote on purpose with Mathlib's own
 statements, to show that the shared part gives Mathlib's lemmas back: `floorDiv_zero`,

@@ -1,0 +1,2389 @@
+{
+ "L1": {
+  "statement": "∀ {E v k : ℕ} (π : E.Partition), Multiset.replicate k v ≤ π.parts → (π.parts - Multiset.replicate k v + Multiset.replicate k v).sum = π.parts.sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L2": {
+  "statement": "∀ (β : ℕ), β + 1 ≤ 2 ^ β",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L3": {
+  "statement": "∀ (n : ℕ), n.size ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L4": {
+  "statement": "∀ (n : ℕ), ↑n.factorial ≠ (0 : ℚ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L5": {
+  "statement": "∀ (T : ℝ), 1 ≤ T → 0 ≤ T",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L6": {
+  "statement": "∀ {T : ℕ}, (2 : ℕ) ≤ T → (0 : ℝ) < ↑T",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L7": {
+  "statement": "∀ {β : Type} [x1 : Fintype β] [x2 : Nonempty β], (0 : ℝ) < ↑(Fintype.card β)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L8": {
+  "statement": "0 < Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L9": {
+  "statement": "∀ {ι : Type u_1} (l : List ι) (f : ι → ℕ) (c : ℕ), (∀ i ∈ l, f i ≤ c) → (List.map f l).sum ≤ l.length * c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L10": {
+  "statement": "∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B) (g : B → C), Function.extend f (g ∘ f) g = g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L11": {
+  "statement": "∀ (records : List (List Bool)), (records.any fun x => false) = false",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L12": {
+  "statement": "∀ {u : ℕ}, 2000 ≤ u → (∀ (a : ℕ), u ^ (a + 1) = u * u ^ a) → ∀ (a : ℕ), 2000 * u ^ a ≤ u ^ (a + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L13": {
+  "statement": "∀ {h : ℕ}, h ≤ h ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L14": {
+  "statement": "∀ {I : Type} (q : I) (j : { j // id j = q }), q = ↑j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L15": {
+  "statement": "∀ {x y A M : ℕ}, x < A → y < M → x * M + y < A * M",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L16": {
+  "statement": "∀ {X : ℕ}, X ≤ X ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L17": {
+  "statement": "∀ (n : ℕ), 2 ≤ Real.logb 2 (↑n + 4)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L18": {
+  "statement": "∀ (δ : ℝ) (M : ℕ), δ ≤ (1 : ℝ) → (1 : ℝ) ≤ ↑M → δ / ((3 : ℝ) * ↑M) ≤ (1 / 3 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L19": {
+  "statement": "∀ (a b : ℕ), (a * b).size ≤ a.size + b.size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L20": {
+  "statement": "∀ (P : ℕ), 1 ≤ P → P ^ 2 ≤ P ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L21": {
+  "statement": "∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin a) (x : α), Function.update (Fin.append f g) (Fin.castAdd b i) x = Fin.append (Function.update f i x) g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L22": {
+  "statement": "∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin b) (x : α), Function.update (Fin.append f g) (Fin.natAdd a i) x = Fin.append f (Function.update g i x)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L23": {
+  "statement": "∀ (K : ℕ), ↑K ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L24": {
+  "statement": "∀ (n s : ℕ), n < 2 ^ s * (n / 2 ^ s + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L25": {
+  "statement": "∀ (n : ℕ), (1 : ℤ) ≤ (2 : ℤ) ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L26": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (f : α ↪ β) (values : α → γ) (frame : β → γ), (∀ (i : α), frame (f i) = values i) → Function.extend (⇑f) values frame = frame",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L27": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} (f : α → β) (ys : List β), (∀ y ∈ ys, ∃ x, f x = y) → ∃ xs, List.map f xs = ys",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L28": {
+  "statement": "∀ (i j : Fin 40), 16 ≤ ↑i → ↑j < 16 → i ≠ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L29": {
+  "statement": "∀ (a L : ℕ), L = 2 ^ a → 1 ≤ L",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L30": {
+  "statement": "∀ (K : ℕ), 2 ≤ K → 1 ≤ Real.logb 2 ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L31": {
+  "statement": "∀ {n : ℕ}, 1 ≤ Real.logb 2 (↑n + 2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L32": {
+  "statement": "∀ {m : ℕ}, 1 ≤ m → 1 ≤ m.size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L33": {
+  "statement": "∀ {lam : ℕ}, 1 ≤ lam → Real.logb 2 (2 * ↑lam) ≤ ↑lam",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L34": {
+  "statement": "∀ {h α : ℕ}, α * (16 * h - 32) = 16 * (h * α) - 32 * α",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L35": {
+  "statement": "∀ {h α : ℕ}, 5 ≤ α → 5 * h ≤ h * α",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L36": {
+  "statement": "(3 / 2 : ℝ) = (1 : ℝ) + (1 / 2 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L37": {
+  "statement": "∀ (m : ℕ), 1 ≤ Real.logb 2 (↑m + 2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L38": {
+  "statement": "∀ {δ' : ℝ} {g : ℕ}, 0 < δ' → 0 ≤ δ' * ↑g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L39": {
+  "statement": "1 / 2 < Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L40": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} (w : List α) (e : α → List β) (c : ℕ), (∀ a ∈ w, (e a).length ≤ c) → (List.flatMap e w).length ≤ w.length * c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L41": {
+  "statement": "∀ (Λ : ℕ), Λ ≤ Λ ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L42": {
+  "statement": "∀ {n : ℕ}, (1 : ℝ) ≤ ↑n → (0 : ℝ) < ↑n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L43": {
+  "statement": "∀ {x y M : ℕ}, y < M → (x * M + y) / M = x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L44": {
+  "statement": "∀ (n : ℕ), Nat.clog 2 n ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L45": {
+  "statement": "∀ {J : Type u_1} [x1 : Fintype J] (a : J), 0 < Fintype.card J",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L46": {
+  "statement": "∀ {n x x' y y' : ℕ}, y < n → y' < n → x * n + y = x' * n + y' → x = x' ∧ y = y'",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L47": {
+  "statement": "∀ {A : Type u_2} (f : A → ℕ) (xs : List A) (T : ℕ), (∀ x ∈ xs, f x ≤ T) → (List.map f xs).sum ≤ xs.length * T",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L48": {
+  "statement": "∀ {k : ℝ}, 1 ≤ k → 0 < k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L49": {
+  "statement": "∀ {κ : Type} [x1 : Fintype κ] (δ : ℝ), let ε := δ / (↑(Fintype.card κ) + 1); 0 < δ → 0 < ε",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L50": {
+  "statement": "∀ {X : ℕ}, 10 ≤ X → 10 * X ^ 2 ≤ X ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L51": {
+  "statement": "∀ {X : ℕ}, 10 ≤ X → 10 * X ≤ X ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L52": {
+  "statement": "∀ (d R : ℕ), d ^ R ≤ 2 ^ (R * d.size)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L53": {
+  "statement": "1 / 2 ≤ Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L54": {
+  "statement": "∀ (j : ℕ), (0 : ℝ) < ↑j.factorial",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L55": {
+  "statement": "∀ (π : Multiset ℕ) (l : ℕ), (π.erase l).sum ≤ π.sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L56": {
+  "statement": "∀ (x₀ l : ℕ), 8 * 2 ^ (3 * l + x₀) = 2 ^ (3 * (l + 1) + x₀)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L57": {
+  "statement": "∀ (n : ℕ), 1 ≤ Real.logb 2 (Real.logb 2 (↑n + 4))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L58": {
+  "statement": "∀ (k τ : ℕ), 1 ≤ k → k ^ 2 ≤ τ → 1 ≤ τ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L59": {
+  "statement": "∀ (A1 A2 : ℕ), LE.le (α := ℝ) ↑A1 ↑(max A1 A2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L60": {
+  "statement": "∀ (A1 A2 P B : ℕ), (1 : ℝ) ≤ HAdd.hAdd (α := ℝ) ↑P ↑B → HAdd.hAdd (α := ℝ) ↑P ↑B ^ A1 ≤ HAdd.hAdd (α := ℝ) ↑P ↑B ^ max A1 A2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L61": {
+  "statement": "∀ (K : ℕ), K ≤ K ^ 8",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L62": {
+  "statement": "∀ (q : ℚ), (0 : ℝ) < ↑q → (0 : ℚ) < q",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Real.ratCast_lt.mp h)"
+ },
+ "L63": {
+  "statement": "∀ {s : ℕ}, (0 : ℝ) < (2 : ℝ) ^ s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L64": {
+  "statement": "∀ (K : ℕ), 2 ≤ K → K ≤ 3 * K ^ 8",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L65": {
+  "statement": "∀ (a b : ℕ), (0 : ℕ) < b → (0 : ℕ) < a → (0 : ℝ) < ↑a / ↑b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L66": {
+  "statement": "∀ (a b : ℕ), (0 : ℕ) < b → a ≤ b → ↑a / ↑b ≤ (1 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L67": {
+  "statement": "∀ {δ : ℝ} (n : ℕ) (E : ℝ), E = 2 ^ (δ / 2 * ↑n) → 0 < δ → 1 ≤ E",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L68": {
+  "statement": "∀ {δ δ' : ℝ} (n : ℕ), δ ≤ δ' → (2 : ℝ) ^ (δ * ↑n) ≤ (2 : ℝ) ^ (δ' * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L69": {
+  "statement": "∀ (k B : ℕ), (0 : ℝ) ≤ ↑k - (3 : ℝ) → (0 : ℝ) < (1 : ℝ) + (↑k - (3 : ℝ)) * ↑B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L70": {
+  "statement": "∀ (k : ℕ), (3 : ℕ) ≤ k → (0 : ℝ) ≤ ↑k - (3 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L71": {
+  "statement": "∀ (c : ℕ) (E : ℝ), 1 ≤ E → ↑⌊↑c * E⌋₊ ≤ ↑c * E",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L72": {
+  "statement": "∀ {lam : ℕ}, (1 : ℕ) ≤ lam → (0 : ℝ) < (2 : ℝ) * ↑lam",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L73": {
+  "statement": "∀ (lam : ℕ), 1 ≤ lam → 0 ≤ Real.logb 2 (2 * ↑lam)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L74": {
+  "statement": "∀ (n s : ℕ), n < (2 : ℕ) ^ s * (n / (2 : ℕ) ^ s + (1 : ℕ)) → ↑n ≤ (2 : ℝ) ^ s * ↑(n / (2 : ℕ) ^ s + (1 : ℕ))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L75": {
+  "statement": "∀ (m : ℕ), List.map Fin.val (List.finRange m) = List.range' 0 (List.finRange m).length",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L76": {
+  "statement": "∀ (earlier : List (List Bool)) (width : ℕ), (∀ row ∈ earlier, row.length = width) → earlier.flatten.length = earlier.length * width",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L77": {
+  "statement": "∀ {β : Type u_2} (xs : List β) (f : β → ℚ) (d : ℚ), (List.map (fun x => f x / d) xs).sum = (List.map f xs).sum / d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L78": {
+  "statement": "∀ {α β γ : Type} (f : α → β) (g : β → γ), Function.Injective f → Function.extend f (g ∘ f) g = g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L79": {
+  "statement": "∀ {k : ℕ}, ↑k ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L80": {
+  "statement": "∀ (K : ℕ), (1 : ℝ) ≤ ↑K → (0 : ℝ) ≤ Real.logb (2 : ℝ) ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L81": {
+  "statement": "∀ {ρ : ℝ}, 1 / 2 ≤ ρ → ρ < 1 → 0 < ρ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L82": {
+  "statement": "∀ {X : Type} (α : X →₀ ℕ), ∀ i ∈ α.support, Finsupp.degree (α - Finsupp.single i 1) + 1 = Finsupp.degree α",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L83": {
+  "statement": "0 < √2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L84": {
+  "statement": "∀ (ρ : ℝ), 1 / 2 ≤ ρ → 0 < ρ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L85": {
+  "statement": "∀ {n : ℕ}, n.size ≤ 2 * n.sqrt + 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L86": {
+  "statement": "∀ {ε : ℚ}, ε ≤ (1 : ℚ) → ↑ε ≤ (1 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L87": {
+  "statement": "∀ (m a : ℕ), 2 ^ a ≤ m → 1 ≤ m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L88": {
+  "statement": "∀ (n : ℕ), n ≠ (0 : ℕ) → (0 : ℝ) < ↑n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L89": {
+  "statement": "∀ (n : ℕ), 2 * (n * (n - 1) / 2) = n * (n - 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L90": {
+  "statement": "∀ (G0 : ℕ), G0 ≤ G0 ^ 9",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L91": {
+  "statement": "∀ {E v k : ℕ} (π : E.Partition), Membership.mem (γ := Finset E.Partition) {π | k ≤ Multiset.count v π.parts} π → Multiset.replicate k v ≤ π.parts",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L92": {
+  "statement": "∀ {K n : ℕ}, K ^ 17 ≤ n → 1 ≤ K → K ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L93": {
+  "statement": "∀ {K n C₀ : ℕ}, n < K ^ (17 * C₀) → n.size ≤ 17 * C₀ * K.size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L94": {
+  "statement": "∀ {x B : ℝ}, 0 < x → 0 ≤ B → 0 ≤ B / x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L95": {
+  "statement": "∀ (P : ℕ), P ≤ P ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L96": {
+  "statement": "∀ (v : ℕ), v ≤ v ^ 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L97": {
+  "statement": "∀ (s : ℕ), 1 ≤ s → 0 ≤ Real.logb 2 ↑s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L98": {
+  "statement": "∀ {s : ℕ}, 1 ≤ s → 0 ≤ Real.logb 2 ↑s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L99": {
+  "statement": "∀ (Y : ℕ), Y ≤ Y ^ 16",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L100": {
+  "statement": "∀ (a : ℕ), a.bits.length ≤ a",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L101": {
+  "statement": "∀ (k : ℕ), 1 ≤ k → k ≤ k ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L102": {
+  "statement": "∀ {A : Type u_1} {m n : ℕ} (f : Fin (m * n) → A), List.ofFn f = (List.ofFn fun i => List.ofFn fun j => f (finProdFinEquiv (i, j))).flatten",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L103": {
+  "statement": "∀ (n : ℕ) (tail : List Bool), List.replicate n true ++ true :: tail = true :: (List.replicate n true ++ tail)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L104": {
+  "statement": "∀ {Λ : ℕ}, 1 ≤ Λ → Λ ^ 2 ≤ Λ ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L105": {
+  "statement": "∀ {k : ℝ}, 1 ≤ √k → 0 < √k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L106": {
+  "statement": "∀ {p : ℝ} (n : ℕ), let E := ⌊p ^ 2 * ↑n⌋₊; E = ⌊p ^ 2 * ↑n⌋₊",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.add_zero\n    (match ⌊p ^ 2 * ↑n⌋ with\n    | Int.ofNat n => n\n    | Int.negSucc a => 0))"
+ },
+ "L107": {
+  "statement": "∀ {p : ℝ} (n : ℕ), let E := ⌊p ^ 2 * ↑n⌋₊; ⌊p ^ 2 * ↑n⌋₊ = E",
+  "open": "",
+  "closed": true,
+  "timeout": false,
+  "proof": "(expose_names; exact Nat.add_zero\n    (match ⌊p ^ 2 * ↑n⌋ with\n    | Int.ofNat n => n\n    | Int.negSucc a => 0))"
+ },
+ "L108": {
+  "statement": "∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℕ) (d : ℕ), ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L109": {
+  "statement": "∀ {V : ℕ}, 1 ≤ V → V ^ 4 ≤ V ^ 5",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L110": {
+  "statement": "∀ {h : ℕ} (k : Fin h) [x2 : NeZero h], 2 ≤ h → k - 1 ≠ k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L111": {
+  "statement": "∀ {n : ℕ} (k j : ℕ), j + (k + 1) = n → j < n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L112": {
+  "statement": "∀ {κ : Type} [x1 : Fintype κ] (δ : ℝ), let ε := δ / (↑(Fintype.card κ) + 1); ε = δ / (↑(Fintype.card κ) + 1) → 0 < δ → ↑(Fintype.card κ) * ε ≤ δ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L113": {
+  "statement": "∀ {h u α : ℕ}, 1 ≤ u → u ^ (h * α) ≤ u ^ (h * α + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L114": {
+  "statement": "∀ {H : ℕ} (B₀ Z c n₀ : ℕ) (F : Type) (x6 : Field F) (G : (S : ℕ) → MvPolynomial (Fin S × Fin S) F) (v a m : ℕ) (Mat : Fin m × Fin m → MvPolynomial (Fin (v ^ (H - 32) + 1) × Option Bool) F), Z + n₀ + 2 ^ (c + H + 8) + 100 ≤ v → 1 ≤ 2 ^ (c + H + 8) → 5 * v ^ a ≤ v ^ (a + 5)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L115": {
+  "statement": "∀ (n : ℕ), 40 * (n + 1) ^ 4 ≤ n ^ 700 + 700",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L116": {
+  "statement": "∀ {k : ℕ} (A : Finset (Fin k)), (3 : ℕ) * A.card ≤ (2 : ℕ) * k → (3 : ℝ) * ↑A.card ≤ (2 : ℝ) * ↑k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L117": {
+  "statement": "∀ {k : ℕ} (A : Finset (Fin k)), k ≤ (3 : ℕ) * A.card → ↑k ≤ (3 : ℝ) * ↑A.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L118": {
+  "statement": "Filter.Tendsto (fun (m : ℕ) => Real.logb 2 ↑m) Filter.atTop Filter.atTop",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L119": {
+  "statement": "∀ {l₁ l₂ : List Bool} {i : ℕ}, l₁ <+: l₂ → i < l₁.length → l₂.getD i false = l₁.getD i false",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L120": {
+  "statement": "∀ (a : ℤ) (b : ℕ), a / ↑b = if 0 ≤ a then ↑(a.toNat / b) else if b = 0 then 0 else -↑((a.natAbs - 1) / b + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L121": {
+  "statement": "∀ {n : ℕ}, 0 < n.size → 2 ^ (n.size - 1) ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L122": {
+  "statement": "∀ {n : ℕ}, 1 ≤ n → 2 ^ n.size ≤ 2 * n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L123": {
+  "statement": "∀ {c m : ℕ} {r : ℝ}, 1 ≤ Real.logb 2 (↑m + 2) → 1 / (↑c * Real.logb 2 (↑m + 2) ^ c) ≤ r → 1 ≤ c → 0 ≤ r",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L124": {
+  "statement": "∀ {c m : ℕ}, 1 ≤ m → Real.logb 2 (↑m + 2) ^ (c + 1) ≤ ↑(3 * (c + 1).factorial * 2 ^ (c + 1)) * ↑m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L125": {
+  "statement": "∀ {c m : ℕ} {r : ℝ}, 1 / (↑c * Real.logb 2 (↑m + 2) ^ c) ≤ r → 1 ≤ c → 1 ≤ Real.logb 2 (↑m + 2) → 1 ≤ ↑c * Real.logb 2 (↑m + 2) ^ c * r",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L126": {
+  "statement": "∀ (x : ℕ) {y : ℕ}, 0 < y → x ≤ y * (x / y + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L127": {
+  "statement": "∀ (K : ℕ), 2 ≤ K → ↑K.size ≤ 2 * Real.logb 2 ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L128": {
+  "statement": "∀ {α β : Type} (l : List α) (g : α → List β) (φ : β → ℤ), (List.map φ (List.flatMap g l)).sum = (List.map (fun x ↦ (List.map φ (g x)).sum) l).sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L129": {
+  "statement": "∀ (π : Multiset ℕ) (l : ℕ), Multiset.toFinsupp (π.erase l) = Multiset.toFinsupp π - Finsupp.single l 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L130": {
+  "statement": "∀ (x₀ : ℕ), 18 ≤ x₀ → 2 ^ 10 * (3 * x₀ + 6) ≤ 2 ^ x₀",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L131": {
+  "statement": "∀ (k b : ℕ), (2 ^ k * b).size ≤ (2 ^ k).size + b.size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L132": {
+  "statement": "∀ (c lam X Y : ℕ), 2 * lam ≤ X → Y = X ^ c → (2 * lam) ^ c ≤ Y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L133": {
+  "statement": "∀ (g a : ℕ), a = g ^ 2 → g ^ 4 = a * a",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L134": {
+  "statement": "∀ {γ : Type} [x1 : Fintype γ] [x2 : LinearOrder γ] {d B b : ℕ}, Fintype.card γ = d → Finset.card (α := γ × γ) {k | k.1 < k.2} * b ≤ d * B + d ^ 2 * b",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L135": {
+  "statement": "∀ (q : Prop) [x1 : Decidable q], |if q then (1 : ℤ) else (0 : ℤ)| ≤ (1 : ℤ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L136": {
+  "statement": "∀ {γ : Type} {T : List (List γ)} {i : ℕ} {L : γ}, L ∈ T.getD i [] → L ∈ T.flatten",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L137": {
+  "statement": "∀ {z : ℤ} {B : ℕ}, |z| ≤ 2 ^ B → z.natAbs < 2 ^ (B + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L138": {
+  "statement": "∀ {h : ℕ}, h + 2 ≤ (h + 2) ^ 4",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L139": {
+  "statement": "∀ n < 2, n - 1 = 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L140": {
+  "statement": "∀ (n : ℕ), n ≤ 2 ^ Nat.clog 2 n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L141": {
+  "statement": "∀ (n : ℕ), Nat.clog 2 n = (n - 1).size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L142": {
+  "statement": "∀ (a : ℤ) (b : ℕ), a % ↑b = if 0 ≤ a then ↑(a.toNat % b) else if b = 0 then a else ↑(b - 1 - (a.natAbs - 1) % b)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L143": {
+  "statement": "∀ {α : Type} (T : Finset α), ∑ S ∈ T.powerset, (-2) ^ S.card = (-1) ^ T.card",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L144": {
+  "statement": "∀ {N k : ℕ}, (1 : ℕ) ≤ k → k ≤ N → ∑ ν ∈ Finset.range (k + (1 : ℕ)), ↑(N.choose ν) ≤ ((3 : ℝ) * ↑N / ↑k) ^ k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L145": {
+  "statement": "∀ {Δ : ℕ}, 2 ≤ Δ → Nat.clog 2 (2 ^ 2) ≤ Nat.clog 2 (2 * Δ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L146": {
+  "statement": "∀ (nb v : ℕ), (2 : ℕ) ≤ nb → (0 : ℝ) < ↑nb",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L147": {
+  "statement": "∀ {nb : ℕ}, (2 : ℕ) ≤ nb → (0 : ℚ) < ↑nb",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L148": {
+  "statement": "∀ {n : ℕ}, n + 2 ≤ (n + 2) ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L149": {
+  "statement": "∀ {n : ℕ}, n * (n * (n + 1 + 1) + 1 + 1) ≤ (n + 2) ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L150": {
+  "statement": "∀ {w n : ℕ}, (4 * w + 12) * (n + 2) ^ 3 = (4 * w + 4) * (n + 2) ^ 3 + 8 * (n + 2) ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L151": {
+  "statement": "∀ (q T m Y : ℕ), Y = q * (m + 1) ^ q → q * (T + 1) * (m + 1) ^ q = T * Y + Y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L152": {
+  "statement": "∀ (k τ n : ℕ), 1 ≤ τ → k * n < (k * n / τ + 1) * τ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L153": {
+  "statement": "∀ (k τ n : ℕ), k ^ 2 ≤ τ → n * τ + k * (k * n) ≤ 2 * n * τ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L154": {
+  "statement": "∀ {g P U : ℕ}, U ≤ g * P → ↑U ≤ HMul.hMul (α := ℝ) ↑g ↑P",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L155": {
+  "statement": "∀ {K : ℕ}, (2 : ℝ) ≤ ↑K → (0 : ℝ) < ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L156": {
+  "statement": "∀ (X : ℝ), 2 ≤ X → 0 < X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L157": {
+  "statement": "∀ (X : ℝ), 2 ≤ X → 1 ≤ X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L158": {
+  "statement": "∀ {K lam : ℕ}, (K - 1) * lam ≤ K * lam",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L159": {
+  "statement": "∀ {g : ℕ}, 2 ≤ g → 4 ≤ g ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L160": {
+  "statement": "∀ {v : ℤ} {m : ℕ}, |v| < (2 : ℤ) ^ m → ↑v.natAbs < (2 : ℤ) ^ m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L161": {
+  "statement": "∀ (X e : ℕ), X ^ e ≤ 2 ^ (X * e)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L162": {
+  "statement": "∀ (g a A Rn : ℕ), ∃ A2, ∀ (sc B lam M P B' : ℕ), 1 ≤ lam → M ≤ 2 * Rn * lam → P ≤ g ^ 3 * lam → B' ≤ (g + 2 * g ^ 2) * (B + lam) → 2 * sc + 2 * M + g * (P + B') + g * g * B' + 20 + a * (sc + B + lam) ^ a + A * (sc + (M + 1) + P + B') ^ A ≤ A2 * (sc + B + lam) ^ A2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L163": {
+  "statement": "∀ {e e'' : ℝ} (K₀ K : ℕ), (2 : ℕ) ≤ K → (0 : ℝ) < ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L164": {
+  "statement": "∀ (K P : ℕ) (c : Fin (3 * K ^ 8) → Fin (3 * K ^ 8) → ℕ) (γ γ' : Fin K), 2 ≤ K → 0 < K ^ 6",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L165": {
+  "statement": "∀ (K : ℕ), 2 ≤ K → 3 * Finset.card (α := Fin (3 * K ^ 8) → Fin K) {χ | ∃ γ, 2 * (3 * K ^ 8) < K * Finset.card (α := Fin (3 * K ^ 8)) {a | χ a = γ}} < K ^ (3 * K ^ 8)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L166": {
+  "statement": "∀ {δ' : ℝ} (m : ℕ), (2 : ℝ) ^ ((3 / 4 : ℝ) * δ' * ↑m) * (2 : ℝ) ^ (δ' * ↑m / (4 : ℝ)) = (2 : ℝ) ^ (δ' * ↑m)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L167": {
+  "statement": "∀ {z : ℤ} {n : ℕ}, |z| ≤ 2 ^ n → z.natAbs ≤ 2 ^ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L168": {
+  "statement": "∀ (ε : ℝ) (q : ℚ), ↑q < min ε 1 → q ≤ 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L169": {
+  "statement": "∀ (ε : ℝ) (q : ℚ), ↑q < min ε 1 → ↑q ≤ ε",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L170": {
+  "statement": "∀ (δ : ℝ), 0 < δ → 0 < min (δ / 2) 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L171": {
+  "statement": "∀ (δ : ℝ), 0 < δ → 0 < min δ 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L172": {
+  "statement": "∀ {a b : ℕ} {E : ℝ}, a ≤ b → (0 : ℝ) ≤ E → (2 : ℝ) ^ (↑a * E) ≤ (2 : ℝ) ^ (↑b * E)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L173": {
+  "statement": "∀ (l : ℕ), (1 : ℝ) / (2 : ℝ) ^ (l + (1 : ℕ)) = (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ l",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L174": {
+  "statement": "∀ (k : ℕ) (δ : ℝ) (B : ℕ), (0 : ℝ) < δ → (0 : ℝ) < (1 : ℝ) + (↑k - (3 : ℝ)) * ↑B → (0 : ℝ) < δ / (2 : ℝ) / (3 : ℝ) / ((1 : ℝ) + (↑k - (3 : ℝ)) * ↑B)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L175": {
+  "statement": "∀ (c : ℕ), 1 ≤ (3 * 2 ^ 3 + 1) ^ c → c ≤ c * (3 * 2 ^ 3 + 1) ^ c + (3 + 1) * c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L176": {
+  "statement": "∀ (K : ℕ), 2 ≤ K → 0 < 3 * K ^ 8",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L177": {
+  "statement": "∀ (δ : ℝ) (n : ℕ), 0 < δ → 0 ≤ δ * ↑n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L178": {
+  "statement": "∀ (δ : ℝ) (n : ℕ) (E : ℝ), E = 2 ^ (δ / 2 * ↑n) → E * E = 2 ^ (δ * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L179": {
+  "statement": "∀ (δ : ℝ) (n : ℕ) (E : ℝ), E = 2 ^ (δ / 2 * ↑n) → 0 < δ → 1 ≤ E",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L180": {
+  "statement": "∀ (δ : ℝ) (n : ℕ), (0 : ℝ) ≤ (2 : ℝ) ^ (δ * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L181": {
+  "statement": "∀ {lam : ℕ}, 1 ≤ lam → 2 * lam ≤ 2 ^ lam",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L182": {
+  "statement": "∀ {lam : ℕ}, (0 : ℝ) < (2 : ℝ) * ↑lam → (2 : ℕ) * lam ≤ (2 : ℕ) ^ lam → Real.logb (2 : ℝ) ((2 : ℝ) * ↑lam) ≤ Real.logb (2 : ℝ) ((2 : ℝ) ^ lam)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L183": {
+  "statement": "∀ {c : ℕ} (lam : ℕ), (1 : ℕ) ≤ lam → (1 : ℤ) < (2 : ℤ) ^ ((2 : ℕ) * lam) ^ c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L184": {
+  "statement": "∀ (p : ℕ × ℕ), ↑p.1.factorial ≠ (0 : ℚ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L185": {
+  "statement": "∀ (p : ℕ × ℕ), ↑p.2.factorial ≠ (0 : ℚ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L186": {
+  "statement": "∀ (n : ℕ) (p : ℕ × ℕ), p.1 + p.2 = n → (p.1 + p.2).choose p.2 * p.1.factorial * p.2.factorial = (p.1 + p.2).factorial → HMul.hMul (α := ℚ) ↑(n.choose p.1) ↑p.1.factorial * ↑p.2.factorial = ↑n.factorial",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L187": {
+  "statement": "∀ {lam : ℕ}, lam ^ 2 ≤ 2 ^ (2 * lam)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L188": {
+  "statement": "∀ (j : ℕ), (2 * j + 1) / 2 = j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L189": {
+  "statement": "√2 * √2 = 2",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L190": {
+  "statement": "∀ (K C₀ : ℕ), 1 ≤ Real.logb 2 ↑K → 0 < Real.logb 2 ↑K ^ C₀",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L191": {
+  "statement": "∀ {C₁ : ℕ}, (3 : ℝ) * ↑C₁ ≤ ↑((3 : ℕ) * C₁ + (5 : ℕ))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L192": {
+  "statement": "∀ (δ : ℝ) (Mc : ℕ), (0 : ℝ) < δ → (1 : ℝ) ≤ ↑Mc → (0 : ℝ) < δ / ((3 : ℝ) * ↑Mc)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L193": {
+  "statement": "∀ (Mc K : ℕ), 2 ≤ K → 0 < 3 * K ^ 8",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L194": {
+  "statement": "∀ (n B : ℕ), (1 : ℕ) ≤ n → (1 : ℝ) ≤ ↑B + ↑n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L195": {
+  "statement": "∀ {K g : ℕ}, 2 ≤ K → K ≤ g → 1 ≤ g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L196": {
+  "statement": "∀ {g lam : ℕ} (P : ℕ), 1 ≤ g → P = g ^ 3 * lam → 1 ≤ lam → 1 ≤ P",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L197": {
+  "statement": "∀ {n k v c : ℕ}, c < k → v < n → v * k + c < n * k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L198": {
+  "statement": "∀ {δ : ℝ} (n : ℕ), (0 : ℝ) < δ → (1 : ℝ) ≤ (2 : ℝ) ^ (δ / (2 : ℝ) * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L199": {
+  "statement": "Real.exp 1 ≤ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L200": {
+  "statement": "∀ (n : ℕ), n + 1 ≤ 2 ^ n.size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L201": {
+  "statement": "∀ {n : ℕ} (a : ℕ), a = 2 ^ n.size → n < a",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L202": {
+  "statement": "∀ (n : ℕ), n.size ≤ 2 * n.sqrt + 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L203": {
+  "statement": "∀ {α : Type} {N : α → ℕ} {a : α}, ∀ y ∈ List.range (N a), y.size ≤ (N a).size",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L204": {
+  "statement": "∀ {k n : ℕ}, 1 ≤ k → 0 < k * ((2 * n).log2 + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L205": {
+  "statement": "∀ {r : ℕ × ℕ} {e : ℝ}, e ≤ ↑r.1 / ↑r.2 → 0 < e → 0 < r.1 ∧ 0 < r.2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L206": {
+  "statement": "∀ {θ β : ℕ → ℕ} {k n : ℕ} {a : ℕ → ℕ} (i : ℕ), (∀ m < i, m < k → a m ≤ β m * n) → i < k → ∑ i' ∈ Finset.range i, 2 * θ (i - i') * a i' ≤ (∑ i' ∈ Finset.range i, 2 * θ (i - i') * β i') * n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L207": {
+  "statement": "Real.logb 2 128 = 7",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L208": {
+  "statement": "0.6931471803 < Real.log 2 → 0 < Real.log 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L209": {
+  "statement": "∀ {y : ℝ}, 0 < y → Real.log (y / 2) ≤ y / 2 - 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L210": {
+  "statement": "∀ {α : Type u_1} {k j : ℕ} {H : Finset α}, H.card < j → 0 < H.card → j ≤ k → j - H.card < k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L211": {
+  "statement": "∀ {l : ℕ × Bool} {n : ℕ}, l.1 < n → l.1.size ≤ n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L212": {
+  "statement": "∀ {δ : ℝ} (n : ℕ) (E : ℝ), 0 < δ → E = 2 ^ (δ / 3 * ↑n) → 1 ≤ E",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L213": {
+  "statement": "∀ {δ : ℝ} (n : ℕ), 0 < δ → 0 ≤ δ * ↑n",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L214": {
+  "statement": "∀ {δ : ℝ} (n : ℕ), (0 : ℝ) ≤ δ * ↑n → (1 : ℝ) ≤ (2 : ℝ) ^ (δ * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L215": {
+  "statement": "∀ {δ : ℝ} (n : ℕ) (E : ℝ), 0 ≤ δ * ↑n → E = 2 ^ (δ / 3 * ↑n) → E * E ≤ 2 ^ (δ * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L216": {
+  "statement": "∀ (n s : ℕ), ↑n ≤ (2 : ℝ) ^ s * ↑(n / (2 : ℕ) ^ s + (1 : ℕ)) → (1 : ℝ) / (2 : ℝ) ^ s * ↑n ≤ ↑(n / (2 : ℕ) ^ s + (1 : ℕ))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L217": {
+  "statement": "∀ (k : ℕ) {ε : ℝ}, (0 : ℝ) < ε → ∃ (C : ℕ), ∀ (n : ℕ), (↑n + (2 : ℝ)) ^ k ≤ ↑C * (2 : ℝ) ^ (ε * ↑n)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L218": {
+  "statement": "∀ {β : ℕ}, β + 3 ≤ (β + 3) ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L219": {
+  "statement": "∀ {F : Type} [x1 : Field F] [x2 : Fintype F] [x3 : Algebra (ZMod 2) F] {s : ℕ} (bits : F ≃ₗ[ZMod 2] Fin s → ZMod 2), Fintype.card F = 2 ^ s",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L220": {
+  "statement": "∀ {C C' a : ℕ}, C ≤ C' → 1 ≤ a → C * a ^ C ≤ C' * a ^ C'",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L221": {
+  "statement": "∀ (nb : ℕ), (1 : ℕ) ≤ nb → (0 : ℚ) < (15 : ℚ) * ↑nb",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L222": {
+  "statement": "∀ (C₀ n Δ : ℕ), (2 : ℕ) ≤ Δ → (0 : ℝ) < ↑Δ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L223": {
+  "statement": "∀ (N : ℕ), List.map Fin.val (List.finRange N) = List.range' 0 N",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L224": {
+  "statement": "∀ {q Q i d : ℕ}, q < Q → i < d → q * d + i < Q * d",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L225": {
+  "statement": "∀ {B k stride b j : ℕ}, b < B → k ≤ stride → j < k → b * stride + j < B * stride",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L226": {
+  "statement": "∀ {w : ℕ} (k : ℕ), Fin.ofNat (2 ^ w) k + 1 = Fin.ofNat (2 ^ w) (k + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L227": {
+  "statement": "∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) / n = h",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L228": {
+  "statement": "∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) % n = ↑x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L229": {
+  "statement": "∀ {w : ℕ} (i : ℕ), Fin.ofNat (2 ^ w) i + 1 = Fin.ofNat (2 ^ w) (i + 1)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L230": {
+  "statement": "∀ {D : ℕ} (j : Fin D), 1 < D → (finRotate D) j ≠ j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L231": {
+  "statement": "∀ {E : Type u_1} [x1 : Field E] {n : ℕ} (p : MvPolynomial (Fin n) E), (MvPolynomial.finSuccEquiv E n) ((MvPolynomial.rename Fin.succ) p) = Polynomial.C p",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L232": {
+  "statement": "∀ {t Z : ℕ} (a : Fin t) (j : Fin Z), ↑a * Z + ↑j < t * Z",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L233": {
+  "statement": "∀ {α : Type u_2} (value : Option (α × List Bool)) (tail : List Bool), Option.map Prod.snd value = some tail ↔ ∃ x, value = some (x, tail)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L234": {
+  "statement": "∀ {D : ℕ} [x1 : NeZero D], ↑((Equiv.symm (finRotate D)) 0) = D - 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L235": {
+  "statement": "∀ (e : ℕ), 2 ^ (2 + e) = 4 * 2 ^ e",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L236": {
+  "statement": "∀ (a : ZMod 2), a ≠ 1 ↔ a = 0",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L237": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} {f : α → β} (inner : α → γ) (frame target : β → γ), (∀ (i : α), target (f i) = inner i) → Function.Injective f → (∀ (i : β), (¬∃ j, f j = i) → target i = frame i) → Function.extend f inner frame = target",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L238": {
+  "statement": "∀ {ma mb m : ℕ}, ma < m → mb < m → 3 ^ ma + 3 ^ mb < 3 ^ m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L239": {
+  "statement": "∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K), (∀ (x : K), x ∈ xs) → xs.Nodup → xs.length = Fintype.card K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L240": {
+  "statement": "∀ {A : Type u_6} {B : Type u_7} (xs : List A) (ys : List B), (xs.product ys).length = xs.length * ys.length",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L241": {
+  "statement": "∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K) (f : K → ℚ), (∀ (x : K), x ∈ xs) → xs.Nodup → (List.map f xs).sum = ∑ x, f x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L242": {
+  "statement": "∀ {A : Type u_6} {B : Type u_7} (xs : List A) (ys : List B) (f : A × B → ℚ), (List.map f (xs.product ys)).sum = (List.map (fun x => (List.map (fun y => f (x, y)) ys).sum) xs).sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L243": {
+  "statement": "∀ (K : Type u_1) [x1 : Field K] {x : K}, x = -x → (2 : K) ≠ (0 : K) → x = (0 : K)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L244": {
+  "statement": "∀ (σ : ℚ), 0 < σ → 0 < σ.num.natAbs ∧ HDiv.hDiv (α := ℝ) ↑σ.num.natAbs ↑σ.den = ↑σ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L245": {
+  "statement": "∀ (xs : List (List Bool)) (B : ℕ), (∀ x ∈ xs, x.length ≤ B) → (List.map List.length xs).sum ≤ xs.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L246": {
+  "statement": "∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B → C) {d : ℕ} (a : Fin d → A) (b : Fin d → B), List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L247": {
+  "statement": "∀ (t : ℕ), 2 ≤ t → Nat.clog 2 t = (t - 1).log2 + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L248": {
+  "statement": "∀ {C : Type u_1} (encode : C → List Bool) (W : ℕ) (xs : List C), (∀ (x : C), (encode x).length = W) → (List.flatMap encode xs).length = xs.length * W",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L249": {
+  "statement": "∀ {D : ℕ} {x y : Fin D}, List.replicate (↑x) true = List.replicate (↑y) true ↔ x = y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L250": {
+  "statement": "∀ (P : Prop) [x1 : Decidable P] (x y : List Bool) (M : ℕ), y.length ≤ M → x.length ≤ M → (if P then x else y).length ≤ M",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L251": {
+  "statement": "∀ (B : ℕ) (words : List (List Bool)), (∀ word ∈ words, word.length = B) → words.flatten.length = words.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L252": {
+  "statement": "∀ (k : ℕ) (acc : List Bool), List.replicate k false ++ false :: acc = List.replicate (k + 1) false ++ acc",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L253": {
+  "statement": "∀ {J : Type u_3} (xs : List J) (f : J → ℕ) (B : ℕ), (∀ (j : J), f j ≤ B) → (List.map f xs).sum ≤ xs.length * B",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L254": {
+  "statement": "∀ (query key value : List Bool) (rest : List (List Bool × List Bool)), key ≠ query → List.lookup query ((key, value) :: rest) = List.lookup query rest",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L255": {
+  "statement": "∀ (ranks : List ℕ) (reject : ℕ → Bool) (b : Bool), List.foldl (fun word rank => [word.headD false || reject rank]) [b] ranks = [b || ranks.any reject]",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L256": {
+  "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ≃ β) (f : α → γ) (frame : β → γ), Function.extend (⇑e) f frame = fun b => f (e.symm b)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L257": {
+  "statement": "∀ (n : ℕ), Nat.digits 2 n = List.map Bool.toNat n.bits",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L258": {
+  "statement": "∀ {R : Type} [x1 : DecidableEq R] {i : R} {left right : Finset R}, i ∉ right → i ∉ left → i ∉ left ∪ right",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L259": {
+  "statement": "∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 32 j = i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L260": {
+  "statement": "∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 24 j = i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L261": {
+  "statement": "∀ {α : Type u_1} [x1 : DecidableEq α] {a : α} {s t : Finset α}, a ∉ s → a ∉ t → a ∉ s ∪ t",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L262": {
+  "statement": "∀ (D N : ℕ), (D ^ 2 * N ^ 2).size ≤ 2 * D.size + 2 * N.size + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L263": {
+  "statement": "∀ (p μ : ℕ), 0 < μ → ∀ [x3 : Fact (Nat.Prime p)], 1 < p ^ μ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L264": {
+  "statement": "IsJacobsonRing ℤ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L265": {
+  "statement": "∀ {M : ℕ} {g p c : List Bool}, g.length = M → List.take M (g ++ p ++ c) = g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L266": {
+  "statement": "∀ (C : ℝ) (n : ℕ), n ≠ 0 → 2 * C * (1 / ↑n) * (2 * ↑n ^ 3) = 4 * C * ↑n ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L267": {
+  "statement": "∀ (n : ℕ), n ≠ (0 : ℕ) → (0 : ℝ) < (2 : ℝ) * ↑n ^ (3 : ℕ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L268": {
+  "statement": "∀ {X Lc : ℕ}, X * (8 * Lc + 9 + 1) = 8 * (X * Lc) + 10 * X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L269": {
+  "statement": "∀ {X Lc : ℕ}, 1 ≤ X * Lc → (X * Lc) ^ 2 ≤ (X * Lc) ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L270": {
+  "statement": "∀ {X Lc : ℕ}, X * (X * (4 * Lc + 2) + 2) = X * X * (4 * Lc + 2) + 2 * X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L271": {
+  "statement": "∀ {μ : Type u_1} {κ : Type u_2} {ι : Type u_3} (e : μ × κ ↪ ι) (i : ι), (¬∃ x, e x = i) → ∀ (y : μ × κ), i ≠ e y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L272": {
+  "statement": "∀ {α : Type u_1} (s : Finset α) (b : α → ℝ), 0 ≤ ∑ i ∈ s, b i ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L273": {
+  "statement": "∀ {G : Type u_1} [x1 : Group G] [x2 : Fintype G], (0 : ℝ) < ↑(Fintype.card G)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L274": {
+  "statement": "∀ {h p n j : ℕ}, p ≤ j → j + 2 ≤ p + n → p + n ≤ h → j < h - 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L275": {
+  "statement": "∀ {E x : ℕ} (x' : Fin E), Membership.mem (γ := Finset (Fin E)) {x' | ↑x' < x} x' → ↑x' < x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L276": {
+  "statement": "∀ {Γ : Type} (T : ℕ) (l : List Γ), ∀ j ∈ Finset.range (l.length + 1), decide (List.drop (l.length - j) l ≠ []) = decide (0 < j)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L277": {
+  "statement": "∀ {h : ℕ} (i a b : Fin h) [x4 : NeZero h], ¬a = b → a - i ≠ b - i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L278": {
+  "statement": "∀ (q : Polynomial (ZMod 2)), q = Polynomial.C (q.coeff 0) + Polynomial.X * q.divX",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L279": {
+  "statement": "∀ {I : Type} (j : I) (j_1 : { j_1 // id j_1 = id j }), id j = ↑j_1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L280": {
+  "statement": "∀ {p q : ℝ}, let ρ := 2 * (p ^ 2 + q ^ 2); 0 ≤ ρ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L281": {
+  "statement": "∀ (N₁ N₂ N₃ k : ℕ), k ≥ max N₁ (max N₂ N₃) → N₂ ≤ k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L282": {
+  "statement": "∀ {T : ℕ}, let θ := (1 : ℝ) / ↑T; (2 : ℕ) ≤ T → (0 : ℝ) < θ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L283": {
+  "statement": "∀ {h u L : ℕ}, (L + 1) * u = h → ∀ (a : Fin L), ↑a * u + 2 * u ≤ h",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L284": {
+  "statement": "∀ {Inp : Type} {D D' : ℕ} (hD : D ≤ D') (fn : ℕ → Inp → Fin D), let cast : Fin D → Fin D' := fun a => ⟨↑a, lt_of_lt_of_le a.isLt hD⟩; ∀ (j : ℕ) (x : Inp), ↑(cast (fn j x)) < D",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L285": {
+  "statement": "∀ {Y P : ℕ}, P ≤ Y → Fintype.card (Fin P × Fin P) ≤ Y ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L286": {
+  "statement": "∀ {cE c₀ a₀ G m n Nv : ℕ}, n ≤ c₀ * (m + 1) → Nv ≤ 3 * n + a₀ * (m + 1) + G → m + 1 + (m + n + 1 + n * (4 + 2 * (m + n))) + cE * (Nv + 2) ^ cE + 1 ≤ (8 + cE) * (3 * c₀ + a₀ + G + 2) ^ (cE + 2) * (m + 2) ^ (cE + 2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L287": {
+  "statement": "∀ {md : ℕ}, md % 4 = (md.testBit 0).toNat + 2 * (md.testBit 1).toNat",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L288": {
+  "statement": "∀ {K k m : ℕ}, 2 ≤ K → 1 ≤ k → K ^ 9 ≤ m → K ^ 3 ≤ k * m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L289": {
+  "statement": "∀ {h : ℕ} (t : ℕ → ℤ) ⦃j : ℕ⦄, j ∈ ↑({i ∈ Finset.range (2 * h + 1) | 0 ≤ t i}) → 0 ≤ t j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L290": {
+  "statement": "∀ (a : ℕ), (8 * a).size ≤ a.size + 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L291": {
+  "statement": "∀ {e : ℕ}, ∀ x ∈ [e], x = e",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L292": {
+  "statement": "∀ (E : ℕ), E * (E + 1) ≤ 2 * ∑ v ∈ Finset.Icc 1 E, v",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L293": {
+  "statement": "∀ {K : ℕ}, OfNat.ofNat 1 ≤ K → Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 - OfNat.ofNat 1 / K.cast ≤ ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L294": {
+  "statement": "∀ {K : ℕ}, ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2 ≤ Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L295": {
+  "statement": "∀ {y : ℝ}, 0 < y → Real.exp (-y) < 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L296": {
+  "statement": "∀ (x0 : Type) (w w' : x0 → ℕ) (k : ℕ) (L : List x0), (∀ (x : x0), w' x ≤ k * w x) → (List.map w' L).sum ≤ k * (List.map w L).sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L297": {
+  "statement": "∀ {l j : ℕ} (k : ℕ), l - j = k + 1 → j < l → l - (j + 1) = k",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L298": {
+  "statement": "∀ {l j : ℕ} (k : ℕ), l - (j + 1) = k → j < l → l - (k + 1) = j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L299": {
+  "statement": "∀ {l j : ℕ}, j < l → l - (l - (j + 1) + 1) = j",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L300": {
+  "statement": "∀ {l j : ℕ}, j < l → l - j = l - (j + 1) + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L301": {
+  "statement": "∀ {g : ℕ} {c : Fin g → Fin g → ℕ} {P : ℕ}, (∀ (a : Fin g), ∑ b ∈ Finset.univ.erase a, c a b ≤ P) → ∑ a, ∑ b ∈ Finset.univ.erase a, c a b ≤ g * P",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L302": {
+  "statement": "∀ {K : ℕ}, 1 ≤ K → 2 * Finset.card (α := Fin K × Fin K) {p | p.1 < p.2} < K ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L303": {
+  "statement": "∀ {δ' : ℝ} {K U g P m : ℕ}, 72 / δ' ≤ ↑K → δ' ≤ 1 → 0 < δ' → U < 6 * m → g * P ≤ 6 * (m + g) → δ' / 12 * (↑U + ↑g * ↑P / ↑K) + 2 * ↑g * ↑P / ↑K < 97 / 144 * δ' * ↑m + 25 / 144 * δ' * ↑g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L304": {
+  "statement": "∀ (K : ℕ), (0 : ℕ) < K → ↑K ≠ (0 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L305": {
+  "statement": "∀ (ρ : ℝ) (l : ℕ), 1 / 2 ≤ ρ → 0 < ρ ^ l",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L306": {
+  "statement": "∀ {K k m : ℕ}, 2 ≤ K → 1 ≤ k → K ^ 9 ≤ m → 9 ≤ Real.logb 2 (↑k * ↑m)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L307": {
+  "statement": "∀ (m d : ℕ), (1 : ℕ) ≤ d → HPow.hPow (α := ℝ) (↑m) ((1 : ℝ) / ((9 : ℝ) * ↑d)) ^ ((9 : ℕ) * d) = ↑m",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L308": {
+  "statement": "∀ (d : ℕ), (1 : ℕ) ≤ d → ↑d ≠ (0 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L309": {
+  "statement": "∀ (K : ℕ), (2 : ℕ) ≤ K → (0 : ℝ) < ↑K",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L310": {
+  "statement": "∀ (K m : ℕ), K ^ 9 ≤ m → HPow.hPow (α := ℝ) (↑K) 9 ≤ ↑m",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L311": {
+  "statement": "∀ {x0 : List ℕ+} {x1 : List ℤ}, List.Forall₂ (fun n k ↦ ↑↑n ≤ k) x0 x1 → (List.map (fun n ↦ ↑↑n) x0).sum ≤ x1.sum",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L312": {
+  "statement": "∀ (n : ℕ+), ↑↑n - (1 : ℤ) = ↑(↑n - (1 : ℕ))",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L313": {
+  "statement": "∀ {h : ℕ}, h.factorial ≤ 2 ^ (h * h)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L314": {
+  "statement": "∀ {a b : List ℕ} (s : ℤ) (i : ℕ), s - (↑(a.sum + b.sum) - ↑i) + ↑a.sum = s - ↑b.sum + ↑i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L315": {
+  "statement": "∀ {b : List ℕ} (s : ℤ) (i : ℕ), -s - ↑i + ↑b.sum = ↑b.sum - s - ↑i",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L316": {
+  "statement": "∀ (z : ℝ), 1 ≤ z → 0 < √z",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L317": {
+  "statement": "∀ {s : ℕ}, 8963 ^ 19 * (8 * (s + 3 + 2 ^ 15) ^ 6) ≤ 10000 ^ 19 * (s + 2 ^ 15) ^ 6",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L318": {
+  "statement": "∀ {K : ℕ}, (2 * K) ^ 3 = 8 * K ^ 3",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L319": {
+  "statement": "∀ (s : ℕ), 4 * (s + 8) ^ 6 ≤ 2 ^ (6 * s + 20)",
+  "open": "",
+  "closed": false,
+  "timeout": true,
+  "proof": null
+ },
+ "L320": {
+  "statement": "∀ {p q b s n : ℕ}, 0 < q → p * (n.log2.log2 + 2) ≤ q * (s + b) → Real.logb 2 (↑n + 2) ^ HDiv.hDiv (α := ℝ) ↑p ↑q ≤ 2 ^ (s + b)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L321": {
+  "statement": "∀ {c : ℕ} (lam : ℕ), 8 ≤ c → 2 * lam ≤ (2 * lam) ^ c",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L322": {
+  "statement": "∀ {K lam : ℕ} (w : Fin K) (θ : Fin K → List Bool), θ w = [] → (∀ (u : Fin K), u ≠ w → (θ u).length = lam) → (List.ofFn θ).flatten.length = (K - 1) * lam",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L323": {
+  "statement": "∀ (K : ℕ), 3 * K ^ 8 ≤ (3 * K ^ 8) ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L324": {
+  "statement": "∀ (n : ℕ), (n + 2) ^ 2 = n * n + 4 * n + 4",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L325": {
+  "statement": "∀ {δ' : ℝ} {K U g P m : ℕ}, 72 / δ' ≤ ↑K → δ' ≤ 1 → U ≤ 6 * m → 0 < δ' → g * P ≤ 6 * (m + g) → δ' / 12 * (↑U + ↑g * ↑P / ↑K) + 2 * ↑g * ↑P / ↑K ≤ 97 / 144 * δ' * ↑m + 25 / 144 * δ' * ↑g",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L326": {
+  "statement": "∀ (a : ℕ) (δ : ℝ), (0 : ℝ) < ↑a + (1 : ℝ) → δ / (↑a + (1 : ℝ)) * (↑a + (1 : ℝ)) ≤ δ",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L327": {
+  "statement": "∀ {x : ℚ}, 1 ≤ x → ↑(Nat.clog 2 ⌈x⌉₊) < Real.logb 2 ↑x + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L328": {
+  "statement": "∀ {x : ℝ}, 128 ≤ x → Real.logb 2 x ≤ √x - 9 / 8",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L329": {
+  "statement": "∀ {x : ℝ}, 128 ≤ x → 7 ≤ Real.logb 2 x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L330": {
+  "statement": "∀ {X : ℝ}, 128 ≤ X → 0 < X",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L331": {
+  "statement": "∀ {x : ℝ}, 128 ≤ x → 11 ≤ √x",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L332": {
+  "statement": "∀ {σ ρ : Type} {s₁ : σ → Option (σ × σ)} {s₂ : ρ → Option (ρ × ρ)} {f : σ → ρ} (x : σ), (∀ (x : σ), s₂ (f x) = Option.map (fun lh ↦ (f lh.1, f lh.2)) (s₁ x)) → s₁ x = none → s₂ (f x) = none",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L333": {
+  "statement": "∀ {σ ρ : Type} {s₁ : σ → Option (σ × σ)} {s₂ : ρ → Option (ρ × ρ)} {f : σ → ρ} (x : σ) (lh : σ × σ), s₁ x = some lh → (∀ (x : σ), s₂ (f x) = Option.map (fun lh ↦ (f lh.1, f lh.2)) (s₁ x)) → s₂ (f x) = some (f lh.1, f lh.2)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L334": {
+  "statement": "∀ {d : ℕ}, ↑(3 ^ d).size ≤ ↑d * Real.logb 2 3 + 1",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L335": {
+  "statement": "∀ {N : ℕ}, 1 ≤ N → N ≤ N ^ 2",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L336": {
+  "statement": "∀ {ε : ℚ}, ε ≤ (1 / 2 : ℚ) → ↑ε ≤ (1 / 2 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L337": {
+  "statement": "∀ (z w : ℤ), ¬w < 0 → ↑w.natAbs = w",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L338": {
+  "statement": "∀ (z w : ℤ), w < 0 → ↑w.natAbs = -w",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L339": {
+  "statement": "∀ {y : ℝ}, 0 < y → 0 < √√y",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L340": {
+  "statement": "∀ (n : ℕ), (0 : ℝ) < ↑n + (4 : ℝ)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ },
+ "L341": {
+  "statement": "∀ (U V X d : ℕ), U * (V * X ^ 6) ^ d = U * V ^ d * X ^ (6 * d)",
+  "open": "",
+  "closed": false,
+  "timeout": false,
+  "proof": null
+ }
+}

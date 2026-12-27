@@ -369,6 +369,7 @@ A lemma about definitions that only one project has is not covered by this. For 
 - A statement that restates a Mathlib theorem on purpose, to show that a shared part gives it back (§9.2), is an `example`, not a theorem.
 - First use (2026-12-25): 10 of the 27 D1 lemmas, all of them such restatements, and 26 of the 53 lemmas A4 staged. The other 27 A4 lemmas are now in `Paclib/` (the `Lemmas` library).
 - The rule is a floor: a lemma one step from Mathlib that `exact?` misses still passes.
+- For the 341 statements of A5 the rule was applied to the general form of each statement, so 115 that are cases of a Mathlib theorem did not go in ([A5-library](docs/A5-library.md)). Whether that should be the rule is **(open)**.
 
 **To settle before publishing**
 
@@ -529,7 +530,7 @@ The text above contains a best guess for each of these. They are for the owner t
 2. **What about lemmas on one project's own definitions?** paclib's own definitions are settled (§9.1), but this is not. In a sample of 20 generalizations from E1, about 13 were facts about a file's own definitions ([docs/E1.md](docs/E1.md) §4), so leaving them in their files could leave out a lot.
 3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
 4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§8.3). When reorganizing files (M5) comes back, if it does, is still open.
-5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
+5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1). Whether the `exact?` rule looks at a lemma's general form, as it did for A5, is still open.
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 7. **H-form or the shortest proof?** When stating the steps makes a proof longer, which rule of §9.1 wins? H-form does for now.
 
