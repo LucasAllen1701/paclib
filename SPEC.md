@@ -197,7 +197,7 @@ These numbers do not ask for the `show` of §6.1, step 5. The command below does
 
 `python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, and lists what it could not finish, with the reason. With `--check` it changes nothing and only lists. The machine that runs it needs `lake build paclib` first, and the modules that the files import.
 
-First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 60 were not in H-form, most of them only for the missing `show`. The command finished 53 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
+First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 59 were not in H-form, 37 of them only for the missing `show`. The command finished 52 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
 
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 
