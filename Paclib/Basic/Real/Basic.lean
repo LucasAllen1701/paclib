@@ -31,8 +31,8 @@ theorem two_zpow_pos : ∀ {n : ℤ}, (0 : ℝ) < (2 : ℝ) ^ n :=
   zpow_pos two_pos _
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem lt_sub_imp_eq_sub_sub_div_two_imp_pos : ∀ {t : ℝ} (a b : ℝ), let δ := (b - a - t) / 2; t < b - a → δ = (b - a - t) / 2 → 0 < δ :=
-  fun _ _ h _ => by linarith
+theorem lt_sub_imp_eq_sub_sub_div_two_imp_pos : ∀ {t : ℝ} (a b : ℝ), t < b - a → 0 < (b - a - t) / 2 :=
+  fun _ _ h => by linarith
 
 /-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
 theorem zero_lt : ∀ (n : ℕ), (0 : ℝ) < (2 : ℝ) ^ n :=
@@ -58,10 +58,6 @@ theorem two_pow_add_one_mul : ∀ {x : ℝ} (k : ℕ), 2 ^ (k + 1) * x = 2 * (2 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
 theorem two_pow_mul_nonneg : ∀ {y : ℝ}, y ∈ Set.Ico 0 1 → ∀ (n : ℕ), 0 ≤ 2 ^ n * y :=
   fun h _ => mul_nonneg (by positivity) h.1
-
-/-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem two_pow_mul_nonneg_of_mem_Ico_zero_one : ∀ {x : ℝ} (k : ℕ), x ∈ Set.Ico 0 1 → 0 ≤ 2 ^ k * x :=
-  fun _ h => mul_nonneg (by positivity) h.1
 
 open EReal in
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/

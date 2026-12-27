@@ -483,6 +483,36 @@ unsafe def hformMain (args : List String) : IO UInt32 := do
   IO.println s!"{mod}: done"
   return 0
 
+/-- Name the steps of proofs in H-form with the naming tool (`Paclib/Tactic/StepNames.lean`). -/
+unsafe def stepsMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut only : Std.HashSet String := {}
+  let mut all := false
+  let mut mods : Array Name := #[]
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--all" :: tl => all := true; rest := tl
+    | "--only" :: f :: tl =>
+      for l in (← IO.FS.readFile f).splitOn "\n" do
+        if Paclib.Census.trimS l != "" then only := only.insert (Paclib.Census.trimS l)
+      rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let (some outF, some mod) := (out, mods[0]?)
+    | IO.eprintln "usage: lake exe paclib steps --out FILE [--only NAMES] [--all] MODULE"; return 1
+  let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let j ← StepNames.run path mod opts only all
+  IO.FS.writeFile outF j.pretty
+  IO.println s!"{mod}: done"
+  return 0
+
 /-- E1 batches: what the reshaping passes need from one module (`Paclib/Tactic/Shape.lean`). -/
 unsafe def shapeMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -778,6 +808,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "cuts" :: rest => cutsMain rest
   | "shape" :: rest => shapeMain rest
   | "hform" :: rest => hformMain rest
+  | "steps" :: rest => stepsMain rest
   | "proofau" :: rest => proofauMain rest
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest

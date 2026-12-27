@@ -2059,9 +2059,9 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
   return j.setObjVal! "theorem" (toString thm) |>.setObjVal! "start" (toJson r.1)
     |>.setObjVal! "end" (toJson r.2) |>.setObjVal! "col" (toJson col)
 
-def run (path : System.FilePath) (module : Name) (opts : Options) (only : Std.HashSet String)
-    (heartbeats : Nat) : IO Json := do
-  let t0 ← IO.monoMsNow
+/-- Elaborate a file, and call `k` on the tactic proof of each of its theorems (of those in `only`, if that is not empty). -/
+def eachTheorem {α : Type} (path : System.FilePath) (module : Name) (opts : Options) (only : Std.HashSet String)
+    (k : Name → Array (ContextInfo × Info) → ContextInfo → TacticInfo → IO α) : IO (Array α) := do
   let src ← IO.FS.readFile path
   let opts := opts.set `Elab.async false |>.set `maxHeartbeats (400000 : Nat)
   let inputCtx := Parser.mkInputContext src path.toString
@@ -2073,7 +2073,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (only : Std.Ha
     throw (IO.userError s!"failed to import the header of {path}")
   let cmdState := { Command.mkState env messages opts with infoState := { enabled := true } }
   let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
-  let mut out : Array Json := #[]
+  let mut out : Array α := #[]
   repeat
     let envBefore := st.commandState.env
     let (done, st') ← (Frontend.processCommand { inputCtx }).run st
@@ -2088,13 +2088,21 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (only : Std.Ha
       let n := indexNodes nodes
       for thm in wanted do
         let some (rctx, root) := n.roots.get? thm | continue
-        let t1 ← IO.monoMsNow
-        let j ← if (← IO.getEnv "PACLIB_HF_V2").isSome then oneTheoremV2 src thm nodes rctx root heartbeats
-          else oneTheorem src thm nodes rctx root heartbeats
-        IO.eprintln s!"{thm}: {j.getObjValD "ok"} {(j.getObjValD "why").compress.take 160} ({(← IO.monoMsNow) - t1} ms)"
-        out := out.push j
+        out := out.push (← k thm nodes rctx root)
     st := { st with commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
     if done then break
+  return out
+
+def run (path : System.FilePath) (module : Name) (opts : Options) (only : Std.HashSet String)
+    (heartbeats : Nat) : IO Json := do
+  let t0 ← IO.monoMsNow
+  let src ← IO.FS.readFile path
+  let v2 := (← IO.getEnv "PACLIB_HF_V2").isSome
+  let out ← eachTheorem path module opts only fun thm nodes rctx root => do
+    let t1 ← IO.monoMsNow
+    let j ← if v2 then oneTheoremV2 src thm nodes rctx root heartbeats else oneTheorem src thm nodes rctx root heartbeats
+    IO.eprintln s!"{thm}: {j.getObjValD "ok"} {(j.getObjValD "why").compress.take 160} ({(← IO.monoMsNow) - t1} ms)"
+    return j
   return Json.mkObj [("module", toString module), ("seconds", toJson (Float.ofNat ((← IO.monoMsNow) - t0) / 1000)),
     ("theorems", Json.arr out)]
 
