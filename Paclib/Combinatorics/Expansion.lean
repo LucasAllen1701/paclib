@@ -20,7 +20,7 @@ member of `S` has, or of the variables in a small set of clauses. What differs i
 ## Proved once
 
 * `ExpandsOn.mono`: smaller sets and a smaller factor.
-* `ExpandsOn.imp`: counting more. This gives expansion from boundary expansion.
+* `ExpandsOn.of_le`: counting more. This gives expansion from boundary expansion.
 -/
 
 namespace Paclib
@@ -36,7 +36,7 @@ theorem mono [IsOrderedRing K] (h : ExpandsOn T size count r c) (hsize : ∀ S �
     (hc : c' ≤ c) : ExpandsOn T size count r' c' :=
   fun S hS hle => (mul_le_mul_of_nonneg_right hc (hsize S hS)).trans (h S hS (hle.trans hr))
 
-theorem imp (h : ExpandsOn T size count r c) (hcount : ∀ S ∈ T, count S ≤ count' S) : ExpandsOn T size count' r c :=
+theorem of_le (h : ExpandsOn T size count r c) (hcount : ∀ S ∈ T, count S ≤ count' S) : ExpandsOn T size count' r c :=
   fun S hS hle => (h S hS hle).trans (hcount S hS)
 
 end ExpandsOn

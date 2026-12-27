@@ -21,7 +21,7 @@ variable {K ι m n o : Type*} [Field K] [Fintype n]
 
 /-- The columns of `B` lie in the column space of `A` exactly when `B = A X` for some `X`. (crypto-notes:
 `Matrix.range_mulVecLin_le_iff`) -/
-theorem Matrix.range_mulVecLin_le_iff [Fintype o] {A : Matrix m n K} {B : Matrix m o K} :
+theorem Matrix.range_mulVecLin_le_range_mulVecLin_iff [Fintype o] {A : Matrix m n K} {B : Matrix m o K} :
     LinearMap.range B.mulVecLin ≤ LinearMap.range A.mulVecLin ↔ ∃ X : Matrix n o K, B = A * X := by
   have col (h : LinearMap.range B.mulVecLin ≤ LinearMap.range A.mulVecLin) (j : o) : ∃ x, A.mulVecLin x = B.col j :=
     h (B.range_mulVecLin ▸ Submodule.subset_span ⟨j, rfl⟩)
@@ -31,7 +31,7 @@ theorem Matrix.range_mulVecLin_le_iff [Fintype o] {A : Matrix m n K} {B : Matrix
     fun ⟨X, h⟩ => h ▸ mulVecLin_mul A X ▸ LinearMap.range_comp_le_range _ _⟩
 
 /-- A matrix with independent rows has a right inverse. (crypto-notes: `Cryptography.Noise.exists_rightInverse`) -/
-theorem exists_rightInverse {κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] {B : Matrix ι κ K}
+theorem exists_mul_eq_one {κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] {B : Matrix ι κ K}
     (h : ∀ s, Bᵀ *ᵥ s = 0 → s = 0) : ∃ G : Matrix κ ι K, B * G = 1 := by
   have mul_eq (g : (κ → K) →ₗ[K] ι → K) (hg : g ∘ₗ Bᵀ.mulVecLin = LinearMap.id) : LinearMap.toMatrix' g * Bᵀ = 1 := by
     simpa [LinearMap.toMatrix'_comp, ← toLin'_apply'] using congrArg LinearMap.toMatrix' hg

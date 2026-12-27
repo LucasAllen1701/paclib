@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.Group.Nat.Even`.
 namespace Paclib
 
 /-- (A5: found 3 times in Anthropic VP ≠ VNP) -/
-theorem Nat.two_mul_mul_pred_div_two (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
+theorem Nat.two_mul_mul_sub_one_div_two (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
   Nat.two_mul_div_two_of_even n.even_mul_pred_self
 
 end Paclib

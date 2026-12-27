@@ -23,7 +23,7 @@ theorem List.sum_map_le_length_mul {ι : Type*} {l : List ι} {f : ι → ℕ} {
   (List.sum_le_length_nsmul _ c (by simpa using h)).trans_eq (by simp)
 
 /-- (A5: found 3 times in Anthropic ETH, OpenAI SAT, OpenAI VP ≠ VNP) -/
-theorem List.length_flatMap_le {α β : Type*} {l : List α} {f : α → List β} {c : ℕ} (h : ∀ a ∈ l, (f a).length ≤ c) :
+theorem List.length_flatMap_le_length_mul {α β : Type*} {l : List α} {f : α → List β} {c : ℕ} (h : ∀ a ∈ l, (f a).length ≤ c) :
     (l.flatMap f).length ≤ l.length * c :=
   List.length_flatMap.trans_le (List.sum_map_le_length_mul h)
 
@@ -33,7 +33,7 @@ theorem List.sum_map_le_mul_sum_map {ι : Type*} {f g : ι → ℕ} {k : ℕ} {l
   (List.sum_le_sum h).trans_eq (List.sum_map_mul_left l g k)
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem List.sum_map_le_sum_of_forall₂ {α M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]
+theorem List.sum_map_le_sum {α M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]
     {f : α → M} {l : List α} {l' : List M}
     (h : List.Forall₂ (fun a b => f a ≤ b) l l') : (l.map f).sum ≤ l'.sum := by
   induction h with

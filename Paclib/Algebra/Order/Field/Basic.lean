@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.Order.Field.Basic`.
 namespace Paclib
 
 /-- (A5: found 3 times in Anthropic ETH) -/
-theorem Nat.cast_sub_cast_nonneg {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {m n : ℕ} (h : m ≤ n) :
+theorem Nat.natCast_sub_natCast_nonneg {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {m n : ℕ} (h : m ≤ n) :
     (0 : K) ≤ n - m := sub_nonneg.2 (Nat.cast_le.2 h)
 
 /-- (A5: found 5 times in Anthropic ETH) -/
@@ -41,7 +41,7 @@ theorem nonneg_of_one_div_le {K : Type*} [Field K] [LinearOrder K] [IsStrictOrde
     (h : 1 / a ≤ r) : 0 ≤ r := (one_div_nonneg.2 ha).trans h
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem one_div_mul_le_of_le_mul {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b c : K}
+theorem one_div_mul_le {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b c : K}
     (hb : 0 < b) (h : a ≤ b * c) : 1 / b * a ≤ c := by
   rw [one_div_mul_eq_div]
   exact (div_le_iff₀' hb).2 h

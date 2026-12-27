@@ -19,7 +19,7 @@ variable {R : Type*}
 variable [CommRing R] [IsDomain R]
 
 /-- (crypto-notes: `Polynomial.Chebyshev.natDegree_T_le`) -/
-theorem Polynomial.Chebyshev.natDegree_T_le (R : Type*) [CommRing R] (n : ℕ) : (Chebyshev.T R n).natDegree ≤ n :=
+theorem Polynomial.Chebyshev.natDegree_T_natCast_le (R : Type*) [CommRing R] (n : ℕ) : (Chebyshev.T R n).natDegree ≤ n :=
   Chebyshev.map_T (Int.castRingHom R) n ▸ natDegree_map_le.trans (Chebyshev.natDegree_T ℤ n).le
 
 end Paclib

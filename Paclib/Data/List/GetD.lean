@@ -18,14 +18,14 @@ They are at the place of `Mathlib.Data.List.GetD`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem List.IsPrefix.getD_eq {α : Type*} {l₁ l₂ : List α} (h : l₁ <+: l₂) {i : ℕ} (hi : i < l₁.length) (d : α) :
+theorem List.IsPrefix.getD_congr {α : Type*} {l₁ l₂ : List α} (h : l₁ <+: l₂) {i : ℕ} (hi : i < l₁.length) (d : α) :
     l₂.getD i d = l₁.getD i d := by
   show l₂.getD i d = l₁.getD i d
   obtain ⟨t, rfl⟩ := h
   exact List.getD_append _ _ _ _ hi
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem List.mem_flatten_of_mem_getD {α : Type*} {L : List (List α)} {i : ℕ} {a : α} (h : a ∈ L.getD i []) :
+theorem List.mem_flatten_of_mem_getD_nil {α : Type*} {L : List (List α)} {i : ℕ} {a : α} (h : a ∈ L.getD i []) :
     a ∈ L.flatten := by
   have h1 : i < L.length := by
     by_contra hi

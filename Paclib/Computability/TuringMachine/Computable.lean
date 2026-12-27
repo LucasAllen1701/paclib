@@ -18,11 +18,11 @@ open _root_.Turing Function
 variable (tm : FinTM2)
 
 /-- (crypto-notes: `Complexity.initList_eq`) -/
-theorem Turing.initList_eq (l : List (tm.Γ tm.k₀)) :
+theorem Turing.initList_def (l : List (tm.Γ tm.k₀)) :
     initList tm l = ⟨some tm.main, tm.initialState, update (fun _ => []) tm.k₀ l⟩ :=
   congrArg _ (funext fun k => by by_cases e : k = tm.k₀ <;> [subst e; skip] <;> simp [*])
 
 /-- (crypto-notes: `Complexity.haltList_stk`) -/
-theorem Turing.haltList_stk (l : List (tm.Γ tm.k₁)) : (haltList tm l).stk tm.k₁ = l := by simp [haltList]
+theorem Turing.stk_haltList_k₁ (l : List (tm.Γ tm.k₁)) : (haltList tm l).stk tm.k₁ = l := by simp [haltList]
 
 end Paclib

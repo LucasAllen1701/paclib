@@ -55,7 +55,7 @@ files in `scripts/au/a4/edits` call its lemmas.
 ## What the rule leaves
 
 The rule is a floor. A lemma one short step from Mathlib passes it when `exact?` does not find that
-step: `Paclib.zero_lt : ∀ (n : ℕ), (0 : ℝ) < 2 ^ n` is `pow_pos two_pos n`, and it stays. Some kept
+step: `Paclib.two_pow_pos : ∀ (n : ℕ), (0 : ℝ) < 2 ^ n` is `pow_pos two_pos n`, and it stays. Some kept
 lemmas also have a repeated hypothesis or an implication as a hypothesis, which come from how the
 antiunifier reads `have` steps. Neither is touched here.
 

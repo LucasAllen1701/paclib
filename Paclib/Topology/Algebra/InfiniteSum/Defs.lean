@@ -15,7 +15,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Topol
 namespace Paclib
 
 /-- (crypto-notes: `HasSum.congr_value`) -/
-theorem HasSum.congr_value {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] {f : ι → M} {a b : M} (h : HasSum f a)
+theorem HasSum.of_eq {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] {f : ι → M} {a b : M} (h : HasSum f a)
     (e : a = b) : HasSum f b := e ▸ h
 
 end Paclib

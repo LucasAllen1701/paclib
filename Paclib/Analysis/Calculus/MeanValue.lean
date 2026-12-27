@@ -15,7 +15,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Analy
 namespace Paclib
 
 /-- A bound on the derivative is a Lipschitz constant. (crypto-notes: `abs_sub_le_mul_of_hasDerivAt`) -/
-theorem abs_sub_le_mul_of_hasDerivAt {f f' : ℝ → ℝ} {x y C : ℝ} {s : Set ℝ} [hs : s.OrdConnected]
+theorem abs_sub_le_mul_abs_sub {f f' : ℝ → ℝ} {x y C : ℝ} {s : Set ℝ} [hs : s.OrdConnected]
     (hf : ∀ x ∈ s, HasDerivAt f (f' x) x) (h : ∀ x ∈ s, |f' x| ≤ C) (hx : x ∈ s) (hy : y ∈ s) : |f y - f x| ≤ C * |y - x| :=
   hs.convex.norm_image_sub_le_of_norm_hasDerivWithin_le (fun z hz => (hf z hz).hasDerivWithinAt) h hx hy
 

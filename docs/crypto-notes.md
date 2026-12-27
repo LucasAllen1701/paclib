@@ -26,7 +26,7 @@ proved, are:
 | Existing definition | Link | File |
 |---|---|---|
 | the library's `ProofSystems.Derivation` | `derivation_iff` | `CaseStudies/CryptoNotes/Links.lean` |
-| `Paclib.StraightLine`, which covers the circuits of the two VP ≠ VNP proofs | `straightLine_iff_isDerivation` | `Paclib/Computability/Circuit/Derivation.lean` |
+| `Paclib.StraightLine`, which covers the circuits of the two VP ≠ VNP proofs | `straightLine_iff` | `Paclib/Computability/Circuit/Derivation.lean` |
 | the library's Boolean circuits, for every set of gates and any number of outputs | `mapInSize_iff` | `CaseStudies/CryptoNotes/Links.lean` |
 | its circuits with gates of two arguments | `inSize_binary_iff`, by way of `StraightLine` | the same |
 | its arithmetic circuits | `arithCircuit_iff` | the same |

@@ -47,7 +47,7 @@ def StraightLine (free leaf : A → Prop) (gate : A → A → A → Prop) (s : �
 
 variable {free leaf : A → Prop} {gate : A → A → A → Prop} {s t : ℕ} {f g h : A}
 
-theorem Available.map {free' : B → Prop} (φ : A → B) (hfree : ∀ a, free a → free' (φ a))
+theorem Available.comp {free' : B → Prop} (φ : A → B) (hfree : ∀ a, free a → free' (φ a))
     {v : Fin s → A} {k : ℕ} {x : A} (hx : Available free v k x) :
     Available free' (φ ∘ v) k (φ x) :=
   hx.imp (hfree x) fun ⟨j, hj, e⟩ => ⟨j, hj, congrArg φ e⟩
@@ -61,11 +61,11 @@ theorem Available.reindex {v : Fin s → A} {w : Fin t → A} {k l : ℕ} {x : A
 namespace StraightLine
 
 /-- A free value needs no gates. -/
-theorem of_free (hf : free f) : StraightLine free leaf gate 0 f :=
+theorem straightLine_zero (hf : free f) : StraightLine free leaf gate 0 f :=
   ⟨Fin.elim0, .inl hf, fun i => i.elim0⟩
 
 /-- A leaf needs one gate. -/
-theorem of_leaf (hf : leaf f) : StraightLine free leaf gate 1 f :=
+theorem straightLine_one (hf : leaf f) : StraightLine free leaf gate 1 f :=
   ⟨fun _ => f, .inr ⟨0, Nat.one_pos, rfl⟩, fun _ => .inl hf⟩
 
 /-- A function that carries free values, leaves and gates to free values, leaves and gates carries
@@ -77,10 +77,10 @@ theorem map {free' leaf' : B → Prop} {gate' : B → B → B → Prop} (φ : A 
   have made (v : Fin s → A) (i : Fin s)
       (hv : leaf (v i) ∨ ∃ a b, Available free v i a ∧ Available free v i b ∧ gate a b (v i)) :
       leaf' (φ (v i)) ∨ ∃ a b, Available free' (φ ∘ v) i a ∧ Available free' (φ ∘ v) i b ∧ gate' a b (φ (v i)) :=
-    hv.imp (hleaf _) fun ⟨a, b, ha, hb, h⟩ => ⟨φ a, φ b, ha.map φ hfree, hb.map φ hfree, hgate _ _ _ h⟩
+    hv.imp (hleaf _) fun ⟨a, b, ha, hb, h⟩ => ⟨φ a, φ b, ha.comp φ hfree, hb.comp φ hfree, hgate _ _ _ h⟩
   show StraightLine free' leaf' gate' s (φ f)
   obtain ⟨v, hout, hv⟩ := hf
-  exact ⟨φ ∘ v, hout.map φ hfree, fun i => made v i (hv i)⟩
+  exact ⟨φ ∘ v, hout.comp φ hfree, fun i => made v i (hv i)⟩
 
 /-- Allowing more free values, more leaves and more gates. -/
 theorem imp {free' leaf' : A → Prop} {gate' : A → A → A → Prop} (hfree : ∀ a, free a → free' a)

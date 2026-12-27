@@ -68,7 +68,7 @@ theorem mapInSize_iff {B : GateSet} {F : (ι → Bool) → κ → Bool} {s : ℕ
   classical
   constructor
   · rintro ⟨C, hB, hs, rfl⟩
-    refine ⟨(List.ofFn fun j x => C.value x j).reverse, isDerivation_reverse_ofFn.2 fun j => ?_, by simpa, fun k => ?_⟩
+    refine ⟨(List.ofFn fun j x => C.value x j).reverse, isDerivation_reverse_ofFn_iff.2 fun j => ?_, by simpa, fun k => ?_⟩
     · refine ⟨((List.finRange C.size).filter (· < j)).map fun i x => C.value x i,
         ⟨C.gate j, hB j, fun a => wire C (C.arg j a), fun a => ?_, funext fun x => value_eq C x j⟩, by simp⟩
       refine (wire_available C (C.arg j a)).imp id fun ⟨i, e, h⟩ => ?_
@@ -76,7 +76,7 @@ theorem mapInSize_iff {B : GateSet} {F : (ι → Bool) → κ → Bool} {s : ℕ
     · rw [show (C.eval · k) = wire C (C.out k) from funext fun x => eval_eq C x k]
       exact (wire_available C (C.out k)).imp id fun ⟨i, _, h⟩ => by simpa using ⟨i, h⟩
   · rintro ⟨l, hl, hs, hout⟩
-    obtain ⟨v, hv, hout⟩ := (exists_isDerivation_length (P := fun l => ∀ k, IsInput (F · k) ∨ (F · k) ∈ l)).1 ⟨l, hl, rfl, hout⟩
+    obtain ⟨v, hv, hout⟩ := (exists_isDerivation_iff (P := fun l => ∀ k, IsInput (F · k) ∨ (F · k) ∈ l)).1 ⟨l, hl, rfl, hout⟩
     choose ps hR hps using hv
     choose g hB w hw hval using hR
     -- the wire that carries a given function
@@ -133,12 +133,12 @@ theorem boolInfers_binary_iff {ps : List ((ι → Bool) → Bool)} {c : (ι → 
 /-- With gates of at most two arguments and one output, the library's circuits are straight-line computations. -/
 theorem inSize_binary_iff {f : (ι → Bool) → Bool} {s : ℕ} :
     InSize .binary f s ↔ ∃ t ≤ s, StraightLine IsInput (fun _ => False) IsBinaryGate t f := by
-  simp only [InSize, mapInSize_iff, straightLine_iff_isDerivation, forall_const]
+  simp only [InSize, mapInSize_iff, straightLine_iff, forall_const]
   constructor
   · rintro ⟨l, h, hs, hf⟩
-    exact ⟨_, hs, l, h.imp fun _ _ => boolInfers_binary_iff.1, rfl, hf⟩
+    exact ⟨_, hs, l, h.mono fun _ _ => boolInfers_binary_iff.1, rfl, hf⟩
   · rintro ⟨_, hs, l, h, rfl, hf⟩
-    exact ⟨l, h.imp fun _ _ => boolInfers_binary_iff.2, hs, hf⟩
+    exact ⟨l, h.mono fun _ _ => boolInfers_binary_iff.2, hs, hf⟩
 
 /-! ## Arithmetic circuits -/
 

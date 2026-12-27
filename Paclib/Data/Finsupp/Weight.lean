@@ -24,7 +24,7 @@ open _root_.MvPolynomial
 variable {σ : Type*}
 
 /-- (crypto-notes: `Finsupp.sum_id_eq_sum`) -/
-theorem Finsupp.sum_id_eq_sum [Fintype σ] (s : σ →₀ ℕ) : (s.sum fun _ e => e) = ∑ i, s i := s.degree_eq_sum
+theorem Finsupp.sum_id [Fintype σ] (s : σ →₀ ℕ) : (s.sum fun _ e => e) = ∑ i, s i := s.degree_eq_sum
 
 /-- (A5: found 3 times in Anthropic ETH) -/
 theorem Finsupp.degree_sub_single_one_add_one {σ : Type*} {s : σ →₀ ℕ} {i : σ} (h : i ∈ s.support) :

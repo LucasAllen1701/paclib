@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Logic.Equiv.Defs`.
 namespace Paclib
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem Equiv.extend_eq {α β γ : Type*} (e : α ≃ β) (f : α → γ) (g : β → γ) :
+theorem Equiv.extend_eq_symm {α β γ : Type*} (e : α ≃ β) (f : α → γ) (g : β → γ) :
     Function.extend e f g = fun b => f (e.symm b) :=
   funext fun b => (congrArg _ (e.apply_symm_apply b).symm).trans (e.injective.extend_apply f g _)
 

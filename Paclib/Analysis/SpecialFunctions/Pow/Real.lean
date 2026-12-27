@@ -22,7 +22,7 @@ theorem Real.rpow_mul_rpow_le_rpow {b x y z : ℝ} (hb : 1 ≤ b) (h : x + y ≤
   (Real.rpow_add (zero_lt_one.trans_le hb) x y).symm.trans_le (Real.rpow_le_rpow_of_exponent_le hb h)
 
 /-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
-theorem Real.rpow_mul_rpow_of_add_eq {b x y z : ℝ} (hb : 0 < b) (h : x + y = z) : b ^ x * b ^ y = b ^ z :=
+theorem Real.rpow_mul_rpow {b x y z : ℝ} (hb : 0 < b) (h : x + y = z) : b ^ x * b ^ y = b ^ z :=
   h ▸ (Real.rpow_add hb x y).symm
 
 /-- (A5: found 2 times in Anthropic ETH) -/

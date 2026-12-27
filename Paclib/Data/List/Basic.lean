@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Data.List.Basic`.
 namespace Paclib
 
 /-- (A5: found 6 times in OpenAI SAT) -/
-theorem List.any_const_false {α : Type*} (l : List α) : (l.any fun _ => false) = false := by simp
+theorem List.any_false {α : Type*} (l : List α) : (l.any fun _ => false) = false := by simp
 
 /-- (A5: found 4 times in OpenAI SAT) -/
 theorem List.exists_map_eq {α β : Type*} {f : α → β} {l : List β} (h : ∀ b ∈ l, ∃ a, f a = b) :
@@ -26,17 +26,17 @@ theorem List.exists_map_eq {α β : Type*} {f : α → β} {l : List β} (h : �
   (Set.range_list_map f).ge h
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.replicate_val_inj {α : Type*} {n : ℕ} {i j : Fin n} (a : α) :
+theorem List.replicate_eq_replicate_iff {α : Type*} {n : ℕ} {i j : Fin n} (a : α) :
     List.replicate i a = List.replicate j a ↔ i = j := by
   simp [Fin.ext_iff]
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.lookup_cons_of_ne {α β : Type*} [BEq α] [LawfulBEq α] {k a : α} (h : k ≠ a) (b : β) (l : List (α × β)) :
+theorem List.lookup_cons_prodMk_of_ne {α β : Type*} [BEq α] [LawfulBEq α] {k a : α} (h : k ≠ a) (b : β) (l : List (α × β)) :
     List.lookup a ((k, b) :: l) = List.lookup a l := by
   rw [List.lookup_cons, beq_eq_false_iff_ne.2 h.symm]
 
 /-- (A5: 2 statements, found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
-theorem List.replicate_append_cons_self {α : Type*} (n : ℕ) (a : α) (l : List α) :
+theorem List.replicate_append_cons {α : Type*} (n : ℕ) (a : α) (l : List α) :
     List.replicate n a ++ a :: l = a :: (List.replicate n a ++ l) := by
   induction n with
   | zero => rfl

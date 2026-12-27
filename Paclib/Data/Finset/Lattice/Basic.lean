@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Data.Finset.Lattice.Basic`.
 namespace Paclib
 
 /-- (A5: 2 statements, found 4 times in OpenAI SAT) -/
-theorem Finset.notMem_union_of_notMem {α : Type*} [DecidableEq α] {a : α} {s t : Finset α} (hs : a ∉ s) (ht : a ∉ t) :
+theorem Finset.notMem_union_of_notMem_of_notMem {α : Type*} [DecidableEq α] {a : α} {s t : Finset α} (hs : a ∉ s) (ht : a ∉ t) :
     a ∉ s ∪ t :=
   Finset.notMem_union.2 ⟨hs, ht⟩
 

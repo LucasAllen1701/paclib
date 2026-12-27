@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.Order.BigOperators.Group.Multiset`.
 namespace Paclib
 
 /-- (A5: found 24 times in Anthropic ETH) -/
-theorem Multiset.sum_sub_add_cancel {M : Type*} [AddCommMonoid M] [DecidableEq M] {s t : Multiset M} (h : s ≤ t) :
+theorem Multiset.sum_sub_add {M : Type*} [AddCommMonoid M] [DecidableEq M] {s t : Multiset M} (h : s ≤ t) :
     (t - s + s).sum = t.sum :=
   congrArg Multiset.sum (tsub_add_cancel_of_le h)
 

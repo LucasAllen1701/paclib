@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.BigOperators.Ring.Finset`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Finset.sum_powerset_pow_card {α R : Type*} [CommSemiring R] (s : Finset α) (x : R) :
+theorem Finset.sum_powerset_const_pow_card {α R : Type*} [CommSemiring R] (s : Finset α) (x : R) :
     ∑ t ∈ s.powerset, x ^ t.card = (x + 1) ^ s.card := by
   simpa using (Finset.sum_pow_mul_eq_add_pow x 1 s)
 

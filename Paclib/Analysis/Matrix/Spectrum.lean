@@ -21,7 +21,7 @@ variable {𝕜 n : Type*} [RCLike 𝕜] {A : Matrix n n 𝕜} {f : ℝ → ℝ}
 variable [Fintype n] [DecidableEq n]
 
 /-- (crypto-notes: `Matrix.IsHermitian.sum_eigenvalues`) -/
-theorem Matrix.IsHermitian.sum_eigenvalues (hA : A.IsHermitian) : ∑ i, hA.eigenvalues i = re A.trace := by
+theorem Matrix.IsHermitian.sum_univ_eigenvalues (hA : A.IsHermitian) : ∑ i, hA.eigenvalues i = re A.trace := by
   rw [hA.trace_eq_sum_eigenvalues, map_sum]; simp
 
 /-- Every function is continuous on the spectrum of a matrix, which is finite. -/

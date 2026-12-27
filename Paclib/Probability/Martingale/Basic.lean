@@ -93,11 +93,11 @@ theorem martingale_iff [CompleteSpace E] :
       AdaptedIntegrable ℱ f μ ∧ ∀ i j, i ≤ j → μ[f j | ℱ i] =ᵐ[μ] f i :=
   ⟨fun h => ⟨⟨h.1, h.integrable⟩, h.2⟩, fun h => ⟨h.1.1, h.2⟩⟩
 
-theorem Submartingale.adaptedIntegrable [LE E] (hf : Submartingale f ℱ μ) :
+theorem MeasureTheory.Submartingale.adaptedIntegrable [LE E] (hf : Submartingale f ℱ μ) :
     AdaptedIntegrable ℱ f μ :=
   (submartingale_iff.1 hf).1
 
-theorem Supermartingale.adaptedIntegrable [LE E] (hf : Supermartingale f ℱ μ) :
+theorem MeasureTheory.Supermartingale.adaptedIntegrable [LE E] (hf : Supermartingale f ℱ μ) :
     AdaptedIntegrable ℱ f μ :=
   (supermartingale_iff.1 hf).1
 
@@ -110,27 +110,27 @@ SPEC §9.1): paclib does not restate them. -/
 
 example : type_of% @MeasureTheory.Submartingale.stronglyMeasurable := by
   intros; rename_i hf i
-  exact (Submartingale.adaptedIntegrable hf).stronglyMeasurable i
+  exact (MeasureTheory.Submartingale.adaptedIntegrable hf).stronglyMeasurable i
 
 example : type_of% @MeasureTheory.Supermartingale.stronglyMeasurable := by
   intros; rename_i hf i
-  exact (Supermartingale.adaptedIntegrable hf).stronglyMeasurable i
+  exact (MeasureTheory.Supermartingale.adaptedIntegrable hf).stronglyMeasurable i
 
 example : type_of% @MeasureTheory.Submartingale.congr := by
   intros; rename_i hf hg h_eq
-  have shared := (Submartingale.adaptedIntegrable hf).congr hg h_eq
+  have shared := (MeasureTheory.Submartingale.adaptedIntegrable hf).congr hg h_eq
   refine submartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   exact (eventuallyLE_congr (h_eq i) (condExp_congr_ae (h_eq j))).mp (hf.ae_le_condExp hij)
 
 example : type_of% @MeasureTheory.Supermartingale.congr := by
   intros; rename_i hf hg h_eq
-  have shared := (Supermartingale.adaptedIntegrable hf).congr hg h_eq
+  have shared := (MeasureTheory.Supermartingale.adaptedIntegrable hf).congr hg h_eq
   refine supermartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   exact (eventuallyLE_congr (condExp_congr_ae (h_eq j)) (h_eq i)).mp (hf.condExp_ae_le hij)
 
 example : type_of% @MeasureTheory.Submartingale.add := by
   intros; rename_i hf hg
-  have shared := (Submartingale.adaptedIntegrable hf).add (Submartingale.adaptedIntegrable hg)
+  have shared := (MeasureTheory.Submartingale.adaptedIntegrable hf).add (MeasureTheory.Submartingale.adaptedIntegrable hg)
   refine submartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   refine EventuallyLE.trans ?_ (condExp_add (hf.integrable j) (hg.integrable j) _).symm.le
   filter_upwards [hf.ae_le_condExp hij, hg.ae_le_condExp hij] with _ h₁ h₂
@@ -138,7 +138,7 @@ example : type_of% @MeasureTheory.Submartingale.add := by
 
 example : type_of% @MeasureTheory.Supermartingale.add := by
   intros; rename_i hf hg
-  have shared := (Supermartingale.adaptedIntegrable hf).add (Supermartingale.adaptedIntegrable hg)
+  have shared := (MeasureTheory.Supermartingale.adaptedIntegrable hf).add (MeasureTheory.Supermartingale.adaptedIntegrable hg)
   refine supermartingale_iff.2 ⟨shared, fun i j hij => ?_⟩
   refine (condExp_add (hf.integrable j) (hg.integrable j) _).le.trans ?_
   filter_upwards [hf.condExp_ae_le hij, hg.condExp_ae_le hij] with _ h₁ h₂
@@ -146,14 +146,14 @@ example : type_of% @MeasureTheory.Supermartingale.add := by
 
 example : type_of% @MeasureTheory.Submartingale.neg := by
   intros; rename_i hf
-  have shared := (Submartingale.adaptedIntegrable hf).neg
+  have shared := (MeasureTheory.Submartingale.adaptedIntegrable hf).neg
   refine supermartingale_iff.2 ⟨shared, fun i j hij => (condExp_neg ..).le.trans ?_⟩
   filter_upwards [hf.ae_le_condExp hij] with _ _
   simpa
 
 example : type_of% @MeasureTheory.Supermartingale.neg := by
   intros; rename_i hf
-  have shared := (Supermartingale.adaptedIntegrable hf).neg
+  have shared := (MeasureTheory.Supermartingale.adaptedIntegrable hf).neg
   refine submartingale_iff.2 ⟨shared, fun i j hij => EventuallyLE.trans ?_ (condExp_neg ..).symm.le⟩
   filter_upwards [hf.condExp_ae_le hij] with _ _
   simpa

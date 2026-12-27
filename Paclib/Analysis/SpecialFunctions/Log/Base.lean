@@ -31,25 +31,25 @@ theorem Real.logb_one_div (b x : ℝ) : logb b (1 / x) = -logb b x := by simp
 theorem Real.logb_mul_log {b x : ℝ} (hb : 1 < b) : logb b x * log b = log x := div_mul_cancel₀ _ (log_pos hb).ne'
 
 /-- (crypto-notes: `Real.logb_two_le_logb_two`) -/
-theorem Real.logb_two_le_logb_two {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : logb 2 x ≤ logb 2 y := logb_le_logb_of_le one_lt_two hx h
+theorem Real.logb_two_mono {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : logb 2 x ≤ logb 2 y := logb_le_logb_of_le one_lt_two hx h
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Real.logb_self_pow {b : ℝ} (hb : 1 < b) (n : ℕ) : Real.logb b (b ^ n) = n := by
   rw [Real.logb_pow, Real.logb_self_eq_one hb, mul_one]
 
 /-- (A5: 6 statements, found 22 times in Anthropic ETH) -/
-theorem Real.natCast_le_logb_of_pow_le {b x : ℝ} (hb : 1 < b) {n : ℕ} (h : b ^ n ≤ x) : (n : ℝ) ≤ Real.logb b x :=
+theorem Real.natCast_le_logb {b x : ℝ} (hb : 1 < b) {n : ℕ} (h : b ^ n ≤ x) : (n : ℝ) ≤ Real.logb b x :=
   (Real.logb_self_pow hb n).symm.trans_le (Real.logb_le_logb_of_le hb (pow_pos (zero_lt_one.trans hb) n) h)
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.natCast_le_logb_two_mul {K k m e : ℕ} (hK : 2 ≤ K) (hk : 0 < k) (h : K ^ e ≤ m) :
+theorem Real.natCast_le_logb_two_natCast_mul_natCast {K k m e : ℕ} (hK : 2 ≤ K) (hk : 0 < k) (h : K ^ e ≤ m) :
     (e : ℝ) ≤ Real.logb 2 (k * m) := by
   have h1 : 2 ^ e ≤ k * m := ((Nat.pow_le_pow_left hK e).trans h).trans (Nat.le_mul_of_pos_left m hk)
   show (e : ℝ) ≤ Real.logb 2 (k * m)
-  exact Real.natCast_le_logb_of_pow_le one_lt_two (by exact_mod_cast h1)
+  exact Real.natCast_le_logb one_lt_two (by exact_mod_cast h1)
 
 /-- (A5: found 4 times in Anthropic ETH) -/
-theorem Real.logb_two_mul_natCast_le (n : ℕ) : Real.logb 2 (2 * n) ≤ n := by
+theorem Real.logb_two_two_mul_natCast_le (n : ℕ) : Real.logb 2 (2 * n) ≤ n := by
   have h1 : (2 : ℝ) * n ≤ 2 ^ n := by exact_mod_cast Nat.two_mul_le_two_pow n
   show Real.logb 2 (2 * n) ≤ n
   rcases n.eq_zero_or_pos with rfl | hn
@@ -57,17 +57,17 @@ theorem Real.logb_two_mul_natCast_le (n : ℕ) : Real.logb 2 (2 * n) ≤ n := by
   · exact (Real.logb_le_logb_of_le one_lt_two (by positivity) h1).trans_eq (Real.logb_self_pow one_lt_two n)
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Real.tendsto_logb_natCast_atTop {b : ℝ} (hb : 1 < b) :
+theorem Real.tendsto_logb_natCast_atTop_atTop {b : ℝ} (hb : 1 < b) :
     Filter.Tendsto (fun n : ℕ => Real.logb b n) Filter.atTop Filter.atTop :=
   (Real.tendsto_logb_atTop hb).comp tendsto_natCast_atTop_atTop
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.logb_two_add_two_pow_le {m : ℕ} (hm : 0 < m) (k : ℕ) :
+theorem Real.logb_two_natCast_add_two_pow_le {m : ℕ} (hm : 0 < m) (k : ℕ) :
     Real.logb 2 (m + 2) ^ k ≤ ((3 * k.factorial * 2 ^ k : ℕ) : ℝ) * m := by
   have h0 : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
   have h1 : 0 ≤ Real.log (m + 2) := Real.log_nonneg (by linarith)
   have h2 : Real.logb 2 (m + 2) ≤ 2 * Real.log (m + 2) :=
-    (div_le_iff₀ (Real.log_pos one_lt_two)).2 (by nlinarith [Real.one_half_lt_log_two])
+    (div_le_iff₀ (Real.log_pos one_lt_two)).2 (by nlinarith [Real.one_div_two_lt_log_two])
   have h3 : Real.log (m + 2) ^ k ≤ k.factorial * (m + 2) :=
     ((div_le_iff₀' (Nat.cast_pos.2 k.factorial_pos)).1 (Real.pow_div_factorial_le_exp _ h1 k)).trans_eq
       (by rw [Real.exp_log (by positivity)])
@@ -93,10 +93,10 @@ theorem Real.natCast_clog_two_ceil_lt {x : ℝ} (hx : 1 ≤ x) : (Nat.clog 2 ⌈
   · exact sub_lt_iff_lt_add.1 ((Nat.cast_pred h).symm.trans_lt (h3 h))
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.natCast_size_le_two_mul_logb {n : ℕ} (hn : 2 ≤ n) : (n.size : ℝ) ≤ 2 * Real.logb 2 n := by
+theorem Real.natCast_size_le_two_mul_logb_two_natCast {n : ℕ} (hn : 2 ≤ n) : (n.size : ℝ) ≤ 2 * Real.logb 2 n := by
   have h1 : 2 ^ n.size ≤ n ^ 2 := (Nat.two_pow_size_le_two_mul (by omega)).trans (by nlinarith)
   show (n.size : ℝ) ≤ 2 * Real.logb 2 n
-  exact (Real.natCast_le_logb_of_pow_le one_lt_two (by exact_mod_cast h1)).trans_eq (Real.logb_pow 2 (n : ℝ) 2)
+  exact (Real.natCast_le_logb one_lt_two (by exact_mod_cast h1)).trans_eq (Real.logb_pow 2 (n : ℝ) 2)
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Real.natCast_size_pow_le {b : ℕ} (hb : 0 < b) (d : ℕ) : ((b ^ d).size : ℝ) ≤ d * Real.logb 2 b + 1 := by
@@ -104,7 +104,7 @@ theorem Real.natCast_size_pow_le {b : ℕ} (hb : 0 < b) (d : ℕ) : ((b ^ d).siz
   have h2 : Real.logb 2 (2 * (b : ℝ) ^ d) = d * Real.logb 2 b + 1 := by
     rw [Real.logb_mul two_ne_zero (by positivity), Real.logb_self_eq_one one_lt_two, Real.logb_pow, add_comm]
   show ((b ^ d).size : ℝ) ≤ d * Real.logb 2 b + 1
-  exact (Real.natCast_le_logb_of_pow_le one_lt_two (by exact_mod_cast h1)).trans_eq h2
+  exact (Real.natCast_le_logb one_lt_two (by exact_mod_cast h1)).trans_eq h2
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Real.logb_two_rpow_div_le {p q t n : ℕ} (hq : 0 < q) (h : p * (n.log2.log2 + 2) ≤ q * t) :

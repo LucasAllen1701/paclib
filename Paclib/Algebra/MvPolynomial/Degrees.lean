@@ -19,8 +19,8 @@ open _root_.MvPolynomial
 variable {σ ι R : Type*} [CommSemiring R] {p q : MvPolynomial σ R} {s : σ →₀ ℕ} {d e : ℕ} {i : σ}
 
 /-- (crypto-notes: `MvPolynomial.sum_le_totalDegree`) -/
-theorem MvPolynomial.sum_le_totalDegree [Fintype σ] (h : s ∈ p.support) : ∑ i, s i ≤ p.totalDegree :=
-  Finsupp.sum_id_eq_sum s ▸ le_totalDegree h
+theorem MvPolynomial.sum_univ_le_totalDegree [Fintype σ] (h : s ∈ p.support) : ∑ i, s i ≤ p.totalDegree :=
+  Finsupp.sum_id s ▸ le_totalDegree h
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_X_le`) -/
 theorem MvPolynomial.totalDegree_X_le (i : σ) : totalDegree (X i : MvPolynomial σ R) ≤ 1 :=
@@ -31,7 +31,7 @@ theorem MvPolynomial.totalDegree_add_le (hp : p.totalDegree ≤ d) (hq : q.total
   (totalDegree_add p q).trans (max_le hp hq)
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_mul_le`) -/
-theorem MvPolynomial.totalDegree_mul_le (hp : p.totalDegree ≤ d) (hq : q.totalDegree ≤ e) : (p * q).totalDegree ≤ d + e :=
+theorem MvPolynomial.totalDegree_mul_le_add (hp : p.totalDegree ≤ d) (hq : q.totalDegree ≤ e) : (p * q).totalDegree ≤ d + e :=
   (totalDegree_mul p q).trans (add_le_add hp hq)
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_C_mul_le`) -/
@@ -39,8 +39,8 @@ theorem MvPolynomial.totalDegree_C_mul_le (a : R) (p : MvPolynomial σ R) : (C a
   simpa using totalDegree_mul (C a) p
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_le_sum_degreeOf`) -/
-theorem MvPolynomial.totalDegree_le_sum_degreeOf [Fintype σ] (p : MvPolynomial σ R) : p.totalDegree ≤ ∑ i, degreeOf i p :=
-  Finset.sup_le fun s h => (Finsupp.sum_id_eq_sum s).trans_le (Finset.sum_le_sum fun i _ => monomial_le_degreeOf i h)
+theorem MvPolynomial.totalDegree_le_sum_univ_degreeOf [Fintype σ] (p : MvPolynomial σ R) : p.totalDegree ≤ ∑ i, degreeOf i p :=
+  Finset.sup_le fun s h => (Finsupp.sum_id s).trans_le (Finset.sum_le_sum fun i _ => monomial_le_degreeOf i h)
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_X_le`) -/
 theorem MvPolynomial.degreeOf_X_le [DecidableEq σ] (i j : σ) : degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0 := by
@@ -53,7 +53,7 @@ theorem MvPolynomial.degreeOf_smul_le (i : σ) (a : R) (p : MvPolynomial σ R) :
   smul_eq_C_mul p a ▸ degreeOf_C_mul_le p i a
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_finsetSum_le`) -/
-theorem MvPolynomial.degreeOf_finsetSum_le {I : Finset ι} {p : ι → MvPolynomial σ R} (h : ∀ j ∈ I, degreeOf i (p j) ≤ d) :
+theorem MvPolynomial.degreeOf_sum_le_of_degreeOf_le {I : Finset ι} {p : ι → MvPolynomial σ R} (h : ∀ j ∈ I, degreeOf i (p j) ≤ d) :
     degreeOf i (∑ j ∈ I, p j) ≤ d := (degreeOf_sum_le i I p).trans (Finset.sup_le h)
 
 end Paclib

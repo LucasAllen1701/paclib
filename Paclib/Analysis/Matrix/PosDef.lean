@@ -23,6 +23,6 @@ variable [Fintype n] [DecidableEq n]
 
 /-- (crypto-notes: `Matrix.PosSemidef.eigenvalues_le_re_trace`) -/
 theorem Matrix.PosSemidef.eigenvalues_le_re_trace (hA : A.PosSemidef) (i : n) : hA.1.eigenvalues i ≤ re A.trace :=
-  Matrix.IsHermitian.sum_eigenvalues hA.1 ▸ Finset.single_le_sum (fun j _ => hA.eigenvalues_nonneg j) (Finset.mem_univ i)
+  Matrix.IsHermitian.sum_univ_eigenvalues hA.1 ▸ Finset.single_le_sum (fun j _ => hA.eigenvalues_nonneg j) (Finset.mem_univ i)
 
 end Paclib

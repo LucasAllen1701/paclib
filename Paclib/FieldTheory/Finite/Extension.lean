@@ -19,7 +19,7 @@ open _root_.FiniteField Finset _root_.Polynomial
 universe u
 
 /-- A finite field has an extension of every degree. (crypto-notes: `FiniteField.exists_extension`) -/
-theorem FiniteField.exists_extension (K : Type u) [Field K] [Finite K] {n : ℕ} (hn : n ≠ 0) :
+theorem FiniteField.exists_finrank_eq (K : Type u) [Field K] [Finite K] {n : ℕ} (hn : n ≠ 0) :
     ∃ (E : Type u) (_ : Field E) (_ : Fintype E) (_ : Algebra K E), Module.finrank K E = n := by
   have := Fact.mk (CharP.char_is_prime K (ringChar K))
   have := NeZero.mk hn

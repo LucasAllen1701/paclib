@@ -19,7 +19,7 @@ variable {σ R : Type*} [CommSemiring R] {p q : MvPolynomial σ R} {s : σ →�
 
 /-- Every monomial of a product is the product of a monomial of each factor. (crypto-notes:
 `MvPolynomial.exists_add_of_mem_support_mul`) -/
-theorem MvPolynomial.exists_add_of_mem_support_mul (h : s ∈ (p * q).support) : ∃ t ∈ p.support, ∃ u ∈ q.support, t + u = s := by
+theorem MvPolynomial.exists_of_mem_support_mul (h : s ∈ (p * q).support) : ∃ t ∈ p.support, ∃ u ∈ q.support, t + u = s := by
   classical exact Finset.mem_add.1 (support_mul p q h)
 
 end Paclib

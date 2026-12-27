@@ -25,13 +25,13 @@ theorem List.sum_map_one {α : Type*} (l : List α) : (l.map fun _ => 1).sum = l
   simp
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.length_flatMap_of_forall_eq {α β : Type*} {l : List α} {f : α → List β} {c : ℕ}
+theorem List.length_flatMap_of_length_eq {α β : Type*} {l : List α} {f : α → List β} {c : ℕ}
     (h : ∀ a ∈ l, (f a).length = c) :
     (l.flatMap f).length = l.length * c := by
   rw [List.length_flatMap, List.map_congr_left h, List.map_const', List.sum_replicate, smul_eq_mul]
 
 /-- (A5: 2 statements, found 5 times in OpenAI SAT) -/
-theorem List.length_flatten_of_forall_eq {α : Type*} {L : List (List α)} {c : ℕ} (h : ∀ l ∈ L, l.length = c) :
+theorem List.length_flatten_of_length_eq {α : Type*} {L : List (List α)} {c : ℕ} (h : ∀ l ∈ L, l.length = c) :
     L.flatten.length = L.length * c := by
   rw [List.length_flatten, List.map_congr_left h, List.map_const', List.sum_replicate, smul_eq_mul]
 

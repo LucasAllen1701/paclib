@@ -30,11 +30,11 @@ theorem Nat.mul_add_two_mul_le {a L u : ℕ} (h : a < L) : a * u + 2 * u ≤ (L 
   (add_mul a 2 u).symm.trans_le (Nat.mul_le_mul_right u (by omega))
 
 /-- (A5: found 4 times in Anthropic VP ≠ VNP) -/
-theorem Nat.mul_mul_sub_eq (a b c h : ℕ) : a * (b * h - c) = b * (h * a) - c * a := by
+theorem Nat.mul_mul_sub (a b c h : ℕ) : a * (b * h - c) = b * (h * a) - c * a := by
   rw [Nat.mul_sub, mul_comm a c, mul_left_comm, mul_comm a h]
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Nat.mul_add_mul_mul_le_of_sq_le {k t : ℕ} (h : k ^ 2 ≤ t) (n : ℕ) : n * t + k * (k * n) ≤ 2 * n * t := by
+theorem Nat.mul_add_mul_mul_le_two_mul_mul {k t : ℕ} (h : k ^ 2 ≤ t) (n : ℕ) : n * t + k * (k * n) ≤ 2 * n * t := by
   nlinarith
 
 /-- (A5: 4 statements, found 14 times in Anthropic VP ≠ VNP) -/

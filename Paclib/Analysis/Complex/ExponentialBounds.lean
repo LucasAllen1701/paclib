@@ -21,10 +21,10 @@ namespace Paclib
 theorem Real.exp_one_le_three : Real.exp 1 ≤ 3 := Real.exp_one_lt_d9.le.trans (by norm_num)
 
 /-- (A5: 2 statements, found 7 times in Anthropic ETH) -/
-theorem Real.one_half_lt_log_two : 1 / 2 < Real.log 2 := lt_trans (by norm_num) Real.log_two_gt_d9
+theorem Real.one_div_two_lt_log_two : 1 / 2 < Real.log 2 := lt_trans (by norm_num) Real.log_two_gt_d9
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.sum_range_choose_le {n k : ℕ} (hk : 0 < k) (h : k ≤ n) :
+theorem Real.sum_range_add_one_natCast_choose_le {n k : ℕ} (hk : 0 < k) (h : k ≤ n) :
     ∑ i ∈ Finset.range (k + 1), (n.choose i : ℝ) ≤ (3 * n / k) ^ k := by
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 (hk.trans_le h)
   have hk' : (0 : ℝ) < k := Nat.cast_pos.2 hk

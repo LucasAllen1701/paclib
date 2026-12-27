@@ -22,7 +22,7 @@ theorem hammingDist_eq_sum (x y : ∀ i, β i) : hammingDist x y = ∑ i, if x i
   simp only [hammingDist, card_filter, ne_eq, ite_not]
 
 /-- Agreements and disagreements together make up all the positions. (crypto-notes: `card_agree_add_hammingDist`) -/
-theorem card_agree_add_hammingDist (x y : ∀ i, β i) : #{i | x i = y i} + hammingDist x y = Fintype.card ι :=
+theorem card_filter_eq_univ_add_hammingDist (x y : ∀ i, β i) : #{i | x i = y i} + hammingDist x y = Fintype.card ι :=
   card_filter_add_card_filter_not _
 
 /-- (crypto-notes: `hammingNorm_eq_sum`) -/
@@ -30,15 +30,15 @@ theorem hammingNorm_eq_sum [∀ i, Zero (β i)] (x : ∀ i, β i) : hammingNorm 
   hammingDist_eq_sum x 0
 
 /-- Zero and nonzero entries together make up all the positions. (crypto-notes: `card_zero_add_hammingNorm`) -/
-theorem card_zero_add_hammingNorm [∀ i, Zero (β i)] (x : ∀ i, β i) : #{i | x i = 0} + hammingNorm x = Fintype.card ι :=
-  card_agree_add_hammingDist x 0
+theorem card_filter_eq_zero_univ_add_hammingNorm [∀ i, Zero (β i)] (x : ∀ i, β i) : #{i | x i = 0} + hammingNorm x = Fintype.card ι :=
+  card_filter_eq_univ_add_hammingDist x 0
 
 /-- A word that vanishes outside `s` has weight at most `#s`. (crypto-notes: `hammingNorm_le_card`) -/
 theorem hammingNorm_le_card [∀ i, Zero (β i)] {x : ∀ i, β i} {s : Finset ι} (h : ∀ i, i ∉ s → x i = 0) : hammingNorm x ≤ #s :=
   card_le_card fun i => by simpa using not_imp_comm.1 (h i)
 
 /-- Renaming the positions does not change the weight. (crypto-notes: `hammingNorm_comp_equiv`) -/
-theorem hammingNorm_comp_equiv {κ A : Type*} [Fintype κ] [DecidableEq A] [Zero A] (e : κ ≃ ι) (x : ι → A) :
+theorem hammingNorm_comp_eq_hammingNorm {κ A : Type*} [Fintype κ] [DecidableEq A] [Zero A] (e : κ ≃ ι) (x : ι → A) :
     hammingNorm (x ∘ e) = hammingNorm x :=
   card_equiv e (by simp)
 
@@ -47,7 +47,7 @@ theorem hammingDist_eq_hammingNorm_sub [∀ i, AddGroup (β i)] (x y : ∀ i, β
   simp [hammingNorm, hammingDist, sub_ne_zero]
 
 /-- (crypto-notes: `Code.card_hammingNorm_eq`) -/
-theorem card_hammingNorm_eq [DecidableEq ι] {A : Type*} [Fintype A] [DecidableEq A] [Zero A] (j : ℕ) :
+theorem card_filter_hammingNorm_eq_univ [DecidableEq ι] {A : Type*} [Fintype A] [DecidableEq A] [Zero A] (j : ℕ) :
     #{x : ι → A | hammingNorm x = j} = (Fintype.card ι).choose j * (Fintype.card A - 1) ^ j := by
   classical
   have mem_iff (S : Finset ι) (x : ι → A) (a : ι) : (x a ∈ if a ∈ S then ({0}ᶜ : Finset A) else {0}) ↔ (x a ≠ 0 ↔ a ∈ S) := by

@@ -22,7 +22,7 @@ theorem mul_pow_pos {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRin
     (hx : 0 < x) (n : ℕ) : 0 < c * x ^ n := mul_pos hc (pow_pos hx n)
 
 /-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
-theorem pow_pos_of_le {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a x : R} (ha : 0 < a)
+theorem pow_pos_of_pos_of_le {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a x : R} (ha : 0 < a)
     (h : a ≤ x) (n : ℕ) : 0 < x ^ n := pow_pos (ha.trans_le h) n
 
 end Paclib

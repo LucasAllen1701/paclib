@@ -22,7 +22,7 @@ theorem Function.ne_of_not_exists_eq {α β : Type*} {f : α → β} {b : β} (h
   fun h' => h ⟨a, h'.symm⟩
 
 /-- (A5: 4 statements, found 15 times in OpenAI SAT) -/
-theorem Function.extend_eq_of_forall {α β γ : Type*} {f : α → β} {g : α → γ} {e t : β → γ} (h : ∀ a, t (f a) = g a)
+theorem Function.extend_eq {α β γ : Type*} {f : α → β} {g : α → γ} {e t : β → γ} (h : ∀ a, t (f a) = g a)
     (h' : ∀ b, (¬∃ a, f a = b) → t b = e b) : Function.extend f g e = t := by
   classical
   ext b

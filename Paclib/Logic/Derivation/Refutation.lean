@@ -19,8 +19,8 @@ cutting planes and Lovász–Schrijver in the crypto-notes library. The links ar
 
 ## Proved once
 
-* `IsDerivationOf.holds`: soundness. What every inference preserves holds for `a`.
-* `IsDerivationOf.imp`, `IsDerivationOf.map`: more rules, and translations.
+* `IsDerivationOf.induction_on`: soundness. What every inference preserves holds for `a`.
+* `IsDerivationOf.mono`, `IsDerivationOf.map`: more rules, and translations.
 * `IsDerivationOf.simulate`: if each inference of one system can be imitated in `c` entries of another, a derivation of `a`
   can be imitated in `c` times as many.
 -/
@@ -40,12 +40,12 @@ namespace IsDerivationOf
 theorem derivable (h : IsDerivationOf R l a) : Derivable R a := ⟨l, h⟩
 
 /-- Soundness: a property that every inference preserves holds for what is derived. -/
-theorem holds (h : IsDerivationOf R l a) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) : P a :=
-  h.1.forall_mem step a h.2
+theorem induction_on (h : IsDerivationOf R l a) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) : P a :=
+  h.1.induction_on step a h.2
 
 /-- Allowing more inferences. -/
-theorem imp (h : IsDerivationOf R l a) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivationOf R' l a :=
-  ⟨h.1.imp hR, h.2⟩
+theorem mono (h : IsDerivationOf R l a) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivationOf R' l a :=
+  ⟨h.1.mono hR, h.2⟩
 
 /-- A translation of entries that respects inferences translates derivations. -/
 theorem map (h : IsDerivationOf R l a) (f : α → β) (hf : ∀ ps a, R ps a → ∃ qs, S qs (f a) ∧ qs ⊆ ps.map f) :

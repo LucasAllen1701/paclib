@@ -31,11 +31,11 @@ theorem two_zpow_pos : ∀ {n : ℤ}, (0 : ℝ) < (2 : ℝ) ^ n :=
   zpow_pos two_pos _
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem lt_sub_imp_eq_sub_sub_div_two_imp_pos : ∀ {t : ℝ} (a b : ℝ), t < b - a → 0 < (b - a - t) / 2 :=
+theorem sub_sub_div_two_pos : ∀ {t : ℝ} (a b : ℝ), t < b - a → 0 < (b - a - t) / 2 :=
   fun _ _ h => by linarith
 
 /-- Found by the antiunifier (A4: the same statement up to renaming, in 2 files). -/
-theorem zero_lt : ∀ (n : ℕ), (0 : ℝ) < (2 : ℝ) ^ n :=
+theorem two_pow_pos : ∀ (n : ℕ), (0 : ℝ) < (2 : ℝ) ^ n :=
   fun _ => by positivity
 
 open IsClosed in
@@ -48,7 +48,7 @@ theorem two_pow_add_one_pos : ∀ (k : ℕ), (0 : ℝ) < (2 : ℝ) ^ (k + (1 : �
   fun _ => by positivity
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem mem_Ico_zero_one_of_lt_one_of_mem_Icc_zero_one : ∀ ⦃y : ℝ⦄, y < 1 → y ∈ Set.Icc 0 1 → y ∈ Set.Ico 0 1 :=
+theorem mem_Ico_zero_one : ∀ ⦃y : ℝ⦄, y < 1 → y ∈ Set.Icc 0 1 → y ∈ Set.Ico 0 1 :=
   fun _ h₁ h => ⟨h.1, h₁⟩
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
@@ -69,7 +69,7 @@ section
 open Finset
 
 /-- (crypto-notes: `two_le_cast_card`) -/
-theorem two_le_cast_card (K : Type*) [Field K] [Fintype K] : (2 : ℝ) ≤ Fintype.card K := by
+theorem two_le_natCast_card (K : Type*) [Field K] [Fintype K] : (2 : ℝ) ≤ Fintype.card K := by
   exact_mod_cast Fintype.one_lt_card (α := K)
 
 end
@@ -79,7 +79,7 @@ section
 open _root_.Real Filter
 
 /-- (crypto-notes: `Cryptography.one_div_natCast_le`) -/
-theorem one_div_natCast_le {S T : ℕ} (hS : 0 < S) (h : S ≤ T) : (1 / T : ℝ) ≤ 1 / S := by gcongr
+theorem one_div_natCast_le_one_div_natCast_right {S T : ℕ} (hS : 0 < S) (h : S ≤ T) : (1 / T : ℝ) ≤ 1 / S := by gcongr
 
 end
 
@@ -88,7 +88,7 @@ section
 open Finset
 
 /-- (crypto-notes: `Fintype.sum_sq_sub_const`) -/
-theorem Fintype.sum_sq_sub_const {V : Type*} [Fintype V] (x : V → ℝ) (m : ℝ) :
+theorem Fintype.sum_univ_sq_sub {V : Type*} [Fintype V] (x : V → ℝ) (m : ℝ) :
     ∑ v, (x v - m) ^ 2 = ∑ v, x v ^ 2 - 2 * (∑ v, x v) * m + Fintype.card V * m ^ 2 := by
   simp [sub_sq, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum]
 
@@ -99,10 +99,10 @@ section
 open _root_.Real Filter
 
 /-- (crypto-notes: `Law.hoeffding_exponent`) -/
-theorem Real.hoeffding_exponent (t c : ℝ) : t ^ 2 / (2 * (c / 4)) = 2 * t ^ 2 / c := by ring
+theorem Real.sq_div_two_mul_div_four (t c : ℝ) : t ^ 2 / (2 * (c / 4)) = 2 * t ^ 2 / c := by ring
 
 /-- (crypto-notes: `Law.hoeffding_exponent_mul`) -/
-theorem Real.hoeffding_exponent_mul (n ε c : ℝ) : 2 * (n * ε) ^ 2 / (n * c) = 2 * n * ε ^ 2 / c := by
+theorem Real.two_mul_sq_mul_div_mul (n ε c : ℝ) : 2 * (n * ε) ^ 2 / (n * c) = 2 * n * ε ^ 2 / c := by
   field_simp
 
 end

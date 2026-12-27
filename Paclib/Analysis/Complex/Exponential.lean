@@ -24,7 +24,7 @@ theorem Real.exp_neg_le_one_div_two_pow {x : ℝ} {k : ℕ} (h : k ≤ x) : exp 
     _ ≤ _ := by rwa [← exp_nat_mul, mul_one, exp_le_exp]
 
 /-- (crypto-notes: `Real.exp_le_quadratic_of_nonpos`) -/
-theorem Real.exp_le_quadratic_of_nonpos {x : ℝ} (hx : x ≤ 0) : exp x ≤ 1 + x + x ^ 2 / 2 := by
+theorem Real.exp_le_one_add_add_sq_div_two {x : ℝ} (hx : x ≤ 0) : exp x ≤ 1 + x + x ^ 2 / 2 := by
   have h := quadratic_le_exp_of_nonneg (neg_nonneg.2 hx)
   have h0 : 0 ≤ 1 + x + x ^ 2 / 2 := by nlinarith [sq_nonneg (x + 1)]
   show exp x ≤ 1 + x + x ^ 2 / 2

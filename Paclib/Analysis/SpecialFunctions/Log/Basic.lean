@@ -17,7 +17,7 @@ namespace Paclib
 open _root_.Real Filter
 
 /-- The logarithm lies below its tangent at `x`. (crypto-notes: `Real.log_sub_log_le`) -/
-theorem Real.log_sub_log_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : log y - log x ≤ (y - x) / x := by
+theorem Real.log_sub_log_le_sub_div {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : log y - log x ≤ (y - x) / x := by
   rw [← log_div hy.ne' hx.ne', sub_div, div_self hx.ne']; exact log_le_sub_one_of_pos (div_pos hy hx)
 
 /-- (crypto-notes: `Real.log_two_pos`) -/

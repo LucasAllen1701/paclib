@@ -23,13 +23,13 @@ theorem mul_mul_pow_pow {M : Type*} [CommMonoid M] (u v x : M) (k d : ℕ) :
   rw [mul_pow, pow_mul, mul_assoc]
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem sub_ne_sub_right {G : Type*} [AddGroup G] {a b : G} (h : a ≠ b) (c : G) : a - c ≠ b - c :=
+theorem sub_ne_sub_left {G : Type*} [AddGroup G] {a b : G} (h : a ≠ b) (c : G) : a - c ≠ b - c :=
   fun h' => h (sub_left_injective h')
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem sub_add_sub_add_eq_sub_add {G : Type*} [AddCommGroup G] (s a b i : G) : s - (a + b - i) + a = s - b + i := by abel
+theorem sub_add_sub_add {G : Type*} [AddCommGroup G] (s a b i : G) : s - (a + b - i) + a = s - b + i := by abel
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem neg_sub_add_eq_sub_sub {G : Type*} [AddCommGroup G] (s i b : G) : -s - i + b = b - s - i := by abel
+theorem neg_sub_add {G : Type*} [AddCommGroup G] (s i b : G) : -s - i + b = b - s - i := by abel
 
 end Paclib

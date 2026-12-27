@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Data.Fintype.Prod`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Fintype.card_prod_self_le {α : Type*} [Fintype α] {n : ℕ} (h : Fintype.card α ≤ n) :
+theorem Fintype.card_prod_le_sq {α : Type*} [Fintype α] {n : ℕ} (h : Fintype.card α ≤ n) :
     Fintype.card (α × α) ≤ n ^ 2 := by
   rw [Fintype.card_prod, sq]
   exact Nat.mul_le_mul h h

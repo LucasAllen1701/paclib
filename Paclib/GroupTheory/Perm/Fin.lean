@@ -18,7 +18,7 @@ They are at the place of `Mathlib.GroupTheory.Perm.Fin`.
 namespace Paclib
 
 /-- (A5: found 2 times in OpenAI VP ≠ VNP) -/
-theorem Fin.finRotate_ne_self {n : ℕ} (hn : 1 < n) (j : Fin n) : finRotate n j ≠ j := by
+theorem Fin.finRotate_ne {n : ℕ} (hn : 1 < n) (j : Fin n) : finRotate n j ≠ j := by
   show finRotate n j ≠ j
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact Equiv.Perm.mem_support.1 (support_finRotate.symm ▸ Finset.mem_univ j)

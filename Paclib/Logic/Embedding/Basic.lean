@@ -26,7 +26,7 @@ theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : 
   exact ⟨⟨v, injective v hv⟩, Embedding.ext hv⟩
 
 /-- Two sets of qubits can be joined along a common part. (crypto-notes: `Shared.Quantum.exists_glue`) -/
-theorem exists_glue {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
+theorem exists_trans_eq_trans_inl {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
   have hit := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
   have off := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
   show ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans Embedding.inl

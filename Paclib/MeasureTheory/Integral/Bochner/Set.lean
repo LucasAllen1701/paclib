@@ -18,7 +18,7 @@ open _root_.MeasureTheory Set
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- (crypto-notes: `MeasureTheory.integral_ite_one`) -/
-theorem MeasureTheory.integral_ite_one {p : α → Prop} [DecidablePred p] (hp : MeasurableSet {a | p a}) :
+theorem MeasureTheory.integral_ite_one_zero {p : α → Prop} [DecidablePred p] (hp : MeasurableSet {a | p a}) :
     ∫ a, (if p a then (1 : ℝ) else 0) ∂μ = μ.real {a | p a} := by
   rw [← integral_indicator_one hp]; simp [Set.indicator]
 

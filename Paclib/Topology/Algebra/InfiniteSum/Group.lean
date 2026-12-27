@@ -16,7 +16,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Topol
 namespace Paclib
 
 /-- (crypto-notes: `Summable.ite`) -/
-theorem Summable.ite {ι : Type*} {f : ι → ℝ} (hf : Summable f) (p : ι → Prop) [DecidablePred p] :
+theorem Summable.ite_zero {ι : Type*} {f : ι → ℝ} (hf : Summable f) (p : ι → Prop) [DecidablePred p] :
     Summable fun i => if p i then f i else 0 := by
   convert hf.indicator {i | p i} using 2 with i
   simp [Set.indicator]

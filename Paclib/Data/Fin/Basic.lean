@@ -22,7 +22,7 @@ theorem Fin.ne_of_le_of_lt {n c : ℕ} {i j : Fin n} (hi : c ≤ i) (hj : (j : �
   fun h => (hj.trans_le hi).ne (congrArg Fin.val h).symm
 
 /-- (A5: 2 statements, found 4 times in OpenAI SAT) -/
-theorem Fin.not_exists_castAdd_eq {m n : ℕ} {i : Fin (n + m)} (h : n ≤ i) : ¬∃ j, Fin.castAdd m j = i :=
+theorem Fin.not_exists_castAdd_eq_of_le {m n : ℕ} {i : Fin (n + m)} (h : n ≤ i) : ¬∃ j, Fin.castAdd m j = i :=
   fun ⟨j, hj⟩ => (hj ▸ h : n ≤ (Fin.castAdd m j : ℕ)).not_gt j.isLt
 
 end Paclib

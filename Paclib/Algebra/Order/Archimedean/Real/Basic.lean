@@ -26,7 +26,7 @@ theorem floor_two_mul_lt_two_mul_floor_add_two : ∀ {y : ℝ}, (y < ↑⌊y⌋�
   fun h h₁ h₂ => mod_cast h h₁ h₂
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem natCast_floor_two_mul_lt_two_mul_natCast_floor_add_two : ∀ {y : ℝ}, ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ) :=
+theorem natCast_floor_two_mul_lt : ∀ {y : ℝ}, ↑⌊(2 : ℝ) * y⌋₊ ≤ (2 : ℝ) * y → y < ↑⌊y⌋₊ + (1 : ℝ) → ↑⌊(2 : ℝ) * y⌋₊ < (2 : ℝ) * ↑⌊y⌋₊ + (2 : ℝ) :=
   fun h h₁ => by linarith
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
@@ -38,7 +38,7 @@ theorem two_mul_floor_le_floor_two_mul : ∀ {y : ℝ}, ↑⌊y⌋₊ ≤ y → 
   fun h => Nat.le_floor (by push_cast; linarith)
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem floor_of_mem_Ico_zero_one : ∀ ⦃x₂ : ℝ⦄, x₂ ∈ Set.Ico 0 1 → ⌊x₂⌋₊ = 0 :=
+theorem floor_eq_zero : ∀ ⦃x₂ : ℝ⦄, x₂ ∈ Set.Ico 0 1 → ⌊x₂⌋₊ = 0 :=
   fun _ h => Nat.floor_eq_zero.2 h.2
 
 end Paclib

@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.BigOperators.Intervals`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Nat.two_mul_sum_Icc_one (n : ℕ) : 2 * ∑ i ∈ Finset.Icc 1 n, i = n * (n + 1) := by
+theorem Nat.two_mul_sum_Icc_one_id (n : ℕ) : 2 * ∑ i ∈ Finset.Icc 1 n, i = n * (n + 1) := by
   have h1 : ∀ m, 2 * ∑ i ∈ Finset.Icc 1 m, i = m * (m + 1) → 2 * ∑ i ∈ Finset.Icc 1 (m + 1), i = (m + 1) * (m + 1 + 1) :=
     fun m h => by rw [Finset.sum_Icc_succ_top (by omega), mul_add, h]; ring
   show 2 * ∑ i ∈ Finset.Icc 1 n, i = n * (n + 1)

@@ -23,7 +23,7 @@ theorem Fin.ofNat_add_one {n : ℕ} [NeZero n] (k : ℕ) : Fin.ofNat n k + 1 = F
   simp [Fin.val_add]
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Fin.sub_one_ne_self {n : ℕ} [NeZero n] (hn : 1 < n) (k : Fin n) : k - 1 ≠ k := by
+theorem Fin.sub_one_ne_left {n : ℕ} [NeZero n] (hn : 1 < n) (k : Fin n) : k - 1 ≠ k := by
   have h1 : (1 : Fin n) ≠ 0 := by simp [Fin.ext_iff, Nat.mod_eq_of_lt hn]
   show k - 1 ≠ k
   exact mt sub_eq_self.1 h1

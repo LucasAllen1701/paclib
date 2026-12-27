@@ -29,7 +29,7 @@ theorem List.length_eq_card {α : Type*} [Fintype α] {l : List α} (h : ∀ a, 
 theorem Fintype.card_pos_of_elem {α : Type*} [Fintype α] (a : α) : 0 < Fintype.card α := Fintype.card_pos_iff.2 ⟨a⟩
 
 /-- (A5: 2 statements, found 10 times in Anthropic VP ≠ VNP) -/
-theorem Fintype.cast_card_pos {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] :
+theorem Fintype.natCast_card_pos {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] :
     (0 : R) < Fintype.card α :=
   Nat.cast_pos.2 Fintype.card_pos
 

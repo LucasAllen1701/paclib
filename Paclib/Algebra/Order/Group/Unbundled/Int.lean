@@ -21,6 +21,6 @@ namespace Paclib
 theorem Int.natCast_natAbs_lt {z a : ℤ} (h : |z| < a) : (z.natAbs : ℤ) < a := z.natCast_natAbs.trans_lt h
 
 /-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
-theorem Int.natAbs_le_of_abs_le {z : ℤ} {n : ℕ} (h : |z| ≤ n) : z.natAbs ≤ n := Nat.cast_le.1 (z.natCast_natAbs.trans_le h)
+theorem Int.natAbs_le_of_abs_le_natCast {z : ℤ} {n : ℕ} (h : |z| ≤ n) : z.natAbs ≤ n := Nat.cast_le.1 (z.natCast_natAbs.trans_le h)
 
 end Paclib

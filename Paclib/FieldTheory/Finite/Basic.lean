@@ -28,7 +28,7 @@ theorem FiniteField.sum_pow_card_pow (K : Type*) [Field K] [Fintype K] {R : Type
 
 /-- In an extension field, the Frobenius map fixes exactly the base field. (crypto-notes:
 `FiniteField.pow_card_eq_self_iff`) -/
-theorem FiniteField.pow_card_eq_self_iff {K : Type*} [Field K] [Fintype K] {L : Type*} [Field L] [Algebra K L] {x : L} :
+theorem FiniteField.pow_card_eq_iff {K : Type*} [Field K] [Fintype K] {L : Type*} [Field L] [Algebra K L] {x : L} :
     x ^ Fintype.card K = x ↔ ∃ a : K, algebraMap K L a = x := by
   have hs : (X ^ Fintype.card K - X : K[X]).Splits := splits_iff_card_roots.2 <| by
     rw [roots_X_pow_card_sub_X, natDegree_X_pow_sub_X Fintype.one_lt_card]; rfl

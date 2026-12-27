@@ -28,11 +28,11 @@ theorem Matrix.rank_add_le (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.ra
   (Submodule.finrank_mono (mulVecLin_add A B ▸ LinearMap.range_add_le _ _)).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
 /-- The rank is at most the number of nonzero rows. (crypto-notes: `Matrix.rank_le_card_of_row_eq_zero`) -/
-theorem Matrix.rank_le_card_of_row_eq_zero {A : Matrix m n K} (s : Finset m) (h : ∀ i ∉ s, A i = 0) : A.rank ≤ s.card :=
+theorem Matrix.rank_le_card_of_eq_zero {A : Matrix m n K} (s : Finset m) (h : ∀ i ∉ s, A i = 0) : A.rank ≤ s.card :=
   A.rank_le_card_of_support_subset s (Function.support_subset_iff'.2 h)
 
 /-- (crypto-notes: `Matrix.rank_le_iff_exists_mul`) -/
-theorem Matrix.rank_le_iff_exists_mul {A : Matrix m n K} {r : ℕ} :
+theorem Matrix.rank_le_iff {A : Matrix m n K} {r : ℕ} :
     A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C := by
   have exists_inverse (h : A.rank ≤ r) : ∃ (g : LinearMap.range A.mulVecLin →ₗ[K] Fin r → K)
       (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin), g' ∘ₗ g = LinearMap.id :=
@@ -49,12 +49,12 @@ theorem Matrix.rank_le_iff_exists_mul {A : Matrix m n K} {r : ℕ} :
     rintro _ ⟨x, rfl⟩
     exact ⟨g ⟨_, x, rfl⟩, apply_eq g g' hg x⟩
   show A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C
-  exact ⟨fun h => (exists_inverse h).elim fun g ⟨g', hg⟩ => ⟨_, Matrix.range_mulVecLin_le_iff.1 (range_le g g' hg)⟩,
+  exact ⟨fun h => (exists_inverse h).elim fun g ⟨g', hg⟩ => ⟨_, Matrix.range_mulVecLin_le_range_mulVecLin_iff.1 (range_le g g' hg)⟩,
     fun ⟨B, C, h⟩ => h ▸ (rank_mul_le_left B C).trans (by simpa using B.rank_le_card_width)⟩
 
 /-- A triangular submatrix with nonzero diagonal bounds the rank from below. The order is given by a weight `w`.
 (crypto-notes: `Matrix.card_le_rank_of_triangular`) -/
-theorem Matrix.card_le_rank_of_triangular {α : Type*} [Fintype ι] [LinearOrder α] {A : Matrix m n K} (f : ι → m) (c : ι → n)
+theorem Matrix.card_le_rank {α : Type*} [Fintype ι] [LinearOrder α] {A : Matrix m n K} (f : ι → m) (c : ι → n)
     (w : ι → α) (diag : ∀ i, A (f i) (c i) ≠ 0) (tri : ∀ i j, i ≠ j → A (f i) (c j) ≠ 0 → w i < w j) :
     Fintype.card ι ≤ A.rank := by
   classical
