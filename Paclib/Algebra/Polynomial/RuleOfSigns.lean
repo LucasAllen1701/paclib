@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+Adapted from https://github.com/google-deepmind/formal-conjectures (commit d3dbc6f), Apache 2.0:
+Copyright 2026 The Formal Conjectures Authors.
+-/
+import Mathlib.Algebra.Polynomial.RuleOfSigns
+import Mathlib.Tactic
+
+/-!
+# Basic lemmas at the place of `Mathlib.Algebra.Polynomial.RuleOfSigns`
+
+## From formal-conjectures
+
+The lemmas marked "formal-conjectures" are adapted from formal-conjectures, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
+-/
+
+namespace Paclib
+
+open _root_.Polynomial in
+/-- (formal-conjectures: `signVariations_add_one_le_card_support`, there over `ℤ`) -/
+theorem Polynomial.signVariations_add_one_le_card_support {R : Type*} [Ring R] [LinearOrder R]
+    {p : Polynomial R} (hp : p ≠ 0) : p.signVariations + 1 ≤ p.support.card := by
+  have h_step (k : ℕ) (ih : ∀ {q : Polynomial R}, q ≠ 0 → q.support.card = k → q.signVariations + 1 ≤ k) {q : Polynomial R}
+      (hq : q.support.card = k + 1) : q.signVariations + 1 ≤ k + 1 := by
+    by_cases h : q.eraseLead = 0
+    · have h_eq := eraseLead_add_monomial_natDegree_leadingCoeff q
+      rw [h, zero_add] at h_eq
+      rw [← h_eq, signVariations_monomial]
+      omega
+    · exact Nat.succ_le_succ ((signVariations_le_eraseLead_succ q).trans (ih h (by rw [card_support_eraseLead, hq]; rfl)))
+  have h_all (k : ℕ) : ∀ {q : Polynomial R}, q ≠ 0 → q.support.card = k → q.signVariations + 1 ≤ k := by
+    induction k with
+    | zero => exact fun hq h => absurd (card_support_eq_zero.1 h) hq
+    | succ k ih => exact fun _ h => h_step k ih h
+  show p.signVariations + 1 ≤ p.support.card
+  exact h_all _ hp rfl
+
+end Paclib

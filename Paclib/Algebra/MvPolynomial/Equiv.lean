@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Adapted from https://github.com/google-deepmind/formal-conjectures (commit d3dbc6f), Apache 2.0:
+Copyright 2026 The Formal Conjectures Authors.
 -/
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Algebra.MvPolynomial.Equiv`.
+
+## From formal-conjectures
+
+The lemmas marked "formal-conjectures" are adapted from formal-conjectures, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -29,5 +37,13 @@ theorem MvPolynomial.finSuccEquiv_rename_succ {R : Type*} [CommSemiring R] {n : 
   | C a => exact h_finSuccEquiv_rename_succ_C a
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp, MvPolynomial.finSuccEquiv_X_succ]
+
+/-- (formal-conjectures: `eval_uniqueAlgEquiv_fin_one`) -/
+theorem MvPolynomial.eval_uniqueAlgEquiv {R σ : Type*} [CommSemiring R] [Unique σ] (p : MvPolynomial σ R) (x : R) :
+    (MvPolynomial.uniqueAlgEquiv R σ p).eval x = MvPolynomial.eval (fun _ => x) p := by
+  induction p using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp_all
+  | mul_X p i ih => simp_all
 
 end Paclib

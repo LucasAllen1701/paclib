@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
 Copyright (c) 2025 Ching-Tsun Chou.
+
+Adapted from https://github.com/google-deepmind/formal-conjectures (commit d3dbc6f), Apache 2.0:
+Copyright 2026 The Formal Conjectures Authors.
 -/
 import Mathlib.Data.Nat.Nth
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 ## From CSLib
 
 The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
+
+## From formal-conjectures
+
+The lemmas marked "formal-conjectures" are adapted from formal-conjectures, which is under the Apache 2.0 licence, as paclib is.
 `docs/cslib-formal-conjectures.md` says how they were chosen.
 -/
 
@@ -46,5 +54,9 @@ theorem StrictMono.notMem_range {α : Type*} [Preorder α] {f : ℕ → α} (hf 
 /-- (CSLib: `base_zero_strictMono`) -/
 theorem StrictMono.sub_zero {f : ℕ → ℕ} (hf : StrictMono f) : StrictMono (f · - f 0) :=
   fun _ _ h => Nat.sub_lt_sub_right (hf.monotone (Nat.zero_le _)) (hf h)
+
+/-- (formal-conjectures: `Nat.nth_divisors_zero`, there for the divisors of a number) -/
+theorem IsLeast.nth_zero {p : ℕ → Prop} {n : ℕ} (h : IsLeast {k | p k} n) : Nat.nth p 0 = n :=
+  Nat.nth_zero.trans h.csInf_eq
 
 end Paclib
