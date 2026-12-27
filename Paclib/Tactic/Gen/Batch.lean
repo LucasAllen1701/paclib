@@ -53,7 +53,9 @@ partial def candidates (params : Array Expr) (body : Expr) : MetaM (Array Expr) 
         -- a type with arguments (`Set α`) is taken whole
         let p := mkAppN f (args.extract 0 k)
         let isInst := (← isClass? (← inferType p)).isSome || isClass env n || Meta.isInstanceCore env n
-        unless isInst || ci.isTheorem || isLogical n || p.hasLooseBVars do
+        -- the text of a default tactic (`foo._auto_1`) says nothing about the subject
+        let isText := ci.type.isConstOf ``Syntax
+        unless isInst || ci.isTheorem || isText || isLogical n || p.hasLooseBVars do
           if (← out.get).all (· != p) then out.modify (·.push p)
       else visit f
       for a in args do

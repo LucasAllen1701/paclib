@@ -2,7 +2,7 @@
 
 > **Patterns - Abstractions - Constructions**
 >
-> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-26) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
+> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-27) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
 >
 > **Old section numbers.** A reference such as "SPEC §8" in the code, or in a write-up dated before 2026-12-24, means v0.7.
 >
@@ -106,7 +106,7 @@ original Lean file
 | **Patterns census** | — | Planned |
 | **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
 | **Constructions finder** | — | Planned: write the definitions and links, and bundle shared hypotheses (§9.2) |
-| **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems | First version. Results are correct, but only 13 of 30 were worth stating, under a bar of half (§9.4, [generalize](docs/generalize.md)) |
+| **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
 **Where the tools live.** The repository follows Mathlib's structure (project owner, 2026-12-25): the mathematics in its own folders, and the tools in a folder next to them. Each tool is treated the way Mathlib treats a tactic.
@@ -286,7 +286,7 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A1** | Can the antiunifier find the lemmas a careful person would? | **FAIL.** 1 of 22 ([A1](docs/A1.md) §5) |
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
-| **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **FAIL** against its bar, on the quality of the results: 13 of 30 worth stating. A general version exists for 69 of 105 unseen theorems, and both VP ≠ VNP circuit definitions generalize ([generalize](docs/generalize.md)) |
+| **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **First version: FAIL**, 13 of 30 lemmas worth stating. **With the rules of §9.4: PASS**, 23 of 30 lemmas (bar 15) and 21 of 30 definitions (bar 20), on files not seen before ([generalize](docs/generalize.md)) |
 | **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
 
 **What we learned.** Across five corpora and about 13,000 theorems, a learned library never saved more than 1.5% ([docs/M1-summary.md](docs/M1-summary.md)). What repeats across files is mostly routine tactic text that `simp` and `grind` already handle. What is worth sharing is a repeated *fact*. In the [Euclid–Euler case study](docs/case-studies/euclid-euler/README.md), copying the repeated text into a macro saved less than 1%, while a clean-up by hand that stated the repeated fact as a lemma shortened the proof by 42%. H-form and the antiunifier come from that observation.
@@ -311,7 +311,7 @@ Two shared parts were carried through by hand. They are paclib's first definitio
 - **`IsRoundedDiv`** is what floor division and ceiling division have in common.
 - **`AdaptedIntegrable`** is what submartingales and supermartingales have in common.
 
-Each is linked to Mathlib's originals, and lemmas proved once for it give back several of Mathlib's lemmas, with their statements unchanged. No tool writes such definitions yet. That is the natural next step.
+Each is linked to Mathlib's originals, and lemmas proved once for it give back several of Mathlib's lemmas, with their statements unchanged. Since 2026-12-27, `generalize_decl` writes the common definition of several, with links, when they differ only in constants (§9.4).
 
 ### 8.3 Next
 
@@ -321,7 +321,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
 
-**Generalization comes sooner** (project owner, 2026-12-26). It was parked until the basics were done; the first tools now exist (§9.4). The next step for them is to keep only results worth stating, and to notice when two general definitions are cases of one.
+**Generalization comes sooner** (project owner, 2026-12-26). It was parked until the basics were done; the first tools now exist (§9.4). Since 2026-12-27 they keep only results that follow the rules of §9.4, and `paclib common` searches a library for definitions that are cases of one.
 
 ---
 
@@ -384,7 +384,7 @@ theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves
   fun a b h => hg _ _ (hf a b h)
 ```
 
-`Preserves` turns `≤` and `<` into variables, which is generalization (§9.4): `generalize_decl` writes it from `Monotone`. The first step looks only for parts that already match up to renaming. The two found so far are in `Paclib/Algebra/Order/Floor/Div.lean` and `Paclib/Probability/Martingale/Basic.lean` (§8.2).
+`Preserves` turns `≤` and `<` into variables, which is generalization (§9.4): `generalize_decl Preserves := Monotone, StrictMono, Antitone` writes it, with the links. The first step looks only for parts that already match up to renaming. The two found so far are in `Paclib/Algebra/Order/Floor/Div.lean` and `Paclib/Probability/Martingale/Basic.lean` (§8.2).
 
 **Structures and classes.** Fields that several structures or classes share become a smaller paclib structure, with a proof that each original gives one. The originals are not changed. The same idea applies to the constructors of inductive types, but how it would work there is not worked out yet.
 
@@ -411,7 +411,15 @@ There are two kinds (project owner, 2026-12-26):
 
 The rules of §9.2 apply: the general form is added next to the original, the original keeps its statement, and a link gives it back.
 
-**First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. The tool generalized each definition. The common one was written by hand. Details and limits are in [docs/generalize.md](docs/generalize.md).
+**What is kept** (project owner, 2026-12-26). Being correct is not enough. The tools keep a general form only if it follows these rules:
+
+- **A general definition covers two or more definitions**, and at least one useful lemma can be proved once for it and then applies to all of them. `Preserves` covers `Monotone`, `StrictMono` and `Antitone`, and `Preserves.comp` holds for all three. `Function.Injective` and `Function.Surjective` have a common form too, but no lemma was found that is about both, so it is not kept.
+- **A general lemma has no new hypothesis that is nearly the theorem itself**, and none that is only a step copied from the proof.
+- **A general lemma may cover a single original** if it needs no new hypotheses, such as a fact about `ℝ` that holds in any ordered ring.
+
+`generalize_decl` refuses a result that breaks a rule and says which one. `(keep)` overrides it, for trying things out. "Nearly the theorem", "a step" and "useful" are judged by the tool with simple tests ([docs/generalize.md](docs/generalize.md)), so a person still reads what goes into the library.
+
+**First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. That one was written by hand. Anthropic's proof also defines a circuit twice, once in the statement and once in the proof, and the tool finds the common definition of those two by itself. It finds none that covers OpenAI's too, because that is written in another way. Details and limits are in [docs/generalize.md](docs/generalize.md).
 
 ### 9.5 Versions
 
@@ -462,7 +470,7 @@ The AI-written repositories to work through next, with sizes, versions, licences
 
 ## 11. Later ideas
 
-- **Finding what to generalize.** The tools of §9.4 generalize what they are told to. The definitions trial found a cheap way to find candidates: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)).
+- **Finding what to generalize.** `paclib common` does this for definitions (§9.4). For lemmas, the tools still generalize what they are told to. The definitions trial found a cheap way to find candidates: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)).
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
