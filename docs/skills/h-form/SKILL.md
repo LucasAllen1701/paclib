@@ -1,6 +1,6 @@
 ---
 name: lean-h-form
-description: Put Lean 4 proofs into H-form (have steps, then show and a proof of the goal, with obtain below the show and no nested steps), by hand or with the paclib metaprogram; strict one-call level on request.
+description: Put Lean 4 proofs into H-form (have steps, then show and a proof of the goal, with obtain and choose below the show and no nested steps), by hand or with the paclib metaprogram; strict one-call level on request.
 ---
 
 # Putting Lean proofs into H-form
@@ -21,11 +21,12 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
   exact ⟨x, s₂ x hx⟩                              -- one tactic after it
 ```
 
-- **Steps:** `have`, `let`, `set`, `intro`, `choose`, and `rintro` that only names things.
-- **`obtain` is not a step** (the owner, 2026-12-27, SPEC §6.3). It stands below the `show`, and so do `rcases h with ⟨x, hx⟩`,
+- **Steps:** `have`, `let`, `set`, `intro`, and `rintro` that only names things.
+- **`obtain` and `choose` are not steps** (the owner, 2026-12-27, SPEC §6.3). They stand below the `show`, and so do `rcases h with ⟨x, hx⟩`,
   `rintro ⟨x, hx⟩` and `have ⟨x, hx⟩ := h`. Before the `show`, prove what is required of the witness in `have` steps, for all
   elements of the type that satisfy the hypotheses: `have s (x : α) (hx : P x) : Q x := …`, used as `s x hx`.
   - Give a step only the hypotheses it uses, and for a family `∀ i, …` only the instance it uses (`hv : P (v i)`).
+  - For `choose f hf using h`, the steps are for every function `f` that satisfies `hf`.
   - A `let` built from the witness becomes a function of it: `let w (v : Fin s → A) : Fin t → A := …`.
   - `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a new fact: `have ex : ∃ x, P x := by …` first, then `obtain ⟨x, hx⟩ := ex`.
   - `obtain h | h := e` is a split, and `obtain rfl := e` is a `subst`. Both are goal tactics.
@@ -35,8 +36,8 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
   2. no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h`,
      `specialize h x` all become steps);
   3. every arm of a split and every bullet is **one tactic**, after any `intro`s (`intro x; t` is
-     `refine fun x => …`) and `obtain`s. Longer arms and bullets become steps;
-  4. what follows an `obtain` is **one tactic**, after any further `intro`s and `obtain`s. The rest becomes steps.
+     `refine fun x => …`), `obtain`s and `choose`s. Longer arms and bullets become steps;
+  4. what follows an `obtain` or a `choose` is **one tactic**, after any further `intro`s, `obtain`s and `choose`s. The rest becomes steps.
 - **Tactics that change hypotheses and the goal.** Split them when you can: `simp at h ⊢` becomes a
   step for `h` plus `simp` on the goal. Ones that cannot be split (`subst`, `cases h`, `simp_all`,
   `contrapose`) stay in the proof of the goal.
@@ -52,7 +53,7 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
    stays.
 4. Replace tactics that are a proof term (`intro`, `apply`, `exact`, `ext`, `use`, `constructor`,
    `by_contra`) by `refine` with that term. The goals it leaves are bullets.
-5. Write `show [goal]` after the steps, and move the tactics that change the goal, and every `obtain`, into its proof. The
+5. Write `show [goal]` after the steps, and move the tactics that change the goal, and every `obtain` and `choose`, into its proof. The
    steps that used the witness are stated for every element that satisfies the hypotheses.
 6. Hoist nested steps to the top, adding the variables and hypotheses they use (`∀ x, hx → …`).
 7. Remove steps nothing uses.

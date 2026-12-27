@@ -20,9 +20,10 @@ open Function
 
 /-- (crypto-notes: `Shared.Quantum.exists_trans_eq`) -/
 theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : ∀ m, u m ∈ Set.range w) : ∃ v : μ ↪ κ, v.trans w = u := by
-  choose v hv using h
+  have injective (v : μ → κ) (hv : ∀ m, w (v m) = u m) : Injective v := fun a b e => u.injective (by rw [← hv, ← hv, e])
   show ∃ v : μ ↪ κ, v.trans w = u
-  exact ⟨⟨v, fun a b e => u.injective (by rw [← hv, ← hv, e])⟩, Embedding.ext hv⟩
+  choose v hv using h
+  exact ⟨⟨v, injective v hv⟩, Embedding.ext hv⟩
 
 /-- Two sets of qubits can be joined along a common part. (crypto-notes: `Shared.Quantum.exists_glue`) -/
 theorem exists_glue {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by

@@ -147,7 +147,7 @@ H-form is defined by the procedure that produces it (project owner, 2026-12-20),
 2. Turn each bullet into a step `have s : [the bullet's goal] := [its proof]`. The cases of a split (`cases`, `induction`, `rcases` with `|`, `match`, `by_cases`) are treated like bullets. Each case becomes a step, stated for all values of the case's variables and hypotheses, and the split itself stays in the proof of the goal.
 3. Turn a tactic that changes a hypothesis into a step that states the changed hypothesis. The old hypothesis stays. A tactic that changes hypotheses and the goal together is split when it can be (`simp at h ⊢`). When it can't (`subst`, `cases h`, `simp_all`), it moves into the proof of the goal.
 4. Write every tactic that can be a `refine` with a proof term that way (`intro`, `apply`, `exact`, `ext`, `use`, `constructor`, `by_contra`, …). The goals it leaves are treated as bullets.
-5. Write `show [goal]` after the steps, and move the tactics that change the goal below it, and every `obtain` (§6.3).
+5. Write `show [goal]` after the steps, and move the tactics that change the goal below it, and every `obtain` and `choose` (§6.3).
 6. Hoist nested steps, adding the variables and hypotheses they need to their statements, so that no step contains steps of its own.
 7. Remove steps that nothing uses.
 8. Repeat until nothing changes.
@@ -160,16 +160,16 @@ A step's proof, and the proof of the goal, may use any tactics on the goal, with
 
 - no steps of its own;
 - no tactic that rewrites a hypothesis and leaves the goal open;
-- each case or bullet is a single tactic, after any `intro`s and `obtain`s;
-- what follows an `obtain` is a single tactic, after any further `intro`s and `obtain`s (it is about the witness, so the rest belongs in steps, §6.3).
+- each case or bullet is a single tactic, after any `intro`s, `obtain`s and `choose`s;
+- what follows an `obtain` or a `choose` is a single tactic, after any further `intro`s, `obtain`s and `choose`s (it is about the witness, so the rest belongs in steps, §6.3).
 
 Tactic proofs and proof terms are both fine.
 
-What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. For now `choose` counts as a step too, while `generalize` and `lift` count as tactics on the goal. `obtain` is not a step (§6.3).
+What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. `generalize` and `lift` count as tactics on the goal. `obtain` and `choose` are not steps (§6.3).
 
 ### 6.3 Details
 
-- **`obtain` stands below the `show`** (project owner, 2026-12-17, and again on 2026-12-27; from 2026-12-20 until then it counted as a step). What the proof needs of the witness is proved first, in `have` steps, for every element of the type that satisfies the hypotheses:
+- **`obtain` and `choose` stand below the `show`** (project owner, `obtain` on 2026-12-17 and again on 2026-12-27, `choose` on 2026-12-27; from 2026-12-20 until then both counted as steps). What the proof needs of the witness is proved first, in `have` steps, for every element of the type that satisfies the hypotheses:
 
   ```lean
   -- before                                 -- after
@@ -179,7 +179,7 @@ What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only nam
   exact foo x s                             exact foo x (s x hx)
   ```
 
-  The steps no longer depend on a witness that only this proof has, so the antiunifier can compare them with the steps of other proofs. The same goes for the other ways to take a witness out: `rcases h with ⟨x, hx⟩`, `rintro ⟨x, hx⟩` and `have ⟨x, hx⟩ := h`. A `let` built from the witness becomes a function of it (`let w (v : α) := …`). An `obtain` with alternatives (`h | h`) is a split, and `obtain rfl := h` is a `subst`.
+  The steps no longer depend on a witness that only this proof has, so the antiunifier can compare them with the steps of other proofs. The same goes for the other ways to take a witness out: `rcases h with ⟨x, hx⟩`, `rintro ⟨x, hx⟩` and `have ⟨x, hx⟩ := h`. For `choose f hf using h`, the steps are stated for every function `f` that satisfies `hf`. A `let` built from the witness becomes a function of it (`let w (v : α) := …`). An `obtain` with alternatives (`h | h`) is a split, and `obtain rfl := h` is a `subst`.
 - **A new existence is a step of its own.** `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a fact, so it becomes `have ex : ∃ x, P x := by …`, and `obtain ⟨x, hx⟩ := ex` below the `show`. When the existence is a hypothesis, or a lemma applied to arguments, there is no new fact to state. (This part was proposed while carrying out the rule and is not yet confirmed by the owner.)
 - **Bullets that share a witness.** When bullets prove `∃ x, P x ∧ Q x` with one unknown `x`, the `Q` bullet becomes `∀ x, P x → Q x`, the `P` bullet becomes its own step, and the witness is filled in after the `show`. If the general statement is false, the bullet stays in the proof of the goal.
 - **Rewritten hypotheses.** The new step is `h'`, and everything after it uses `h'` in place of `h`. A rewrite that turns a hypothesis into `False` becomes `have s : False`.
@@ -204,7 +204,7 @@ On 24 further files, picked later for the antiunifier, it reached 610 of 766 (80
 
 The owner judged 80–90% enough for now. The failures looked at were tooling bugs or the unnamed facts above, and nothing pointed to a problem with the definition. The skill covers the rest, and the tool can be improved later.
 
-These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain` as a step, as the rule was then. The command below asks for the `show` and for `obtain` below it.
+These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain` and `choose` as steps, as the rule was then. The command below asks for the `show`, with `obtain` and `choose` below it.
 
 ### 6.5 Running it on files
 
@@ -212,7 +212,7 @@ These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain
 
 First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 59 were not in H-form, 37 of them only for the missing `show`. The command finished 52 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
 
-When `obtain` moved below the `show` (2026-12-27), 12 of the 114 tactic proofs had to change. The command can do 10 of them, and they were written by hand to keep the statements of the steps short. On the proofs of the first use it still ends at 114 of 121.
+When `obtain` and `choose` moved below the `show` (2026-12-27), 14 of the 114 tactic proofs had to change. The command can do 12 of them, and they were written by hand to keep the statements of the steps short. On the 121 proofs of the first use it now ends at 115, against 114 before.
 
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 
@@ -550,7 +550,7 @@ The text above contains a best guess for each of these. They are for the owner t
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 7. ~~H-form or the shortest proof?~~ **Settled** on 2026-12-27: H-form (§9.1).
-8. **`choose`** (§6.2) takes witnesses out too, for a whole family at once, but it still counts as a step. Should it move below the `show` like `obtain`?
+8. ~~Does `choose` follow the rule for `obtain`?~~ **Settled** on 2026-12-27: yes, it goes below the `show` (§6.3).
 
 ---
 

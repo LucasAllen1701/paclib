@@ -22,12 +22,14 @@ variable {A X : Type*} [Group A] [MulAction A X]
 `PermGroups.relIndex_stabilizer_le`) -/
 theorem relIndex_stabilizer_le {G : Subgroup A} {Γ : Finset X} {p : X} (b : A) (h : ∀ g ∈ G, (b * g) • p ∈ Γ) :
     (stabilizer A p).relIndex G ≤ Γ.card := by
-  choose rep spec using QuotientGroup.mk_surjective (s := (stabilizer A p).subgroupOf G)
+  have injective (rep : G ⧸ (stabilizer A p).subgroupOf G → G) (spec : ∀ c, QuotientGroup.mk (rep c) = c) :
+      Function.Injective fun c => (⟨_, h _ (rep c).2⟩ : {q // q ∈ Γ}) := by
+    intro c d eq
+    rw [← spec c, ← spec d]
+    exact QuotientGroup.eq.2 (Subgroup.mem_subgroupOf.2 (inv_mul_mem_stabilizer.2
+      (MulAction.injective b (by simpa only [mul_smul] using congrArg Subtype.val eq.symm))))
   show (stabilizer A p).relIndex G ≤ Γ.card
-  refine (Nat.card_le_card_of_injective (fun c => (⟨_, h _ (rep c).2⟩ : {q // q ∈ Γ})) fun c d eq => ?_).trans
-    (Nat.card_eq_finsetCard Γ).le
-  rw [← spec c, ← spec d]
-  exact QuotientGroup.eq.2 (Subgroup.mem_subgroupOf.2 (inv_mul_mem_stabilizer.2
-    (MulAction.injective b (by simpa only [mul_smul] using congrArg Subtype.val eq.symm))))
+  choose rep spec using QuotientGroup.mk_surjective (s := (stabilizer A p).subgroupOf G)
+  exact (Nat.card_le_card_of_injective _ (injective rep spec)).trans (Nat.card_eq_finsetCard Γ).le
 
 end Paclib

@@ -1644,7 +1644,7 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
     let w := firstWord t
     let last := i + 1 == items.size
     let g? ← goalIn (a, b)
-    -- `obtain PAT := E` stays in the proof of the goal, below the `show` (the owner, 2026-12-27). The steps after it are closed
+    -- `obtain PAT := E` (and `choose`) stays in the proof of the goal, below the `show` (the owner, 2026-12-27). The steps after it are closed
     -- over what it binds (that is not in `B`), and so is the rest of the proof when it is more than one tactic
     if g?.isSome && (unpacks env.src it || (w == "obtain" && unpackOnly (ownText env.src it))) then
       let g := g?.get!
@@ -1655,7 +1655,8 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       let fresh := gi'.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc else acc.push d) #[]
       let tt := oneLineTac t
       let body := trimS (String.ofList (tt.toList.drop (firstWord tt).length))
-      let (lhs, e) := if w == "rintro" then (body, body) else if w == "rcases" then
+      let whole := w == "rintro" || w == "choose" || w == "choose!"
+      let (lhs, e) := if whole then (body, body) else if w == "rcases" then
           match body.splitOn " with " with
           | [e, p] => (trimS p, trimS e)
           | _ => ("", "")
@@ -1678,16 +1679,17 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
         pushStep ref nm stmt (introText gi.lctx delta) pf
         ref.modify fun s => { s with nHoist := s.nHoist + 1 }
         eT := appText nm gi.lctx delta sub (← get).hidden
-      else if w != "rintro" then
+      else if whole then eT ← spliceV2 ref it B sub
+      else
         let some p := if w == "rcases" then some it[1] else afterAssign? it | fail s!"`{w}` without `:=`"; return out
         eT ← spliceV2 ref p B sub
       let subNew := sub.filter fun (x, _) => !(fresh.any (·.userName.toString == x))
       let restItems := items.extract (i + 1) items.size
       let isOpen (s : Syntax) := let v := firstWord (text s); v == "intro" || v == "intros" || v == "rintro" || unpacks env.src s
-      let isStep (s : Syntax) := (contextWords.contains (firstWord (text s)) && firstWord (text s) != "obtain") ||
+      let isStep (s : Syntax) := contextWords.contains (firstWord (text s)) ||
         atHyp (ownText env.src s) || firstWord (text s) == "specialize"
       let nTac := (restItems.filter fun s => !isOpen s && !isStep s).size
-      out := out.push (if w == "rintro" then s!"rintro {pat}" else s!"obtain {pat} := {oneLine eT}", col)
+      out := out.push (if whole then eT else s!"obtain {pat} := {oneLine eT}", col)
       -- one tactic after it, or `obtain rfl`, which is a `subst`: the rest stays here
       if nTac ≤ 1 || pat == "rfl" then
         sub := subNew
@@ -1702,15 +1704,15 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B : Std.HashSet FVa
       out := out.push (s!"exact {appText nm gi'.lctx delta' subNew (← get).hidden}", col)
       return out
     -- a step inside a leaf proof: hoisted
-    if contextWords.contains w && w != "obtain" && g?.isSome then
+    if contextWords.contains w && g?.isSome then
       let g := g?.get!
       let gi ← info g
       let some (_, _, n) := env.first.get? g | fail s!"no goal after `{w}`"; return out
       let [g'] := newGoals n | fail s!"`{w}` without one goal after it"; return out
       let gi' ← info g'
       let fresh := gi'.lctx.foldl (fun acc d => if d.isImplementationDetail || gi.lctx.contains d.fvarId then acc else acc.push d) #[]
-      if w == "choose" || w == "let" || w == "set" || w == "letI" then
-        -- what the chosen or defined term uses
+      if w == "let" || w == "set" || w == "letI" then
+        -- what the defined term uses
         let seed := fresh.foldl (fun acc d => acc ++ (collectFVars {} d.type).fvarIds ++
           ((d.value?.map fun v => (collectFVars {} v).fvarIds).getD #[])) #[]
         let seed := seed.filter (gi.lctx.contains ·) ++ namedIn gi.lctx (oneLine t)

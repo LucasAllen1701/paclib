@@ -908,8 +908,8 @@ def stepProofOk (src : String) (stx : Syntax) : Bool :=
 
 /-! ## H-form, the owner's definition of 2026-12-20
 
-A proof is a list of steps (`have`, `let`, `set`, `intro`, `choose`, `replace`, and `rintro` that
-only names things), then the proof of the goal (`show T` and any tactics). An `obtain` stands in the
+A proof is a list of steps (`have`, `let`, `set`, `intro`, `replace`, and `rintro` that only names
+things), then the proof of the goal (`show T` and any tactics). An `obtain` or `choose` stands in the
 proof of the goal, with one tactic after it (the owner, 2026-12-27; SPEC §6.3). A step's own
 proof and the proof of the goal are *leaf proofs*: tactics that work on the goal, with no steps of
 their own, no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw … at h`,
@@ -920,7 +920,7 @@ per step, §13–§23 of docs/E1.md) is kept as the strict level. -/
 
 /-- Words that make a step (a hypothesis or definition added to the context). -/
 def contextWords : List String :=
-  ["have", "haveI", "have'", "obtain", "let", "letI", "set", "choose", "replace"]
+  ["have", "haveI", "have'", "let", "letI", "set", "replace"]
 
 /-- No `|` in a pattern: `obtain`, `rcases` or `rintro` only unpacks, and does not split. -/
 def unpackOnly (t : String) : Bool := !((t.splitOn "|").length > 1)
@@ -964,7 +964,7 @@ def ownText (src : String) (it : Syntax) : String := Id.run do
   return out ++ slice src pos b
 
 /-- A tactic that takes the witness out of an existential (or the parts out of a pair) and does not split:
-`obtain ⟨x, hx⟩ := h`, `rcases h with ⟨x, hx⟩`, `have ⟨x, hx⟩ := h`, `rintro ⟨x, hx⟩`. It stands below the `show`, and the steps
+`obtain ⟨x, hx⟩ := h`, `rcases h with ⟨x, hx⟩`, `have ⟨x, hx⟩ := h`, `rintro ⟨x, hx⟩`, `choose f hf using h`. It stands below the `show`, and the steps
 that need the witness are stated for every `x` with `P x` (the owner, 2026-12-27). `obtain rfl := h` is a `subst`. -/
 def unpacks (src : String) (it : Syntax) : Bool :=
   let t := trimS ((ownText src it).replace "\n" " ")
@@ -975,6 +975,7 @@ def unpacks (src : String) (it : Syntax) : Bool :=
   | "rcases" => unpackOnly t && !(rest.endsWith " with rfl")
   | "rintro" => unpackOnly t && (rest.splitOn "⟨").length > 1
   | "have" => rest.startsWith "⟨"
+  | "choose" | "choose!" => true
   | _ => false
 
 /-- `obtain PAT : T := e` states a new existence `T`, which is a step of its own. -/
@@ -995,7 +996,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
   -- what follows an `obtain` is about its witness: one tactic, the rest is a step for every such witness
   if let some k := items.findIdx? (unpacks src) then
     if ((items.toList.drop k).dropWhile opens).length > 1 then
-      return some s!"several tactics after an `obtain` (line {line items[k]!})"
+      return some s!"several tactics after `{firstWord (text items[k]!)}` (line {line items[k]!})"
   for h : i in [0:items.size] do
     let it := items[i]
     let t := text it
@@ -1004,7 +1005,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
     -- `obtain` with `|` is a split (rule 2)
     if obtainStates it then
       return some s!"`obtain` of a new existence, which is a step of its own (line {line it})"
-    if contextWords.contains w && w != "obtain" && !unpacks src it then
+    if contextWords.contains w && !unpacks src it then
       return some s!"nested step (line {line it})"
     if !last && (atHyp (ownText src it) || w == "specialize") then
       return some s!"hypothesis rewrite in a proof (line {line it})"
@@ -1014,10 +1015,10 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
       if let some r := leafWhy src fm (seqOf sq) a then return some r
   return none
 
-/-- A step at the top of a proof: `have`, `let`, `set`, `choose`, `intro`, and `rintro` that only names. -/
+/-- A step at the top of a proof: `have`, `let`, `set`, `intro`, and `rintro` that only names. -/
 def isTopStep (src : String) (it : Syntax) : Bool :=
   let w := firstWord (ownText src it)
-  !unpacks src it && w != "obtain" &&
+  !unpacks src it &&
     (contextWords.contains w || w == "intro" || w == "intros" || (w == "rintro" && unpackOnly (ownText src it)))
 
 /-- The new H-form check: steps, then a leaf proof of the goal. -/
@@ -1041,7 +1042,7 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
   if unpacks src rest[0]! || firstWord (text rest[0]!) == "obtain" then
     if let some it := rest.find? fun it => isTopStep src it && !["intro", "intros", "rintro"].contains (firstWord (text it)) ||
         firstWord (text it) == "show" then
-      return some s!"`obtain` above {if firstWord (text it) == "show" then "the `show`" else "a step"} (line {
+      return some s!"`{firstWord (text rest[0]!)}` above {if firstWord (text it) == "show" then "the `show`" else "a step"} (line {
         lineOf fm ((rangeOf rest[0]!).map (·.1) |>.getD 0)})"
   return (leafWhy src fm (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
 
