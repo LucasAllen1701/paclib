@@ -5,15 +5,12 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic
 
 /-!
-# Shared lemmas found by the antiunifier
+# Basic lemmas at the place of `Mathlib.Algebra.Group.Nat.Defs`
 
-The antiunifier (A4, `docs/A4.md`) found each of these lemmas in more than one file of Tao's
-measure theory companion, chapters 1.1 to 1.3, in the *Analysis I* repository
-(`scripts/au/a4/files.txt`). Their statements mention only Mathlib and Lean, so each sits at the
-path of the Mathlib file it can first follow (SPEC §9.1).
+## Found by the antiunifier
 
-Each is kept because `exact?` cannot prove it from Mathlib alone (the exact? rule, SPEC §9.1).
-The ones it can prove are listed with their Mathlib proofs in `docs/exact-rule.md`.
+The lemmas marked "A4" are general forms of statements that repeat in Tao's measure theory companion
+(`docs/A4.md`, `docs/exact-rule.md`).
 
 ## From the crypto-notes library
 
@@ -23,9 +20,9 @@ a9d52cd), which is dual licensed, MIT or CC0. `docs/crypto-notes.md` says how th
 
 namespace Paclib
 
-/-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem testBit_eq_false : ∀ {k k' : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (bit : ℕ), j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false :=
-  fun _ hi h => Nat.testBit_lt_two_pow (hi.trans_le (Nat.pow_le_pow_right two_pos h))
+/-- (A4: `testBit_eq_false`) -/
+theorem Nat.testBit_eq_false {n i j : ℕ} (h : n < 2 ^ i) (hij : i ≤ j) : n.testBit j = false :=
+  Nat.testBit_lt_two_pow (h.trans_le (Nat.pow_le_pow_right two_pos hij))
 
 /-- (crypto-notes: `Complexity.pow_le_pow_mul`) -/
 theorem Nat.pow_le_pow_mul {t u k : ℕ} (h : t ≤ u ^ k) (a : ℕ) : t ^ a ≤ u ^ (k * a) :=

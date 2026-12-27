@@ -7,7 +7,8 @@ new step. Each lemma removed this way is recorded below with that proof. This li
 paclib's patterns.
 
 Since 2026-12-27 a lemma that is a case of one Mathlib theorem stays out too, even if `exact?` misses it (SPEC §9.1). The
-results below are from before that, except those of [A5-library.md](A5-library.md).
+results below are from before that, except those of [A5-library.md](A5-library.md) and the
+[second pass over the A4 lemmas](#the-second-pass-over-the-a4-lemmas).
 
 ## How it is checked
 
@@ -55,9 +56,49 @@ files in `scripts/au/a4/edits` call its lemmas.
 ## What the rule leaves
 
 The rule is a floor. A lemma one short step from Mathlib passes it when `exact?` does not find that
-step: `Paclib.two_pow_pos : ∀ (n : ℕ), (0 : ℝ) < 2 ^ n` is `pow_pos two_pos n`, and it stays. Some kept
-lemmas also have a repeated hypothesis or an implication as a hypothesis, which come from how the
-antiunifier reads `have` steps. Neither is touched here.
+step, as `(0 : ℝ) < 2 ^ n` did, which is `pow_pos two_pos n`. Some of the 27 A4 lemmas also had a repeated
+hypothesis or an implication as a hypothesis, which come from how the antiunifier reads `have` steps.
+
+## The second pass over the A4 lemmas
+
+On 2026-12-27 the generalizer ran on all of paclib, and the A4 lemmas went through the sorting of SPEC §9.6, which they had not been
+through before. Of the 27, 13 are now general lemmas and 14 are out. `CaseStudies/A4/OldStatements.lean` proves the old statements
+from the new ones, and it is part of the build.
+
+**In general form.** They hold in any ordered ring, field, monoid or topological order that has what the proof uses, and hypotheses that
+followed from the others are gone.
+
+| Old lemma | Now | Module |
+|---|---|---|
+| `sub_sub_div_two_pos` | `sub_div_pos` | `Paclib.Algebra.Order.Field.Basic` |
+| `div_two_pow_add_one_nonneg` | `div_pow_nonneg` | `Paclib.Algebra.Order.Field.Basic` |
+| `mem_Ico_zero_one` | `Set.mem_Ico_of_mem_Icc_of_lt` | `Paclib.Order.Interval.Set.Defs` |
+| `two_pow_add_one_mul` | `pow_add_one_mul` | `Paclib.Algebra.Group.Basic` |
+| `two_pow_mul_nonneg` | `pow_mul_nonneg` | `Paclib.Algebra.Order.Ring.Defs` |
+| `neg_nonneg_of_neg` | `neg_nonneg_of_neg` | `Paclib.Algebra.Order.Group.Unbundled.Basic` |
+| `two_mul_floor_le_floor_two_mul` | `Nat.mul_floor_le_floor_natCast_mul` | `Paclib.Algebra.Order.Floor.Semiring` |
+| `floor_two_mul_lt_two_mul_floor_add_two`, `natCast_floor_two_mul_lt` | `Nat.floor_natCast_mul_lt_mul_floor_add` | `Paclib.Algebra.Order.Floor.Semiring` |
+| `div_two_pow_add_one_pos` | `EReal.div_pow_pos` | `Paclib.Data.EReal.Inv` |
+| `testBit_eq_false` | `Nat.testBit_eq_false` | `Paclib.Algebra.Group.Nat.Defs` |
+| `notMem_mk_sub_of_testBit_eq_false` | `Bool.not_of_eq_true_iff_of_eq_false` | `Paclib.Data.Bool.Basic` |
+| `exists_pos` | `Filter.Tendsto.exists_lt` | `Paclib.Topology.Order.Basic` |
+| `summable_const` | `summable_div_pow` | `Paclib.Analysis.SpecificLimits.Normed` |
+
+**Cases of one Mathlib theorem**, which are out.
+
+| Lemma | Theorem |
+|---|---|
+| `false_of_eq_of_le_and_lt` | `ne_of_lt` |
+| `two_zpow_pos` | `zpow_pos` |
+| `two_pow_pos`, `two_pow_add_one_pos` | `pow_pos` |
+| `floor_eq_zero` | `Nat.floor_eq_zero` |
+| `natCast_floor_two_mul_le_two_mul` | `Nat.floor_le` |
+| `two_mul_lt_two_mul_natCast_floor_add_one` | `mul_lt_mul_of_pos_left` |
+| `mem_mk_sub_of_testBit_eq_true` | `Iff.mp` |
+| `lt_top_imp_eq` | `ENNReal.coe_toNNReal` |
+| `not_add_lt` | `Nat.le_add_left` |
+| `tsum_one_div_three_pow` | `tsum_geometric_of_lt_one` |
+| `summable_one` | `summable_geometric_of_lt_one` |
 
 ## The lemmas removed, with their Mathlib proofs
 

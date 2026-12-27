@@ -165,7 +165,8 @@ run, and that file now has no rejections. The numbers above are from before the 
 All 27 lemmas of the `Lemmas` library have at least one general version. This has no bar, since the tool had been tried on
 them during development. The clearest gain is with the real numbers: 21 of the lemmas mention `ℝ`, and
 **17 of those hold with no new hypothesis for a more general type**, such as any ordered ring. For example,
-`neg_nonneg_of_neg` holds in any ring with an order that respects addition. The library has not been changed.
+`neg_nonneg_of_neg` holds in any group with an order that respects addition. Since then these lemmas have been put in general form
+([exact-rule.md](exact-rule.md)).
 
 ## The second bar: with the rules
 

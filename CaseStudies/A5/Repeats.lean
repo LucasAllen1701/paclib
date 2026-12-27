@@ -32,7 +32,6 @@ import Paclib.Analysis.Complex.ExponentialBounds
 import Paclib.Analysis.SpecialFunctions.Log.Base
 import Paclib.Analysis.SpecialFunctions.Log.Basic
 import Paclib.Analysis.SpecialFunctions.Pow.Real
-import Paclib.Basic.Real.Basic
 import Paclib.Data.Fin.Basic
 import Paclib.Data.Fin.Tuple.Basic
 import Paclib.Data.Finset.Lattice.Basic
@@ -53,7 +52,6 @@ import Paclib.Data.Nat.Factorial.Cast
 import Paclib.Data.Nat.Log
 import Paclib.Data.Nat.Size
 import Paclib.Data.Option.Basic
-import Paclib.Data.PNat.Basic
 import Paclib.Data.Rat.Cast.Order
 import Paclib.Data.ZMod.Defs
 import Paclib.GroupTheory.Perm.Fin
@@ -1012,13 +1010,6 @@ example : ∀ {α : Type u_2} (value : Option (α × List Bool)) (tail : List Bo
   intros
   exact Option.map_snd_eq_some_iff
 
-/-! ### `PNat.natCast_sub_one` -/
-
--- 312
-example : ∀ (n : ℕ+), ↑↑n - (1 : ℤ) = ↑(↑n - (1 : ℕ)) := by
-  intros
-  exact PNat.natCast_sub_one _
-
 /-! ### `Polynomial.eq_C_coeff_zero_add_X_mul_divX` -/
 
 -- 278
@@ -1428,13 +1419,6 @@ example : 0.6931471803 < Real.log 2 → 0 < Real.log 2 := by
   intros
   exact Real.log_two_pos
 
-/-! ### `two_pow_pos` -/
-
--- 63
-example : ∀ {s : ℕ}, (0 : ℝ) < (2 : ℝ) ^ s := by
-  intros
-  exact two_pow_pos _
-
 /-! ### `Fin.isLt` (Mathlib) -/
 
 -- 284
@@ -1547,6 +1531,13 @@ example : ∀ (C₀ n Δ : ℕ), (2 : ℕ) ≤ Δ → (0 : ℝ) < ↑Δ := by
 example : ∀ (K : ℕ), (2 : ℕ) ≤ K → (0 : ℝ) < ↑K := by
   intros
   exact Nat.cast_pos.2 (by omega)
+
+/-! ### `Nat.cast_pred` (Mathlib) -/
+
+-- 312
+example : ∀ (n : ℕ+), ↑↑n - (1 : ℤ) = ↑(↑n - (1 : ℕ)) := by
+  intros
+  rename_i n; exact (Nat.cast_pred n.pos).symm
 
 /-! ### `Nat.clog_mono_right` (Mathlib) -/
 
@@ -2109,6 +2100,13 @@ example : ∀ (e : ℕ), 2 ^ (2 + e) = 4 * 2 ^ e := by
 example : ∀ (A1 A2 P B : ℕ), (1 : ℝ) ≤ HAdd.hAdd (α := ℝ) ↑P ↑B → HAdd.hAdd (α := ℝ) ↑P ↑B ^ A1 ≤ HAdd.hAdd (α := ℝ) ↑P ↑B ^ max A1 A2 := by
   intros
   exact pow_le_pow_right₀ ‹_› (le_max_left _ _)
+
+/-! ### `pow_pos` (Mathlib) -/
+
+-- 63
+example : ∀ {s : ℕ}, (0 : ℝ) < (2 : ℝ) ^ s := by
+  intros
+  exact pow_pos two_pos _
 
 /-! ### `rfl` (Mathlib) -/
 

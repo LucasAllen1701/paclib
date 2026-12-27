@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Lemmas marked "crypto-notes" are adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd),
+which is dual licensed, MIT or CC0.
 -/
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic
@@ -13,6 +16,15 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Algebra.Order.Field.Basic`.
+
+## Found by the antiunifier
+
+The lemmas marked "A4" are general forms of statements that repeat in Tao's measure theory companion
+(`docs/A4.md`, `docs/exact-rule.md`).
+
+## From the crypto-notes library
+
+`docs/crypto-notes.md` says how the lemmas marked "crypto-notes" were chosen.
 -/
 
 namespace Paclib
@@ -54,5 +66,17 @@ theorem Nat.pos_and_pos_of_lt_div {K : Type*} [Field K] [LinearOrder K] [IsStric
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem mul_sq_add_sq_nonneg {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {c : K} (hc : 0 ≤ c) (x y : K) :
     0 ≤ c * (x ^ 2 + y ^ 2) := mul_nonneg hc (add_nonneg (sq_nonneg x) (sq_nonneg y))
+
+/-- (A4: `sub_sub_div_two_pos`) -/
+theorem sub_div_pos {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b c : K} (h : b < a) (hc : 0 < c) :
+    0 < (a - b) / c := div_pos (sub_pos.2 h) hc
+
+/-- (A4: `div_two_pow_add_one_nonneg`) -/
+theorem div_pow_nonneg {K : Type*} [Semifield K] [LinearOrder K] [IsStrictOrderedRing K] {a b : K} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (n : ℕ) : 0 ≤ a / b ^ n := div_nonneg ha (pow_nonneg hb n)
+
+/-- (crypto-notes: `Cryptography.one_div_natCast_le`) -/
+theorem one_div_natCast_le_one_div_natCast_right {K : Type*} [Semifield K] [LinearOrder K] [IsStrictOrderedRing K] {m n : ℕ}
+    (hm : 0 < m) (h : m ≤ n) : (1 / n : K) ≤ 1 / m := by gcongr
 
 end Paclib

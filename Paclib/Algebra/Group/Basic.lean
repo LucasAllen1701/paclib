@@ -13,6 +13,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Algebra.Group.Basic`.
+
+## Found by the antiunifier
+
+The lemmas marked "A4" are general forms of statements that repeat in Tao's measure theory companion
+(`docs/A4.md`, `docs/exact-rule.md`).
 -/
 
 namespace Paclib
@@ -31,5 +36,9 @@ theorem sub_add_sub_add {G : Type*} [AddCommGroup G] (s a b i : G) : s - (a + b 
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem neg_sub_add {G : Type*} [AddCommGroup G] (s i b : G) : -s - i + b = b - s - i := by abel
+
+/-- (A4: `two_pow_add_one_mul`) -/
+theorem pow_add_one_mul {M : Type*} [Monoid M] (a b : M) (n : ℕ) : a ^ (n + 1) * b = a * (a ^ n * b) := by
+  rw [pow_succ', mul_assoc]
 
 end Paclib

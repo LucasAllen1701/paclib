@@ -4,7 +4,6 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
 -/
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
@@ -24,8 +23,8 @@ namespace Paclib
 open Finset
 
 /-- Weierstrass's product inequality. (crypto-notes: `Real.one_sub_sum_le_prod_one_sub`) -/
-theorem one_sub_sum_le_prod_one_sub {ι : Type*} {f : ι → ℝ} (s : Finset ι) (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) :
-    1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
+theorem one_sub_sum_le_prod_one_sub {ι R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R] {f : ι → R} (s : Finset ι)
+    (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
   have cons_le (a : ι) (s : Finset ι) (ha : a ∉ s) (ih : 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)) (h0 : 0 ≤ f a) (h1 : f a ≤ 1)
       (hs : 0 ≤ ∑ i ∈ s, f i) : 1 - ∑ i ∈ cons a s ha, f i ≤ ∏ i ∈ cons a s ha, (1 - f i) := by
     rw [sum_cons, prod_cons]

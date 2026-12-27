@@ -9,7 +9,7 @@ paclib took from it, how it was chosen, and what is left. It covers definitions 
 | Built | `shared`: 992 of 992 files, no errors, about 15 minutes on the test machine. `common`: 234 of 234 |
 | Not built | `block-ciphers`, which also needs note 000018 |
 | Read by the scripts | `shared`: 16,087 declarations, of which 13,379 theorems and 2,708 definitions and types |
-| In paclib now | five general definitions with their links (§1, §3), and 124 lemmas in 57 modules |
+| In paclib now | five general definitions with their links (§1, §3), and 122 lemmas in 59 modules |
 
 `common` is an older working copy of parts of `shared`, so nothing was taken from it.
 
@@ -47,11 +47,11 @@ that at least two *other* files of the library use. That cut is ours: 391 are us
 | Chosen | 135 |
 | The same statement as another one (`invSqrtTwo_mul_self`) | 1 |
 | Proved by `exact?` from Mathlib alone, so not in paclib (SPEC §9.1) | 11 |
-| A case of one Mathlib theorem that `exact?` missed (SPEC §9.1) | 3 |
+| A case of one Mathlib theorem that `exact?` missed (SPEC §9.1) | 5 |
 | Left for later | 2 |
-| **In paclib** | **118** |
+| **In paclib** | **116** |
 
-Six more came with them because a proof uses them, which makes 124: `YoungDiagram.succ_mul_succ_le_card`,
+Six more came with them because a proof uses them, which makes 122: `YoungDiagram.succ_mul_succ_le_card`,
 `Matrix.IsHermitian.cfc_mul_eq_mul_cfc` and `Matrix.IsHermitian.cfc_mul_self` from the library, and three new ones,
 `Matrix.continuousOn_spectrum`, `Matrix.IsHermitian.exists_polynomial_cfc` and `Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal`.
 `exact?` proves none of the six.
@@ -62,12 +62,16 @@ module; for a few lemmas we chose between two modules neither of which imports t
 **Proofs.** The library is on Lean 4.34.1, so everything was ported to 4.36.0. Where a shorter proof from Mathlib was found it
 replaces the original. The search was by hand plus a run of nine standard tactics on every statement, so "shortest" means the shortest found.
 On 2026-12-27 the proofs were put into H-form (SPEC §9.1), which made some of them longer.
-All 124 use only Lean's three standard axioms.
+All 122 use only Lean's three standard axioms.
 
 **Statements that changed.**
 
 * `Matrix.cfc_sub`, `cfc_mul` and `cfc_const_mul` no longer assume that the matrix is Hermitian.
 * `MeasureTheory.integral_comp_affine` no longer assumes that the function is measurable or that `a ≠ 0`.
+* On 2026-12-27 the generalizer found that eight of them hold beyond `ℝ`, `ℂ` and `Bool`, with no new hypothesis. They are now stated that way:
+  `two_le_natCast_card`, `one_div_natCast_le_one_div_natCast_right`, `Fintype.sum_univ_sq_sub`, `one_sub_sum_le_prod_one_sub`,
+  `Matrix.conjTranspose_submatrix_mul_submatrix`, `sum_sumElim`, and `sq_div_two_mul_div_four` and `two_mul_sq_mul_div_mul`, which were in the
+  namespace `Real`. `CaseStudies/A4/OldStatements.lean` proves the old statements from them.
 * Types in `Type` are now in `Type*`, except in `Dioph.diophFn_const`.
 * Lemmas in the library's own namespaces (`Complexity`, `PermGroups`, `Cryptography`, `Law`, `Shared.Quantum`) moved to the
   namespace of what they are about. `sum_oneQubit` is now `sum_funUnique`.
@@ -88,10 +92,12 @@ All 124 use only Lean's three standard axioms.
 | `YoungDiagram.card_le_card` | `Finset.card_le_card h` |
 | `YoungDiagram.le_def` | `IsConcreteLE.le_iff` |
 
-**Cases of one Mathlib theorem.** `exact?` missed these three. They were in paclib until 2026-12-27.
+**Cases of one Mathlib theorem.** `exact?` missed these five. They were in paclib until 2026-12-27.
 
 | Lemma | Proof |
 |---|---|
+| `Finsupp.sum_id` | `Finsupp.sum_fintype` |
+| `IsStarProjection.mul_self` | `IsStarProjection.isIdempotentElem` |
 | `Matrix.isHermitian_cfc` | `IsSelfAdjoint.cfc` |
 | `YoungDiagram.ext_mem` | `SetLike.ext h` |
 | `YoungDiagram.mem_of_le` | `μ.isLowerSet h hc` |

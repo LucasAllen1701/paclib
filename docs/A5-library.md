@@ -7,9 +7,9 @@ prove 341 of them ([A5-lemmas.md](A5-lemmas.md)). This page says where each one 
 
 | | Statements |
 |---|---|
-| Cases of a lemma that is new in paclib (156 lemmas, in 56 modules) | 205 |
-| Cases of a lemma that paclib already had (`Real.log_two_pos`, `two_pow_pos`) | 3 |
-| Cases of a Mathlib theorem (56 theorems) | 115 |
+| Cases of a lemma that is new in paclib (155 lemmas, in 55 modules) | 204 |
+| Cases of a lemma that paclib already had (`Real.log_two_pos`) | 2 |
+| Cases of a Mathlib theorem (58 theorems) | 117 |
 | Left out | 18 |
 | **All** | **341** |
 
@@ -29,14 +29,14 @@ each statement was first put in general form, by these steps:
 * an equation such as `E = 2 ^ (δ / 2 * n)` is substituted;
 * for natural numbers, `1 ≤ n` is written `0 < n`, and `m + 1 ≤ n` is written `m < n`, as in Mathlib.
 
-29 of the 156 lemmas cover two or more of the statements, 78 in all.
+29 of the 155 lemmas cover two or more of the statements, 78 in all.
 
 **The exact? rule on the general form.** If the general form is a theorem of Mathlib, the statement is a case of a pattern that Mathlib has, and it is
 not in paclib. That is the third row of the table. The project owner settled this on 2026-12-27, and it is now part of the rule
-(SPEC §9.1). `Repeats.lean` proves the 115 statements from those theorems.
+(SPEC §9.1). `Repeats.lean` proves the 117 statements from those theorems.
 
 `exact?` was also run on the general lemmas ([a5-library.json](../scripts/exact/a5-library.json)). It proved two, and those are not in
-paclib: `p a` from `a ∈ s.filter p`, and `1 ≤ a * r` from `1 / a ≤ r`. Seven of the other 156 timed out, which counts as not proved.
+paclib: `p a` from `a ∈ s.filter p`, and `1 ≤ a * r` from `1 / a ≤ r`. Seven of the others timed out, which counts as not proved.
 
 **Places.** Each lemma is at the path of the last Mathlib module that its statement or its proof needs, found with `scripts/corpora/Home.lean`. Where two
 modules fit and neither imports the other, we chose. When a proof uses another new lemma, its file imports that lemma's file.
@@ -47,6 +47,9 @@ use only Lean's three standard axioms.
 **Left out.** Twelve statements have constants or hypotheses that only make sense inside one proof, such as
 `40 * (n + 1) ^ 4 ≤ n ^ 700 + 700`. Six are arithmetic with fixed numbers, such as `3 / 2 = 1 + 1 / 2`. They are the last table. This was our
 choice, and SPEC §2 asks for no selection by quality, so say if any of them should go in.
+
+**Changed since** (2026-12-27). `PNat.natCast_sub_one` and `two_pow_pos` turned out to be cases of `Nat.cast_pred` and `pow_pos`, so they are
+out, and the table counts their statements under Mathlib. `List.sum_map_le_mul_sum_map` now holds in any ordered semiring.
 
 ## How to run it again
 
@@ -186,7 +189,6 @@ in Anthropic's projects, and theorems only in OpenAI's.
 | `Nat.two_pow_size_le_two_mul` | `Paclib.Data.Nat.Size` | 122 | 2 |
 | `Nat.two_pow_size_sub_one_le` | `Paclib.Data.Nat.Size` | 121 | 2 |
 | `Option.map_snd_eq_some_iff` | `Paclib.Data.Option.Basic` | 233 | 2 |
-| `PNat.natCast_sub_one` | `Paclib.Data.PNat.Basic` | 312 | 2 |
 | `Polynomial.eq_C_coeff_zero_add_X_mul_divX` | `Paclib.Algebra.Polynomial.Inductions` | 278 | 2 |
 | `Rat.le_of_ratCast_lt_min_ratCast` | `Paclib.Data.Rat.Cast.Order` | 168 | 2 |
 | `Rat.natCast_natAbs_num_div_natCast_den` | `Paclib.Data.Rat.Cast.Order` | 244 | 2 |
@@ -229,7 +231,6 @@ in Anthropic's projects, and theorems only in OpenAI's.
 | Lemma | Module | Statements | Occurrences |
 |---|---|---|---|
 | `Real.log_two_pos` | `Paclib.Analysis.SpecialFunctions.Log.Basic` | 8, 208 | 8 |
-| `two_pow_pos` | `Paclib.Basic.Real.Basic` | 63 | 3 |
 
 ## Cases of a Mathlib theorem
 
@@ -265,11 +266,13 @@ in Anthropic's projects, and theorems only in OpenAI's.
 | `Rat.cast_pos` | 62 | 3 | `∀ (q : ℚ), (0 : ℝ) < ↑q → (0 : ℚ) < q` |
 | `div_le_one_of_le₀` | 66 | 3 | `∀ (a b : ℕ), (0 : ℕ) < b → a ≤ b → ↑a / ↑b ≤ (1 : ℝ)` |
 | `pow_le_pow_right₀` | 60 | 3 | `∀ (A1 A2 P B : ℕ), (1 : ℝ) ≤ HAdd.hAdd (α := ℝ) ↑P ↑B → HAdd.hAdd (α := ℝ) ↑P ↑B ^ A1 ≤ HAdd.hAdd (α := ℝ) ↑P ↑B ^ max A1 A2` |
+| `pow_pos` | 63 | 3 | `∀ {s : ℕ}, (0 : ℝ) < (2 : ℝ) ^ s` |
 | `Fin.isLt` | 284 | 2 | `∀ {Inp : Type} {D D' : ℕ} (hD : D ≤ D') (fn : ℕ → Inp → Fin D), let cast : Fin D → Fin D' := fun a => ⟨↑a, lt_of_lt_of_le a.isLt hD⟩; ∀ (j : ℕ) (x : Inp), ↑(cast (fn j x)) < D` |
 | `Int.natAbs_of_nonneg` | 337 | 2 | `∀ (z w : ℤ), ¬w < 0 → ↑w.natAbs = w` |
 | `Int.ofNat_natAbs_of_nonpos` | 338 | 2 | `∀ (z w : ℤ), w < 0 → ↑w.natAbs = -w` |
 | `List.eq_of_mem_singleton` | 291 | 2 | `∀ {e : ℕ}, ∀ x ∈ [e], x = e` |
 | `List.length_product` | 240 | 2 | `∀ {A : Type u_6} {B : Type u_7} (xs : List A) (ys : List B), (xs.product ys).length = xs.length * ys.length` |
+| `Nat.cast_pred` | 312 | 2 | `∀ (n : ℕ+), ↑↑n - (1 : ℤ) = ↑(↑n - (1 : ℕ))` |
 | `Nat.clog_mono_right` | 145 | 2 | `∀ {Δ : ℕ}, 2 ≤ Δ → Nat.clog 2 (2 ^ 2) ≤ Nat.clog 2 (2 * Δ)` |
 | `Nat.le_pow_clog` | 140 | 2 | `∀ (n : ℕ), n ≤ 2 ^ Nat.clog 2 n` |
 | `Nat.lt_sub_iff_add_lt` | 274 | 2 | `∀ {h p n j : ℕ}, p ≤ j → j + 2 ≤ p + n → p + n ≤ h → j < h - 1` |

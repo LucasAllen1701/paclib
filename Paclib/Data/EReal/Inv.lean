@@ -4,23 +4,20 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 import Mathlib.Tactic
 
 /-!
-# Shared lemmas found by the antiunifier
+# Basic lemmas at the place of `Mathlib.Data.EReal.Inv`
 
-The antiunifier (A4, `docs/A4.md`) found each of these lemmas in more than one file of Tao's
-measure theory companion, chapters 1.1 to 1.3, in the *Analysis I* repository
-(`scripts/au/a4/files.txt`). Their statements mention only Mathlib and Lean, so each sits at the
-path of the Mathlib file it can first follow (SPEC §9.1).
+## Found by the antiunifier
 
-Each is kept because `exact?` cannot prove it from Mathlib alone (the exact? rule, SPEC §9.1).
-The ones it can prove are listed with their Mathlib proofs in `docs/exact-rule.md`.
+The lemmas marked "A4" are general forms of statements that repeat in Tao's measure theory companion
+(`docs/A4.md`, `docs/exact-rule.md`).
 -/
 
 namespace Paclib
 
-open IsClosed in
-/-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem div_two_pow_add_one_pos : ∀ (ε' : ℝ), OfNat.ofNat 0 < ε' → ∀ (n : ℕ), OfNat.ofNat 0 < ε'.toEReal / OfNat.ofNat 2 ^ (n + OfNat.ofNat 1) :=
-  fun _ h n => EReal.div_pos (EReal.coe_pos.2 h) (EReal.coe_pow 2 (n + 1) ▸ EReal.coe_pos.2 (by positivity))
-    (EReal.coe_pow 2 (n + 1) ▸ EReal.coe_ne_top _)
+/-- (A4: `div_two_pow_add_one_pos`) -/
+theorem EReal.div_pow_pos {a b : EReal} (ha : 0 < a) (hb : 0 < b) (hb' : b ≠ ⊤) (n : ℕ) : 0 < a / b ^ n := by
+  lift b to ℝ using ⟨hb', (EReal.bot_lt_zero.trans hb).ne'⟩
+  rw [← EReal.coe_pow]
+  exact EReal.div_pos ha (EReal.coe_pos.2 (pow_pos (EReal.coe_pos.1 hb) n)) (EReal.coe_ne_top _)
 
 end Paclib

@@ -28,9 +28,9 @@ theorem List.length_flatMap_le_length_mul {α β : Type*} {l : List α} {f : α 
   List.length_flatMap.trans_le (List.sum_map_le_length_mul h)
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem List.sum_map_le_mul_sum_map {ι : Type*} {f g : ι → ℕ} {k : ℕ} {l : List ι} (h : ∀ i ∈ l, f i ≤ k * g i) :
-    (l.map f).sum ≤ k * (l.map g).sum :=
-  (List.sum_le_sum h).trans_eq (List.sum_map_mul_left l g k)
+theorem List.sum_map_le_mul_sum_map {ι R : Type*} [Semiring R] [PartialOrder R] [IsOrderedAddMonoid R] {f g : ι → R} {a : R}
+    {l : List ι} (h : ∀ i ∈ l, f i ≤ a * g i) : (l.map f).sum ≤ a * (l.map g).sum :=
+  (List.sum_le_sum h).trans_eq (List.sum_map_mul_left l g a)
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem List.sum_map_le_sum {α M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]

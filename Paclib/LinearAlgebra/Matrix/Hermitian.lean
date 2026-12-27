@@ -24,9 +24,6 @@ variable [Fintype n]
 /-- (crypto-notes: `IsStarProjection.isHermitian`) -/
 theorem IsStarProjection.isHermitian {P : Matrix n n 𝕜} (hP : IsStarProjection P) : P.IsHermitian := hP.isSelfAdjoint
 
-/-- (crypto-notes: `IsStarProjection.mul_self`) -/
-theorem IsStarProjection.mul_self {P : Matrix n n 𝕜} (hP : IsStarProjection P) : P * P = P := hP.isIdempotentElem
-
 /-- (crypto-notes: `Matrix.IsHermitian.star_mulVec_dotProduct`) -/
 theorem Matrix.IsHermitian.star_mulVec_dotProduct (hA : A.IsHermitian) (u v : n → 𝕜) :
     star (A *ᵥ u) ⬝ᵥ v = star u ⬝ᵥ A *ᵥ v := by

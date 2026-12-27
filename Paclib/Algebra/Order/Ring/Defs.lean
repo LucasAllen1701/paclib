@@ -13,6 +13,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Algebra.Order.Ring.Defs`.
+
+## Found by the antiunifier
+
+The lemmas marked "A4" are general forms of statements that repeat in Tao's measure theory companion
+(`docs/A4.md`, `docs/exact-rule.md`).
 -/
 
 namespace Paclib
@@ -24,5 +29,9 @@ theorem mul_pow_pos {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRin
 /-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
 theorem pow_pos_of_pos_of_le {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a x : R} (ha : 0 < a)
     (h : a ≤ x) (n : ℕ) : 0 < x ^ n := pow_pos (ha.trans_le h) n
+
+/-- (A4: `two_pow_mul_nonneg`) -/
+theorem pow_mul_nonneg {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R] {a b : R} (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
+    0 ≤ a ^ n * b := mul_nonneg (pow_nonneg ha n) hb
 
 end Paclib
