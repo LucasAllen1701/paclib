@@ -683,6 +683,34 @@ unsafe def genMain (args : List String) : IO UInt32 := do
   Gen.runBatch (roots ++ mods) mods outF limit heartbeats
   return 0
 
+/-- Search a built library for definitions that are cases of one (docs/generalize.md). -/
+unsafe def commonMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut prefixes : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut twins : Std.HashMap Name Name := {}
+  let mut jobs := 4
+  let mut maxShape := 40
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--jobs" :: k :: tl => jobs := k.toNat?.getD jobs; rest := tl
+    | "--max-shape" :: k :: tl => maxShape := k.toNat?.getD maxShape; rest := tl
+    | "--twins" :: f :: tl =>
+      for l in ← IO.FS.lines f do
+        if let [a, b] := l.splitOn " " then twins := twins.insert (modName a) (modName b)
+      rest := tl
+    | m :: tl => prefixes := prefixes.push (modName m); rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib common --out FILE [--twins FILE] [--jobs J] [--max-shape N] --root MODULE... MODULE_PREFIX..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Gen.runCommon roots prefixes outF twins jobs maxShape
+  return 0
+
 /-- A5: theorem statements read from a build (`Paclib.AU.runStmts`). -/
 unsafe def stmtsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -718,6 +746,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest
   | "gen" :: rest => genMain rest
+  | "common" :: rest => commonMain rest
   | "stmts" :: rest => stmtsMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest

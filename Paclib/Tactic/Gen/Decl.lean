@@ -119,9 +119,10 @@ def useLinks (links : NameMap Link) (e : Expr) : MetaM Expr := do
     let some l := links.find? n | return .continue
     return .visit ((l.term.instantiateLevelParams l.levelParams us).beta e.getAppArgs))
 
-/-- The generalized declarations that are about one of the constants `heads`. -/
-def relevantLinks (heads : Array Name) (skip : Name) : MetaM (NameMap Link) := do
+/-- The generalized declarations that are about one of the constants `heads`, or all of them. -/
+def relevantLinks (heads : Array Name) (skip : Name) (every : Bool := false) : MetaM (NameMap Link) := do
   let all := linkExt.getState (← getEnv)
+  if every then return all.erase skip
   return all.foldl (init := {}) fun m n l =>
     if n != skip && l.term.getUsedConstants.any heads.contains then m.insert n l else m
 
@@ -344,7 +345,7 @@ partial def generalizeWith (n newName : Name) (targets : Array Target) (cfg : Co
   let ci ← getConstInfo n
   let some value := ci.value? (allowOpaque := true) | throwError "{n} has no proof or value to start from"
   let isThm ← isProp ci.type
-  let links ← relevantLinks (← headsOf ci targets exact) n
+  let links ← relevantLinks (← headsOf ci targets exact) n cfg.inline
   forallTelescope ci.type fun params body => do
     let val ← instantiateMVars (value.beta params)
     let bodyL ← useLinks links body
@@ -355,7 +356,7 @@ partial def generalizeWith (n newName : Name) (targets : Array Target) (cfg : Co
       if es.isEmpty then
         throwError "no occurrence of{indentExpr t.pattern.expr}\nin {n} that uses only its parameters"
       ts := ts ++ es.map (·, t.name?)
-    if ts.isEmpty then throwError "nothing to generalize over"
+    if ts.isEmpty && !cfg.inline then throwError "nothing to generalize over"
     let rec go (i : Nat) (todo : Array (Expr × Option Name)) (acc : Array Item) (bundled : Bool) : GenM Result := do
       -- each target is added once the parameters it uses are there
       let mut later := #[]
@@ -414,7 +415,7 @@ def generalizeDecl (n newName : Name) (targets : Array Target) (cfg : Config := 
   -- the type among the targets, if there is one
   let ci ← getConstInfo n
   let some value := ci.value? (allowOpaque := true) | throwError "{n} has no proof or value to start from"
-  let links ← relevantLinks (← headsOf ci targets exact) n
+  let links ← relevantLinks (← headsOf ci targets exact) n cfg.inline
   let (top, withOps) ← forallTelescope ci.type fun params body => do
     let val := value.beta params
     let mut ts := (← exact params).map (·.1)

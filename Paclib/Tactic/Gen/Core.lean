@@ -76,6 +76,9 @@ structure Config where
   ops : Bool := false
   /-- heartbeats (in thousands) for one definitional equality check -/
   checkHeartbeats : Nat := 20000
+  /-- Go into the proof of a lemma about a definition that has a general version, instead of asking for the
+  lemma. -/
+  inline : Bool := false
 
 /-- A declaration that has been generalized: `term` is the old one written with the general one,
 over the universe parameters `levelParams`. -/
@@ -495,6 +498,12 @@ partial def conv (e : Expr) : GenM Expr := do
       else withEntries <| withLetDecl n t' v' (nondep := nd) fun x' => withMap x x' do
         mkLetFVars #[x'] (← conv (b.instantiate1 x)) (usedLetOnly := false) (generalizeNondepLet := false)
   | .proj s i b =>
+    -- a structure that has a general version: go on with the function for the field
+    if let some f := (getStructureFields (← getEnv) s)[i]? then
+      if let some p := getProjFnForField? (← getEnv) s f then
+        if (← read).links.contains p then
+          let t ← whnf (← inferType b)
+          return ← conv (mkApp (mkAppN (.const p t.getAppFn.constLevels!) t.getAppArgs) b)
     let b' ← conv b
     let t ← whnfT (← inferT b')
     unless t.getAppFn.isConstOf s do mismatch m!"a field of {s}"
@@ -596,7 +605,11 @@ partial def convApp (e : Expr) : GenM Expr := do
             if let some v ← matchPrefix p then return ← convArgs v (args.extract k args.size) false
     if let some l := (← read).links.find? n then
       return ← conv ((l.term.instantiateLevelParams l.levelParams us).beta args)
-    if isAuxTheorem env n then
+    let ctx ← read
+    let inline := ctx.cfg.inline && match env.find? n with
+      | some (.thmInfo v) => constMentions v.type ctx.links.contains
+      | _ => false
+    if inline || isAuxTheorem env n then
       let ci ← getConstInfo n
       return ← conv ((ci.instantiateValueLevelParams! us (allowOpaque := true)).beta args)
     -- a constant about an entry
