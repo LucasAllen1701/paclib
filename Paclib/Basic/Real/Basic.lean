@@ -13,6 +13,11 @@ path of the Mathlib file it can first follow (SPEC §9.1).
 
 Each is kept because `exact?` cannot prove it from Mathlib alone (the exact? rule, SPEC §9.1).
 The ones it can prove are listed with their Mathlib proofs in `docs/exact-rule.md`.
+
+## From the crypto-notes library
+
+The lemmas marked "crypto-notes" are adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit
+a9d52cd), which is dual licensed, MIT or CC0. `docs/crypto-notes.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -75,5 +80,48 @@ open EReal in
 theorem neg_nonneg_of_neg : ∀ c < (0 : ℝ), (0 : ℝ) ≤ -c := by
   intro c hc
   exact neg_nonneg.mpr (le_of_lt hc)
+
+section
+
+open Finset
+
+/-- (crypto-notes: `two_le_cast_card`) -/
+theorem two_le_cast_card (K : Type*) [Field K] [Fintype K] : (2 : ℝ) ≤ Fintype.card K := by
+  exact_mod_cast Fintype.one_lt_card (α := K)
+
+end
+
+section
+
+open _root_.Real Filter
+
+/-- (crypto-notes: `Cryptography.one_div_natCast_le`) -/
+theorem one_div_natCast_le {S T : ℕ} (hS : 0 < S) (h : S ≤ T) : (1 / T : ℝ) ≤ 1 / S := by gcongr
+
+end
+
+section
+
+open Finset
+
+/-- (crypto-notes: `Fintype.sum_sq_sub_const`) -/
+theorem Fintype.sum_sq_sub_const {V : Type*} [Fintype V] (x : V → ℝ) (m : ℝ) :
+    ∑ v, (x v - m) ^ 2 = ∑ v, x v ^ 2 - 2 * (∑ v, x v) * m + Fintype.card V * m ^ 2 := by
+  simp [sub_sq, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum]
+
+end
+
+section
+
+open _root_.Real Filter
+
+/-- (crypto-notes: `Law.hoeffding_exponent`) -/
+theorem Real.hoeffding_exponent (t c : ℝ) : t ^ 2 / (2 * (c / 4)) = 2 * t ^ 2 / c := by ring
+
+/-- (crypto-notes: `Law.hoeffding_exponent_mul`) -/
+theorem Real.hoeffding_exponent_mul (n ε c : ℝ) : 2 * (n * ε) ^ 2 / (n * c) = 2 * n * ε ^ 2 / c := by
+  field_simp
+
+end
 
 end Paclib
