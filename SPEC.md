@@ -421,6 +421,8 @@ The rules of §9.2 apply: the general form is added next to the original, the or
 
 **First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. That one was written by hand. Anthropic's proof also defines a circuit twice, once in the statement and once in the proof, and the tool finds the common definition of those two by itself. It finds none that covers OpenAI's too, because that is written in another way. Details and limits are in [docs/generalize.md](docs/generalize.md).
 
+**Second use: the crypto-notes library** (2026-12-27). Four general definitions cover 24 of its definitions and four of Mathlib's: `IsDerivationOf` (refutations and proofs), `ReducibleBy` (reductions and decidable problems), `HasCostLE` (computed at cost at most `s`) and `ExpandsOn` (expansion). What went in, what did not and why is in [docs/crypto-notes.md](docs/crypto-notes.md) §3.
+
 ### 9.5 Versions
 
 paclib uses semantic versioning. Removing or changing a published declaration is a major version, and adding one is a minor version. Each release pins a Lean version and a Mathlib commit, so people who build on paclib don't see definitions shift.

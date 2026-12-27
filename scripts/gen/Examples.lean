@@ -82,6 +82,18 @@ generalize_decl PullsBack := Continuous, Measurable
 example {X Y : Type*} (o : Set Y → Prop) (o' : Set X → Prop) (f : X → Y) :
     PullsBack Y o X o' f = ∀ s, o s → o' (f ⁻¹' s) := rfl
 
+-- a type written with an abbreviation, and rules with parameters of their own (as in the refutations of
+-- `Paclib.IsDerivationOf`)
+abbrev Words (α : Type) := List (List α)
+def Extends {α : Type} (_ : Words α) (u v : List α) : Prop := u <+: v
+def Exceeds (k m n : ℕ) : Prop := m + k ≤ n
+def WordChain {α : Type} (Φ l : Words α) : Prop := l.Pairwise (Extends Φ) ∧ [] ∈ l
+def NumberChain (k : ℕ) (l : List ℕ) : Prop := l.Pairwise (Exceeds k) ∧ k ∈ l
+
+generalize_decl (keep) ChainOf := WordChain, NumberChain
+
+example {A : Type} (R : A → A → Prop) (l : List A) (a : A) : ChainOf A R l a = (l.Pairwise R ∧ a ∈ l) := rfl
+
 /-! ## The rules of SPEC §9.4 -/
 
 /-- error: not kept: no useful lemma was found that holds for all of them. -/

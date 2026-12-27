@@ -76,9 +76,13 @@ srcDir = ".lake/corpora/compfiles"
 name = "Definitions"
 roots = [
   "Paclib.Algebra.Order.Floor.Div",
+  "Paclib.Combinatorics.Expansion",
   "Paclib.Computability.Circuit.Basic",
   "Paclib.Computability.Circuit.Derivation",
+  "Paclib.Computability.Cost",
+  "Paclib.Computability.Reduce",
   "Paclib.Logic.Derivation.Basic",
+  "Paclib.Logic.Derivation.Refutation",
   "Paclib.Probability.Martingale.Basic",
 ]
 

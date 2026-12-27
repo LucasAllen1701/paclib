@@ -9,7 +9,7 @@ paclib took from it, how it was chosen, and what is left. It covers definitions 
 | Built | `shared`: 992 of 992 files, no errors, about 15 minutes on the test machine. `common`: 234 of 234 |
 | Not built | `block-ciphers`, which also needs note 000018 |
 | Read by the scripts | `shared`: 16,087 declarations, of which 13,379 theorems and 2,708 definitions and types |
-| In paclib now | one definition with its links, and 127 lemmas in 57 modules |
+| In paclib now | five general definitions with their links (§1, §3), and 127 lemmas in 57 modules |
 
 `common` is an older working copy of parts of `shared`, so nothing was taken from it.
 
@@ -94,36 +94,58 @@ elaborate (`FiniteField.exists_extension` and `Matrix.sum_eigenvalues_mul_conjTr
 **Left for later**, because each rests on a longer development: `Equiv.Perm.exists_monoidHom_of_coxeter` (the Coxeter presentation of the
 symmetric group) and `MvPolynomial.footprint_bound`.
 
-## 3. Definitions that look like cases of one
+## 3. Definitions that are cases of one
 
 `Skeletons.lean` replaces the constants of a definition by variables and groups the definitions that become equal. On `shared` it compared 2,221
 of the 2,533 definitions and types it read (the other 312 use pattern matching or recursion) and found 100 groups. Small groups are mostly
-accidents, such as two definitions that both apply a function to a pair. Reading them leaves these families, which are material for the
-generalization tool. None of them has been generalized here.
+accidents, such as two definitions that both apply a function to a pair. Reading them left the 18 families below. On
+2026-12-27 each was checked against the rules of SPEC §9.4: a general definition has to cover two or more definitions, and at least one useful lemma
+has to be provable once for all of them.
 
-| Definitions | What differs |
+**Now in paclib.** Four general definitions, which cover 24 of the library's definitions and four of Mathlib's.
+
+| General definition | Covers | Proved once |
+|---|---|---|
+| `IsDerivationOf R l a`: `l` is a derivation that contains `a` (`Paclib/Logic/Derivation/Refutation.lean`) | the refutations of resolution, parity resolution, cutting planes (two versions), Lovász–Schrijver (two versions), polynomial calculus and Frege systems, and Frege proofs | soundness, more rules, translation, simulation of one system by another |
+| `ReducibleBy C p q`: a function of the kind `C` reduces `p` to `q` (`Paclib/Computability/Reduce.lean`) | `KarpReduces`, `ManyOneReduces`; `PolyDecidable`, `IsDecidable`, `PDec`, `CDec`, `SpaceDec`; Mathlib's `ManyOneReducible`, `OneOneReducible`, `ComputablePred`, `PrimrecPred` | composition, complements, more functions |
+| `HasCostLE cost Computes f s`: some object of cost at most `s` computes `f` (`Paclib/Computability/Cost.lean`) | `HasDecisionTree`, `MapInSize`, `InWires`, `IsProductOf` | larger costs, simulation, a least cost exists |
+| `ExpandsOn T size count r c`: every small `S ∈ T` has a count of at least `c * size S` (`Paclib/Combinatorics/Expansion.lean`) | `Bipartite.IsExpander`, `IsBoundaryExpander`; `CNF.Expands`, `BoundaryExpands` | smaller sets and factors, counting more |
+
+Decidable problems and reductions were two families. They are one definition, because to decide `p` is to reduce it to `fun b => b = true`.
+
+`exact?` proves none of the lemmas from Mathlib and a copy of the definitions. The links are in two files:
+
+* `CaseStudies/CryptoNotes/Families.lean` is part of the build. It has ten of the 24, with copies of the originals in
+  `OriginalFamilies.lean`, and applies the shared lemmas: soundness of parity resolution, and "a boundary expander is an expander" for both kinds.
+* `scripts/corpora/CryptoLinks.lean` has all 24, for the library itself.
+
+**What the tool did and what was done by hand.** `generalize_decl` wrote a common form for the refutations (after a fix, see
+[generalize.md](generalize.md)), for the two reductions, for decision trees with products of gates, and for each pair of
+expanders. It found a shared lemma by itself for the reductions (`KarpReduces.compl`) and for the CNF expanders
+(`CNF.Expands.mono`). The other shared lemmas, the step from reductions to decidable problems, and the one definition for both pairs
+of expanders are by hand.
+
+**Not in paclib.**
+
+| Definitions | Why not |
 |---|---|
-| `Refutation` of resolution, parity resolution, cutting planes (two versions) and Lovász–Schrijver (two versions) | the inference rule and the contradiction |
-| `Complexity.P`, `PSPACE`, `PPoly` | `DTIME`, `DSPACE`, `SIZE` |
-| `E`, `NE`; `EXP`, `NEXP` | `DTIME`, `NTIME`. With the growth rate as a variable too, these four and the three above are one definition |
-| `BPP`, `RP`, `MA`, `AM` | the class of promise problems |
-| `PolyDecidable`, `IsDecidable`; `PDec`, `CDec`, `SpaceDec` | which functions count as computable |
-| `KarpReduces`, `ManyOneReduces` | the same |
-| `PromiseProblem.NPHard`, `RandomlyNPHard` | the kind of reduction |
-| `Shared.Quantum.IsProductOf`, `Complexity.HasDecisionTree` | the kind of object, its size and its value: "some object of size at most `s` computes `f`" |
-| `Cryptography.Efficient`, `PPT`, `Shared.Quantum.QPT` | `PolyTime`, `Samplable`, `QSamplable` |
-| `EncryptionExists`, `CCAEncryptionExists` | the notions of correctness and security |
-| `DecisionLPN`, `SearchLPN` | the hardness notion |
-| `IsEfficient` of `Obfuscator` and `ProgramObfuscator`, and of `Puncturable` and `MultiPuncturable` | the operations |
-| `Bipartite.IsExpander`, `IsBoundaryExpander`; `CNF.Expands`, `BoundaryExpands` | neighbors or unique neighbors |
-| `SimpleGraph.IsMatching`, `IsPerfectMatching` | the property of the subgraph |
-| `HasClique`, `HasIndependent` | `true`, `false` |
-| `KLAtMost`, `ChiSqAtMost` | the divergence |
-| `ParityResolution.Infers`, `CuttingPlanes.SemanticInfers` | the kind of line and when it holds |
-| `Complexity.PAdd`, `PMul` | `0` and `+`, `1` and `*`: the `to_additive` pattern |
+| `P`, `PSPACE`, `PPoly`; `E`, `NE`; `EXP`, `NEXP` | the common form is a union, `⋃ c, F (g c)`, which Mathlib can already write |
+| `BPP`, `RP`, `MA`, `AM` | the common form is a preimage |
+| `PromiseProblem.NPHard`, `RandomlyNPHard` | the common form is "for all `L ∈ NP`"; no lemma that says more than the definition |
+| `Cryptography.Efficient`, `PPT`, `Shared.Quantum.QPT` | the common form only packs arguments into a pair |
+| `KLAtMost`, `ChiSqAtMost` | follows the rules (the tool finds `KLAtMost.mono`), but rests on the library's own type of distributions, `Law` |
+| `EncryptionExists`, `CCAEncryptionExists`; `DecisionLPN`, `SearchLPN`; the pairs of `IsEfficient` | rest on the library's own cryptography, and no shared lemma |
+| `SimpleGraph.IsMatching`, `IsPerfectMatching` | the common form is an image of a set |
+| `HasClique`, `HasIndependent` | no shared lemma |
+| `PAdd`, `PMul` | the `to_additive` pattern; no shared lemma |
+| `ParityResolution.Infers`, `CuttingPlanes.SemanticInfers` | inductive types, which the tool does not handle |
 
-The search sees only definitions that are equal once constants are variables. It does not find §1, where the definitions are
-written differently and the link needs a proof.
+**The whole library.** `paclib common` on all 992 files compares 2,222 definitions in 33 seconds and tries 41 groups. For 38 it finds no
+shared lemma. The three that it keeps are the CNF expanders; `traceLeft` and `traceRight`, the two partial traces of a
+matrix; and `Oblivious.listCell` with `Composition.buffer`, which both read a list at an integer position. The last two are not in paclib. The partial
+traces are the better candidate.
+
+Neither search finds §1, where the definitions are written differently and the link needs a proof.
 
 ## 4. How to run it again
 
@@ -133,9 +155,10 @@ The scripts are in `scripts/corpora`, and each says at the top how to use it.
 * `shared.py`: the lemmas about Mathlib that several modules share, written for `scripts/exact/check.py`.
 * `Skeletons.lean`: the groups of §3.
 * `Home.lean`: the Mathlib module at which a lemma belongs.
+* `CryptoLinks.lean`: the links of §3 to the library itself. It needs a build of `shared`, and paclib's five files compiled for the library's version of Lean.
 
 ## 5. What is next in this library
 
 * The other 1,349 theorems that mention only Mathlib, starting with the 256 that one other file uses.
 * The basic lemmas about the library's own definitions, once those definitions have a place in paclib. SPEC §9.1 leaves that question open.
-* The families of §3.
+* The partial traces of §3.
