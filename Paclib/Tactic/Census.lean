@@ -908,8 +908,9 @@ def stepProofOk (src : String) (stx : Syntax) : Bool :=
 
 /-! ## H-form, the owner's definition of 2026-12-20
 
-A proof is a list of steps (`have`, `obtain`, `let`, `set`, `intro`, `choose`, `replace`, and
-`rcases`/`rintro` without `|`), then the proof of the goal (`show T` and any tactics). A step's own
+A proof is a list of steps (`have`, `let`, `set`, `intro`, `replace`, and `rintro` that only names
+things), then the proof of the goal (`show T` and any tactics). An `obtain` or `choose` stands in the
+proof of the goal, with one tactic after it (the owner, 2026-12-27; SPEC §6.3). A step's own
 proof and the proof of the goal are *leaf proofs*: tactics that work on the goal, with no steps of
 their own, no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw … at h`,
 `specialize h`: those become steps), and every arm of a split and every bullet one tactic (longer
@@ -919,9 +920,9 @@ per step, §13–§23 of docs/E1.md) is kept as the strict level. -/
 
 /-- Words that make a step (a hypothesis or definition added to the context). -/
 def contextWords : List String :=
-  ["have", "haveI", "have'", "obtain", "let", "letI", "set", "choose", "replace"]
+  ["have", "haveI", "have'", "let", "letI", "set", "replace"]
 
-/-- `rcases`/`rintro` with no `|` in its pattern only unpacks: a step like `obtain`. -/
+/-- No `|` in a pattern: `obtain`, `rcases` or `rintro` only unpacks, and does not split. -/
 def unpackOnly (t : String) : Bool := !((t.splitOn "|").length > 1)
 
 /-- A tactic that rewrites a hypothesis (`at h`, not only `at ⊢`). -/
@@ -962,6 +963,25 @@ def ownText (src : String) (it : Syntax) : String := Id.run do
     pos := y
   return out ++ slice src pos b
 
+/-- A tactic that takes the witness out of an existential (or the parts out of a pair) and does not split:
+`obtain ⟨x, hx⟩ := h`, `rcases h with ⟨x, hx⟩`, `have ⟨x, hx⟩ := h`, `rintro ⟨x, hx⟩`, `choose f hf using h`. It stands below the `show`, and the steps
+that need the witness are stated for every `x` with `P x` (the owner, 2026-12-27). `obtain rfl := h` is a `subst`. -/
+def unpacks (src : String) (it : Syntax) : Bool :=
+  let t := trimS ((ownText src it).replace "\n" " ")
+  let w := firstWord t
+  let rest := trimS (String.ofList (t.toList.drop w.length))
+  match w with
+  | "obtain" => unpackOnly t && !(rest.startsWith "rfl")
+  | "rcases" => unpackOnly t && !(rest.endsWith " with rfl")
+  | "rintro" => unpackOnly t && (rest.splitOn "⟨").length > 1
+  | "have" => rest.startsWith "⟨"
+  | "choose" | "choose!" => true
+  | _ => false
+
+/-- `obtain PAT : T := e` states a new existence `T`, which is a step of its own. -/
+def obtainStates (it : Syntax) : Bool :=
+  it.getKind == ``Lean.Parser.Tactic.obtain && it[2].getNumArgs > 0
+
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
 sequence is an arm or a bullet, which must be one tactic. -/
 partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
@@ -969,16 +989,23 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
   let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
   -- `intro x; t` in an arm is one tactic, `refine fun x => …` (rule 4)
   let isIntro (it : Syntax) := let w := firstWord (text it); w == "intro" || w == "intros" || w == "rintro"
-  if arm && (items.toList.dropWhile isIntro).length > 1 then
+  -- so is `obtain ⟨x, hx⟩ := h; t`, `h.elim fun x hx => …`
+  let opens (it : Syntax) := isIntro it || unpacks src it
+  if arm && (items.toList.dropWhile opens).length > 1 then
     return some s!"arm or bullet of several tactics (line {line items[0]!})"
+  -- what follows an `obtain` is about its witness: one tactic, the rest is a step for every such witness
+  if let some k := items.findIdx? (unpacks src) then
+    if ((items.toList.drop k).dropWhile opens).length > 1 then
+      return some s!"several tactics after `{firstWord (text items[k]!)}` (line {line items[k]!})"
   for h : i in [0:items.size] do
     let it := items[i]
     let t := text it
     let w := firstWord t
     let last := i + 1 == items.size
     -- `obtain` with `|` is a split (rule 2)
-    if (contextWords.contains w && !(w == "obtain" && !unpackOnly (ownText src it))) ||
-        ((w == "rcases") && unpackOnly t) then
+    if obtainStates it then
+      return some s!"`obtain` of a new existence, which is a step of its own (line {line it})"
+    if contextWords.contains w && !unpacks src it then
       return some s!"nested step (line {line it})"
     if !last && (atHyp (ownText src it) || w == "specialize") then
       return some s!"hypothesis rewrite in a proof (line {line it})"
@@ -988,6 +1015,12 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
       if let some r := leafWhy src fm (seqOf sq) a then return some r
   return none
 
+/-- A step at the top of a proof: `have`, `let`, `set`, `intro`, and `rintro` that only names. -/
+def isTopStep (src : String) (it : Syntax) : Bool :=
+  let w := firstWord (ownText src it)
+  !unpacks src it &&
+    (contextWords.contains w || w == "intro" || w == "intros" || (w == "rintro" && unpackOnly (ownText src it)))
+
 /-- The new H-form check: steps, then a leaf proof of the goal. -/
 def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option String := Id.run do
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
@@ -996,16 +1029,21 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
     let it := items[i]
     let t := text it
     let w := firstWord t
-    let isStep := contextWords.contains w || ((w == "rcases" || w == "rintro") && unpackOnly t) ||
-      w == "intro" || w == "intros"
     -- `classical` at the start holds for the steps and the proof of the goal
     if w == "classical" then i := i + 1; continue
-    if !isStep then break
+    if !isTopStep src it then break
     -- the step's proof is a leaf proof (a term's `by` blocks are)
     for (sq, a) in (it.getArgs.foldl (fun acc c => innerSeqs c false acc) #[]) do
       if let some r := leafWhy src fm (seqOf sq) a then return some ("in a step: " ++ r)
     i := i + 1
   if i == items.size then return some "no proof of the goal"
+  -- an `obtain` with steps or the `show` after it
+  let rest := items.extract i items.size
+  if unpacks src rest[0]! || firstWord (text rest[0]!) == "obtain" then
+    if let some it := rest.find? fun it => isTopStep src it && !["intro", "intros", "rintro"].contains (firstWord (text it)) ||
+        firstWord (text it) == "show" then
+      return some s!"`{firstWord (text rest[0]!)}` above {if firstWord (text it) == "show" then "the `show`" else "a step"} (line {
+        lineOf fm ((rangeOf rest[0]!).map (·.1) |>.getD 0)})"
   return (leafWhy src fm (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
 
 /-- Whether the proof has steps and no `show` after them (§6.1, rule 5). `hformWhy` accepts such a proof. -/
@@ -1015,8 +1053,7 @@ def showMissing (src : String) (items : Array Syntax) : Bool := Id.run do
     let t := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
     let w := firstWord t
     if w == "classical" then continue
-    if (contextWords.contains w && !(w == "obtain" && !unpackOnly (ownText src it))) ||
-        ((w == "rcases" || w == "rintro") && unpackOnly t) || w == "intro" || w == "intros" then
+    if isTopStep src it then
       steps := true
     else return steps && w != "show"
   return false

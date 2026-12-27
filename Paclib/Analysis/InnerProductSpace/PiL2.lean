@@ -30,18 +30,21 @@ theorem Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal {v : ι → Euclide
 theorem Matrix.exists_isometry_extension (hι : Fintype.card ι ≤ Fintype.card n) (s : Finset ι) (v : ι → n → 𝕜)
     (hv : ∀ i ∈ s, ∀ j ∈ s, star (v i) ⬝ᵥ v j = if i = j then 1 else 0) :
     ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ ∀ i ∈ s, Uᵀ i = v i := by
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hι
-  have hv' : Orthonormal 𝕜 ((e '' s).domRestrict (Function.extend e (fun i => toLp 2 (v i)) 0)) := by
+  have orthonormal (e : ι ↪ n) : Orthonormal 𝕜 ((e '' s).domRestrict (Function.extend e (fun i => toLp 2 (v i)) 0)) := by
     classical
     rw [orthonormal_iff_ite]
     rintro ⟨_, i, hi, rfl⟩ ⟨_, j, hj, rfl⟩
     simpa [Set.domRestrict_apply, e.injective.extend_apply, EuclideanSpace.inner_eq_star_dotProduct, Subtype.ext_iff,
       e.injective.eq_iff] using (dotProduct_comm _ _).trans (hv i hi j hj)
-  obtain ⟨b, hb⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq (𝕜 := 𝕜) (E := EuclideanSpace 𝕜 n) (by simp) hv'
+  have extends_v (e : ι ↪ n) (b : OrthonormalBasis n 𝕜 (EuclideanSpace 𝕜 n))
+      (hb : ∀ k ∈ e '' s, b k = Function.extend e (fun i => toLp 2 (v i)) 0 k) (i : ι) (hi : i ∈ s) :
+      (of fun a i => b (e i) a)ᵀ i = v i := by
+    ext a
+    simp [hb _ ⟨i, hi, rfl⟩, e.injective.extend_apply]
   show ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ ∀ i ∈ s, Uᵀ i = v i
-  refine ⟨_, Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal.2 (b.orthonormal.comp e e.injective), fun i hi => ?_⟩
-  ext a
-  simp [hb _ ⟨i, hi, rfl⟩, e.injective.extend_apply]
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hι
+  obtain ⟨b, hb⟩ := (orthonormal e).exists_orthonormalBasis_extension_of_card_eq (by simp)
+  exact ⟨_, Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal.2 (b.orthonormal.comp e e.injective), extends_v e b hb⟩
 
 /-- Every subspace has an orthonormal basis: it is the column space of an isometry. (crypto-notes:
 `Matrix.exists_isometry_range_eq`) -/

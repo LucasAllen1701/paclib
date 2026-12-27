@@ -38,13 +38,16 @@ theorem Matrix.rank_le_iff_exists_mul {A : Matrix m n K} {r : ℕ} :
       (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin), g' ∘ₗ g = LinearMap.id :=
     ((_root_.finrank_le_iff_exists_linearMap (R := K) (M := LinearMap.range A.mulVecLin) (M' := Fin r → K)).1
       (h.trans_eq (by simp))).imp fun g hg => g.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 hg)
+  have apply_eq (g : LinearMap.range A.mulVecLin →ₗ[K] Fin r → K) (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin)
+      (hg : g' ∘ₗ g = LinearMap.id) (x : n → K) :
+      (LinearMap.toMatrix' ((LinearMap.range A.mulVecLin).subtype ∘ₗ g')).mulVecLin (g ⟨_, x, rfl⟩) = A.mulVecLin x := by
+    rw [← toLin'_apply', toLin'_toMatrix']
+    exact congrArg Subtype.val (LinearMap.congr_fun hg _)
   have range_le (g : LinearMap.range A.mulVecLin →ₗ[K] Fin r → K) (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin)
       (hg : g' ∘ₗ g = LinearMap.id) : LinearMap.range A.mulVecLin ≤
         LinearMap.range (LinearMap.toMatrix' ((LinearMap.range A.mulVecLin).subtype ∘ₗ g')).mulVecLin := by
     rintro _ ⟨x, rfl⟩
-    refine ⟨g ⟨_, x, rfl⟩, ?_⟩
-    rw [← toLin'_apply', toLin'_toMatrix']
-    exact congrArg Subtype.val (LinearMap.congr_fun hg _)
+    exact ⟨g ⟨_, x, rfl⟩, apply_eq g g' hg x⟩
   show A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C
   exact ⟨fun h => (exists_inverse h).elim fun g ⟨g', hg⟩ => ⟨_, Matrix.range_mulVecLin_le_iff.1 (range_le g g' hg)⟩,
     fun ⟨B, C, h⟩ => h ▸ (rank_mul_le_left B C).trans (by simpa using B.rank_le_card_width)⟩

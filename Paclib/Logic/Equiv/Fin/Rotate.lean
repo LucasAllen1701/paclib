@@ -19,9 +19,9 @@ namespace Paclib
 
 /-- (A5: found 2 times in OpenAI VP ≠ VNP) -/
 theorem Fin.val_finRotate_symm_zero {n : ℕ} [NeZero n] : ((finRotate n).symm 0 : ℕ) = n - 1 := by
+  have symm_zero (m : ℕ) : (finRotate (m + 1)).symm 0 = Fin.last m := (Equiv.symm_apply_eq _).2 finRotate_last.symm
+  show ((finRotate n).symm 0 : ℕ) = n - 1
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  have h1 : (finRotate (m + 1)).symm 0 = Fin.last m := (Equiv.symm_apply_eq _).2 finRotate_last.symm
-  show ((finRotate (m + 1)).symm 0 : ℕ) = m + 1 - 1
-  exact congrArg Fin.val h1
+  exact congrArg Fin.val (symm_zero m)
 
 end Paclib

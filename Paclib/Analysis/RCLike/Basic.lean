@@ -31,13 +31,15 @@ theorem Matrix.star_dotProduct_self_eq_ofReal_sum (v : n → 𝕜) : star v ⬝�
 /-- A nonzero vector has a multiple of length one. (crypto-notes: `Matrix.exists_smul_star_dotProduct_self_eq_one`) -/
 theorem Matrix.exists_smul_star_dotProduct_self_eq_one {v : n → 𝕜} (hv : v ≠ 0) :
     ∃ c : 𝕜, star (c • v) ⬝ᵥ (c • v) = 1 := by
-  obtain ⟨r, hr, e⟩ := RCLike.pos_iff_exists_ofReal.1 (dotProduct_star_self_pos_iff.2 hv)
+  have length_one (r : ℝ) (hr : 0 < r) (e : (r : 𝕜) = star v ⬝ᵥ v) :
+      star ((((√r)⁻¹ : ℝ) : 𝕜) • v) ⬝ᵥ ((((√r)⁻¹ : ℝ) : 𝕜) • v) = 1 := by
+    rw [star_smul, smul_dotProduct, dotProduct_smul, ← e, RCLike.star_def, RCLike.conj_ofReal, smul_eq_mul, smul_eq_mul]
+    norm_cast
+    field_simp
+    exact (Real.sq_sqrt hr.le).symm
   show ∃ c : 𝕜, star (c • v) ⬝ᵥ (c • v) = 1
-  refine ⟨((√r)⁻¹ : ℝ), ?_⟩
-  rw [star_smul, smul_dotProduct, dotProduct_smul, ← e, RCLike.star_def, RCLike.conj_ofReal, smul_eq_mul, smul_eq_mul]
-  norm_cast
-  field_simp
-  exact (Real.sq_sqrt hr.le).symm
+  obtain ⟨r, hr, e⟩ := RCLike.pos_iff_exists_ofReal.1 (dotProduct_star_self_pos_iff.2 hv)
+  exact ⟨_, length_one r hr e⟩
 
 end
 
