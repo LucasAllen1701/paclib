@@ -253,12 +253,12 @@ def report(c, new, found, missing, quick):
     rest = [d for d in thms if d["name"] not in seen and d["name"] not in stopped]
     if rest:
         how = "They are not a case of another lemma of paclib" + ("." if quick else ", and `exact?` does not prove them from Mathlib.")
-        md += [f"### Passed every check: {len(rest)} of the {len(thms)} new lemmas", "", how, "",
+        md += [f"### Passed every check: {len(rest)} of the {len(thms)} new or changed lemmas", "", how, "",
                "<details><summary>The list</summary>", ""]
         md += [f"- `{short(d['name'])}`  \n  {code(signature(d))}" for d in rest] + ["", "</details>", ""]
-    by_hand = [d for d in thms if d["name"] != d["suggested"]]
+    by_hand = [d for d in c["new"] if d["kind"] == "theorem" and d["name"] != d["suggested"]]
     if by_hand:
-        md += [f"### Named by hand: {len(by_hand)} of the {len(thms)} new lemmas", "",
+        md += [f"### Named by hand: {len(by_hand)} new lemma{'' if len(by_hand) == 1 else 's'}", "",
                "The naming tool has another name for these. Write the reason next to each one.", ""]
         rows = [f"- `{short(d['name'])}`: the tool says " + (code(short(d["suggested"])) if d["suggested"] else "nothing") + ". Reason: "
                 for d in by_hand]
