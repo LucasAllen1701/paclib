@@ -101,6 +101,7 @@ original Lean file
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
 | **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
 | **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 29% of theorems, among the first five for 42% ([naming](docs/naming.md)). The antiunifier uses it |
+| **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
@@ -123,7 +124,7 @@ deprecated/      retired code, outside the library
 
 The Python scripts that run the tools and keep score are in `scripts/`.
 
-The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository. Its results are in `deprecated/`, and CI still checks them, but nothing new is built on it.
+The compression pipeline (`compress`, `tactics` and `generalize`, with Stitch) is still in the repository. Its results are in `deprecated/`, but nothing new is built on it. CI checks them only when a file that they depend on changes (`.github/workflows/experiments.yml`).
 
 ---
 
@@ -459,6 +460,43 @@ The rules of §9.2 apply: the general form is added next to the original, the or
 
 paclib uses semantic versioning. Removing or changing a published declaration is a major version, and adding one is a minor version. Each release pins a Lean version and a Mathlib commit, so people who build on paclib don't see definitions shift.
 
+### 9.6 How mathematics comes in
+
+The process has two steps (project owner, 2026-12-27):
+
+1. **New mathematics.** Lemmas from the repositories in [docs/corpora.md](docs/corpora.md) are put into H-form and come in by pull request. The most basic definitions and lemmas of all of them come first.
+2. **Improvements.** The abstraction and generalization tools work on paclib itself, and what they find comes in by pull request too.
+
+**Before a pull request, each lemma is sorted** (proposed as a fixed step). This is what the batches so far have done ([crypto-notes](docs/crypto-notes.md), [A5-library](docs/A5-library.md)):
+
+1. Put the statement in general form (§9.1).
+2. If it is a case of one Mathlib theorem, leave it out and record the theorem (§9.1).
+3. If paclib already covers it, leave it out.
+4. Name it, place it (§9.1), and credit its source in the docstring.
+5. Put its proof into H-form (§6).
+
+**The review check.** `python3 scripts/review/run.py` compares the library with the version that the branch started from, and looks at every theorem that is new or whose statement changed. It works for both steps. Run it before opening the pull request, and put its report at the top of the description. CI runs it again, and shows the report on the page of the run.
+
+| It stops the pull request if | It lists for a person to judge |
+|---|---|
+| `exact?` proves a new lemma from Mathlib | new definitions, with the names chosen for them, and definitions or statements that changed or are gone |
+| a new lemma states the same as another lemma of paclib, up to renaming variables and reordering hypotheses | new lemmas that are a case of another lemma of paclib, and older ones that are a case of a new one |
+| anything in the library uses `sorry`, or an axiom that is not one of Lean's three | new lemmas with a hypothesis or variable that the proof does not use |
+| a new file is in a folder that `lakefile.toml` does not list, so nothing would build it | new lemmas whose proof rests on a single theorem of Mathlib, because they may be a case of it (§9.1) |
+| | new lemmas on which `exact?` ran out of time |
+| | new lemmas that do not have the name that the naming tool gives them; whoever opens the pull request adds the reason for each |
+
+- "A case of" means that one application of the other lemma proves it, as `exact?` would find.
+- A link between a definition of Mathlib and one of paclib (§9.2) may hold by definition. `exact?` then proves it, and it stays.
+- When `exact?` misses that a lemma is a case of a Mathlib theorem, the check has only that hint about its proof. It does not judge places. Those stay with whoever sorts the batch.
+
+**Proposed, not settled (open)**
+
+- **The antiunifier runs on the source repositories too**, not only on paclib. Most repetition is inside their proofs, and a finished lemma does not show it.
+- **What step 2 finds goes through the same sorting and check** as new mathematics.
+- **When an older lemma becomes a case of a new one**, it keeps its statement and gets a short proof from the new one.
+- **Small pull requests.** Step 2 opens at most one a day.
+
 ---
 
 ## 10. Checking and measuring
@@ -523,7 +561,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 - **Versions.** Lean v4.36.0 and Mathlib v4.36.0. Bump both together.
 - **Licence.** Apache 2.0, matching Mathlib.
 - **Compute.** CPU only. Nothing planned needs a GPU. Runs have used cloud sessions and the owner's machines ([docs/compute.md](docs/compute.md)).
-- **CI** builds the project and checks the committed results of M0 to C1, and paclib's own definitions (D1), on every pull request. The H-form and antiunifier results are checked by their scripts, not by CI.
+- **CI** builds the tools, the library and the case studies on every pull request, checks H-form (§6.5), and runs the review check (§9.6). The committed results of M1b to C1 are checked only when a file that they depend on changes. The H-form and antiunifier results on other people's files are checked by their scripts, not by CI.
 
 ---
 
@@ -552,6 +590,7 @@ The text above contains a best guess for each of these. They are for the owner t
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 7. ~~H-form or the shortest proof?~~ **Settled** on 2026-12-27: H-form (§9.1).
 8. ~~Does `choose` follow the rule for `obtain`?~~ **Settled** on 2026-12-27: yes, it goes below the `show` (§6.3).
+9. **How mathematics comes in** (§9.6): the sorting step and the four proposals at its end.
 
 ---
 

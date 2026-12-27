@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request stops the run for the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,8 +37,8 @@ jobs:
           lake exe paclib compress --data data/toy --out data/toy-m1b --learned /tmp/LearnedToy.lean ToyCorpus.Logic ToyCorpus.Nat ToyCorpus.List ToyCorpus.Shared
           diff -u deprecated/Learned/Toy.lean /tmp/LearnedToy.lean
 
-  learned-slice:
-    # The slice's learned library imports Mathlib: fetch the build cache (never build Mathlib).
+  library:
+    # The mathematics in Paclib/ and the tools that work on it. Uses the Mathlib build cache (never builds Mathlib).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,11 +48,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch the Mathlib build cache
         run: lake exe cache get
-      - name: Kernel-check the learned library of the Mathlib slice (M1b)
-        run: lake build LearnedSlice
-      - name: Build paclib's own definitions and their links to Mathlib (D1)
-        run: lake build Definitions
-      - name: Build the shared lemmas that exact? cannot prove from Mathlib (A4, SPEC §9.1)
+      - name: Build the library (SPEC §9.1)
         run: lake build Lemmas
       - name: Every proof of the library is in H-form (SPEC §9.1)
         run: |
@@ -61,52 +62,26 @@ jobs:
         run: |
           lake build Paclib.Tactic.Gen
           lake env lean scripts/gen/Examples.lean
-      - name: Build the learned tactic library (M1c)
-        run: lake build LearnedTactics
-      - name: Every proof rewritten with the learned tactics still compiles (M1c)
-        run: python3 scripts/m1c/check.py
-      - name: Every general theorem and every member rewritten to use one compiles in place (M4a)
-        run: |
-          python3 scripts/m4a/check.py
-          python3 scripts/m4a/check.py scripts/m4a/edits-unkept.json .lake/m4a-check-unkept
-      - name: Euclid-Euler case study builds, cleaned-up statements match, M1c rewrites compile
-        run: |
-          lake build CaseStudies
-          python3 scripts/m1c/check.py docs/case-studies/euclid-euler/edits.json .lake/ee-check CaseStudies.EuclidEuler.Learned
+      - name: The case studies build, with their links to the originals
+        run: lake build CaseStudies
 
-  m1d-corpora:
-    # M1d corpus study: the corpora are fetched at their pinned commits (never committed), and
-    # every committed rewrite is re-applied and compiled. Uses the Mathlib build cache only.
+  review:
+    # What this pull request adds: the exact? rule, axioms, and what the library already has (SPEC §9.6). The report is on the
+    # page of the run. After a merge, `exact?` is left out: it ran on the pull request, and only the library can have changed.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the commit before, to compare with
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch the Mathlib build cache
         run: lake exe cache get
-      - name: Every proof rewritten with a corpus's learned tactics still compiles (M1d)
-        run: scripts/m1d/check.sh
-        env:
-          M1C_JOBS: 3
-          M4A_JOBS: 3
-          JOBS: 3
-
-  c1-lemmas:
-    # C1 lemma-suggester test: the committed patches (scripts/c1/edits) are applied to the corpora
-    # at their pinned commits (never committed); every patched file must compile with every
-    # original statement unchanged. Uses the Mathlib build cache only.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install elan
+      - name: Check what is new, and list what a person should look at
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Fetch the Mathlib build cache
-        run: lake exe cache get
-      - name: Every C1 patch compiles with the original statements unchanged
-        run: scripts/c1/check.sh
-        env:
-          JOBS: 3
+          code=0
+          python3 scripts/review/run.py --base HEAD^1 --out review.md ${{ github.event_name == 'push' && '--quick' || '' }} || code=$?
+          if [ -f review.md ]; then cat review.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit $code
