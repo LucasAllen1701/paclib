@@ -9,7 +9,7 @@ paclib took from it, how it was chosen, and what is left. It covers definitions 
 | Built | `shared`: 992 of 992 files, no errors, about 15 minutes on the test machine. `common`: 234 of 234 |
 | Not built | `block-ciphers`, which also needs note 000018 |
 | Read by the scripts | `shared`: 16,087 declarations, of which 13,379 theorems and 2,708 definitions and types |
-| In paclib now | five general definitions with their links (§1, §3), and 127 lemmas in 57 modules |
+| In paclib now | five general definitions with their links (§1, §3), and 124 lemmas in 57 modules |
 
 `common` is an older working copy of parts of `shared`, so nothing was taken from it.
 
@@ -47,10 +47,11 @@ that at least two *other* files of the library use. That cut is ours: 391 are us
 | Chosen | 135 |
 | The same statement as another one (`invSqrtTwo_mul_self`) | 1 |
 | Proved by `exact?` from Mathlib alone, so not in paclib (SPEC §9.1) | 11 |
+| A case of one Mathlib theorem that `exact?` missed (SPEC §9.1) | 3 |
 | Left for later | 2 |
-| **In paclib** | **121** |
+| **In paclib** | **118** |
 
-Six more came with them because a proof uses them, which makes 127: `YoungDiagram.succ_mul_succ_le_card`,
+Six more came with them because a proof uses them, which makes 124: `YoungDiagram.succ_mul_succ_le_card`,
 `Matrix.IsHermitian.cfc_mul_eq_mul_cfc` and `Matrix.IsHermitian.cfc_mul_self` from the library, and three new ones,
 `Matrix.continuousOn_spectrum`, `Matrix.IsHermitian.exists_polynomial_cfc` and `Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal`.
 `exact?` proves none of the six.
@@ -61,7 +62,7 @@ module; for a few lemmas we chose between two modules neither of which imports t
 **Proofs.** The library is on Lean 4.34.1, so everything was ported to 4.36.0. Where a shorter proof from Mathlib was found it
 replaces the original. The search was by hand plus a run of nine standard tactics on every statement, so "shortest" means the shortest found.
 On 2026-12-27 the proofs were put into H-form (SPEC §9.1), which made some of them longer.
-All 127 use only Lean's three standard axioms.
+All 124 use only Lean's three standard axioms.
 
 **Statements that changed.**
 
@@ -86,6 +87,14 @@ All 127 use only Lean's three standard axioms.
 | `Summable.of_abs_le` | `Summable.of_norm_bounded h h_1` |
 | `YoungDiagram.card_le_card` | `Finset.card_le_card h` |
 | `YoungDiagram.le_def` | `IsConcreteLE.le_iff` |
+
+**Cases of one Mathlib theorem.** `exact?` missed these three. They were in paclib until 2026-12-27.
+
+| Lemma | Proof |
+|---|---|
+| `Matrix.isHermitian_cfc` | `IsSelfAdjoint.cfc` |
+| `YoungDiagram.ext_mem` | `SetLike.ext h` |
+| `YoungDiagram.mem_of_le` | `μ.isLowerSet h hc` |
 
 The output of `scripts/exact/check.py` is [crypto-notes.json](../scripts/exact/crypto-notes.json): 126 statements, of which 18 timed out and count as not proved.
 The other eight do not survive printing and were checked by hand, and so were two of the 126 whose printed form does not

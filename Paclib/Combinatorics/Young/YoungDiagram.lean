@@ -16,13 +16,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Combi
 namespace Paclib
 
 open _root_.YoungDiagram Finset
-variable {μ ν : YoungDiagram} {c d : ℕ × ℕ}
-
-/-- (crypto-notes: `YoungDiagram.ext_mem`) -/
-theorem YoungDiagram.eq_of_mem_iff_mem (h : ∀ c, c ∈ μ ↔ c ∈ ν) : μ = ν := YoungDiagram.ext (Finset.ext h)
-
-/-- (crypto-notes: `YoungDiagram.mem_of_le`) -/
-theorem YoungDiagram.mem_of_le_of_mem (h : d ≤ c) (hc : c ∈ μ) : d ∈ μ := μ.isLowerSet h hc
+variable {μ ν : YoungDiagram} {c : ℕ × ℕ}
 
 /-- (crypto-notes: `YoungDiagram.eq_of_le_of_card_le`) -/
 theorem YoungDiagram.eq_of_le_of_card_le_card (h : μ ≤ ν) (hc : ν.card ≤ μ.card) : μ = ν :=
