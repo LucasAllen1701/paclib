@@ -25,9 +25,6 @@ open RCLike (re)
 variable {𝕜 n : Type*} [RCLike 𝕜] {A : Matrix n n 𝕜} {f g : ℝ → ℝ}
 variable [Fintype n] [DecidableEq n]
 
-/-- (crypto-notes: `Matrix.isHermitian_cfc`) -/
-theorem Matrix.isHermitian_cfc (A : Matrix n n 𝕜) (f : ℝ → ℝ) : (cfc f A).IsHermitian := cfc_predicate f A
-
 /-- (crypto-notes: `Matrix.IsHermitian.cfc_congr`) -/
 theorem Matrix.IsHermitian.cfc_congr (hA : A.IsHermitian) (h : ∀ i, f (hA.eigenvalues i) = g (hA.eigenvalues i)) :
     cfc f A = cfc g A := _root_.cfc_congr <| by rw [hA.spectrum_real_eq_range_eigenvalues]; rintro _ ⟨i, rfl⟩; exact h i
