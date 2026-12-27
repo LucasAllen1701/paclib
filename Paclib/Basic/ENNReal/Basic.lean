@@ -19,8 +19,7 @@ namespace Paclib
 
 open ENNReal Filter in
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem lt_top_imp_eq : ∀ {y₀ : ENNReal}, let y₀' := y₀.toNNReal; y₀ < ⊤ → y₀ = ↑y₀' := by
-  intro x₀ x₀' hx₀'
-  rw [coe_toNNReal]; order
+theorem lt_top_imp_eq : ∀ {y₀ : ENNReal}, let y₀' := y₀.toNNReal; y₀ < ⊤ → y₀ = ↑y₀' :=
+  fun h => (ENNReal.coe_toNNReal h.ne).symm
 
 end Paclib

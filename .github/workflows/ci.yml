@@ -49,6 +49,10 @@ jobs:
         run: lake build Definitions
       - name: Build the shared lemmas that exact? cannot prove from Mathlib (A4, SPEC §9.1)
         run: lake build Lemmas
+      - name: Every proof of the library is in H-form (SPEC §9.1)
+        run: |
+          lake build paclib
+          python3 scripts/hform/run.py --check --jobs 3 --exclude Paclib/Tactic --exclude Paclib/Tactic.lean Paclib
       - name: The naming tool gives the expected names (docs/naming.md)
         run: |
           lake build Paclib.Tactic.Naming

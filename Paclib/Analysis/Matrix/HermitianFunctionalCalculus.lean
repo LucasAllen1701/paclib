@@ -67,6 +67,7 @@ theorem Matrix.IsHermitian.exists_polynomial_cfc (hA : A.IsHermitian) (f : ℝ �
     ∃ p : ℝ[X], (∀ x ∈ s, p.eval x = f x) ∧ cfc f A = aeval A p := by
   have h (x) (hx : x ∈ s ∪ spectrum ℝ A) : (Lagrange.interpolate (hs.union A.finite_real_spectrum).toFinset id f).eval x = f x :=
     Lagrange.eval_interpolate_at_node (v := id) f Function.injective_id.injOn (by simpa using hx)
+  show ∃ p : ℝ[X], (∀ x ∈ s, p.eval x = f x) ∧ cfc f A = aeval A p
   exact ⟨_, fun x hx => h x (.inl hx), (_root_.cfc_congr fun x hx => (h x (.inr hx)).symm).trans (cfc_polynomial _ A hA)⟩
 
 /-- (crypto-notes: `Matrix.cfc_diagonal`) -/
@@ -74,6 +75,7 @@ theorem Matrix.cfc_diagonal (d : n → ℝ) (f : ℝ → ℝ) :
     cfc f (diagonal fun i => (d i : 𝕜)) = diagonal fun i => (f (d i) : 𝕜) := by
   obtain ⟨p, hp, h⟩ := Matrix.IsHermitian.exists_polynomial_cfc
     (isHermitian_diagonal_iff.2 fun i => RCLike.conj_ofReal (K := 𝕜) (d i)) f (Set.finite_range d)
+  show cfc f (diagonal fun i => (d i : 𝕜)) = diagonal fun i => (f (d i) : 𝕜)
   rw [h, ← diagonalAlgHom_apply ℝ, Polynomial.aeval_algHom_apply, diagonalAlgHom_apply]
   congr 1; ext i
   rw [← hp _ ⟨i, rfl⟩, ← RCLike.algebraMap_eq_ofReal, ← Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval]
@@ -95,23 +97,27 @@ variable [Fintype m] [DecidableEq m]
 theorem Matrix.IsHermitian.cfc_mul_eq_mul_cfc {B : Matrix m m 𝕜} (hB : B.IsHermitian) (hA : A.IsHermitian) {X : Matrix m n 𝕜}
     (h : B * X = X * A) (f : ℝ → ℝ) : cfc f B * X = X * cfc f A := by
   obtain ⟨p, hp, e⟩ := Matrix.IsHermitian.exists_polynomial_cfc hB f A.finite_real_spectrum
-  rw [e, (_root_.cfc_congr fun x hx => (hp x hx).symm).trans (cfc_polynomial p A hA)]
-  clear e hp
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, map_add, Matrix.add_mul, Matrix.mul_add, hp, hq]
-  | monomial k a =>
+  have monomial (k : ℕ) (a : ℝ) :
+      Polynomial.aeval B (Polynomial.monomial k a) * X = X * Polynomial.aeval A (Polynomial.monomial k a) := by
     rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial, ← Algebra.smul_def, ← Algebra.smul_def, Matrix.smul_mul,
       Matrix.mul_smul]
     congr 1
     induction k with
     | zero => simp
     | succ k ih => rw [pow_succ, pow_succ, Matrix.mul_assoc, h, ← Matrix.mul_assoc, ih, Matrix.mul_assoc]
+  show cfc f B * X = X * cfc f A
+  rw [e, (_root_.cfc_congr fun x hx => (hp x hx).symm).trans (cfc_polynomial p A hA)]
+  clear e hp
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [map_add, map_add, Matrix.add_mul, Matrix.mul_add, hp, hq]
+  | monomial k a => exact monomial k a
 
 /-- An isometry adds only zero eigenvalues. (crypto-notes: `Matrix.IsHermitian.cfc_isometry_conj`) -/
 theorem Matrix.IsHermitian.cfc_isometry_conj {V : Matrix m n 𝕜} (hA : A.IsHermitian) (hV : Vᴴ * V = 1) (hf : f 0 = 0) :
     cfc f (V * A * Vᴴ) = V * cfc f A * Vᴴ := by
   have hB := isHermitian_mul_mul_conjTranspose V hA
   have e : f = fun x => f x / x * x := funext fun x => by by_cases hx : x = 0 <;> simp [hx, hf]
+  show cfc f (V * A * Vᴴ) = V * cfc f A * Vᴴ
   rw [e, ← Matrix.IsHermitian.cfc_mul_self hB, ← Matrix.IsHermitian.cfc_mul_self hA]
   simp only [← Matrix.mul_assoc]
   rw [Matrix.IsHermitian.cfc_mul_eq_mul_cfc hB hA (by rw [Matrix.mul_assoc, hV, Matrix.mul_one])]
@@ -124,6 +130,7 @@ theorem Matrix.sum_eigenvalues_mul_conjTranspose_comm (X : Matrix m n 𝕜) (hf 
   have h₁ := isHermitian_mul_conjTranspose_self X
   have h₂ := isHermitian_conjTranspose_mul_self X
   have e : f = fun x => x * (f x / x) := funext fun x => by by_cases hx : x = 0 <;> simp [hx, hf, mul_div_cancel₀]
+  show ∑ i, f (h₁.eigenvalues i) = ∑ j, f (h₂.eigenvalues j)
   rw [← Matrix.IsHermitian.re_trace_cfc h₁, ← Matrix.IsHermitian.re_trace_cfc h₂, e,
     ← Matrix.IsHermitian.self_mul_cfc h₁, ← Matrix.IsHermitian.self_mul_cfc h₂, Matrix.mul_assoc X, trace_mul_comm X,
     Matrix.mul_assoc, Matrix.IsHermitian.cfc_mul_eq_mul_cfc h₁ h₂ (Matrix.mul_assoc ..), ← Matrix.mul_assoc]

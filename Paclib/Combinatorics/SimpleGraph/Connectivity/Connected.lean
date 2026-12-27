@@ -21,6 +21,7 @@ variable {V W : Type*} {G : SimpleGraph V} {u v : V}
 `SimpleGraph.Reachable.apply_eq`) -/
 theorem SimpleGraph.Reachable.apply_eq {f : V → W} (r : G.Reachable u v) (h : ∀ ⦃a b⦄, G.Adj a b → f a = f b) : f u = f v := by
   obtain ⟨p⟩ := r
+  show f u = f v
   induction p with
   | nil => rfl
   | cons a _ ih => exact (h a).trans ih
@@ -31,6 +32,7 @@ theorem SimpleGraph.Reachable.exists_boundary_edge (r : G.Reachable u v) {S : Se
     ∃ a ∈ S, ∃ b ∉ S, G.Adj a b := by
   obtain ⟨p⟩ := r
   obtain ⟨d, -, h, h'⟩ := p.exists_boundary_dart S hu hv
+  show ∃ a ∈ S, ∃ b ∉ S, G.Adj a b
   exact ⟨_, h, _, h', d.adj⟩
 
 end Paclib

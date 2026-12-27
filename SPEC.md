@@ -97,7 +97,7 @@ original Lean file
 
 | Tool | Where | State |
 |---|---|---|
-| **H-formalizer** | `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
+| **H-formalizer** | `python3 scripts/hform/run.py PATH...` for files and folders (§6.5); the tool itself is `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
 | **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
 | **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 29% of theorems, among the first five for 42% ([naming](docs/naming.md)). The antiunifier uses it |
@@ -109,7 +109,7 @@ original Lean file
 | **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
-**Where the tools live.** The repository follows Mathlib's structure (project owner, 2026-12-25): the mathematics in its own folders, and the tools in a folder next to them. Each tool is treated the way Mathlib treats a tactic.
+**Where things live.** The repository copies Mathlib's layout (project owner, 2026-12-25 and 2026-12-27). A lemma is at the path of the Mathlib file it belongs next to (§9.1), so anyone who knows where something is in Mathlib knows where it is in paclib. Folders are not merged or renamed, even when two of them cover one subject: `Algebra/Group` and `GroupTheory` are separate because they are in Mathlib. The tools are in a folder next to the mathematics, and each is treated the way Mathlib treats a tactic.
 
 ```
 Paclib/
@@ -190,6 +190,16 @@ The H-formalizer was developed on two batches of files and then run on a third t
 On 24 further files, picked later for the antiunifier, it reached 610 of 766 (80%) ([docs/A1.md](docs/A1.md) §6).
 
 The owner judged 80–90% enough for now. The failures looked at were tooling bugs or the unnamed facts above, and nothing pointed to a problem with the definition. The skill covers the rest, and the tool can be improved later.
+
+These numbers do not ask for the `show` of §6.1, step 5. The command below does.
+
+### 6.5 Running it on files
+
+`python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, and lists what it could not finish, with the reason. With `--check` it changes nothing and only lists. The machine that runs it needs `lake build paclib` first, and the modules that the files import.
+
+First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 60 were not in H-form, most of them only for the missing `show`. The command finished 53 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
+
+It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 
 ---
 
@@ -345,6 +355,11 @@ A lemma about definitions that only one project has is not covered by this. For 
 - The dependency graph sets the limits. The lemma comes after everything its statement and proof use, and before everything that uses it.
 - Often several places fit. Pick the earliest, which is usually next to the last definition its statement mentions.
 - The proof is the shortest one that fits there. The shortest proof overall may need a later file, or may depend on a theorem that uses the lemma.
+
+**Proofs are in H-form** (2026-12-27)
+
+- Every proof that goes into paclib is in H-form (§6), and CI checks it. A proof that is one term or one tactic has no steps, so it is in H-form as it is and needs no `show`.
+- For a longer proof this can disagree with the rule above, because stating the steps makes it longer. That happened for 19 of the 61 proofs changed on 2026-12-27, even without counting the `show`. Until the owner settles it, such a proof is in H-form and as short as H-form allows **(open)**.
 
 **What Mathlib already proves: the exact? rule** (settled with the project owner, 2026-12-25, [docs/exact-rule.md](docs/exact-rule.md))
 
@@ -516,6 +531,7 @@ The text above contains a best guess for each of these. They are for the owner t
 4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§8.3). When reorganizing files (M5) comes back, if it does, is still open.
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
+7. **H-form or the shortest proof?** When stating the steps makes a proof longer, which rule of §9.1 wins? H-form does for now.
 
 ---
 

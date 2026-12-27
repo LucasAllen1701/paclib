@@ -19,11 +19,8 @@ namespace Paclib
 
 open IsClosed in
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem div_two_pow_add_one_pos : ∀ (ε' : ℝ), OfNat.ofNat 0 < ε' → ∀ (n : ℕ), OfNat.ofNat 0 < ε'.toEReal / OfNat.ofNat 2 ^ (n + OfNat.ofNat 1) := by
-  intro ε' hε'_pos
-  exact fun n => by
-    apply EReal.div_pos (EReal.coe_pos.mpr hε'_pos)
-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_pos.mpr (by positivity)
-    · exact EReal.coe_pow 2 (n+1) ▸ EReal.coe_ne_top ((2:ℝ)^(n+1))
+theorem div_two_pow_add_one_pos : ∀ (ε' : ℝ), OfNat.ofNat 0 < ε' → ∀ (n : ℕ), OfNat.ofNat 0 < ε'.toEReal / OfNat.ofNat 2 ^ (n + OfNat.ofNat 1) :=
+  fun _ h n => EReal.div_pos (EReal.coe_pos.2 h) (EReal.coe_pow 2 (n + 1) ▸ EReal.coe_pos.2 (by positivity))
+    (EReal.coe_pow 2 (n + 1) ▸ EReal.coe_ne_top _)
 
 end Paclib

@@ -23,6 +23,7 @@ variable {A X : Type*} [Group A] [MulAction A X]
 theorem relIndex_stabilizer_le {G : Subgroup A} {Γ : Finset X} {p : X} (b : A) (h : ∀ g ∈ G, (b * g) • p ∈ Γ) :
     (stabilizer A p).relIndex G ≤ Γ.card := by
   choose rep spec using QuotientGroup.mk_surjective (s := (stabilizer A p).subgroupOf G)
+  show (stabilizer A p).relIndex G ≤ Γ.card
   refine (Nat.card_le_card_of_injective (fun c => (⟨_, h _ (rep c).2⟩ : {q // q ∈ Γ})) fun c d eq => ?_).trans
     (Nat.card_eq_finsetCard Γ).le
   rw [← spec c, ← spec d]

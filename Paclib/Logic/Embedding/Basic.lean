@@ -21,12 +21,14 @@ open Function
 /-- (crypto-notes: `Shared.Quantum.exists_trans_eq`) -/
 theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : ∀ m, u m ∈ Set.range w) : ∃ v : μ ↪ κ, v.trans w = u := by
   choose v hv using h
+  show ∃ v : μ ↪ κ, v.trans w = u
   exact ⟨⟨v, fun a b e => u.injective (by rw [← hv, ← hv, e])⟩, Embedding.ext hv⟩
 
 /-- Two sets of qubits can be joined along a common part. (crypto-notes: `Shared.Quantum.exists_glue`) -/
 theorem exists_glue {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
   have hit := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
   have off := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
+  show ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans Embedding.inl
   refine ⟨⟨extend v (fun k => .inl (u k)) .inr, fun a b => ?_⟩, Embedding.ext hit⟩
   rcases em (∃ k, v k = a) with ⟨k, rfl⟩ | ha <;> rcases em (∃ k, v k = b) with ⟨l, rfl⟩ | hb
   · simp [hit]

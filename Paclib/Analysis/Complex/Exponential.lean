@@ -27,6 +27,7 @@ theorem Real.exp_neg_le_one_div_two_pow {x : ℝ} {k : ℕ} (h : k ≤ x) : exp 
 theorem Real.exp_le_quadratic_of_nonpos {x : ℝ} (hx : x ≤ 0) : exp x ≤ 1 + x + x ^ 2 / 2 := by
   have h := quadratic_le_exp_of_nonneg (neg_nonneg.2 hx)
   have h0 : 0 ≤ 1 + x + x ^ 2 / 2 := by nlinarith [sq_nonneg (x + 1)]
+  show exp x ≤ 1 + x + x ^ 2 / 2
   refine le_of_mul_le_mul_right ?_ (exp_pos (-x))
   rw [← exp_add, add_neg_cancel, exp_zero]
   linarith [mul_le_mul_of_nonneg_left h h0, sq_nonneg (x ^ 2)]

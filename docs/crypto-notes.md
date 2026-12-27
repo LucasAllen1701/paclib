@@ -60,6 +60,7 @@ module; for a few lemmas we chose between two modules neither of which imports t
 
 **Proofs.** The library is on Lean 4.34.1, so everything was ported to 4.36.0. Where a shorter proof from Mathlib was found it
 replaces the original. The search was by hand plus a run of nine standard tactics on every statement, so "shortest" means the shortest found.
+On 2026-12-27 the proofs were put into H-form (SPEC §9.1), which made some of them longer.
 All 127 use only Lean's three standard axioms.
 
 **Statements that changed.**

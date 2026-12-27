@@ -50,15 +50,19 @@ theorem hammingDist_eq_hammingNorm_sub [∀ i, AddGroup (β i)] (x y : ∀ i, β
 theorem card_hammingNorm_eq [DecidableEq ι] {A : Type*} [Fintype A] [DecidableEq A] [Zero A] (j : ℕ) :
     #{x : ι → A | hammingNorm x = j} = (Fintype.card ι).choose j * (Fintype.card A - 1) ^ j := by
   classical
+  have mem_iff (S : Finset ι) (x : ι → A) (a : ι) : (x a ∈ if a ∈ S then ({0}ᶜ : Finset A) else {0}) ↔ (x a ≠ 0 ↔ a ∈ S) := by
+    split_ifs with ha <;> simp [ha]
+  have fiber (S : Finset ι) (hS : #S = j) : ({x ∈ {x : ι → A | hammingNorm x = j} | ({i | x i ≠ 0} : Finset ι) = S} : Finset _) =
+      Fintype.piFinset fun i => if i ∈ S then ({0}ᶜ : Finset A) else {0} := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, Finset.ext_iff, hammingNorm, mem_iff]
+    exact and_iff_right_of_imp fun h => (congrArg card (Finset.ext fun a => by simp [h])).trans hS
+  have card_fiber (S : Finset ι) (hS : #S = j) :
+      #(Fintype.piFinset fun i => if i ∈ S then ({0}ᶜ : Finset A) else {0}) = (Fintype.card A - 1) ^ j := by
+    simp [apply_ite Finset.card, card_compl, hS]
+  show #{x : ι → A | hammingNorm x = j} = (Fintype.card ι).choose j * (Fintype.card A - 1) ^ j
   rw [card_eq_sum_card_fiberwise (f := fun x : ι → A => ({i | x i ≠ 0} : Finset ι)) (t := powersetCard j univ)
     fun x hx => by simpa [hammingNorm] using hx, ← card_univ, ← card_powersetCard, ← smul_eq_mul, ← sum_const]
-  refine sum_congr rfl fun S hS => ?_
-  obtain ⟨-, rfl⟩ := mem_powersetCard.1 hS
-  trans #(Fintype.piFinset fun i => if i ∈ S then ({0}ᶜ : Finset A) else {0})
-  · congr 1; ext x
-    have h (a) : (x a ∈ if a ∈ S then ({0}ᶜ : Finset A) else {0}) ↔ (x a ≠ 0 ↔ a ∈ S) := by split_ifs with ha <;> simp [ha]
-    simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, Finset.ext_iff, hammingNorm, h]
-    exact and_iff_right_of_imp fun h => congrArg card (Finset.ext fun a => by simp [h])
-  · simp [apply_ite Finset.card, card_compl]
+  exact sum_congr rfl fun S hS => (congrArg card (fiber S (mem_powersetCard.1 hS).2)).trans (card_fiber S (mem_powersetCard.1 hS).2)
 
 end Paclib

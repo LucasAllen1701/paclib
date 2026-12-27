@@ -21,11 +21,15 @@ open Finset
 /-- Weierstrass's product inequality. (crypto-notes: `Real.one_sub_sum_le_prod_one_sub`) -/
 theorem one_sub_sum_le_prod_one_sub {ι : Type*} {f : ι → ℝ} (s : Finset ι) (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) :
     1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
+  have cons_le (a : ι) (s : Finset ι) (ha : a ∉ s) (ih : 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)) (h0 : 0 ≤ f a) (h1 : f a ≤ 1)
+      (hs : 0 ≤ ∑ i ∈ s, f i) : 1 - ∑ i ∈ cons a s ha, f i ≤ ∏ i ∈ cons a s ha, (1 - f i) := by
+    rw [sum_cons, prod_cons]
+    linarith [mul_le_mul_of_nonneg_left ih (sub_nonneg.2 h1), mul_nonneg h0 hs]
+  show 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)
   induction s using Finset.cons_induction with
   | empty => simp
   | cons a s ha ih =>
-    rw [forall_mem_cons] at h0 h1
-    rw [sum_cons, prod_cons]
-    linarith [mul_le_mul_of_nonneg_left (ih h0.2 h1.2) (sub_nonneg.2 h1.1), mul_nonneg h0.1 (sum_nonneg h0.2)]
+    exact cons_le a s ha (ih (fun i hi => h0 i (mem_cons_of_mem hi)) fun i hi => h1 i (mem_cons_of_mem hi))
+      (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))
 
 end Paclib

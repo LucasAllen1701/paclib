@@ -68,6 +68,11 @@ count a theorem as converted by moving a proof that is not in H-form into an `e1
 
 ## Workflow
 
+For any file or folder, start with the command (SPEC §6.5): `python3 scripts/hform/run.py PATH...`. It does steps 1 and 2 below,
+checks that the file compiles with the same statements, and lists what is left for step 3. It also asks for the `show` after the
+steps. Read its results: the statements it writes for new steps can be long, and often a shorter step or a one-line term does the
+same. Steps 1 and 2 as written are for the working copies of the E1 experiment.
+
 1. **Measure.** Score the module from the repo root (`export PATH=$HOME/.elan/bin:$PATH`):
    `python3 scripts/e1/score.py .lake/e1/src MOD`. It prints `MOD hform strict total` and writes
    per-theorem records (`hform`, `why`, `strict`, `whyStrict`) to `/tmp/score-MOD.json`. The reason

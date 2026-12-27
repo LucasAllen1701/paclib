@@ -30,9 +30,10 @@ theorem FiniteField.sum_pow_card_pow (K : Type*) [Field K] [Fintype K] {R : Type
 `FiniteField.pow_card_eq_self_iff`) -/
 theorem FiniteField.pow_card_eq_self_iff {K : Type*} [Field K] [Fintype K] {L : Type*} [Field L] [Algebra K L] {x : L} :
     x ^ Fintype.card K = x ↔ ∃ a : K, algebraMap K L a = x := by
-  refine ⟨fun h => ?_, fun ⟨a, ha⟩ => by rw [← ha, ← map_pow, pow_card]⟩
   have hs : (X ^ Fintype.card K - X : K[X]).Splits := splits_iff_card_roots.2 <| by
     rw [roots_X_pow_card_sub_X, natDegree_X_pow_sub_X Fintype.one_lt_card]; rfl
-  exact hs.mem_range_of_isRoot (X_pow_sub_X_ne_zero Fintype.one_lt_card) (by simp [h])
+  show x ^ Fintype.card K = x ↔ ∃ a : K, algebraMap K L a = x
+  exact ⟨fun h => hs.mem_range_of_isRoot (X_pow_sub_X_ne_zero Fintype.one_lt_card) (by simp [h]),
+    fun ⟨a, ha⟩ => by rw [← ha, ← map_pow, pow_card]⟩
 
 end Paclib

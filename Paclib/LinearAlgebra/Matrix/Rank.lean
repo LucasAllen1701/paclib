@@ -34,15 +34,20 @@ theorem Matrix.rank_le_card_of_row_eq_zero {A : Matrix m n K} (s : Finset m) (h 
 /-- (crypto-notes: `Matrix.rank_le_iff_exists_mul`) -/
 theorem Matrix.rank_le_iff_exists_mul {A : Matrix m n K} {r : ℕ} :
     A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C := by
-  refine ⟨fun h => ?_, fun ⟨B, C, h⟩ => h ▸ (rank_mul_le_left B C).trans (by simpa using B.rank_le_card_width)⟩
-  obtain ⟨g, hg⟩ := (_root_.finrank_le_iff_exists_linearMap (R := K) (M := LinearMap.range A.mulVecLin)
-    (M' := Fin r → K)).1 (h.trans_eq (by simp))
-  obtain ⟨g', hg'⟩ := g.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 hg)
-  refine ⟨LinearMap.toMatrix' ((LinearMap.range A.mulVecLin).subtype ∘ₗ g'), Matrix.range_mulVecLin_le_iff.1 ?_⟩
-  rintro _ ⟨x, rfl⟩
-  refine ⟨g ⟨_, x, rfl⟩, ?_⟩
-  rw [← toLin'_apply', toLin'_toMatrix']
-  exact congrArg Subtype.val (LinearMap.congr_fun hg' _)
+  have exists_inverse (h : A.rank ≤ r) : ∃ (g : LinearMap.range A.mulVecLin →ₗ[K] Fin r → K)
+      (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin), g' ∘ₗ g = LinearMap.id :=
+    ((_root_.finrank_le_iff_exists_linearMap (R := K) (M := LinearMap.range A.mulVecLin) (M' := Fin r → K)).1
+      (h.trans_eq (by simp))).imp fun g hg => g.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 hg)
+  have range_le (g : LinearMap.range A.mulVecLin →ₗ[K] Fin r → K) (g' : (Fin r → K) →ₗ[K] LinearMap.range A.mulVecLin)
+      (hg : g' ∘ₗ g = LinearMap.id) : LinearMap.range A.mulVecLin ≤
+        LinearMap.range (LinearMap.toMatrix' ((LinearMap.range A.mulVecLin).subtype ∘ₗ g')).mulVecLin := by
+    rintro _ ⟨x, rfl⟩
+    refine ⟨g ⟨_, x, rfl⟩, ?_⟩
+    rw [← toLin'_apply', toLin'_toMatrix']
+    exact congrArg Subtype.val (LinearMap.congr_fun hg _)
+  show A.rank ≤ r ↔ ∃ (B : Matrix m (Fin r) K) (C : Matrix (Fin r) n K), A = B * C
+  exact ⟨fun h => (exists_inverse h).elim fun g ⟨g', hg⟩ => ⟨_, Matrix.range_mulVecLin_le_iff.1 (range_le g g' hg)⟩,
+    fun ⟨B, C, h⟩ => h ▸ (rank_mul_le_left B C).trans (by simpa using B.rank_le_card_width)⟩
 
 /-- A triangular submatrix with nonzero diagonal bounds the rank from below. The order is given by a weight `w`.
 (crypto-notes: `Matrix.card_le_rank_of_triangular`) -/
@@ -50,13 +55,16 @@ theorem Matrix.card_le_rank_of_triangular {α : Type*} [Fintype ι] [LinearOrder
     (w : ι → α) (diag : ∀ i, A (f i) (c i) ≠ 0) (tri : ∀ i j, i ≠ j → A (f i) (c j) ≠ 0 → w i < w j) :
     Fintype.card ι ≤ A.rank := by
   classical
-  refine le_trans ?_ (rank_submatrix_le A f c)
-  have h := Matrix.rank_add_finrank_ker (A.submatrix f c)
-  rw [LinearMap.ker_eq_bot'.2 fun v hv => funext fun k => by_contra fun hk => ?_, finrank_bot] at h
-  · exact h.ge
-  obtain ⟨i, hi, max⟩ := (Finset.univ.filter (v · ≠ 0)).exists_max_image w ⟨k, by simpa using hk⟩
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi max
-  refine mul_ne_zero (diag i) hi (Eq.trans (Fintype.sum_eq_single (f := fun j => A (f i) (c j) * v j) i ?_).symm (congrFun hv i))
-  exact fun j hj => by_contra fun h => (tri i j hj.symm (left_ne_zero_of_mul h)).not_ge (max j (right_ne_zero_of_mul h))
+  have exists_max (v : ι → K) (hv : v ≠ 0) : ∃ i, v i ≠ 0 ∧ ∀ j, v j ≠ 0 → w j ≤ w i := by
+    simpa using ({k | v k ≠ 0} : Finset ι).exists_max_image w (by simpa [Finset.filter_nonempty_iff] using Function.ne_iff.1 hv)
+  have mulVec_ne_zero (v : ι → K) (i : ι) (hi : v i ≠ 0) (max : ∀ j, v j ≠ 0 → w j ≤ w i) : (A.submatrix f c *ᵥ v) i ≠ 0 :=
+    (Fintype.sum_eq_single (f := fun j => A (f i) (c j) * v j) i fun j hj => by_contra fun h =>
+      (tri i j hj.symm (left_ne_zero_of_mul h)).not_ge (max j (right_ne_zero_of_mul h))).trans_ne (mul_ne_zero (diag i) hi)
+  have ker_eq : LinearMap.ker (A.submatrix f c).mulVecLin = ⊥ := LinearMap.ker_eq_bot'.2 fun v hv => by_contra fun h =>
+    (exists_max v h).elim fun i hi => mulVec_ne_zero v i hi.1 hi.2 (congrFun hv i)
+  have rank_eq : (A.submatrix f c).rank = Fintype.card ι := by
+    rw [← Matrix.rank_add_finrank_ker (A.submatrix f c), ker_eq, finrank_bot, add_zero]
+  show Fintype.card ι ≤ A.rank
+  exact rank_eq.ge.trans (rank_submatrix_le A f c)
 
 end Paclib
