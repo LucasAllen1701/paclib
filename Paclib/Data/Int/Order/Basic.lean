@@ -27,6 +27,6 @@ theorem Int.exists_mem_Icc_eq {f : ℕ → ℤ} (hf : ∀ n, f (n + 1) ≤ f n +
   | base => exact ⟨a, ⟨le_rfl, le_rfl⟩, ha.antisymm hb⟩
   | succ b hab ih =>
     exact (le_or_gt t (f b)).elim (fun h => (ih h).imp fun _ hc => ⟨⟨hc.1.1, hc.1.2.trans b.le_succ⟩, hc.2⟩)
-      fun h => ⟨b + 1, ⟨hab.trans b.le_succ, le_rfl⟩, by have := hf b; omega⟩
+      fun h => ⟨b + 1, ⟨hab.trans b.le_succ, le_rfl⟩, ((hf b).trans (Int.add_one_le_of_lt h)).antisymm hb⟩
 
 end Paclib

@@ -24,13 +24,14 @@ namespace Paclib
 /-- At most one edge of a path meets its first vertex. (formal-conjectures: `path_start_unique_edge`) -/
 theorem SimpleGraph.Walk.IsPath.eq_of_mem_edges {V : Type*} {G : SimpleGraph V} {u v w x : V} {p : G.Walk u v} (hp : p.IsPath)
     (hw : s(u, w) ∈ p.edges) (hx : s(u, x) ∈ p.edges) : w = x := by
+  have h_eq {c y : V} {h : G.Adj u c} {q : G.Walk c v} (hp : (SimpleGraph.Walk.cons h q).IsPath)
+      (hy : s(u, y) ∈ (SimpleGraph.Walk.cons h q).edges) : y = c :=
+    Sym2.congr_right.1 ((List.mem_cons.1 hy).resolve_right fun h' =>
+      ((SimpleGraph.Walk.cons_isPath_iff h q).1 hp).2 (q.fst_mem_support_of_mem_edges h'))
+  show w = x
   cases p with
   | nil => simp at hw
-  | @cons _ c _ h q =>
-    have h_eq (y : V) (hy : s(u, y) ∈ (SimpleGraph.Walk.cons h q).edges) : y = c := by
-      have h_notMem : s(u, y) ∉ q.edges := fun h' => (SimpleGraph.Walk.cons_isPath_iff h q).1 hp |>.2 (q.fst_mem_support_of_mem_edges h')
-      exact Sym2.congr_right.1 ((List.mem_cons.1 hy).resolve_right h_notMem)
-    exact (h_eq w hw).trans (h_eq x hx).symm
+  | cons h q => exact (h_eq hp hw).trans (h_eq hp hx).symm
 
 /-- Any two vertices of a walk are joined by a path inside the walk. (formal-conjectures: `exists_subpath_between`, there for a
 path, and with a direction) -/
@@ -39,12 +40,14 @@ theorem SimpleGraph.Walk.exists_isPath_edges_subset_edges {V : Type*} {G : Simpl
     ∃ q : G.Walk a b, q.IsPath ∧ q.support ⊆ p.support ∧ q.edges ⊆ p.edges := by
   classical
   let q := (p.takeUntil a ha).reverse.append (p.takeUntil b hb)
-  have h_support_subset : q.support ⊆ p.support := fun x hx => by
-    rw [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_reverse, List.mem_reverse] at hx
-    exact hx.elim (p.support_takeUntil_subset_support ha ·) (p.support_takeUntil_subset_support hb ·)
-  have h_edges_subset : q.edges ⊆ p.edges := fun x hx => by
-    rw [SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_reverse, List.mem_append, List.mem_reverse] at hx
-    exact hx.elim (p.edges_takeUntil_subset_edges ha ·) (p.edges_takeUntil_subset_edges hb ·)
+  have h_support (x : V) (hx : x ∈ q.support) : x ∈ (p.takeUntil a ha).support ∨ x ∈ (p.takeUntil b hb).support := by
+    simpa only [q, SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_reverse, List.mem_reverse] using hx
+  have h_edges (x : Sym2 V) (hx : x ∈ q.edges) : x ∈ (p.takeUntil a ha).edges ∨ x ∈ (p.takeUntil b hb).edges := by
+    simpa only [q, SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_reverse, List.mem_append, List.mem_reverse] using hx
+  have h_support_subset : q.support ⊆ p.support := fun x hx =>
+    (h_support x hx).elim (p.support_takeUntil_subset_support ha ·) (p.support_takeUntil_subset_support hb ·)
+  have h_edges_subset : q.edges ⊆ p.edges := fun x hx =>
+    (h_edges x hx).elim (p.edges_takeUntil_subset_edges ha ·) (p.edges_takeUntil_subset_edges hb ·)
   show ∃ q : G.Walk a b, q.IsPath ∧ q.support ⊆ p.support ∧ q.edges ⊆ p.edges
   exact ⟨q.bypass, q.bypass_isPath, List.Subset.trans q.support_bypass_subset_support h_support_subset,
     List.Subset.trans q.edges_bypass_subset_edges h_edges_subset⟩
@@ -52,48 +55,48 @@ theorem SimpleGraph.Walk.exists_isPath_edges_subset_edges {V : Type*} {G : Simpl
 /-- (formal-conjectures: `tree_edge_mem_of_center_mem`, there for a path in a tree) -/
 theorem SimpleGraph.IsAcyclic.mem_edges_of_adj {V : Type*} {G : SimpleGraph V} (hG : G.IsAcyclic) {u v a b : V}
     {p : G.Walk u v} (h : G.Adj a b) (ha : a ∈ p.support) (hb : b ∈ p.support) : s(a, b) ∈ p.edges := by
+  have h_eq {q : G.Walk a b} (hq : q.IsPath) : q = h.toWalk :=
+    congrArg Subtype.val ((hG.subsingleton_path a b).elim ⟨q, hq⟩ (.singleton h))
+  show s(a, b) ∈ p.edges
   obtain ⟨q, hq, _, h_edges⟩ := SimpleGraph.Walk.exists_isPath_edges_subset_edges p ha hb
-  have h_eq : q = h.toWalk := congrArg Subtype.val ((hG.subsingleton_path a b).elim ⟨q, hq⟩ (.singleton h))
-  exact h_edges (by simp [h_eq])
+  exact h_edges (by simp [h_eq hq])
 
 /-- (formal-conjectures: `tree_center_mem_support`, there for a path in a tree) -/
 theorem SimpleGraph.IsAcyclic.mem_support_of_adj_of_adj {V : Type*} {G : SimpleGraph V} (hG : G.IsAcyclic) {u v a b c : V}
     {p : G.Walk u v} (hca : G.Adj c a) (hcb : G.Adj c b) (hab : a ≠ b) (ha : a ∈ p.support) (hb : b ∈ p.support) :
     c ∈ p.support := by
+  have h_isPath : (SimpleGraph.Walk.cons hca.symm hcb.toWalk).IsPath := by
+    simp [hca.ne', hab, hcb.ne]
+  have h_eq {q : G.Walk a b} (hq : q.IsPath) : q = .cons hca.symm hcb.toWalk :=
+    congrArg Subtype.val ((hG.subsingleton_path a b).elim ⟨q, hq⟩ ⟨_, h_isPath⟩)
+  show c ∈ p.support
   obtain ⟨q, hq, h_support, _⟩ := SimpleGraph.Walk.exists_isPath_edges_subset_edges p ha hb
-  have h_isPath : (SimpleGraph.Walk.cons hca.symm hcb.toWalk).IsPath := by simp [hca.ne', hab, hcb.ne]
-  have h_eq : q = .cons hca.symm hcb.toWalk := congrArg Subtype.val ((hG.subsingleton_path a b).elim ⟨q, hq⟩ ⟨_, h_isPath⟩)
-  exact h_support (by simp [h_eq])
+  exact h_support (by simp [h_eq hq])
 
 /-- A vertex with one neighbour in an induced tree can be added to it. (formal-conjectures: `IsTree.induce_insert_of_unique_adj`,
 there for finite sets) -/
 theorem SimpleGraph.IsTree.induce_insert {V : Type*} {G : SimpleGraph V} {s : Set V} {a b : V} (h : (G.induce s).IsTree)
     (hb : b ∈ s) (hab : G.Adj a b) (h_eq : ∀ c ∈ s, G.Adj a c → c = b) : (G.induce (insert a s)).IsTree := by
   classical
+  have h_unique {r : G.Walk a a} (h_mem : ∀ w ∈ r.support, w ∈ insert a s) {w : V} (h_adj : G.Adj a w) (hw : w ∈ r.support) :
+      w = b :=
+    h_eq w ((h_mem w hw).resolve_left h_adj.ne') h_adj
+  have h_not_isCycle_self {r : G.Walk a a} (h_mem : ∀ w ∈ r.support, w ∈ insert a s) : ¬r.IsCycle := fun hr =>
+    hr.snd_ne_penultimate ((h_unique h_mem (r.adj_snd hr.not_nil) (r.getVert_mem_support 1)).trans
+      (h_unique h_mem (r.adj_penultimate hr.not_nil).symm (r.getVert_mem_support (r.length - 1))).symm)
+  have h_notMem {v : V} {q : G.Walk v v} (hq : q.IsCycle) (h_mem : ∀ w ∈ q.support, w ∈ insert a s) : a ∉ q.support := fun haq =>
+    h_not_isCycle_self (r := q.rotate a haq) (fun w hw => h_mem w ((q.mem_support_rotate_iff a haq).1 hw)) (hq.rotate haq)
+  have h_not_isCycle {v : V} {q : G.Walk v v} (h_mem : ∀ w ∈ q.support, w ∈ insert a s) : ¬q.IsCycle := fun hq =>
+    h.isAcyclic _ ((SimpleGraph.Walk.isCycle_map_iff_of_injective (SimpleGraph.Embedding.induce (G := G) s).injective).1
+      ((SimpleGraph.Walk.map_induce q fun w hw => (h_mem w hw).resolve_left fun h' => h_notMem hq h_mem (h' ▸ hw)).symm ▸ hq))
+  have h_mem_map {v : ↥(insert a s)} (c : (G.induce (insert a s)).Walk v v) (w : V)
+      (hw : w ∈ (c.map (SimpleGraph.Embedding.induce (insert a s)).toHom).support) : w ∈ insert a s := by
+    obtain ⟨w', _, rfl⟩ := List.mem_map.1 ((SimpleGraph.Walk.support_map _ c) ▸ hw)
+    exact w'.2
+  have h_isAcyclic : (G.induce (insert a s)).IsAcyclic := fun v c hc => h_not_isCycle (h_mem_map c)
+    ((SimpleGraph.Walk.isCycle_map_iff_of_injective (SimpleGraph.Embedding.induce (G := G) (insert a s)).injective).2 hc)
   have h_connected : (G.induce (insert a s)).Connected :=
     SimpleGraph.connected_induce_union (s := {a}) (v := a) (w := b) .of_subsingleton h.connected.preconnected rfl hb hab
-  have h_isAcyclic : (G.induce (insert a s)).IsAcyclic := by
-    intro v c hc
-    let q : G.Walk v v := c.map (SimpleGraph.Embedding.induce (insert a s)).toHom
-    have hq : q.IsCycle :=
-      (SimpleGraph.Walk.isCycle_map_iff_of_injective (SimpleGraph.Embedding.induce (G := G) (insert a s)).injective).2 hc
-    have h_mem (w : V) (hw : w ∈ q.support) : w ∈ insert a s := by
-      obtain ⟨w', _, rfl⟩ := List.mem_map.1 ((SimpleGraph.Walk.support_map _ c) ▸ hw)
-      exact w'.2
-    by_cases haq : a ∈ q.support
-    · let r := q.rotate a haq
-      have hr : r.IsCycle := hq.rotate haq
-      have h_mem_r (w : V) (h_adj : G.Adj a w) (hw : w ∈ r.support) : w = b :=
-        h_eq w ((h_mem w ((q.mem_support_rotate_iff a haq).1 hw)).resolve_left h_adj.ne') h_adj
-      have h_snd : r.snd = b := h_mem_r _ (r.adj_snd hr.not_nil) (r.getVert_mem_support 1)
-      have h_penultimate : r.penultimate = b :=
-        h_mem_r _ (r.adj_penultimate hr.not_nil).symm (r.getVert_mem_support (r.length - 1))
-      exact hr.snd_ne_penultimate (h_snd.trans h_penultimate.symm)
-    · have hqs (w : V) (hw : w ∈ q.support) : w ∈ s := (h_mem w hw).resolve_left fun h => haq (h ▸ hw)
-      have h_cycle : (q.induce s hqs).IsCycle :=
-        (SimpleGraph.Walk.isCycle_map_iff_of_injective (SimpleGraph.Embedding.induce (G := G) s).injective).1
-          ((SimpleGraph.Walk.map_induce q hqs).symm ▸ hq)
-      exact h.isAcyclic _ h_cycle
   show (G.induce (insert a s)).IsTree
   exact ⟨h_connected, h_isAcyclic⟩
 
@@ -109,21 +112,29 @@ theorem SimpleGraph.Preconnected.exists_adj_of_nonempty_of_ne_univ {V : Type*} {
 /-- The vertices of a shortest walk induce a tree. (formal-conjectures: `Walk.induce_support_isTree_of_length_eq_dist`) -/
 theorem SimpleGraph.Walk.isTree_induce_support {V : Type*} {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.length = G.dist u v) : (G.induce {w | w ∈ p.support}).IsTree := by
+  have h_nil (u : V) : {w | w ∈ (SimpleGraph.Walk.nil : G.Walk u u).support} = {u} := by
+    ext
+    simp
+  have h_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
+      {x | x ∈ (SimpleGraph.Walk.cons h p).support} = insert u {x | x ∈ p.support} := by
+    ext
+    simp
+  have h_length_le {u v w : V} {h : G.Adj u v} {p : G.Walk v w} (hp : (SimpleGraph.Walk.cons h p).length = G.dist u w) {i : ℕ}
+      (hi : G.Adj u (p.getVert i)) : p.length + 1 ≤ p.length - i + 1 := by
+    simpa only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.drop_length] using hp.trans_le (G.dist_le (.cons hi (p.drop i)))
+  have h_eq_zero {l i : ℕ} (hi : i ≤ l) (h : l + 1 ≤ l - i + 1) : i = 0 := by
+    omega
+  have h_eq {u v w x : V} {h : G.Adj u v} {p : G.Walk v w} (hp : (SimpleGraph.Walk.cons h p).length = G.dist u w)
+      (hx : x ∈ p.support) (hux : G.Adj u x) : x = v := by
+    obtain ⟨i, rfl, hi⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.1 hx
+    exact (congrArg p.getVert (h_eq_zero hi (h_length_le hp hux))).trans p.getVert_zero
+  show (G.induce {w | w ∈ p.support}).IsTree
   induction p with
-  | @nil u =>
-    have h_support : {w | w ∈ (SimpleGraph.Walk.nil : G.Walk u u).support} = {u} := by ext; simp
-    rw [h_support]
-    exact .of_subsingleton
-  | @cons u v w h p ih =>
-    have h_length : p.length = G.dist v w := SimpleGraph.length_eq_dist_of_subwalk hp (SimpleGraph.Walk.isSubwalk_cons p h)
-    have h_eq (x : V) (hx : x ∈ p.support) (hux : G.Adj u x) : x = v := by
-      obtain ⟨i, rfl, hi⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.1 hx
-      have h_dist_le : G.dist u w ≤ (p.drop i).length + 1 := G.dist_le (.cons hux (p.drop i))
-      have h_eq_zero : i = 0 := by rw [← hp, SimpleGraph.Walk.length_cons, SimpleGraph.Walk.drop_length] at h_dist_le; omega
-      rw [h_eq_zero, SimpleGraph.Walk.getVert_zero]
-    have h_support : {x | x ∈ (SimpleGraph.Walk.cons h p).support} = insert u {x | x ∈ p.support} := by ext; simp
-    rw [h_support]
-    exact SimpleGraph.IsTree.induce_insert (ih h_length) p.start_mem_support h h_eq
+  | nil => exact h_nil _ ▸ SimpleGraph.IsTree.of_subsingleton
+  | cons h p ih =>
+    exact h_cons h p ▸ SimpleGraph.IsTree.induce_insert
+      (ih (SimpleGraph.length_eq_dist_of_subwalk hp (SimpleGraph.Walk.isSubwalk_cons p h))) p.start_mem_support h
+      fun _ hx hux => h_eq hp hx hux
 
 /-- (formal-conjectures: `Connected.exists_induced_tree_containing_pair`) -/
 theorem SimpleGraph.Reachable.exists_isTree_induce {V : Type*} {G : SimpleGraph V} {u v : V} (h : G.Reachable u v) :

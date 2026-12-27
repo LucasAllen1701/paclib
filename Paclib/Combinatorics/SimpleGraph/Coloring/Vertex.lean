@@ -24,14 +24,14 @@ namespace Paclib
 theorem SimpleGraph.Colorable.card_le_indepNum_mul {V : Type*} [Finite V] {G : SimpleGraph V} {n : ℕ} (h : G.Colorable n) :
     Nat.card V ≤ G.indepNum * n := by
   classical
-  cases nonempty_fintype V
-  obtain ⟨c⟩ := h
-  have h_isIndepSet (i : Fin n) : G.IsIndepSet ({v | c v = i} : Finset V) := fun v hv w hw _ h_adj =>
+  have : Fintype V := Fintype.ofFinite V
+  have h_isIndepSet (c : G.Coloring (Fin n)) (i : Fin n) : G.IsIndepSet ({v | c v = i} : Finset V) := fun v hv w hw _ h_adj =>
     c.valid h_adj ((Finset.mem_filter.1 hv).2.trans (Finset.mem_filter.1 hw).2.symm)
-  have h_card_le : (Finset.univ : Finset V).card ≤ G.indepNum * (Finset.univ : Finset (Fin n)).card :=
-    Finset.card_le_mul_card_image_of_maps_to (f := c) (fun _ _ => Finset.mem_univ _) _ fun i _ => (h_isIndepSet i).card_le_indepNum
+  have h_card_le (c : G.Coloring (Fin n)) : (Finset.univ : Finset V).card ≤ G.indepNum * (Finset.univ : Finset (Fin n)).card :=
+    Finset.card_le_mul_card_image_of_maps_to (f := c) (fun _ _ => Finset.mem_univ _) _ fun i _ =>
+      (h_isIndepSet c i).card_le_indepNum
   show Nat.card V ≤ G.indepNum * n
-  simpa using h_card_le
+  simpa using h.elim h_card_le
 
 /-- (formal-conjectures: `card_div_indepNum_le_chromaticNumber`) -/
 theorem SimpleGraph.card_div_indepNum_le_chromaticNumber {V : Type*} (G : SimpleGraph V) :
@@ -65,24 +65,28 @@ theorem SimpleGraph.colorable_induce_iff {V : Type*} {G : SimpleGraph V} {s : Se
 theorem SimpleGraph.colorable_add_one_of_degree_le {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
     (h : ∀ v, G.degree v ≤ d) : G.Colorable (d + 1) := by
   classical
+  have h_card_lt (c : V → Fin (d + 1)) (v : V) : ((G.neighborFinset v).image c).card < (Finset.univ : Finset (Fin (d + 1))).card := by
+    simpa using Nat.lt_succ_of_le (Finset.card_image_le.trans (h v))
   have h_exists_color (c : V → Fin (d + 1)) (v : V) : ∃ i, ∀ w, G.Adj v w → c w ≠ i := by
-    have h_card_lt : ((G.neighborFinset v).image c).card < (Finset.univ : Finset (Fin (d + 1))).card := by
-      simpa using Nat.lt_succ_of_le (Finset.card_image_le.trans (h v))
-    obtain ⟨i, _, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card h_card_lt
+    obtain ⟨i, _, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card (h_card_lt c v)
     exact ⟨i, fun w hw h_eq => hi (Finset.mem_image.2 ⟨w, (G.mem_neighborFinset v w).2 hw, h_eq⟩)⟩
+  have h_update_self {c : V → Fin (d + 1)} {v w : V} {i : Fin (d + 1)} (hi : ∀ w, G.Adj v w → c w ≠ i) (hvw : G.Adj v w) :
+      Function.update c v i v ≠ Function.update c v i w := by
+    rw [Function.update_self, Function.update_of_ne hvw.ne']
+    exact (hi w hvw).symm
+  have h_update {c : V → Fin (d + 1)} {v : V} {i : Fin (d + 1)} {s : Finset V} (hc : ∀ a ∈ s, ∀ b ∈ s, G.Adj a b → c a ≠ c b)
+      (hi : ∀ w, G.Adj v w → c w ≠ i) (a : V) (ha : a ∈ insert v s) (b : V) (hb : b ∈ insert v s) (hab : G.Adj a b) :
+      Function.update c v i a ≠ Function.update c v i b := by
+    rcases eq_or_ne a v, eq_or_ne b v with ⟨rfl | hav, rfl | hbv⟩
+    · exact absurd rfl hab.ne
+    · exact h_update_self hi hab
+    · exact (h_update_self hi hab.symm).symm
+    · simpa only [Function.update_of_ne hav, Function.update_of_ne hbv] using
+        hc a (Finset.mem_of_mem_insert_of_ne ha hav) b (Finset.mem_of_mem_insert_of_ne hb hbv) hab
   have h_exists (s : Finset V) : ∃ c : V → Fin (d + 1), ∀ v ∈ s, ∀ w ∈ s, G.Adj v w → c v ≠ c w := by
     induction s using Finset.induction_on with
     | empty => exact ⟨0, by simp⟩
-    | insert v s hv ih =>
-      obtain ⟨c, hc⟩ := ih
-      obtain ⟨i, hi⟩ := h_exists_color c v
-      refine ⟨Function.update c v i, fun a ha b hb hab => ?_⟩
-      rcases eq_or_ne a v with rfl | hav
-      · rw [Function.update_self, Function.update_of_ne hab.ne']; exact (hi b hab).symm
-      rcases eq_or_ne b v with rfl | hbv
-      · rw [Function.update_self, Function.update_of_ne hav]; exact hi a hab.symm
-      · rw [Function.update_of_ne hav, Function.update_of_ne hbv]
-        exact hc a (Finset.mem_of_mem_insert_of_ne ha hav) b (Finset.mem_of_mem_insert_of_ne hb hbv) hab
+    | insert v s hv ih => exact ih.elim fun c hc => (h_exists_color c v).elim fun i hi => ⟨_, h_update hc hi⟩
   show G.Colorable (d + 1)
   obtain ⟨c, hc⟩ := h_exists Finset.univ
   exact ⟨.mk c fun {v w} h => hc v (Finset.mem_univ v) w (Finset.mem_univ w) h⟩

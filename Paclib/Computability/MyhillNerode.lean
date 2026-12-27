@@ -94,29 +94,31 @@ theorem Language.leftQuotient_kstar {α : Type*} (L : Language α) {x : List α}
     L∗.leftQuotient x = sSup {N | ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ L.leftQuotient v = N} * L∗ := by
   have h_append_mem {a u : List α} (ha : a ∈ L) (hu : u ∈ L∗) : a ++ u ∈ L∗ :=
     mul_kstar_le_kstar (a := L) (Language.append_mem_mul ha hu)
+  have h_exists_append {a v y : List α} (ha : a ∈ L) (hy : v ++ y ∈ L∗)
+      (ih : v ≠ [] → ∃ u ∈ L∗, ∃ w, u ++ w = v ∧ y ∈ L.leftQuotient w * L∗) :
+      ∃ u ∈ L∗, ∃ w, u ++ w = a ++ v ∧ y ∈ L.leftQuotient w * L∗ := by
+    rcases eq_or_ne v [] with rfl | hv
+    · exact ⟨[], Language.nil_mem_kstar L, a, (List.append_nil a).symm, [], ((List.append_nil a).symm ▸ ha : a ++ [] ∈ L), y, hy, rfl⟩
+    · exact (ih hv).elim fun u ⟨hu, w, hw, hy⟩ =>
+        ⟨a ++ u, h_append_mem ha hu, w, (List.append_assoc a u w).trans (congrArg (a ++ ·) hw), hy⟩
   have h_exists (s : List (List α)) (hs : ∀ w ∈ s, w ∈ L) : ∀ {x y : List α}, x ≠ [] → s.flatten = x ++ y →
       ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ y ∈ L.leftQuotient v * L∗ := by
     induction s with
     | nil => exact fun hx h => absurd (List.append_eq_nil_iff.1 h.symm).1 hx
     | cons a s ih =>
-      intro x y hx h
-      have ha : a ∈ L := hs a List.mem_cons_self
-      have hs' : ∀ w ∈ s, w ∈ L := fun w hw => hs w (List.mem_cons_of_mem a hw)
-      rcases List.append_eq_append_iff.1 h with ⟨v, rfl, hv⟩ | ⟨v, rfl, rfl⟩
-      · rcases eq_or_ne v [] with rfl | hv'
-        · exact ⟨[], Language.nil_mem_kstar L, a, (List.append_nil a).symm, [], ((List.append_nil a).symm ▸ ha : a ++ [] ∈ L), y,
-            (hv.trans (List.nil_append y)) ▸ Language.join_mem_kstar hs', rfl⟩
-        · obtain ⟨u, hu, w, rfl, hy⟩ := ih hs' hv' hv
-          exact ⟨a ++ u, h_append_mem ha hu, w, List.append_assoc a u w, hy⟩
-      · exact ⟨[], Language.nil_mem_kstar L, x, rfl, v, ha, s.flatten, Language.join_mem_kstar hs', rfl⟩
+      exact fun {x y} hx h => (List.append_eq_append_iff.1 h).elim
+        (fun ⟨v, hv, h'⟩ => hv ▸ h_exists_append (hs a List.mem_cons_self)
+          (h' ▸ Language.join_mem_kstar fun w hw => hs w (List.mem_cons_of_mem a hw))
+          fun hv' => ih (fun w hw => hs w (List.mem_cons_of_mem a hw)) hv' h')
+        fun ⟨v, hv, h'⟩ => ⟨[], Language.nil_mem_kstar L, x, rfl, v, (hv ▸ hs a List.mem_cons_self : x ++ v ∈ L), s.flatten,
+          Language.join_mem_kstar fun w hw => hs w (List.mem_cons_of_mem a hw), h'.symm⟩
   have h_mp (y : List α) (h : x ++ y ∈ L∗) : y ∈ sSup {N | ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ L.leftQuotient v = N} * L∗ := by
     obtain ⟨s, h, hs⟩ := Language.mem_kstar.1 h
     obtain ⟨u, hu, v, hv, w, hw, z, hz, h⟩ := h_exists s hs hx h.symm
     exact ⟨w, ⟨_, ⟨u, hu, v, hv, rfl⟩, hw⟩, z, hz, h⟩
   have h_mpr (y : List α) (h : y ∈ sSup {N | ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ L.leftQuotient v = N} * L∗) : x ++ y ∈ L∗ := by
     obtain ⟨w, ⟨_, ⟨u, hu, v, rfl, rfl⟩, hw⟩, z, hz, rfl⟩ := h
-    have h_mem : u ++ ((v ++ w) ++ z) ∈ L∗ * L∗ := Language.append_mem_mul hu (h_append_mem hw hz)
-    exact kstar_mul_kstar L ▸ (by simpa only [List.append_assoc] using h_mem)
+    exact kstar_mul_kstar L ▸ (by simpa only [List.append_assoc] using Language.append_mem_mul hu (h_append_mem hw hz))
   show L∗.leftQuotient x = sSup {N | ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ L.leftQuotient v = N} * L∗
   exact _root_.Language.ext fun y => ⟨h_mp y, h_mpr y⟩
 
@@ -153,17 +155,18 @@ theorem Language.IsRegular.of_monoidHom {α M : Type*} [Monoid M] [Finite M] (f 
 /-- A language is regular when a homomorphism to a finite monoid recognizes it. (CSLib: `IsRegular.iff_finite_monoid`) -/
 theorem Language.isRegular_iff_exists_monoidHom {α : Type*} {L : Language α} : L.IsRegular ↔
     ∃ (M : Type) (_ : Monoid M) (_ : Finite M) (f : FreeMonoid α →* M) (s : Set M), L = {x | f (.ofList x) ∈ s} := by
+  have h_unop {σ : Type} (A : DFA α σ) (x : List α) : ∀ q,
+      (FreeMonoid.lift (fun a => (.op fun q => A.step q a : (Function.End σ)ᵐᵒᵖ)) (.ofList x)).unop q = A.evalFrom q x := by
+    induction x with
+    | nil => exact fun _ => rfl
+    | cons a x ih => exact fun q => (congrArg (fun m : (Function.End σ)ᵐᵒᵖ => m.unop q)
+      (map_mul (FreeMonoid.lift _) (.of a) (.ofList x))).trans (ih (A.step q a))
+  have h_finite (σ : Type) [Finite σ] : Finite (Function.End σ)ᵐᵒᵖ := .of_equiv (σ → σ) MulOpposite.opEquiv
   have h_mp (h : L.IsRegular) :
       ∃ (M : Type) (_ : Monoid M) (_ : Finite M) (f : FreeMonoid α →* M) (s : Set M), L = {x | f (.ofList x) ∈ s} := by
     obtain ⟨σ, _, A, rfl⟩ := h
-    let f : FreeMonoid α →* (Function.End σ)ᵐᵒᵖ := FreeMonoid.lift fun a => .op fun q => A.step q a
-    have h_unop (x : List α) (q : σ) : (f (.ofList x)).unop q = A.evalFrom q x := by
-      induction x generalizing q with
-      | nil => rfl
-      | cons a x ih => exact (congrArg (·.unop q) (map_mul f (.of a) (.ofList x))).trans (ih (A.step q a))
-    have : Finite (Function.End σ) := inferInstanceAs (Finite (σ → σ))
-    exact ⟨_, inferInstance, .of_equiv _ MulOpposite.opEquiv, f, {m | m.unop A.start ∈ A.accept},
-      _root_.Language.ext fun x => iff_of_eq (congrArg (· ∈ A.accept) (h_unop x A.start).symm)⟩
+    exact ⟨(Function.End σ)ᵐᵒᵖ, inferInstance, h_finite σ, FreeMonoid.lift fun a => .op fun q => A.step q a,
+      {m | m.unop A.start ∈ A.accept}, _root_.Language.ext fun x => iff_of_eq (congrArg (· ∈ A.accept) (h_unop A x A.start).symm)⟩
   show L.IsRegular ↔ ∃ (M : Type) (_ : Monoid M) (_ : Finite M) (f : FreeMonoid α →* M) (s : Set M), L = {x | f (.ofList x) ∈ s}
   exact ⟨h_mp, fun ⟨_, _, _, f, s, h⟩ => h ▸ Language.IsRegular.of_monoidHom f s⟩
 

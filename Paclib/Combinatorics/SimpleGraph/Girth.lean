@@ -24,13 +24,13 @@ namespace Paclib
 theorem SimpleGraph.three_lt_egirth_iff {V : Type*} {G : SimpleGraph V} : 3 < G.egirth ↔ G.CliqueFree 3 := by
   have h_mp (h : 3 < G.egirth) : G.CliqueFree 3 := fun s hs => by
     obtain ⟨u, w, hw, h_length⟩ := SimpleGraph.is3Clique_iff_exists_cycle_length_three.1 ⟨s, hs⟩
-    exact (hw.egirth_le_length.trans_eq (by rw [h_length]; rfl)).not_gt h
-  have h_mpr (h : G.CliqueFree 3) : 3 < G.egirth := by
-    refine G.three_le_egirth.lt_of_ne fun h_eq => ?_
-    have h_not_isAcyclic : ¬G.IsAcyclic := fun h_acyclic => by simp [SimpleGraph.egirth_eq_top.2 h_acyclic] at h_eq
-    obtain ⟨u, w, hw, h_length⟩ := SimpleGraph.exists_egirth_eq_length.2 h_not_isAcyclic
+    exact (hw.egirth_le_length.trans_eq (congrArg Nat.cast h_length)).not_gt h
+  have h_not_isAcyclic (h : 3 = G.egirth) : ¬G.IsAcyclic := fun h_acyclic => by
+    simp [SimpleGraph.egirth_eq_top.2 h_acyclic] at h
+  have h_ne (h : G.CliqueFree 3) : 3 ≠ G.egirth := fun h_eq => by
+    obtain ⟨u, w, hw, h_length⟩ := SimpleGraph.exists_egirth_eq_length.2 (h_not_isAcyclic h_eq)
     exact (SimpleGraph.is3Clique_iff_exists_cycle_length_three.2 ⟨u, w, hw, by exact_mod_cast (h_eq.trans h_length).symm⟩).elim h
   show 3 < G.egirth ↔ G.CliqueFree 3
-  exact ⟨h_mp, h_mpr⟩
+  exact ⟨h_mp, fun h => G.three_le_egirth.lt_of_ne (h_ne h)⟩
 
 end Paclib

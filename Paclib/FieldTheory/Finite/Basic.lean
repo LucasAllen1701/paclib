@@ -47,19 +47,21 @@ theorem FiniteField.pow_card_eq_iff {K : Type*} [Field K] [Fintype K] {L : Type*
 /-- A case of Pocklington's primality test. (formal-conjectures: `prime_of_pocklington`) -/
 theorem Nat.prime_of_isUnit_sub_one {n r : ℕ} {a : ZMod n} (hn : 1 < n) (hr : r.Prime) (h : n < r ^ 2) (ha : a ^ r = 1)
     (ha' : IsUnit (a - 1)) : n.Prime := by
-  by_contra h_not_prime
-  have h_minFac : n.minFac.Prime := Nat.minFac_prime hn.ne'
-  have : Fact n.minFac.Prime := ⟨h_minFac⟩
-  let f := ZMod.castHom n.minFac_dvd (ZMod n.minFac)
-  have h_pow : f a ^ r = 1 := by rw [← map_pow, ha, map_one]
-  have h_ne_one : f a ≠ 1 := fun h => (ha'.map f).ne_zero (by rw [map_sub, map_one, h, sub_self])
-  have h_ne_zero : f a ≠ 0 := fun h => by simp [h, hr.ne_zero] at h_pow
-  have h_orderOf : orderOf (f a) = r :=
-    (hr.eq_one_or_self_of_dvd _ (orderOf_dvd_of_pow_eq_one h_pow)).resolve_left (mt orderOf_eq_one_iff.1 h_ne_one)
-  have h_dvd : r ∣ n.minFac - 1 := h_orderOf ▸ orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one h_ne_zero)
-  have h_lt : r < n.minFac := Nat.lt_of_le_pred h_minFac.pos (Nat.le_of_dvd (Nat.sub_pos_of_lt h_minFac.one_lt) h_dvd)
-  have h_sq_le : n.minFac ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) h_not_prime
-  show False
-  exact (((Nat.pow_lt_pow_left h_lt two_ne_zero).trans_le h_sq_le).trans h).false
+  have h_pow {p : ℕ} (f : ZMod n →+* ZMod p) : f a ^ r = 1 := by
+    rw [← map_pow, ha, map_one]
+  have h_ne_one {p : ℕ} [Fact p.Prime] (f : ZMod n →+* ZMod p) : f a ≠ 1 := fun h =>
+    (ha'.map f).ne_zero (by rw [map_sub, map_one, h, sub_self])
+  have h_ne_zero {p : ℕ} [Fact p.Prime] (f : ZMod n →+* ZMod p) : f a ≠ 0 := fun h => by
+    simpa [h, hr.ne_zero] using h_pow f
+  have h_orderOf {p : ℕ} [Fact p.Prime] (f : ZMod n →+* ZMod p) : orderOf (f a) = r :=
+    (hr.eq_one_or_self_of_dvd _ (orderOf_dvd_of_pow_eq_one (h_pow f))).resolve_left (mt orderOf_eq_one_iff.1 (h_ne_one f))
+  have h_dvd {p : ℕ} [Fact p.Prime] (f : ZMod n →+* ZMod p) : r ∣ p - 1 :=
+    h_orderOf f ▸ orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one (h_ne_zero f))
+  have h_lt {p : ℕ} [hp : Fact p.Prime] (h : p ∣ n) : r < p :=
+    Nat.lt_of_le_pred hp.1.pos (Nat.le_of_dvd (Nat.sub_pos_of_lt hp.1.one_lt) (h_dvd (ZMod.castHom h (ZMod p))))
+  have h_lt_minFac : r < n.minFac := h_lt (hp := ⟨Nat.minFac_prime hn.ne'⟩) n.minFac_dvd
+  show n.Prime
+  exact Classical.byContradiction fun h' =>
+    (((Nat.pow_lt_pow_left h_lt_minFac two_ne_zero).trans_le (Nat.minFac_sq_le_self (zero_lt_one.trans hn) h')).trans h).false
 
 end Paclib

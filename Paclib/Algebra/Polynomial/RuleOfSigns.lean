@@ -22,14 +22,13 @@ open _root_.Polynomial in
 /-- (formal-conjectures: `signVariations_add_one_le_card_support`, there over `ℤ`) -/
 theorem Polynomial.signVariations_add_one_le_card_support {R : Type*} [Ring R] [LinearOrder R]
     {p : Polynomial R} (hp : p ≠ 0) : p.signVariations + 1 ≤ p.support.card := by
+  have h_eq_zero {q : Polynomial R} (h : q.eraseLead = 0) : q.signVariations = 0 := by
+    rw [← eraseLead_add_monomial_natDegree_leadingCoeff q, h, zero_add, signVariations_monomial]
   have h_step (k : ℕ) (ih : ∀ {q : Polynomial R}, q ≠ 0 → q.support.card = k → q.signVariations + 1 ≤ k) {q : Polynomial R}
       (hq : q.support.card = k + 1) : q.signVariations + 1 ≤ k + 1 := by
     by_cases h : q.eraseLead = 0
-    · have h_eq := eraseLead_add_monomial_natDegree_leadingCoeff q
-      rw [h, zero_add] at h_eq
-      rw [← h_eq, signVariations_monomial]
-      omega
-    · exact Nat.succ_le_succ ((signVariations_le_eraseLead_succ q).trans (ih h (by rw [card_support_eraseLead, hq]; rfl)))
+    · exact Nat.succ_le_succ ((h_eq_zero h).trans_le k.zero_le)
+    · exact Nat.succ_le_succ ((signVariations_le_eraseLead_succ q).trans (ih h (card_support_eraseLead.trans (congrArg (· - 1) hq))))
   have h_all (k : ℕ) : ∀ {q : Polynomial R}, q ≠ 0 → q.support.card = k → q.signVariations + 1 ≤ k := by
     induction k with
     | zero => exact fun hq h => absurd (card_support_eq_zero.1 h) hq

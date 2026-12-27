@@ -26,24 +26,21 @@ theorem StateTransition.eval_get_eval {σ : Type*} {f : σ → Option σ} {a : �
 /-- (formal-conjectures: `StateTransition.eval_dom_iff`) -/
 theorem StateTransition.dom_eval_iff {σ : Type*} {f : σ → Option σ} {a : σ} :
     (StateTransition.eval f a).Dom ↔ ∃ n, (Option.bind · f)^[n + 1] (some a) = none := by
+  have h_succ {n : ℕ} (ih : ∀ {a : σ}, (Option.bind · f)^[n + 1] (some a) = none → (StateTransition.eval f a).Dom) {a : σ}
+      (h : (Option.bind · f)^[n + 1] (f a) = none) : (StateTransition.eval f a).Dom := by
+    rcases h_eq : f a with _ | b
+    · exact Part.dom_iff_mem.2 ⟨_, StateTransition.mem_eval.2 ⟨.refl, h_eq⟩⟩
+    · exact StateTransition.reaches_eval (.single h_eq) ▸ ih (h_eq ▸ h)
   have h_mpr (n : ℕ) : ∀ {a : σ}, (Option.bind · f)^[n + 1] (some a) = none → (StateTransition.eval f a).Dom := by
     induction n with
     | zero => exact fun h => Part.dom_iff_mem.2 ⟨_, StateTransition.mem_eval.2 ⟨.refl, h⟩⟩
-    | succ n ih =>
-      intro a h
-      rcases h_eq : f a with _ | b
-      · exact Part.dom_iff_mem.2 ⟨_, StateTransition.mem_eval.2 ⟨.refl, h_eq⟩⟩
-      · rw [StateTransition.reaches_eval (.single h_eq)]
-        exact ih (by rw [Function.iterate_succ_apply, Option.bind_some, h_eq] at h; exact h)
-  have h_mp (h : (StateTransition.eval f a).Dom) : ∃ n, (Option.bind · f)^[n + 1] (some a) = none := by
-    obtain ⟨b, hb⟩ := Part.dom_iff_mem.1 h
-    obtain ⟨h_reaches, h_none⟩ := StateTransition.mem_eval.1 hb
-    induction h_reaches using Relation.ReflTransGen.head_induction_on with
-    | refl => exact ⟨0, h_none⟩
-    | @head a c hac _ ih =>
-      obtain ⟨n, hn⟩ := ih (StateTransition.reaches_eval (.single hac) ▸ h) (StateTransition.reaches_eval (.single hac) ▸ hb)
-      exact ⟨n + 1, by rw [Function.iterate_succ_apply, Option.bind_some, Option.mem_def.1 hac]; exact hn⟩
+    | succ n ih => exact fun h => h_succ ih h
+  have h_mp {b : σ} (h : StateTransition.Reaches f a b) (hb : f b = none) : ∃ n, (Option.bind · f)^[n + 1] (some a) = none := by
+    induction h using Relation.ReflTransGen.head_induction_on with
+    | refl => exact ⟨0, hb⟩
+    | head h _ ih => exact ih.elim fun n hn => ⟨n + 1, (congrArg (Option.bind · f)^[n + 1] (Option.mem_def.1 h)).trans hn⟩
   show (StateTransition.eval f a).Dom ↔ ∃ n, (Option.bind · f)^[n + 1] (some a) = none
-  exact ⟨h_mp, fun ⟨n, hn⟩ => h_mpr n hn⟩
+  exact ⟨fun h => (Part.dom_iff_mem.1 h).elim fun _ hb => h_mp (StateTransition.mem_eval.1 hb).1 (StateTransition.mem_eval.1 hb).2,
+    fun ⟨n, hn⟩ => h_mpr n hn⟩
 
 end Paclib

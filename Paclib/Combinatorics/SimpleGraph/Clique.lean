@@ -38,10 +38,10 @@ theorem SimpleGraph.cliqueNum_lt_iff {V : Type*} [Finite V] {G : SimpleGraph V} 
 /-- (formal-conjectures: `cliqueNum_map_equiv`, there for the image under an equivalence) -/
 theorem SimpleGraph.cliqueNum_congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.cliqueNum = H.cliqueNum := by
+  have h_cliqueFree_iff (n : ℕ) : H.CliqueFree n ↔ G.CliqueFree n :=
+    ⟨SimpleGraph.CliqueFree.comap ⟨e.toCopy⟩, SimpleGraph.CliqueFree.comap ⟨e.symm.toCopy⟩⟩
   have h_exists_iff (n : ℕ) : (∃ s, G.IsNClique n s) ↔ ∃ s, H.IsNClique n s := by
-    have h_cliqueFree_iff : H.CliqueFree n ↔ G.CliqueFree n :=
-      ⟨SimpleGraph.CliqueFree.comap ⟨e.toCopy⟩, SimpleGraph.CliqueFree.comap ⟨e.symm.toCopy⟩⟩
-    simpa only [SimpleGraph.CliqueFree, ← not_exists, not_iff_not] using h_cliqueFree_iff.symm
+    simpa only [SimpleGraph.CliqueFree, ← not_exists, not_iff_not] using (h_cliqueFree_iff n).symm
   show G.cliqueNum = H.cliqueNum
   exact congrArg sSup (Set.ext h_exists_iff)
 

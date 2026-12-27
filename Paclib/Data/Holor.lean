@@ -21,9 +21,8 @@ namespace Paclib
 /-- (formal-conjectures: `cprankMax1_singleton`) -/
 theorem Holor.cprankMax1_singleton {α : Type} [MulOneClass α] {d : ℕ} (x : Holor α [d]) : Holor.CPRankMax1 x := by
   let y : Holor α [] := fun _ => 1
-  have h_mul : x.mul y = x := by
-    funext i
-    exact (mul_one _).trans (congrArg x (Subtype.ext (by obtain ⟨_, hl⟩ := i; cases hl with | cons _ hl => cases hl; rfl)))
+  have h_mul : x.mul y = x := funext fun i =>
+    (mul_one _).trans (congrArg x (Subtype.ext (List.take_of_length_le i.2.length_eq.le)))
   show Holor.CPRankMax1 x
   exact h_mul ▸ .cons x y (.nil y)
 

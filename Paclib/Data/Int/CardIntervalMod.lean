@@ -21,16 +21,16 @@ namespace Paclib
 /-- (formal-conjectures: `Int.card_Ico_filter_modEq_of_dvd`, there from `0`) -/
 theorem Int.card_filter_Ico_add_mul_modEq {r : ℤ} (hr : 0 < r) (a v : ℤ) (n : ℕ) :
     Finset.card {x ∈ Finset.Ico a (a + r * n) | x ≡ v [ZMOD r]} = n := by
-  have h_ceil : ⌈(((a + r * n : ℤ) : ℚ) - v) / r⌉ = ⌈((a : ℚ) - v) / r⌉ + n := by
-    have hr' : (r : ℚ) ≠ 0 := by exact_mod_cast hr.ne'
-    rw [← Int.ceil_add_natCast]
-    congr 1
+  have hr' : (r : ℚ) ≠ 0 := Int.cast_ne_zero.2 hr.ne'
+  have h_div : (((a + r * n : ℤ) : ℚ) - v) / r = ((a : ℚ) - v) / r + n := by
     push_cast
     field_simp
     ring
-  have h_card := Int.Ico_filter_modEq_card a (a + r * n) hr v
+  have h_ceil : ⌈(((a + r * n : ℤ) : ℚ) - v) / r⌉ = ⌈((a : ℚ) - v) / r⌉ + n := by
+    rw [h_div, Int.ceil_add_natCast]
+  have h_card : (Finset.card {x ∈ Finset.Ico a (a + r * n) | x ≡ v [ZMOD r]} : ℤ) = n := by
+    rw [Int.Ico_filter_modEq_card a (a + r * n) hr v, h_ceil, add_sub_cancel_left, max_eq_left (Int.natCast_nonneg n)]
   show Finset.card {x ∈ Finset.Ico a (a + r * n) | x ≡ v [ZMOD r]} = n
-  rw [h_ceil, add_sub_cancel_left, max_eq_left (Int.natCast_nonneg n)] at h_card
   exact_mod_cast h_card
 
 end Paclib
