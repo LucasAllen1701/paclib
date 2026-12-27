@@ -24,10 +24,8 @@ a9d52cd), which is dual licensed, MIT or CC0. `docs/crypto-notes.md` says how th
 namespace Paclib
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem testBit_eq_false : ∀ {k k' : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (bit : ℕ), j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false := by
-  intro k k' i
-  intro bit hi_lt h
-  exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hi_lt (Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h))
+theorem testBit_eq_false : ∀ {k k' : ℕ} ⦃j : Fin (OfNat.ofNat 2 ^ (k + k'))⦄ (bit : ℕ), j.val < OfNat.ofNat (OfNat.ofNat 2) ^ (k + k') → k + k' ≤ bit → j.val.testBit bit = false :=
+  fun _ hi h => Nat.testBit_lt_two_pow (hi.trans_le (Nat.pow_le_pow_right two_pos h))
 
 /-- (crypto-notes: `Complexity.pow_le_pow_mul`) -/
 theorem Nat.pow_le_pow_mul {t u k : ℕ} (h : t ≤ u ^ k) (a : ℕ) : t ^ a ≤ u ^ (k * a) :=

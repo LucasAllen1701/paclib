@@ -75,6 +75,7 @@ theorem map {free' leaf' : B → Prop} {gate' : B → B → B → Prop} (φ : A 
     (hgate : ∀ a b c, gate a b c → gate' (φ a) (φ b) (φ c)) (hf : StraightLine free leaf gate s f) :
     StraightLine free' leaf' gate' s (φ f) := by
   obtain ⟨v, hout, hv⟩ := hf
+  show StraightLine free' leaf' gate' s (φ f)
   exact ⟨φ ∘ v, hout.map φ hfree, fun i => (hv i).imp (hleaf _) fun ⟨a, b, ha, hb, h⟩ =>
     ⟨φ a, φ b, ha.map φ hfree, hb.map φ hfree, hgate _ _ _ h⟩⟩
 
@@ -88,26 +89,24 @@ theorem imp {free' leaf' : A → Prop} {gate' : A → A → A → Prop} (hfree :
 theorem leaf_of_gate (h : ∀ c, leaf c → ∃ a b, free a ∧ free b ∧ gate a b c)
     (hf : StraightLine free leaf gate s f) : StraightLine free (fun _ => False) gate s f := by
   obtain ⟨v, hout, hv⟩ := hf
-  refine ⟨v, hout, fun i => .inr ?_⟩
-  rcases hv i with hi | hi
-  · obtain ⟨a, b, ha, hb, e⟩ := h _ hi
-    exact ⟨a, b, .inl ha, .inl hb, e⟩
-  · exact hi
+  show StraightLine free (fun _ => False) gate s f
+  exact ⟨v, hout, fun i => .inr ((hv i).elim (fun hi => (h _ hi).imp fun a ⟨b, ha, hb, e⟩ => ⟨b, .inl ha, .inl hb, e⟩) id)⟩
 
 /-- Unused gates can be added if there is a value that a gate can hold whatever came before. -/
 theorem mono {d : A} (hd : leaf d ∨ ∃ a b, free a ∧ free b ∧ gate a b d) (hst : s ≤ t)
     (hf : StraightLine free leaf gate s f) : StraightLine free leaf gate t f := by
   obtain ⟨v, hout, hv⟩ := hf
-  have old (j : Fin s) : (fun i : Fin t => if h : i.val < s then v ⟨i, h⟩ else d) (j.castLE hst) = v j :=
-    dite_eq_left j.isLt
-  refine ⟨fun i => if h : i.val < s then v ⟨i, h⟩ else d,
-    hout.reindex (Fin.castLE hst) old fun j hj => hj.trans_le hst, fun i => ?_⟩
-  by_cases h : i.val < s
-  · simp only [h, dite_true]
+  let w : Fin t → A := fun i => if h : i.val < s then v ⟨i, h⟩ else d
+  have old (j : Fin s) : w (j.castLE hst) = v j := dite_eq_left j.isLt
+  have lt (i : Fin t) (h : i.val < s) : leaf (w i) ∨ ∃ a b, Available free w i a ∧ Available free w i b ∧ gate a b (w i) := by
+    rw [show w i = v ⟨i, h⟩ from old ⟨i, h⟩]
     exact (hv ⟨i, h⟩).imp id fun ⟨a, b, ha, hb, e⟩ =>
       ⟨a, b, ha.reindex _ old fun _ => id, hb.reindex _ old fun _ => id, e⟩
-  · simp only [h, dite_false]
+  have ge (i : Fin t) (h : ¬i.val < s) : leaf (w i) ∨ ∃ a b, Available free w i a ∧ Available free w i b ∧ gate a b (w i) := by
+    rw [show w i = d from dite_eq_right h]
     exact hd.imp id fun ⟨a, b, ha, hb, e⟩ => ⟨a, b, .inl ha, .inl hb, e⟩
+  show StraightLine free leaf gate t f
+  exact ⟨w, hout.reindex (Fin.castLE hst) old fun j hj => hj.trans_le hst, fun i => if h : i.val < s then lt i h else ge i h⟩
 
 /-- Two computations side by side, and one more gate on their outputs. -/
 theorem join (hf : StraightLine free leaf gate s f) (hg : StraightLine free leaf gate t g)
@@ -115,22 +114,24 @@ theorem join (hf : StraightLine free leaf gate s f) (hg : StraightLine free leaf
   obtain ⟨v, hv, hv'⟩ := hf
   obtain ⟨w, hw, hw'⟩ := hg
   let u : Fin (s + t + 1) → A := Fin.snoc (Fin.append v w) h
+  let Made (i : Fin (s + t + 1)) : Prop := leaf (u i) ∨ ∃ a b, Available free u i a ∧ Available free u i b ∧ gate a b (u i)
   have left (j : Fin s) : u (j.castAdd t).castSucc = v j := by simp [u]
   have right (j : Fin t) : u (j.natAdd s).castSucc = w j := by
     simp only [u, Fin.snoc_castSucc, Fin.append_right]
   have last : u (Fin.last _) = h := by simp [u]
-  refine ⟨u, .inr ⟨Fin.last _, Nat.lt_succ_self _, last⟩, fun i => ?_⟩
-  refine Fin.lastCases ?_ (fun i => Fin.addCases (fun i => ?_) (fun i => ?_) i) i
-  · rw [last]
-    exact .inr ⟨f, g, hv.reindex _ left fun j _ => by simp; omega,
-      hw.reindex _ right fun j _ => by simp, hh⟩
-  · rw [left]
+  have made_last : Made (Fin.last _) :=
+    .inr ⟨f, g, hv.reindex _ left fun j _ => by simp; omega, hw.reindex _ right fun j _ => by simp, last ▸ hh⟩
+  have made_left (i : Fin s) : Made (i.castAdd t).castSucc := by
+    simp only [Made, left]
     exact (hv' i).imp id fun ⟨a, b, ha, hb, e⟩ =>
       ⟨a, b, ha.reindex _ left fun j hj => hj, hb.reindex _ left fun j hj => hj, e⟩
-  · rw [right]
+  have made_right (i : Fin t) : Made (i.natAdd s).castSucc := by
+    simp only [Made, right]
     exact (hw' i).imp id fun ⟨a, b, ha, hb, e⟩ =>
-      ⟨a, b, ha.reindex _ right fun j hj => by simpa using hj,
-        hb.reindex _ right fun j hj => by simpa using hj, e⟩
+      ⟨a, b, ha.reindex _ right fun j hj => by simpa using hj, hb.reindex _ right fun j hj => by simpa using hj, e⟩
+  show StraightLine free leaf gate (s + t + 1) h
+  exact ⟨u, .inr ⟨Fin.last _, Nat.lt_succ_self _, last⟩,
+    Fin.lastCases made_last (Fin.addCases (motive := fun i => Made i.castSucc) made_left made_right)⟩
 
 end StraightLine
 

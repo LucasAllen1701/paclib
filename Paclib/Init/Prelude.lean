@@ -18,8 +18,7 @@ The ones it can prove are listed with their Mathlib proofs in `docs/exact-rule.m
 namespace Paclib
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem not_add_lt : ∀ {d₁ d₂ : ℕ} (j : Fin d₂), ¬↑j + d₁ < d₁ := by
-  intro d₁ d₂ j
-  exact Nat.not_lt.mpr (Nat.le_add_left d₁ _)
+theorem not_add_lt : ∀ {d₁ d₂ : ℕ} (j : Fin d₂), ¬↑j + d₁ < d₁ :=
+  fun _ => by omega
 
 end Paclib

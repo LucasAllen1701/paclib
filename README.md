@@ -69,6 +69,9 @@ Mathlib, the 27 that `exact?` cannot prove from Mathlib are now in `Paclib/` (th
 library). A lemma that `exact?` proves stays out of paclib and is recorded with its Mathlib proof
 (SPEC §9.1, [docs/exact-rule.md](docs/exact-rule.md)).
 
+`python3 scripts/hform/run.py PATH...` puts the proofs of Lean files or folders into H-form, checks the result, and lists the
+proofs it could not finish (SPEC §6.5). Every proof in `Paclib/` is in H-form, and CI checks it.
+
 The generalization tools turn constants into variables. `generalize_decl Preserves := Monotone, StrictMono, Antitone` writes
 the definition that covers all three, with a link to each, and `lake exe paclib common` searches a library for such groups.
 For a lemma, the properties of the constants that its proof uses become hypotheses. Results that say nothing new are

@@ -18,9 +18,10 @@ namespace Paclib
 /-- If `t` is large, then so is its integer `k`-th root `u`, and `u ^ k ≤ t ≤ u ^ (2 * k)` holds. (crypto-notes:
 `Complexity.nthRoot_bounds`) -/
 theorem Nat.nthRoot_bounds {k u₀ t : ℕ} (hk : 0 < k) (ht : (u₀ + 2) ^ k ≤ t) :
-    u₀ ≤ k.nthRoot t ∧ k.nthRoot t ^ k ≤ t ∧ t ≤ k.nthRoot t ^ (2 * k) :=
+    u₀ ≤ k.nthRoot t ∧ k.nthRoot t ^ k ≤ t ∧ t ≤ k.nthRoot t ^ (2 * k) := by
   have h := (Nat.le_nthRoot_iff hk.ne').2 ht
-  ⟨by omega, Nat.pow_nthRoot_le (.inl hk.ne'),
+  show u₀ ≤ k.nthRoot t ∧ k.nthRoot t ^ k ≤ t ∧ t ≤ k.nthRoot t ^ (2 * k)
+  exact ⟨by omega, Nat.pow_nthRoot_le (.inl hk.ne'),
     (Nat.lt_pow_nthRoot_add_one hk.ne' t).le.trans (Nat.pow_le_pow_mul (by nlinarith) k)⟩
 
 end Paclib

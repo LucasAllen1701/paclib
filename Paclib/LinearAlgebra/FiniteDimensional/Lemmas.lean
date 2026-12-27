@@ -30,6 +30,7 @@ theorem Submodule.finrank_add_finrank_le_finrank_inf_add [FiniteDimensional K V]
     finrank K S + finrank K T ≤ finrank K (S ⊓ T : Submodule K V) + finrank K V := by
   have := S.finrank_sup_add_finrank_inf_eq T
   have := (S ⊔ T).finrank_le
+  show finrank K S + finrank K T ≤ finrank K (S ⊓ T : Submodule K V) + finrank K V
   omega
 
 end Paclib

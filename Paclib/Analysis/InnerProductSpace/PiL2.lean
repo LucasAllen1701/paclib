@@ -31,15 +31,14 @@ theorem Matrix.exists_isometry_extension (hι : Fintype.card ι ≤ Fintype.card
     (hv : ∀ i ∈ s, ∀ j ∈ s, star (v i) ⬝ᵥ v j = if i = j then 1 else 0) :
     ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ ∀ i ∈ s, Uᵀ i = v i := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hι
-  obtain ⟨b, hb⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq (𝕜 := 𝕜) (E := EuclideanSpace 𝕜 n) (by simp)
-    (v := Function.extend e (fun i => toLp 2 (v i)) 0) (s := e '' s) (by
-      classical
-      rw [orthonormal_iff_ite]
-      rintro ⟨_, i, hi, rfl⟩ ⟨_, j, hj, rfl⟩
-      have := hv i hi j hj
-      rw [dotProduct_comm] at this
-      simpa [Set.domRestrict_apply, e.injective.extend_apply, EuclideanSpace.inner_eq_star_dotProduct, Subtype.ext_iff,
-        e.injective.eq_iff] using this)
+  have hv' : Orthonormal 𝕜 ((e '' s).domRestrict (Function.extend e (fun i => toLp 2 (v i)) 0)) := by
+    classical
+    rw [orthonormal_iff_ite]
+    rintro ⟨_, i, hi, rfl⟩ ⟨_, j, hj, rfl⟩
+    simpa [Set.domRestrict_apply, e.injective.extend_apply, EuclideanSpace.inner_eq_star_dotProduct, Subtype.ext_iff,
+      e.injective.eq_iff] using (dotProduct_comm _ _).trans (hv i hi j hj)
+  obtain ⟨b, hb⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq (𝕜 := 𝕜) (E := EuclideanSpace 𝕜 n) (by simp) hv'
+  show ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ ∀ i ∈ s, Uᵀ i = v i
   refine ⟨_, Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal.2 (b.orthonormal.comp e e.injective), fun i hi => ?_⟩
   ext a
   simp [hb _ ⟨i, hi, rfl⟩, e.injective.extend_apply]
@@ -49,15 +48,19 @@ theorem Matrix.exists_isometry_extension (hι : Fintype.card ι ≤ Fintype.card
 theorem Matrix.exists_isometry_range_eq (V : Submodule 𝕜 (n → 𝕜)) (hι : Fintype.card ι = Module.finrank 𝕜 V) :
     ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ LinearMap.range U.mulVecLin = V := by
   let W := V.map (WithLp.linearEquiv 2 𝕜 (n → 𝕜)).symm.toLinearMap
-  have hW : Module.finrank 𝕜 W = Fintype.card ι := by rw [hι]; exact LinearEquiv.finrank_map_eq _ V
+  have hW : Module.finrank 𝕜 W = Fintype.card ι := (LinearEquiv.finrank_map_eq _ V).trans hι.symm
   let b := (stdOrthonormalBasis 𝕜 W).reindex (Fintype.equivOfCardEq (by simpa using hW))
-  have h := Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal.2 (b.orthonormal.comp_linearIsometry W.subtypeₗᵢ)
-  refine ⟨_, h, Submodule.eq_of_le_of_finrank_eq ?_ ?_⟩
-  · rw [range_mulVecLin, Submodule.span_le]
+  let U : Matrix n ι 𝕜 := of fun a i => (b i : EuclideanSpace 𝕜 n) a
+  have hU : Uᴴ * U = 1 :=
+    Matrix.conjTranspose_mul_self_eq_one_iff_orthonormal.2 (b.orthonormal.comp_linearIsometry W.subtypeₗᵢ)
+  have mem (i : ι) : ofLp (b i : EuclideanSpace 𝕜 n) ∈ V := (b i).2.elim fun _ ⟨hx, e⟩ => e ▸ hx
+  have range_le : LinearMap.range U.mulVecLin ≤ V := by
+    rw [range_mulVecLin, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    obtain ⟨x, hx, e⟩ := (b i).2
-    change ofLp (b i : EuclideanSpace 𝕜 n) ∈ V
-    rw [← e]; exact hx
-  · rw [← hι, ← rank_one (R := 𝕜), ← h, rank_conjTranspose_mul_self]; rfl
+    exact mem i
+  have finrank_eq : Module.finrank 𝕜 (LinearMap.range U.mulVecLin) = Module.finrank 𝕜 V := by
+    rw [← hι, ← rank_one (R := 𝕜), ← hU, rank_conjTranspose_mul_self]; rfl
+  show ∃ U : Matrix n ι 𝕜, Uᴴ * U = 1 ∧ LinearMap.range U.mulVecLin = V
+  exact ⟨U, hU, Submodule.eq_of_le_of_finrank_eq range_le finrank_eq⟩
 
 end Paclib

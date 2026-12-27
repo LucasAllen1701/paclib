@@ -998,6 +998,8 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
     let w := firstWord t
     let isStep := contextWords.contains w || ((w == "rcases" || w == "rintro") && unpackOnly t) ||
       w == "intro" || w == "intros"
+    -- `classical` at the start holds for the steps and the proof of the goal
+    if w == "classical" then i := i + 1; continue
     if !isStep then break
     -- the step's proof is a leaf proof (a term's `by` blocks are)
     for (sq, a) in (it.getArgs.foldl (fun acc c => innerSeqs c false acc) #[]) do
@@ -1005,6 +1007,19 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
     i := i + 1
   if i == items.size then return some "no proof of the goal"
   return (leafWhy src fm (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
+
+/-- Whether the proof has steps and no `show` after them (§6.1, rule 5). `hformWhy` accepts such a proof. -/
+def showMissing (src : String) (items : Array Syntax) : Bool := Id.run do
+  let mut steps := false
+  for it in items do
+    let t := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
+    let w := firstWord t
+    if w == "classical" then continue
+    if (contextWords.contains w && !(w == "obtain" && !unpackOnly (ownText src it))) ||
+        ((w == "rcases" || w == "rintro") && unpackOnly t) || w == "intro" || w == "intros" then
+      steps := true
+    else return steps && w != "show"
+  return false
 
 /-! ## Driver -/
 
@@ -1046,6 +1061,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
   let mut stats : Stats := {}
   let mut hformRecs : Array Json := #[]
   let mut errs := 0
+  let mut stmts : Array Json := #[]
   repeat
     let envBefore := st.commandState.env
     let (done, st') ← (Frontend.processCommand { inputCtx }).run st
@@ -1065,6 +1081,9 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
       -- H-form of each theorem with a tactic proof
       let idx := indexNodes nodes
       for thm in newThms do
+        -- a fingerprint of the statement, to check that a rewrite did not change it
+        if let some ci := envAfter.find? thm then
+          stmts := stmts.push (Json.arr #[toString thm, s!"{ci.levelParams} {ci.type.hash} {(toString ci.type).hash}"])
         stats := { stats with theorems := stats.theorems + 1 }
         let some (_, root) := idx.roots.get? thm | continue
         stats := { stats with tacticTheorems := stats.tacticTheorems + 1 }
@@ -1118,7 +1137,8 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
         let body := ((rangeOf root.stx).map fun (a, b) => slice src a b).getD ""
         let hasSorry : Bool := decide ((body.splitOn "sorry").length > 1)
         hformRecs := hformRecs.push (Json.mkObj [("theorem", toString thm), ("hform", why2.isNone),
-          ("why", why2.getD ""), ("strict", ok), ("whyStrict", why), ("sorry", hasSorry)])
+          ("why", why2.getD ""), ("strict", ok), ("whyStrict", why), ("sorry", hasSorry),
+          ("showMissing", showMissing src itemStx)])
     st := { st with commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
     if done then break
   -- step statistics, nesting
@@ -1355,6 +1375,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
     ("clustersAttempted", toJson (min order.size cfg.maxProve)),
     ("provedA", provedA), ("provedB", provedB), ("covered", coveredN), ("renaming", renamingN), ("deep", deepN),
     ("clusterList", Json.arr clusterRecs), ("nestedList", Json.arr nestedRecs),
-    ("closureList", Json.arr closureRecs), ("hformList", Json.arr hformRecs)]
+    ("closureList", Json.arr closureRecs), ("hformList", Json.arr hformRecs),
+    ("statements", Json.arr stmts)]
 
 end Paclib.Census

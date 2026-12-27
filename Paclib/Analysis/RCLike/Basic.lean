@@ -32,6 +32,7 @@ theorem Matrix.star_dotProduct_self_eq_ofReal_sum (v : n → 𝕜) : star v ⬝�
 theorem Matrix.exists_smul_star_dotProduct_self_eq_one {v : n → 𝕜} (hv : v ≠ 0) :
     ∃ c : 𝕜, star (c • v) ⬝ᵥ (c • v) = 1 := by
   obtain ⟨r, hr, e⟩ := RCLike.pos_iff_exists_ofReal.1 (dotProduct_star_self_pos_iff.2 hv)
+  show ∃ c : 𝕜, star (c • v) ⬝ᵥ (c • v) = 1
   refine ⟨((√r)⁻¹ : ℝ), ?_⟩
   rw [star_smul, smul_dotProduct, dotProduct_smul, ← e, RCLike.star_def, RCLike.conj_ofReal, smul_eq_mul, smul_eq_mul]
   norm_cast

@@ -21,14 +21,16 @@ def GateInfers (free leaf : A → Prop) (gate : A → A → A → Prop) (ps : Li
 
 theorem straightLine_iff_isDerivation : StraightLine free leaf gate s f ↔
     ∃ l, IsDerivation (GateInfers free leaf gate) l ∧ l.length = s ∧ (free f ∨ f ∈ l) := by
+  have gate_iff (v : Fin s → A) (i : Fin s) :
+      (leaf (v i) ∨ ∃ a b, Available free v i a ∧ Available free v i b ∧ gate a b (v i)) ↔
+        ∃ ps, GateInfers free leaf gate ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p :=
+    ⟨fun h => ⟨((List.finRange s).filter (· < i)).map v, h.imp id fun ⟨a, b, ha, hb, e⟩ =>
+        ⟨a, b, by simpa [Available] using ha, by simpa [Available] using hb, e⟩, by simp⟩,
+      fun ⟨_, h, hps⟩ => h.imp id fun ⟨a, b, ha, hb, e⟩ => ⟨a, b, ha.imp id (hps a), hb.imp id (hps b), e⟩⟩
+  show StraightLine free leaf gate s f ↔ ∃ l, IsDerivation (GateInfers free leaf gate) l ∧ l.length = s ∧ (free f ∨ f ∈ l)
   rw [exists_isDerivation_length]
   refine exists_congr fun v => and_comm.trans (and_congr (forall_congr' fun i => ?_) ?_)
-  · constructor
-    · intro h
-      refine ⟨((List.finRange s).filter (· < i)).map v, h.imp id fun ⟨a, b, ha, hb, e⟩ => ?_, by simp⟩
-      exact ⟨a, b, by simpa [Available] using ha, by simpa [Available] using hb, e⟩
-    · rintro ⟨ps, h, hps⟩
-      exact h.imp id fun ⟨a, b, ha, hb, e⟩ => ⟨a, b, ha.imp id (hps a), hb.imp id (hps b), e⟩
+  · exact gate_iff v i
   · simp [Available]
 
 end Paclib

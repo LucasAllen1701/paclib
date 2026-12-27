@@ -44,7 +44,7 @@ def tree_rss(root):
     return tot
 
 
-def run_capped(cmd, env):
+def run_capped(cmd, env, quiet=False):
     """Run `cmd`; kill its process group if it uses more than MEM_CAP_KB. Returns (rc, stderr tail)."""
     import signal, tempfile, time
     with tempfile.TemporaryFile("w+") as ef:
@@ -57,7 +57,8 @@ def run_capped(cmd, env):
             time.sleep(1)
         ef.seek(0)
         err = ef.read()
-        sys.stderr.write(err)
+        if not quiet:
+            sys.stderr.write(err)
         return (-9 if killed else p.returncode), err
 
 

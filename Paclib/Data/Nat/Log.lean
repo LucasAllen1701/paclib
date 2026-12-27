@@ -19,7 +19,6 @@ namespace Paclib
 theorem Nat.two_pow_mul_log_le (a t : ℕ) : 2 ^ (a * Nat.log 2 t) ≤ t ^ a + a := by
   rcases t.eq_zero_or_pos with rfl | ht
   · cases a <;> simp
-  · rw [mul_comm, pow_mul]
-    exact (Nat.pow_le_pow_left (Nat.pow_log_le_self 2 ht.ne') a).trans (Nat.le_add_right _ _)
+  · exact (pow_mul' 2 a _).trans_le ((Nat.pow_le_pow_left (Nat.pow_log_le_self 2 ht.ne') a).trans (Nat.le_add_right _ _))
 
 end Paclib

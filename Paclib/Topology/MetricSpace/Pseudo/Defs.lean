@@ -18,9 +18,8 @@ The ones it can prove are listed with their Mathlib proofs in `docs/exact-rule.m
 namespace Paclib
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
-theorem summable_const : ∀ (ε' : ℝ), Summable fun n => ε' / 2 ^ (n + 1) := by
-  intro ε'
-  exact (summable_geometric_two' ε').congr (fun n => by ring)
+theorem summable_const : ∀ (ε' : ℝ), Summable fun n => ε' / 2 ^ (n + 1) :=
+  fun ε' => (summable_geometric_two' ε').congr fun _ => by ring
 
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
 theorem tsum_one_div_three_pow : ∑' (j : ℕ), (1 / 3 : ℝ) ^ j = ((1 : ℝ) - (1 / 3 : ℝ))⁻¹ := by
