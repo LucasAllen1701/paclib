@@ -63,9 +63,9 @@ end ReducibleBy
 /-- To decide `p` is to reduce it to `fun b => b = true`. -/
 theorem reducibleBy_eq_true_iff {C : (α → Bool) → Prop} [DecidablePred p] :
     ReducibleBy C p (· = true) ↔ C fun a => decide (p a) := by
-  have eq_decide : ∀ f : α → Bool, (∀ a, p a ↔ f a = true) → f = fun a => decide (p a) := fun f h =>
+  have h_eq_decide_of_iff_eq_true : ∀ f : α → Bool, (∀ a, p a ↔ f a = true) → f = fun a => decide (p a) := fun f h =>
     funext fun a => by simp [h]
-  have mp : ReducibleBy C p (· = true) → C fun a => decide (p a) := fun ⟨f, hf, h⟩ => eq_decide f h ▸ hf
+  have mp : ReducibleBy C p (· = true) → C fun a => decide (p a) := fun ⟨f, hf, h⟩ => h_eq_decide_of_iff_eq_true f h ▸ hf
   show ReducibleBy C p (· = true) ↔ C fun a => decide (p a)
   exact ⟨mp, fun h => ⟨_, h, by simp⟩⟩
 

@@ -80,10 +80,12 @@ def lemmaName? (n : Name) (type : Expr) : MetaM (Option Name) := do
 /-- What the naming tool calls a step that states `type`: `h_` and the first suggestion. Names that hang from a predicate
 (`Continuous.mul`) are left out, because a step has no namespace. If `taken` has the name, the next suggestion is used. `none` if the first
 suggestion is too long, or if the step is about a predicate that is itself a variable, for which the tool only knows `induction_on`: the step
-then keeps the name it has. -/
+then keeps the name it has. So does a step that states `x = y` for two variables, which the tool calls `ext`, and `…_def` is passed over: in Mathlib
+those names say what kind of lemma it is, and a step is neither kind. -/
 def stepName? (type : Expr) (taken : String → Bool) : MetaM (Option String) := do
   if ← forallTelescope type fun _ concl => return concl.consumeMData.getAppFn.isFVar then return none
-  let cs := (← suggest type).filterMap fun (c, _) => if c.ns.isSome then none else some c.base
+  let cs := (← suggest type).filterMap fun (c, _) => if c.ns.isSome || c.base == "def" || c.base.endsWith "_def" then none else some c.base
+  if cs[0]? == some "ext" then return none
   if (cs[0]?.map (·.length)).getD 0 > maxStepName then return none
   return cs.findSome? fun b => if b.length > maxStepName || taken ("h_" ++ b) then none else some ("h_" ++ b)
 

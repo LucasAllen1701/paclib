@@ -51,16 +51,16 @@ theorem Nat.mul_add_lt_mul {x y a b : ℕ} (hx : x < a) (hy : y < b) : x * b + y
 /-- (A5: found 3 times in Anthropic ETH, OpenAI VP ≠ VNP) -/
 theorem Nat.eq_and_eq_of_mul_add_eq_mul_add {n x x' y y' : ℕ} (hy : y < n) (hy' : y' < n) (h : x * n + y = x' * n + y') :
     x = x' ∧ y = y' := by
-  have h1 : y + n * x = y' + n * x' := by linarith
-  have h2 : x = x' := by rw [← Nat.add_mul_div_eq_of_lt hy x, h1, Nat.add_mul_div_eq_of_lt hy' x']
-  have h3 : y = y' := by rw [← Nat.add_mul_mod_eq_of_lt hy x, h1, Nat.add_mul_mod_eq_of_lt hy' x']
+  have h_add_mul : y + n * x = y' + n * x' := by linarith
+  have h2 : x = x' := by rw [← Nat.add_mul_div_eq_of_lt hy x, h_add_mul, Nat.add_mul_div_eq_of_lt hy' x']
+  have h3 : y = y' := by rw [← Nat.add_mul_mod_eq_of_lt hy x, h_add_mul, Nat.add_mul_mod_eq_of_lt hy' x']
   show x = x' ∧ y = y'
   exact ⟨h2, h3⟩
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Nat.mod_four (n : ℕ) : n % 4 = (n.testBit 0).toNat + 2 * (n.testBit 1).toNat := by
-  have h1 : (n.testBit 0).toNat = n / 2 ^ 0 % 2 := Nat.toNat_testBit n 0
-  have h2 : (n.testBit 1).toNat = n / 2 ^ 1 % 2 := Nat.toNat_testBit n 1
+  have h_toNat_testBit_zero : (n.testBit 0).toNat = n / 2 ^ 0 % 2 := Nat.toNat_testBit n 0
+  have h_toNat_testBit_one : (n.testBit 1).toNat = n / 2 ^ 1 % 2 := Nat.toNat_testBit n 1
   show n % 4 = (n.testBit 0).toNat + 2 * (n.testBit 1).toNat
   omega
 

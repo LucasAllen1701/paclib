@@ -21,8 +21,8 @@ universe u
 /-- A finite field has an extension of every degree. (crypto-notes: `FiniteField.exists_extension`) -/
 theorem FiniteField.exists_finrank_eq (K : Type u) [Field K] [Finite K] {n : ℕ} (hn : n ≠ 0) :
     ∃ (E : Type u) (_ : Field E) (_ : Fintype E) (_ : Algebra K E), Module.finrank K E = n := by
-  have := Fact.mk (CharP.char_is_prime K (ringChar K))
-  have := NeZero.mk hn
+  have h_fact_prime_ringChar := Fact.mk (CharP.char_is_prime K (ringChar K))
+  have h_neZero := NeZero.mk hn
   show ∃ (E : Type u) (_ : Field E) (_ : Fintype E) (_ : Algebra K E), Module.finrank K E = n
   exact ⟨ULift (Extension K (ringChar K) n), inferInstance, .ofFinite _, inferInstance,
     ULift.moduleEquiv.finrank_eq.trans (finrank_extension K (ringChar K) n)⟩

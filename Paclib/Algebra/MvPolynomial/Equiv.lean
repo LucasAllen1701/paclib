@@ -20,13 +20,13 @@ namespace Paclib
 /-- (A5: found 2 times in OpenAI VP ≠ VNP) -/
 theorem MvPolynomial.finSuccEquiv_rename_succ {R : Type*} [CommSemiring R] {n : ℕ} (p : MvPolynomial (Fin n) R) :
     MvPolynomial.finSuccEquiv R n (MvPolynomial.rename Fin.succ p) = Polynomial.C p := by
-  have h1 : ∀ a, MvPolynomial.finSuccEquiv R n (MvPolynomial.rename Fin.succ (MvPolynomial.C a)) =
+  have h_finSuccEquiv_rename_succ_C : ∀ a, MvPolynomial.finSuccEquiv R n (MvPolynomial.rename Fin.succ (MvPolynomial.C a)) =
       Polynomial.C (MvPolynomial.C a) := fun a => by
     rw [MvPolynomial.rename_C,
       ← AlgEquiv.eq_symm_apply]; exact (RingHom.congr_fun (MvPolynomial.finSuccEquiv_comp_C_eq_C n) a).symm
   show MvPolynomial.finSuccEquiv R n (MvPolynomial.rename Fin.succ p) = Polynomial.C p
   induction p using MvPolynomial.induction_on with
-  | C a => exact h1 a
+  | C a => exact h_finSuccEquiv_rename_succ_C a
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp, MvPolynomial.finSuccEquiv_X_succ]
 

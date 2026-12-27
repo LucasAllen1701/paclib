@@ -20,21 +20,21 @@ open Function
 
 /-- (crypto-notes: `Shared.Quantum.exists_trans_eq`) -/
 theorem exists_trans_eq {ι κ μ : Type*} (u : μ ↪ ι) (w : κ ↪ ι) (h : ∀ m, u m ∈ Set.range w) : ∃ v : μ ↪ κ, v.trans w = u := by
-  have injective (v : μ → κ) (hv : ∀ m, w (v m) = u m) : Injective v := fun a b e => u.injective (by rw [← hv, ← hv, e])
+  have h_injective (v : μ → κ) (hv : ∀ m, w (v m) = u m) : Injective v := fun a b e => u.injective (by rw [← hv, ← hv, e])
   show ∃ v : μ ↪ κ, v.trans w = u
   choose v hv using h
-  exact ⟨⟨v, injective v hv⟩, Embedding.ext hv⟩
+  exact ⟨⟨v, h_injective v hv⟩, Embedding.ext hv⟩
 
 /-- Two sets of qubits can be joined along a common part. (crypto-notes: `Shared.Quantum.exists_glue`) -/
 theorem exists_trans_eq_trans_inl {ι κ μ : Type*} (u : κ ↪ ι) (v : κ ↪ μ) : ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans .inl := by
-  have hit := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
-  have off := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
+  have h_extend_inl_inr := v.injective.extend_apply (fun k => Sum.inl (u k)) Sum.inr
+  have h_extend_inl_inr_eq_inr := extend_apply' (f := v) (fun k => Sum.inl (u k)) Sum.inr
   show ∃ g : μ ↪ ι ⊕ μ, v.trans g = u.trans Embedding.inl
-  refine ⟨⟨extend v (fun k => .inl (u k)) .inr, fun a b => ?_⟩, Embedding.ext hit⟩
+  refine ⟨⟨extend v (fun k => .inl (u k)) .inr, fun a b => ?_⟩, Embedding.ext h_extend_inl_inr⟩
   rcases em (∃ k, v k = a) with ⟨k, rfl⟩ | ha <;> rcases em (∃ k, v k = b) with ⟨l, rfl⟩ | hb
-  · simp [hit]
-  · simp [hit, off b hb]
-  · simp [hit, off a ha]
-  · simp [off a ha, off b hb]
+  · simp [h_extend_inl_inr]
+  · simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr b hb]
+  · simp [h_extend_inl_inr, h_extend_inl_inr_eq_inr a ha]
+  · simp [h_extend_inl_inr_eq_inr a ha, h_extend_inl_inr_eq_inr b hb]
 
 end Paclib

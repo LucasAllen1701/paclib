@@ -33,12 +33,12 @@ theorem Matrix.range_mulVecLin_le_range_mulVecLin_iff [Fintype o] {A : Matrix m 
 /-- A matrix with independent rows has a right inverse. (crypto-notes: `Cryptography.Noise.exists_rightInverse`) -/
 theorem exists_mul_eq_one {κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] {B : Matrix ι κ K}
     (h : ∀ s, Bᵀ *ᵥ s = 0 → s = 0) : ∃ G : Matrix κ ι K, B * G = 1 := by
-  have mul_eq (g : (κ → K) →ₗ[K] ι → K) (hg : g ∘ₗ Bᵀ.mulVecLin = LinearMap.id) : LinearMap.toMatrix' g * Bᵀ = 1 := by
+  have h_toMatrix'_mul_transpose (g : (κ → K) →ₗ[K] ι → K) (hg : g ∘ₗ Bᵀ.mulVecLin = LinearMap.id) : LinearMap.toMatrix' g * Bᵀ = 1 := by
     simpa [LinearMap.toMatrix'_comp, ← toLin'_apply'] using congrArg LinearMap.toMatrix' hg
-  have right_inverse (C : Matrix ι κ K) (hC : C * Bᵀ = 1) : B * Cᵀ = 1 :=
+  have h_mul_transpose (C : Matrix ι κ K) (hC : C * Bᵀ = 1) : B * Cᵀ = 1 :=
     transpose_injective (by rw [transpose_mul, transpose_transpose, hC, transpose_one])
   show ∃ G : Matrix κ ι K, B * G = 1
   obtain ⟨g, hg⟩ := Bᵀ.mulVecLin.exists_leftInverse_of_injective (LinearMap.ker_eq_bot'.2 h)
-  exact ⟨_, right_inverse _ (mul_eq g hg)⟩
+  exact ⟨_, h_mul_transpose _ (h_toMatrix'_mul_transpose g hg)⟩
 
 end Paclib

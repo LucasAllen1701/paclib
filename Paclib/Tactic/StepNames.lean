@@ -22,13 +22,13 @@ def placeholder (n : String) : Bool :=
   let stem := String.ofList (n.toList.reverse.dropWhile fun c => c.isDigit || c == '_' || c == '\'' || ('₀' ≤ c && c ≤ '₉')).reverse
   ["h", "H", "s", "c", "ex", "this"].contains stem
 
-/-- The identifiers in `stx` that can stand for a hypothesis: not the field in `e.left`, the constructor in `.left`, or the label in
-`(left := e)`. -/
+/-- The identifiers in `stx` that can stand for a hypothesis: not the field in `e.left`, the constructor in `.left`, the label in
+`(left := e)`, or the case and its variables in `| succ k ih => …`. -/
 partial def idents (stx : Syntax) (acc : Array Syntax := #[]) : Array Syntax :=
   match stx with
   | .ident .. => acc.push stx
   | .node _ k args =>
-    if k == ``Lean.Parser.Term.dotIdent then acc
+    if k == ``Lean.Parser.Term.dotIdent || k == ``Lean.Parser.Tactic.inductionAltLHS then acc
     else if k == ``Lean.Parser.Term.proj then idents args[0]! acc
     else if k == ``Lean.Parser.Term.namedArgument || k == ``Lean.Parser.Term.structInstLVal then
       (args.extract 2 args.size).foldl (fun a s => idents s a) acc

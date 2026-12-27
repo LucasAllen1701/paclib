@@ -70,6 +70,37 @@ that `to_additive` makes.
 * **The namespace.**
 * **Choosing which hypotheses matter.** It offers all of them, the first, the last, or none.
 
+## The names in paclib
+
+The rule is in SPEC §9.1 for lemmas and §6.3 for steps. Two functions in `Naming/Rank.lean` carry it out, and the review check
+and the H-formalizer use them, so they always agree:
+
+* `lemmaName?` gives a lemma the first suggestion that is not taken and has at most 40 characters. In Mathlib, 96% of names
+  are that short. A name counts as taken if Mathlib has it too, because `Paclib.Nat.foo` and `Nat.foo` are easy to mix up.
+* `stepName?` gives a `have` step `h_` and the first suggestion. If that has more than 30 characters, the step keeps its name.
+  So does a step that says `x = y` for two variables, or one about a predicate that is itself a variable.
+
+`lake exe paclib steps --out FILE MODULE` renames steps, and `scripts/hform/run.py` runs it as its last stage.
+
+### When a lemma does not get the tool's name
+
+On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 112 of them kept or got another name, for these reasons:
+
+| Reason | Lemmas |
+|---|---|
+| The name reads as a different statement, or a false one | 39 |
+| It says too little (`le`, `eq_zero`) | 29 |
+| It reads something Lean inserted, such as a coercion (`subtype_mem`, `ofLp`, `ofNat`) | 9 |
+| Its words are in another order than Mathlib's (`sum_one_map`, `dotProduct_star`) | 7 |
+| It stops before the bound, which is the point of the lemma | 7 |
+| Without its hypothesis it reads as something false | 7 |
+| It leaves out that the statement is an `↔` | 5 |
+| It says `_def`, and the statement is not a definition | 4 |
+| It says `inf` or `sup` for `min` or `max` | 3 |
+| Every suggestion is taken, or there is none | 2 |
+
+Four of these could be mended in the tool: the coercions, `iff`, `_def`, and `min` and `max`. That has not been done.
+
 ## Running the measurement again
 
 ```

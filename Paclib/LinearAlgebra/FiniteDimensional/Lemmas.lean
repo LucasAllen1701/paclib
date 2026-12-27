@@ -29,7 +29,7 @@ theorem Submodule.finrank_map_add_finrank_inf_ker (f : V →ₗ[K] W) (S : Submo
 theorem Submodule.finrank_add_finrank_le_finrank_inf_add [FiniteDimensional K V] (S T : Submodule K V) :
     finrank K S + finrank K T ≤ finrank K (S ⊓ T : Submodule K V) + finrank K V := by
   have := S.finrank_sup_add_finrank_inf_eq T
-  have := (S ⊔ T).finrank_le
+  have h_finrank_subtype_mem_sup_le := (S ⊔ T).finrank_le
   show finrank K S + finrank K T ≤ finrank K (S ⊓ T : Submodule K V) + finrank K V
   omega
 

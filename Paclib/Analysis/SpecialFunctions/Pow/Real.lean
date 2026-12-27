@@ -34,17 +34,17 @@ theorem Real.rpow_one_div_natCast_pow {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : n
 theorem Real.exists_add_two_pow_le_mul_two_rpow (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℕ, ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n) := by
   let c := ε * Real.log 2
-  have h1 : 0 < c := mul_pos hε (Real.log_pos one_lt_two)
-  have h2 (n : ℕ) : (c * (n + 2)) ^ k ≤ k.factorial * Real.exp (c * (n + 2)) :=
+  have h_pos : 0 < c := mul_pos hε (Real.log_pos one_lt_two)
+  have h_mul_natCast_add_two_pow_le (n : ℕ) : (c * (n + 2)) ^ k ≤ k.factorial * Real.exp (c * (n + 2)) :=
     (div_le_iff₀' (Nat.cast_pos.2 k.factorial_pos)).1 (Real.pow_div_factorial_le_exp _ (by positivity) k)
-  have h3 (n : ℕ) : Real.exp (c * (n + 2)) = Real.exp (2 * c) * 2 ^ (ε * n) := by
+  have h_exp_mul_natCast_add_two (n : ℕ) : Real.exp (c * (n + 2)) = Real.exp (2 * c) * 2 ^ (ε * n) := by
     rw [Real.rpow_def_of_pos two_pos, ← Real.exp_add]; congr 1; simp only [c]; ring
-  have h4 (n : ℕ) : ((n : ℝ) + 2) ^ k ≤ k.factorial * Real.exp (2 * c) / c ^ k * 2 ^ (ε * n) := by
-    rw [div_mul_eq_mul_div, le_div_iff₀' (pow_pos h1 k), ← mul_pow, mul_assoc _ (Real.exp _), ← h3]; exact h2 n
-  have h5 (C : ℕ) (hC : k.factorial * Real.exp (2 * c) / c ^ k ≤ C) (n : ℕ) : ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n) :=
-    (h4 n).trans (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg zero_le_two _))
+  have h_natCast_add_two_pow_le (n : ℕ) : ((n : ℝ) + 2) ^ k ≤ k.factorial * Real.exp (2 * c) / c ^ k * 2 ^ (ε * n) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀' (pow_pos h_pos k), ← mul_pow, mul_assoc _ (Real.exp _), ← h_exp_mul_natCast_add_two]; exact h_mul_natCast_add_two_pow_le n
+  have h_natCast_le (C : ℕ) (hC : k.factorial * Real.exp (2 * c) / c ^ k ≤ C) (n : ℕ) : ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n) :=
+    (h_natCast_add_two_pow_le n).trans (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg zero_le_two _))
   show ∃ C : ℕ, ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n)
   obtain ⟨C, hC⟩ := exists_nat_ge (k.factorial * Real.exp (2 * c) / c ^ k)
-  exact ⟨C, h5 C hC⟩
+  exact ⟨C, h_natCast_le C hC⟩
 
 end Paclib

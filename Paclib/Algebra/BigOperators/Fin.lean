@@ -20,14 +20,14 @@ namespace Paclib
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem List.length_flatten_ofFn {α : Type*} {n c : ℕ} {f : Fin n → List α} {i : Fin n} (hi : f i = [])
     (h : ∀ j, j ≠ i → (f j).length = c) : (List.ofFn f).flatten.length = (n - 1) * c := by
-  have h1 : (List.ofFn f).flatten.length = ∑ j, (f j).length :=
+  have h_length_flatten_ofFn : (List.ofFn f).flatten.length = ∑ j, (f j).length :=
       by rw [List.length_flatten, List.map_ofFn, List.sum_ofFn]; rfl
-  have h2 : ∑ j ∈ Finset.univ.erase i, (f j).length = (n - 1) * c := by
+  have h_sum_erase_univ_length : ∑ j ∈ Finset.univ.erase i, (f j).length = (n - 1) * c := by
     rw [Finset.sum_congr rfl fun j hj =>
       h j (Finset.ne_of_mem_erase hj), Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
       Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  have h3 : ∑ j ∈ Finset.univ.erase i, (f j).length = ∑ j, (f j).length := Finset.sum_erase _ (by rw [hi]; rfl)
+  have h_sum_erase_univ : ∑ j ∈ Finset.univ.erase i, (f j).length = ∑ j, (f j).length := Finset.sum_erase _ (by rw [hi]; rfl)
   show (List.ofFn f).flatten.length = (n - 1) * c
-  exact h1.trans (h3.symm.trans h2)
+  exact h_length_flatten_ofFn.trans (h_sum_erase_univ.symm.trans h_sum_erase_univ_length)
 
 end Paclib
