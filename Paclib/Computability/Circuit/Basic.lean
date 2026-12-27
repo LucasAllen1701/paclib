@@ -89,8 +89,11 @@ theorem imp {free' leaf' : A → Prop} {gate' : A → A → A → Prop} (hfree :
 theorem leaf_of_gate (h : ∀ c, leaf c → ∃ a b, free a ∧ free b ∧ gate a b c)
     (hf : StraightLine free leaf gate s f) : StraightLine free (fun _ => False) gate s f := by
   obtain ⟨v, hout, hv⟩ := hf
+  have of_leaf (i : Fin s) (hi : leaf (v i)) : ∃ a b, Available free v i a ∧ Available free v i b ∧ gate a b (v i) :=
+    (h _ hi).imp fun a ⟨b, ha, hb, e⟩ => ⟨b, .inl ha, .inl hb, e⟩
+  have made (i : Fin s) : ∃ a b, Available free v i a ∧ Available free v i b ∧ gate a b (v i) := (hv i).elim (of_leaf i) id
   show StraightLine free (fun _ => False) gate s f
-  exact ⟨v, hout, fun i => .inr ((hv i).elim (fun hi => (h _ hi).imp fun a ⟨b, ha, hb, e⟩ => ⟨b, .inl ha, .inl hb, e⟩) id)⟩
+  exact ⟨v, hout, fun i => .inr (made i)⟩
 
 /-- Unused gates can be added if there is a value that a gate can hold whatever came before. -/
 theorem mono {d : A} (hd : leaf d ∨ ∃ a b, free a ∧ free b ∧ gate a b d) (hst : s ≤ t)

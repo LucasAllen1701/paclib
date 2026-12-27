@@ -360,7 +360,7 @@ A lemma about definitions that only one project has is not covered by this. For 
 
 - Every proof that goes into paclib is in H-form (§6), and CI checks it. A proof that is one term or one tactic has no steps, so it is in H-form as it is and needs no `show`.
 - The reason is what the steps are for. When the `have` statements of different theorems antiunify, even across files, they are abstracted out into theorems of their own (§7). A shorter proof that hides its steps gives the antiunifier nothing to find.
-- Length only decides between proofs that are both in H-form.
+- Length only decides between proofs that are both in H-form, and a step is not folded away to make a proof shorter. Whether a step is useful elsewhere is for the antiunifier to find out.
 
 **What Mathlib already proves: the exact? rule** (settled with the project owner, 2026-12-25, [docs/exact-rule.md](docs/exact-rule.md))
 
