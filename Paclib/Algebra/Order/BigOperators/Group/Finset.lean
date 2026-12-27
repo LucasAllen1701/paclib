@@ -2,9 +2,11 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/google-deepmind/formal-conjectures (commit d3dbc6f), Apache 2.0:
+Copyright 2026 The Formal Conjectures Authors.
 -/
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
@@ -17,6 +19,11 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Algeb
 
 The lemmas marked "A5" generalize statements that repeat in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0. `docs/A5-library.md` says how they were chosen.
+
+## From formal-conjectures
+
+The lemmas marked "formal-conjectures" are adapted from formal-conjectures, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -24,15 +31,17 @@ namespace Paclib
 open Finset
 
 /-- Weierstrass's product inequality. (crypto-notes: `Real.one_sub_sum_le_prod_one_sub`) -/
-theorem one_sub_sum_le_prod_one_sub {ι : Type*} {f : ι → ℝ} (s : Finset ι) (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) :
-    1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
+theorem one_sub_sum_le_prod_one_sub {ι R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R] {f : ι → R} (s : Finset ι)
+    (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
   have cons_le (a : ι) (s : Finset ι) (ha : a ∉ s) (ih : 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)) (h0 : 0 ≤ f a) (h1 : f a ≤ 1)
       (hs : 0 ≤ ∑ i ∈ s, f i) : 1 - ∑ i ∈ cons a s ha, f i ≤ ∏ i ∈ cons a s ha, (1 - f i) := by
     rw [sum_cons, prod_cons]
     linarith [mul_le_mul_of_nonneg_left ih (sub_nonneg.2 h1), mul_nonneg h0 hs]
+  have h_one_sub_sum_empty_le : 1 - ∑ i ∈ (∅ : Finset ι), f i ≤ ∏ i ∈ (∅ : Finset ι), (1 - f i) := by
+    simp
   show 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)
   induction s using Finset.cons_induction with
-  | empty => simp
+  | empty => exact h_one_sub_sum_empty_le
   | cons a s ha ih =>
     exact cons_le a s ha (ih (fun i hi => h0 i (mem_cons_of_mem hi)) fun i hi => h1 i (mem_cons_of_mem hi))
       (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))
@@ -61,5 +70,11 @@ theorem Fintype.sum_univ_le_card_mul {ι : Type*} [Fintype ι] {f : ι → ℕ} 
 theorem Finset.sum_sq_nonneg {ι R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] (s : Finset ι) (f : ι → R) :
     0 ≤ ∑ i ∈ s, f i ^ 2 :=
   Finset.sum_nonneg fun i _ => sq_nonneg (f i)
+
+open _root_.Finset in
+/-- (formal-conjectures: `Finset.exists_eq_zero_of_sum_lt_card`) -/
+theorem Finset.exists_eq_zero_of_sum_lt_card {α : Type*} {s : Finset α} {f : α → ℕ} (h : ∑ a ∈ s, f a < #s) :
+    ∃ a ∈ s, f a = 0 :=
+  (exists_lt_of_sum_lt (h.trans_eq (card_eq_sum_ones s))).imp fun _ ha => ⟨ha.1, Nat.lt_one_iff.1 ha.2⟩
 
 end Paclib

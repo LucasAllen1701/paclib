@@ -2,6 +2,9 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
+Copyright (c) 2025 Sorrachai Yingchareonthawornhcai.
 -/
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Log
@@ -17,6 +20,11 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Data.
 
 The lemmas marked "A5" generalize statements that repeat in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0. `docs/A5-library.md` says how they were chosen.
+
+## From CSLib
+
+The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
+`docs/cslib-formal-conjectures.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -26,9 +34,11 @@ theorem Nat.two_pow_mul_log_two_le_pow_add (a t : ℕ) : 2 ^ (a * Nat.log 2 t) �
   have h_two_pow_mul_log_two_le_pow_add (ht : 0 < t) : 2 ^ (a * Nat.log 2 t) ≤ t ^ a + a := by
     rw [mul_comm, pow_mul]
     exact (Nat.pow_le_pow_left (Nat.pow_log_le_self 2 ht.ne') a).trans (Nat.le_add_right _ _)
+  have h_two_pow_mul_log_two_zero_le : 2 ^ (a * Nat.log 2 0) ≤ 0 ^ a + a := by
+    cases a <;> simp
   show 2 ^ (a * Nat.log 2 t) ≤ t ^ a + a
   rcases t.eq_zero_or_pos with rfl | ht
-  · cases a <;> simp
+  · exact h_two_pow_mul_log_two_zero_le
   · exact h_two_pow_mul_log_two_le_pow_add ht
 
 /-- (A5: found 2 times in Anthropic ETH) -/
@@ -50,8 +60,26 @@ theorem Nat.clog_two_of_one_lt {n : ℕ} (h : 1 < n) : Nat.clog 2 n = (n - 1).lo
 
 /-- (A5: found 3 times in Anthropic ETH, OpenAI SAT) -/
 theorem Nat.clog_le (b n : ℕ) : Nat.clog b n ≤ n := by
+  have h_clog_le_of_le_one (h : b ≤ 1) : Nat.clog b n ≤ n := by
+    simp [Nat.clog_of_left_le_one h]
+  show Nat.clog b n ≤ n
   rcases Nat.lt_or_ge 1 b with h | h
   · exact Nat.clog_le_of_le_pow (Nat.lt_pow_self h).le
-  · simp [Nat.clog_of_left_le_one h]
+  · exact h_clog_le_of_le_one h
+
+/-- Rounding up. (CSLib: `clog2_half_le`) -/
+theorem Nat.clog_add_sub_one_div {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b ((n + b - 1) / b) = Nat.clog b n - 1 := by
+  have h_clog_of_one_lt (hn : 1 < n) : Nat.clog b ((n + b - 1) / b) = Nat.clog b n - 1 := by
+    rw [Nat.clog_of_one_lt hb hn, Nat.add_sub_cancel]
+  have h_clog_of_le_one (hn : n ≤ 1) : Nat.clog b ((n + b - 1) / b) = Nat.clog b n - 1 := by
+    rw [Nat.clog_of_right_le_one hn, Nat.clog_of_right_le_one (Nat.div_le_of_le_mul (by omega))]
+  show Nat.clog b ((n + b - 1) / b) = Nat.clog b n - 1
+  rcases Nat.lt_or_ge 1 n with hn | hn
+  · exact h_clog_of_one_lt hn
+  · exact h_clog_of_le_one hn
+
+/-- Rounding down. (CSLib: `clog2_floor_half_le`) -/
+theorem Nat.clog_div_le_clog_sub_one {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b (n / b) ≤ Nat.clog b n - 1 :=
+  (Nat.clog_mono_right b (Nat.div_le_div_right (by omega))).trans_eq (Nat.clog_add_sub_one_div hb n)
 
 end Paclib

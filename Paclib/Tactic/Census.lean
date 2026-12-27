@@ -913,8 +913,8 @@ things), then the proof of the goal (`show T` and any tactics). An `obtain` or `
 proof of the goal, with one tactic after it (the owner, 2026-12-27; SPEC §6.3). A step's own
 proof and the proof of the goal are *leaf proofs*: tactics that work on the goal, with no steps of
 their own, no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw … at h`,
-`specialize h`: those become steps), and every arm of a split and every bullet one tactic (longer
-arms and bullets become steps). Tactics that change hypotheses and the goal together and cannot be
+`specialize h`: those become steps), and every arm of a split and every bullet one `exact` (every
+other arm or bullet becomes a step, the owner, 2026-12-28). Tactics that change hypotheses and the goal together and cannot be
 split (`subst`, `cases h`, `simp_all`, `contrapose`) are goal tactics. The old definition (one call
 per step, §13–§23 of docs/E1.md) is kept as the strict level. -/
 
@@ -924,6 +924,26 @@ def contextWords : List String :=
 
 /-- No `|` in a pattern: `obtain`, `rcases` or `rintro` only unpacks, and does not split. -/
 def unpackOnly (t : String) : Bool := !((t.splitOn "|").length > 1)
+
+/-- The text outside all brackets. -/
+def outsideBrackets (t : String) : String := Id.run do
+  let mut depth := 0
+  let mut out := ""
+  for c in t.toList do
+    if "([{⟨".contains c then depth := depth + 1
+    else if ")]}⟩".contains c then depth := depth - 1
+    else if depth == 0 then out := out.push c
+  return out
+
+/-- `intro x`, or a `rintro` that only names or unpacks things. `rintro rfl` is a `subst`, as `obtain rfl := h` is, and `rintro (h | h)` is a split
+(SPEC §6.2, §6.3). -/
+def onlyIntros (t : String) : Bool :=
+  match firstWord t with
+  | "intro" | "intros" => true
+  | "rintro" => unpackOnly t && !(splitWordsOf (outsideBrackets t)).contains "rfl"
+  | _ => false
+where
+  splitWordsOf (t : String) : List String := (t.replace "\n" " ").splitOn " "
 
 /-- A tactic that rewrites a hypothesis (`at h`, not only `at ⊢`). -/
 def atHyp (t : String) : Bool :=
@@ -973,7 +993,7 @@ def unpacks (src : String) (it : Syntax) : Bool :=
   match w with
   | "obtain" => unpackOnly t && !(rest.startsWith "rfl")
   | "rcases" => unpackOnly t && !(rest.endsWith " with rfl")
-  | "rintro" => unpackOnly t && (rest.splitOn "⟨").length > 1
+  | "rintro" => onlyIntros t && (rest.splitOn "⟨").length > 1
   | "have" => rest.startsWith "⟨"
   | "choose" | "choose!" => true
   | _ => false
@@ -982,17 +1002,28 @@ def unpacks (src : String) (it : Syntax) : Bool :=
 def obtainStates (it : Syntax) : Bool :=
   it.getKind == ``Lean.Parser.Tactic.obtain && it[2].getNumArgs > 0
 
+/-- An arm or bullet that is done: after what opens it, one `exact` (or `rfl`). Everything else is a step for its goal, and the arm becomes
+`exact s …` (SPEC §6.1, step 2). -/
+def armDone (src : String) (items : Array Syntax) : Bool :=
+  match items.toList.dropWhile fun it => onlyIntros (ownText src it) || unpacks src it with
+  | [it] =>
+    let t := trimS ((((rangeOf it).map fun (a, b) => slice src a b).getD "").replace "\n" " ")
+    t == "rfl" || (firstWord t == "exact" && firstWord (trimS (String.ofList (t.toList.drop 5))) != "by")
+  | _ => false
+
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
-sequence is an arm or a bullet, which must be one tactic. -/
+sequence is an arm or a bullet, which must be one `exact` (`armDone`). -/
 partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
   let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
   -- `intro x; t` in an arm is one tactic, `refine fun x => …` (rule 4)
-  let isIntro (it : Syntax) := let w := firstWord (text it); w == "intro" || w == "intros" || w == "rintro"
+  let isIntro (it : Syntax) := onlyIntros (ownText src it)
   -- so is `obtain ⟨x, hx⟩ := h; t`, `h.elim fun x hx => …`
   let opens (it : Syntax) := isIntro it || unpacks src it
   if arm && (items.toList.dropWhile opens).length > 1 then
     return some s!"arm or bullet of several tactics (line {line items[0]!})"
+  if arm && !armDone src items then
+    return some s!"arm or bullet that is not an `exact` (line {line items[0]!})"
   -- what follows an `obtain` is about its witness: one tactic, the rest is a step for every such witness
   if let some k := items.findIdx? (unpacks src) then
     if ((items.toList.drop k).dropWhile opens).length > 1 then
@@ -1019,7 +1050,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
 def isTopStep (src : String) (it : Syntax) : Bool :=
   let w := firstWord (ownText src it)
   !unpacks src it &&
-    (contextWords.contains w || w == "intro" || w == "intros" || (w == "rintro" && unpackOnly (ownText src it)))
+    (contextWords.contains w || onlyIntros (ownText src it))
 
 /-- The new H-form check: steps, then a leaf proof of the goal. -/
 def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option String := Id.run do

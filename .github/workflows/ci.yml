@@ -65,7 +65,9 @@ jobs:
           lake build Paclib.Tactic.Gen
           lake env lean scripts/gen/Examples.lean
       - name: The case studies build, with their links to the originals
-        run: lake build CaseStudies
+        run: |
+          lake build CaseStudies
+          python3 scripts/hform/run.py --check --jobs 3 CaseStudies/CSLib CaseStudies/LeastCard
 
   review:
     # What this pull request adds: the exact? rule, axioms, and what the library already has (SPEC §9.6). The report is on the

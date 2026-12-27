@@ -3,7 +3,11 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Lemmas marked "crypto-notes" are adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd),
+which is dual licensed, MIT or CC0.
 -/
+import Mathlib.Data.Nat.Cast.Order.Ring
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
 
@@ -13,6 +17,10 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Data.Fintype.Card`.
+
+## From the crypto-notes library
+
+`docs/crypto-notes.md` says how the lemmas marked "crypto-notes" were chosen.
 -/
 
 namespace Paclib
@@ -32,5 +40,10 @@ theorem Fintype.card_pos_of_elem {α : Type*} [Fintype α] (a : α) : 0 < Fintyp
 theorem Fintype.natCast_card_pos {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] :
     (0 : R) < Fintype.card α :=
   Nat.cast_pos.2 Fintype.card_pos
+
+/-- (crypto-notes: `two_le_cast_card`) -/
+theorem two_le_natCast_card (R α : Type*) [Semiring R] [PartialOrder R] [IsOrderedRing R] [Fintype α] [Nontrivial α] :
+    (2 : R) ≤ Fintype.card α := by
+  exact_mod_cast Nat.mono_cast (α := R) (Fintype.one_lt_card (α := α))
 
 end Paclib

@@ -27,10 +27,12 @@ theorem straightLine_iff : StraightLine free leaf gate s f ↔
     ⟨fun h => ⟨((List.finRange s).filter (· < i)).map v, h.imp id fun ⟨a, b, ha, hb, e⟩ =>
         ⟨a, b, by simpa [Available] using ha, by simpa [Available] using hb, e⟩, by simp⟩,
       fun ⟨_, h, hps⟩ => h.imp id fun ⟨a, b, ha, hb, e⟩ => ⟨a, b, ha.imp id (hps a), hb.imp id (hps b), e⟩⟩
+  have h_available_iff (v : Fin s → A) : Available free v s f ↔ free f ∨ f ∈ (List.ofFn v).reverse := by
+    simp [Available]
   show StraightLine free leaf gate s f ↔ ∃ l, IsDerivation (GateInfers free leaf gate) l ∧ l.length = s ∧ (free f ∨ f ∈ l)
   rw [exists_isDerivation_iff]
   refine exists_congr fun v => and_comm.trans (and_congr (forall_congr' fun i => ?_) ?_)
   · exact gate_iff v i
-  · simp [Available]
+  · exact h_available_iff v
 
 end Paclib

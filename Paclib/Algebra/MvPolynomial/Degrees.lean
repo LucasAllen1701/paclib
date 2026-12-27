@@ -20,7 +20,7 @@ variable {σ ι R : Type*} [CommSemiring R] {p q : MvPolynomial σ R} {s : σ �
 
 /-- (crypto-notes: `MvPolynomial.sum_le_totalDegree`) -/
 theorem MvPolynomial.sum_univ_le_totalDegree [Fintype σ] (h : s ∈ p.support) : ∑ i, s i ≤ p.totalDegree :=
-  Finsupp.sum_id s ▸ le_totalDegree h
+  (s.sum_fintype (fun _ e => e) fun _ => rfl).symm.trans_le (le_totalDegree h)
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_X_le`) -/
 theorem MvPolynomial.totalDegree_X_le (i : σ) : totalDegree (X i : MvPolynomial σ R) ≤ 1 :=
@@ -40,13 +40,16 @@ theorem MvPolynomial.totalDegree_C_mul_le (a : R) (p : MvPolynomial σ R) : (C a
 
 /-- (crypto-notes: `MvPolynomial.totalDegree_le_sum_degreeOf`) -/
 theorem MvPolynomial.totalDegree_le_sum_univ_degreeOf [Fintype σ] (p : MvPolynomial σ R) : p.totalDegree ≤ ∑ i, degreeOf i p :=
-  Finset.sup_le fun s h => (Finsupp.sum_id s).trans_le (Finset.sum_le_sum fun i _ => monomial_le_degreeOf i h)
+  Finset.sup_le fun s h => (s.sum_fintype (fun _ e => e) fun _ => rfl).trans_le (Finset.sum_le_sum fun i _ => monomial_le_degreeOf i h)
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_X_le`) -/
 theorem MvPolynomial.degreeOf_X_le [DecidableEq σ] (i j : σ) : degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0 := by
+  have h_of_subsingleton [Subsingleton R] : degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0 := by
+    simp [Subsingleton.elim (X j : MvPolynomial σ R) 0]
+  show degreeOf i (X j : MvPolynomial σ R) ≤ if i = j then 1 else 0
   rcases subsingleton_or_nontrivial R with _ | _
-  · simp [Subsingleton.elim (X j : MvPolynomial σ R) 0]
-  · rw [degreeOf_X]
+  · exact h_of_subsingleton
+  · exact (degreeOf_X i j).le
 
 /-- (crypto-notes: `MvPolynomial.degreeOf_smul_le`) -/
 theorem MvPolynomial.degreeOf_smul_le (i : σ) (a : R) (p : MvPolynomial σ R) : degreeOf i (a • p) ≤ degreeOf i p :=

@@ -28,14 +28,12 @@ theorem Nat.size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size :=
   Nat.size_le.2 ((Nat.mul_lt_mul'' a.lt_size_self b.lt_size_self).trans_eq (pow_add 2 _ _).symm)
 
 /-- (A5: found 3 times in Anthropic ETH) -/
-theorem Nat.size_le_mul_size {n b e : ℕ} (h : n < b ^ e) : n.size ≤ e * b.size := by
-  have h_pow_le_two_pow_mul_size : b ^ e ≤ 2 ^ (e * b.size) := (Nat.pow_le_pow_left b.lt_size_self.le e).trans_eq (by rw [mul_comm, pow_mul])
-  show n.size ≤ e * b.size
-  exact Nat.size_le.2 (h.trans_le h_pow_le_two_pow_mul_size)
-
-/-- (A5: found 3 times in Anthropic ETH) -/
 theorem Nat.pow_le_two_pow_mul_size (b e : ℕ) : b ^ e ≤ 2 ^ (e * b.size) :=
   (Nat.pow_le_pow_left b.lt_size_self.le e).trans_eq (by rw [mul_comm, pow_mul])
+
+/-- (A5: found 3 times in Anthropic ETH) -/
+theorem Nat.size_le_mul_size {n b e : ℕ} (h : n < b ^ e) : n.size ≤ e * b.size :=
+  Nat.size_le.2 (h.trans_le (Nat.pow_le_two_pow_mul_size b e))
 
 /-- (A5: found 2 times in OpenAI SAT) -/
 theorem Nat.size_pow_le_mul_size {e : ℕ} (he : e ≠ 0) (b : ℕ) : (b ^ e).size ≤ e * b.size :=

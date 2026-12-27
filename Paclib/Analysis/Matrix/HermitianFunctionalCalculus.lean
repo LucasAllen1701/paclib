@@ -96,17 +96,25 @@ variable [Fintype m] [DecidableEq m]
 `Matrix.IsHermitian.cfc_mul_eq_mul_cfc`, new proof) -/
 theorem Matrix.IsHermitian.cfc_mul_eq_mul_cfc {B : Matrix m m 𝕜} (hB : B.IsHermitian) (hA : A.IsHermitian) {X : Matrix m n 𝕜}
     (h : B * X = X * A) (f : ℝ → ℝ) : cfc f B * X = X * cfc f A := by
+  have h_pow_zero_mul : B ^ 0 * X = X * A ^ 0 := by
+    simp
+  have h_pow_add_one_mul (k : ℕ) (ih : B ^ k * X = X * A ^ k) : B ^ (k + 1) * X = X * A ^ (k + 1) := by
+    rw [pow_succ, pow_succ, Matrix.mul_assoc, h, ← Matrix.mul_assoc, ih, Matrix.mul_assoc]
+  have h_pow_mul (k : ℕ) : B ^ k * X = X * A ^ k := by
+    induction k with
+    | zero => exact h_pow_zero_mul
+    | succ k ih => exact h_pow_add_one_mul k ih
   have h_aeval_monomial_mul (k : ℕ) (a : ℝ) :
       Polynomial.aeval B (Polynomial.monomial k a) * X = X * Polynomial.aeval A (Polynomial.monomial k a) := by
     rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial, ← Algebra.smul_def, ← Algebra.smul_def, Matrix.smul_mul,
-      Matrix.mul_smul]
-    congr 1
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, pow_succ, Matrix.mul_assoc, h, ← Matrix.mul_assoc, ih, Matrix.mul_assoc]
+      Matrix.mul_smul, h_pow_mul]
+  have h_aeval_add_mul {p q : Polynomial ℝ} (hp : Polynomial.aeval B p * X = X * Polynomial.aeval A p)
+      (hq : Polynomial.aeval B q * X = X * Polynomial.aeval A q) :
+      Polynomial.aeval B (p + q) * X = X * Polynomial.aeval A (p + q) := by
+    rw [map_add, map_add, Matrix.add_mul, Matrix.mul_add, hp, hq]
   have h_aeval_mul (p : Polynomial ℝ) : Polynomial.aeval B p * X = X * Polynomial.aeval A p := by
     induction p using Polynomial.induction_on' with
-    | add p q hp hq => rw [map_add, map_add, Matrix.add_mul, Matrix.mul_add, hp, hq]
+    | add p q hp hq => exact h_aeval_add_mul hp hq
     | monomial k a => exact h_aeval_monomial_mul k a
   have h_cfc_eq_aeval (p : Polynomial ℝ) (hp : ∀ x ∈ spectrum ℝ A, p.eval x = f x) : cfc f A = Polynomial.aeval A p :=
     (_root_.cfc_congr fun x hx => (hp x hx).symm).trans (cfc_polynomial p A hA)

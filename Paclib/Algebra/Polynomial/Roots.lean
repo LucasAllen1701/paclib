@@ -32,8 +32,11 @@ theorem Polynomial.sum_rootMultiplicity_le_natDegree (p : R[X]) (s : Finset R) :
 /-- A polynomial that vanishes on a set is a multiple of the product of `X - a` over that set. (crypto-notes:
 `Polynomial.prod_X_sub_C_dvd_of_eval_eq_zero`) -/
 theorem Polynomial.prod_X_sub_C_dvd {s : Finset R} (h : ∀ a ∈ s, p.eval a = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
+  have h_prod_X_sub_C_dvd (hp : p = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
+    simp [hp]
+  show ∏ a ∈ s, (X - C a) ∣ p
   by_cases hp : p = 0
-  · simp [hp]
+  · exact h_prod_X_sub_C_dvd hp
   · exact (Multiset.prod_X_sub_C_dvd_iff_le_roots hp s.val).2
       ((Multiset.le_iff_subset s.nodup).2 fun a ha => (mem_roots hp).2 (h a ha))
 

@@ -22,8 +22,8 @@ theorem sum_funUnique {R : Type*} [AddCommMonoid R] (f : (Fin 1 → Bool) → R)
   rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, Fintype.sum_bool, add_comm]; rfl
 
 /-- (crypto-notes: `Shared.Quantum.sum_sumElim`) -/
-theorem sum_sumElim {ι κ R : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [AddCommMonoid R]
-    (f : (ι ⊕ κ → Bool) → R) : ∑ z, f z = ∑ x, ∑ v, f (Sum.elim x v) := by
-  rw [← (Equiv.sumArrowEquivProdArrow ι κ Bool).symm.sum_comp, Fintype.sum_prod_type]; rfl
+theorem sum_sumElim {ι κ γ R : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype γ] [AddCommMonoid R]
+    (f : (ι ⊕ κ → γ) → R) : ∑ z, f z = ∑ x, ∑ v, f (Sum.elim x v) := by
+  rw [← (Equiv.sumArrowEquivProdArrow ι κ γ).symm.sum_comp, Fintype.sum_prod_type]; rfl
 
 end Paclib

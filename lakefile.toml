@@ -84,7 +84,6 @@ globs = [
   "Paclib.FieldTheory.+",
   "Paclib.GroupTheory.+",
   "Paclib.InformationTheory.+",
-  "Paclib.Init.+",
   "Paclib.LinearAlgebra.+",
   "Paclib.Logic.+",
   "Paclib.MeasureTheory.+",
@@ -92,5 +91,6 @@ globs = [
   "Paclib.Order.+",
   "Paclib.Probability.+",
   "Paclib.RingTheory.+",
+  "Paclib.SetTheory.+",
   "Paclib.Topology.+",
 ]

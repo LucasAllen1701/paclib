@@ -60,7 +60,7 @@
 60|M pow_le_pow_right₀|exact pow_le_pow_right₀ ‹_› (le_max_left _ _)
 61|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 62|M Rat.cast_pos|exact Rat.cast_pos.1 ‹_›
-63|D two_pow_pos|exact two_pow_pos _
+63|M pow_pos|exact pow_pos two_pos _
 64|P Nat.le_mul_pow|exact Nat.le_mul_pow (by omega) (by omega) _
 65|M div_pos|exact div_pos (Nat.cast_pos.2 ‹_›) (Nat.cast_pos.2 ‹_›)
 66|M div_le_one_of_le₀|exact div_le_one_of_le₀ (Nat.cast_le.2 ‹_›) (Nat.cast_nonneg _)
@@ -309,7 +309,7 @@
 309|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
 310|P Nat.natCast_pow_le_natCast|exact Nat.natCast_pow_le_natCast ‹_›
 311|P List.sum_map_le_sum|exact List.sum_map_le_sum ‹_›
-312|P PNat.natCast_sub_one|exact PNat.natCast_sub_one _
+312|M Nat.cast_pred|rename_i n; exact (Nat.cast_pred n.pos).symm
 313|P Nat.factorial_le_two_pow_mul_self|exact Nat.factorial_le_two_pow_mul_self _
 314|P sub_add_sub_add|push_cast; exact sub_add_sub_add _ _ _ _
 315|P neg_sub_add|exact neg_sub_add _ _ _

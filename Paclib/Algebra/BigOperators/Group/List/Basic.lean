@@ -38,9 +38,15 @@ theorem List.length_flatten_of_length_eq {α : Type*} {L : List (List α)} {c : 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem List.sum_map_flatMap {α β M : Type*} [AddMonoid M] (l : List α) (g : α → List β) (f : β → M) :
     ((l.flatMap g).map f).sum = (l.map fun a => ((g a).map f).sum).sum := by
+  have h_sum_map_flatMap_nil : ((([] : List α).flatMap g).map f).sum = (([] : List α).map fun a => ((g a).map f).sum).sum := by
+    simp
+  have h_sum_map_flatMap_cons (a : α) (l : List α) (ih : ((l.flatMap g).map f).sum = (l.map fun a => ((g a).map f).sum).sum) :
+      (((a :: l).flatMap g).map f).sum = ((a :: l).map fun a => ((g a).map f).sum).sum := by
+    simp [ih]
+  show ((l.flatMap g).map f).sum = (l.map fun a => ((g a).map f).sum).sum
   induction l with
-  | nil => simp
-  | cons a l ih => simp [ih]
+  | nil => exact h_sum_map_flatMap_nil
+  | cons a l ih => exact h_sum_map_flatMap_cons a l ih
 
 /-- (A5: found 2 times in OpenAI SAT) -/
 theorem List.sum_map_product {α β M : Type*} [AddMonoid M] (l : List α) (l' : List β) (f : α × β → M) :
