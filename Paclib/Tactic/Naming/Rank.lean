@@ -54,4 +54,39 @@ def suggest (type : Expr) : MetaM (Array (Cand × Float)) := do
   let (shape, cands) ← formsOf (mkCtx (← getEnv)) type
   return rank shape cands
 
+/-! ## The name that paclib uses (SPEC §9.1) -/
+
+/-- The most characters in the last part of a lemma's name. 96% of the names in Mathlib are within it. -/
+def maxLemmaName : Nat := 40
+
+/-- The most characters after `h_` in the name of a step. A step's name is repeated within a few lines. -/
+def maxStepName : Nat := 30
+
+/-- What the naming tool calls the lemma `n`: the first suggestion that is not too long and not taken, read in the namespace of `n`
+if it says none. Taken means that another constant has the name, in paclib or, without the `Paclib` in front, in Mathlib or Lean: inside
+`namespace Paclib` the new lemma would hide that one. `none` if no suggestion is left. -/
+def lemmaName? (n : Name) (type : Expr) : MetaM (Option Name) := do
+  let env ← getEnv
+  let top := n.getRoot
+  for (c, _) in ← suggest type do
+    if c.base.length > maxLemmaName then continue
+    let base := Name.str .anonymous c.base
+    let m := match c.ns with
+      | some p => if top.isPrefixOf p then p ++ base else top ++ p ++ base
+      | none => n.getPrefix ++ base
+    if m == n || !(env.contains m || env.contains (m.replacePrefix top .anonymous)) then return some m
+  return none
+
+/-- What the naming tool calls a step that states `type`: `h_` and the first suggestion. Names that hang from a predicate
+(`Continuous.mul`) are left out, because a step has no namespace. If `taken` has the name, the next suggestion is used. `none` if the first
+suggestion is too long, or if the step is about a predicate that is itself a variable, for which the tool only knows `induction_on`: the step
+then keeps the name it has. So does a step that states `x = y` for two variables, which the tool calls `ext`, and `…_def` is passed over: in Mathlib
+those names say what kind of lemma it is, and a step is neither kind. -/
+def stepName? (type : Expr) (taken : String → Bool) : MetaM (Option String) := do
+  if ← forallTelescope type fun _ concl => return concl.consumeMData.getAppFn.isFVar then return none
+  let cs := (← suggest type).filterMap fun (c, _) => if c.ns.isSome || c.base == "def" || c.base.endsWith "_def" then none else some c.base
+  if cs[0]? == some "ext" then return none
+  if (cs[0]?.map (·.length)).getD 0 > maxStepName then return none
+  return cs.findSome? fun b => if b.length > maxStepName || taken ("h_" ++ b) then none else some ("h_" ++ b)
+
 end Paclib.Naming

@@ -22,7 +22,7 @@ The link to the decidable problems was found by hand. The links to the library a
 ## Links to Mathlib
 
 * `manyOneReducible_iff`, `oneOneReducible_iff`
-* `computablePred_iff_reducibleBy`, `primrecPred_iff_reducibleBy`
+* `computablePred_iff`, `primrecPred_iff`
 
 ## Proved once
 
@@ -55,7 +55,7 @@ theorem not (h : ReducibleBy C p q) : ReducibleBy C (fun a => ¬p a) fun b => ¬
   h.imp fun _ hf => ⟨hf.1, fun a => not_congr (hf.2 a)⟩
 
 /-- Allowing more functions. -/
-theorem imp (h : ReducibleBy C p q) (hC : ∀ f, C f → C' f) : ReducibleBy C' p q :=
+theorem mono (h : ReducibleBy C p q) (hC : ∀ f, C f → C' f) : ReducibleBy C' p q :=
   Exists.imp (fun f hf => ⟨hC f hf.1, hf.2⟩) h
 
 end ReducibleBy
@@ -63,9 +63,9 @@ end ReducibleBy
 /-- To decide `p` is to reduce it to `fun b => b = true`. -/
 theorem reducibleBy_eq_true_iff {C : (α → Bool) → Prop} [DecidablePred p] :
     ReducibleBy C p (· = true) ↔ C fun a => decide (p a) := by
-  have eq_decide : ∀ f : α → Bool, (∀ a, p a ↔ f a = true) → f = fun a => decide (p a) := fun f h =>
+  have h_eq_decide_of_iff_eq_true : ∀ f : α → Bool, (∀ a, p a ↔ f a = true) → f = fun a => decide (p a) := fun f h =>
     funext fun a => by simp [h]
-  have mp : ReducibleBy C p (· = true) → C fun a => decide (p a) := fun ⟨f, hf, h⟩ => eq_decide f h ▸ hf
+  have mp : ReducibleBy C p (· = true) → C fun a => decide (p a) := fun ⟨f, hf, h⟩ => h_eq_decide_of_iff_eq_true f h ▸ hf
   show ReducibleBy C p (· = true) ↔ C fun a => decide (p a)
   exact ⟨mp, fun h => ⟨_, h, by simp⟩⟩
 
@@ -78,10 +78,10 @@ theorem manyOneReducible_iff : p ≤₀ q ↔ ReducibleBy Computable p q := .rfl
 theorem oneOneReducible_iff : p ≤₁ q ↔ ReducibleBy (fun f => Computable f ∧ f.Injective) p q :=
   exists_congr fun _ => and_assoc.symm
 
-theorem computablePred_iff_reducibleBy : ComputablePred p ↔ ReducibleBy Computable p (· = true) := by
+theorem computablePred_iff : ComputablePred p ↔ ReducibleBy Computable p (· = true) := by
   classical exact computablePred_iff_computable_decide.trans reducibleBy_eq_true_iff.symm
 
-theorem primrecPred_iff_reducibleBy : PrimrecPred p ↔ ReducibleBy Primrec p (· = true) := by
+theorem primrecPred_iff : PrimrecPred p ↔ ReducibleBy Primrec p (· = true) := by
   classical exact primrecPred_iff_primrec_decide.trans reducibleBy_eq_true_iff.symm
 
 -- Mathlib proves these three one by one; here each is `ReducibleBy.trans`
@@ -92,7 +92,7 @@ example (h : p ≤₁ q) (h' : q ≤₁ r) : p ≤₁ r :=
     ⟨hg.1.comp hf.1, hg.2.comp hf.2⟩
 
 example (h : p ≤₀ q) (h' : ComputablePred q) : ComputablePred p :=
-  computablePred_iff_reducibleBy.2 <| ReducibleBy.trans h (computablePred_iff_reducibleBy.1 h') fun _ _ hf hg => hg.comp hf
+  computablePred_iff.2 <| ReducibleBy.trans h (computablePred_iff.1 h') fun _ _ hf hg => hg.comp hf
 
 end Links
 

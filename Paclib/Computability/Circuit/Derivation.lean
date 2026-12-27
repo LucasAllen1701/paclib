@@ -19,7 +19,7 @@ variable {A : Type*} {free leaf : A → Prop} {gate : A → A → A → Prop} {s
 def GateInfers (free leaf : A → Prop) (gate : A → A → A → Prop) (ps : List A) (c : A) : Prop :=
   leaf c ∨ ∃ a b, (free a ∨ a ∈ ps) ∧ (free b ∨ b ∈ ps) ∧ gate a b c
 
-theorem straightLine_iff_isDerivation : StraightLine free leaf gate s f ↔
+theorem straightLine_iff : StraightLine free leaf gate s f ↔
     ∃ l, IsDerivation (GateInfers free leaf gate) l ∧ l.length = s ∧ (free f ∨ f ∈ l) := by
   have gate_iff (v : Fin s → A) (i : Fin s) :
       (leaf (v i) ∨ ∃ a b, Available free v i a ∧ Available free v i b ∧ gate a b (v i)) ↔
@@ -28,7 +28,7 @@ theorem straightLine_iff_isDerivation : StraightLine free leaf gate s f ↔
         ⟨a, b, by simpa [Available] using ha, by simpa [Available] using hb, e⟩, by simp⟩,
       fun ⟨_, h, hps⟩ => h.imp id fun ⟨a, b, ha, hb, e⟩ => ⟨a, b, ha.imp id (hps a), hb.imp id (hps b), e⟩⟩
   show StraightLine free leaf gate s f ↔ ∃ l, IsDerivation (GateInfers free leaf gate) l ∧ l.length = s ∧ (free f ∨ f ∈ l)
-  rw [exists_isDerivation_length]
+  rw [exists_isDerivation_iff]
   refine exists_congr fun v => and_comm.trans (and_congr (forall_congr' fun i => ?_) ?_)
   · exact gate_iff v i
   · simp [Available]

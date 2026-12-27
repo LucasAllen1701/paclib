@@ -17,7 +17,7 @@ one and a left adjoint in the other. The other two laws are the same up to renam
 
 ## Links to Mathlib
 
-* `Paclib.FloorDiv.isRoundedDiv` and `Paclib.CeilDiv.isRoundedDiv`: both operations satisfy it.
+* `Paclib.FloorDiv.isRoundedDiv_floorDiv` and `Paclib.CeilDiv.isRoundedDiv_ceilDiv`: both operations satisfy it.
 * `Paclib.FloorDiv.ofIsRoundedDiv` and `Paclib.CeilDiv.ofIsRoundedDiv`: conversely, the shared part
   and the adjunction give back Mathlib's class.
 
@@ -25,7 +25,7 @@ one and a left adjoint in the other. The other two laws are the same up to renam
 
 * `IsRoundedDiv.zero_right`, from which Mathlib's `floorDiv_zero` and `ceilDiv_zero` follow
   (checked by examples at the end).
-* `IsRoundedDiv.pi` and `IsRoundedDiv.finsupp`, which are the two shared laws of Mathlib's `Pi` and
+* `IsRoundedDiv.pi` and `IsRoundedDiv.mapRange`, which are the two shared laws of Mathlib's `Pi` and
   `Finsupp` instances of both classes.
 -/
 
@@ -61,7 +61,7 @@ theorem pi [LE α] [Zero α] {π : ι → Type*} [∀ i, Zero (π i)] {div : ∀
   zero_left a := funext fun i => (h i).zero_left a
 
 /-- Dividing a finitely supported function pointwise. -/
-theorem finsupp [LE α] [Zero α] [Zero β] {div : β → α → β} (h : IsRoundedDiv div) :
+theorem mapRange [LE α] [Zero α] [Zero β] {div : β → α → β} (h : IsRoundedDiv div) :
     IsRoundedDiv fun (f : ι →₀ β) (a : α) => f.mapRange (div · a) (h.zero_left a) where
   of_nonpos _ ha f := Finsupp.ext fun i => h.of_nonpos ha (f i)
   zero_left a := Finsupp.ext fun _ => h.zero_left a
@@ -75,13 +75,13 @@ section Links
 variable [AddCommMonoid α] [PartialOrder α] [AddCommMonoid β] [PartialOrder β] [SMulZeroClass α β]
 
 variable (α β) in
-theorem FloorDiv.isRoundedDiv [FloorDiv α β] :
+theorem FloorDiv.isRoundedDiv_floorDiv [FloorDiv α β] :
     IsRoundedDiv (fun (b : β) (a : α) => b ⌊/⌋ a) where
   of_nonpos _ ha b := floorDiv_of_nonpos ha b
   zero_left a := zero_floorDiv a
 
 variable (α β) in
-theorem CeilDiv.isRoundedDiv [CeilDiv α β] :
+theorem CeilDiv.isRoundedDiv_ceilDiv [CeilDiv α β] :
     IsRoundedDiv (fun (b : β) (a : α) => b ⌈/⌉ a) where
   of_nonpos _ ha b := ceilDiv_of_nonpos ha b
   zero_left a := zero_ceilDiv a
@@ -115,35 +115,35 @@ section Originals
 variable [AddCommMonoid α] [PartialOrder α] [AddCommMonoid β] [PartialOrder β] [SMulZeroClass α β]
 
 example : type_of% @floorDiv_zero := by
-  intros; exact (FloorDiv.isRoundedDiv _ _).zero_right _
+  intros; exact (FloorDiv.isRoundedDiv_floorDiv _ _).zero_right _
 
 example : type_of% @ceilDiv_zero := by
-  intros; exact (CeilDiv.isRoundedDiv _ _).zero_right _
+  intros; exact (CeilDiv.isRoundedDiv_ceilDiv _ _).zero_right _
 
 variable {π : ι → Type*} [∀ i, AddCommMonoid (π i)] [∀ i, PartialOrder (π i)]
   [∀ i, SMulZeroClass α (π i)]
 
 example [∀ i, FloorDiv α (π i)] :
     (Pi.instFloorDiv : FloorDiv α (∀ i, π i)) =
-      FloorDiv.ofIsRoundedDiv (.pi fun i => FloorDiv.isRoundedDiv α (π i))
+      FloorDiv.ofIsRoundedDiv (.pi fun i => FloorDiv.isRoundedDiv_floorDiv α (π i))
         fun _ ha _ _ => forall_congr' fun _ => gc_floorDiv_smul ha _ _ :=
   rfl
 
 example [∀ i, CeilDiv α (π i)] :
     (Pi.instCeilDiv : CeilDiv α (∀ i, π i)) =
-      CeilDiv.ofIsRoundedDiv (.pi fun i => CeilDiv.isRoundedDiv α (π i))
+      CeilDiv.ofIsRoundedDiv (.pi fun i => CeilDiv.isRoundedDiv_ceilDiv α (π i))
         fun _ ha _ _ => forall_congr' fun _ => gc_smul_ceilDiv ha _ _ :=
   rfl
 
 example [FloorDiv α β] :
     (Finsupp.instFloorDiv : FloorDiv α (ι →₀ β)) =
-      FloorDiv.ofIsRoundedDiv (FloorDiv.isRoundedDiv α β).finsupp
+      FloorDiv.ofIsRoundedDiv (FloorDiv.isRoundedDiv_floorDiv α β).mapRange
         fun _ ha f _ => forall_congr' fun i => gc_floorDiv_smul ha (f i) _ :=
   rfl
 
 example [CeilDiv α β] :
     (Finsupp.instCeilDiv : CeilDiv α (ι →₀ β)) =
-      CeilDiv.ofIsRoundedDiv (CeilDiv.isRoundedDiv α β).finsupp
+      CeilDiv.ofIsRoundedDiv (CeilDiv.isRoundedDiv_ceilDiv α β).mapRange
         fun _ ha f _ => forall_congr' fun i => gc_smul_ceilDiv ha (f i) _ :=
   rfl
 

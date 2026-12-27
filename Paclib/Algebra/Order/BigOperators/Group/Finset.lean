@@ -38,7 +38,7 @@ theorem one_sub_sum_le_prod_one_sub {ι : Type*} {f : ι → ℝ} (s : Finset ι
       (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Finset.sum_nat_div_le {ι : Type*} (s : Finset ι) (f : ι → ℕ) (d : ℕ) : ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d := by
+theorem Finset.sum_div_const_le_sum_div {ι : Type*} (s : Finset ι) (f : ι → ℕ) (d : ℕ) : ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d := by
   classical
   have h1 : ∀ i t, i ∉ t → ∑ j ∈ t, f j / d ≤ (∑ j ∈ t, f j) / d → ∑ j ∈ insert i t, f j / d ≤ (∑ j ∈ insert i t,
       f j) / d := fun i t hi h => by
@@ -53,7 +53,7 @@ theorem Finset.sum_mul_le_sum_mul_mul {ι : Type*} {s : Finset ι} {a b c : ι �
   exact Finset.sum_le_sum fun i hi => (Nat.mul_le_mul_left _ (h i hi)).trans_eq (mul_assoc _ _ _).symm
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Fintype.sum_le_card_mul {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤ c) :
+theorem Fintype.sum_univ_le_card_mul {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤ c) :
     ∑ i, f i ≤ Fintype.card ι * c :=
   Finset.sum_le_card_nsmul _ _ _ fun i _ => h i
 

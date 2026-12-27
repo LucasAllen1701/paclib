@@ -79,19 +79,26 @@ universe u_1 u_2 u_3 u_4 u_5 u_6 u_7 u_8 u_9 u_10 u_11 u_12
 
 namespace Paclib
 
-/-! ### `Equiv.extend_eq` -/
+/-! ### `Equiv.extend_eq_symm` -/
 
 -- 256
 example : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ≃ β) (f : α → γ) (frame : β → γ), Function.extend (⇑e) f frame = fun b => f (e.symm b) := by
   intros
-  exact Equiv.extend_eq _ _ _
+  exact Equiv.extend_eq_symm _ _ _
 
-/-! ### `Fin.finRotate_ne_self` -/
+/-! ### `Fin.coe_finRotate_symm_zero` -/
+
+-- 234
+example : ∀ {D : ℕ} [x1 : NeZero D], ↑((Equiv.symm (finRotate D)) 0) = D - 1 := by
+  intros
+  exact Fin.coe_finRotate_symm_zero
+
+/-! ### `Fin.finRotate_ne` -/
 
 -- 230
 example : ∀ {D : ℕ} (j : Fin D), 1 < D → (finRotate D) j ≠ j := by
   intros
-  exact Fin.finRotate_ne_self ‹_› _
+  exact Fin.finRotate_ne ‹_› _
 
 /-! ### `Fin.ne_of_le_of_lt` -/
 
@@ -100,17 +107,17 @@ example : ∀ (i j : Fin 40), 16 ≤ ↑i → ↑j < 16 → i ≠ j := by
   intros
   exact Fin.ne_of_le_of_lt ‹_› ‹_›
 
-/-! ### `Fin.not_exists_castAdd_eq` -/
+/-! ### `Fin.not_exists_castAdd_eq_of_le` -/
 
 -- 259
 example : ∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 32 j = i := by
   intros
-  rename_i h; exact Fin.not_exists_castAdd_eq (n := 8) (m := 32) (le_trans (by norm_num) h)
+  rename_i h; exact Fin.not_exists_castAdd_eq_of_le (n := 8) (m := 32) (le_trans (by norm_num) h)
 
 -- 260
 example : ∀ (i : Fin 40), 16 ≤ ↑i → ¬∃ j, Fin.castAdd 24 j = i := by
   intros
-  exact Fin.not_exists_castAdd_eq (n := 16) (m := 24) ‹_›
+  exact Fin.not_exists_castAdd_eq_of_le (n := 16) (m := 24) ‹_›
 
 /-! ### `Fin.ofNat_add_one` -/
 
@@ -124,45 +131,45 @@ example : ∀ {w : ℕ} (i : ℕ), Fin.ofNat (2 ^ w) i + 1 = Fin.ofNat (2 ^ w) (
   intros
   exact Fin.ofNat_add_one _
 
-/-! ### `Fin.sub_one_ne_self` -/
+/-! ### `Fin.sub_one_ne_left` -/
 
 -- 110
 example : ∀ {h : ℕ} (k : Fin h) [x2 : NeZero h], 2 ≤ h → k - 1 ≠ k := by
   intros
-  exact Fin.sub_one_ne_self (by omega) _
+  exact Fin.sub_one_ne_left (by omega) _
 
-/-! ### `Fin.update_append_left` -/
+/-! ### `Fin.update_append_castAdd` -/
 
 -- 21
 example : ∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin a) (x : α), Function.update (Fin.append f g) (Fin.castAdd b i) x = Fin.append (Function.update f i x) g := by
   intros
-  exact Fin.update_append_left _ _ _ _
+  exact Fin.update_append_castAdd _ _ _ _
 
-/-! ### `Fin.update_append_right` -/
+/-! ### `Fin.update_append_natAdd` -/
 
 -- 22
 example : ∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) (i : Fin b) (x : α), Function.update (Fin.append f g) (Fin.natAdd a i) x = Fin.append f (Function.update g i x) := by
   intros
-  exact Fin.update_append_right _ _ _ _
+  exact Fin.update_append_natAdd _ _ _ _
 
-/-! ### `Fin.val_finRotate_symm_zero` -/
-
--- 234
-example : ∀ {D : ℕ} [x1 : NeZero D], ↑((Equiv.symm (finRotate D)) 0) = D - 1 := by
-  intros
-  exact Fin.val_finRotate_symm_zero
-
-/-! ### `Finset.notMem_union_of_notMem` -/
+/-! ### `Finset.notMem_union_of_notMem_of_notMem` -/
 
 -- 258
 example : ∀ {R : Type} [x1 : DecidableEq R] {i : R} {left right : Finset R}, i ∉ right → i ∉ left → i ∉ left ∪ right := by
   intros
-  exact Finset.notMem_union_of_notMem ‹_› ‹_›
+  exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
 
 -- 261
 example : ∀ {α : Type u_1} [x1 : DecidableEq α] {a : α} {s t : Finset α}, a ∉ s → a ∉ t → a ∉ s ∪ t := by
   intros
-  exact Finset.notMem_union_of_notMem ‹_› ‹_›
+  exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
+
+/-! ### `Finset.sum_div_const_le_sum_div` -/
+
+-- 108
+example : ∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℕ) (d : ℕ), ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d := by
+  intros
+  exact Finset.sum_div_const_le_sum_div _ _ _
 
 /-! ### `Finset.sum_mul_le_sum_mul_mul` -/
 
@@ -171,19 +178,12 @@ example : ∀ {θ β : ℕ → ℕ} {k n : ℕ} {a : ℕ → ℕ} (i : ℕ), (�
   intros
   rename_i h hk; exact Finset.sum_mul_le_sum_mul_mul fun m hm => h m (Finset.mem_range.1 hm) ((Finset.mem_range.1 hm).trans hk)
 
-/-! ### `Finset.sum_nat_div_le` -/
-
--- 108
-example : ∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℕ) (d : ℕ), ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d := by
-  intros
-  exact Finset.sum_nat_div_le _ _ _
-
-/-! ### `Finset.sum_powerset_pow_card` -/
+/-! ### `Finset.sum_powerset_const_pow_card` -/
 
 -- 143
 example : ∀ {α : Type} (T : Finset α), ∑ S ∈ T.powerset, (-2) ^ S.card = (-1) ^ T.card := by
   intros
-  rw [Finset.sum_powerset_pow_card]; norm_num
+  rw [Finset.sum_powerset_const_pow_card]; norm_num
 
 /-! ### `Finset.sum_sq_nonneg` -/
 
@@ -218,53 +218,53 @@ example : ∀ {J : Type u_1} [x1 : Fintype J] (a : J), 0 < Fintype.card J := by
   intros
   exact Fintype.card_pos_of_elem ‹_›
 
-/-! ### `Fintype.card_prod_self_le` -/
+/-! ### `Fintype.card_prod_le_sq` -/
 
 -- 285
 example : ∀ {Y P : ℕ}, P ≤ Y → Fintype.card (Fin P × Fin P) ≤ Y ^ 2 := by
   intros
-  exact Fintype.card_prod_self_le (by simpa using ‹_›)
+  exact Fintype.card_prod_le_sq (by simpa using ‹_›)
 
-/-! ### `Fintype.cast_card_pos` -/
+/-! ### `Fintype.natCast_card_pos` -/
 
 -- 7
 example : ∀ {β : Type} [x1 : Fintype β] [x2 : Nonempty β], (0 : ℝ) < ↑(Fintype.card β) := by
   intros
-  exact Fintype.cast_card_pos
+  exact Fintype.natCast_card_pos
 
 -- 273
 example : ∀ {G : Type u_1} [x1 : Group G] [x2 : Fintype G], (0 : ℝ) < ↑(Fintype.card G) := by
   intros
-  exact Fintype.cast_card_pos
+  exact Fintype.natCast_card_pos
 
-/-! ### `Fintype.sum_le_card_mul` -/
+/-! ### `Fintype.sum_univ_le_card_mul` -/
 
 -- 301
 example : ∀ {g : ℕ} {c : Fin g → Fin g → ℕ} {P : ℕ}, (∀ (a : Fin g), ∑ b ∈ Finset.univ.erase a, c a b ≤ P) → ∑ a, ∑ b ∈ Finset.univ.erase a, c a b ≤ g * P := by
   intros
-  rename_i h; exact (Fintype.sum_le_card_mul h).trans_eq (by rw [Fintype.card_fin])
+  rename_i h; exact (Fintype.sum_univ_le_card_mul h).trans_eq (by rw [Fintype.card_fin])
 
-/-! ### `Function.extend_eq_of_forall` -/
+/-! ### `Function.extend_eq` -/
 
 -- 10
 example : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B) (g : B → C), Function.extend f (g ∘ f) g = g := by
   intros
-  exact Function.extend_eq_of_forall (by simp_all) (by simp)
+  exact Function.extend_eq (by simp_all) (by simp)
 
 -- 26
 example : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (f : α ↪ β) (values : α → γ) (frame : β → γ), (∀ (i : α), frame (f i) = values i) → Function.extend (⇑f) values frame = frame := by
   intros
-  exact Function.extend_eq_of_forall (by simp_all) (by simp)
+  exact Function.extend_eq (by simp_all) (by simp)
 
 -- 78
 example : ∀ {α β γ : Type} (f : α → β) (g : β → γ), Function.Injective f → Function.extend f (g ∘ f) g = g := by
   intros
-  exact Function.extend_eq_of_forall (by simp_all) (by simp)
+  exact Function.extend_eq (by simp_all) (by simp)
 
 -- 237
 example : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} {f : α → β} (inner : α → γ) (frame target : β → γ), (∀ (i : α), target (f i) = inner i) → Function.Injective f → (∀ (i : β), (¬∃ j, f j = i) → target i = frame i) → Function.extend f inner frame = target := by
   intros
-  exact Function.extend_eq_of_forall ‹_› ‹_›
+  exact Function.extend_eq ‹_› ‹_›
 
 /-! ### `Function.ne_of_not_exists_eq` -/
 
@@ -287,17 +287,17 @@ example : ∀ (a : ℤ) (b : ℕ), a % ↑b = if 0 ≤ a then ↑(a.toNat % b) e
   intros
   rename_i a b; have := Int.emod_natCast_eq_ite a b; split_ifs at this ⊢ with h1 h2 <;> first | exact this | (have := Nat.mod_lt (a.natAbs - 1) (Nat.pos_of_ne_zero h2); omega)
 
-/-! ### `Int.natAbs_le_of_abs_le` -/
+/-! ### `Int.natAbs_le_of_abs_le_natCast` -/
 
 -- 137
 example : ∀ {z : ℤ} {B : ℕ}, |z| ≤ 2 ^ B → z.natAbs < 2 ^ (B + 1) := by
   intros
-  exact (Int.natAbs_le_of_abs_le (by exact_mod_cast ‹_›)).trans_lt (Nat.pow_lt_pow_right one_lt_two (Nat.lt_succ_self _))
+  exact (Int.natAbs_le_of_abs_le_natCast (by exact_mod_cast ‹_›)).trans_lt (Nat.pow_lt_pow_right one_lt_two (Nat.lt_succ_self _))
 
 -- 167
 example : ∀ {z : ℤ} {n : ℕ}, |z| ≤ 2 ^ n → z.natAbs ≤ 2 ^ n := by
   intros
-  exact Int.natAbs_le_of_abs_le (by exact_mod_cast ‹_›)
+  exact Int.natAbs_le_of_abs_le_natCast (by exact_mod_cast ‹_›)
 
 /-! ### `Int.natCast_natAbs_lt` -/
 
@@ -306,19 +306,26 @@ example : ∀ {v : ℤ} {m : ℕ}, |v| < (2 : ℤ) ^ m → ↑v.natAbs < (2 : �
   intros
   exact Int.natCast_natAbs_lt ‹_›
 
-/-! ### `List.IsPrefix.getD_eq` -/
+/-! ### `List.IsPrefix.getD_congr` -/
 
 -- 119
 example : ∀ {l₁ l₂ : List Bool} {i : ℕ}, l₁ <+: l₂ → i < l₁.length → l₂.getD i false = l₁.getD i false := by
   intros
-  exact List.IsPrefix.getD_eq ‹_› ‹_› _
+  exact List.IsPrefix.getD_congr ‹_› ‹_› _
 
-/-! ### `List.any_const_false` -/
+/-! ### `List.Nodup.sum_map` -/
+
+-- 241
+example : ∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K) (f : K → ℚ), (∀ (x : K), x ∈ xs) → xs.Nodup → (List.map f xs).sum = ∑ x, f x := by
+  intros
+  exact List.Nodup.sum_map ‹_› ‹_› _
+
+/-! ### `List.any_false` -/
 
 -- 11
 example : ∀ (records : List (List Bool)), (records.any fun x => false) = false := by
   intros
-  exact List.any_const_false _
+  exact List.any_false _
 
 /-! ### `List.decide_drop_length_sub_ne_nil` -/
 
@@ -348,19 +355,19 @@ example : ∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K)
   intros
   exact List.length_eq_card ‹_› ‹_›
 
-/-! ### `List.length_flatMap_le` -/
+/-! ### `List.length_flatMap_le_length_mul` -/
 
 -- 40
 example : ∀ {α : Type u_1} {β : Type u_2} (w : List α) (e : α → List β) (c : ℕ), (∀ a ∈ w, (e a).length ≤ c) → (List.flatMap e w).length ≤ w.length * c := by
   intros
-  exact List.length_flatMap_le ‹_›
+  exact List.length_flatMap_le_length_mul ‹_›
 
-/-! ### `List.length_flatMap_of_forall_eq` -/
+/-! ### `List.length_flatMap_of_length_eq` -/
 
 -- 248
 example : ∀ {C : Type u_1} (encode : C → List Bool) (W : ℕ) (xs : List C), (∀ (x : C), (encode x).length = W) → (List.flatMap encode xs).length = xs.length * W := by
   intros
-  exact List.length_flatMap_of_forall_eq fun _ _ => by simp_all
+  exact List.length_flatMap_of_length_eq fun _ _ => by simp_all
 
 /-! ### `List.length_flatten_ofFn` -/
 
@@ -369,17 +376,17 @@ example : ∀ {K lam : ℕ} (w : Fin K) (θ : Fin K → List Bool), θ w = [] �
   intros
   exact List.length_flatten_ofFn ‹_› ‹_›
 
-/-! ### `List.length_flatten_of_forall_eq` -/
+/-! ### `List.length_flatten_of_length_eq` -/
 
 -- 76
 example : ∀ (earlier : List (List Bool)) (width : ℕ), (∀ row ∈ earlier, row.length = width) → earlier.flatten.length = earlier.length * width := by
   intros
-  exact List.length_flatten_of_forall_eq ‹_›
+  exact List.length_flatten_of_length_eq ‹_›
 
 -- 251
 example : ∀ (B : ℕ) (words : List (List Bool)), (∀ word ∈ words, word.length = B) → words.flatten.length = words.length * B := by
   intros
-  exact List.length_flatten_of_forall_eq ‹_›
+  exact List.length_flatten_of_length_eq ‹_›
 
 /-! ### `List.length_ite_le` -/
 
@@ -388,12 +395,12 @@ example : ∀ (P : Prop) [x1 : Decidable P] (x y : List Bool) (M : ℕ), y.lengt
   intros
   exact List.length_ite_le _ ‹_› ‹_›
 
-/-! ### `List.lookup_cons_of_ne` -/
+/-! ### `List.lookup_cons_prodMk_of_ne` -/
 
 -- 254
 example : ∀ (query key value : List Bool) (rest : List (List Bool × List Bool)), key ≠ query → List.lookup query ((key, value) :: rest) = List.lookup query rest := by
   intros
-  exact List.lookup_cons_of_ne ‹_› _ _
+  exact List.lookup_cons_prodMk_of_ne ‹_› _ _
 
 /-! ### `List.map_val_finRange` -/
 
@@ -407,38 +414,38 @@ example : ∀ (N : ℕ), List.map Fin.val (List.finRange N) = List.range' 0 N :=
   intros
   simpa using List.map_val_finRange _
 
-/-! ### `List.mem_flatten_of_mem_getD` -/
+/-! ### `List.mem_flatten_of_mem_getD_nil` -/
 
 -- 136
 example : ∀ {γ : Type} {T : List (List γ)} {i : ℕ} {L : γ}, L ∈ T.getD i [] → L ∈ T.flatten := by
   intros
-  exact List.mem_flatten_of_mem_getD ‹_›
+  exact List.mem_flatten_of_mem_getD_nil ‹_›
 
-/-! ### `List.ofFn_mul_eq_flatten` -/
+/-! ### `List.ofFn_eq_flatten` -/
 
 -- 102
 example : ∀ {A : Type u_1} {m n : ℕ} (f : Fin (m * n) → A), List.ofFn f = (List.ofFn fun i => List.ofFn fun j => f (finProdFinEquiv (i, j))).flatten := by
   intros
-  exact List.ofFn_mul_eq_flatten _
+  exact List.ofFn_eq_flatten _
 
-/-! ### `List.replicate_append_cons_self` -/
+/-! ### `List.replicate_append_cons` -/
 
 -- 103
 example : ∀ (n : ℕ) (tail : List Bool), List.replicate n true ++ true :: tail = true :: (List.replicate n true ++ tail) := by
   intros
-  exact List.replicate_append_cons_self _ _ _
+  exact List.replicate_append_cons _ _ _
 
 -- 252
 example : ∀ (k : ℕ) (acc : List Bool), List.replicate k false ++ false :: acc = List.replicate (k + 1) false ++ acc := by
   intros
-  exact List.replicate_append_cons_self _ _ _
+  exact List.replicate_append_cons _ _ _
 
-/-! ### `List.replicate_val_inj` -/
+/-! ### `List.replicate_eq_replicate_iff` -/
 
 -- 249
 example : ∀ {D : ℕ} {x y : Fin D}, List.replicate (↑x) true = List.replicate (↑y) true ↔ x = y := by
   intros
-  exact List.replicate_val_inj _
+  exact List.replicate_eq_replicate_iff _
 
 /-! ### `List.sum_map_div` -/
 
@@ -446,13 +453,6 @@ example : ∀ {D : ℕ} {x y : Fin D}, List.replicate (↑x) true = List.replica
 example : ∀ {β : Type u_2} (xs : List β) (f : β → ℚ) (d : ℚ), (List.map (fun x => f x / d) xs).sum = (List.map f xs).sum / d := by
   intros
   exact List.sum_map_div _ _ _
-
-/-! ### `List.sum_map_eq_sum_univ` -/
-
--- 241
-example : ∀ {K : Type u_6} [x1 : DecidableEq K] [x2 : Fintype K] (xs : List K) (f : K → ℚ), (∀ (x : K), x ∈ xs) → xs.Nodup → (List.map f xs).sum = ∑ x, f x := by
-  intros
-  exact List.sum_map_eq_sum_univ ‹_› ‹_› _
 
 /-! ### `List.sum_map_flatMap` -/
 
@@ -490,12 +490,12 @@ example : ∀ (x0 : Type) (w w' : x0 → ℕ) (k : ℕ) (L : List x0), (∀ (x :
   intros
   rename_i h; exact List.sum_map_le_mul_sum_map fun x _ => h x
 
-/-! ### `List.sum_map_le_sum_of_forall₂` -/
+/-! ### `List.sum_map_le_sum` -/
 
 -- 311
 example : ∀ {x0 : List ℕ+} {x1 : List ℤ}, List.Forall₂ (fun n k ↦ ↑↑n ≤ k) x0 x1 → (List.map (fun n ↦ ↑↑n) x0).sum ≤ x1.sum := by
   intros
-  exact List.sum_map_le_sum_of_forall₂ ‹_›
+  exact List.sum_map_le_sum ‹_›
 
 /-! ### `List.sum_map_product` -/
 
@@ -511,12 +511,12 @@ example : ∀ {M : ℕ} {g p c : List Bool}, g.length = M → List.take M (g ++ 
   intros
   exact List.take_append_append_of_length_eq ‹_› _ _
 
-/-! ### `List.zipWith_ofFn` -/
+/-! ### `List.zipWith_ofFn_ofFn` -/
 
 -- 246
 example : ∀ {A : Type u_1} {B : Type u_2} {C : Type u_3} (f : A → B → C) {d : ℕ} (a : Fin d → A) (b : Fin d → B), List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i) := by
   intros
-  exact List.zipWith_ofFn _ _ _
+  exact List.zipWith_ofFn_ofFn _ _ _
 
 /-! ### `Multiset.sum_erase_le` -/
 
@@ -525,12 +525,12 @@ example : ∀ (π : Multiset ℕ) (l : ℕ), (π.erase l).sum ≤ π.sum := by
   intros
   exact Multiset.sum_erase_le _ _
 
-/-! ### `Multiset.sum_sub_add_cancel` -/
+/-! ### `Multiset.sum_sub_add` -/
 
 -- 1
 example : ∀ {E v k : ℕ} (π : E.Partition), Multiset.replicate k v ≤ π.parts → (π.parts - Multiset.replicate k v + Multiset.replicate k v).sum = π.parts.sum := by
   intros
-  exact Multiset.sum_sub_add_cancel ‹_›
+  exact Multiset.sum_sub_add ‹_›
 
 /-! ### `Multiset.toFinsupp_erase` -/
 
@@ -546,29 +546,29 @@ example : ∀ {E : Type u_1} [x1 : Field E] {n : ℕ} (p : MvPolynomial (Fin n) 
   intros
   exact MvPolynomial.finSuccEquiv_rename_succ _
 
-/-! ### `Nat.add_mul_div_of_lt` -/
+/-! ### `Nat.add_mul_div_eq_of_lt` -/
 
 -- 43
 example : ∀ {x y M : ℕ}, y < M → (x * M + y) / M = x := by
   intros
-  rw [add_comm, mul_comm]; exact Nat.add_mul_div_of_lt ‹_› _
+  rw [add_comm, mul_comm]; exact Nat.add_mul_div_eq_of_lt ‹_› _
 
 -- 188
 example : ∀ (j : ℕ), (2 * j + 1) / 2 = j := by
   intros
-  rw [add_comm]; exact Nat.add_mul_div_of_lt one_lt_two _
+  rw [add_comm]; exact Nat.add_mul_div_eq_of_lt one_lt_two _
 
 -- 227
 example : ∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) / n = h := by
   intros
-  exact Nat.add_mul_div_of_lt (Fin.isLt _) _
+  exact Nat.add_mul_div_eq_of_lt (Fin.isLt _) _
 
-/-! ### `Nat.add_mul_mod_of_lt` -/
+/-! ### `Nat.add_mul_mod_eq_of_lt` -/
 
 -- 228
 example : ∀ {n : ℕ} (x : Fin n) (h : ℕ), (↑x + n * h) % n = ↑x := by
   intros
-  exact Nat.add_mul_mod_of_lt (Fin.isLt _) _
+  exact Nat.add_mul_mod_eq_of_lt (Fin.isLt _) _
 
 /-! ### `Nat.cast_choose_mul_factorial_mul_factorial` -/
 
@@ -577,42 +577,6 @@ example : ∀ (n : ℕ) (p : ℕ × ℕ), p.1 + p.2 = n → (p.1 + p.2).choose p
   intros
   exact Nat.cast_choose_mul_factorial_mul_factorial ‹_›
 
-/-! ### `Nat.cast_factorial_ne_zero` -/
-
--- 4
-example : ∀ (n : ℕ), ↑n.factorial ≠ (0 : ℚ) := by
-  intros
-  exact Nat.cast_factorial_ne_zero _
-
--- 184
-example : ∀ (p : ℕ × ℕ), ↑p.1.factorial ≠ (0 : ℚ) := by
-  intros
-  exact Nat.cast_factorial_ne_zero _
-
--- 185
-example : ∀ (p : ℕ × ℕ), ↑p.2.factorial ≠ (0 : ℚ) := by
-  intros
-  exact Nat.cast_factorial_ne_zero _
-
-/-! ### `Nat.cast_factorial_pos` -/
-
--- 54
-example : ∀ (j : ℕ), (0 : ℝ) < ↑j.factorial := by
-  intros
-  exact Nat.cast_factorial_pos _
-
-/-! ### `Nat.cast_le_cast_mul` -/
-
--- 117
-example : ∀ {k : ℕ} (A : Finset (Fin k)), k ≤ (3 : ℕ) * A.card → ↑k ≤ (3 : ℝ) * ↑A.card := by
-  intros
-  exact_mod_cast Nat.cast_le_cast_mul (R := ℝ) ‹_›
-
--- 154
-example : ∀ {g P U : ℕ}, U ≤ g * P → ↑U ≤ HMul.hMul (α := ℝ) ↑g ↑P := by
-  intros
-  exact_mod_cast Nat.cast_le_cast_mul (R := ℝ) ‹_›
-
 /-! ### `Nat.cast_le_mul_cast_div_add_one` -/
 
 -- 74
@@ -620,73 +584,40 @@ example : ∀ (n s : ℕ), n < (2 : ℕ) ^ s * (n / (2 : ℕ) ^ s + (1 : ℕ)) �
   intros
   exact_mod_cast Nat.cast_le_mul_cast_div_add_one (R := ℝ) (d := 2 ^ _) (by positivity) _
 
-/-! ### `Nat.cast_lt_two_pow_self` -/
-
--- 23
-example : ∀ (K : ℕ), ↑K ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑K := by
-  intros
-  exact_mod_cast (Nat.cast_lt_two_pow_self (R := ℝ) _).le
-
--- 79
-example : ∀ {k : ℕ}, ↑k ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑k := by
-  intros
-  exact_mod_cast (Nat.cast_lt_two_pow_self (R := ℝ) _).le
-
-/-! ### `Nat.cast_mul_le_cast_mul` -/
-
--- 116
-example : ∀ {k : ℕ} (A : Finset (Fin k)), (3 : ℕ) * A.card ≤ (2 : ℕ) * k → (3 : ℝ) * ↑A.card ≤ (2 : ℝ) * ↑k := by
-  intros
-  exact_mod_cast Nat.cast_mul_le_cast_mul (R := ℝ) ‹_›
-
-/-! ### `Nat.cast_pow_le_cast` -/
-
--- 310
-example : ∀ (K m : ℕ), K ^ 9 ≤ m → HPow.hPow (α := ℝ) (↑K) 9 ≤ ↑m := by
-  intros
-  exact Nat.cast_pow_le_cast ‹_›
-
-/-! ### `Nat.cast_sub_cast_nonneg` -/
-
--- 70
-example : ∀ (k : ℕ), (3 : ℕ) ≤ k → (0 : ℝ) ≤ ↑k - (3 : ℝ) := by
-  intros
-  rename_i k h; simpa using Nat.cast_sub_cast_nonneg (K := ℝ) h
-
-/-! ### `Nat.clog_le_self` -/
+/-! ### `Nat.clog_le` -/
 
 -- 44
 example : ∀ (n : ℕ), Nat.clog 2 n ≤ n := by
   intros
-  exact Nat.clog_le_self _ _
+  exact Nat.clog_le _ _
 
-/-! ### `Nat.clog_two_eq_log2_sub_one_add_one` -/
-
--- 247
-example : ∀ (t : ℕ), 2 ≤ t → Nat.clog 2 t = (t - 1).log2 + 1 := by
-  intros
-  exact Nat.clog_two_eq_log2_sub_one_add_one ‹_›
-
-/-! ### `Nat.clog_two_eq_size_sub_one` -/
+/-! ### `Nat.clog_two` -/
 
 -- 141
 example : ∀ (n : ℕ), Nat.clog 2 n = (n - 1).size := by
   intros
-  exact Nat.clog_two_eq_size_sub_one _
+  exact Nat.clog_two _
 
-/-! ### `Nat.digits_two_eq_map_toNat_bits` -/
+/-! ### `Nat.clog_two_of_one_lt` -/
+
+-- 247
+example : ∀ (t : ℕ), 2 ≤ t → Nat.clog 2 t = (t - 1).log2 + 1 := by
+  intros
+  exact Nat.clog_two_of_one_lt ‹_›
+
+/-! ### `Nat.digits_two` -/
 
 -- 257
 example : ∀ (n : ℕ), Nat.digits 2 n = List.map Bool.toNat n.bits := by
   intros
-  exact Nat.digits_two_eq_map_toNat_bits _
+  exact Nat.digits_two _
 
-/-! ### `Nat.eq_and_eq_of_mul_add_eq` -/
+/-! ### `Nat.eq_and_eq_of_mul_add_eq_mul_add` -/
 
 -- 46
 example : ∀ {n x x' y y' : ℕ}, y < n → y' < n → x * n + y = x' * n + y' → x = x' ∧ y = y' := by
   intros
-  exact Nat.eq_and_eq_of_mul_add_eq ‹_› ‹_› ‹_›
+  exact Nat.eq_and_eq_of_mul_add_eq_mul_add ‹_› ‹_› ‹_›
 
 /-! ### `Nat.factorial_le_two_pow_mul_self` -/
 
@@ -695,12 +626,12 @@ example : ∀ {h : ℕ}, h.factorial ≤ 2 ^ (h * h) := by
   intros
   exact Nat.factorial_le_two_pow_mul_self _
 
-/-! ### `Nat.le_mul_pow_self` -/
+/-! ### `Nat.le_mul_pow` -/
 
 -- 64
 example : ∀ (K : ℕ), 2 ≤ K → K ≤ 3 * K ^ 8 := by
   intros
-  exact Nat.le_mul_pow_self (by omega) (by omega) _
+  exact Nat.le_mul_pow (by omega) (by omega) _
 
 /-! ### `Nat.le_of_pow_le` -/
 
@@ -709,12 +640,12 @@ example : ∀ {K n : ℕ}, K ^ 17 ≤ n → 1 ≤ K → K ≤ n := by
   intros
   exact Nat.le_of_pow_le (k := 17) (by norm_num) ‹_›
 
-/-! ### `Nat.length_bits_le_self` -/
+/-! ### `Nat.length_bits_le` -/
 
 -- 100
 example : ∀ (a : ℕ), a.bits.length ≤ a := by
   intros
-  exact Nat.length_bits_le_self _
+  exact Nat.length_bits_le _
 
 /-! ### `Nat.lt_div_add_one_mul` -/
 
@@ -723,19 +654,19 @@ example : ∀ (k τ n : ℕ), 1 ≤ τ → k * n < (k * n / τ + 1) * τ := by
   intros
   exact Nat.lt_div_add_one_mul ‹_› _
 
-/-! ### `Nat.lt_of_add_succ_eq` -/
+/-! ### `Nat.lt_of_add_add_one_eq` -/
 
 -- 111
 example : ∀ {n : ℕ} (k j : ℕ), j + (k + 1) = n → j < n := by
   intros
-  exact Nat.lt_of_add_succ_eq ‹_›
+  exact Nat.lt_of_add_add_one_eq ‹_›
 
-/-! ### `Nat.mod_four_eq_testBit` -/
+/-! ### `Nat.mod_four` -/
 
 -- 287
 example : ∀ {md : ℕ}, md % 4 = (md.testBit 0).toNat + 2 * (md.testBit 1).toNat := by
   intros
-  exact Nat.mod_four_eq_testBit _
+  exact Nat.mod_four _
 
 /-! ### `Nat.mul_add_lt_mul` -/
 
@@ -764,12 +695,19 @@ example : ∀ {t Z : ℕ} (a : Fin t) (j : Fin Z), ↑a * Z + ↑j < t * Z := by
   intros
   exact Nat.mul_add_lt_mul (Fin.isLt _) (Fin.isLt _)
 
-/-! ### `Nat.mul_add_mul_mul_le_of_sq_le` -/
+/-! ### `Nat.mul_add_mul_mul_le_two_mul_mul` -/
 
 -- 153
 example : ∀ (k τ n : ℕ), k ^ 2 ≤ τ → n * τ + k * (k * n) ≤ 2 * n * τ := by
   intros
-  exact Nat.mul_add_mul_mul_le_of_sq_le ‹_› _
+  exact Nat.mul_add_mul_mul_le_two_mul_mul ‹_› _
+
+/-! ### `Nat.mul_add_one_pos` -/
+
+-- 204
+example : ∀ {k n : ℕ}, 1 ≤ k → 0 < k * ((2 * n).log2 + 1) := by
+  intros
+  exact Nat.mul_add_one_pos ‹_› _
 
 /-! ### `Nat.mul_add_two_mul_le` -/
 
@@ -785,19 +723,12 @@ example : ∀ {h α : ℕ}, 5 ≤ α → 5 * h ≤ h * α := by
   intros
   exact Nat.mul_le_mul_comm ‹_› _
 
-/-! ### `Nat.mul_mul_sub_eq` -/
+/-! ### `Nat.mul_mul_sub` -/
 
 -- 34
 example : ∀ {h α : ℕ}, α * (16 * h - 32) = 16 * (h * α) - 32 * α := by
   intros
-  exact Nat.mul_mul_sub_eq _ _ _ _
-
-/-! ### `Nat.mul_pow_le_mul_pow` -/
-
--- 220
-example : ∀ {C C' a : ℕ}, C ≤ C' → 1 ≤ a → C * a ^ C ≤ C' * a ^ C' := by
-  intros
-  exact Nat.mul_pow_le_mul_pow ‹_› ‹_› ‹_›
+  exact Nat.mul_mul_sub _ _ _ _
 
 /-! ### `Nat.mul_pow_le_pow_add` -/
 
@@ -821,12 +752,81 @@ example : ∀ {H : ℕ} (B₀ Z c n₀ : ℕ) (F : Type) (x6 : Field F) (G : (S 
   intros
   exact Nat.mul_pow_le_pow_add (by omega) (by omega) _
 
-/-! ### `Nat.mul_succ_pos` -/
+/-! ### `Nat.mul_pow_mono` -/
 
--- 204
-example : ∀ {k n : ℕ}, 1 ≤ k → 0 < k * ((2 * n).log2 + 1) := by
+-- 220
+example : ∀ {C C' a : ℕ}, C ≤ C' → 1 ≤ a → C * a ^ C ≤ C' * a ^ C' := by
   intros
-  exact Nat.mul_succ_pos ‹_› _
+  exact Nat.mul_pow_mono ‹_› ‹_› ‹_›
+
+/-! ### `Nat.natCast_factorial_ne_zero` -/
+
+-- 4
+example : ∀ (n : ℕ), ↑n.factorial ≠ (0 : ℚ) := by
+  intros
+  exact Nat.natCast_factorial_ne_zero _
+
+-- 184
+example : ∀ (p : ℕ × ℕ), ↑p.1.factorial ≠ (0 : ℚ) := by
+  intros
+  exact Nat.natCast_factorial_ne_zero _
+
+-- 185
+example : ∀ (p : ℕ × ℕ), ↑p.2.factorial ≠ (0 : ℚ) := by
+  intros
+  exact Nat.natCast_factorial_ne_zero _
+
+/-! ### `Nat.natCast_factorial_pos` -/
+
+-- 54
+example : ∀ (j : ℕ), (0 : ℝ) < ↑j.factorial := by
+  intros
+  exact Nat.natCast_factorial_pos _
+
+/-! ### `Nat.natCast_le_natCast_mul_natCast` -/
+
+-- 117
+example : ∀ {k : ℕ} (A : Finset (Fin k)), k ≤ (3 : ℕ) * A.card → ↑k ≤ (3 : ℝ) * ↑A.card := by
+  intros
+  exact_mod_cast Nat.natCast_le_natCast_mul_natCast (R := ℝ) ‹_›
+
+-- 154
+example : ∀ {g P U : ℕ}, U ≤ g * P → ↑U ≤ HMul.hMul (α := ℝ) ↑g ↑P := by
+  intros
+  exact_mod_cast Nat.natCast_le_natCast_mul_natCast (R := ℝ) ‹_›
+
+/-! ### `Nat.natCast_lt_two_pow` -/
+
+-- 23
+example : ∀ (K : ℕ), ↑K ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑K := by
+  intros
+  exact_mod_cast (Nat.natCast_lt_two_pow (R := ℝ) _).le
+
+-- 79
+example : ∀ {k : ℕ}, ↑k ≤ HPow.hPow (β := ℝ) (2 : ℝ) ↑k := by
+  intros
+  exact_mod_cast (Nat.natCast_lt_two_pow (R := ℝ) _).le
+
+/-! ### `Nat.natCast_mul_natCast_mono` -/
+
+-- 116
+example : ∀ {k : ℕ} (A : Finset (Fin k)), (3 : ℕ) * A.card ≤ (2 : ℕ) * k → (3 : ℝ) * ↑A.card ≤ (2 : ℝ) * ↑k := by
+  intros
+  exact_mod_cast Nat.natCast_mul_natCast_mono (R := ℝ) ‹_›
+
+/-! ### `Nat.natCast_pow_le_natCast` -/
+
+-- 310
+example : ∀ (K m : ℕ), K ^ 9 ≤ m → HPow.hPow (α := ℝ) (↑K) 9 ≤ ↑m := by
+  intros
+  exact Nat.natCast_pow_le_natCast ‹_›
+
+/-! ### `Nat.natCast_sub_natCast_nonneg` -/
+
+-- 70
+example : ∀ (k : ℕ), (3 : ℕ) ≤ k → (0 : ℝ) ≤ ↑k - (3 : ℝ) := by
+  intros
+  rename_i k h; simpa using Nat.natCast_sub_natCast_nonneg (K := ℝ) h
 
 /-! ### `Nat.pos_and_pos_of_lt_div` -/
 
@@ -835,17 +835,17 @@ example : ∀ {r : ℕ × ℕ} {e : ℝ}, e ≤ ↑r.1 / ↑r.2 → 0 < e → 0 
   intros
   exact Nat.pos_and_pos_of_lt_div (lt_of_lt_of_le ‹_› ‹_›)
 
-/-! ### `Nat.pos_of_pow_le` -/
+/-! ### `Nat.pos_of_pos_of_pow_le` -/
 
 -- 58
 example : ∀ (k τ : ℕ), 1 ≤ k → k ^ 2 ≤ τ → 1 ≤ τ := by
   intros
-  exact Nat.pos_of_pow_le (k := 2) (by assumption) ‹_›
+  exact Nat.pos_of_pos_of_pow_le (k := 2) (by assumption) ‹_›
 
 -- 87
 example : ∀ (m a : ℕ), 2 ^ a ≤ m → 1 ≤ m := by
   intros
-  exact Nat.pos_of_pow_le two_pos ‹_›
+  exact Nat.pos_of_pos_of_pow_le two_pos ‹_›
 
 /-! ### `Nat.pow_add_pow_lt_pow` -/
 
@@ -854,12 +854,12 @@ example : ∀ {ma mb m : ℕ}, ma < m → mb < m → 3 ^ ma + 3 ^ mb < 3 ^ m := 
   intros
   exact Nat.pow_add_pow_lt_pow (by omega) ‹_› ‹_›
 
-/-! ### `Nat.pow_le_mul_of_pow_le` -/
+/-! ### `Nat.pow_le_mul` -/
 
 -- 288
 example : ∀ {K k m : ℕ}, 2 ≤ K → 1 ≤ k → K ^ 9 ≤ m → K ^ 3 ≤ k * m := by
   intros
-  exact Nat.pow_le_mul_of_pow_le (by omega) (by omega) (by omega : 3 ≤ 9) ‹_›
+  exact Nat.pow_le_mul (by omega) (by omega) (by omega : 3 ≤ 9) ‹_›
 
 /-! ### `Nat.pow_le_two_pow_mul` -/
 
@@ -880,12 +880,12 @@ example : ∀ (d R : ℕ), d ^ R ≤ 2 ^ (R * d.size) := by
   intros
   exact Nat.pow_le_two_pow_mul_size _ _
 
-/-! ### `Nat.size_le_of_lt_pow` -/
+/-! ### `Nat.size_le_mul_size` -/
 
 -- 93
 example : ∀ {K n C₀ : ℕ}, n < K ^ (17 * C₀) → n.size ≤ 17 * C₀ * K.size := by
   intros
-  exact Nat.size_le_of_lt_pow ‹_›
+  exact Nat.size_le_mul_size ‹_›
 
 /-! ### `Nat.size_le_self` -/
 
@@ -923,12 +923,12 @@ example : ∀ (k b : ℕ), (2 ^ k * b).size ≤ (2 ^ k).size + b.size := by
   intros
   exact Nat.size_mul_le _ _
 
-/-! ### `Nat.size_pow_le` -/
+/-! ### `Nat.size_pow_le_mul_size` -/
 
 -- 262
 example : ∀ (D N : ℕ), (D ^ 2 * N ^ 2).size ≤ 2 * D.size + 2 * N.size + 1 := by
   intros
-  rename_i D N; exact (Nat.size_mul_le _ _).trans ((add_le_add (Nat.size_pow_le two_ne_zero D) (Nat.size_pow_le two_ne_zero N)).trans (Nat.le_succ _))
+  rename_i D N; exact (Nat.size_mul_le _ _).trans ((add_le_add (Nat.size_pow_le_mul_size two_ne_zero D) (Nat.size_pow_le_mul_size two_ne_zero N)).trans (Nat.le_succ _))
 
 /-! ### `Nat.size_two_pow_mul_le` -/
 
@@ -937,6 +937,25 @@ example : ∀ (a : ℕ), (8 * a).size ≤ a.size + 3 := by
   intros
   exact Nat.size_two_pow_mul_le 3 _
 
+/-! ### `Nat.sub_add_one_eq_of_sub_add_one_eq` -/
+
+-- 298
+example : ∀ {l j : ℕ} (k : ℕ), l - (j + 1) = k → j < l → l - (k + 1) = j := by
+  intros
+  exact Nat.sub_add_one_eq_of_sub_add_one_eq ‹_› ‹_›
+
+-- 299
+example : ∀ {l j : ℕ}, j < l → l - (l - (j + 1) + 1) = j := by
+  intros
+  exact Nat.sub_add_one_eq_of_sub_add_one_eq ‹_› rfl
+
+/-! ### `Nat.sub_add_one_eq_of_sub_eq_add_one` -/
+
+-- 297
+example : ∀ {l j : ℕ} (k : ℕ), l - j = k + 1 → j < l → l - (j + 1) = k := by
+  intros
+  exact Nat.sub_add_one_eq_of_sub_eq_add_one ‹_›
+
 /-! ### `Nat.sub_eq_sub_succ_add_one` -/
 
 -- 300
@@ -944,31 +963,12 @@ example : ∀ {l j : ℕ}, j < l → l - j = l - (j + 1) + 1 := by
   intros
   exact Nat.sub_eq_sub_succ_add_one ‹_›
 
-/-! ### `Nat.sub_lt_of_pos_of_le` -/
+/-! ### `Nat.sub_lt_of_pos_of_pos_of_le` -/
 
 -- 210
 example : ∀ {α : Type u_1} {k j : ℕ} {H : Finset α}, H.card < j → 0 < H.card → j ≤ k → j - H.card < k := by
   intros
-  exact Nat.sub_lt_of_pos_of_le ‹_› (by omega) ‹_›
-
-/-! ### `Nat.sub_succ_of_sub_eq_succ` -/
-
--- 297
-example : ∀ {l j : ℕ} (k : ℕ), l - j = k + 1 → j < l → l - (j + 1) = k := by
-  intros
-  exact Nat.sub_succ_of_sub_eq_succ ‹_›
-
-/-! ### `Nat.sub_succ_of_sub_succ_eq` -/
-
--- 298
-example : ∀ {l j : ℕ} (k : ℕ), l - (j + 1) = k → j < l → l - (k + 1) = j := by
-  intros
-  exact Nat.sub_succ_of_sub_succ_eq ‹_› ‹_›
-
--- 299
-example : ∀ {l j : ℕ}, j < l → l - (l - (j + 1) + 1) = j := by
-  intros
-  exact Nat.sub_succ_of_sub_succ_eq ‹_› rfl
+  exact Nat.sub_lt_of_pos_of_pos_of_le ‹_› (by omega) ‹_›
 
 /-! ### `Nat.two_mul_le_two_pow` -/
 
@@ -977,19 +977,19 @@ example : ∀ {lam : ℕ}, 1 ≤ lam → 2 * lam ≤ 2 ^ lam := by
   intros
   exact Nat.two_mul_le_two_pow _
 
-/-! ### `Nat.two_mul_mul_pred_div_two` -/
+/-! ### `Nat.two_mul_mul_sub_one_div_two` -/
 
 -- 89
 example : ∀ (n : ℕ), 2 * (n * (n - 1) / 2) = n * (n - 1) := by
   intros
-  exact Nat.two_mul_mul_pred_div_two _
+  exact Nat.two_mul_mul_sub_one_div_two _
 
-/-! ### `Nat.two_mul_sum_Icc_one` -/
+/-! ### `Nat.two_mul_sum_Icc_one_id` -/
 
 -- 292
 example : ∀ (E : ℕ), E * (E + 1) ≤ 2 * ∑ v ∈ Finset.Icc 1 E, v := by
   intros
-  exact (Nat.two_mul_sum_Icc_one _).ge
+  exact (Nat.two_mul_sum_Icc_one_id _).ge
 
 /-! ### `Nat.two_pow_size_le_two_mul` -/
 
@@ -1026,19 +1026,19 @@ example : ∀ (q : Polynomial (ZMod 2)), q = Polynomial.C (q.coeff 0) + Polynomi
   intros
   exact Polynomial.eq_C_coeff_zero_add_X_mul_divX _
 
-/-! ### `Rat.cast_natAbs_num_div_den` -/
-
--- 244
-example : ∀ (σ : ℚ), 0 < σ → 0 < σ.num.natAbs ∧ HDiv.hDiv (α := ℝ) ↑σ.num.natAbs ↑σ.den = ↑σ := by
-  intros
-  exact ⟨Int.natAbs_pos.2 (Rat.num_pos.2 ‹_›).ne', Rat.cast_natAbs_num_div_den (le_of_lt ‹_›)⟩
-
-/-! ### `Rat.le_of_cast_lt_min_cast` -/
+/-! ### `Rat.le_of_ratCast_lt_min_ratCast` -/
 
 -- 168
 example : ∀ (ε : ℝ) (q : ℚ), ↑q < min ε 1 → q ≤ 1 := by
   intros
-  exact Rat.le_of_cast_lt_min_cast (by exact_mod_cast ‹_›)
+  exact Rat.le_of_ratCast_lt_min_ratCast (by exact_mod_cast ‹_›)
+
+/-! ### `Rat.natCast_natAbs_num_div_natCast_den` -/
+
+-- 244
+example : ∀ (σ : ℚ), 0 < σ → 0 < σ.num.natAbs ∧ HDiv.hDiv (α := ℝ) ↑σ.num.natAbs ↑σ.den = ↑σ := by
+  intros
+  exact ⟨Int.natAbs_pos.2 (Rat.num_pos.2 ‹_›).ne', Rat.natCast_natAbs_num_div_natCast_den (le_of_lt ‹_›)⟩
 
 /-! ### `Real.exists_add_two_pow_le_mul_two_rpow` -/
 
@@ -1061,19 +1061,12 @@ example : Real.logb 2 128 = 7 := by
   intros
   exact (by norm_num : (128 : ℝ) = 2 ^ 7) ▸ Real.logb_self_pow one_lt_two 7
 
-/-! ### `Real.logb_two_add_two_pow_le` -/
+/-! ### `Real.logb_two_natCast_add_two_pow_le` -/
 
 -- 124
 example : ∀ {c m : ℕ}, 1 ≤ m → Real.logb 2 (↑m + 2) ^ (c + 1) ≤ ↑(3 * (c + 1).factorial * 2 ^ (c + 1)) * ↑m := by
   intros
-  exact Real.logb_two_add_two_pow_le (by omega) _
-
-/-! ### `Real.logb_two_mul_natCast_le` -/
-
--- 33
-example : ∀ {lam : ℕ}, 1 ≤ lam → Real.logb 2 (2 * ↑lam) ≤ ↑lam := by
-  intros
-  exact Real.logb_two_mul_natCast_le _
+  exact Real.logb_two_natCast_add_two_pow_le (by omega) _
 
 /-! ### `Real.logb_two_rpow_div_le` -/
 
@@ -1082,6 +1075,13 @@ example : ∀ {p q b s n : ℕ}, 0 < q → p * (n.log2.log2 + 2) ≤ q * (s + b)
   intros
   exact Real.logb_two_rpow_div_le ‹_› ‹_›
 
+/-! ### `Real.logb_two_two_mul_natCast_le` -/
+
+-- 33
+example : ∀ {lam : ℕ}, 1 ≤ lam → Real.logb 2 (2 * ↑lam) ≤ ↑lam := by
+  intros
+  exact Real.logb_two_two_mul_natCast_le _
+
 /-! ### `Real.natCast_clog_two_ceil_lt` -/
 
 -- 327
@@ -1089,51 +1089,51 @@ example : ∀ {x : ℚ}, 1 ≤ x → ↑(Nat.clog 2 ⌈x⌉₊) < Real.logb 2 �
   intros
   rename_i x h; have h1 := Real.natCast_clog_two_ceil_lt (x := x) (by exact_mod_cast h); rwa [← Int.ceil_toNat, Rat.ceil_cast, Int.ceil_toNat] at h1
 
-/-! ### `Real.natCast_le_logb_of_pow_le` -/
+/-! ### `Real.natCast_le_logb` -/
 
 -- 17
 example : ∀ (n : ℕ), 2 ≤ Real.logb 2 (↑n + 4) := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 2) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 2) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 
 -- 30
 example : ∀ (K : ℕ), 2 ≤ K → 1 ≤ Real.logb 2 ↑K := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 
 -- 31
 example : ∀ {n : ℕ}, 1 ≤ Real.logb 2 (↑n + 2) := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 
 -- 37
 example : ∀ (m : ℕ), 1 ≤ Real.logb 2 (↑m + 2) := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 
 -- 57
 example : ∀ (n : ℕ), 1 ≤ Real.logb 2 (Real.logb 2 (↑n + 4)) := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two (le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 2) one_lt_two ?_))); norm_num
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two (le_trans (by norm_num) (Real.natCast_le_logb (n := 2) one_lt_two ?_))); norm_num
 
 -- 329
 example : ∀ {x : ℝ}, 128 ≤ x → 7 ≤ Real.logb 2 x := by
   intros
-  refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 7) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+  refine le_trans (by norm_num) (Real.natCast_le_logb (n := 7) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 
-/-! ### `Real.natCast_le_logb_two_mul` -/
+/-! ### `Real.natCast_le_logb_two_natCast_mul_natCast` -/
 
 -- 306
 example : ∀ {K k m : ℕ}, 2 ≤ K → 1 ≤ k → K ^ 9 ≤ m → 9 ≤ Real.logb 2 (↑k * ↑m) := by
   intros
-  exact_mod_cast Real.natCast_le_logb_two_mul (e := 9) ‹_› ‹_› ‹_›
+  exact_mod_cast Real.natCast_le_logb_two_natCast_mul_natCast (e := 9) ‹_› ‹_› ‹_›
 
-/-! ### `Real.natCast_size_le_two_mul_logb` -/
+/-! ### `Real.natCast_size_le_two_mul_logb_two_natCast` -/
 
 -- 127
 example : ∀ (K : ℕ), 2 ≤ K → ↑K.size ≤ 2 * Real.logb 2 ↑K := by
   intros
-  exact Real.natCast_size_le_two_mul_logb ‹_›
+  exact Real.natCast_size_le_two_mul_logb_two_natCast ‹_›
 
 /-! ### `Real.natCast_size_pow_le` -/
 
@@ -1142,24 +1142,29 @@ example : ∀ {d : ℕ}, ↑(3 ^ d).size ≤ ↑d * Real.logb 2 3 + 1 := by
   intros
   exact_mod_cast Real.natCast_size_pow_le (b := 3) (by norm_num) _
 
-/-! ### `Real.one_half_lt_log_two` -/
+/-! ### `Real.one_div_two_lt_log_two` -/
 
 -- 39
 example : 1 / 2 < Real.log 2 := by
   intros
-  exact Real.one_half_lt_log_two
+  exact Real.one_div_two_lt_log_two
 
 -- 53
 example : 1 / 2 ≤ Real.log 2 := by
   intros
-  exact Real.one_half_lt_log_two.le
+  exact Real.one_div_two_lt_log_two.le
 
-/-! ### `Real.pi_sq_div_six_sub_le_sum_Ioc` -/
+/-! ### `Real.rpow_mul_rpow` -/
 
--- 293
-example : ∀ {K : ℕ}, OfNat.ofNat 1 ≤ K → Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 - OfNat.ofNat 1 / K.cast ≤ ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2 := by
+-- 166
+example : ∀ {δ' : ℝ} (m : ℕ), (2 : ℝ) ^ ((3 / 4 : ℝ) * δ' * ↑m) * (2 : ℝ) ^ (δ' * ↑m / (4 : ℝ)) = (2 : ℝ) ^ (δ' * ↑m) := by
   intros
-  exact Real.pi_sq_div_six_sub_le_sum_Ioc ‹_›
+  exact Real.rpow_mul_rpow two_pos (by ring)
+
+-- 178
+example : ∀ (δ : ℝ) (n : ℕ) (E : ℝ), E = 2 ^ (δ / 2 * ↑n) → E * E = 2 ^ (δ * ↑n) := by
+  intros
+  subst_vars; exact Real.rpow_mul_rpow two_pos (by ring)
 
 /-! ### `Real.rpow_mul_rpow_le_rpow` -/
 
@@ -1168,18 +1173,6 @@ example : ∀ {δ : ℝ} (n : ℕ) (E : ℝ), 0 ≤ δ * ↑n → E = 2 ^ (δ / 
   intros
   subst_vars; exact Real.rpow_mul_rpow_le_rpow one_le_two (by linarith)
 
-/-! ### `Real.rpow_mul_rpow_of_add_eq` -/
-
--- 166
-example : ∀ {δ' : ℝ} (m : ℕ), (2 : ℝ) ^ ((3 / 4 : ℝ) * δ' * ↑m) * (2 : ℝ) ^ (δ' * ↑m / (4 : ℝ)) = (2 : ℝ) ^ (δ' * ↑m) := by
-  intros
-  exact Real.rpow_mul_rpow_of_add_eq two_pos (by ring)
-
--- 178
-example : ∀ (δ : ℝ) (n : ℕ) (E : ℝ), E = 2 ^ (δ / 2 * ↑n) → E * E = 2 ^ (δ * ↑n) := by
-  intros
-  subst_vars; exact Real.rpow_mul_rpow_of_add_eq two_pos (by ring)
-
 /-! ### `Real.rpow_one_div_natCast_pow` -/
 
 -- 307
@@ -1187,26 +1180,33 @@ example : ∀ (m d : ℕ), (1 : ℕ) ≤ d → HPow.hPow (α := ℝ) (↑m) ((1 
   intros
   exact_mod_cast Real.rpow_one_div_natCast_pow (Nat.cast_nonneg _) (n := 9 * _) (by omega)
 
-/-! ### `Real.sum_Ioc_one_div_sq_le` -/
+/-! ### `Real.sq_pi_div_six_sub_one_div_natCast_le` -/
+
+-- 293
+example : ∀ {K : ℕ}, OfNat.ofNat 1 ≤ K → Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 - OfNat.ofNat 1 / K.cast ≤ ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2 := by
+  intros
+  exact Real.sq_pi_div_six_sub_one_div_natCast_le ‹_›
+
+/-! ### `Real.sum_Ioc_zero_one_div_sq_natCast_le` -/
 
 -- 294
 example : ∀ {K : ℕ}, ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2 ≤ Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 := by
   intros
-  exact Real.sum_Ioc_one_div_sq_le _
+  exact Real.sum_Ioc_zero_one_div_sq_natCast_le _
 
-/-! ### `Real.sum_range_choose_le` -/
+/-! ### `Real.sum_range_add_one_natCast_choose_le` -/
 
 -- 144
 example : ∀ {N k : ℕ}, (1 : ℕ) ≤ k → k ≤ N → ∑ ν ∈ Finset.range (k + (1 : ℕ)), ↑(N.choose ν) ≤ ((3 : ℝ) * ↑N / ↑k) ^ k := by
   intros
-  exact Real.sum_range_choose_le ‹_› ‹_›
+  exact Real.sum_range_add_one_natCast_choose_le ‹_› ‹_›
 
-/-! ### `Real.tendsto_logb_natCast_atTop` -/
+/-! ### `Real.tendsto_logb_natCast_atTop_atTop` -/
 
 -- 118
 example : Filter.Tendsto (fun (m : ℕ) => Real.logb 2 ↑m) Filter.atTop Filter.atTop := by
   intros
-  exact Real.tendsto_logb_natCast_atTop one_lt_two
+  exact Real.tendsto_logb_natCast_atTop_atTop one_lt_two
 
 /-! ### `ZMod.card_eq_pow_of_linearEquiv` -/
 
@@ -1271,12 +1271,12 @@ example : ∀ (N₁ N₂ N₃ k : ℕ), k ≥ max N₁ (max N₂ N₃) → N₂ 
   intros
   exact le_of_max_max_le ‹_›
 
-/-! ### `mul_add_one_mul_eq` -/
+/-! ### `mul_add_one_mul` -/
 
 -- 151
 example : ∀ (q T m Y : ℕ), Y = q * (m + 1) ^ q → q * (T + 1) * (m + 1) ^ q = T * Y + Y := by
   intros
-  subst_vars; exact mul_add_one_mul_eq _ _ _
+  subst_vars; exact mul_add_one_mul _ _ _
 
 /-! ### `mul_div_add_one_le` -/
 
@@ -1355,12 +1355,12 @@ example : ∀ (n : ℕ), (0 : ℝ) < ↑n + (4 : ℝ) := by
   intros
   exact natCast_add_pos (by norm_num) _
 
-/-! ### `neg_sub_add_eq_sub_sub` -/
+/-! ### `neg_sub_add` -/
 
 -- 315
 example : ∀ {b : List ℕ} (s : ℤ) (i : ℕ), -s - ↑i + ↑b.sum = ↑b.sum - s - ↑i := by
   intros
-  exact neg_sub_add_eq_sub_sub _ _ _
+  exact neg_sub_add _ _ _
 
 /-! ### `nonneg_of_one_div_le` -/
 
@@ -1376,45 +1376,45 @@ example : ∀ (k B : ℕ), (0 : ℝ) ≤ ↑k - (3 : ℝ) → (0 : ℝ) < (1 : �
   intros
   exact one_add_mul_natCast_pos ‹_› _
 
-/-! ### `one_div_mul_le_of_le_mul` -/
+/-! ### `one_div_mul_le` -/
 
 -- 216
 example : ∀ (n s : ℕ), ↑n ≤ (2 : ℝ) ^ s * ↑(n / (2 : ℕ) ^ s + (1 : ℕ)) → (1 : ℝ) / (2 : ℝ) ^ s * ↑n ≤ ↑(n / (2 : ℕ) ^ s + (1 : ℕ)) := by
   intros
-  exact one_div_mul_le_of_le_mul (by positivity) ‹_›
+  exact one_div_mul_le (by positivity) ‹_›
 
-/-! ### `one_div_pow_succ` -/
+/-! ### `one_div_pow_add_one` -/
 
 -- 173
 example : ∀ (l : ℕ), (1 : ℝ) / (2 : ℝ) ^ (l + (1 : ℕ)) = (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ l := by
   intros
-  exact one_div_pow_succ _ _
+  exact one_div_pow_add_one _ _
 
-/-! ### `pow_pos_of_le` -/
+/-! ### `pow_pos_of_pos_of_le` -/
 
 -- 190
 example : ∀ (K C₀ : ℕ), 1 ≤ Real.logb 2 ↑K → 0 < Real.logb 2 ↑K ^ C₀ := by
   intros
-  exact pow_pos_of_le one_pos ‹_› _
+  exact pow_pos_of_pos_of_le one_pos ‹_› _
 
 -- 305
 example : ∀ (ρ : ℝ) (l : ℕ), 1 / 2 ≤ ρ → 0 < ρ ^ l := by
   intros
-  exact pow_pos_of_le one_half_pos ‹_› _
+  exact pow_pos_of_pos_of_le one_half_pos ‹_› _
 
-/-! ### `sub_add_sub_add_eq_sub_add` -/
+/-! ### `sub_add_sub_add` -/
 
 -- 314
 example : ∀ {a b : List ℕ} (s : ℤ) (i : ℕ), s - (↑(a.sum + b.sum) - ↑i) + ↑a.sum = s - ↑b.sum + ↑i := by
   intros
-  push_cast; exact sub_add_sub_add_eq_sub_add _ _ _ _
+  push_cast; exact sub_add_sub_add _ _ _ _
 
-/-! ### `sub_ne_sub_right` -/
+/-! ### `sub_ne_sub_left` -/
 
 -- 277
 example : ∀ {h : ℕ} (i a b : Fin h) [x4 : NeZero h], ¬a = b → a - i ≠ b - i := by
   intros
-  exact sub_ne_sub_right ‹_› _
+  exact sub_ne_sub_left ‹_› _
 
 /-! ### `Real.log_two_pos` -/
 
@@ -1428,12 +1428,12 @@ example : 0.6931471803 < Real.log 2 → 0 < Real.log 2 := by
   intros
   exact Real.log_two_pos
 
-/-! ### `zero_lt` -/
+/-! ### `two_pow_pos` -/
 
 -- 63
 example : ∀ {s : ℕ}, (0 : ℝ) < (2 : ℝ) ^ s := by
   intros
-  exact zero_lt _
+  exact two_pow_pos _
 
 /-! ### `Fin.isLt` (Mathlib) -/
 

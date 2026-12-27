@@ -1,82 +1,82 @@
-1|P Multiset.sum_sub_add_cancel|exact Multiset.sum_sub_add_cancel ‹_›
+1|P Multiset.sum_sub_add|exact Multiset.sum_sub_add ‹_›
 2|M Nat.lt_two_pow_self|exact Nat.lt_two_pow_self
 3|P Nat.size_le_self|exact Nat.size_le_self _
-4|P Nat.cast_factorial_ne_zero|exact Nat.cast_factorial_ne_zero _
+4|P Nat.natCast_factorial_ne_zero|exact Nat.natCast_factorial_ne_zero _
 5|M le_trans|exact le_trans zero_le_one ‹_›
 6|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
-7|P Fintype.cast_card_pos|exact Fintype.cast_card_pos
+7|P Fintype.natCast_card_pos|exact Fintype.natCast_card_pos
 8|D Real.log_two_pos|exact Real.log_two_pos
 9|P List.sum_map_le_length_mul|exact List.sum_map_le_length_mul (by simp_all)
-10|P Function.extend_eq_of_forall|exact Function.extend_eq_of_forall (by simp_all) (by simp)
-11|P List.any_const_false|exact List.any_const_false _
+10|P Function.extend_eq|exact Function.extend_eq (by simp_all) (by simp)
+11|P List.any_false|exact List.any_false _
 12|P Nat.mul_pow_le_pow_add|exact Nat.mul_pow_le_pow_add (k := 1) (by omega) one_ne_zero _
 13|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 14|M Subtype.prop|rename_i j; exact j.2.symm
 15|P Nat.mul_add_lt_mul|exact Nat.mul_add_lt_mul ‹_› ‹_›
 16|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
-17|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 2) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+17|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 2) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 18|P div_mul_le_one_div|exact div_mul_le_one_div ‹_› (by norm_num) ‹_›
 19|P Nat.size_mul_le|exact Nat.size_mul_le _ _
 20|M Nat.pow_le_pow_right|exact Nat.pow_le_pow_right (by omega) (by omega)
-21|P Fin.update_append_left|exact Fin.update_append_left _ _ _ _
-22|P Fin.update_append_right|exact Fin.update_append_right _ _ _ _
-23|P Nat.cast_lt_two_pow_self|exact_mod_cast (Nat.cast_lt_two_pow_self (R := ℝ) _).le
+21|P Fin.update_append_castAdd|exact Fin.update_append_castAdd _ _ _ _
+22|P Fin.update_append_natAdd|exact Fin.update_append_natAdd _ _ _ _
+23|P Nat.natCast_lt_two_pow|exact_mod_cast (Nat.natCast_lt_two_pow (R := ℝ) _).le
 24|M Nat.lt_mul_div_succ|exact Nat.lt_mul_div_succ _ (by positivity)
 25|M one_le_pow₀|exact one_le_pow₀ one_le_two
-26|P Function.extend_eq_of_forall|exact Function.extend_eq_of_forall (by simp_all) (by simp)
+26|P Function.extend_eq|exact Function.extend_eq (by simp_all) (by simp)
 27|P List.exists_map_eq|exact List.exists_map_eq ‹_›
 28|P Fin.ne_of_le_of_lt|exact Fin.ne_of_le_of_lt ‹_› ‹_›
 29|M Nat.one_le_two_pow|exact Nat.one_le_two_pow.trans_eq (Eq.symm ‹_›)
-30|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
-31|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+30|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+31|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 32|M Nat.size_pos|exact Nat.size_pos.2 ‹_›
-33|P Real.logb_two_mul_natCast_le|exact Real.logb_two_mul_natCast_le _
-34|P Nat.mul_mul_sub_eq|exact Nat.mul_mul_sub_eq _ _ _ _
+33|P Real.logb_two_two_mul_natCast_le|exact Real.logb_two_two_mul_natCast_le _
+34|P Nat.mul_mul_sub|exact Nat.mul_mul_sub _ _ _ _
 35|P Nat.mul_le_mul_comm|exact Nat.mul_le_mul_comm ‹_› _
 36|X identity|sorry
-37|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+37|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 38|P mul_natCast_nonneg|exact mul_natCast_nonneg (by positivity) _
-39|P Real.one_half_lt_log_two|exact Real.one_half_lt_log_two
-40|P List.length_flatMap_le|exact List.length_flatMap_le ‹_›
+39|P Real.one_div_two_lt_log_two|exact Real.one_div_two_lt_log_two
+40|P List.length_flatMap_le_length_mul|exact List.length_flatMap_le_length_mul ‹_›
 41|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 42|M lt_of_lt_of_le|exact lt_of_lt_of_le one_pos ‹_›
-43|P Nat.add_mul_div_of_lt|rw [add_comm, mul_comm]; exact Nat.add_mul_div_of_lt ‹_› _
-44|P Nat.clog_le_self|exact Nat.clog_le_self _ _
+43|P Nat.add_mul_div_eq_of_lt|rw [add_comm, mul_comm]; exact Nat.add_mul_div_eq_of_lt ‹_› _
+44|P Nat.clog_le|exact Nat.clog_le _ _
 45|P Fintype.card_pos_of_elem|exact Fintype.card_pos_of_elem ‹_›
-46|P Nat.eq_and_eq_of_mul_add_eq|exact Nat.eq_and_eq_of_mul_add_eq ‹_› ‹_› ‹_›
+46|P Nat.eq_and_eq_of_mul_add_eq_mul_add|exact Nat.eq_and_eq_of_mul_add_eq_mul_add ‹_› ‹_› ‹_›
 47|P List.sum_map_le_length_mul|exact List.sum_map_le_length_mul (by simp_all)
 48|M lt_of_lt_of_le|exact lt_of_lt_of_le one_pos ‹_›
 49|P div_add_one_pos|exact div_add_one_pos (Nat.cast_nonneg _) ‹_›
 50|P Nat.mul_pow_le_pow_add|exact Nat.mul_pow_le_pow_add (k := 1) (by omega) one_ne_zero _
 51|P Nat.mul_pow_le_pow_add|simpa using Nat.mul_pow_le_pow_add (k := 1) ‹_› one_ne_zero 1
 52|P Nat.pow_le_two_pow_mul_size|exact Nat.pow_le_two_pow_mul_size _ _
-53|P Real.one_half_lt_log_two|exact Real.one_half_lt_log_two.le
-54|P Nat.cast_factorial_pos|exact Nat.cast_factorial_pos _
+53|P Real.one_div_two_lt_log_two|exact Real.one_div_two_lt_log_two.le
+54|P Nat.natCast_factorial_pos|exact Nat.natCast_factorial_pos _
 55|P Multiset.sum_erase_le|exact Multiset.sum_erase_le _ _
 56|M pow_add|exact (pow_add 2 3 _).symm.trans (by ring)
-57|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 1) one_lt_two (le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 2) one_lt_two ?_))); norm_num
-58|P Nat.pos_of_pow_le|exact Nat.pos_of_pow_le (k := 2) (by assumption) ‹_›
+57|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 1) one_lt_two (le_trans (by norm_num) (Real.natCast_le_logb (n := 2) one_lt_two ?_))); norm_num
+58|P Nat.pos_of_pos_of_pow_le|exact Nat.pos_of_pos_of_pow_le (k := 2) (by assumption) ‹_›
 59|M Nat.cast_le|exact Nat.cast_le.2 (le_max_left _ _)
 60|M pow_le_pow_right₀|exact pow_le_pow_right₀ ‹_› (le_max_left _ _)
 61|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 62|M Rat.cast_pos|exact Rat.cast_pos.1 ‹_›
-63|D zero_lt|exact zero_lt _
-64|P Nat.le_mul_pow_self|exact Nat.le_mul_pow_self (by omega) (by omega) _
+63|D two_pow_pos|exact two_pow_pos _
+64|P Nat.le_mul_pow|exact Nat.le_mul_pow (by omega) (by omega) _
 65|M div_pos|exact div_pos (Nat.cast_pos.2 ‹_›) (Nat.cast_pos.2 ‹_›)
 66|M div_le_one_of_le₀|exact div_le_one_of_le₀ (Nat.cast_le.2 ‹_›) (Nat.cast_nonneg _)
 67|M Real.one_le_rpow|subst_vars; exact Real.one_le_rpow one_le_two (by positivity)
 68|M Real.rpow_le_rpow_of_exponent_le|exact Real.rpow_le_rpow_of_exponent_le one_le_two (by gcongr)
 69|P one_add_mul_natCast_pos|exact one_add_mul_natCast_pos ‹_› _
-70|P Nat.cast_sub_cast_nonneg|rename_i k h; simpa using Nat.cast_sub_cast_nonneg (K := ℝ) h
+70|P Nat.natCast_sub_natCast_nonneg|rename_i k h; simpa using Nat.natCast_sub_natCast_nonneg (K := ℝ) h
 71|M Nat.floor_le|exact Nat.floor_le (by positivity)
 72|P mul_pow_pos|rename_i n h; simpa using mul_pow_pos (two_pos (α := ℝ)) (Nat.cast_pos.2 h) 1
 73|M Real.logb_nonneg|exact Real.logb_nonneg one_lt_two (by have := Nat.one_le_cast (α := ℝ).2 ‹_›; linarith)
 74|P Nat.cast_le_mul_cast_div_add_one|exact_mod_cast Nat.cast_le_mul_cast_div_add_one (R := ℝ) (d := 2 ^ _) (by positivity) _
 75|P List.map_val_finRange|simpa using List.map_val_finRange _
-76|P List.length_flatten_of_forall_eq|exact List.length_flatten_of_forall_eq ‹_›
+76|P List.length_flatten_of_length_eq|exact List.length_flatten_of_length_eq ‹_›
 77|P List.sum_map_div|exact List.sum_map_div _ _ _
-78|P Function.extend_eq_of_forall|exact Function.extend_eq_of_forall (by simp_all) (by simp)
-79|P Nat.cast_lt_two_pow_self|exact_mod_cast (Nat.cast_lt_two_pow_self (R := ℝ) _).le
+78|P Function.extend_eq|exact Function.extend_eq (by simp_all) (by simp)
+79|P Nat.natCast_lt_two_pow|exact_mod_cast (Nat.natCast_lt_two_pow (R := ℝ) _).le
 80|M Real.logb_nonneg|exact Real.logb_nonneg one_lt_two ‹_›
 81|M lt_of_lt_of_le|rename_i h _; exact lt_of_lt_of_le one_half_pos h
 82|P Finsupp.degree_sub_single_one_add_one|exact Finsupp.degree_sub_single_one_add_one ‹_›
@@ -84,47 +84,47 @@
 84|M lt_of_lt_of_le|exact lt_of_lt_of_le one_half_pos ‹_›
 85|P Nat.size_le_two_mul_sqrt_add_two|exact Nat.size_le_two_mul_sqrt_add_two _
 86|M Rat.cast_le|exact_mod_cast (Rat.cast_le (K := ℝ)).2 ‹_›
-87|P Nat.pos_of_pow_le|exact Nat.pos_of_pow_le two_pos ‹_›
+87|P Nat.pos_of_pos_of_pow_le|exact Nat.pos_of_pos_of_pow_le two_pos ‹_›
 88|M Nat.cast_pos|exact Nat.cast_pos.2 (Nat.pos_of_ne_zero ‹_›)
-89|P Nat.two_mul_mul_pred_div_two|exact Nat.two_mul_mul_pred_div_two _
+89|P Nat.two_mul_mul_sub_one_div_two|exact Nat.two_mul_mul_sub_one_div_two _
 90|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 91|M Finset.mem_filter|rename_i h; have h1 := (Finset.mem_filter.1 h).2; exact Multiset.le_count_iff_replicate_le.1 h1
 92|P Nat.le_of_pow_le|exact Nat.le_of_pow_le (k := 17) (by norm_num) ‹_›
-93|P Nat.size_le_of_lt_pow|exact Nat.size_le_of_lt_pow ‹_›
+93|P Nat.size_le_mul_size|exact Nat.size_le_mul_size ‹_›
 94|M div_nonneg|exact div_nonneg ‹_› (le_of_lt ‹_›)
 95|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 96|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 97|M Real.logb_nonneg|exact Real.logb_nonneg one_lt_two (Nat.one_le_cast.2 ‹_›)
 98|M Real.logb_nonneg|exact Real.logb_nonneg one_lt_two (Nat.one_le_cast.2 ‹_›)
 99|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
-100|P Nat.length_bits_le_self|exact Nat.length_bits_le_self _
+100|P Nat.length_bits_le|exact Nat.length_bits_le _
 101|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
-102|P List.ofFn_mul_eq_flatten|exact List.ofFn_mul_eq_flatten _
-103|P List.replicate_append_cons_self|exact List.replicate_append_cons_self _ _ _
+102|P List.ofFn_eq_flatten|exact List.ofFn_eq_flatten _
+103|P List.replicate_append_cons|exact List.replicate_append_cons _ _ _
 104|M Nat.pow_le_pow_right|exact Nat.pow_le_pow_right (by omega) (by omega)
 105|M lt_of_lt_of_le|exact lt_of_lt_of_le one_pos ‹_›
 106|M rfl|rfl
 107|M rfl|rfl
-108|P Finset.sum_nat_div_le|exact Finset.sum_nat_div_le _ _ _
+108|P Finset.sum_div_const_le_sum_div|exact Finset.sum_div_const_le_sum_div _ _ _
 109|M Nat.pow_le_pow_right|exact Nat.pow_le_pow_right (by omega) (by omega)
-110|P Fin.sub_one_ne_self|exact Fin.sub_one_ne_self (by omega) _
-111|P Nat.lt_of_add_succ_eq|exact Nat.lt_of_add_succ_eq ‹_›
+110|P Fin.sub_one_ne_left|exact Fin.sub_one_ne_left (by omega) _
+111|P Nat.lt_of_add_add_one_eq|exact Nat.lt_of_add_add_one_eq ‹_›
 112|P mul_div_add_one_le|exact mul_div_add_one_le (Nat.cast_nonneg _) (le_of_lt ‹_›)
 113|M Nat.pow_le_pow_right|exact Nat.pow_le_pow_right (by omega) (by omega)
 114|P Nat.mul_pow_le_pow_add|exact Nat.mul_pow_le_pow_add (by omega) (by omega) _
 115|X constants|sorry
-116|P Nat.cast_mul_le_cast_mul|exact_mod_cast Nat.cast_mul_le_cast_mul (R := ℝ) ‹_›
-117|P Nat.cast_le_cast_mul|exact_mod_cast Nat.cast_le_cast_mul (R := ℝ) ‹_›
-118|P Real.tendsto_logb_natCast_atTop|exact Real.tendsto_logb_natCast_atTop one_lt_two
-119|P List.IsPrefix.getD_eq|exact List.IsPrefix.getD_eq ‹_› ‹_› _
+116|P Nat.natCast_mul_natCast_mono|exact_mod_cast Nat.natCast_mul_natCast_mono (R := ℝ) ‹_›
+117|P Nat.natCast_le_natCast_mul_natCast|exact_mod_cast Nat.natCast_le_natCast_mul_natCast (R := ℝ) ‹_›
+118|P Real.tendsto_logb_natCast_atTop_atTop|exact Real.tendsto_logb_natCast_atTop_atTop one_lt_two
+119|P List.IsPrefix.getD_congr|exact List.IsPrefix.getD_congr ‹_› ‹_› _
 120|P Int.ediv_natCast_eq_ite|exact_mod_cast Int.ediv_natCast_eq_ite _ _
 121|P Nat.two_pow_size_sub_one_le|exact Nat.two_pow_size_sub_one_le (Nat.size_pos.1 ‹_›).ne'
 122|P Nat.two_pow_size_le_two_mul|exact Nat.two_pow_size_le_two_mul (by omega)
 123|P nonneg_of_one_div_le|rename_i h _; exact nonneg_of_one_div_le (by positivity) h
-124|P Real.logb_two_add_two_pow_le|exact Real.logb_two_add_two_pow_le (by omega) _
+124|P Real.logb_two_natCast_add_two_pow_le|exact Real.logb_two_natCast_add_two_pow_le (by omega) _
 125|M div_le_iff₀'|exact (div_le_iff₀' (mul_pos (Nat.cast_pos.2 (by omega)) (pow_pos (by linarith) _))).1 ‹_›
 126|M Nat.lt_mul_div_succ|exact (Nat.lt_mul_div_succ _ ‹_›).le
-127|P Real.natCast_size_le_two_mul_logb|exact Real.natCast_size_le_two_mul_logb ‹_›
+127|P Real.natCast_size_le_two_mul_logb_two_natCast|exact Real.natCast_size_le_two_mul_logb_two_natCast ‹_›
 128|P List.sum_map_flatMap|exact List.sum_map_flatMap _ _ _
 129|P Multiset.toFinsupp_erase|exact Multiset.toFinsupp_erase _ _
 130|X constants|sorry
@@ -133,25 +133,25 @@
 133|M pow_add|subst_vars; exact pow_add _ 2 2
 134|P Finset.two_mul_card_filter_lt_add_card|rename_i d B b h; have h1 := Finset.two_mul_card_filter_lt_add_card (α := ‹Type›); subst h; exact (Nat.mul_le_mul_right b (by omega)).trans (Nat.le_add_left _ _)
 135|P abs_ite_one_zero_le|exact abs_ite_one_zero_le _
-136|P List.mem_flatten_of_mem_getD|exact List.mem_flatten_of_mem_getD ‹_›
-137|P Int.natAbs_le_of_abs_le|exact (Int.natAbs_le_of_abs_le (by exact_mod_cast ‹_›)).trans_lt (Nat.pow_lt_pow_right one_lt_two (Nat.lt_succ_self _))
+136|P List.mem_flatten_of_mem_getD_nil|exact List.mem_flatten_of_mem_getD_nil ‹_›
+137|P Int.natAbs_le_of_abs_le_natCast|exact (Int.natAbs_le_of_abs_le_natCast (by exact_mod_cast ‹_›)).trans_lt (Nat.pow_lt_pow_right one_lt_two (Nat.lt_succ_self _))
 138|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 139|M Nat.sub_eq_zero_of_le|exact Nat.sub_eq_zero_of_le (by omega)
 140|M Nat.le_pow_clog|exact Nat.le_pow_clog one_lt_two _
-141|P Nat.clog_two_eq_size_sub_one|exact Nat.clog_two_eq_size_sub_one _
+141|P Nat.clog_two|exact Nat.clog_two _
 142|P Int.emod_natCast_eq_ite|rename_i a b; have := Int.emod_natCast_eq_ite a b; split_ifs at this ⊢ with h1 h2 <;> first | exact this | (have := Nat.mod_lt (a.natAbs - 1) (Nat.pos_of_ne_zero h2); omega)
-143|P Finset.sum_powerset_pow_card|rw [Finset.sum_powerset_pow_card]; norm_num
-144|P Real.sum_range_choose_le|exact Real.sum_range_choose_le ‹_› ‹_›
+143|P Finset.sum_powerset_const_pow_card|rw [Finset.sum_powerset_const_pow_card]; norm_num
+144|P Real.sum_range_add_one_natCast_choose_le|exact Real.sum_range_add_one_natCast_choose_le ‹_› ‹_›
 145|M Nat.clog_mono_right|exact Nat.clog_mono_right 2 (by omega)
 146|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
 147|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
 148|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 149|X constants|sorry
 150|X identity|sorry
-151|P mul_add_one_mul_eq|subst_vars; exact mul_add_one_mul_eq _ _ _
+151|P mul_add_one_mul|subst_vars; exact mul_add_one_mul _ _ _
 152|P Nat.lt_div_add_one_mul|exact Nat.lt_div_add_one_mul ‹_› _
-153|P Nat.mul_add_mul_mul_le_of_sq_le|exact Nat.mul_add_mul_mul_le_of_sq_le ‹_› _
-154|P Nat.cast_le_cast_mul|exact_mod_cast Nat.cast_le_cast_mul (R := ℝ) ‹_›
+153|P Nat.mul_add_mul_mul_le_two_mul_mul|exact Nat.mul_add_mul_mul_le_two_mul_mul ‹_› _
+154|P Nat.natCast_le_natCast_mul_natCast|exact_mod_cast Nat.natCast_le_natCast_mul_natCast (R := ℝ) ‹_›
 155|M lt_of_lt_of_le|rename_i h; exact lt_of_lt_of_le two_pos h
 156|M lt_of_lt_of_le|rename_i h; exact lt_of_lt_of_le two_pos h
 157|M le_trans|exact le_trans one_le_two ‹_›
@@ -163,31 +163,31 @@
 163|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
 164|M Nat.pow_pos|exact Nat.pow_pos (by omega)
 165|X constants|sorry
-166|P Real.rpow_mul_rpow_of_add_eq|exact Real.rpow_mul_rpow_of_add_eq two_pos (by ring)
-167|P Int.natAbs_le_of_abs_le|exact Int.natAbs_le_of_abs_le (by exact_mod_cast ‹_›)
-168|P Rat.le_of_cast_lt_min_cast|exact Rat.le_of_cast_lt_min_cast (by exact_mod_cast ‹_›)
+166|P Real.rpow_mul_rpow|exact Real.rpow_mul_rpow two_pos (by ring)
+167|P Int.natAbs_le_of_abs_le_natCast|exact Int.natAbs_le_of_abs_le_natCast (by exact_mod_cast ‹_›)
+168|P Rat.le_of_ratCast_lt_min_ratCast|exact Rat.le_of_ratCast_lt_min_ratCast (by exact_mod_cast ‹_›)
 169|P le_left_of_lt_min|exact le_left_of_lt_min ‹_›
 170|M lt_min|exact lt_min (by first | assumption | exact half_pos ‹_›) one_pos
 171|M lt_min|exact lt_min (by first | assumption | exact half_pos ‹_›) one_pos
 172|M Real.rpow_le_rpow_of_exponent_le|exact Real.rpow_le_rpow_of_exponent_le one_le_two (by gcongr)
-173|P one_div_pow_succ|exact one_div_pow_succ _ _
+173|P one_div_pow_add_one|exact one_div_pow_add_one _ _
 174|M div_pos|exact div_pos (by positivity) ‹_›
 175|X constants|sorry
 176|P mul_pow_pos|exact mul_pow_pos (by omega) (by omega) _
 177|P mul_natCast_nonneg|exact mul_natCast_nonneg (by positivity) _
-178|P Real.rpow_mul_rpow_of_add_eq|subst_vars; exact Real.rpow_mul_rpow_of_add_eq two_pos (by ring)
+178|P Real.rpow_mul_rpow|subst_vars; exact Real.rpow_mul_rpow two_pos (by ring)
 179|M Real.one_le_rpow|subst_vars; exact Real.one_le_rpow one_le_two (by positivity)
 180|M Real.rpow_nonneg|exact Real.rpow_nonneg zero_le_two _
 181|P Nat.two_mul_le_two_pow|exact Nat.two_mul_le_two_pow _
 182|M Real.logb_le_logb_of_le|exact Real.logb_le_logb_of_le one_lt_two ‹_› (by exact_mod_cast ‹_›)
 183|M one_lt_pow₀|exact one_lt_pow₀ one_lt_two (by positivity)
-184|P Nat.cast_factorial_ne_zero|exact Nat.cast_factorial_ne_zero _
-185|P Nat.cast_factorial_ne_zero|exact Nat.cast_factorial_ne_zero _
+184|P Nat.natCast_factorial_ne_zero|exact Nat.natCast_factorial_ne_zero _
+185|P Nat.natCast_factorial_ne_zero|exact Nat.natCast_factorial_ne_zero _
 186|P Nat.cast_choose_mul_factorial_mul_factorial|exact Nat.cast_choose_mul_factorial_mul_factorial ‹_›
 187|P Nat.pow_le_two_pow_mul|exact (Nat.pow_le_two_pow_mul _ 2).trans_eq (by rw [mul_comm])
-188|P Nat.add_mul_div_of_lt|rw [add_comm]; exact Nat.add_mul_div_of_lt one_lt_two _
+188|P Nat.add_mul_div_eq_of_lt|rw [add_comm]; exact Nat.add_mul_div_eq_of_lt one_lt_two _
 189|M Real.mul_self_sqrt|exact Real.mul_self_sqrt zero_le_two
-190|P pow_pos_of_le|exact pow_pos_of_le one_pos ‹_› _
+190|P pow_pos_of_pos_of_le|exact pow_pos_of_pos_of_le one_pos ‹_› _
 191|M Nat.cast_le|exact_mod_cast (Nat.cast_le (α := ℝ)).2 (Nat.le_add_right _ _)
 192|M div_pos|exact div_pos ‹_› (by linarith)
 193|P mul_pow_pos|exact mul_pow_pos (by omega) (by omega) _
@@ -201,65 +201,65 @@
 201|M Nat.lt_size_self|subst_vars; exact Nat.lt_size_self _
 202|P Nat.size_le_two_mul_sqrt_add_two|exact Nat.size_le_two_mul_sqrt_add_two _
 203|M Nat.size_le_size|exact Nat.size_le_size (List.mem_range.1 ‹_›).le
-204|P Nat.mul_succ_pos|exact Nat.mul_succ_pos ‹_› _
+204|P Nat.mul_add_one_pos|exact Nat.mul_add_one_pos ‹_› _
 205|P Nat.pos_and_pos_of_lt_div|exact Nat.pos_and_pos_of_lt_div (lt_of_lt_of_le ‹_› ‹_›)
 206|P Finset.sum_mul_le_sum_mul_mul|rename_i h hk; exact Finset.sum_mul_le_sum_mul_mul fun m hm => h m (Finset.mem_range.1 hm) ((Finset.mem_range.1 hm).trans hk)
 207|P Real.logb_self_pow|exact (by norm_num : (128 : ℝ) = 2 ^ 7) ▸ Real.logb_self_pow one_lt_two 7
 208|D Real.log_two_pos|exact Real.log_two_pos
 209|M Real.log_le_sub_one_of_pos|exact Real.log_le_sub_one_of_pos (half_pos ‹_›)
-210|P Nat.sub_lt_of_pos_of_le|exact Nat.sub_lt_of_pos_of_le ‹_› (by omega) ‹_›
+210|P Nat.sub_lt_of_pos_of_pos_of_le|exact Nat.sub_lt_of_pos_of_pos_of_le ‹_› (by omega) ‹_›
 211|P Nat.size_le_self|exact (Nat.size_le_self _).trans (le_of_lt ‹_›)
 212|M Real.one_le_rpow|subst_vars; exact Real.one_le_rpow one_le_two (by positivity)
 213|P mul_natCast_nonneg|exact mul_natCast_nonneg (by positivity) _
 214|M Real.one_le_rpow|exact Real.one_le_rpow one_le_two (by first | assumption | positivity)
 215|P Real.rpow_mul_rpow_le_rpow|subst_vars; exact Real.rpow_mul_rpow_le_rpow one_le_two (by linarith)
-216|P one_div_mul_le_of_le_mul|exact one_div_mul_le_of_le_mul (by positivity) ‹_›
+216|P one_div_mul_le|exact one_div_mul_le (by positivity) ‹_›
 217|P Real.exists_add_two_pow_le_mul_two_rpow|exact Real.exists_add_two_pow_le_mul_two_rpow _ ‹_›
 218|M Nat.le_self_pow|exact Nat.le_self_pow (by omega) _
 219|P ZMod.card_eq_pow_of_linearEquiv|exact ZMod.card_eq_pow_of_linearEquiv ‹_›
-220|P Nat.mul_pow_le_mul_pow|exact Nat.mul_pow_le_mul_pow ‹_› ‹_› ‹_›
+220|P Nat.mul_pow_mono|exact Nat.mul_pow_mono ‹_› ‹_› ‹_›
 221|P mul_pow_pos|rename_i n h; simpa using mul_pow_pos (by norm_num : (0 : ℚ) < 15) (Nat.cast_pos.2 h) 1
 222|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
 223|P List.map_val_finRange|simpa using List.map_val_finRange _
 224|P Nat.mul_add_lt_mul|exact Nat.mul_add_lt_mul ‹_› ‹_›
 225|P Nat.mul_add_lt_mul|exact Nat.mul_add_lt_mul ‹_› (by omega)
 226|P Fin.ofNat_add_one|exact Fin.ofNat_add_one _
-227|P Nat.add_mul_div_of_lt|exact Nat.add_mul_div_of_lt (Fin.isLt _) _
-228|P Nat.add_mul_mod_of_lt|exact Nat.add_mul_mod_of_lt (Fin.isLt _) _
+227|P Nat.add_mul_div_eq_of_lt|exact Nat.add_mul_div_eq_of_lt (Fin.isLt _) _
+228|P Nat.add_mul_mod_eq_of_lt|exact Nat.add_mul_mod_eq_of_lt (Fin.isLt _) _
 229|P Fin.ofNat_add_one|exact Fin.ofNat_add_one _
-230|P Fin.finRotate_ne_self|exact Fin.finRotate_ne_self ‹_› _
+230|P Fin.finRotate_ne|exact Fin.finRotate_ne ‹_› _
 231|P MvPolynomial.finSuccEquiv_rename_succ|exact MvPolynomial.finSuccEquiv_rename_succ _
 232|P Nat.mul_add_lt_mul|exact Nat.mul_add_lt_mul (Fin.isLt _) (Fin.isLt _)
 233|P Option.map_snd_eq_some_iff|exact Option.map_snd_eq_some_iff
-234|P Fin.val_finRotate_symm_zero|exact Fin.val_finRotate_symm_zero
+234|P Fin.coe_finRotate_symm_zero|exact Fin.coe_finRotate_symm_zero
 235|M pow_add|exact pow_add 2 2 _
 236|P ZMod.ne_one_iff|exact ZMod.ne_one_iff _
-237|P Function.extend_eq_of_forall|exact Function.extend_eq_of_forall ‹_› ‹_›
+237|P Function.extend_eq|exact Function.extend_eq ‹_› ‹_›
 238|P Nat.pow_add_pow_lt_pow|exact Nat.pow_add_pow_lt_pow (by omega) ‹_› ‹_›
 239|P List.length_eq_card|exact List.length_eq_card ‹_› ‹_›
 240|M List.length_product|exact List.length_product _ _
-241|P List.sum_map_eq_sum_univ|exact List.sum_map_eq_sum_univ ‹_› ‹_› _
+241|P List.Nodup.sum_map|exact List.Nodup.sum_map ‹_› ‹_› _
 242|P List.sum_map_product|exact List.sum_map_product _ _ _
 243|P eq_zero_of_eq_neg|exact eq_zero_of_eq_neg ‹_› ‹_›
-244|P Rat.cast_natAbs_num_div_den|exact ⟨Int.natAbs_pos.2 (Rat.num_pos.2 ‹_›).ne', Rat.cast_natAbs_num_div_den (le_of_lt ‹_›)⟩
+244|P Rat.natCast_natAbs_num_div_natCast_den|exact ⟨Int.natAbs_pos.2 (Rat.num_pos.2 ‹_›).ne', Rat.natCast_natAbs_num_div_natCast_den (le_of_lt ‹_›)⟩
 245|P List.sum_map_le_length_mul|exact List.sum_map_le_length_mul (by simp_all)
-246|P List.zipWith_ofFn|exact List.zipWith_ofFn _ _ _
-247|P Nat.clog_two_eq_log2_sub_one_add_one|exact Nat.clog_two_eq_log2_sub_one_add_one ‹_›
-248|P List.length_flatMap_of_forall_eq|exact List.length_flatMap_of_forall_eq fun _ _ => by simp_all
-249|P List.replicate_val_inj|exact List.replicate_val_inj _
+246|P List.zipWith_ofFn_ofFn|exact List.zipWith_ofFn_ofFn _ _ _
+247|P Nat.clog_two_of_one_lt|exact Nat.clog_two_of_one_lt ‹_›
+248|P List.length_flatMap_of_length_eq|exact List.length_flatMap_of_length_eq fun _ _ => by simp_all
+249|P List.replicate_eq_replicate_iff|exact List.replicate_eq_replicate_iff _
 250|P List.length_ite_le|exact List.length_ite_le _ ‹_› ‹_›
-251|P List.length_flatten_of_forall_eq|exact List.length_flatten_of_forall_eq ‹_›
-252|P List.replicate_append_cons_self|exact List.replicate_append_cons_self _ _ _
+251|P List.length_flatten_of_length_eq|exact List.length_flatten_of_length_eq ‹_›
+252|P List.replicate_append_cons|exact List.replicate_append_cons _ _ _
 253|P List.sum_map_le_length_mul|exact List.sum_map_le_length_mul (by simp_all)
-254|P List.lookup_cons_of_ne|exact List.lookup_cons_of_ne ‹_› _ _
+254|P List.lookup_cons_prodMk_of_ne|exact List.lookup_cons_prodMk_of_ne ‹_› _ _
 255|P List.foldl_headD_or|exact List.foldl_headD_or _ _ _
-256|P Equiv.extend_eq|exact Equiv.extend_eq _ _ _
-257|P Nat.digits_two_eq_map_toNat_bits|exact Nat.digits_two_eq_map_toNat_bits _
-258|P Finset.notMem_union_of_notMem|exact Finset.notMem_union_of_notMem ‹_› ‹_›
-259|P Fin.not_exists_castAdd_eq|rename_i h; exact Fin.not_exists_castAdd_eq (n := 8) (m := 32) (le_trans (by norm_num) h)
-260|P Fin.not_exists_castAdd_eq|exact Fin.not_exists_castAdd_eq (n := 16) (m := 24) ‹_›
-261|P Finset.notMem_union_of_notMem|exact Finset.notMem_union_of_notMem ‹_› ‹_›
-262|P Nat.size_pow_le|rename_i D N; exact (Nat.size_mul_le _ _).trans ((add_le_add (Nat.size_pow_le two_ne_zero D) (Nat.size_pow_le two_ne_zero N)).trans (Nat.le_succ _))
+256|P Equiv.extend_eq_symm|exact Equiv.extend_eq_symm _ _ _
+257|P Nat.digits_two|exact Nat.digits_two _
+258|P Finset.notMem_union_of_notMem_of_notMem|exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
+259|P Fin.not_exists_castAdd_eq_of_le|rename_i h; exact Fin.not_exists_castAdd_eq_of_le (n := 8) (m := 32) (le_trans (by norm_num) h)
+260|P Fin.not_exists_castAdd_eq_of_le|exact Fin.not_exists_castAdd_eq_of_le (n := 16) (m := 24) ‹_›
+261|P Finset.notMem_union_of_notMem_of_notMem|exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
+262|P Nat.size_pow_le_mul_size|rename_i D N; exact (Nat.size_mul_le _ _).trans ((add_le_add (Nat.size_pow_le_mul_size two_ne_zero D) (Nat.size_pow_le_mul_size two_ne_zero N)).trans (Nat.le_succ _))
 263|M one_lt_pow₀|exact one_lt_pow₀ (Nat.Prime.one_lt Fact.out) (by omega)
 264|P isJacobsonRing_int|exact isJacobsonRing_int
 265|P List.take_append_append_of_length_eq|exact List.take_append_append_of_length_eq ‹_› _ _
@@ -270,11 +270,11 @@
 270|X identity|sorry
 271|P Function.ne_of_not_exists_eq|exact Function.ne_of_not_exists_eq ‹_› _
 272|P Finset.sum_sq_nonneg|exact Finset.sum_sq_nonneg _ _
-273|P Fintype.cast_card_pos|exact Fintype.cast_card_pos
+273|P Fintype.natCast_card_pos|exact Fintype.natCast_card_pos
 274|M Nat.lt_sub_iff_add_lt|exact Nat.lt_sub_iff_add_lt.2 (by omega)
 275|M Finset.mem_filter|rename_i h; have h1 := (Finset.mem_filter.1 h).2; exact h1
 276|P List.decide_drop_length_sub_ne_nil|exact List.decide_drop_length_sub_ne_nil (Finset.mem_range_succ_iff.1 ‹_›)
-277|P sub_ne_sub_right|exact sub_ne_sub_right ‹_› _
+277|P sub_ne_sub_left|exact sub_ne_sub_left ‹_› _
 278|P Polynomial.eq_C_coeff_zero_add_X_mul_divX|exact Polynomial.eq_C_coeff_zero_add_X_mul_divX _
 279|M Subtype.prop|rename_i j; exact j.2.symm
 280|P mul_sq_add_sq_nonneg|exact mul_sq_add_sq_nonneg zero_le_two _ _
@@ -282,37 +282,37 @@
 282|M one_div_pos|exact one_div_pos.2 (Nat.cast_pos.2 (by omega))
 283|P Nat.mul_add_two_mul_le|exact (Nat.mul_add_two_mul_le (Fin.isLt _)).trans_eq ‹_›
 284|M Fin.isLt|rename_i fn _ j x; exact (fn j x).isLt
-285|P Fintype.card_prod_self_le|exact Fintype.card_prod_self_le (by simpa using ‹_›)
+285|P Fintype.card_prod_le_sq|exact Fintype.card_prod_le_sq (by simpa using ‹_›)
 286|X constants|sorry
-287|P Nat.mod_four_eq_testBit|exact Nat.mod_four_eq_testBit _
-288|P Nat.pow_le_mul_of_pow_le|exact Nat.pow_le_mul_of_pow_le (by omega) (by omega) (by omega : 3 ≤ 9) ‹_›
+287|P Nat.mod_four|exact Nat.mod_four _
+288|P Nat.pow_le_mul|exact Nat.pow_le_mul (by omega) (by omega) (by omega : 3 ≤ 9) ‹_›
 289|M Finset.mem_filter|rename_i h; have h1 := (Finset.mem_filter.1 h).2; exact h1
 290|P Nat.size_two_pow_mul_le|exact Nat.size_two_pow_mul_le 3 _
 291|M List.eq_of_mem_singleton|exact List.eq_of_mem_singleton ‹_›
-292|P Nat.two_mul_sum_Icc_one|exact (Nat.two_mul_sum_Icc_one _).ge
-293|P Real.pi_sq_div_six_sub_le_sum_Ioc|exact Real.pi_sq_div_six_sub_le_sum_Ioc ‹_›
-294|P Real.sum_Ioc_one_div_sq_le|exact Real.sum_Ioc_one_div_sq_le _
+292|P Nat.two_mul_sum_Icc_one_id|exact (Nat.two_mul_sum_Icc_one_id _).ge
+293|P Real.sq_pi_div_six_sub_one_div_natCast_le|exact Real.sq_pi_div_six_sub_one_div_natCast_le ‹_›
+294|P Real.sum_Ioc_zero_one_div_sq_natCast_le|exact Real.sum_Ioc_zero_one_div_sq_natCast_le _
 295|M Real.exp_lt_one_iff|exact Real.exp_lt_one_iff.2 (neg_lt_zero.2 ‹_›)
 296|P List.sum_map_le_mul_sum_map|rename_i h; exact List.sum_map_le_mul_sum_map fun x _ => h x
-297|P Nat.sub_succ_of_sub_eq_succ|exact Nat.sub_succ_of_sub_eq_succ ‹_›
-298|P Nat.sub_succ_of_sub_succ_eq|exact Nat.sub_succ_of_sub_succ_eq ‹_› ‹_›
-299|P Nat.sub_succ_of_sub_succ_eq|exact Nat.sub_succ_of_sub_succ_eq ‹_› rfl
+297|P Nat.sub_add_one_eq_of_sub_eq_add_one|exact Nat.sub_add_one_eq_of_sub_eq_add_one ‹_›
+298|P Nat.sub_add_one_eq_of_sub_add_one_eq|exact Nat.sub_add_one_eq_of_sub_add_one_eq ‹_› ‹_›
+299|P Nat.sub_add_one_eq_of_sub_add_one_eq|exact Nat.sub_add_one_eq_of_sub_add_one_eq ‹_› rfl
 300|P Nat.sub_eq_sub_succ_add_one|exact Nat.sub_eq_sub_succ_add_one ‹_›
-301|P Fintype.sum_le_card_mul|rename_i h; exact (Fintype.sum_le_card_mul h).trans_eq (by rw [Fintype.card_fin])
+301|P Fintype.sum_univ_le_card_mul|rename_i h; exact (Fintype.sum_univ_le_card_mul h).trans_eq (by rw [Fintype.card_fin])
 302|P Finset.two_mul_card_filter_lt_add_card|rename_i K h; have h1 := Finset.two_mul_card_filter_lt_add_card (α := Fin K); rw [Fintype.card_fin] at h1; omega
 303|X constants|sorry
 304|M Nat.cast_ne_zero|exact Nat.cast_ne_zero.2 (by omega)
-305|P pow_pos_of_le|exact pow_pos_of_le one_half_pos ‹_› _
-306|P Real.natCast_le_logb_two_mul|exact_mod_cast Real.natCast_le_logb_two_mul (e := 9) ‹_› ‹_› ‹_›
+305|P pow_pos_of_pos_of_le|exact pow_pos_of_pos_of_le one_half_pos ‹_› _
+306|P Real.natCast_le_logb_two_natCast_mul_natCast|exact_mod_cast Real.natCast_le_logb_two_natCast_mul_natCast (e := 9) ‹_› ‹_› ‹_›
 307|P Real.rpow_one_div_natCast_pow|exact_mod_cast Real.rpow_one_div_natCast_pow (Nat.cast_nonneg _) (n := 9 * _) (by omega)
 308|M Nat.cast_ne_zero|exact Nat.cast_ne_zero.2 (by omega)
 309|M Nat.cast_pos|exact Nat.cast_pos.2 (by omega)
-310|P Nat.cast_pow_le_cast|exact Nat.cast_pow_le_cast ‹_›
-311|P List.sum_map_le_sum_of_forall₂|exact List.sum_map_le_sum_of_forall₂ ‹_›
+310|P Nat.natCast_pow_le_natCast|exact Nat.natCast_pow_le_natCast ‹_›
+311|P List.sum_map_le_sum|exact List.sum_map_le_sum ‹_›
 312|P PNat.natCast_sub_one|exact PNat.natCast_sub_one _
 313|P Nat.factorial_le_two_pow_mul_self|exact Nat.factorial_le_two_pow_mul_self _
-314|P sub_add_sub_add_eq_sub_add|push_cast; exact sub_add_sub_add_eq_sub_add _ _ _ _
-315|P neg_sub_add_eq_sub_sub|exact neg_sub_add_eq_sub_sub _ _ _
+314|P sub_add_sub_add|push_cast; exact sub_add_sub_add _ _ _ _
+315|P neg_sub_add|exact neg_sub_add _ _ _
 316|M Real.sqrt_pos|exact Real.sqrt_pos.2 (by first | positivity | linarith)
 317|X constants|sorry
 318|M mul_pow|exact mul_pow 2 _ 3
@@ -326,7 +326,7 @@
 326|M div_mul_cancel₀|exact (div_mul_cancel₀ _ (ne_of_gt ‹_›)).le
 327|P Real.natCast_clog_two_ceil_lt|rename_i x h; have h1 := Real.natCast_clog_two_ceil_lt (x := x) (by exact_mod_cast h); rwa [← Int.ceil_toNat, Rat.ceil_cast, Int.ceil_toNat] at h1
 328|X constants|sorry
-329|P Real.natCast_le_logb_of_pow_le|refine le_trans (by norm_num) (Real.natCast_le_logb_of_pow_le (n := 7) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
+329|P Real.natCast_le_logb|refine le_trans (by norm_num) (Real.natCast_le_logb (n := 7) one_lt_two ?_); norm_num; try (first | linarith | exact_mod_cast ‹_› | positivity)
 330|M lt_of_lt_of_le|rename_i h; exact lt_of_lt_of_le (by norm_num) h
 331|M Real.le_sqrt_of_sq_le|exact Real.le_sqrt_of_sq_le (by linarith)
 332|M Option.map_none|simp_all

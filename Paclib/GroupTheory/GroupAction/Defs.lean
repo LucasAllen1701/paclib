@@ -18,7 +18,7 @@ open _root_.Equiv MulAction
 variable {A X : Type*} [Group A] [MulAction A X]
 
 /-- (crypto-notes: `PermGroups.inv_mul_mem_stabilizer`) -/
-theorem inv_mul_mem_stabilizer {g h : A} {p : X} : g⁻¹ * h ∈ stabilizer A p ↔ h • p = g • p := by
+theorem inv_mul_mem_stabilizer_iff {g h : A} {p : X} : g⁻¹ * h ∈ stabilizer A p ↔ h • p = g • p := by
   rw [mem_stabilizer_iff, mul_smul, inv_smul_eq_iff]
 
 end Paclib

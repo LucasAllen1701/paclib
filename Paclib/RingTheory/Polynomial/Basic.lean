@@ -18,14 +18,14 @@ open _root_.Polynomial Finset
 variable {R : Type*}
 
 /-- (crypto-notes: `Polynomial.natDegree_lt_of_mem_degreeLT`) -/
-theorem Polynomial.natDegree_lt_of_mem_degreeLT [Semiring R] {n : ℕ} {p : R[X]} (h : p ∈ degreeLT R n) (hp : p ≠ 0) :
+theorem Polynomial.natDegree_lt [Semiring R] {n : ℕ} {p : R[X]} (h : p ∈ degreeLT R n) (hp : p ≠ 0) :
     p.natDegree < n := (natDegree_lt_iff_degree_lt hp).2 (mem_degreeLT.1 h)
 
 /-- (crypto-notes: `Polynomial.degreeLTEquiv_apply`) -/
 theorem Polynomial.degreeLTEquiv_apply [Semiring R] {n : ℕ} (p : degreeLT R n) (i : Fin n) : degreeLTEquiv R n p i = p.1.coeff i := rfl
 
 /-- (crypto-notes: `Polynomial.eval_degreeLTEquiv_symm`) -/
-theorem Polynomial.eval_degreeLTEquiv_symm [Semiring R] {n : ℕ} (c : Fin n → R) (x : R) :
+theorem Polynomial.eval_coe_degreeLTEquiv_symm [Semiring R] {n : ℕ} (c : Fin n → R) (x : R) :
     ((degreeLTEquiv R n).symm c : R[X]).eval x = ∑ i : Fin n, c i * x ^ (i : ℕ) := by
   simp [degreeLTEquiv, eval_finsetSum]
 

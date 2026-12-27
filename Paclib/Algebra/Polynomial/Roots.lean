@@ -19,7 +19,7 @@ variable {R : Type*}
 variable [CommRing R] [IsDomain R] {p : R[X]}
 
 /-- (crypto-notes: `Polynomial.card_le_natDegree_of_eval_eq_zero`) -/
-theorem Polynomial.card_le_natDegree_of_eval_eq_zero (hp : p ≠ 0) {Z : Finset R} (h : ∀ a ∈ Z, p.eval a = 0) : #Z ≤ p.natDegree :=
+theorem Polynomial.card_le_natDegree (hp : p ≠ 0) {Z : Finset R} (h : ∀ a ∈ Z, p.eval a = 0) : #Z ≤ p.natDegree :=
   card_le_degree_of_subset_roots fun a ha => (mem_roots hp).2 (h a ha)
 
 /-- (crypto-notes: `Polynomial.sum_rootMultiplicity_le_natDegree`) -/
@@ -31,7 +31,7 @@ theorem Polynomial.sum_rootMultiplicity_le_natDegree (p : R[X]) (s : Finset R) :
 
 /-- A polynomial that vanishes on a set is a multiple of the product of `X - a` over that set. (crypto-notes:
 `Polynomial.prod_X_sub_C_dvd_of_eval_eq_zero`) -/
-theorem Polynomial.prod_X_sub_C_dvd_of_eval_eq_zero {s : Finset R} (h : ∀ a ∈ s, p.eval a = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
+theorem Polynomial.prod_X_sub_C_dvd {s : Finset R} (h : ∀ a ∈ s, p.eval a = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
   by_cases hp : p = 0
   · simp [hp]
   · exact (Multiset.prod_X_sub_C_dvd_iff_le_roots hp s.val).2

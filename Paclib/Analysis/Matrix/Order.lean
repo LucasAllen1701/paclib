@@ -23,6 +23,6 @@ variable [Fintype n]
 omit [Fintype n] in
 open scoped MatrixOrder in
 /-- (crypto-notes: `Matrix.IsHermitian.of_le`) -/
-theorem Matrix.IsHermitian.of_le (hA : A.IsHermitian) (h : A ≤ B) : B.IsHermitian := add_sub_cancel A B ▸ hA.add h.1
+theorem Matrix.IsHermitian.mono (hA : A.IsHermitian) (h : A ≤ B) : B.IsHermitian := add_sub_cancel A B ▸ hA.add h.1
 
 end Paclib

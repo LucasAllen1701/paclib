@@ -8,7 +8,7 @@ prove 341 of them ([A5-lemmas.md](A5-lemmas.md)). This page says where each one 
 | | Statements |
 |---|---|
 | Cases of a lemma that is new in paclib (156 lemmas, in 56 modules) | 205 |
-| Cases of a lemma that paclib already had (`Real.log_two_pos`, `zero_lt`) | 3 |
+| Cases of a lemma that paclib already had (`Real.log_two_pos`, `two_pow_pos`) | 3 |
 | Cases of a Mathlib theorem (56 theorems) | 115 |
 | Left out | 18 |
 | **All** | **341** |
@@ -67,144 +67,144 @@ in Anthropic's projects, and theorems only in OpenAI's.
 
 | Lemma | Module | Statements | Occurrences |
 |---|---|---|---|
-| `Multiset.sum_sub_add_cancel` | `Paclib.Algebra.Order.BigOperators.Group.Multiset` | 1 | 24 |
-| `Real.natCast_le_logb_of_pow_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 17, 30, 31, 37, 57, 329 | 22 |
-| `Function.extend_eq_of_forall` | `Paclib.Logic.Function.Basic` | 10, 26, 78, 237 | 15 |
+| `Multiset.sum_sub_add` | `Paclib.Algebra.Order.BigOperators.Group.Multiset` | 1 | 24 |
+| `Real.natCast_le_logb` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 17, 30, 31, 37, 57, 329 | 22 |
+| `Function.extend_eq` | `Paclib.Logic.Function.Basic` | 10, 26, 78, 237 | 15 |
 | `Nat.mul_pow_le_pow_add` | `Paclib.Algebra.Ring.Nat` | 12, 50, 51, 114 | 14 |
 | `List.sum_map_le_length_mul` | `Paclib.Algebra.Order.BigOperators.Group.List` | 9, 47, 245, 253 | 13 |
-| `Nat.cast_factorial_ne_zero` | `Paclib.Data.Nat.Factorial.Cast` | 4, 184, 185 | 13 |
 | `Nat.mul_add_lt_mul` | `Paclib.Data.Nat.Basic` | 15, 197, 224, 225, 232 | 13 |
+| `Nat.natCast_factorial_ne_zero` | `Paclib.Data.Nat.Factorial.Cast` | 4, 184, 185 | 13 |
 | `mul_pow_pos` | `Paclib.Algebra.Order.Ring.Defs` | 72, 176, 193, 196, 221, 267 | 13 |
 | `Nat.size_le_self` | `Paclib.Data.Nat.Size` | 3, 211 | 11 |
-| `Fintype.cast_card_pos` | `Paclib.Data.Fintype.Card` | 7, 273 | 10 |
+| `Fintype.natCast_card_pos` | `Paclib.Data.Fintype.Card` | 7, 273 | 10 |
 | `mul_natCast_nonneg` | `Paclib.Data.Nat.Cast.Order.Ring` | 38, 177, 213 | 8 |
-| `Nat.add_mul_div_of_lt` | `Paclib.Data.Nat.Basic` | 43, 188, 227 | 7 |
-| `Nat.cast_lt_two_pow_self` | `Paclib.Data.Nat.Cast.Order.Ring` | 23, 79 | 7 |
-| `Real.one_half_lt_log_two` | `Paclib.Analysis.Complex.ExponentialBounds` | 39, 53 | 7 |
-| `List.any_const_false` | `Paclib.Data.List.Basic` | 11 | 6 |
-| `Nat.pos_of_pow_le` | `Paclib.Data.Nat.Basic` | 58, 87 | 6 |
+| `Nat.add_mul_div_eq_of_lt` | `Paclib.Data.Nat.Basic` | 43, 188, 227 | 7 |
+| `Nat.natCast_lt_two_pow` | `Paclib.Data.Nat.Cast.Order.Ring` | 23, 79 | 7 |
+| `Real.one_div_two_lt_log_two` | `Paclib.Analysis.Complex.ExponentialBounds` | 39, 53 | 7 |
+| `List.any_false` | `Paclib.Data.List.Basic` | 11 | 6 |
+| `Nat.pos_of_pos_of_pow_le` | `Paclib.Data.Nat.Basic` | 58, 87 | 6 |
 | `Nat.size_mul_le` | `Paclib.Data.Nat.Size` | 19, 131 | 6 |
-| `List.length_flatten_of_forall_eq` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 76, 251 | 5 |
+| `List.length_flatten_of_length_eq` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 76, 251 | 5 |
 | `List.map_val_finRange` | `Paclib.Data.List.FinRange` | 75, 223 | 5 |
 | `Nat.size_le_two_mul_sqrt_add_two` | `Paclib.Data.Nat.Size` | 85, 202 | 5 |
 | `div_mul_le_one_div` | `Paclib.Algebra.Order.Field.Basic` | 18 | 5 |
 | `Fin.ne_of_le_of_lt` | `Paclib.Data.Fin.Basic` | 28 | 4 |
-| `Fin.not_exists_castAdd_eq` | `Paclib.Data.Fin.Basic` | 259, 260 | 4 |
+| `Fin.not_exists_castAdd_eq_of_le` | `Paclib.Data.Fin.Basic` | 259, 260 | 4 |
 | `Fin.ofNat_add_one` | `Paclib.Algebra.Group.Fin.Basic` | 226, 229 | 4 |
-| `Fin.update_append_left` | `Paclib.Data.Fin.Tuple.Basic` | 21 | 4 |
-| `Fin.update_append_right` | `Paclib.Data.Fin.Tuple.Basic` | 22 | 4 |
-| `Finset.notMem_union_of_notMem` | `Paclib.Data.Finset.Lattice.Basic` | 258, 261 | 4 |
+| `Fin.update_append_castAdd` | `Paclib.Data.Fin.Tuple.Basic` | 21 | 4 |
+| `Fin.update_append_natAdd` | `Paclib.Data.Fin.Tuple.Basic` | 22 | 4 |
+| `Finset.notMem_union_of_notMem_of_notMem` | `Paclib.Data.Finset.Lattice.Basic` | 258, 261 | 4 |
 | `Finset.two_mul_card_filter_lt_add_card` | `Paclib.Data.Fintype.Prod` | 134, 302 | 4 |
-| `Int.natAbs_le_of_abs_le` | `Paclib.Algebra.Order.Group.Unbundled.Int` | 137, 167 | 4 |
+| `Int.natAbs_le_of_abs_le_natCast` | `Paclib.Algebra.Order.Group.Unbundled.Int` | 137, 167 | 4 |
 | `List.exists_map_eq` | `Paclib.Data.List.Basic` | 27 | 4 |
-| `List.replicate_append_cons_self` | `Paclib.Data.List.Basic` | 103, 252 | 4 |
-| `Nat.cast_le_cast_mul` | `Paclib.Data.Nat.Cast.Order.Ring` | 117, 154 | 4 |
+| `List.replicate_append_cons` | `Paclib.Data.List.Basic` | 103, 252 | 4 |
 | `Nat.mul_le_mul_comm` | `Paclib.Algebra.Ring.Nat` | 35 | 4 |
-| `Nat.mul_mul_sub_eq` | `Paclib.Algebra.Ring.Nat` | 34 | 4 |
+| `Nat.mul_mul_sub` | `Paclib.Algebra.Ring.Nat` | 34 | 4 |
+| `Nat.natCast_le_natCast_mul_natCast` | `Paclib.Data.Nat.Cast.Order.Ring` | 117, 154 | 4 |
 | `Nat.pow_le_two_pow_mul` | `Paclib.Data.Nat.Basic` | 161, 187 | 4 |
-| `Nat.sub_succ_of_sub_succ_eq` | `Paclib.Data.Nat.Basic` | 298, 299 | 4 |
-| `Real.logb_two_mul_natCast_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 33 | 4 |
-| `Real.rpow_mul_rpow_of_add_eq` | `Paclib.Analysis.SpecialFunctions.Pow.Real` | 166, 178 | 4 |
-| `pow_pos_of_le` | `Paclib.Algebra.Order.Ring.Defs` | 190, 305 | 4 |
+| `Nat.sub_add_one_eq_of_sub_add_one_eq` | `Paclib.Data.Nat.Basic` | 298, 299 | 4 |
+| `Real.logb_two_two_mul_natCast_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 33 | 4 |
+| `Real.rpow_mul_rpow` | `Paclib.Analysis.SpecialFunctions.Pow.Real` | 166, 178 | 4 |
+| `pow_pos_of_pos_of_le` | `Paclib.Algebra.Order.Ring.Defs` | 190, 305 | 4 |
 | `Finsupp.degree_sub_single_one_add_one` | `Paclib.Data.Finsupp.Weight` | 82 | 3 |
 | `Fintype.card_pos_of_elem` | `Paclib.Data.Fintype.Card` | 45 | 3 |
-| `List.length_flatMap_le` | `Paclib.Algebra.Order.BigOperators.Group.List` | 40 | 3 |
+| `List.length_flatMap_le_length_mul` | `Paclib.Algebra.Order.BigOperators.Group.List` | 40 | 3 |
 | `List.sum_map_div` | `Paclib.Algebra.BigOperators.Ring.List` | 77 | 3 |
 | `Multiset.sum_erase_le` | `Paclib.Algebra.Order.BigOperators.Group.Multiset` | 55 | 3 |
-| `Nat.cast_factorial_pos` | `Paclib.Data.Nat.Factorial.Cast` | 54 | 3 |
 | `Nat.cast_le_mul_cast_div_add_one` | `Paclib.Data.Nat.Cast.Order.Ring` | 74 | 3 |
-| `Nat.cast_sub_cast_nonneg` | `Paclib.Algebra.Order.Field.Basic` | 70 | 3 |
-| `Nat.clog_le_self` | `Paclib.Data.Nat.Log` | 44 | 3 |
-| `Nat.eq_and_eq_of_mul_add_eq` | `Paclib.Data.Nat.Basic` | 46 | 3 |
-| `Nat.le_mul_pow_self` | `Paclib.Data.Nat.Basic` | 64 | 3 |
+| `Nat.clog_le` | `Paclib.Data.Nat.Log` | 44 | 3 |
+| `Nat.eq_and_eq_of_mul_add_eq_mul_add` | `Paclib.Data.Nat.Basic` | 46 | 3 |
+| `Nat.le_mul_pow` | `Paclib.Data.Nat.Basic` | 64 | 3 |
 | `Nat.le_of_pow_le` | `Paclib.Data.Nat.Basic` | 92 | 3 |
+| `Nat.natCast_factorial_pos` | `Paclib.Data.Nat.Factorial.Cast` | 54 | 3 |
+| `Nat.natCast_sub_natCast_nonneg` | `Paclib.Algebra.Order.Field.Basic` | 70 | 3 |
 | `Nat.pow_le_two_pow_mul_size` | `Paclib.Data.Nat.Size` | 52 | 3 |
-| `Nat.size_le_of_lt_pow` | `Paclib.Data.Nat.Size` | 93 | 3 |
-| `Nat.two_mul_mul_pred_div_two` | `Paclib.Algebra.Group.Nat.Even` | 89 | 3 |
+| `Nat.size_le_mul_size` | `Paclib.Data.Nat.Size` | 93 | 3 |
+| `Nat.two_mul_mul_sub_one_div_two` | `Paclib.Algebra.Group.Nat.Even` | 89 | 3 |
 | `div_add_one_pos` | `Paclib.Algebra.Order.Field.Basic` | 49 | 3 |
 | `one_add_mul_natCast_pos` | `Paclib.Data.Nat.Cast.Order.Ring` | 69 | 3 |
-| `Equiv.extend_eq` | `Paclib.Logic.Equiv.Defs` | 256 | 2 |
-| `Fin.finRotate_ne_self` | `Paclib.GroupTheory.Perm.Fin` | 230 | 2 |
-| `Fin.sub_one_ne_self` | `Paclib.Algebra.Group.Fin.Basic` | 110 | 2 |
-| `Fin.val_finRotate_symm_zero` | `Paclib.Logic.Equiv.Fin.Rotate` | 234 | 2 |
+| `Equiv.extend_eq_symm` | `Paclib.Logic.Equiv.Defs` | 256 | 2 |
+| `Fin.coe_finRotate_symm_zero` | `Paclib.Logic.Equiv.Fin.Rotate` | 234 | 2 |
+| `Fin.finRotate_ne` | `Paclib.GroupTheory.Perm.Fin` | 230 | 2 |
+| `Fin.sub_one_ne_left` | `Paclib.Algebra.Group.Fin.Basic` | 110 | 2 |
+| `Finset.sum_div_const_le_sum_div` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 108 | 2 |
 | `Finset.sum_mul_le_sum_mul_mul` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 206 | 2 |
-| `Finset.sum_nat_div_le` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 108 | 2 |
-| `Finset.sum_powerset_pow_card` | `Paclib.Algebra.BigOperators.Ring.Finset` | 143 | 2 |
+| `Finset.sum_powerset_const_pow_card` | `Paclib.Algebra.BigOperators.Ring.Finset` | 143 | 2 |
 | `Finset.sum_sq_nonneg` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 272 | 2 |
-| `Fintype.card_prod_self_le` | `Paclib.Data.Fintype.Prod` | 285 | 2 |
-| `Fintype.sum_le_card_mul` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 301 | 2 |
+| `Fintype.card_prod_le_sq` | `Paclib.Data.Fintype.Prod` | 285 | 2 |
+| `Fintype.sum_univ_le_card_mul` | `Paclib.Algebra.Order.BigOperators.Group.Finset` | 301 | 2 |
 | `Function.ne_of_not_exists_eq` | `Paclib.Logic.Function.Basic` | 271 | 2 |
 | `Int.ediv_natCast_eq_ite` | `Paclib.Algebra.EuclideanDomain.Int` | 120 | 2 |
 | `Int.emod_natCast_eq_ite` | `Paclib.Algebra.EuclideanDomain.Int` | 142 | 2 |
 | `Int.natCast_natAbs_lt` | `Paclib.Algebra.Order.Group.Unbundled.Int` | 160 | 2 |
-| `List.IsPrefix.getD_eq` | `Paclib.Data.List.GetD` | 119 | 2 |
+| `List.IsPrefix.getD_congr` | `Paclib.Data.List.GetD` | 119 | 2 |
+| `List.Nodup.sum_map` | `Paclib.Algebra.BigOperators.Group.Finset.Basic` | 241 | 2 |
 | `List.decide_drop_length_sub_ne_nil` | `Paclib.Data.List.Basic` | 276 | 2 |
 | `List.foldl_headD_or` | `Paclib.Data.List.Basic` | 255 | 2 |
 | `List.length_eq_card` | `Paclib.Data.Fintype.Card` | 239 | 2 |
-| `List.length_flatMap_of_forall_eq` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 248 | 2 |
+| `List.length_flatMap_of_length_eq` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 248 | 2 |
 | `List.length_flatten_ofFn` | `Paclib.Algebra.BigOperators.Fin` | 322 | 2 |
 | `List.length_ite_le` | `Paclib.Data.List.Basic` | 250 | 2 |
-| `List.lookup_cons_of_ne` | `Paclib.Data.List.Basic` | 254 | 2 |
-| `List.mem_flatten_of_mem_getD` | `Paclib.Data.List.GetD` | 136 | 2 |
-| `List.ofFn_mul_eq_flatten` | `Paclib.Data.List.OfFn` | 102 | 2 |
-| `List.replicate_val_inj` | `Paclib.Data.List.Basic` | 249 | 2 |
-| `List.sum_map_eq_sum_univ` | `Paclib.Algebra.BigOperators.Group.Finset.Basic` | 241 | 2 |
+| `List.lookup_cons_prodMk_of_ne` | `Paclib.Data.List.Basic` | 254 | 2 |
+| `List.mem_flatten_of_mem_getD_nil` | `Paclib.Data.List.GetD` | 136 | 2 |
+| `List.ofFn_eq_flatten` | `Paclib.Data.List.OfFn` | 102 | 2 |
+| `List.replicate_eq_replicate_iff` | `Paclib.Data.List.Basic` | 249 | 2 |
 | `List.sum_map_flatMap` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 128 | 2 |
 | `List.sum_map_le_mul_sum_map` | `Paclib.Algebra.Order.BigOperators.Group.List` | 296 | 2 |
-| `List.sum_map_le_sum_of_forall₂` | `Paclib.Algebra.Order.BigOperators.Group.List` | 311 | 2 |
+| `List.sum_map_le_sum` | `Paclib.Algebra.Order.BigOperators.Group.List` | 311 | 2 |
 | `List.sum_map_product` | `Paclib.Algebra.BigOperators.Group.List.Basic` | 242 | 2 |
 | `List.take_append_append_of_length_eq` | `Paclib.Data.List.Basic` | 265 | 2 |
-| `List.zipWith_ofFn` | `Paclib.Data.List.OfFn` | 246 | 2 |
+| `List.zipWith_ofFn_ofFn` | `Paclib.Data.List.OfFn` | 246 | 2 |
 | `Multiset.toFinsupp_erase` | `Paclib.Data.Finsupp.Multiset` | 129 | 2 |
 | `MvPolynomial.finSuccEquiv_rename_succ` | `Paclib.Algebra.MvPolynomial.Equiv` | 231 | 2 |
-| `Nat.add_mul_mod_of_lt` | `Paclib.Data.Nat.Basic` | 228 | 2 |
+| `Nat.add_mul_mod_eq_of_lt` | `Paclib.Data.Nat.Basic` | 228 | 2 |
 | `Nat.cast_choose_mul_factorial_mul_factorial` | `Paclib.Data.Nat.Choose.Basic` | 186 | 2 |
-| `Nat.cast_mul_le_cast_mul` | `Paclib.Data.Nat.Cast.Order.Ring` | 116 | 2 |
-| `Nat.cast_pow_le_cast` | `Paclib.Data.Nat.Cast.Order.Ring` | 310 | 2 |
-| `Nat.clog_two_eq_log2_sub_one_add_one` | `Paclib.Data.Nat.Log` | 247 | 2 |
-| `Nat.clog_two_eq_size_sub_one` | `Paclib.Data.Nat.Log` | 141 | 2 |
-| `Nat.digits_two_eq_map_toNat_bits` | `Paclib.Data.Nat.Digits.Lemmas` | 257 | 2 |
+| `Nat.clog_two` | `Paclib.Data.Nat.Log` | 141 | 2 |
+| `Nat.clog_two_of_one_lt` | `Paclib.Data.Nat.Log` | 247 | 2 |
+| `Nat.digits_two` | `Paclib.Data.Nat.Digits.Lemmas` | 257 | 2 |
 | `Nat.factorial_le_two_pow_mul_self` | `Paclib.Data.Nat.Factorial.Basic` | 313 | 2 |
-| `Nat.length_bits_le_self` | `Paclib.Data.Nat.Size` | 100 | 2 |
+| `Nat.length_bits_le` | `Paclib.Data.Nat.Size` | 100 | 2 |
 | `Nat.lt_div_add_one_mul` | `Paclib.Algebra.Ring.Nat` | 152 | 2 |
-| `Nat.lt_of_add_succ_eq` | `Paclib.Data.Nat.Basic` | 111 | 2 |
-| `Nat.mod_four_eq_testBit` | `Paclib.Data.Nat.Basic` | 287 | 2 |
-| `Nat.mul_add_mul_mul_le_of_sq_le` | `Paclib.Algebra.Ring.Nat` | 153 | 2 |
+| `Nat.lt_of_add_add_one_eq` | `Paclib.Data.Nat.Basic` | 111 | 2 |
+| `Nat.mod_four` | `Paclib.Data.Nat.Basic` | 287 | 2 |
+| `Nat.mul_add_mul_mul_le_two_mul_mul` | `Paclib.Algebra.Ring.Nat` | 153 | 2 |
+| `Nat.mul_add_one_pos` | `Paclib.Data.Nat.Basic` | 204 | 2 |
 | `Nat.mul_add_two_mul_le` | `Paclib.Algebra.Ring.Nat` | 283 | 2 |
-| `Nat.mul_pow_le_mul_pow` | `Paclib.Data.Nat.Basic` | 220 | 2 |
-| `Nat.mul_succ_pos` | `Paclib.Data.Nat.Basic` | 204 | 2 |
+| `Nat.mul_pow_mono` | `Paclib.Data.Nat.Basic` | 220 | 2 |
+| `Nat.natCast_mul_natCast_mono` | `Paclib.Data.Nat.Cast.Order.Ring` | 116 | 2 |
+| `Nat.natCast_pow_le_natCast` | `Paclib.Data.Nat.Cast.Order.Ring` | 310 | 2 |
 | `Nat.pos_and_pos_of_lt_div` | `Paclib.Algebra.Order.Field.Basic` | 205 | 2 |
 | `Nat.pow_add_pow_lt_pow` | `Paclib.Algebra.Ring.Nat` | 238 | 2 |
-| `Nat.pow_le_mul_of_pow_le` | `Paclib.Data.Nat.Basic` | 288 | 2 |
-| `Nat.size_pow_le` | `Paclib.Data.Nat.Size` | 262 | 2 |
+| `Nat.pow_le_mul` | `Paclib.Data.Nat.Basic` | 288 | 2 |
+| `Nat.size_pow_le_mul_size` | `Paclib.Data.Nat.Size` | 262 | 2 |
 | `Nat.size_two_pow_mul_le` | `Paclib.Data.Nat.Size` | 290 | 2 |
+| `Nat.sub_add_one_eq_of_sub_eq_add_one` | `Paclib.Data.Nat.Basic` | 297 | 2 |
 | `Nat.sub_eq_sub_succ_add_one` | `Paclib.Data.Nat.Basic` | 300 | 2 |
-| `Nat.sub_lt_of_pos_of_le` | `Paclib.Data.Nat.Basic` | 210 | 2 |
-| `Nat.sub_succ_of_sub_eq_succ` | `Paclib.Data.Nat.Basic` | 297 | 2 |
+| `Nat.sub_lt_of_pos_of_pos_of_le` | `Paclib.Data.Nat.Basic` | 210 | 2 |
 | `Nat.two_mul_le_two_pow` | `Paclib.Algebra.Ring.Nat` | 181 | 2 |
-| `Nat.two_mul_sum_Icc_one` | `Paclib.Algebra.BigOperators.Intervals` | 292 | 2 |
+| `Nat.two_mul_sum_Icc_one_id` | `Paclib.Algebra.BigOperators.Intervals` | 292 | 2 |
 | `Nat.two_pow_size_le_two_mul` | `Paclib.Data.Nat.Size` | 122 | 2 |
 | `Nat.two_pow_size_sub_one_le` | `Paclib.Data.Nat.Size` | 121 | 2 |
 | `Option.map_snd_eq_some_iff` | `Paclib.Data.Option.Basic` | 233 | 2 |
 | `PNat.natCast_sub_one` | `Paclib.Data.PNat.Basic` | 312 | 2 |
 | `Polynomial.eq_C_coeff_zero_add_X_mul_divX` | `Paclib.Algebra.Polynomial.Inductions` | 278 | 2 |
-| `Rat.cast_natAbs_num_div_den` | `Paclib.Data.Rat.Cast.Order` | 244 | 2 |
-| `Rat.le_of_cast_lt_min_cast` | `Paclib.Data.Rat.Cast.Order` | 168 | 2 |
+| `Rat.le_of_ratCast_lt_min_ratCast` | `Paclib.Data.Rat.Cast.Order` | 168 | 2 |
+| `Rat.natCast_natAbs_num_div_natCast_den` | `Paclib.Data.Rat.Cast.Order` | 244 | 2 |
 | `Real.exists_add_two_pow_le_mul_two_rpow` | `Paclib.Analysis.SpecialFunctions.Pow.Real` | 217 | 2 |
 | `Real.exp_one_le_three` | `Paclib.Analysis.Complex.ExponentialBounds` | 199 | 2 |
 | `Real.logb_self_pow` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 207 | 2 |
-| `Real.logb_two_add_two_pow_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 124 | 2 |
+| `Real.logb_two_natCast_add_two_pow_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 124 | 2 |
 | `Real.logb_two_rpow_div_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 320 | 2 |
 | `Real.natCast_clog_two_ceil_lt` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 327 | 2 |
-| `Real.natCast_le_logb_two_mul` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 306 | 2 |
-| `Real.natCast_size_le_two_mul_logb` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 127 | 2 |
+| `Real.natCast_le_logb_two_natCast_mul_natCast` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 306 | 2 |
+| `Real.natCast_size_le_two_mul_logb_two_natCast` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 127 | 2 |
 | `Real.natCast_size_pow_le` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 334 | 2 |
-| `Real.pi_sq_div_six_sub_le_sum_Ioc` | `Paclib.NumberTheory.ZetaValues` | 293 | 2 |
 | `Real.rpow_mul_rpow_le_rpow` | `Paclib.Analysis.SpecialFunctions.Pow.Real` | 215 | 2 |
 | `Real.rpow_one_div_natCast_pow` | `Paclib.Analysis.SpecialFunctions.Pow.Real` | 307 | 2 |
-| `Real.sum_Ioc_one_div_sq_le` | `Paclib.NumberTheory.ZetaValues` | 294 | 2 |
-| `Real.sum_range_choose_le` | `Paclib.Analysis.Complex.ExponentialBounds` | 144 | 2 |
-| `Real.tendsto_logb_natCast_atTop` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 118 | 2 |
+| `Real.sq_pi_div_six_sub_one_div_natCast_le` | `Paclib.NumberTheory.ZetaValues` | 293 | 2 |
+| `Real.sum_Ioc_zero_one_div_sq_natCast_le` | `Paclib.NumberTheory.ZetaValues` | 294 | 2 |
+| `Real.sum_range_add_one_natCast_choose_le` | `Paclib.Analysis.Complex.ExponentialBounds` | 144 | 2 |
+| `Real.tendsto_logb_natCast_atTop_atTop` | `Paclib.Analysis.SpecialFunctions.Log.Base` | 118 | 2 |
 | `ZMod.card_eq_pow_of_linearEquiv` | `Paclib.Algebra.Field.ZMod` | 219 | 2 |
 | `ZMod.ne_one_iff` | `Paclib.Data.ZMod.Defs` | 236 | 2 |
 | `abs_ite_one_zero_le` | `Paclib.Algebra.Order.Ring.Abs` | 135 | 2 |
@@ -212,24 +212,24 @@ in Anthropic's projects, and theorems only in OpenAI's.
 | `isJacobsonRing_int` | `Paclib.RingTheory.Jacobson.Ring` | 264 | 2 |
 | `le_left_of_lt_min` | `Paclib.Order.Lattice` | 169 | 2 |
 | `le_of_max_max_le` | `Paclib.Order.Lattice` | 281 | 2 |
-| `mul_add_one_mul_eq` | `Paclib.Algebra.Ring.Defs` | 151 | 2 |
+| `mul_add_one_mul` | `Paclib.Algebra.Ring.Defs` | 151 | 2 |
 | `mul_div_add_one_le` | `Paclib.Algebra.Order.Field.Basic` | 112 | 2 |
 | `mul_mul_pow_pow` | `Paclib.Algebra.Group.Basic` | 341 | 2 |
 | `mul_sq_add_sq_nonneg` | `Paclib.Algebra.Order.Field.Basic` | 280 | 2 |
 | `natCast_add_pos` | `Paclib.Data.Nat.Cast.Order.Ring` | 340 | 2 |
-| `neg_sub_add_eq_sub_sub` | `Paclib.Algebra.Group.Basic` | 315 | 2 |
+| `neg_sub_add` | `Paclib.Algebra.Group.Basic` | 315 | 2 |
 | `nonneg_of_one_div_le` | `Paclib.Algebra.Order.Field.Basic` | 123 | 2 |
-| `one_div_mul_le_of_le_mul` | `Paclib.Algebra.Order.Field.Basic` | 216 | 2 |
-| `one_div_pow_succ` | `Paclib.Algebra.Field.Defs` | 173 | 2 |
-| `sub_add_sub_add_eq_sub_add` | `Paclib.Algebra.Group.Basic` | 314 | 2 |
-| `sub_ne_sub_right` | `Paclib.Algebra.Group.Basic` | 277 | 2 |
+| `one_div_mul_le` | `Paclib.Algebra.Order.Field.Basic` | 216 | 2 |
+| `one_div_pow_add_one` | `Paclib.Algebra.Field.Defs` | 173 | 2 |
+| `sub_add_sub_add` | `Paclib.Algebra.Group.Basic` | 314 | 2 |
+| `sub_ne_sub_left` | `Paclib.Algebra.Group.Basic` | 277 | 2 |
 
 ## Already in paclib
 
 | Lemma | Module | Statements | Occurrences |
 |---|---|---|---|
 | `Real.log_two_pos` | `Paclib.Analysis.SpecialFunctions.Log.Basic` | 8, 208 | 8 |
-| `zero_lt` | `Paclib.Basic.Real.Basic` | 63 | 3 |
+| `two_pow_pos` | `Paclib.Basic.Real.Basic` | 63 | 3 |
 
 ## Cases of a Mathlib theorem
 

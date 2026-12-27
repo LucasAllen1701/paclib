@@ -30,6 +30,8 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
   - A `let` built from the witness becomes a function of it: `let w (v : Fin s → A) : Fin t → A := …`.
   - `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a new fact: `have ex : ∃ x, P x := by …` first, then `obtain ⟨x, hx⟩ := ex`.
   - `obtain h | h := e` is a split, and `obtain rfl := e` is a `subst`. Both are goal tactics.
+- **Names.** A step is called `h_` and the naming tool's name for its statement: `have h_pow_pos : 0 < a ^ n` (SPEC §6.3). If that is too long,
+  use `h1`, `h2`, …. `lake exe paclib steps --out FILE MODULE` finds the names, and `scripts/hform/run.py` puts them in.
 - **Leaf proofs.** A step's proof and the proof of the goal can be any tactics on the goal, with
   four limits:
   1. no steps of their own;

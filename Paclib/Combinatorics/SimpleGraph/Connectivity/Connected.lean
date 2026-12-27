@@ -31,7 +31,7 @@ theorem SimpleGraph.Reachable.apply_eq {f : V → W} (r : G.Reachable u v) (h : 
 
 /-- A walk that leaves a set uses an edge that leaves it. (crypto-notes: `SimpleGraph.Reachable.exists_boundary_edge`)
 -/
-theorem SimpleGraph.Reachable.exists_boundary_edge (r : G.Reachable u v) {S : Set V} (hu : u ∈ S) (hv : v ∉ S) :
+theorem SimpleGraph.Reachable.exists_mem_exists_notMem_and_adj (r : G.Reachable u v) {S : Set V} (hu : u ∈ S) (hv : v ∉ S) :
     ∃ a ∈ S, ∃ b ∉ S, G.Adj a b := by
   show ∃ a ∈ S, ∃ b ∉ S, G.Adj a b
   obtain ⟨p⟩ := r

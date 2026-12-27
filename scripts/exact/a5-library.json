@@ -6,14 +6,14 @@
   "timeout": false,
   "proof": null
  },
- "Nat.le_mul_pow_self": {
+ "Nat.le_mul_pow": {
   "statement": "∀ {c n : ℕ} (hc : c ≠ 0) (hn : n ≠ 0) (m : ℕ), m ≤ c * m ^ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.mul_pow_le_mul_pow": {
+ "Nat.mul_pow_mono": {
   "statement": "∀ {a b c d x : ℕ} (hab : a ≤ b) (hcd : c ≤ d) (hx : 0 < x), a * x ^ c ≤ b * x ^ d",
   "open": "",
   "closed": false,
@@ -27,7 +27,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.pos_of_pow_le": {
+ "Nat.pos_of_pos_of_pow_le": {
   "statement": "∀ {m n k : ℕ} (hm : 0 < m) (h : m ^ k ≤ n), 0 < n",
   "open": "",
   "closed": false,
@@ -55,7 +55,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.pow_le_mul_of_pow_le": {
+ "Nat.pow_le_mul": {
   "statement": "∀ {K k m d e : ℕ} (hK : 0 < K) (hk : 0 < k) (hde : d ≤ e) (h : K ^ e ≤ m), K ^ d ≤ k * m",
   "open": "",
   "closed": false,
@@ -76,7 +76,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.size_le_of_lt_pow": {
+ "Nat.size_le_mul_size": {
   "statement": "∀ {n b e : ℕ} (h : n < b ^ e), n.size ≤ e * b.size",
   "open": "",
   "closed": false,
@@ -90,7 +90,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.size_pow_le": {
+ "Nat.size_pow_le_mul_size": {
   "statement": "∀ {e : ℕ} (he : e ≠ 0) (b : ℕ), (b ^ e).size ≤ e * b.size",
   "open": "",
   "closed": false,
@@ -125,42 +125,42 @@
   "timeout": false,
   "proof": null
  },
- "Nat.clog_two_eq_size_sub_one": {
+ "Nat.clog_two": {
   "statement": "∀ (n : ℕ), Nat.clog 2 n = (n - 1).size",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.clog_two_eq_log2_sub_one_add_one": {
+ "Nat.clog_two_of_one_lt": {
   "statement": "∀ {n : ℕ} (h : 1 < n), Nat.clog 2 n = (n - 1).log2 + 1",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.clog_le_self": {
+ "Nat.clog_le": {
   "statement": "∀ (b n : ℕ), Nat.clog b n ≤ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.length_bits_le_self": {
+ "Nat.length_bits_le": {
   "statement": "∀ (n : ℕ), n.bits.length ≤ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.digits_two_eq_map_toNat_bits": {
+ "Nat.digits_two": {
   "statement": "∀ (n : ℕ), Nat.digits 2 n = n.bits.map Bool.toNat",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.mod_four_eq_testBit": {
+ "Nat.mod_four": {
   "statement": "∀ (n : ℕ), n % 4 = (n.testBit 0).toNat + 2 * (n.testBit 1).toNat",
   "open": "",
   "closed": false,
@@ -174,21 +174,21 @@
   "timeout": false,
   "proof": null
  },
- "Nat.add_mul_div_of_lt": {
+ "Nat.add_mul_div_eq_of_lt": {
   "statement": "∀ {a n : ℕ} (h : a < n) (b : ℕ), (a + n * b) / n = b",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.add_mul_mod_of_lt": {
+ "Nat.add_mul_mod_eq_of_lt": {
   "statement": "∀ {a n : ℕ} (h : a < n) (b : ℕ), (a + n * b) % n = a",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.eq_and_eq_of_mul_add_eq": {
+ "Nat.eq_and_eq_of_mul_add_eq_mul_add": {
   "statement": "∀ {n x x' y y' : ℕ} (hy : y < n) (hy' : y' < n) (h : x * n + y = x' * n + y'), x = x' ∧ y = y'",
   "open": "",
   "closed": false,
@@ -202,28 +202,28 @@
   "timeout": false,
   "proof": null
  },
- "Nat.mul_add_mul_mul_le_of_sq_le": {
+ "Nat.mul_add_mul_mul_le_two_mul_mul": {
   "statement": "∀ {k t : ℕ} (h : k ^ 2 ≤ t) (n : ℕ), n * t + k * (k * n) ≤ 2 * n * t",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.lt_of_add_succ_eq": {
+ "Nat.lt_of_add_add_one_eq": {
   "statement": "∀ {j k n : ℕ} (h : j + (k + 1) = n), j < n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.sub_succ_of_sub_eq_succ": {
+ "Nat.sub_add_one_eq_of_sub_eq_add_one": {
   "statement": "∀ {l j k : ℕ} (h : l - j = k + 1), l - (j + 1) = k",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.sub_succ_of_sub_succ_eq": {
+ "Nat.sub_add_one_eq_of_sub_add_one_eq": {
   "statement": "∀ {l j k : ℕ} (hj : j < l) (h : l - (j + 1) = k), l - (k + 1) = j",
   "open": "",
   "closed": false,
@@ -237,7 +237,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.sub_lt_of_pos_of_le": {
+ "Nat.sub_lt_of_pos_of_pos_of_le": {
   "statement": "∀ {a j k : ℕ} (ha : 0 < a) (hj : 0 < j) (h : j ≤ k), j - a < k",
   "open": "",
   "closed": false,
@@ -251,14 +251,14 @@
   "timeout": false,
   "proof": null
  },
- "Nat.two_mul_mul_pred_div_two": {
+ "Nat.two_mul_mul_sub_one_div_two": {
   "statement": "∀ (n : ℕ), 2 * (n * (n - 1) / 2) = n * (n - 1)",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.two_mul_sum_Icc_one": {
+ "Nat.two_mul_sum_Icc_one_id": {
   "statement": "∀ (n : ℕ), 2 * ∑ i ∈ Finset.Icc 1 n, i = n * (n + 1)",
   "open": "",
   "closed": false,
@@ -279,7 +279,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.mul_succ_pos": {
+ "Nat.mul_add_one_pos": {
   "statement": "∀ {k : ℕ} (hk : 0 < k) (n : ℕ), 0 < k * (n + 1)",
   "open": "",
   "closed": false,
@@ -314,21 +314,21 @@
   "timeout": false,
   "proof": null
  },
- "Fin.sub_one_ne_self": {
+ "Fin.sub_one_ne_left": {
   "statement": "∀ {n : ℕ} [NeZero n] (hn : 1 < n) (k : Fin n), k - 1 ≠ k",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "sub_ne_sub_right": {
+ "sub_ne_sub_left": {
   "statement": "∀ {G : Type*} [AddGroup G] {a b : G} (h : a ≠ b) (c : G), a - c ≠ b - c",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Fin.not_exists_castAdd_eq": {
+ "Fin.not_exists_castAdd_eq_of_le": {
   "statement": "∀ {m n : ℕ} {i : Fin (n + m)} (h : n ≤ i), ¬∃ j, Fin.castAdd m j = i",
   "open": "",
   "closed": false,
@@ -342,42 +342,42 @@
   "timeout": false,
   "proof": null
  },
- "Fin.val_finRotate_symm_zero": {
+ "Fin.coe_finRotate_symm_zero": {
   "statement": "∀ {n : ℕ} [NeZero n], ((finRotate n).symm 0 : ℕ) = n - 1",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Fin.finRotate_ne_self": {
+ "Fin.finRotate_ne": {
   "statement": "∀ {n : ℕ} (hn : 1 < n) (j : Fin n), finRotate n j ≠ j",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Fin.update_append_left": {
+ "Fin.update_append_castAdd": {
   "statement": "∀ {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin m) (x : α), Function.update (Fin.append f g) (Fin.castAdd n i) x = Fin.append (Function.update f i x) g",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Fin.update_append_right": {
+ "Fin.update_append_natAdd": {
   "statement": "∀ {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin n) (x : α), Function.update (Fin.append f g) (Fin.natAdd m i) x = Fin.append f (Function.update g i x)",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Function.extend_eq_of_forall": {
+ "Function.extend_eq": {
   "statement": "∀ {α β γ : Type*} {f : α → β} {g : α → γ} {e t : β → γ} (h : ∀ a, t (f a) = g a) (h' : ∀ b, (¬∃ a, f a = b) → t b = e b), Function.extend f g e = t",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Equiv.extend_eq": {
+ "Equiv.extend_eq_symm": {
   "statement": "∀ {α β γ : Type*} (e : α ≃ β) (f : α → γ) (g : β → γ), Function.extend e f g = fun b => f (e.symm b)",
   "open": "",
   "closed": false,
@@ -419,7 +419,7 @@
   "timeout": false,
   "proof": null
  },
- "Int.natAbs_le_of_abs_le": {
+ "Int.natAbs_le_of_abs_le_natCast": {
   "statement": "∀ {z : ℤ} {n : ℕ} (h : |z| ≤ n), z.natAbs ≤ n",
   "open": "",
   "closed": false,
@@ -454,21 +454,21 @@
   "timeout": false,
   "proof": null
  },
- "Nat.mul_mul_sub_eq": {
+ "Nat.mul_mul_sub": {
   "statement": "∀ (a b c h : ℕ), a * (b * h - c) = b * (h * a) - c * a",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "mul_add_one_mul_eq": {
+ "mul_add_one_mul": {
   "statement": "∀ {R : Type*} [CommSemiring R] (a t b : R), a * (t + 1) * b = t * (a * b) + a * b",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "neg_sub_add_eq_sub_sub": {
+ "neg_sub_add": {
   "statement": "∀ {G : Type*} [AddCommGroup G] (s i b : G), -s - i + b = b - s - i",
   "open": "",
   "closed": false,
@@ -482,21 +482,21 @@
   "timeout": false,
   "proof": null
  },
- "List.length_flatMap_le": {
+ "List.length_flatMap_le_length_mul": {
   "statement": "∀ {α β : Type*} {l : List α} {f : α → List β} {c : ℕ} (h : ∀ a ∈ l, (f a).length ≤ c), (l.flatMap f).length ≤ l.length * c",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "List.length_flatMap_of_forall_eq": {
+ "List.length_flatMap_of_length_eq": {
   "statement": "∀ {α β : Type*} {l : List α} {f : α → List β} {c : ℕ} (h : ∀ a ∈ l, (f a).length = c), (l.flatMap f).length = l.length * c",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "List.length_flatten_of_forall_eq": {
+ "List.length_flatten_of_length_eq": {
   "statement": "∀ {α : Type*} {L : List (List α)} {c : ℕ} (h : ∀ l ∈ L, l.length = c), L.flatten.length = L.length * c",
   "open": "",
   "closed": false,
@@ -510,7 +510,7 @@
   "timeout": false,
   "proof": null
  },
- "List.any_const_false": {
+ "List.any_false": {
   "statement": "∀ {α : Type*} (l : List α), (l.any fun _ => false) = false",
   "open": "",
   "closed": false,
@@ -538,21 +538,21 @@
   "timeout": false,
   "proof": null
  },
- "List.ofFn_mul_eq_flatten": {
+ "List.ofFn_eq_flatten": {
   "statement": "∀ {α : Type*} {m n : ℕ} (f : Fin (m * n) → α), List.ofFn f = (List.ofFn fun i => List.ofFn fun j => f (finProdFinEquiv (i, j))).flatten",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "List.replicate_append_cons_self": {
+ "List.replicate_append_cons": {
   "statement": "∀ {α : Type*} (n : ℕ) (a : α) (l : List α), List.replicate n a ++ a :: l = a :: (List.replicate n a ++ l)",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "List.IsPrefix.getD_eq": {
+ "List.IsPrefix.getD_congr": {
   "statement": "∀ {α : Type*} {l₁ l₂ : List α} (h : l₁ <+: l₂) {i : ℕ} (hi : i < l₁.length) (d : α), l₂.getD i d = l₁.getD i d",
   "open": "",
   "closed": false,
@@ -566,7 +566,7 @@
   "timeout": false,
   "proof": null
  },
- "List.mem_flatten_of_mem_getD": {
+ "List.mem_flatten_of_mem_getD_nil": {
   "statement": "∀ {α : Type*} {L : List (List α)} {i : ℕ} {a : α} (h : a ∈ L.getD i []), a ∈ L.flatten",
   "open": "",
   "closed": false,
@@ -580,7 +580,7 @@
   "timeout": false,
   "proof": null
  },
- "List.sum_map_eq_sum_univ": {
+ "List.Nodup.sum_map": {
   "statement": "∀ {α M : Type*} [Fintype α] [AddCommMonoid M] {l : List α} (h : ∀ a, a ∈ l) (hl : l.Nodup) (f : α → M), (l.map f).sum = ∑ a, f a",
   "open": "",
   "closed": false,
@@ -601,14 +601,14 @@
   "timeout": false,
   "proof": null
  },
- "List.zipWith_ofFn": {
+ "List.zipWith_ofFn_ofFn": {
   "statement": "∀ {α β γ : Type*} (f : α → β → γ) {n : ℕ} (a : Fin n → α) (b : Fin n → β), List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i)",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "List.replicate_val_inj": {
+ "List.replicate_eq_replicate_iff": {
   "statement": "∀ {α : Type*} {n : ℕ} {i j : Fin n} (a : α), List.replicate i a = List.replicate j a ↔ i = j",
   "open": "",
   "closed": false,
@@ -622,7 +622,7 @@
   "timeout": false,
   "proof": null
  },
- "List.lookup_cons_of_ne": {
+ "List.lookup_cons_prodMk_of_ne": {
   "statement": "∀ {α β : Type*} [BEq α] [LawfulBEq α] {k a : α} (h : k ≠ a) (b : β) (l : List (α × β)), List.lookup a ((k, b) :: l) = List.lookup a l",
   "open": "",
   "closed": false,
@@ -657,14 +657,14 @@
   "timeout": false,
   "proof": null
  },
- "List.sum_map_le_sum_of_forall₂": {
+ "List.sum_map_le_sum": {
   "statement": "∀ {α M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M] {f : α → M} {l : List α} {l' : List M} (h : List.Forall₂ (fun a b => f a ≤ b) l l'), (l.map f).sum ≤ l'.sum",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Finset.sum_nat_div_le": {
+ "Finset.sum_div_const_le_sum_div": {
   "statement": "∀ {ι : Type*} (s : Finset ι) (f : ι → ℕ) (d : ℕ), ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d",
   "open": "",
   "closed": false,
@@ -678,7 +678,7 @@
   "timeout": false,
   "proof": null
  },
- "Fintype.sum_le_card_mul": {
+ "Fintype.sum_univ_le_card_mul": {
   "statement": "∀ {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤ c), ∑ i, f i ≤ Fintype.card ι * c",
   "open": "",
   "closed": false,
@@ -699,14 +699,14 @@
   "timeout": false,
   "proof": "(expose_names; exact Multiset.of_mem_filter h)"
  },
- "Finset.notMem_union_of_notMem": {
+ "Finset.notMem_union_of_notMem_of_notMem": {
   "statement": "∀ {α : Type*} [DecidableEq α] {a : α} {s t : Finset α} (hs : a ∉ s) (ht : a ∉ t), a ∉ s ∪ t",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Finset.sum_powerset_pow_card": {
+ "Finset.sum_powerset_const_pow_card": {
   "statement": "∀ {α R : Type*} [CommSemiring R] (s : Finset α) (x : R), ∑ t ∈ s.powerset, x ^ t.card = (x + 1) ^ s.card",
   "open": "",
   "closed": false,
@@ -720,7 +720,7 @@
   "timeout": false,
   "proof": null
  },
- "Fintype.cast_card_pos": {
+ "Fintype.natCast_card_pos": {
   "statement": "∀ {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R], (0 : R) < Fintype.card α",
   "open": "",
   "closed": false,
@@ -734,14 +734,14 @@
   "timeout": false,
   "proof": null
  },
- "Fintype.card_prod_self_le": {
+ "Fintype.card_prod_le_sq": {
   "statement": "∀ {α : Type*} [Fintype α] {n : ℕ} (h : Fintype.card α ≤ n), Fintype.card (α × α) ≤ n ^ 2",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Multiset.sum_sub_add_cancel": {
+ "Multiset.sum_sub_add": {
   "statement": "∀ {M : Type*} [AddCommMonoid M] [DecidableEq M] {s t : Multiset M} (h : s ≤ t), (t - s + s).sum = t.sum",
   "open": "",
   "closed": false,
@@ -811,7 +811,7 @@
   "timeout": false,
   "proof": null
  },
- "pow_pos_of_le": {
+ "pow_pos_of_pos_of_le": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a x : R} (ha : 0 < a) (h : a ≤ x) (n : ℕ), 0 < x ^ n",
   "open": "",
   "closed": false,
@@ -832,35 +832,35 @@
   "timeout": false,
   "proof": null
  },
- "Nat.cast_lt_two_pow_self": {
+ "Nat.natCast_lt_two_pow": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] (n : ℕ), (n : R) < 2 ^ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.cast_pow_le_cast": {
+ "Nat.natCast_pow_le_natCast": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b k : ℕ} (h : a ^ k ≤ b), (a : R) ^ k ≤ b",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.cast_le_cast_mul": {
+ "Nat.natCast_le_natCast_mul_natCast": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c : ℕ} (h : a ≤ b * c), (a : R) ≤ b * c",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.cast_mul_le_cast_mul": {
+ "Nat.natCast_mul_natCast_mono": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c d : ℕ} (h : a * b ≤ c * d), (a : R) * b ≤ c * d",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Nat.cast_factorial_pos": {
+ "Nat.natCast_factorial_pos": {
   "statement": "∀ {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] (n : ℕ), (0 : R) < n.factorial",
   "open": "",
   "closed": false,
@@ -874,7 +874,7 @@
   "timeout": false,
   "proof": null
  },
- "Nat.cast_factorial_ne_zero": {
+ "Nat.natCast_factorial_ne_zero": {
   "statement": "∀ {R : Type*} [AddMonoidWithOne R] [CharZero R] (n : ℕ), (n.factorial : R) ≠ 0",
   "open": "",
   "closed": false,
@@ -888,14 +888,14 @@
   "timeout": false,
   "proof": null
  },
- "Nat.cast_sub_cast_nonneg": {
+ "Nat.natCast_sub_natCast_nonneg": {
   "statement": "∀ {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {m n : ℕ} (h : m ≤ n), (0 : K) ≤ n - m",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Rat.le_of_cast_lt_min_cast": {
+ "Rat.le_of_ratCast_lt_min_ratCast": {
   "statement": "∀ {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a : K} {p q : ℚ} (h : (p : K) < min a q), p ≤ q",
   "open": "",
   "closed": false,
@@ -937,7 +937,7 @@
   "timeout": false,
   "proof": "(expose_names; exact (div_le_iff₀' ha).mp h)"
  },
- "one_div_mul_le_of_le_mul": {
+ "one_div_mul_le": {
   "statement": "∀ {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b c : K} (hb : 0 < b) (h : a ≤ b * c), 1 / b * a ≤ c",
   "open": "",
   "closed": false,
@@ -951,7 +951,7 @@
   "timeout": false,
   "proof": null
  },
- "Rat.cast_natAbs_num_div_den": {
+ "Rat.natCast_natAbs_num_div_natCast_den": {
   "statement": "∀ {K : Type*} [Field K] {q : ℚ} (hq : 0 ≤ q), (q.num.natAbs : K) / q.den = q",
   "open": "",
   "closed": false,
@@ -965,14 +965,14 @@
   "timeout": false,
   "proof": null
  },
- "one_div_pow_succ": {
+ "one_div_pow_add_one": {
   "statement": "∀ {K : Type*} [Field K] (b : K) (n : ℕ), 1 / b ^ (n + 1) = 1 / b * (1 / b) ^ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "sub_add_sub_add_eq_sub_add": {
+ "sub_add_sub_add": {
   "statement": "∀ {G : Type*} [AddCommGroup G] (s a b i : G), s - (a + b - i) + a = s - b + i",
   "open": "",
   "closed": false,
@@ -986,7 +986,7 @@
   "timeout": false,
   "proof": null
  },
- "Real.rpow_mul_rpow_of_add_eq": {
+ "Real.rpow_mul_rpow": {
   "statement": "∀ {b x y z : ℝ} (hb : 0 < b) (h : x + y = z), b ^ x * b ^ y = b ^ z",
   "open": "",
   "closed": false,
@@ -1007,7 +1007,7 @@
   "timeout": false,
   "proof": null
  },
- "Real.one_half_lt_log_two": {
+ "Real.one_div_two_lt_log_two": {
   "statement": "1 / 2 < Real.log 2",
   "open": "",
   "closed": false,
@@ -1028,35 +1028,35 @@
   "timeout": true,
   "proof": null
  },
- "Real.natCast_le_logb_of_pow_le": {
+ "Real.natCast_le_logb": {
   "statement": "∀ {b x : ℝ} (hb : 1 < b) {n : ℕ} (h : b ^ n ≤ x), (n : ℝ) ≤ Real.logb b x",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.natCast_le_logb_two_mul": {
+ "Real.natCast_le_logb_two_natCast_mul_natCast": {
   "statement": "∀ {K k m e : ℕ} (hK : 2 ≤ K) (hk : 0 < k) (h : K ^ e ≤ m), (e : ℝ) ≤ Real.logb 2 (k * m)",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.logb_two_mul_natCast_le": {
+ "Real.logb_two_two_mul_natCast_le": {
   "statement": "∀ (n : ℕ), Real.logb 2 (2 * n) ≤ n",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.tendsto_logb_natCast_atTop": {
+ "Real.tendsto_logb_natCast_atTop_atTop": {
   "statement": "∀ {b : ℝ} (hb : 1 < b), Filter.Tendsto (fun n : ℕ => Real.logb b n) Filter.atTop Filter.atTop",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.logb_two_add_two_pow_le": {
+ "Real.logb_two_natCast_add_two_pow_le": {
   "statement": "∀ {m : ℕ} (hm : 0 < m) (k : ℕ), Real.logb 2 (m + 2) ^ k ≤ ((3 * k.factorial * 2 ^ k : ℕ) : ℝ) * m",
   "open": "",
   "closed": false,
@@ -1070,7 +1070,7 @@
   "timeout": false,
   "proof": null
  },
- "Real.natCast_size_le_two_mul_logb": {
+ "Real.natCast_size_le_two_mul_logb_two_natCast": {
   "statement": "∀ {n : ℕ} (hn : 2 ≤ n), (n.size : ℝ) ≤ 2 * Real.logb 2 n",
   "open": "",
   "closed": false,
@@ -1091,21 +1091,21 @@
   "timeout": false,
   "proof": null
  },
- "Real.sum_Ioc_one_div_sq_le": {
+ "Real.sum_Ioc_zero_one_div_sq_natCast_le": {
   "statement": "∀ (n : ℕ), ∑ k ∈ Finset.Ioc 0 n, (1 : ℝ) / k ^ 2 ≤ Real.pi ^ 2 / 6",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.pi_sq_div_six_sub_le_sum_Ioc": {
+ "Real.sq_pi_div_six_sub_one_div_natCast_le": {
   "statement": "∀ {n : ℕ} (hn : 0 < n), Real.pi ^ 2 / 6 - 1 / n ≤ ∑ k ∈ Finset.Ioc 0 n, (1 : ℝ) / k ^ 2",
   "open": "",
   "closed": false,
   "timeout": false,
   "proof": null
  },
- "Real.sum_range_choose_le": {
+ "Real.sum_range_add_one_natCast_choose_le": {
   "statement": "∀ {n k : ℕ} (hk : 0 < k) (h : k ≤ n), ∑ i ∈ Finset.range (k + 1), (n.choose i : ℝ) ≤ (3 * n / k) ^ k",
   "open": "",
   "closed": false,

@@ -31,19 +31,19 @@ theorem natCast_add_pos {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrdere
     0 < n + a := add_pos_of_nonneg_of_pos n.cast_nonneg ha
 
 /-- (A5: 2 statements, found 7 times in Anthropic ETH) -/
-theorem Nat.cast_lt_two_pow_self {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] (n : ℕ) :
+theorem Nat.natCast_lt_two_pow {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] (n : ℕ) :
     (n : R) < 2 ^ n := by exact_mod_cast n.lt_two_pow_self
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Nat.cast_pow_le_cast {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b k : ℕ} (h : a ^ k ≤ b) :
+theorem Nat.natCast_pow_le_natCast {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b k : ℕ} (h : a ^ k ≤ b) :
     (a : R) ^ k ≤ b := by exact_mod_cast h
 
 /-- (A5: 2 statements, found 4 times in Anthropic ETH, Anthropic VP ≠ VNP) -/
-theorem Nat.cast_le_cast_mul {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c : ℕ} (h : a ≤ b * c) :
+theorem Nat.natCast_le_natCast_mul_natCast {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c : ℕ} (h : a ≤ b * c) :
     (a : R) ≤ b * c := by exact_mod_cast h
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Nat.cast_mul_le_cast_mul {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c d : ℕ}
+theorem Nat.natCast_mul_natCast_mono {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b c d : ℕ}
     (h : a * b ≤ c * d) : (a : R) * b ≤ c * d := by exact_mod_cast h
 
 /-- (A5: found 3 times in Anthropic ETH) -/

@@ -18,14 +18,14 @@ They are at the place of `Mathlib.Data.Rat.Cast.Order`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Rat.le_of_cast_lt_min_cast {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a : K} {p q : ℚ}
+theorem Rat.le_of_ratCast_lt_min_ratCast {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a : K} {p q : ℚ}
     (h : (p : K) < min a q) : p ≤ q :=
   Rat.cast_le.1 (lt_min_iff.1 h).2.le
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem Rat.cast_natAbs_num_div_den {K : Type*} [Field K] {q : ℚ} (hq : 0 ≤ q) : (q.num.natAbs : K) / q.den = q := by
-  have h1 : (q.num.natAbs : K) = q.num := by rw [Nat.cast_natAbs, abs_of_nonneg (Rat.num_nonneg.2 hq)]
+theorem Rat.natCast_natAbs_num_div_natCast_den {K : Type*} [Field K] {q : ℚ} (hq : 0 ≤ q) : (q.num.natAbs : K) / q.den = q := by
+  have h_natCast_natAbs_num : (q.num.natAbs : K) = q.num := by rw [Nat.cast_natAbs, abs_of_nonneg (Rat.num_nonneg.2 hq)]
   show (q.num.natAbs : K) / q.den = q
-  rw [h1, ← Rat.cast_def]
+  rw [h_natCast_natAbs_num, ← Rat.cast_def]
 
 end Paclib

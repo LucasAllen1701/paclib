@@ -18,27 +18,27 @@ They are at the place of `Mathlib.Data.Fin.Tuple.Basic`.
 namespace Paclib
 
 /-- (A5: found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
-theorem Fin.update_append_left {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin m) (x : α) :
+theorem Fin.update_append_castAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin m) (x : α) :
     Function.update (Fin.append f g) (Fin.castAdd n i) x = Fin.append (Function.update f i x) g := by
-  have h1 : ∀ j, Function.update (Fin.append f g) (Fin.castAdd n i) x (Fin.castAdd n j) =
+  have h_update_append_castAdd_castAdd : ∀ j, Function.update (Fin.append f g) (Fin.castAdd n i) x (Fin.castAdd n j) =
       Fin.append (Function.update f i x) g (Fin.castAdd n j) :=
     fun j => by simp [Function.update_apply]
-  have h2 : ∀ j, Function.update (Fin.append f g) (Fin.castAdd n i) x (Fin.natAdd m j) =
+  have h_update_append_castAdd_natAdd : ∀ j, Function.update (Fin.append f g) (Fin.castAdd n i) x (Fin.natAdd m j) =
       Fin.append (Function.update f i x) g (Fin.natAdd m j) :=
     fun j => by rw [Function.update_of_ne (Fin.ne_of_val_ne (by simp; omega)), Fin.append_right, Fin.append_right]
   show Function.update (Fin.append f g) (Fin.castAdd n i) x = Fin.append (Function.update f i x) g
-  exact funext fun j => Fin.addCases h1 h2 j
+  exact funext fun j => Fin.addCases h_update_append_castAdd_castAdd h_update_append_castAdd_natAdd j
 
 /-- (A5: found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
-theorem Fin.update_append_right {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin n) (x : α) :
+theorem Fin.update_append_natAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin n) (x : α) :
     Function.update (Fin.append f g) (Fin.natAdd m i) x = Fin.append f (Function.update g i x) := by
-  have h1 : ∀ j, Function.update (Fin.append f g) (Fin.natAdd m i) x (Fin.castAdd n j) =
+  have h_update_append_natAdd_castAdd : ∀ j, Function.update (Fin.append f g) (Fin.natAdd m i) x (Fin.castAdd n j) =
       Fin.append f (Function.update g i x) (Fin.castAdd n j) :=
     fun j => by rw [Function.update_of_ne (Fin.ne_of_val_ne (by simp; omega)), Fin.append_left, Fin.append_left]
-  have h2 : ∀ j, Function.update (Fin.append f g) (Fin.natAdd m i) x (Fin.natAdd m j) =
+  have h_update_append_natAdd_natAdd : ∀ j, Function.update (Fin.append f g) (Fin.natAdd m i) x (Fin.natAdd m j) =
       Fin.append f (Function.update g i x) (Fin.natAdd m j) :=
     fun j => by simp [Function.update_apply]
   show Function.update (Fin.append f g) (Fin.natAdd m i) x = Fin.append f (Function.update g i x)
-  exact funext fun j => Fin.addCases h1 h2 j
+  exact funext fun j => Fin.addCases h_update_append_natAdd_castAdd h_update_append_natAdd_natAdd j
 
 end Paclib

@@ -19,13 +19,13 @@ open _root_.YoungDiagram Finset
 variable {μ ν : YoungDiagram} {c d : ℕ × ℕ}
 
 /-- (crypto-notes: `YoungDiagram.ext_mem`) -/
-theorem YoungDiagram.ext_mem (h : ∀ c, c ∈ μ ↔ c ∈ ν) : μ = ν := YoungDiagram.ext (Finset.ext h)
+theorem YoungDiagram.eq_of_mem_iff_mem (h : ∀ c, c ∈ μ ↔ c ∈ ν) : μ = ν := YoungDiagram.ext (Finset.ext h)
 
 /-- (crypto-notes: `YoungDiagram.mem_of_le`) -/
-theorem YoungDiagram.mem_of_le (h : d ≤ c) (hc : c ∈ μ) : d ∈ μ := μ.isLowerSet h hc
+theorem YoungDiagram.mem_of_le_of_mem (h : d ≤ c) (hc : c ∈ μ) : d ∈ μ := μ.isLowerSet h hc
 
 /-- (crypto-notes: `YoungDiagram.eq_of_le_of_card_le`) -/
-theorem YoungDiagram.eq_of_le_of_card_le (h : μ ≤ ν) (hc : ν.card ≤ μ.card) : μ = ν :=
+theorem YoungDiagram.eq_of_le_of_card_le_card (h : μ ≤ ν) (hc : ν.card ≤ μ.card) : μ = ν :=
   YoungDiagram.ext (eq_of_subset_of_card_le h hc)
 
 /-- (crypto-notes: `YoungDiagram.notMem_of_card_eq_zero`) -/
@@ -33,13 +33,13 @@ theorem YoungDiagram.notMem_of_card_eq_zero (h : μ.card = 0) : c ∉ μ := fun 
 
 /-- A diagram contains the rectangle that any of its cells spans. (crypto-notes: `YoungDiagram.succ_mul_succ_le_card`)
 -/
-theorem YoungDiagram.succ_mul_succ_le_card (h : c ∈ μ) : (c.1 + 1) * (c.2 + 1) ≤ μ.card := by
+theorem YoungDiagram.fst_add_one_mul_snd_add_one_le_card (h : c ∈ μ) : (c.1 + 1) * (c.2 + 1) ≤ μ.card := by
   rw [← card_range (c.1 + 1), ← card_range (c.2 + 1), ← card_product]
   refine Finset.card_le_card fun d hd => μ.isLowerSet ?_ h
   simpa [Prod.le_def, Nat.lt_succ_iff] using hd
 
 /-- (crypto-notes: `YoungDiagram.add_lt_card`) -/
-theorem YoungDiagram.add_lt_card (h : c ∈ μ) : c.1 + c.2 < μ.card := by
-  nlinarith [YoungDiagram.succ_mul_succ_le_card h]
+theorem YoungDiagram.fst_add_snd_lt_card (h : c ∈ μ) : c.1 + c.2 < μ.card := by
+  nlinarith [YoungDiagram.fst_add_one_mul_snd_add_one_le_card h]
 
 end Paclib

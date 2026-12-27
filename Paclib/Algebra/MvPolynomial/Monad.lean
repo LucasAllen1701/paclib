@@ -19,7 +19,7 @@ open _root_.MvPolynomial
 variable {σ τ R : Type*} [CommSemiring R] {e : ℕ}
 
 /-- Degrees multiply under substitution. (crypto-notes: `MvPolynomial.totalDegree_bind₁_le`) -/
-theorem MvPolynomial.totalDegree_bind₁_le {q : σ → MvPolynomial τ R} (h : ∀ i, (q i).totalDegree ≤ e) (p : MvPolynomial σ R) :
+theorem MvPolynomial.totalDegree_bind₁_le_totalDegree_mul {q : σ → MvPolynomial τ R} (h : ∀ i, (q i).totalDegree ≤ e) (p : MvPolynomial σ R) :
     (bind₁ q p).totalDegree ≤ p.totalDegree * e := by
   refine totalDegree_finsetSum_le fun s hs => (totalDegree_mul ..).trans ?_
   rw [algebraMap_eq, totalDegree_C, zero_add]

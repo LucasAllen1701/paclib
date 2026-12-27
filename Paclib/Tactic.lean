@@ -13,6 +13,7 @@ import Paclib.Tactic.Collapse
 import Paclib.Tactic.Shape
 import Paclib.Tactic.ProofAU
 import Paclib.Tactic.HForm
+import Paclib.Tactic.StepNames
 import Paclib.Tactic.AU.Cross
 import Paclib.Tactic.AU.Runs
 import Paclib.Tactic.AU.Same

@@ -17,6 +17,6 @@ namespace Paclib
 open _root_.Real Filter
 
 /-- (crypto-notes: `sqrt_two_pi_pos`) -/
-theorem Real.sqrt_two_pi_pos : 0 < √(2 * π) := by positivity
+theorem Real.sqrt_two_mul_pi_pos : 0 < √(2 * π) := by positivity
 
 end Paclib

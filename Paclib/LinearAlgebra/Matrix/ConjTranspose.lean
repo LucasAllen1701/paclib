@@ -22,7 +22,7 @@ open RCLike (re)
 variable {ι : Type*}
 
 /-- (crypto-notes: `Shared.Quantum.Kim.gram_submatrix`) -/
-theorem Matrix.gram_submatrix {κ : Type*} [Fintype κ] (T : Matrix κ ι ℂ) (τ : κ ≃ κ) (σ : ι ≃ ι) :
+theorem Matrix.conjTranspose_submatrix_mul_submatrix {κ : Type*} [Fintype κ] (T : Matrix κ ι ℂ) (τ : κ ≃ κ) (σ : ι ≃ ι) :
     (T.submatrix τ σ)ᴴ * T.submatrix τ σ = (Tᴴ * T).submatrix σ σ := by simp
 
 end Paclib

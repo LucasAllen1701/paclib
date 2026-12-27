@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.BigOperators.Group.Finset.Basic`.
 namespace Paclib
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.sum_map_eq_sum_univ {α M : Type*} [Fintype α] [AddCommMonoid M] {l : List α} (h : ∀ a, a ∈ l) (hl : l.Nodup)
+theorem List.Nodup.sum_map {α M : Type*} [Fintype α] [AddCommMonoid M] {l : List α} (h : ∀ a, a ∈ l) (hl : l.Nodup)
     (f : α → M) : (l.map f).sum = ∑ a, f a := by
   classical
   rw [← List.sum_toFinset f hl]

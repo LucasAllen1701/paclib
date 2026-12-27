@@ -18,7 +18,7 @@ open _root_.MeasureTheory Set
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
 
 /-- (crypto-notes: `MeasureTheory.Integrable.of_abs_le`) -/
-theorem MeasureTheory.Integrable.of_abs_le (hg : Integrable g μ) (hf : Measurable f) (h : ∀ a, |f a| ≤ g a) : Integrable f μ :=
+theorem MeasureTheory.Integrable.of_measurable_of_abs_le (hg : Integrable g μ) (hf : Measurable f) (h : ∀ a, |f a| ≤ g a) : Integrable f μ :=
   hg.mono' hf.aestronglyMeasurable (.of_forall h)
 
 end Paclib

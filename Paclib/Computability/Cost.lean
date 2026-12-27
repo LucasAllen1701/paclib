@@ -22,7 +22,7 @@ library. The links are in `CaseStudies/CryptoNotes/Families.lean`.
 
 * `HasCostLE.mono`: a larger cost is allowed.
 * `HasCostLE.simulate`: if the objects of one kind can be imitated by those of another, a bound on the cost carries over.
-* `exists_hasCostLE_iff_le`: what can be computed at all has a least cost, its complexity.
+* `exists_forall_hasCostLE_iff_le`: what can be computed at all has a least cost, its complexity.
 -/
 
 namespace Paclib
@@ -48,9 +48,9 @@ theorem simulate [Preorder K] [Preorder K'] {cost' : A' → K'} {Computes' : A' 
 end HasCostLE
 
 /-- What can be computed at all has a least cost `m`, and exactly the bounds from `m` on suffice. -/
-theorem exists_hasCostLE_iff_le {cost : A → ℕ} (h : ∃ x, Computes x f) : ∃ m, ∀ s, HasCostLE cost Computes f s ↔ m ≤ s := by
-  have some_cost : {s | HasCostLE cost Computes f s}.Nonempty := h.imp' cost fun x hx => ⟨x, le_rfl, hx⟩
+theorem exists_forall_hasCostLE_iff_le {cost : A → ℕ} (h : ∃ x, Computes x f) : ∃ m, ∀ s, HasCostLE cost Computes f s ↔ m ≤ s := by
+  have h_nonempty_setOf_hasCostLE : {s | HasCostLE cost Computes f s}.Nonempty := h.imp' cost fun x hx => ⟨x, le_rfl, hx⟩
   show ∃ m, ∀ s, HasCostLE cost Computes f s ↔ m ≤ s
-  exact ⟨sInf {s | HasCostLE cost Computes f s}, fun s => ⟨fun hs => Nat.sInf_le hs, (Nat.sInf_mem some_cost).mono⟩⟩
+  exact ⟨sInf {s | HasCostLE cost Computes f s}, fun s => ⟨fun hs => Nat.sInf_le hs, (Nat.sInf_mem h_nonempty_setOf_hasCostLE).mono⟩⟩
 
 end Paclib

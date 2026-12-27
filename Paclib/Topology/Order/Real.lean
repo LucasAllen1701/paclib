@@ -22,10 +22,10 @@ open ENNReal Filter in
 /-- Found by the antiunifier (A4: the same statement up to renaming). -/
 theorem exists_pos : ∀ {y : ℕ → ENNReal} {y₀ : ENNReal}, Filter.Tendsto y Filter.atTop (nhds y₀) → Monotone y → Filter.Tendsto (fun (n : ℕ) => (0 : ENNReal)) Filter.atTop (nhds (0 : ENNReal)) → (∀ (n : ℕ), y n ≤ y₀) → (0 : ENNReal) < y₀ → ∃ (n : ℕ), (0 : ENNReal) < y n := by
   intro y y₀ hy _ h0 _ hy₀
-  have eq_zero (hle : ∀ n, y n ≤ 0) : y = 0 := funext fun n => nonpos_iff_eq_zero.1 (hle n)
-  have lim_eq_zero (e : y = 0) : y₀ = 0 := by subst e; exact tendsto_nhds_unique hy h0
+  have h_eq_zero_of_nonpos (hle : ∀ n, y n ≤ 0) : y = 0 := funext fun n => nonpos_iff_eq_zero.1 (hle n)
+  have h_eq_zero_of_eq_zero (e : y = 0) : y₀ = 0 := by subst e; exact tendsto_nhds_unique hy h0
   show ∃ n, 0 < y n
   by_contra! hle
-  exact hy₀.ne' (lim_eq_zero (eq_zero hle))
+  exact hy₀.ne' (h_eq_zero_of_eq_zero (h_eq_zero_of_nonpos hle))
 
 end Paclib

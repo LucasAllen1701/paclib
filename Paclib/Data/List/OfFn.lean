@@ -18,11 +18,11 @@ They are at the place of `Mathlib.Data.List.OfFn`.
 namespace Paclib
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.zipWith_ofFn {α β γ : Type*} (f : α → β → γ) {n : ℕ} (a : Fin n → α) (b : Fin n → β) :
+theorem List.zipWith_ofFn_ofFn {α β γ : Type*} (f : α → β → γ) {n : ℕ} (a : Fin n → α) (b : Fin n → β) :
     List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i) := List.ext_getElem (by simp) (by simp)
 
 /-- (A5: found 2 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
-theorem List.ofFn_mul_eq_flatten {α : Type*} {m n : ℕ} (f : Fin (m * n) → α) :
+theorem List.ofFn_eq_flatten {α : Type*} {m n : ℕ} (f : Fin (m * n) → α) :
     List.ofFn f = (List.ofFn fun i => List.ofFn fun j => f (finProdFinEquiv (i, j))).flatten :=
       (List.ofFn_mul f).trans (by simp [finProdFinEquiv, Nat.add_comm, Nat.mul_comm])
 

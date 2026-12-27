@@ -27,12 +27,12 @@ resolution over parities and Frege systems). `Paclib.StraightLine` is another ca
 
 ## Proved once
 
-* `IsDerivation.forall_mem`: what every inference preserves holds for every entry.
-* `IsDerivation.map`, `IsDerivation.imp`: translations of derivations.
+* `IsDerivation.induction_on`: what every inference preserves holds for every entry.
+* `IsDerivation.map`, `IsDerivation.mono`: translations of derivations.
 * `IsDerivation.append`: two derivations, one after the other.
 * `IsDerivation.simulate`: if each inference can be imitated in `c` entries, a derivation can be imitated in `c` times
   as many.
-* `isDerivation_reverse_ofFn`: the same notion for a table `Fin s → α`.
+* `isDerivation_reverse_ofFn_iff`: the same notion for a table `Fin s → α`.
 -/
 
 namespace Paclib
@@ -51,7 +51,7 @@ theorem isDerivation_cons : IsDerivation R (a :: l) ↔ IsDerivation R l ∧ ∃
 namespace IsDerivation
 
 /-- A property that every inference preserves holds for all entries. (crypto-notes) -/
-theorem forall_mem (h : IsDerivation R l) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) :
+theorem induction_on (h : IsDerivation R l) {P : α → Prop} (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) :
     ∀ a ∈ l, P a := by
   induction h with
   | nil => simp
@@ -68,16 +68,16 @@ theorem exists_premises (h : IsDerivation R l) : ∀ a ∈ l, ∃ ps, R ps a ∧
 /-- A translation of entries that respects inferences translates derivations. (crypto-notes) -/
 theorem map (h : IsDerivation R l) (f : α → β) (hf : ∀ ps a, R ps a → ∃ qs, S qs (f a) ∧ qs ⊆ ps.map f) :
     IsDerivation S (l.map f) := by
-  have map_cons {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') (ih : IsDerivation S (l'.map f)) :
+  have h_isDerivation_map_cons {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') (ih : IsDerivation S (l'.map f)) :
       IsDerivation S ((a :: l').map f) :=
     (hf _ _ hr).elim fun _ ⟨hq, hsub⟩ => ih.cons hq (List.Subset.trans hsub (List.map_subset f hs))
   show IsDerivation S (l.map f)
   induction h with
   | nil => exact nil
-  | cons _ hr hs ih => exact map_cons hr hs ih
+  | cons _ hr hs ih => exact h_isDerivation_map_cons hr hs ih
 
 /-- Allowing more inferences. (crypto-notes) -/
-theorem imp (h : IsDerivation R l) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivation R' l := by
+theorem mono (h : IsDerivation R l) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivation R' l := by
   simpa using h.map id fun ps a hr => ⟨ps, hR ps a hr, by simp⟩
 
 /-- (crypto-notes) -/
@@ -92,28 +92,28 @@ theorem simulate (h : IsDerivation R l) (f : α → β) (c : ℕ)
     (step : ∀ ps a, R ps a → ∀ old, IsDerivation S old → (∀ p ∈ ps, f p ∈ old) →
       ∃ new, IsDerivation S new ∧ old ⊆ new ∧ f a ∈ new ∧ new.length ≤ old.length + c) :
     ∃ new, IsDerivation S new ∧ (∀ a ∈ l, f a ∈ new) ∧ new.length ≤ c * l.length := by
-  have length_le {l' : List α} {a : α} {old new : List β} (hold : old.length ≤ c * l'.length)
+  have h_length_le_mul_length_cons {l' : List α} {a : α} {old new : List β} (hold : old.length ≤ c * l'.length)
       (hnew : new.length ≤ old.length + c) : new.length ≤ c * (a :: l').length := by
     rw [List.length_cons, Nat.mul_succ]; omega
-  have forall_mem {l' : List α} {a : α} {old new : List β} (hmem : ∀ x ∈ l', f x ∈ old) (hsub : old ⊆ new)
+  have h_mem_of_subset_of_mem_of_mem {l' : List α} {a : α} {old new : List β} (hmem : ∀ x ∈ l', f x ∈ old) (hsub : old ⊆ new)
       (ha : f a ∈ new) : ∀ x ∈ a :: l', f x ∈ new :=
     List.forall_mem_cons.2 ⟨ha, fun x hx => hsub (hmem x hx)⟩
-  have simulate_cons {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') {old : List β} (hold : IsDerivation S old)
+  have h_exists_isDerivation {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') {old : List β} (hold : IsDerivation S old)
       (hmem : ∀ x ∈ l', f x ∈ old) (hlen : old.length ≤ c * l'.length) :
       ∃ new, IsDerivation S new ∧ (∀ x ∈ a :: l', f x ∈ new) ∧ new.length ≤ c * (a :: l').length :=
     (step _ _ hr old hold fun p hp => hmem p (hs hp)).imp fun _ ⟨hnew, hsub, ha, hlen'⟩ =>
-      ⟨hnew, forall_mem hmem hsub ha, length_le hlen hlen'⟩
+      ⟨hnew, h_mem_of_subset_of_mem_of_mem hmem hsub ha, h_length_le_mul_length_cons hlen hlen'⟩
   show ∃ new, IsDerivation S new ∧ (∀ a ∈ l, f a ∈ new) ∧ new.length ≤ c * l.length
   induction h with
   | nil => exact ⟨[], nil, by simp, by simp⟩
-  | cons _ hr hs ih => exact ih.elim fun _ ⟨hold, hmem, hlen⟩ => simulate_cons hr hs hold hmem hlen
+  | cons _ hr hs ih => exact ih.elim fun _ ⟨hold, hmem, hlen⟩ => h_exists_isDerivation hr hs hold hmem hlen
 
 end IsDerivation
 
 /-- A table is a derivation when each value is inferred from values with smaller numbers. -/
-theorem isDerivation_reverse_ofFn {s : ℕ} {v : Fin s → α} :
+theorem isDerivation_reverse_ofFn_iff {s : ℕ} {v : Fin s → α} :
     IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
-  have succ_iff (s : ℕ) (ih : ∀ {v : Fin s → α}, IsDerivation R (List.ofFn v).reverse ↔
+  have h_isDerivation_reverse_ofFn_iff (s : ℕ) (ih : ∀ {v : Fin s → α}, IsDerivation R (List.ofFn v).reverse ↔
       ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p) (v : Fin (s + 1) → α) :
       IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p := by
     rw [List.ofFn_succ', List.concat_eq_append, List.reverse_append, List.reverse_singleton, List.singleton_append,
@@ -126,22 +126,22 @@ theorem isDerivation_reverse_ofFn {s : ℕ} {v : Fin s → α} :
   show IsDerivation R (List.ofFn v).reverse ↔ ∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p
   induction s with
   | zero => simpa using IsDerivation.nil
-  | succ s ih => exact succ_iff s ih v
+  | succ s ih => exact h_isDerivation_reverse_ofFn_iff s ih v
 
 /-- Every derivation of length `s` is a table of `s` values. -/
-theorem exists_isDerivation_length {s : ℕ} {P : List α → Prop} :
+theorem exists_isDerivation_iff {s : ℕ} {P : List α → Prop} :
     (∃ l, IsDerivation R l ∧ l.length = s ∧ P l) ↔
       ∃ v : Fin s → α, (∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p) ∧ P (List.ofFn v).reverse := by
-  have ofFn_get (l : List α) :
+  have h_reverse_ofFn_get_reverse_cast (l : List α) :
       (List.ofFn fun i : Fin l.length => l.reverse.get (i.cast l.length_reverse.symm)).reverse = l := by
     rw [List.reverse_eq_iff]
     exact List.ext_get (by simp) (by simp)
   show (∃ l, IsDerivation R l ∧ l.length = s ∧ P l) ↔
     ∃ v : Fin s → α, (∀ i, ∃ ps, R ps (v i) ∧ ∀ p ∈ ps, ∃ j < i, v j = p) ∧ P (List.ofFn v).reverse
-  simp only [← isDerivation_reverse_ofFn]
+  simp only [← isDerivation_reverse_ofFn_iff]
   constructor
   · rintro ⟨l, h, rfl, hP⟩
-    exact ⟨_, (ofFn_get l).symm ▸ h, (ofFn_get l).symm ▸ hP⟩
+    exact ⟨_, (h_reverse_ofFn_get_reverse_cast l).symm ▸ h, (h_reverse_ofFn_get_reverse_cast l).symm ▸ hP⟩
   · rintro ⟨v, h, hP⟩
     exact ⟨_, h, by simp, hP⟩
 
@@ -151,12 +151,12 @@ def Derivable (R : List α → α → Prop) (a : α) : Prop := ∃ l, IsDerivati
 namespace Derivable
 
 /-- One derivation contains all the premises. (crypto-notes) -/
-theorem together {ps : List α} (h : ∀ p ∈ ps, Derivable R p) : ∃ l, IsDerivation R l ∧ ps ⊆ l := by
-  have cons_subset {p : α} {ps a b : List α} (hp : p ∈ a) (hps : ps ⊆ b) : p :: ps ⊆ a ++ b :=
+theorem exists_isDerivation_and_subset {ps : List α} (h : ∀ p ∈ ps, Derivable R p) : ∃ l, IsDerivation R l ∧ ps ⊆ l := by
+  have h_cons_subset_append {p : α} {ps a b : List α} (hp : p ∈ a) (hps : ps ⊆ b) : p :: ps ⊆ a ++ b :=
     List.cons_subset.2 ⟨by simp [hp], List.subset_append_of_subset_right _ hps⟩
   have together_cons {p : α} {ps : List α} (hp : Derivable R p) (ih : ∃ l, IsDerivation R l ∧ ps ⊆ l) :
       ∃ l, IsDerivation R l ∧ p :: ps ⊆ l :=
-    hp.elim fun a ⟨ha, hp⟩ => ih.elim fun b ⟨hb, hps⟩ => ⟨a ++ b, ha.append hb, cons_subset hp hps⟩
+    hp.elim fun a ⟨ha, hp⟩ => ih.elim fun b ⟨hb, hps⟩ => ⟨a ++ b, ha.append hb, h_cons_subset_append hp hps⟩
   show ∃ l, IsDerivation R l ∧ ps ⊆ l
   induction ps with
   | nil => exact ⟨[], .nil, by simp⟩
@@ -164,13 +164,13 @@ theorem together {ps : List α} (h : ∀ p ∈ ps, Derivable R p) : ∃ l, IsDer
 
 /-- (crypto-notes) -/
 theorem infer {ps : List α} (hr : R ps a) (h : ∀ p ∈ ps, Derivable R p) : Derivable R a :=
-  let ⟨l, hd, hs⟩ := together h
+  let ⟨l, hd, hs⟩ := exists_isDerivation_and_subset h
   ⟨a :: l, hd.cons hr hs, .head _⟩
 
 /-- (crypto-notes) -/
-theorem induct {P : α → Prop} (h : Derivable R a) (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) : P a :=
+theorem induction_on {P : α → Prop} (h : Derivable R a) (step : ∀ ps a, R ps a → (∀ p ∈ ps, P p) → P a) : P a :=
   let ⟨_, hd, ha⟩ := h
-  hd.forall_mem step a ha
+  hd.induction_on step a ha
 
 end Derivable
 

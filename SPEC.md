@@ -101,6 +101,7 @@ original Lean file
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
 | **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
 | **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 29% of theorems, among the first five for 42% ([naming](docs/naming.md)). The antiunifier uses it |
+| **Step namer** | `lake exe paclib steps` (`Paclib/Tactic/StepNames.lean`); `scripts/hform/run.py` runs it last | Works: names `have` steps with the naming tool, as `h_…` (§6.3) |
 | **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
@@ -184,6 +185,7 @@ What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only nam
 - **A new existence is a step of its own.** `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a fact, so it becomes `have ex : ∃ x, P x := by …`, and `obtain ⟨x, hx⟩ := ex` below the `show`. When the existence is a hypothesis, or a lemma applied to arguments, there is no new fact to state. (This part was proposed while carrying out the rule and is not yet confirmed by the owner.)
 - **Bullets that share a witness.** When bullets prove `∃ x, P x ∧ Q x` with one unknown `x`, the `Q` bullet becomes `∀ x, P x → Q x`, the `P` bullet becomes its own step, and the witness is filled in after the `show`. If the general statement is false, the bullet stays in the proof of the goal.
 - **Rewritten hypotheses.** The new step is `h'`, and everything after it uses `h'` in place of `h`. A rewrite that turns a hypothesis into `False` becomes `have s : False`.
+- **Names.** A step is named by the naming tool, with `h_` in front: `have h_pow_pos : 0 < a ^ n := …`. Without the `h_`, a step called `pow_pos` would hide Mathlib's `pow_pos` for the rest of the proof. If the tool's name has more than 30 characters, the step stays `h1`. A name only matters inside its proof, so anyone may change it, and the command leaves a name that a person chose alone. (The owner left the choice to Claude, 2026-12-27. The limit of 30 is Claude's too.)
 - **Order.** Steps come in dependency order, and a step may use earlier steps by name.
 - **`let` and `set`** move up as far as their values allow. A value is substituted in only when its `let` can't be moved above a use.
 - **Facts used without being named (open).** Some tactics use hypotheses silently (`grind`, `linarith`, `simp_all`) or need a local one (`subst h`). The rest of such a proof becomes a step that takes the fact as a hypothesis. This rule was proposed on 2026-12-20 and has been used since.
@@ -209,7 +211,7 @@ These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain
 
 ### 6.5 Running it on files
 
-`python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, and lists what it could not finish, with the reason. With `--check` it changes nothing and only lists. The machine that runs it needs `lake build paclib` first, and the modules that the files import.
+`python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, and lists what it could not finish, with the reason. At the end it names the steps with the naming tool (§6.3), again only if the file still compiles. By default it names only steps called `h`, `h1`, `this` and the like; `--names all` names every step, and `--names no` none. With `--check` it changes nothing and only lists. The machine that runs it needs `lake build paclib` first, and the modules that the files import.
 
 First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 59 were not in H-form, 37 of them only for the missing `show`. The command finished 52 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
 
@@ -244,7 +246,7 @@ In practice:
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
 - Matching works within one file and across the files of a run (A4). A lemma shared across files goes where §9.1 says.
-- Each new lemma gets the naming tool's first suggestion that is not taken (A4). If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
+- Each new lemma gets the naming tool's first suggestion that is not taken (A4). A person or Claude then checks it by the rule of §9.1. If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
 
 **How well it works** (milestone A3, 2026-12-24, [docs/A1.md](docs/A1.md) §12):
 
@@ -388,9 +390,18 @@ A lemma about definitions that only one project has is not covered by this. For 
 - A lemma that is a case of one Mathlib theorem does not go in either, even if `exact?` misses it (settled with the project owner, 2026-12-27). To see this, put the statement in general form first: constants become variables, equations are substituted, and hypotheses that are not needed go. For example, `K ≤ K ^ 8` is a case of `Nat.le_self_pow`. The Mathlib theorem is recorded, as above. First use: 115 of the 341 statements of A5 ([A5-library](docs/A5-library.md)). Lemmas added before that have not been checked for this.
 - A lemma that needs more than one Mathlib theorem still passes, however short its proof is (§2).
 
+**Names** (2026-12-27; the owner left the choice to Claude, and either may change a name later)
+
+- **A lemma has the name that the naming tool gives it, unless there is a clear reason against it.** That name is the first suggestion that is not taken and has at most 40 characters after the namespace. In Mathlib, 96% of names are that short. The namespace is still chosen by hand.
+- **The reasons are:** the name is too long, it reads as a different or a false statement, it says too little (`pos`, `exists_and`), or it goes against Mathlib's own habit. [naming](docs/naming.md) has the list, with examples.
+- **Definitions are named by hand.** The tool only reads statements.
+- **Steps** follow §6.3.
+- Each pull request lists the lemmas that do not have the tool's name, with the reason for each, and the new definitions. The review check finds them (§9.6).
+- Until paclib is published, a lemma that is renamed does not keep its old name. Every use changes with it.
+- First use (2026-12-27): 167 of the 367 lemmas were renamed, at 329 places. 110 have a name that is not the tool's.
+
 **To settle before publishing**
 
-- **Names.** Lemmas need Mathlib-style names made from their statements. The antiunifier now takes them from the naming tool (A4); long statements still get long names.
 - **What Mathlib already has.** Settled by the exact? rule above. The antiunifier does not apply it yet: it catches a Mathlib theorem only when the naming tool suggests its name, and the rule is run afterwards. The lemmas A4 placed in the corpus files have not been checked.
 - **Statements.** Variables and hypotheses go before the colon, each hypothesis on its own line when there are many. This is only partly done.
 - **Long statements.** Statements that Lean prints can be much longer than a person would write. Prefer the source text, or break them up.

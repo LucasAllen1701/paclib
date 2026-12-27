@@ -18,11 +18,11 @@ They are at the place of `Mathlib.NumberTheory.ZetaValues`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.sum_Ioc_one_div_sq_le (n : ℕ) :
+theorem Real.sum_Ioc_zero_one_div_sq_natCast_le (n : ℕ) :
     ∑ k ∈ Finset.Ioc 0 n, (1 : ℝ) / k ^ 2 ≤ Real.pi ^ 2 / 6 := sum_le_hasSum _ (fun k _ => by positivity) hasSum_zeta_two
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Real.pi_sq_div_six_sub_le_sum_Ioc {n : ℕ} (hn : 0 < n) :
+theorem Real.sq_pi_div_six_sub_one_div_natCast_le {n : ℕ} (hn : 0 < n) :
     Real.pi ^ 2 / 6 - 1 / n ≤ ∑ k ∈ Finset.Ioc 0 n, (1 : ℝ) / k ^ 2 := by
   have h1 : ∀ N : ℕ, ∑ k ∈ Finset.range N, (1 : ℝ) / k ^ 2 ≤ ∑ k ∈ Finset.Ioc 0 (max n N), (1 : ℝ) / k ^ 2 := fun N =>
     (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono ((le_max_right n N).trans (Nat.le_succ _))) fun k _ _ =>

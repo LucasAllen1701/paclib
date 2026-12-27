@@ -18,7 +18,7 @@ open _root_.Equiv MulAction
 variable {A X : Type*} [Group A] [MulAction A X]
 
 /-- (crypto-notes: `PermGroups.smul_eq_of_smul_eq`) -/
-theorem smul_eq_of_smul_eq {a b c : A} {p q : X} (ha : a • p = q) (hb : b • p = c • p) : (a * b⁻¹ * c) • p = q := by
+theorem mul_inv_mul_smul {a b c : A} {p q : X} (ha : a • p = q) (hb : b • p = c • p) : (a * b⁻¹ * c) • p = q := by
   rw [mul_smul, ← hb, ← mul_smul]; simpa
 
 end Paclib

@@ -8,7 +8,7 @@ import Paclib.Logic.Derivation.Refutation
 # Families of definitions in the crypto-notes library that are cases of one
 
 * `resolution_iff`, `parityResolution_iff`, `cuttingPlanes_iff`, `semanticCuttingPlanes_iff`: a refutation is an
-  `IsDerivationOf` the contradiction. A system is then sound by `IsDerivationOf.holds`, if its rules are.
+  `IsDerivationOf` the contradiction. A system is then sound by `IsDerivationOf.induction_on`, if its rules are.
 * `hasDecisionTree_iff`, `mapInSize_iff_hasCostLE`: decision trees and circuits, as `HasCostLE`.
 * `isExpander_iff`, `isBoundaryExpander_iff`, `cnfExpands_iff`, `cnfBoundaryExpands_iff`: expansion, as `ExpandsOn`.
 
@@ -41,7 +41,7 @@ theorem semanticCuttingPlanes_iff [Fintype V] [DecidableEq V] {Φ : CNF V} {l : 
     CuttingPlanes.SemanticRefutation Φ l ↔ IsDerivationOf (CuttingPlanes.SemanticInfers Φ) l CuttingPlanes.contradiction :=
   derivation_and_mem_iff
 
-/-- Resolution over parities is sound, by `IsDerivationOf.holds`. -/
+/-- Resolution over parities is sound, by `IsDerivationOf.induction_on`. -/
 theorem parityResolution_sound {Φ l : List (LinearClause V)} (h : ParityResolution.Refutation Φ l) (x : V → Bool) :
     ¬∀ A ∈ Φ, A.Holds x := by
   have rule : (∀ A ∈ Φ, A.Holds x) → ∀ ps a, ParityResolution.Infers Φ ps a → (∀ p ∈ ps, LinearClause.Holds p x) →
@@ -50,7 +50,7 @@ theorem parityResolution_sound {Φ l : List (LinearClause V)} (h : ParityResolut
     | _, _, _, .implied h, hp => h x (hp _ (.head _)) (hp _ (.tail _ (.head _)))
   have empty : ¬LinearClause.Holds ([] : LinearClause V) x := fun ⟨_, h, _⟩ => List.not_mem_nil h
   show ¬∀ A ∈ Φ, A.Holds x
-  exact fun hx => empty ((parityResolution_iff.1 h).holds (rule hx))
+  exact fun hx => empty ((parityResolution_iff.1 h).induction_on (rule hx))
 
 end Refutations
 
@@ -81,9 +81,9 @@ theorem isBoundaryExpander_iff : Bipartite.IsBoundaryExpander N r c ↔
     ExpandsOn Set.univ (fun S : Finset L => (S.card : ℝ)) (fun S => (Bipartite.uniqueNeighbors N S).card) r c :=
   Set.forall_mem_univ.symm
 
-/-- A boundary expander is an expander, by `ExpandsOn.imp`. -/
+/-- A boundary expander is an expander, by `ExpandsOn.of_le`. -/
 theorem isExpander_of_isBoundaryExpander (h : Bipartite.IsBoundaryExpander N r c) : Bipartite.IsExpander N r c := by
-  classical exact isExpander_iff.2 <| (isBoundaryExpander_iff.1 h).imp fun _ _ =>
+  classical exact isExpander_iff.2 <| (isBoundaryExpander_iff.1 h).of_le fun _ _ =>
     Nat.cast_le.2 (Finset.card_filter_le _ _)
 
 variable {V : Type} [DecidableEq V] {Φ : CNF V}
@@ -96,7 +96,7 @@ theorem cnfBoundaryExpands_iff : Φ.BoundaryExpands r c ↔
 
 /-- The same for the clauses of a CNF, by the same lemma. -/
 theorem cnfExpands_of_boundaryExpands (h : Φ.BoundaryExpands r c) : Φ.Expands r c :=
-  cnfExpands_iff.2 <| (cnfBoundaryExpands_iff.1 h).imp fun _ _ => Nat.cast_le.2 (Finset.card_filter_le _ _)
+  cnfExpands_iff.2 <| (cnfBoundaryExpands_iff.1 h).of_le fun _ _ => Nat.cast_le.2 (Finset.card_filter_le _ _)
 
 end Expansion
 

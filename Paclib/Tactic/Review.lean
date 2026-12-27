@@ -66,20 +66,6 @@ def unused (v : TheoremVal) : MetaM (Array Name) :=
       else later := later.push d.type
     return out.reverse
 
-/-- What the naming tool calls the theorem `n`: its first suggestion that no other constant has, read in the namespace of `n`
-if it says none (`docs/naming.md`). `none` if it has no suggestion. -/
-def toolName (env : Environment) (n : Name) (type : Expr) : MetaM (Option Name) := do
-  let rec top : Name → Name
-    | .str .anonymous s => .str .anonymous s
-    | .str p _ => top p
-    | m => m
-  for (c, _) in ← Naming.suggest type do
-    let m := match c.ns with
-      | some p => top n ++ p ++ c.base.toName
-      | none => n.getPrefix ++ c.base.toName
-    if m == n || !env.contains m then return some m
-  return none
-
 def declJson (env : Environment) (mods : Array Name) (n : Name) (kind : String) (ci : ConstantInfo) : MetaM Json := do
   let key ← AU.budgeted (keyOf env ci)
   let line := ((declRangeExt.find? env n).map (·.range.pos.line)).getD 0
@@ -87,7 +73,7 @@ def declJson (env : Environment) (mods : Array Name) (n : Name) (kind : String) 
     | .thmInfo v => pure (AU.lemmasDeep env v.value, (← AU.budgeted (unused v)).getD #[])
     | _ => pure (#[], #[])
   let axs := (← collectAxioms n).filter (![``propext, ``Quot.sound, ``Classical.choice].contains ·)
-  let suggested ← if kind == "theorem" then pure (← AU.budgeted (toolName env n ci.type)).join else pure none
+  let suggested ← if kind == "theorem" then pure (← AU.budgeted (Naming.lemmaName? n ci.type)).join else pure none
   let own := ci.type.getUsedConstants.filter fun c => inModules env mods c && !(env.find? c matches some (.thmInfo _))
   return Json.mkObj [("name", toJson n), ("kind", toJson kind), ("module", toJson (AU.moduleOf env n)), ("line", toJson line),
     ("key", toJson (key.getD s!"? {n}")), ("axioms", toJson axs), ("uses", toJson uses), ("unused", toJson extra),

@@ -20,9 +20,9 @@ namespace Paclib
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Multiset.toFinsupp_erase {α : Type*} [DecidableEq α] (s : Multiset α) (a : α) :
     Multiset.toFinsupp (s.erase a) = Multiset.toFinsupp s - Finsupp.single a 1 := by
-  have h1 : ∀ b, (s.erase a).count b = s.count b - Finsupp.single a 1 b := fun b => by
+  have h_count_erase : ∀ b, (s.erase a).count b = s.count b - Finsupp.single a 1 b := fun b => by
     rcases eq_or_ne b a with rfl | h <;> simp_all [Multiset.count_erase_of_ne, eq_comm]
   show Multiset.toFinsupp (s.erase a) = Multiset.toFinsupp s - Finsupp.single a 1
-  exact Finsupp.ext h1
+  exact Finsupp.ext h_count_erase
 
 end Paclib

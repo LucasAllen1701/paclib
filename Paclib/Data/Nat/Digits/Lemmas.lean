@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Data.Nat.Digits.Lemmas`.
 namespace Paclib
 
 /-- (A5: found 2 times in OpenAI SAT) -/
-theorem Nat.digits_two_eq_map_toNat_bits (n : ℕ) : Nat.digits 2 n = n.bits.map Bool.toNat := by
+theorem Nat.digits_two (n : ℕ) : Nat.digits 2 n = n.bits.map Bool.toNat := by
   rw [Nat.digits_two_eq_bits]
   exact List.map_congr_left fun b _ => by cases b <;> rfl
 
