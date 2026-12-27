@@ -6,6 +6,9 @@ Mathlib or Lean already has, so the lemma is an instance of a pattern that is al
 new step. Each lemma removed this way is recorded below with that proof. This list is the start of
 paclib's patterns.
 
+Since 2026-12-27 a lemma that is a case of one Mathlib theorem stays out too, even if `exact?` misses it (SPEC §9.1). The
+results below are from before that, except those of [A5-library.md](A5-library.md).
+
 ## How it is checked
 
 * `exact?` runs in a file that imports `Mathlib` and nothing from paclib, so it cannot find the

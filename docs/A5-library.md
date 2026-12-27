@@ -32,9 +32,8 @@ each statement was first put in general form, by these steps:
 29 of the 156 lemmas cover two or more of the statements, 78 in all.
 
 **The exact? rule on the general form.** If the general form is a theorem of Mathlib, the statement is a case of a pattern that Mathlib has, and it is
-not in paclib. That is the third row of the table. This goes one step further than SPEC §9.1, which applies the rule to the statement itself and
-says that a lemma one step from Mathlib still passes. **The owner has not settled this yet** (SPEC §14). If the 115 statements
-should go in as they are, they are ready in `Repeats.lean`.
+not in paclib. That is the third row of the table. The project owner settled this on 2026-12-27, and it is now part of the rule
+(SPEC §9.1). `Repeats.lean` proves the 115 statements from those theorems.
 
 `exact?` was also run on the general lemmas ([a5-library.json](../scripts/exact/a5-library.json)). It proved two, and those are not in
 paclib: `p a` from `a ∈ s.filter p`, and `1 ≤ a * r` from `1 / a ≤ r`. Seven of the other 156 timed out, which counts as not proved.
