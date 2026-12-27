@@ -1,0 +1,48 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
+https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+-/
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic
+
+/-!
+# Basic lemmas from the VP ≠ VNP and ETH projects
+
+General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
+only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
+They are at the place of `Mathlib.Analysis.SpecialFunctions.Pow.Real`.
+-/
+
+namespace Paclib
+
+/-- (A5: found 2 times in Anthropic ETH) -/
+theorem Real.rpow_mul_rpow_le_rpow {b x y z : ℝ} (hb : 1 ≤ b) (h : x + y ≤ z) : b ^ x * b ^ y ≤ b ^ z :=
+  (Real.rpow_add (zero_lt_one.trans_le hb) x y).symm.trans_le (Real.rpow_le_rpow_of_exponent_le hb h)
+
+/-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
+theorem Real.rpow_mul_rpow_of_add_eq {b x y z : ℝ} (hb : 0 < b) (h : x + y = z) : b ^ x * b ^ y = b ^ z :=
+  h ▸ (Real.rpow_add hb x y).symm
+
+/-- (A5: found 2 times in Anthropic ETH) -/
+theorem Real.rpow_one_div_natCast_pow {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : n ≠ 0) : (x ^ (1 / (n : ℝ))) ^ n = x := by
+  rw [one_div]
+  exact Real.rpow_inv_natCast_pow hx hn
+
+/-- (A5: found 2 times in Anthropic ETH) -/
+theorem Real.exists_add_two_pow_le_mul_two_rpow (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℕ, ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n) := by
+  obtain ⟨c, hc⟩ : ∃ c, c = ε * Real.log 2 := ⟨_, rfl⟩
+  have h1 : 0 < c := hc ▸ mul_pos hε (Real.log_pos one_lt_two)
+  obtain ⟨C, hC⟩ := exists_nat_ge (k.factorial * Real.exp (2 * c) / c ^ k)
+  have h2 : ∀ n : ℕ, (c * (n + 2)) ^ k ≤ k.factorial * Real.exp (c * (n + 2)) := fun n =>
+    (div_le_iff₀' (Nat.cast_pos.2 k.factorial_pos)).1 (Real.pow_div_factorial_le_exp _ (by positivity) k)
+  have h3 : ∀ n : ℕ, Real.exp (c * (n + 2)) = Real.exp (2 * c) * 2 ^ (ε * n) := fun n => by
+    rw [Real.rpow_def_of_pos two_pos, ← Real.exp_add, hc]; congr 1; ring
+  have h4 : ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ k.factorial * Real.exp (2 * c) / c ^ k * 2 ^ (ε * n) := fun n => by
+    rw [div_mul_eq_mul_div, le_div_iff₀' (pow_pos h1 k), ← mul_pow, mul_assoc, ← h3]; exact h2 n
+  show ∃ C : ℕ, ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n)
+  exact ⟨C, fun n => (h4 n).trans (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg zero_le_two _))⟩
+
+end Paclib

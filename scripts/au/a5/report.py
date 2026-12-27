@@ -74,7 +74,7 @@ def lemmas(path, G, closed):
                 "at least twice in the four projects: as a theorem or a `have` step in Anthropic's, as a theorem in OpenAI's. "
                 "Statements are printed as Lean prints them, in the projects' Mathlib.\n\n")
         f.write(f"## Kept: `exact?` does not prove them ({len(kept)})\n\n"
-                "Candidates for paclib's library, not yet added (A5.md §8). Sorted by number of occurrences.\n\n"
+                "Where each of them went in paclib is in [A5-library.md](A5-library.md). Sorted by number of occurrences.\n\n"
                 "| Occurrences | Files | Projects | Statement |\n|---|---|---|---|\n")
         for g in sorted(kept, key=lambda g: (-len(g["members"]), -len(g["files"]))):
             f.write(f"| {len(g['members'])} | {len(g['files'])} | {where(g)} | `{one_line(g['source'], 200)}` |\n")

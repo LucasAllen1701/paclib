@@ -384,7 +384,8 @@ A lemma about definitions that only one project has is not covered by this. For 
 - `exact?` runs with Mathlib imported and nothing from paclib, so it cannot find the lemma itself or a neighbour. For lemmas about paclib's own definitions, the check has a copy of the definitions and none of the lemmas. A proof counts only once it compiles, and a time-out counts as not proved (`scripts/exact/check.py`).
 - A statement that restates a Mathlib theorem on purpose, to show that a shared part gives it back (§9.2), is an `example`, not a theorem.
 - First use (2026-12-25): 10 of the 27 D1 lemmas, all of them such restatements, and 26 of the 53 lemmas A4 staged. The other 27 A4 lemmas are now in `Paclib/` (the `Lemmas` library).
-- The rule is a floor: a lemma one step from Mathlib that `exact?` misses still passes.
+- A lemma that is a case of one Mathlib theorem does not go in either, even if `exact?` misses it (settled with the project owner, 2026-12-27). To see this, put the statement in general form first: constants become variables, equations are substituted, and hypotheses that are not needed go. For example, `K ≤ K ^ 8` is a case of `Nat.le_self_pow`. The Mathlib theorem is recorded, as above. First use: 115 of the 341 statements of A5 ([A5-library](docs/A5-library.md)). Lemmas added before that have not been checked for this.
+- A lemma that needs more than one Mathlib theorem still passes, however short its proof is (§2).
 
 **To settle before publishing**
 
