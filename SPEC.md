@@ -386,8 +386,8 @@ A lemma about definitions that only one project has is not covered by this. For 
 - Each lemma removed this way is recorded with the proof `exact?` found. That record is the start of paclib's patterns.
 - `exact?` runs with Mathlib imported and nothing from paclib, so it cannot find the lemma itself or a neighbour. For lemmas about paclib's own definitions, the check has a copy of the definitions and none of the lemmas. A proof counts only once it compiles, and a time-out counts as not proved (`scripts/exact/check.py`).
 - A statement that restates a Mathlib theorem on purpose, to show that a shared part gives it back (§9.2), is an `example`, not a theorem.
-- First use (2026-12-25): 10 of the 27 D1 lemmas, all of them such restatements, and 26 of the 53 lemmas A4 staged. The other 27 A4 lemmas are now in `Paclib/` (the `Lemmas` library).
-- A lemma that is a case of one Mathlib theorem does not go in either, even if `exact?` misses it (settled with the project owner, 2026-12-27). To see this, put the statement in general form first: constants become variables, equations are substituted, and hypotheses that are not needed go. For example, `K ≤ K ^ 8` is a case of `Nat.le_self_pow`. The Mathlib theorem is recorded, as above. First use: 115 of the 341 statements of A5 ([A5-library](docs/A5-library.md)). Lemmas added before that have not been checked for this.
+- First use (2026-12-25): 10 of the 27 D1 lemmas, all of them such restatements, and 26 of the 53 lemmas A4 staged. The other 27 A4 lemmas went into `Paclib/` (the `Lemmas` library).
+- A lemma that is a case of one Mathlib theorem does not go in either, even if `exact?` misses it (settled with the project owner, 2026-12-27). To see this, put the statement in general form first: constants become variables, equations are substituted, and hypotheses that are not needed go. For example, `K ≤ K ^ 8` is a case of `Nat.le_self_pow`. The Mathlib theorem is recorded, as above. First use: 115 of the 341 statements of A5 ([A5-library](docs/A5-library.md)). The A4 lemmas have been checked for this since, and 14 of the 27 are out ([exact-rule](docs/exact-rule.md)).
 - A lemma that needs more than one Mathlib theorem still passes, however short its proof is (§2).
 
 **Names** (2026-12-27; the owner left the choice to Claude, and either may change a name later)
@@ -466,6 +466,8 @@ The rules of §9.2 apply: the general form is added next to the original, the or
 **First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. That one was written by hand. Anthropic's proof also defines a circuit twice, once in the statement and once in the proof, and the tool finds the common definition of those two by itself. It finds none that covers OpenAI's too, because that is written in another way. Details and limits are in [docs/generalize.md](docs/generalize.md).
 
 **Second use: the crypto-notes library** (2026-12-27). Four general definitions cover 24 of its definitions and four of Mathlib's: `IsDerivationOf` (refutations and proofs), `ReducibleBy` (reductions and decidable problems), `HasCostLE` (computed at cost at most `s`) and `ExpandsOn` (expansion). What went in, what did not and why is in [docs/crypto-notes.md](docs/crypto-notes.md) §3.
+
+**Third use: CSLib and formal-conjectures** (2026-12-27). Two general definitions cover 12 of CSLib's definitions, two of formal-conjectures' and three of Mathlib's. `Relation.Square` is behind confluence, commutation and simulation, and `leastCard` is behind cofinality, the rank of a submodule and the density of a space ([docs/cslib-formal-conjectures.md](docs/cslib-formal-conjectures.md) §1).
 
 ### 9.5 Versions
 
