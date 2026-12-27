@@ -65,9 +65,14 @@ Milestone A4 (the antiunifier names its lemmas with the naming tool, matches sta
 files, and places each lemma by the rule of SPEC §9.1) is done: on 13 files of Tao's measure theory
 companion, 228 of 268 groups of the same statement are factored out, 18 of the 22 that span files,
 and every file passes the gate. See [docs/A4.md](docs/A4.md). Of the 53 lemmas that mention only
-Mathlib, the 27 that `exact?` cannot prove from Mathlib are now in `Paclib/` (the `Lemmas`
-library). A lemma that `exact?` proves stays out of paclib and is recorded with its Mathlib proof
+Mathlib, 27 are not proved by `exact?` from Mathlib. After a second pass 13 of them are in `Paclib/` (the `Lemmas`
+library), in general form, and 14 are out as cases of one Mathlib theorem. A lemma that `exact?` proves stays out of paclib and is recorded with its Mathlib proof
 (SPEC §9.1, [docs/exact-rule.md](docs/exact-rule.md)).
+
+paclib now works through a list of AI-written Lean repositories, definitions and basic lemmas first
+([docs/corpora.md](docs/corpora.md)). So far it has lemmas and general definitions from
+[formal-math and openai/math](docs/A5-library.md), [crypto-notes](docs/crypto-notes.md), and
+[CSLib and formal-conjectures](docs/cslib-formal-conjectures.md).
 
 `python3 scripts/hform/run.py PATH...` puts the proofs of Lean files or folders into H-form, checks the result, and lists the
 proofs it could not finish (SPEC §6.5). Every proof in `Paclib/` is in H-form, and CI checks it.
