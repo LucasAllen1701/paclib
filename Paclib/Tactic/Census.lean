@@ -925,6 +925,26 @@ def contextWords : List String :=
 /-- No `|` in a pattern: `obtain`, `rcases` or `rintro` only unpacks, and does not split. -/
 def unpackOnly (t : String) : Bool := !((t.splitOn "|").length > 1)
 
+/-- The text outside all brackets. -/
+def outsideBrackets (t : String) : String := Id.run do
+  let mut depth := 0
+  let mut out := ""
+  for c in t.toList do
+    if "([{⟨".contains c then depth := depth + 1
+    else if ")]}⟩".contains c then depth := depth - 1
+    else if depth == 0 then out := out.push c
+  return out
+
+/-- `intro x`, or a `rintro` that only names or unpacks things. `rintro rfl` is a `subst`, as `obtain rfl := h` is, and `rintro (h | h)` is a split
+(SPEC §6.2, §6.3). -/
+def onlyIntros (t : String) : Bool :=
+  match firstWord t with
+  | "intro" | "intros" => true
+  | "rintro" => unpackOnly t && !(splitWordsOf (outsideBrackets t)).contains "rfl"
+  | _ => false
+where
+  splitWordsOf (t : String) : List String := (t.replace "\n" " ").splitOn " "
+
 /-- A tactic that rewrites a hypothesis (`at h`, not only `at ⊢`). -/
 def atHyp (t : String) : Bool :=
   match (t.replace "\n" " ").splitOn " at " with
@@ -973,7 +993,7 @@ def unpacks (src : String) (it : Syntax) : Bool :=
   match w with
   | "obtain" => unpackOnly t && !(rest.startsWith "rfl")
   | "rcases" => unpackOnly t && !(rest.endsWith " with rfl")
-  | "rintro" => unpackOnly t && (rest.splitOn "⟨").length > 1
+  | "rintro" => onlyIntros t && (rest.splitOn "⟨").length > 1
   | "have" => rest.startsWith "⟨"
   | "choose" | "choose!" => true
   | _ => false
@@ -988,7 +1008,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
   let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
   -- `intro x; t` in an arm is one tactic, `refine fun x => …` (rule 4)
-  let isIntro (it : Syntax) := let w := firstWord (text it); w == "intro" || w == "intros" || w == "rintro"
+  let isIntro (it : Syntax) := onlyIntros (ownText src it)
   -- so is `obtain ⟨x, hx⟩ := h; t`, `h.elim fun x hx => …`
   let opens (it : Syntax) := isIntro it || unpacks src it
   if arm && (items.toList.dropWhile opens).length > 1 then
@@ -1019,7 +1039,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
 def isTopStep (src : String) (it : Syntax) : Bool :=
   let w := firstWord (ownText src it)
   !unpacks src it &&
-    (contextWords.contains w || w == "intro" || w == "intros" || (w == "rintro" && unpackOnly (ownText src it)))
+    (contextWords.contains w || onlyIntros (ownText src it))
 
 /-- The new H-form check: steps, then a leaf proof of the goal. -/
 def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option String := Id.run do

@@ -1905,7 +1905,7 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
     let items := seqOf sq
     let c := colOf env.src x
     let text (s : Syntax) := ((rangeOf s).map fun (a, b) => slice env.src a b).getD ""
-    let opens (s : Syntax) := let w := firstWord (text s); w == "intro" || w == "intros" || w == "rintro" || unpacks env.src s
+    let opens (s : Syntax) := onlyIntros (ownText env.src s) || unpacks env.src s
     let body ← if arm && (items.toList.dropWhile opens).length > 1 then do
         -- an arm or bullet of several tactics: a step for its goal
         match ← goalIn (x, y) with

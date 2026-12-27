@@ -65,11 +65,8 @@ theorem isBisimulation_iff : lts₁.IsBisimulation lts₂ R ↔
 /-- Mathlib's fibrations are squares along the graph of a function. -/
 theorem fibration_iff {rα : α → α → Prop} {rβ : β → β → Prop} {f : α → β} :
     Fibration rα rβ f ↔
-      Relation.Square (fun b a => f a = b) (Function.swap rβ) (Function.swap rα) (fun b a => f a = b) := by
-  constructor
-  · rintro h _ a b rfl hb
-    exact h hb
-  · exact fun h a b hb => h rfl hb
+      Relation.Square (fun b a => f a = b) (Function.swap rβ) (Function.swap rα) (fun b a => f a = b) :=
+  ⟨fun h _ _ _ h_eq hb => h (h_eq ▸ hb), fun h _ _ hb => h rfl hb⟩
 
 /-! ## Theorems of CSLib and Mathlib, from the shared lemmas -/
 

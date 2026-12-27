@@ -167,7 +167,7 @@ A step's proof, and the proof of the goal, may use any tactics on the goal, with
 
 Tactic proofs and proof terms are both fine.
 
-What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. `generalize` and `lift` count as tactics on the goal. `obtain` and `choose` are not steps (§6.3).
+What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only names things. `generalize` and `lift` count as tactics on the goal. `obtain` and `choose` are not steps (§6.3). A `rintro` with a bare `rfl` in it is a `subst`, and one with `|` is a split, so in a case or bullet each of them is already the single tactic.
 
 ### 6.3 Details
 
