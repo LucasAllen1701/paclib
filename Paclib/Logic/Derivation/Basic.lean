@@ -68,9 +68,13 @@ theorem exists_premises (h : IsDerivation R l) : ∀ a ∈ l, ∃ ps, R ps a ∧
 /-- A translation of entries that respects inferences translates derivations. (crypto-notes) -/
 theorem map (h : IsDerivation R l) (f : α → β) (hf : ∀ ps a, R ps a → ∃ qs, S qs (f a) ∧ qs ⊆ ps.map f) :
     IsDerivation S (l.map f) := by
+  have map_cons {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') (ih : IsDerivation S (l'.map f)) :
+      IsDerivation S ((a :: l').map f) :=
+    (hf _ _ hr).elim fun _ ⟨hq, hsub⟩ => ih.cons hq (List.Subset.trans hsub (List.map_subset f hs))
+  show IsDerivation S (l.map f)
   induction h with
   | nil => exact nil
-  | cons _ hr hs ih => exact (hf _ _ hr).elim fun _ ⟨hq, hsub⟩ => ih.cons hq (List.Subset.trans hsub (List.map_subset f hs))
+  | cons _ hr hs ih => exact map_cons hr hs ih
 
 /-- Allowing more inferences. (crypto-notes) -/
 theorem imp (h : IsDerivation R l) (hR : ∀ ps a, R ps a → R' ps a) : IsDerivation R' l := by
@@ -88,12 +92,21 @@ theorem simulate (h : IsDerivation R l) (f : α → β) (c : ℕ)
     (step : ∀ ps a, R ps a → ∀ old, IsDerivation S old → (∀ p ∈ ps, f p ∈ old) →
       ∃ new, IsDerivation S new ∧ old ⊆ new ∧ f a ∈ new ∧ new.length ≤ old.length + c) :
     ∃ new, IsDerivation S new ∧ (∀ a ∈ l, f a ∈ new) ∧ new.length ≤ c * l.length := by
+  have length_le {l' : List α} {a : α} {old new : List β} (hold : old.length ≤ c * l'.length)
+      (hnew : new.length ≤ old.length + c) : new.length ≤ c * (a :: l').length := by
+    rw [List.length_cons, Nat.mul_succ]; omega
+  have forall_mem {l' : List α} {a : α} {old new : List β} (hmem : ∀ x ∈ l', f x ∈ old) (hsub : old ⊆ new)
+      (ha : f a ∈ new) : ∀ x ∈ a :: l', f x ∈ new :=
+    List.forall_mem_cons.2 ⟨ha, fun x hx => hsub (hmem x hx)⟩
+  have simulate_cons {l' ps : List α} {a : α} (hr : R ps a) (hs : ps ⊆ l') {old : List β} (hold : IsDerivation S old)
+      (hmem : ∀ x ∈ l', f x ∈ old) (hlen : old.length ≤ c * l'.length) :
+      ∃ new, IsDerivation S new ∧ (∀ x ∈ a :: l', f x ∈ new) ∧ new.length ≤ c * (a :: l').length :=
+    (step _ _ hr old hold fun p hp => hmem p (hs hp)).imp fun _ ⟨hnew, hsub, ha, hlen'⟩ =>
+      ⟨hnew, forall_mem hmem hsub ha, length_le hlen hlen'⟩
+  show ∃ new, IsDerivation S new ∧ (∀ a ∈ l, f a ∈ new) ∧ new.length ≤ c * l.length
   induction h with
   | nil => exact ⟨[], nil, by simp, by simp⟩
-  | cons _ hr hs ih =>
-    exact ih.elim fun old ⟨hold, hmem, hlen⟩ => (step _ _ hr old hold fun p hp => hmem p (hs hp)).imp
-      fun new ⟨hnew, hsub, ha, hlen'⟩ => ⟨hnew, List.forall_mem_cons.2 ⟨ha, fun a h => hsub (hmem a h)⟩, by
-        rw [List.length_cons, Nat.mul_succ]; omega⟩
+  | cons _ hr hs ih => exact ih.elim fun _ ⟨hold, hmem, hlen⟩ => simulate_cons hr hs hold hmem hlen
 
 end IsDerivation
 
@@ -139,11 +152,15 @@ namespace Derivable
 
 /-- One derivation contains all the premises. (crypto-notes) -/
 theorem together {ps : List α} (h : ∀ p ∈ ps, Derivable R p) : ∃ l, IsDerivation R l ∧ ps ⊆ l := by
+  have cons_subset {p : α} {ps a b : List α} (hp : p ∈ a) (hps : ps ⊆ b) : p :: ps ⊆ a ++ b :=
+    List.cons_subset.2 ⟨by simp [hp], List.subset_append_of_subset_right _ hps⟩
+  have together_cons {p : α} {ps : List α} (hp : Derivable R p) (ih : ∃ l, IsDerivation R l ∧ ps ⊆ l) :
+      ∃ l, IsDerivation R l ∧ p :: ps ⊆ l :=
+    hp.elim fun a ⟨ha, hp⟩ => ih.elim fun b ⟨hb, hps⟩ => ⟨a ++ b, ha.append hb, cons_subset hp hps⟩
+  show ∃ l, IsDerivation R l ∧ ps ⊆ l
   induction ps with
   | nil => exact ⟨[], .nil, by simp⟩
-  | cons p ps ih =>
-    exact (List.forall_mem_cons.1 h).1.elim fun a ⟨ha, hp⟩ => (ih (List.forall_mem_cons.1 h).2).elim fun b ⟨hb, hps⟩ =>
-      ⟨a ++ b, ha.append hb, List.cons_subset.2 ⟨by simp [hp], List.subset_append_of_subset_right _ hps⟩⟩
+  | cons p ps ih => exact together_cons (List.forall_mem_cons.1 h).1 (ih (List.forall_mem_cons.1 h).2)
 
 /-- (crypto-notes) -/
 theorem infer {ps : List α} (hr : R ps a) (h : ∀ p ∈ ps, Derivable R p) : Derivable R a :=
