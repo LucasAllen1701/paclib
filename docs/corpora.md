@@ -2,7 +2,7 @@
 
 The owner asked on 2026-12-26 for a list of repositories for paclib to work through, starting from definitions and
 basic lemmas and leaving the main results for later. This is the list, with the order we suggest. Everything was
-counted on 2026-12-26 from the commits below. Nothing was built for this page, and no proof was checked.
+counted on 2026-12-26 from the commits below (fermats-last-theorem on 2026-12-27). Nothing was built for this page, and no proof was checked.
 
 ## 1. The suggested order
 
@@ -18,10 +18,11 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 | 5 | riemann-hypothesis (Lean community), `src/Lib` | The same split; background analysis and number theory | 286k | 3,286 | 4.38.0-rc2 | test machine: 380 of its 497 files import Tau Ceti. The older grh-lean needs only Mathlib and would build in the cloud |
 | 6 | cslib-frontier, `Computability` first | The largest set of machine, circuit and complexity definitions | 3.0M | 52,344 | 4.37.0 | test machine |
 | 7 | formal-math, the parts not read yet | `eth` and `vp-vnp` are done (A5); `lattices` is most of the rest | 1.3M | 34,739 | 4.33.1, 4.34.1 | cloud, project by project |
-| 8 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
-| 9 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
+| 8 | fermats-last-theorem, `Definitions` | Number theory and algebraic geometry, with the definitions in a folder of their own; names are machine-made and most comments were removed | 279k | 9,490 | 4.33.1 | cloud, but Mathlib must be compiled first |
+| 9 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
+| 10 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
 
-Row 6 is counted at tag `v4.37.0`. The definitions of rows 7 to 9 are those of the whole repository.
+Row 6 is counted at tag `v4.37.0`. The definitions of rows 7, 9 and 10 are those of the whole repository.
 
 The first row has been started: [crypto-notes.md](crypto-notes.md) has the results of its first batch.
 
@@ -52,6 +53,7 @@ Neither cache has been tried.
 | [openai/math](https://github.com/openai/math) | `25d68c0` | Apache 2.0 | 235,903 | 41.5M | 3,179,097 | 1,684,645 | 4.34.1, `d13f23b7` |
 | [anthropics/crypto-notes](https://github.com/anthropics/crypto-notes) | `a9d52cd` | MIT or CC0 | 139,383 | 20.6M | 1,277,233 | 761,265 | 4.34.1, `d13f23b7` |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (PaperLib) | `a83cc06` | Apache 2.0 | 43,617 | 39.1M | 2,005,975 | 302,287 | 4.37.0, `b19a33db` |
+| [anthropics/fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem) | `6e837e7` | Apache 2.0 | 60,478 | 13.5M | 611,659 | 102,936 | 4.33.1, `db584cd6` |
 | the 43 `formal-papers-PERIOD` repositories | 2026-12-26 | Apache 2.0 | 215,132 | 190.3M | 8,485,371 | 1,851,091 | 4.36.0, `fc4f59e5` |
 | Alpöge's Riemann hypothesis release, [copy](https://github.com/tamnd/riemann-lean) | `54f24d4` | **none** | 175,187 | 17.4M | 818,755 | 234,471 | 4.33.1, `0df444a3` |
 
@@ -59,6 +61,13 @@ Neither cache has been tried.
   The notes that share note 000017's library are the ones that suit paclib.
 * **openai/math**: one library, and definitions are shared by importing. Many definitions are tables of data: one short
   definition of a map `Fin 3 → Fin 2` occurs 45,147 times under different names. Filter these out first.
+* **fermats-last-theorem** (added on 2026-12-27): a proof along the route of Frey, Serre, Ribet, Wiles and Taylor–Wiles. `Definitions/` has
+  the definitions with their basic lemmas (19,176 theorems), `Theorems/` one statement a file (29,511), and `P2M/` the proofs. Of the 1,450 files in
+  `Definitions/`, 1,279 (240k lines) need nothing but Mathlib and each other. The other 171 use theorems of the
+  proof, so they can wait. 106 files contain material from the Imperial College FLT project and flt-regular, also Apache 2.0, and
+  `ATTRIBUTION.md` names their authors: a lemma taken from one of those files must keep that credit.
+  Its README says that no ready-made Mathlib fits its versions. Compiling Mathlib took its authors 13 minutes with 96 jobs, so about five
+  hours on four cores. Some modules of the full proof need up to 36 GB, more than the test machine has.
 * **formal-papers**: 24,834 papers, each its own package on top of PaperLib. The papers hold main results, so they are
   not in the order above. PaperLib states about 180 deep theorems as axioms ("megatheorems") at this commit, and tags about
   1,200 more results that depend on them. A lemma taken from PaperLib must be checked with `#print axioms`.
@@ -103,7 +112,7 @@ read them, but do not copy from them.
 later files import earlier definitions. Exact copies are rare there: of Tau Ceti's 59,389 definitions, 342 have the same text as another.
 
 **Between repositories, almost not at all.** We compared the text of every definition of at least 40 characters, with its name removed,
-across ten repositories:
+across ten repositories (fermats-last-theorem came later and is not among them):
 
 * 2,585 texts occur in two or more, and only 62 in three or more, out of about 2.4 million.
 * Most of the 2,585 were copied on purpose. cslib-frontier shares 1,219 with openai/math and 664 with formal-math, and
