@@ -7,6 +7,7 @@ new or whose statement changed.
 It stops a pull request (exit code 1) if
 * `exact?` proves a new theorem from Mathlib alone (the exact? rule, SPEC §9.1);
 * a new theorem states the same as another theorem of the library, up to renaming variables and reordering hypotheses;
+* two files have a theorem with the same name (Lean imports both without an error if the statements agree);
 * anything in the library uses `sorry` or an axiom that is not one of Lean's three;
 * a module is in a folder that lakefile.toml does not list, so that nothing would build it.
 
@@ -189,6 +190,12 @@ def report(c, new, found, missing, quick):
         keys[d["key"]].append(d)
     for m in missing:
         stop.append((m, "is in a folder that lakefile.toml does not list, so nothing builds it", None))
+    homes = collections.defaultdict(list)
+    for d in new:
+        homes[d["name"]].append(d["module"])
+    for n, ms in homes.items():
+        if len(ms) > 1:  # Lean says nothing about it when the statements agree
+            stop.append((n, "is in more than one file: " + ", ".join(code(m) for m in ms), None))
     for d in new:  # all of them, because a proof can change when its statement does not
         if d["axioms"]:
             sorry = "sorryAx" in d["axioms"]

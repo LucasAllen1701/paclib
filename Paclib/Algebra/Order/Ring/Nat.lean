@@ -18,14 +18,6 @@ The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apach
 
 namespace Paclib
 
-open _root_.Nat in
-/-- A power `x ^ k` is at most `2 ^ (x * k)`, since `x ≤ 2 ^ x`. (abc-lean:
-`Nat.pow_le_two_pow_mul`) -/
-theorem Nat.pow_le_two_pow_mul (x k : ℕ) :
-    x ^ k ≤ 2 ^ (x * k) := by
-  rw [pow_mul]
-  exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le k
-
 /-- The `k`-th power of `n + 1` is at most `k ^ k` times `2 ^ n`. (abc-lean:
 `Nat.add_one_pow_le_pow_self_mul_two_pow`) -/
 theorem Nat.add_one_pow_le_pow_self_mul_two_pow (n k : ℕ) :

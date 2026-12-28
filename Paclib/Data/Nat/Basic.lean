@@ -86,7 +86,8 @@ theorem Nat.le_mul_pow {c n : ℕ} (hc : c ≠ 0) (hn : n ≠ 0) (m : ℕ) : m �
 theorem Nat.pow_le_mul {K k m d e : ℕ} (hK : 0 < K) (hk : 0 < k) (hde : d ≤ e) (h : K ^ e ≤ m) : K ^ d ≤ k * m :=
   ((Nat.pow_le_pow_right hK hde).trans h).trans (Nat.le_mul_of_pos_left m hk)
 
-/-- (A5: 2 statements, found 4 times in Anthropic ETH) -/
+/-- A power `x ^ n` is at most `2 ^ (x * n)`, since `x ≤ 2 ^ x`.
+(A5: 2 statements, found 4 times in Anthropic ETH; abc-lean: `Nat.pow_le_two_pow_mul`) -/
 theorem Nat.pow_le_two_pow_mul (x n : ℕ) : x ^ n ≤ 2 ^ (x * n) :=
   (Nat.pow_le_pow_left Nat.lt_two_pow_self.le n).trans_eq (pow_mul 2 x n).symm
 

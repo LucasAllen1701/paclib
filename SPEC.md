@@ -527,7 +527,7 @@ The process has two steps (project owner, 2026-12-27):
 | It stops the pull request if | It lists for a person to judge |
 |---|---|
 | `exact?` proves a new lemma from Mathlib | new definitions, with the names chosen for them, and definitions or statements that changed or are gone |
-| a new lemma states the same as another lemma of paclib, up to renaming variables and reordering hypotheses | new lemmas that are a case of another lemma of paclib, and older ones that are a case of a new one |
+| a new lemma states the same as another lemma of paclib, up to renaming variables and reordering hypotheses, or two files have a lemma with the same name | new lemmas that are a case of another lemma of paclib, and older ones that are a case of a new one |
 | anything in the library uses `sorry`, or an axiom that is not one of Lean's three | new lemmas with a hypothesis or variable that the proof does not use |
 | a new file is in a folder that `lakefile.toml` does not list, so nothing would build it | new lemmas whose proof rests on a single theorem of Mathlib, because they may be a case of it (§9.1) |
 | | new lemmas on which `exact?` ran out of time |
