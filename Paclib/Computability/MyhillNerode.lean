@@ -5,6 +5,7 @@ Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apac
 Copyright (c) 2025 Ching-Tsun Chou.
 Copyright (c) 2026 Ching-Tsun Chou.
 -/
+import Paclib.Data.Set.Finite.Range
 import Mathlib.Computability.MyhillNerode
 import Mathlib.Computability.RegularExpressions
 import Mathlib.Algebra.Group.End
@@ -22,6 +23,11 @@ The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 
 
 namespace Paclib
 
+/-- A language is regular if all its left quotients are in one finite set. -/
+theorem Language.IsRegular.of_forall_leftQuotient_mem {α : Type*} {L : Language α} {s : Set (Language α)} (hs : s.Finite)
+    (h : ∀ x, L.leftQuotient x ∈ s) : L.IsRegular :=
+  .of_finite_range_leftQuotient (Set.Finite.range_of_forall_mem hs h)
+
 /-- A finite language is regular. (CSLib: `IsRegular.zero`, `IsRegular.one` and `IsRegular.char` are cases) -/
 theorem Set.Finite.isRegular {α : Type*} {L : Language α} (hL : Set.Finite L) : L.IsRegular := by
   have h_suffixes_finite : {y : List α | ∃ x ∈ L, y <:+ x}.Finite :=
@@ -36,7 +42,7 @@ theorem Set.Finite.isRegular {α : Type*} {L : Language α} (hL : Set.Finite L) 
 theorem Language.isRegular_top {α : Type*} : (⊤ : Language α).IsRegular := by
   have h_leftQuotient (x : List α) : (⊤ : Language α).leftQuotient x = ⊤ := rfl
   show (⊤ : Language α).IsRegular
-  exact .of_finite_range_leftQuotient ((Set.finite_singleton ⊤).subset (Set.range_subset_iff.2 h_leftQuotient))
+  exact Language.IsRegular.of_forall_leftQuotient_mem (Set.finite_singleton ⊤) h_leftQuotient
 
 /-- (CSLib: `IsRegular.iSup`) -/
 theorem Language.IsRegular.iSup {α : Type*} {ι : Sort*} [Finite ι] {L : ι → Language α} (h : ∀ i, (L i).IsRegular) :
@@ -45,8 +51,8 @@ theorem Language.IsRegular.iSup {α : Type*} {ι : Sort*} [Finite ι] {L : ι �
     _root_.Language.ext fun y => by simp only [Language.mem_leftQuotient, Language.mem_iSup]
   have h_finite (i : ι) : Finite (Set.range (L i).leftQuotient) := (h i).finite_range_leftQuotient.to_subtype
   show (⨆ i, L i).IsRegular
-  exact .of_finite_range_leftQuotient ((Set.finite_range fun M : (i : ι) → Set.range (L i).leftQuotient => ⨆ i, (M i).1).subset
-    (Set.range_subset_iff.2 fun x => ⟨fun i => ⟨(L i).leftQuotient x, x, rfl⟩, (h_leftQuotient x).symm⟩))
+  exact Language.IsRegular.of_forall_leftQuotient_mem (Set.finite_range fun M : (i : ι) → Set.range (L i).leftQuotient => ⨆ i, (M i).1)
+    fun x => ⟨fun i => ⟨(L i).leftQuotient x, x, rfl⟩, (h_leftQuotient x).symm⟩
 
 /-- (CSLib: `IsRegular.iInf`) -/
 theorem Language.IsRegular.iInf {α : Type*} {ι : Sort*} [Finite ι] {L : ι → Language α} (h : ∀ i, (L i).IsRegular) :
@@ -61,8 +67,8 @@ theorem Language.IsRegular.preimage {α β : Type*} {L : Language β} (h : L.IsR
   have h_leftQuotient (x : List α) : Language.leftQuotient (f ⁻¹' L) x = f ⁻¹' L.leftQuotient (f x) :=
     Set.ext fun y => iff_of_eq (congrArg (· ∈ L) (hf x y))
   show Language.IsRegular (f ⁻¹' L)
-  exact .of_finite_range_leftQuotient ((h.finite_range_leftQuotient.image fun M => f ⁻¹' M).subset
-    (Set.range_subset_iff.2 fun x => ⟨_, ⟨f x, rfl⟩, (h_leftQuotient x).symm⟩))
+  exact Language.IsRegular.of_forall_leftQuotient_mem (h.finite_range_leftQuotient.image fun M => f ⁻¹' M)
+    fun x => ⟨_, ⟨f x, rfl⟩, (h_leftQuotient x).symm⟩
 
 /-- Brzozowski's rule for a product. -/
 theorem Language.leftQuotient_mul {α : Type*} (L M : Language α) (x : List α) :
@@ -85,8 +91,8 @@ theorem Language.IsRegular.mul {α : Type*} {L M : Language α} (hL : L.IsRegula
   have h_finite := Set.Finite.image2 (fun N (s : Set (Language α)) => N * M + sSup s) hL.finite_range_leftQuotient
     hM.finite_range_leftQuotient.finite_subsets
   show (L * M).IsRegular
-  exact .of_finite_range_leftQuotient (h_finite.subset (Set.range_subset_iff.2 fun x => ⟨_, ⟨x, rfl⟩,
-    {N | ∃ u ∈ L, ∃ v, u ++ v = x ∧ M.leftQuotient v = N}, fun _ ⟨_, _, v, _, h⟩ => ⟨v, h⟩, (Language.leftQuotient_mul L M x).symm⟩))
+  exact Language.IsRegular.of_forall_leftQuotient_mem h_finite fun x => ⟨_, ⟨x, rfl⟩,
+    {N | ∃ u ∈ L, ∃ v, u ++ v = x ∧ M.leftQuotient v = N}, fun _ ⟨_, _, v, _, h⟩ => ⟨v, h⟩, (Language.leftQuotient_mul L M x).symm⟩
 
 open scoped Computability in
 /-- Brzozowski's rule for the star, for a word that is not empty. -/
@@ -142,7 +148,7 @@ theorem Language.IsRegular.kstar {α : Type*} {L : Language α} (hL : L.IsRegula
     (eq_or_ne x []).elim (fun h => .inl (h ▸ rfl)) fun h => .inr ⟨{N | ∃ u ∈ L∗, ∃ v, u ++ v = x ∧ L.leftQuotient v = N}, fun _ ⟨_, _, v, _, h⟩ => ⟨v, h⟩,
       (Language.leftQuotient_kstar L h).symm⟩
   show L∗.IsRegular
-  exact .of_finite_range_leftQuotient (h_finite.subset (Set.range_subset_iff.2 h_mem))
+  exact Language.IsRegular.of_forall_leftQuotient_mem h_finite h_mem
 
 /-- (CSLib: `IsRegular.regex`) -/
 theorem RegularExpression.isRegular_matches' {α : Type*} (r : RegularExpression α) : r.matches'.IsRegular := by
@@ -164,8 +170,8 @@ theorem Language.IsRegular.of_monoidHom {α M : Type*} [Monoid M] [Finite M] (f 
       Language.leftQuotient {x | f (.ofList x) ∈ s} x = {y | f (.ofList x) * f (.ofList y) ∈ s} :=
     Set.ext fun y => iff_of_eq (congrArg (· ∈ s) (map_mul f (.ofList x) (.ofList y)))
   show Language.IsRegular {x | f (.ofList x) ∈ s}
-  exact .of_finite_range_leftQuotient ((Set.finite_range fun m => ({y | m * f (.ofList y) ∈ s} : Language α)).subset
-    (Set.range_subset_iff.2 fun x => ⟨f (.ofList x), (h_leftQuotient x).symm⟩))
+  exact Language.IsRegular.of_forall_leftQuotient_mem (Set.finite_range fun m => ({y | m * f (.ofList y) ∈ s} : Language α))
+    fun x => ⟨f (.ofList x), (h_leftQuotient x).symm⟩
 
 /-- A language is regular when a homomorphism to a finite monoid recognizes it. (CSLib: `IsRegular.iff_finite_monoid`) -/
 theorem Language.isRegular_iff_exists_monoidHom {α : Type*} {L : Language α} : L.IsRegular ↔

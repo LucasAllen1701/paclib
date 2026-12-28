@@ -19,6 +19,11 @@ The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apach
 
 namespace Paclib
 
+/-- A function has a finite range if all its values are in one finite set. -/
+theorem Set.Finite.range_of_forall_mem {α : Type*} {ι : Sort*} {s : Set α} (hs : Set.Finite s) {f : ι → α} (h : ∀ i, f i ∈ s) :
+    (Set.range f).Finite :=
+  hs.subset (Set.range_subset_iff.2 h)
+
 /-- (Tau Ceti: `Function.Injective.of_range_eq`) -/
 theorem Function.Injective.of_range_eq {ι β : Type*} [Finite ι] {f g : ι → β}
     (hf : Function.Injective f) (h : Set.range f = Set.range g) : Function.Injective g := by
