@@ -36,29 +36,42 @@ open _root_.Nat in
 /-- The pairs in a union of two sets: those inside each, and those across.
 (Tau Ceti: `Nat.add_choose_two`) -/
 theorem Nat.add_choose_two (m n : ℕ) : (m + n).choose 2 = m.choose 2 + n.choose 2 + m * n := by
+  have h_zero : (m + 0).choose 2 = m.choose 2 + (0 : ℕ).choose 2 + m * 0 := by
+    simp
+  have h_choose_add_add_one_two (n : ℕ) : (m + (n + 1)).choose 2 = (m + n).choose 1 + (m + n).choose 2 := by
+    rw [← add_assoc]
+    exact choose_succ_succ (m + n) 1
+  have h_choose_add_one_two (n : ℕ) : (n + 1).choose 2 = n.choose 1 + n.choose 2 := choose_succ_succ n 1
+  have h_succ :
+      ∀ (n : ℕ), (m + n).choose 2 = m.choose 2 + n.choose 2 + m * n →
+        (m + (n + 1)).choose 2 = m.choose 2 + (n + 1).choose 2 + m * (n + 1) := by
+    intro n ih
+    rw [h_choose_add_add_one_two n, h_choose_add_one_two n, ih, choose_one_right, choose_one_right]
+    ring
+  show (m + n).choose 2 = m.choose 2 + n.choose 2 + m * n
   induction n with
-  | zero => simp
-  | succ n ih =>
-      have h1 : (m + (n + 1)).choose 2 = (m + n).choose 1 + (m + n).choose 2 := by
-        rw [← add_assoc]
-        exact choose_succ_succ (m + n) 1
-      have h2 : (n + 1).choose 2 = n.choose 1 + n.choose 2 := choose_succ_succ n 1
-      rw [h1, h2, ih, choose_one_right, choose_one_right]
-      ring
+  | zero => exact h_zero
+  | succ n ih => exact h_succ n ih
 
 open _root_.Nat _root_.Finset in
 /-- The parity of `m.choose 2` is that of `m / 2`.
 (Tau Ceti: `Nat.even_choose_two_iff`) -/
 theorem Nat.even_choose_two_iff (m : ℕ) : Even (m.choose 2) ↔ Even (m / 2) := by
-  induction m using twoStepInduction with
-  | zero => decide
-  | one => decide
-  | more m ih _ =>
-    have h : (m + 2).choose 2 = m.choose 2 + 2 * m + 1 := by
-      rw [add_choose_two, choose_self]
-      ring
-    rw [h, show (m + 2) / 2 = m / 2 + 1 by omega]
+  have h_zero : Even ((0 : ℕ).choose 2) ↔ Even (0 / 2) := by
+    decide
+  have h_one : Even ((1 : ℕ).choose 2) ↔ Even (1 / 2) := by
+    decide
+  have h_choose_add_two_two (m : ℕ) : (m + 2).choose 2 = m.choose 2 + 2 * m + 1 := by
+    rw [add_choose_two, choose_self]
+    ring
+  have h_add_two (m : ℕ) (ih : Even (m.choose 2) ↔ Even (m / 2)) : Even ((m + 2).choose 2) ↔ Even ((m + 2) / 2) := by
+    rw [h_choose_add_two_two m, show (m + 2) / 2 = m / 2 + 1 by omega]
     simp [even_add_one, parity_simps, ih]
+  show Even (m.choose 2) ↔ Even (m / 2)
+  induction m using twoStepInduction with
+  | zero => exact h_zero
+  | one => exact h_one
+  | more m ih _ => exact h_add_two m ih
 
 open _root_.Nat _root_.Finset in
 /-- The sign of the reversal of `m` elements.

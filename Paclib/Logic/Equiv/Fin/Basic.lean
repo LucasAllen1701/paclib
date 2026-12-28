@@ -23,20 +23,26 @@ open _root_.Fin in
 (Tau Ceti: `Fin.swap_castSucc_succ_succAbove`) -/
 theorem Fin.swap_castSucc_succ_succAbove {n : ℕ} (k i : Fin n) :
     Equiv.swap k.castSucc k.succ (k.castSucc.succAbove i) = k.succ.succAbove i := by
-  have val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
-      (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
-    fun p i => apply_ite Fin.val _ _ _
-  rcases eq_or_ne i k with rfl | hik
-  · simp
-  have h : k.castSucc.succAbove i = k.succ.succAbove i := by
-    ext
-    simp only [val_succAbove, val_castSucc, val_succ]
-    rw [Ne, Fin.ext_iff] at hik
+  have h_val_succAbove (p : Fin (n + 1)) : (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
+    apply_ite Fin.val _ _ _
+  have h_self : Equiv.swap i.castSucc i.succ (i.castSucc.succAbove i) = i.succ.succAbove i := by
+    simp
+  have h_val_ne (hik : i ≠ k) : (i : ℕ) ≠ k := val_ne_of_ne hik
+  have h_ite_eq (hik : (i : ℕ) ≠ k) : (if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1) = if (i : ℕ) < (k : ℕ) + 1 then (i : ℕ) else (i : ℕ) + 1 := by
     split_ifs <;> omega
-  rw [h, Equiv.swap_apply_of_ne_of_ne]
-  · rw [← succAbove_succ_self]
-    exact fun h' => hik (succAbove_right_injective h')
-  · rw [← h, ← succAbove_castSucc_self]
-    exact fun h' => hik (succAbove_right_injective h')
+  have h_succAbove_castSucc (hik : i ≠ k) : k.castSucc.succAbove i = k.succ.succAbove i := by
+    ext
+    simp only [h_val_succAbove, val_castSucc, val_succ]
+    exact h_ite_eq (h_val_ne hik)
+  have h_ne_castSucc (hik : i ≠ k) : k.succ.succAbove i ≠ k.castSucc := by
+    rw [← succAbove_succ_self]
+    exact fun h => hik (succAbove_right_injective h)
+  have h_ne_succ (hik : i ≠ k) : k.succ.succAbove i ≠ k.succ := succAbove_ne _ _
+  have h_of_ne (hik : i ≠ k) : Equiv.swap k.castSucc k.succ (k.castSucc.succAbove i) = k.succ.succAbove i := by
+    rw [h_succAbove_castSucc hik, Equiv.swap_apply_of_ne_of_ne (h_ne_castSucc hik) (h_ne_succ hik)]
+  show Equiv.swap k.castSucc k.succ (k.castSucc.succAbove i) = k.succ.succAbove i
+  rcases eq_or_ne i k with rfl | hik
+  · exact h_self
+  · exact h_of_ne hik
 
 end Paclib

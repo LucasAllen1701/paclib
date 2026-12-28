@@ -25,28 +25,28 @@ open _root_.Nat _root_.Finset in
 theorem Nat.sum_range_descFactorial_mul_choose_mul_choose {m r : ℕ} (hmr : m ≤ r) (A B : ℕ) :
     ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) =
       A.descFactorial m * (A + B - m).choose (r - m) := by
-  have hsub : Ico m (r + 1) ⊆ range (r + 1) := fun i hi => mem_range.2 (mem_Ico.1 hi).2
-  have hvanish : ∀ i ∈ range (r + 1), i ∉ Ico m (r + 1) →
-      i.descFactorial m * (A.choose i * B.choose (r - i)) = 0 := by
-    intro i hi hni
-    simp only [mem_range] at hi
-    simp only [mem_Ico, not_and, not_lt] at hni
-    simp [descFactorial_eq_zero_iff_lt.2 (by omega : i < m)]
-  have key : ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) =
-      A.descFactorial m * (A - m + B).choose (r - m) := by
-    have hrange : r + 1 - m = r - m + 1 := by omega
-    rw [← sum_subset hsub hvanish, sum_Ico_eq_sum_range,
-      hrange, add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => (A - m).choose i * B.choose j) (r - m), mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    have hri : r - (m + i) = r - m - i := by omega
-    rw [hri, ← mul_assoc, descFactorial_mul_choose (le_add_right m i) A,
-      Nat.add_sub_cancel_left, mul_assoc]
+  have h_subset : Ico m (r + 1) ⊆ range (r + 1) := fun i hi => mem_range.2 (mem_Ico.1 hi).2
+  have h_lt (i : ℕ) (hi : i ∈ range (r + 1)) (hi' : i ∉ Ico m (r + 1)) : i < m :=
+    lt_of_not_ge fun h => hi' (mem_Ico.2 ⟨h, mem_range.1 hi⟩)
+  have h_eq_zero (i : ℕ) (hi : i ∈ range (r + 1)) (hi' : i ∉ Ico m (r + 1)) : i.descFactorial m * (A.choose i * B.choose (r - i)) = 0 := by
+    rw [descFactorial_eq_zero_iff_lt.2 (h_lt i hi hi'), zero_mul]
+  have h_term (i : ℕ) : (m + i).descFactorial m * (A.choose (m + i) * B.choose (r - (m + i))) =
+      A.descFactorial m * ((A - m).choose i * B.choose (r - m - i)) := by
+    rw [← Nat.sub_sub, ← mul_assoc, descFactorial_mul_choose (le_add_right m i) A, Nat.add_sub_cancel_left, mul_assoc]
+  have h_sum : ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) = A.descFactorial m * (A - m + B).choose (r - m) := by
+    rw [← sum_subset h_subset h_eq_zero, sum_Ico_eq_sum_range, Nat.sub_add_comm hmr, add_choose_eq,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => (A - m).choose i * B.choose j) (r - m), mul_sum]
+    exact sum_congr rfl fun i _ => h_term i
+  have h_of_le (hmA : m ≤ A) :
+      ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) = A.descFactorial m * (A + B - m).choose (r - m) := by
+    rw [h_sum, Nat.sub_add_comm hmA]
+  have h_of_lt (hmA : A < m) :
+      ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) = A.descFactorial m * (A + B - m).choose (r - m) := by
+    rw [h_sum, descFactorial_eq_zero_iff_lt.2 hmA, zero_mul, zero_mul]
+  show ∑ i ∈ range (r + 1), i.descFactorial m * (A.choose i * B.choose (r - i)) = A.descFactorial m * (A + B - m).choose (r - m)
   rcases le_or_gt m A with hmA | hmA
-  · have hsub_add : A + B - m = A - m + B := by omega
-    rwa [hsub_add]
-  · rw [descFactorial_eq_zero_iff_lt.2 hmA] at key ⊢
-    simpa using key
+  · exact h_of_le hmA
+  · exact h_of_lt hmA
 
 open _root_.Nat in
 /-- The middle binomial coefficients are supermultiplicative.
@@ -66,10 +66,16 @@ open _root_.Nat in
 theorem Nat.prod_choose_middle_le_choose_sum_middle {ι : Type*} (s : Finset ι) (d : ι → ℕ) :
     ∏ i ∈ s, (d i).choose (d i / 2) ≤ (∑ i ∈ s, d i).choose ((∑ i ∈ s, d i) / 2) := by
   classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
+  have h_empty : ∏ i ∈ (∅ : Finset ι), (d i).choose (d i / 2) ≤ (∑ i ∈ ∅, d i).choose ((∑ i ∈ ∅, d i) / 2) := by
+    simp
+  have h_insert (i : ι) (s : Finset ι) (hi : i ∉ s)
+      (ih : ∏ i ∈ s, (d i).choose (d i / 2) ≤ (∑ i ∈ s, d i).choose ((∑ i ∈ s, d i) / 2)) :
+      ∏ i ∈ insert i s, (d i).choose (d i / 2) ≤ (∑ i ∈ insert i s, d i).choose ((∑ i ∈ insert i s, d i) / 2) := by
     simp only [Finset.prod_insert hi, Finset.sum_insert hi]
     exact (mul_le_mul_left _ ih).trans (choose_middle_mul_choose_middle_le _ _)
+  show ∏ i ∈ s, (d i).choose (d i / 2) ≤ (∑ i ∈ s, d i).choose ((∑ i ∈ s, d i) / 2)
+  induction s using Finset.induction_on with
+  | empty => exact h_empty
+  | @insert i s hi ih => exact h_insert i s hi ih
 
 end Paclib

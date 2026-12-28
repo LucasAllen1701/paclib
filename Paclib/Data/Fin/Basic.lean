@@ -38,7 +38,8 @@ open _root_.Fin in
 (Tau Ceti: `Fin.eq_castSucc_last_or_eq_last`) -/
 theorem Fin.eq_castSucc_last_or_eq_last {n : ℕ} {i : Fin (n + 2)} (hi : n ≤ i.val) :
     i = castSucc (last n) ∨ i = last (n + 1) := by
-  have := i.isLt
+  have h_lt_add_two := i.isLt
+  show i = castSucc (last n) ∨ i = last (n + 1)
   simp only [Fin.ext_iff, val_castSucc, val_last]
   omega
 
@@ -47,13 +48,15 @@ open _root_.Fin in
 (Tau Ceti: `Fin.exists_succ_succ_eq`) -/
 theorem Fin.exists_succ_succ_eq {n : ℕ} {j : Fin (n + 2)} :
     (∃ k : Fin n, k.succ.succ = j) ↔ 1 < j := by
-  refine ⟨by rintro ⟨k, rfl⟩; simp [lt_def], fun hj => ?_⟩
-  cases j using cases with
-  | zero => exact absurd hj (by simp)
-  | succ j =>
+  have h_exists_of_one_lt_succ (j : Fin (n + 1)) (hj : 1 < j.succ) : ∃ (k : Fin n), k.succ.succ = j.succ := by
     cases j using cases with
     | zero => exact absurd hj (by simp)
     | succ k => exact ⟨k, rfl⟩
+  show (∃ k : Fin n, k.succ.succ = j) ↔ 1 < j
+  refine ⟨by rintro ⟨k, rfl⟩; simp [lt_def], fun hj => ?_⟩
+  cases j using cases with
+  | zero => exact absurd hj (by simp)
+  | succ j => exact h_exists_of_one_lt_succ j hj
 
 open _root_.Fin in
 open _root_.Fin.NatCast in
@@ -72,21 +75,30 @@ theorem Fin.val_one_of_two_le {m : ℕ} [NeZero m] (hm : 2 ≤ m) : ((1 : Fin m)
 (Tau Ceti: `apply_eq_apply_zero_of_add_one`) -/
 theorem Fin.apply_eq_apply_zero_of_add_one {β : Type*} {n : ℕ} {f : Fin (n + 1) → β}
     (h : ∀ i, f (i + 1) = f i) (i : Fin (n + 1)) : f i = f 0 := by
+  have h_succ (i : Fin n) (ih : f i.castSucc = f 0) : f i.succ = f 0 := by
+    rw [← Fin.coeSucc_eq_succ, h, ih]
+  show f i = f 0
   induction i using Fin.induction with
   | zero => rfl
-  | succ i ih => rw [← Fin.coeSucc_eq_succ, h, ih]
+  | succ i ih => exact h_succ i ih
 
 /-- If each step `φ k` takes `w k.castSucc` to `w k.succ`, then all steps together take `w 0` to the last value.
 (Tau Ceti: `Fin.foldl_comp_apply_of_succ_eq`) -/
 theorem Fin.foldl_comp_apply_of_succ_eq {α : Sort*} {l : ℕ} (φ : Fin l → α → α) (w : Fin (l + 1) → α)
     (hw : ∀ k, w k.succ = φ k (w k.castSucc)) :
     Fin.foldl l (fun g k => φ k ∘ g) id (w 0) = w (Fin.last l) := by
-  induction l with
-  | zero => rfl
-  | succ l ih =>
+  have h_succ (l : ℕ)
+      (ih : ∀ (φ : Fin l → α → α) (w : Fin (l + 1) → α), (∀ (k : Fin l), w k.succ = φ k (w k.castSucc)) →
+        Fin.foldl l (fun g k => φ k ∘ g) id (w 0) = w (Fin.last l)) (φ : Fin (l + 1) → α → α) (w : Fin (l + 1 + 1) → α)
+      (hw : ∀ (k : Fin (l + 1)), w k.succ = φ k (w k.castSucc)) :
+      Fin.foldl (l + 1) (fun g k => φ k ∘ g) id (w 0) = w (Fin.last (l + 1)) := by
     rw [Fin.foldl_succ_last, Function.comp_apply, ← Fin.castSucc_zero,
       ih (fun k => φ k.castSucc) (fun k => w k.castSucc)
         (fun k => by simpa only [Fin.succ_castSucc] using hw k.castSucc),
       ← hw, Fin.succ_last]
+  show Fin.foldl l (fun g k => φ k ∘ g) id (w 0) = w (Fin.last l)
+  induction l with
+  | zero => rfl
+  | succ l ih => exact h_succ l ih φ w hw
 
 end Paclib

@@ -98,11 +98,16 @@ theorem Nat.mul_pow_mono {a b c d x : ℕ} (hab : a ≤ b) (hcd : c ≤ d) (hx :
 (Tau Ceti: `Nat.exists_dvd_between_of_pos`) -/
 theorem Nat.exists_dvd_between_of_pos {q : ℕ} (hq : 0 < q) (M : ℕ) :
     ∃ m, q ∣ m ∧ M ≤ m ∧ m < M + q := by
+  have h_mod_lt : (M + q - 1) % q < q := Nat.mod_lt (M + q - 1) hq
+  have h_mod_add_div : (M + q - 1) % q + q * ((M + q - 1) / q) = M + q - 1 := Nat.mod_add_div (M + q - 1) q
+  have h_le : M ≤ q * ((M + q - 1) / q) := by
+    omega
+  have h_mul_div_le : q * ((M + q - 1) / q) ≤ M + q - 1 := Nat.mul_div_le (M + q - 1) q
+  have h_lt : q * ((M + q - 1) / q) < M + q := by
+    omega
+  show ∃ m, q ∣ m ∧ M ≤ m ∧ m < M + q
   refine ⟨q * ((M + q - 1) / q), ⟨_, rfl⟩, ?_, ?_⟩
-  · have hrem := Nat.mod_lt (M + q - 1) hq
-    have hdiv := Nat.mod_add_div (M + q - 1) q
-    omega
-  · have := Nat.mul_div_le (M + q - 1) q
-    omega
+  · exact h_le
+  · exact h_lt
 
 end Paclib

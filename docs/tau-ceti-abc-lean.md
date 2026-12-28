@@ -1,9 +1,10 @@
-# Tau Ceti and abc-lean: first batch
+# Tau Ceti and abc-lean
 
 Rows 4 and 5 of [corpora.md](corpora.md) §1 are [Tau Ceti](https://github.com/TauCetiProject/TauCeti) (tag `v4.36.0`, commit `d91980b`) and
 [abc-lean](https://github.com/lsernau/abc-lean) (commit `6b1a33c`). Both are under the Apache 2.0 licence and on paclib's versions of Lean and
-Mathlib. This page says what paclib took from them on 2026-12-28, how it was chosen, and what is left. It covers basic lemmas only. No
-definition was taken, and the main results are not touched.
+Mathlib. This page says what paclib took from them, how it was chosen, and what is left. It covers basic lemmas only. No
+definition was taken, and the main results are not touched. There are two batches so far, both of 2026-12-28: sections 2 and 3 are about the
+first, whose numbers are in this table, and section 4 is about the second.
 
 | | Tau Ceti | abc-lean |
 |---|---|---|
@@ -95,12 +96,67 @@ Most of the candidates that were read and not compared say something about one s
 **Left for later**, because each rests on a longer development or needs a decision:
 
 * Tau Ceti: the descriptive set theory in `SetTheory/Descriptive` (266 lemmas and its own definitions), and the folders of `Data` that were not
-  read yet: `Fin`, `Nat`, `ZMod`, `Finsupp`, `List`, `Int`, `Matrix`, `EReal`, `ENNReal`, `Rat` and smaller ones. Together with `Algebra`, `GroupTheory`, `Topology`
-  and the rest of the folders that are built already, about 1,070 candidates are waiting.
+  read yet. `Fin`, `Nat` and `Finsupp` are the second batch (§4). `ZMod`, `List`, `Int`, `Matrix`, `EReal`, `ENNReal`, `Rat` and smaller ones are left.
+  Together with `Algebra`, `GroupTheory`, `Topology` and the rest of the folders that are built already, about 710 candidates are waiting.
 * abc-lean: lemmas that rest on its own definitions, among them `Matrix.minpoly_map`, `MvPolynomial.totalDegree_aeval_le_mul`,
   `totalDegree_det_le` and `IsHomogeneous.aeval_smul_eq_pow_mul`. The folder `src/Definitions` has not been read for paclib.
 
-## 4. What is next in these two
+## 4. Second batch: Tau Ceti's `Fin`, `Nat` and `Finsupp`
 
-* Tau Ceti's other basic folders, in the same way. `Data/Fin`, `Data/Nat` and `Data/Finsupp` are the largest that the rest of the library uses.
+This batch covers the folders `Data/Fin`, `Data/Nat` and `Data/Finsupp` of Tau Ceti, at the same commit and chosen in the same way.
+
+| | `Fin` | `Nat` | `Finsupp` | Together |
+|---|---|---|---|---|
+| Candidates read | 156 | 121 | 82 | 359 |
+| Compared with Mathlib and paclib | | | | 220 |
+| **In paclib** | | | | **198**, the additive form of 6 of them, and one helper lemma |
+
+The helper is `Finset.eq_zero_of_notMem_of_mem_piAntidiag`, from Tau Ceti's `Algebra/Order/Antidiag/Pi`. The lemmas are in 51 files, 36 of them
+new, each at the path of the Mathlib module that the lemma belongs to. That is why some of them are under `Algebra`, `Order` or `GroupTheory`.
+
+**General form.** Tau Ceti states nearly all of these generally. We changed four and dropped variables that some others did not use:
+
+| Lemma | There | Here |
+|---|---|---|
+| `Fin.prod_univ_three_rotate` | a sum over `Fin 3` | a product in a commutative monoid, with the sum as its additive form |
+| `StrictMono.exists_strictMono_nat_extension` | two versions | only the stronger one |
+| `Fin.Iic_union_Ici_union_iUnion_Icc_castSucc_succ` | the whole line on the left | the whole line on the right, as in Mathlib's lemmas of this kind |
+| `Monotone.notMem_Ioo_castSucc_succ` | in the namespace `Fin`, the function is explicit | in the namespace of its hypothesis, the function is implicit |
+
+**Names.** The naming tool was overruled for 133 of the 198: 77 of its names say too little, 47 go against a habit of Mathlib or have a shorter
+form, 6 would break the match with a partner lemma, and 3 read as a different or a false statement. The pull request lists them.
+
+**Proofs.** They are adapted from the originals, are in H-form and use only Lean's three standard axioms.
+
+| H-form | Proofs |
+|---|---|
+| Not in H-form after they were adapted | 115 |
+| Finished by the tool | 103 |
+| Of these, left as the tool wrote them | 38 |
+| Of these, steps got better names by hand | 37 |
+| Of these, rewritten by hand to be shorter or easier to read | 28 |
+| Written by hand | 12 |
+
+The tool failed on the 12 for these reasons: a name was unknown after a case split or an `obtain` (4), a tactic rewrites a hypothesis and the
+tool did not take it apart (3), `generalize` made a statement that is not type correct (2), a rewrite did not work outside its place (1), an induction
+hypothesis became too general (1), or a bullet kept several tactics (1). Many of the 28 had a chain of steps that each rewrite one hypothesis, where one direct step is enough.
+
+**Not in paclib.**
+
+* `exact?` proves these from Mathlib: `Fin.val_succAbove`, `Tuple.range_comp_sort`, `Fin.finRotate_symm_zero`, `Fin.last_ne_zero` and
+  `Fin.init_contractNth_castSucc`.
+* These are cases of one or two Mathlib lemmas, or `decide` proves them: `Fin.partialProd_last_eq_mul_tail`, `Fin.partialProd_last_eq_init_mul`,
+  `Fin.coe_finRotate_of_add_one_lt`, `Fin.castSucc_last_add_one`, `TauCeti.nonempty_sigmaFinEquiv`, `TauCeti.eq_add_one_or_eq_add_two_fin_three` and
+  `Finsupp.prod_pow_sumElim`.
+* These serve one special purpose: `TauCeti.exists_foldl_eq_of_parent`, `Nat.sum_Icc_choose_mul_pow_le`,
+  `Nat.six_pow_mul_factorial_le_factorial_two_mul_add_one` and `Nat.factorial_succ_sq_le_four_pow_mul_factorial_two_mul`.
+* paclib has these already: `Fin.update_append_castAdd`, `Fin.update_append_natAdd`, and `TauCeti.sub_one_ne_self`, which is
+  `Fin.sub_one_ne_left` here.
+* These three rest on Tau Ceti's theorem of alternatives and wait for it: `MonomialOrder.exists_pos_weight_lt` and the two lemmas after it.
+
+The other 139 of the 359 were left out at the first reading. TIMEOUTS
+
+## 5. What is next in these two
+
+* Tau Ceti's other basic folders, in the same way: `ZMod`, `List`, `Int`, `Matrix`, `ENNReal` and smaller ones in `Data`, then `Algebra`.
 * The definitions of both. SPEC §9.1 leaves open where such definitions would go.

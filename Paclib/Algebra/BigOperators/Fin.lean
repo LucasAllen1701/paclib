@@ -55,6 +55,7 @@ theorem Fin.prod_contractNth_castSucc {M : Type*} [CommMonoid M] {n : ℕ} (j : 
     (g : Fin (n + 2) → M) : ∏ k, contractNth j.castSucc (· * ·) g k = ∏ k, g k := by
   have hlast : j.castSucc.succ.succAbove (last (n + 1)) = last (n + 2) :=
     succAbove_of_le_castSucc _ _ (by simp [le_def]; omega)
+  show ∏ k, contractNth j.castSucc (· * ·) g k = ∏ k, g k
   rw [← partialProd_last, ← partialProd_last, partialProd_contractNth, Function.comp_apply,
     hlast]
 
@@ -77,6 +78,7 @@ theorem Fin.prod_univ_eq_prod_castLE_mul {M : Type*} [CommMonoid M] {n : ℕ} (i
     ∏ j, f j = (∏ j : Fin i, f (castLE i.is_lt.le j)) * f i := by
   have hIio : Finset.univ.map (castLEEmb i.is_lt.le) = Finset.Iio i := by
     simp [← Finset.coe_inj, Set.Iio_def]
+  show ∏ j, f j = (∏ j : Fin i, f (castLE i.is_lt.le j)) * f i
   rw [← Finset.prod_subset (Finset.subset_univ (Finset.Iic i))
       fun j _ hj => hf j (by simpa using hj),
     ← Finset.insert_Iio, Finset.prod_insert Finset.notMem_Iio_self, mul_comm, ← hIio,
@@ -89,37 +91,37 @@ theorem finSigmaFinEquiv_lt_finSigmaFinEquiv_iff {k : ℕ} {d : Fin k → ℕ}
     {x y : (i : Fin k) × Fin (d i)} :
     finSigmaFinEquiv x < finSigmaFinEquiv y ↔ x.1 < y.1 ∨ x.1 = y.1 ∧ (x.2 : ℕ) < y.2 := by
   set s : Fin k → ℕ := fun i => ∑ j : Fin i, d (Fin.castLE i.2.le j) with hs
-  have hoff (i j : Fin k) (h : i < j) : s i + d i ≤ s j := by
-    set F : ℕ → ℕ := fun l => if h : l < k then d ⟨l, h⟩ else 0
-    have hF (i : Fin k) : s i = ∑ l ∈ Finset.range i, F l := by
-      rw [hs, ← Fin.sum_univ_eq_sum_range]
-      refine Fintype.sum_congr _ _ fun l => ?_
-      simp [F, l.2.trans i.2, Fin.castLE]
-    have hFi : F i = d i := by simp [F]
-    rw [hF, hF, ← hFi, ← Finset.sum_range_succ, ← Finset.sum_range_add_sum_Ico F (Fin.lt_def.1 h)]
-    exact Nat.le_add_right _ _
-  have hval (x : (i : Fin k) × Fin (d i)) : (finSigmaFinEquiv x : ℕ) = s x.1 + x.2 :=
-    finSigmaFinEquiv_apply x
-  rw [Fin.lt_def, hval, hval]
-  rcases x with ⟨i, a⟩
-  rcases y with ⟨j, c⟩
-  dsimp only
-  rcases lt_trichotomy i j with h | rfl | h
-  · have := hoff i j h
-    simp only [h, true_or, iff_true]
-    omega
-  · simp
-  · have := hoff j i h
-    simp only [h.not_gt, h.ne', false_and, or_self, iff_false, not_lt]
-    omega
+  have h_val (x : (i : Fin k) × Fin (d i)) : (finSigmaFinEquiv x : ℕ) = s x.1 + x.2 := finSigmaFinEquiv_apply x
+  have h_sum_range (i : Fin k) : s i = ∑ l ∈ Finset.range i, if h : l < k then d ⟨l, h⟩ else 0 := by
+    rw [hs, ← Fin.sum_univ_eq_sum_range (fun l => if h : l < k then d ⟨l, h⟩ else 0)]
+    exact Fintype.sum_congr _ _ fun l => by rw [dite_eq_left (l.2.trans i.2)]; rfl
+  have h_add_eq_sum_range (i : Fin k) : s i + d i = ∑ l ∈ Finset.range (i + 1), if h : l < k then d ⟨l, h⟩ else 0 := by
+    rw [Finset.sum_range_succ, ← h_sum_range, dite_eq_left i.2]
+  have h_add_le {i j : Fin k} (h : i < j) : s i + d i ≤ s j := by
+    rw [h_add_eq_sum_range, h_sum_range]
+    exact Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 h)
+  have h_of_lt (i j : Fin k) (a c : ℕ) (ha : a < d i) (h : i < j) : s i + a < s j + c ↔ i < j ∨ i = j ∧ a < c :=
+    iff_of_true ((Nat.add_lt_add_left ha _).trans_le ((h_add_le h).trans (Nat.le_add_right _ _))) (Or.inl h)
+  have h_of_eq (i j : Fin k) (a c : ℕ) (h : i = j) : s i + a < s j + c ↔ i < j ∨ i = j ∧ a < c := by
+    simp [h]
+  have h_of_gt (i j : Fin k) (a c : ℕ) (hc : c < d j) (h : j < i) : s i + a < s j + c ↔ i < j ∨ i = j ∧ a < c :=
+    iff_of_false (((Nat.add_lt_add_left hc _).trans_le ((h_add_le h).trans (Nat.le_add_right _ _))).not_gt)
+      (by simp [h.not_gt, h.ne'])
+  show finSigmaFinEquiv x < finSigmaFinEquiv y ↔ x.1 < y.1 ∨ x.1 = y.1 ∧ (x.2 : ℕ) < y.2
+  rw [Fin.lt_def, h_val, h_val]
+  rcases lt_trichotomy x.1 y.1 with h | h | h
+  · exact h_of_lt x.1 y.1 x.2 y.2 x.2.2 h
+  · exact h_of_eq x.1 y.1 x.2 y.2 h
+  · exact h_of_gt x.1 y.1 x.2 y.2 y.2.2 h
 
 /-- A product over `Fin 3`, starting from any index.
 (Tau Ceti: `sum_fin_three_rotate`) -/
 @[to_additive /-- A sum over `Fin 3`, starting from any index. -/]
 theorem Fin.prod_univ_three_rotate {M : Type*} [CommMonoid M] (f : Fin 3 → M) (j : Fin 3) :
     ∏ m, f m = f j * f (j + 1) * f (j + 2) := by
-  have h : ∏ m : Fin 3, f (j + m) = ∏ m : Fin 3, f m :=
+  have h_prod_univ_add : ∏ m : Fin 3, f (j + m) = ∏ m : Fin 3, f m :=
     Fintype.prod_equiv (Equiv.addLeft j) _ _ fun _ => rfl
-  rw [← h, Fin.prod_univ_three, add_zero]
+  show ∏ m, f m = f j * f (j + 1) * f (j + 2)
+  rw [← h_prod_univ_add, Fin.prod_univ_three, add_zero]
 
 end Paclib

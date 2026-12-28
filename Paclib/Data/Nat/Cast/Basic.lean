@@ -28,12 +28,14 @@ theorem Nat.cast_mod_eq_sub_mul_div {R : Type*} [NonAssocRing R] (n c : ℕ) :
 (Tau Ceti: `natCast_eq_zero_iff`) -/
 theorem Nat.cast_eq_zero_iff_of_subsingleton_addUnits {R : Type*} [AddMonoidWithOne R] [Subsingleton (AddUnits R)]
     [NeZero (1 : R)] {n : ℕ} : (n : R) = 0 ↔ n = 0 := by
+  show (n : R) = 0 ↔ n = 0
   refine ⟨fun h => ?_, fun h => by simp [h]⟩
   obtain _ | n := n
   · rfl
-  · let u : AddUnits R :=
-      ⟨1, n, by rw [← Nat.cast_one_add, Nat.add_comm, h], by rw [← Nat.cast_succ, h]⟩
-    exact absurd (congrArg AddUnits.val (Subsingleton.elim u 0)) (NeZero.ne 1)
+  · exact absurd
+      (congrArg AddUnits.val
+      (Subsingleton.elim (⟨1, n, by rw [← Nat.cast_one_add, Nat.add_comm, h], by rw [← Nat.cast_succ, h]⟩ : AddUnits R) 0))
+      (NeZero.ne 1)
 
 /-- If `m` is zero in `R`, so is the factorial of every `k ≥ m`.
 (Tau Ceti: `Nat.cast_factorial_eq_zero_of_le`) -/

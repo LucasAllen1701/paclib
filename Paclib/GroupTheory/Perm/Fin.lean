@@ -35,25 +35,17 @@ theorem Fin.finRotate_ne {n : ℕ} (hn : 1 < n) (j : Fin n) : finRotate n j ≠ 
 (Tau Ceti: `Equiv.Perm.eq_one_or_swap_fin_two`) -/
 theorem Equiv.Perm.eq_one_or_eq_swap (e : Equiv.Perm (Fin 2)) :
     e = 1 ∨ e = Equiv.swap 0 1 := by
+  have h_map_one (h0 : e 0 = 0) : e 1 = 1 :=
+    Fin.eq_one_of_ne_zero _ fun h1 => Fin.zero_ne_one (e.injective (h1.trans h0.symm)).symm
+  have h_map_zero (h0 : e 0 ≠ 0) : e 0 = 1 := Fin.eq_one_of_ne_zero _ h0
+  have h_map_one_of_ne (h0 : e 0 ≠ 0) : e 1 = 0 :=
+    not_not.1 fun h1 => Fin.zero_ne_one (e.injective ((h_map_zero h0).trans (Fin.eq_one_of_ne_zero _ h1).symm))
+  have h_eq_one (h0 : e 0 = 0) : e = 1 := Equiv.ext (Fin.forall_fin_two.2 ⟨h0, h_map_one h0⟩)
+  have h_eq_swap (h0 : e 0 ≠ 0) : e = Equiv.swap 0 1 :=
+    Equiv.ext (Fin.forall_fin_two.2 ⟨by simpa using h_map_zero h0, by simpa using h_map_one_of_ne h0⟩)
+  show e = 1 ∨ e = Equiv.swap 0 1
   by_cases h0 : e 0 = 0
-  · left
-    apply Equiv.ext
-    intro i
-    fin_cases i
-    · exact h0
-    · apply Fin.eq_one_of_ne_zero
-      intro h1
-      exact Fin.zero_ne_one (e.injective (h1.trans h0.symm)).symm
-  · right
-    have h0' : e 0 = 1 := Fin.eq_one_of_ne_zero _ h0
-    apply Equiv.ext
-    intro i
-    fin_cases i
-    · simpa using h0'
-    · have h1 : e 1 = 0 := by
-        by_contra h
-        have h1' : e 1 = 1 := Fin.eq_one_of_ne_zero _ h
-        exact Fin.zero_ne_one (e.injective (h1'.trans h0'.symm)).symm
-      simpa using h1
+  · exact Or.inl (h_eq_one h0)
+  · exact Or.inr (h_eq_swap h0)
 
 end Paclib

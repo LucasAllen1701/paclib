@@ -22,10 +22,15 @@ open _root_.Nat in
 /-- The square of a prime divides `n !` exactly from `2 * p` on.
 (Tau Ceti: `Nat.Prime.sq_dvd_factorial_iff`) -/
 theorem Nat.Prime.sq_dvd_factorial_iff {p n : ℕ} (hp : p.Prime) : p ^ 2 ∣ n ! ↔ 2 * p ≤ n := by
-  have h2p : 2 * p ≤ p ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hp.two_le
-  rcases lt_or_ge n (p ^ 2) with hn | hn
-  · rw [hp.pow_dvd_factorial_iff (Nat.log_lt_of_lt_pow' two_ne_zero hn)]
+  have h2p : 2 * p ≤ p ^ 2 := by
+    rw [sq]
+    exact Nat.mul_le_mul_right _ hp.two_le
+  have h_of_lt_sq (hn : n < p ^ 2) : p ^ 2 ∣ n ! ↔ 2 * p ≤ n := by
+    rw [hp.pow_dvd_factorial_iff (Nat.log_lt_of_lt_pow' two_ne_zero hn)]
     simp [Nat.le_div_iff_mul_le hp.pos]
+  show p ^ 2 ∣ n ! ↔ 2 * p ≤ n
+  rcases lt_or_ge n (p ^ 2) with hn | hn
+  · exact h_of_lt_sq hn
   · exact iff_of_true (Nat.dvd_factorial (pow_pos hp.pos 2) hn) (h2p.trans hn)
 
 end Paclib

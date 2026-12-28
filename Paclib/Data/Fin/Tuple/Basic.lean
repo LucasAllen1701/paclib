@@ -75,12 +75,21 @@ theorem Fin.insertNth_insertNth {n : ℕ} {β : Sort*} (i : Fin (n + 2)) (j : Fi
     @insertNth _ (fun _ => β) i a (@insertNth _ (fun _ => β) j b x) =
       @insertNth _ (fun _ => β) (i.succAbove j) b
         (@insertNth _ (fun _ => β) (j.predAbove i) a x) := by
+  have h_apply_same : (i.insertNth a (j.insertNth b x : Fin (n + 1) → β) : Fin (n + 2) → β) ((i.succAbove j).succAbove (j.predAbove i)) =
+      ((j.predAbove i).insertNth a x : Fin (n + 1) → β) (j.predAbove i) := by
+    rw [succAbove_succAbove_predAbove, insertNth_apply_same, insertNth_apply_same]
+  have h_apply_succAbove (k : Fin n) :
+      (i.insertNth a (j.insertNth b x : Fin (n + 1) → β) : Fin (n + 2) → β) ((i.succAbove j).succAbove ((j.predAbove i).succAbove k)) =
+        ((j.predAbove i).insertNth a x : Fin (n + 1) → β) ((j.predAbove i).succAbove k) := by
+    rw [succAbove_succAbove_succAbove_predAbove, insertNth_apply_succAbove, insertNth_apply_succAbove, insertNth_apply_succAbove]
+  show @insertNth _ (fun _ => β) i a (@insertNth _ (fun _ => β) j b x) =
+      @insertNth _ (fun _ => β) (i.succAbove j) b (@insertNth _ (fun _ => β) (j.predAbove i) a x)
   rw [eq_insertNth_iff]
   refine ⟨by simp, ?_⟩
   funext k
   rcases eq_self_or_eq_succAbove (j.predAbove i) k with rfl | ⟨k, rfl⟩
-  · simp only [removeNth, succAbove_succAbove_predAbove, insertNth_apply_same]
-  · simp only [removeNth, succAbove_succAbove_succAbove_predAbove, insertNth_apply_succAbove]
+  · exact h_apply_same
+  · exact h_apply_succAbove k
 
 open _root_.Fin in
 /-- Inserting into the first of two joined tuples.
@@ -90,30 +99,34 @@ theorem Fin.insertNth_cast_castAdd_append {n m : ℕ} {β : Sort*} (i : Fin (n +
     (Fin.cast (by omega : (n + 1) + m = (n + m) + 1) (i.castAdd m)).insertNth a
         (append x y) =
       append (i.insertNth a x) y ∘ Fin.cast (by omega) := by
-  have val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
-      (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
+  have h_val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n), (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
     fun p i => apply_ite Fin.val _ _ _
+  have h_cast_succAbove_castAdd (k : Fin n) : Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
+      ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.castAdd m)) = (i.succAbove k).castAdd m := by
+    ext
+    simp only [val_cast, h_val_succAbove, val_castAdd]
+  have h_not_lt (k : Fin m) : ¬n + (k : ℕ) < i := by
+    omega
+  have h_cast_succAbove_natAdd (k : Fin m) : Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
+      ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.natAdd n)) = k.natAdd (n + 1) := by
+    ext
+    simp only [val_cast, h_val_succAbove, val_castAdd, val_natAdd, h_not_lt k, ite_false]
+    omega
+  have h_apply_castAdd (k : Fin n) : append (i.insertNth a x : Fin (n + 1) → β) y (Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
+      ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.castAdd m))) = append x y (k.castAdd m) := by
+    rw [h_cast_succAbove_castAdd, append_left, append_left, insertNth_apply_succAbove]
+  have h_apply_natAdd (k : Fin m) : append (i.insertNth a x : Fin (n + 1) → β) y (Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
+      ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.natAdd n))) = append x y (k.natAdd n) := by
+    rw [h_cast_succAbove_natAdd, append_right, append_right]
+  show (Fin.cast (by omega : (n + 1) + m = (n + m) + 1) (i.castAdd m)).insertNth a (append x y) =
+      append (i.insertNth a x) y ∘ Fin.cast (by omega)
   symm
   rw [eq_insertNth_iff]
   refine ⟨by simp, ?_⟩
   funext k
   induction k using addCases with
-  | left k =>
-      have hk : Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
-          ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.castAdd m)) =
-          (i.succAbove k).castAdd m := by
-        apply Fin.ext
-        simp only [val_cast, val_succAbove, val_castAdd]
-      simp [removeNth, Function.comp_apply, hk]
-  | right k =>
-      have hk : Fin.cast (by omega : (n + m) + 1 = (n + 1) + m)
-          ((Fin.cast (by omega) (i.castAdd m)).succAbove (k.natAdd n)) =
-          k.natAdd (n + 1) := by
-        apply Fin.ext
-        simp only [val_cast, val_succAbove, val_castAdd, val_natAdd]
-        have := i.isLt
-        split_ifs <;> omega
-      simp [removeNth, Function.comp_apply, hk]
+  | left k => exact h_apply_castAdd k
+  | right k => exact h_apply_natAdd k
 
 open _root_.Fin in
 /-- Inserting into the second of two joined tuples.
@@ -121,13 +134,20 @@ open _root_.Fin in
 theorem Fin.insertNth_natAdd_append {n m : ℕ} {β : Sort*} (i : Fin (m + 1)) (a : β)
     (x : Fin n → β) (y : Fin m → β) :
     (i.natAdd n).insertNth a (append x y) = append x (i.insertNth a y) := by
+  have h_apply_castAdd (k : Fin n) :
+      append x (i.insertNth a y : Fin (m + 1) → β) ((i.natAdd n).succAbove (k.castAdd m)) = append x y (k.castAdd m) := by
+    rw [succAbove_natAdd_castAdd, append_left, append_left]
+  have h_apply_natAdd (k : Fin m) :
+      append x (i.insertNth a y : Fin (m + 1) → β) ((i.natAdd n).succAbove (k.natAdd n)) = append x y (k.natAdd n) := by
+    rw [succAbove_natAdd_natAdd, append_right, append_right, insertNth_apply_succAbove]
+  show (i.natAdd n).insertNth a (append x y) = append x (i.insertNth a y)
   symm
   rw [eq_insertNth_iff]
   refine ⟨by simp, ?_⟩
   funext k
   induction k using addCases with
-  | left k => simp [removeNth, succAbove_natAdd_castAdd]
-  | right k => simp [removeNth, succAbove_natAdd_natAdd]
+  | left k => exact h_apply_castAdd k
+  | right k => exact h_apply_natAdd k
 
 open _root_.Fin in
 /-- After an insertion at `k.castSucc`, the entry at `k.succ` is the old entry at `k`.
@@ -149,18 +169,35 @@ open _root_.Fin in
 theorem Fin.update_insertNth_castSucc_succ {m : ℕ} {α : Sort*} (k : Fin m) (y : Fin m → α) (u v : α) :
     Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v =
       Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u := by
-  have hk : k.castSucc ≠ k.succ := castSucc_lt_succ.ne
-  ext l
-  rcases lt_trichotomy l k.castSucc with h | rfl | h
-  · rw [Function.update_of_ne (h.trans castSucc_lt_succ).ne, Function.update_of_ne h.ne,
+  have h_ne : k.castSucc ≠ k.succ := castSucc_lt_succ.ne
+  have h_of_lt (l : Fin (m + 1)) (h : l < k.castSucc) :
+      Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v l =
+        Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u l := by
+    rw [Function.update_of_ne (h.trans castSucc_lt_succ).ne, Function.update_of_ne h.ne,
       insertNth_apply_below h, insertNth_apply_below (h.trans castSucc_lt_succ)]
     simp
-  · simp [hk]
-  rcases eq_or_lt_of_le (castSucc_lt_iff_succ_le.1 h) with h' | h'
-  · subst h'; simp [hk.symm]
-  · rw [Function.update_of_ne h'.ne', Function.update_of_ne h.ne', insertNth_apply_above h,
-      insertNth_apply_above h']
+  have h_castSucc :
+      Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v k.castSucc =
+        Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u k.castSucc := by
+    simp [h_ne]
+  have h_succ :
+      Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v k.succ =
+        Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u k.succ := by
+    simp [h_ne.symm]
+  have h_of_gt (l : Fin (m + 1)) (h : k.castSucc < l) (h' : k.succ < l) :
+      Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v l =
+        Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u l := by
+    rw [Function.update_of_ne h'.ne', Function.update_of_ne h.ne', insertNth_apply_above h, insertNth_apply_above h']
     simp
+  show Function.update (k.castSucc.insertNth u y : Fin (m + 1) → α) k.succ v =
+      Function.update (k.succ.insertNth v y : Fin (m + 1) → α) k.castSucc u
+  ext l
+  rcases lt_trichotomy l k.castSucc with h | rfl | h
+  · exact h_of_lt l h
+  · exact h_castSucc
+  rcases eq_or_lt_of_le (castSucc_lt_iff_succ_le.1 h) with rfl | h'
+  · exact h_succ
+  · exact h_of_gt l h h'
 
 open _root_.Fin in
 /-- An insertion after the start keeps the first entry.
@@ -182,11 +219,15 @@ open _root_.Fin in
 (Tau Ceti: `Fin.snoc_comp_swap_castSucc`) -/
 theorem Fin.snoc_comp_swap_castSucc {α : Sort*} {n : ℕ} (c : Fin n → α) (z : α) (j k : Fin n) :
     snoc c z ∘ Equiv.swap j.castSucc k.castSucc = snoc (c ∘ Equiv.swap j k) z := by
+  have h_apply_last : (snoc c z : Fin (n + 1) → α) (Equiv.swap j.castSucc k.castSucc (last n)) =
+      (snoc (c ∘ Equiv.swap j k) z : Fin (n + 1) → α) (last n) := by
+    rw [Equiv.swap_apply_of_ne_of_ne (castSucc_lt_last j).ne' (castSucc_lt_last k).ne', snoc_last, snoc_last]
+  have h_apply_castSucc (i : Fin n) : (snoc c z : Fin (n + 1) → α) (Equiv.swap j.castSucc k.castSucc i.castSucc) =
+      (snoc (c ∘ Equiv.swap j k) z : Fin (n + 1) → α) i.castSucc := by
+    rw [← (castSucc_injective n).map_swap j k i, snoc_castSucc, snoc_castSucc, Function.comp_apply]
+  show snoc c z ∘ Equiv.swap j.castSucc k.castSucc = snoc (c ∘ Equiv.swap j k) z
   funext i
-  refine lastCases ?_ (fun i => ?_) i
-  · simp [Equiv.swap_apply_of_ne_of_ne, (castSucc_lt_last j).ne.symm, (castSucc_lt_last k).ne.symm]
-  · rw [Function.comp_apply, ← (castSucc_injective n).map_swap j k i]
-    simp
+  exact lastCases h_apply_last h_apply_castSucc i
 
 open _root_.Fin in
 /-- Dropping the first entry and adding a last one commute.
@@ -199,25 +240,33 @@ open _root_.Fin in
 /-- Swapping two entries in the first of two joined tuples.
 (Tau Ceti: `Fin.append_comp_swap_castAdd`) -/
 theorem Fin.append_comp_swap_castAdd {m : ℕ} {α : Sort*} {n : ℕ} (u : Fin m → α) (v : Fin n → α) (j k : Fin m) :
-    append u v ∘ Equiv.swap (castAdd n j) (castAdd n k) = append (u ∘ Equiv.swap j k) v :=
-  funext fun i => addCases
-    (fun i => by rw [Function.comp_apply, ← (castAdd_injective m n).map_swap j k i]; simp)
-    (fun i => by
-      rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne
-        (fun h => by simp [Fin.ext_iff] at h; omega) (fun h => by simp [Fin.ext_iff] at h; omega)]
-      simp) i
+    append u v ∘ Equiv.swap (castAdd n j) (castAdd n k) = append (u ∘ Equiv.swap j k) v := by
+  have h_ne (i : Fin n) (j : Fin m) : natAdd m i ≠ castAdd n j := ne_of_val_ne (by simp only [val_castAdd, val_natAdd]; omega)
+  have h_apply_castAdd (i : Fin m) :
+      append u v (Equiv.swap (castAdd n j) (castAdd n k) (castAdd n i)) = append (u ∘ Equiv.swap j k) v (castAdd n i) := by
+    rw [← (castAdd_injective m n).map_swap j k i, append_left, append_left, Function.comp_apply]
+  have h_apply_natAdd (i : Fin n) :
+      append u v (Equiv.swap (castAdd n j) (castAdd n k) (natAdd m i)) = append (u ∘ Equiv.swap j k) v (natAdd m i) := by
+    rw [Equiv.swap_apply_of_ne_of_ne (h_ne i j) (h_ne i k), append_right, append_right]
+  show append u v ∘ Equiv.swap (castAdd n j) (castAdd n k) = append (u ∘ Equiv.swap j k) v
+  funext i
+  exact addCases h_apply_castAdd h_apply_natAdd i
 
 open _root_.Fin in
 /-- Swapping two entries in the second of two joined tuples.
 (Tau Ceti: `Fin.append_comp_swap_natAdd`) -/
 theorem Fin.append_comp_swap_natAdd {m : ℕ} {α : Sort*} {n : ℕ} (u : Fin m → α) (v : Fin n → α) (j k : Fin n) :
-    append u v ∘ Equiv.swap (natAdd m j) (natAdd m k) = append u (v ∘ Equiv.swap j k) :=
-  funext fun i => addCases
-    (fun i => by
-      rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne
-        (fun h => by simp [Fin.ext_iff] at h; omega) (fun h => by simp [Fin.ext_iff] at h; omega)]
-      simp)
-    (fun i => by rw [Function.comp_apply, ← (natAdd_injective n m).map_swap j k i]; simp) i
+    append u v ∘ Equiv.swap (natAdd m j) (natAdd m k) = append u (v ∘ Equiv.swap j k) := by
+  have h_ne (i : Fin m) (j : Fin n) : castAdd n i ≠ natAdd m j := ne_of_val_ne (by simp only [val_castAdd, val_natAdd]; omega)
+  have h_apply_castAdd (i : Fin m) :
+      append u v (Equiv.swap (natAdd m j) (natAdd m k) (castAdd n i)) = append u (v ∘ Equiv.swap j k) (castAdd n i) := by
+    rw [Equiv.swap_apply_of_ne_of_ne (h_ne i j) (h_ne i k), append_left, append_left]
+  have h_apply_natAdd (i : Fin n) :
+      append u v (Equiv.swap (natAdd m j) (natAdd m k) (natAdd m i)) = append u (v ∘ Equiv.swap j k) (natAdd m i) := by
+    rw [← (natAdd_injective n m).map_swap j k i, append_right, append_right, Function.comp_apply]
+  show append u v ∘ Equiv.swap (natAdd m j) (natAdd m k) = append u (v ∘ Equiv.swap j k)
+  funext i
+  exact addCases h_apply_castAdd h_apply_natAdd i
 
 open _root_.Fin in
 /-- Contracting after the first entry and dropping the first entry commute.
@@ -280,13 +329,23 @@ open _root_.Fin in
 theorem Fin.contractNth_castSucc_eq_update_removeNth_succ {α : Sort*} {n : ℕ} (op : α → α → α) (j : Fin (n + 1)) (a : Fin (n + 2) → α) :
     contractNth j.castSucc op a =
       Function.update (removeNth j.succ a) j (op (a j.castSucc) (a j.succ)) := by
+  have h_of_lt (k : Fin (n + 1)) (hkj : k < j) :
+      j.castSucc.contractNth op a k = Function.update (j.succ.removeNth a) j (op (a j.castSucc) (a j.succ)) k := by
+    rw [Function.update_of_ne hkj.ne, contractNth_apply_of_lt _ _ _ _ hkj, removeNth_apply,
+      succAbove_of_castSucc_lt _ _ (by simpa using hkj.le)]
+  have h_self (k : Fin (n + 1)) :
+      k.castSucc.contractNth op a k = Function.update (k.succ.removeNth a) k (op (a k.castSucc) (a k.succ)) k := by
+    rw [Function.update_self, contractNth_apply_of_eq _ _ _ _ rfl]
+  have h_of_gt (k : Fin (n + 1)) (hkj : j < k) :
+      j.castSucc.contractNth op a k = Function.update (j.succ.removeNth a) j (op (a j.castSucc) (a j.succ)) k := by
+    rw [Function.update_of_ne hkj.ne', contractNth_apply_of_gt _ _ _ _ hkj, removeNth_apply,
+      succAbove_of_lt_succ _ _ (by simpa using hkj)]
+  show contractNth j.castSucc op a = Function.update (removeNth j.succ a) j (op (a j.castSucc) (a j.succ))
   funext k
   rcases lt_trichotomy k j with hkj | rfl | hkj
-  · rw [Function.update_of_ne hkj.ne, contractNth_apply_of_lt _ _ _ _ hkj, removeNth_apply,
-      succAbove_of_castSucc_lt _ _ (by simpa using hkj.le)]
-  · rw [Function.update_self, contractNth_apply_of_eq _ _ _ _ rfl]
-  · rw [Function.update_of_ne hkj.ne', contractNth_apply_of_gt _ _ _ _ hkj, removeNth_apply,
-      succAbove_of_lt_succ _ _ (by simpa using hkj)]
+  · exact h_of_lt k hkj
+  · exact h_self k
+  · exact h_of_gt k hkj
 
 open _root_.Fin in
 /-- Removing the second of two neighbours and overwriting the first with it is the same as removing the first.
@@ -294,15 +353,22 @@ open _root_.Fin in
 theorem Fin.update_removeNth_succ_eq_removeNth_castSucc {α : Sort*} {n : ℕ} (j : Fin (n + 1))
     (a : Fin (n + 2) → α) :
     Function.update (removeNth j.succ a) j (a j.succ) = removeNth j.castSucc a := by
-  funext k
-  rcases lt_trichotomy k j with hkj | rfl | hkj
-  · rw [Function.update_of_ne hkj.ne, removeNth_apply, removeNth_apply,
+  have h_of_lt (k : Fin (n + 1)) (hkj : k < j) : Function.update (j.succ.removeNth a) j (a j.succ) k = j.castSucc.removeNth a k := by
+    rw [Function.update_of_ne hkj.ne, removeNth_apply, removeNth_apply,
       succAbove_of_castSucc_lt _ _ (by simpa using hkj.le),
       succAbove_of_castSucc_lt _ _ (by simpa using hkj)]
-  · rw [Function.update_self, removeNth_apply, succAbove_castSucc_self]
-  · rw [Function.update_of_ne hkj.ne', removeNth_apply, removeNth_apply,
+  have h_self (k : Fin (n + 1)) : Function.update (k.succ.removeNth a) k (a k.succ) k = k.castSucc.removeNth a k := by
+    rw [Function.update_self, removeNth_apply, succAbove_castSucc_self]
+  have h_of_gt (k : Fin (n + 1)) (hkj : j < k) : Function.update (j.succ.removeNth a) j (a j.succ) k = j.castSucc.removeNth a k := by
+    rw [Function.update_of_ne hkj.ne', removeNth_apply, removeNth_apply,
       succAbove_of_lt_succ _ _ (by simpa using hkj),
       succAbove_of_le_castSucc _ _ (by simpa using hkj.le)]
+  show Function.update (removeNth j.succ a) j (a j.succ) = removeNth j.castSucc a
+  funext k
+  rcases lt_trichotomy k j with hkj | rfl | hkj
+  · exact h_of_lt k hkj
+  · exact h_self k
+  · exact h_of_gt k hkj
 
 open _root_.Fin in
 /-- Removing an entry of `Fin.cons x a` after the first removes it from `a`.

@@ -22,9 +22,14 @@ open _root_.Fin in
 /-- `p.predAbove` undoes the embedding that skips `p.succ`.
 (Tau Ceti: `Fin.predAbove_succ_succAbove`) -/
 theorem Fin.predAbove_succAbove_succ {n : ℕ} (p i : Fin n) : p.predAbove (p.succ.succAbove i) = i := by
+  have h_of_le (h : i ≤ p) : p.predAbove (p.succ.succAbove i) = i := by
+    rw [succAbove_succ_of_le _ _ h, predAbove_castSucc_of_le _ _ h]
+  have h_of_lt (h : p < i) : p.predAbove (p.succ.succAbove i) = i := by
+    rw [succAbove_succ_of_lt _ _ h, predAbove_succ_of_le _ _ h.le]
+  show p.predAbove (p.succ.succAbove i) = i
   rcases le_or_gt i p with h | h
-  · rw [succAbove_succ_of_le _ _ h, predAbove_castSucc_of_le _ _ h]
-  · rw [succAbove_succ_of_lt _ _ h, predAbove_succ_of_le _ _ h.le]
+  · exact h_of_le h
+  · exact h_of_lt h
 
 open _root_.Fin in
 /-- Skipping a value never moves an index down.
@@ -41,28 +46,48 @@ open _root_.Fin in
 (Tau Ceti: `Fin.val_predAbove`) -/
 theorem Fin.val_predAbove {n : ℕ} (p : Fin n) (i : Fin (n + 1)) :
     (p.predAbove i : ℕ) = if (p : ℕ) < i then (i : ℕ) - 1 else (i : ℕ) := by
+  have h_lt_of_castSucc_lt (h : p.castSucc < i) : (p : ℕ) < (i : ℕ) := by
+    rwa [lt_def, val_castSucc] at h
+  have h_of_castSucc_lt (h : p.castSucc < i) : (p.predAbove i : ℕ) = if (p : ℕ) < i then (i : ℕ) - 1 else (i : ℕ) := by
+    rw [predAbove_of_castSucc_lt _ _ h]
+    simp [h_lt_of_castSucc_lt h]
+  have h_le_of_le_castSucc (h : i ≤ p.castSucc) : (i : ℕ) ≤ (p : ℕ) := by
+    rwa [le_def, val_castSucc] at h
+  have h_of_le_castSucc (h : i ≤ p.castSucc) : (p.predAbove i : ℕ) = if (p : ℕ) < i then (i : ℕ) - 1 else (i : ℕ) := by
+    rw [predAbove_of_le_castSucc _ _ h]
+    simp [h_le_of_le_castSucc h]
+  show (p.predAbove i : ℕ) = if (p : ℕ) < i then (i : ℕ) - 1 else (i : ℕ)
   rcases lt_or_ge p.castSucc i with h | h
-  · rw [predAbove_of_castSucc_lt _ _ h]
-    rw [lt_def, val_castSucc] at h
-    simp [h]
-  · rw [predAbove_of_le_castSucc _ _ h]
-    rw [le_def, val_castSucc] at h
-    simp [h]
+  · exact h_of_castSucc_lt h
+  · exact h_of_le_castSucc h
 
 open _root_.Fin in
 /-- The embedding that skips `l` has a monotone left inverse on everything but `l`.
 (Tau Ceti: `Fin.exists_orderHom_succAbove_eq`) -/
 theorem Fin.exists_orderHom_succAbove_eq {m : ℕ} (l : Fin (m + 2)) :
     ∃ ρ : Fin (m + 2) →o Fin (m + 1), ∀ v, v ≠ l → l.succAbove (ρ v) = v := by
-  by_cases hl : l = last (m + 1)
-  · subst hl
+  have hv' (v : Fin (m + 2)) (hv : v ≠ last (m + 1)) : v ≠ (last m).succ := by
+    rwa [← succ_last] at hv
+  have h_of_eq_last (hl : l = last (m + 1)) : ∃ ρ : Fin (m + 2) →o Fin (m + 1), ∀ v, v ≠ l → l.succAbove (ρ v) = v := by
+    subst hl
     refine ⟨(last m).predAboveOrderHom, fun v hv => ?_⟩
-    rw [← succ_last] at hv ⊢
-    exact succ_succAbove_predAbove hv
-  · refine ⟨(l.castPred hl).predAboveOrderHom, fun v hv => ?_⟩
-    have := succAbove_predAbove (p := l.castPred hl) (i := v)
+    rw [← succ_last]
+    exact succ_succAbove_predAbove (hv' v hv)
+  have h_succAbove_castSucc (hl : ¬l = last (m + 1)) (v : Fin (m + 2)) (hv : v ≠ l) :
+      (l.castPred hl).castSucc.succAbove ((l.castPred hl).predAbove v) = v :=
+    succAbove_predAbove (p := l.castPred hl) (i := v)
       (by rwa [castSucc_castPred])
-    rwa [castSucc_castPred] at this
+  have h_succAbove_predAboveOrderHom (hl : ¬l = last (m + 1)) (v : Fin (m + 2))
+      (h_succAbove_castSucc : (l.castPred hl).castSucc.succAbove ((l.castPred hl).predAbove v) = v) :
+      l.succAbove ((l.castPred hl).predAboveOrderHom v) = v := by
+    rwa [castSucc_castPred] at h_succAbove_castSucc
+  have h_of_ne_last (hl : ¬l = last (m + 1)) : ∃ ρ : Fin (m + 2) →o Fin (m + 1), ∀ v, v ≠ l → l.succAbove (ρ v) = v := by
+    refine ⟨(l.castPred hl).predAboveOrderHom, fun v hv => ?_⟩
+    exact h_succAbove_predAboveOrderHom hl v (h_succAbove_castSucc hl v hv)
+  show ∃ ρ : Fin (m + 2) →o Fin (m + 1), ∀ v, v ≠ l → l.succAbove (ρ v) = v
+  by_cases hl : l = last (m + 1)
+  · exact h_of_eq_last hl
+  · exact h_of_ne_last hl
 
 /-- No value of a monotone sequence lies strictly between two consecutive ones.
 (Tau Ceti: `notMem_Ioo_castSucc_succ`) -/
@@ -70,12 +95,17 @@ theorem Monotone.notMem_Ioo_castSucc_succ {β : Type*} [Preorder β] {n : ℕ} {
     (ha : Monotone a) (i : Fin n) (k : Fin (n + 1)) :
     a k ∉ Set.Ioo (a i.castSucc) (a i.succ) := by
   intro hk
+  have hki' (hki : ¬k ≤ i.castSucc) : ¬(k : ℕ) ≤ (i : ℕ) := by
+    simpa only [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc] using hki
+  have h_add_one_le (hki : ¬(k : ℕ) ≤ (i : ℕ)) : (i : ℕ) + 1 ≤ (k : ℕ) := by
+    omega
+  have hik (hki : ¬k ≤ i.castSucc) : i.succ ≤ k := by
+    simp only [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
+    exact h_add_one_le (hki' hki)
+  show False
   by_cases hki : k ≤ i.castSucc
   · exact (not_lt_of_ge (ha hki)) hk.1
-  · have hik : i.succ ≤ k := by
-      simp only [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc] at hki ⊢
-      omega
-    exact (not_lt_of_ge (ha hik)) hk.2
+  · exact (not_lt_of_ge (ha (hik hki))) hk.2
 
 /-- The interiors of the steps of an antitone sequence do not meet the other steps.
 (Tau Ceti: `Antitone.eq_of_mem_Ioo_of_mem_Icc_fin`) -/
@@ -92,47 +122,61 @@ theorem Antitone.eq_of_mem_Ioo_of_mem_Icc {α : Type*} [Preorder α] {n : ℕ}
 (Tau Ceti: `StrictAnti.add_sub_le_nat`) -/
 theorem StrictAnti.add_sub_le {n : ℕ} {η : Fin n → ℕ} (hη : StrictAnti η) {i j : Fin n}
     (hij : i ≤ j) : η j + ((j : ℕ) - (i : ℕ)) ≤ η i := by
-  obtain ⟨j, hj⟩ := j
-  simp only [Fin.le_def] at hij
-  induction j, hij using Nat.le_induction with
-  | base => simp
-  | succ k hik ih => grind [hη (show (⟨k, by omega⟩ : Fin n) < ⟨k + 1, hj⟩ by simp)]
+  have h_lt (k : ℕ) (hk : k + 1 < n) : η ⟨k + 1, hk⟩ < η ⟨k, Nat.lt_of_succ_lt hk⟩ := hη (Fin.mk_lt_mk.2 (Nat.lt_succ_self k))
+  have h_base (hk : (i : ℕ) < n) : η ⟨i, hk⟩ + ((i : ℕ) - i) ≤ η i := by
+    simp
+  have h_add_sub_le (k x y : ℕ) (hik : (i : ℕ) ≤ k) (h : y < x) (ih : x + (k - i) ≤ η i) : y + (k + 1 - i) ≤ η i := by
+    omega
+  have h_succ (k : ℕ) (hik : (i : ℕ) ≤ k) (ih : ∀ hk : k < n, η ⟨k, hk⟩ + (k - i) ≤ η i) (hk : k + 1 < n) :
+      η ⟨k + 1, hk⟩ + (k + 1 - i) ≤ η i :=
+    h_add_sub_le k _ _ hik (h_lt k hk) (ih _)
+  have h_forall (k : ℕ) (hik : (i : ℕ) ≤ k) : ∀ hk : k < n, η ⟨k, hk⟩ + (k - i) ≤ η i := by
+    induction k, hik using Nat.le_induction with
+    | base => exact h_base
+    | succ k hik ih => exact h_succ k hik ih
+  show η j + ((j : ℕ) - (i : ℕ)) ≤ η i
+  exact h_forall j hij j.isLt
 
 /-- A strictly monotone sequence of natural numbers grows by at least one in each step.
 (Tau Ceti: `StrictMono.add_sub_le_nat`) -/
 theorem StrictMono.add_sub_le {m : ℕ} {η : Fin m → ℕ} (hη : StrictMono η) {i j : Fin m}
     (hij : i ≤ j) : η i + ((j : ℕ) - (i : ℕ)) ≤ η j := by
-  have h := StrictAnti.add_sub_le (hη.comp_strictAnti Fin.rev_strictAnti) (Fin.rev_le_rev.mpr hij)
-  have := Fin.le_def.mp hij
-  have := j.isLt
-  simp only [Function.comp_apply, Fin.rev_rev, Fin.val_rev] at h
-  omega
+  have h_rev : η i.rev.rev + ((i.rev : ℕ) - j.rev) ≤ η j.rev.rev :=
+    StrictAnti.add_sub_le (hη.comp_strictAnti Fin.rev_strictAnti) (Fin.rev_le_rev.2 hij)
+  have h_val_rev_sub : (i.rev : ℕ) - j.rev = j - i := by
+    rw [Fin.val_rev, Fin.val_rev]
+    omega
+  show η i + ((j : ℕ) - (i : ℕ)) ≤ η j
+  rw [← h_val_rev_sub]
+  simpa only [Fin.rev_rev] using h_rev
 
 /-- A strictly monotone finite sequence of natural numbers extends to all of `ℕ`, as a shift from `m` on.
 (Tau Ceti: `StrictMono.exists_strictMono_nat_extending_fin_eventually_add`) -/
 theorem StrictMono.exists_strictMono_nat_extension {m : ℕ} {k : Fin m → ℕ} (hk : StrictMono k) :
     ∃ (φ : ℕ → ℕ) (C : ℕ), StrictMono φ ∧ (∀ i : Fin m, φ i.val = k i) ∧
       ∀ n, m ≤ n → φ n = n + C := by
-  let C := Finset.univ.sup k + 1
-  let φ : ℕ → ℕ := fun n => if h : n < m then k ⟨n, h⟩ else n + C
-  refine ⟨φ, C, ?_, ?_, ?_⟩
-  · intro a b hab
-    dsimp only [φ]
-    by_cases ha : a < m
-    · by_cases hb : b < m
-      · rw [dite_eq_left ha, dite_eq_left hb]
-        exact hk (Fin.lt_def.mpr hab)
-      · rw [dite_eq_left ha, dite_eq_right hb]
-        have hle_sup : k ⟨a, ha⟩ ≤ Finset.univ.sup k :=
-          Finset.le_sup (f := k) (Finset.mem_univ (⟨a, ha⟩ : Fin m))
-        exact (Nat.lt_succ_of_le hle_sup).trans_le (Nat.le_add_left C b)
-    · by_cases hb : b < m
-      · exact (ha (hab.trans hb)).elim
-      · rw [dite_eq_right ha, dite_eq_right hb]
-        exact Nat.add_lt_add_right hab C
-  · intro i
-    simp [φ, i.isLt]
-  · intro n hn
-    simp [φ, Nat.not_lt.mpr hn]
+  set C := Finset.univ.sup k + 1 with hC
+  set φ : ℕ → ℕ := fun n => if h : n < m then k ⟨n, h⟩ else n + C with hφ
+  have h_lt_C (i : Fin m) : k i < C := Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ i))
+  have h_of_lt (a : ℕ) (ha : a < m) : φ a = k ⟨a, ha⟩ := dite_eq_left ha
+  have h_of_le (a : ℕ) (ha : m ≤ a) : φ a = a + C := dite_eq_right (not_lt.2 ha)
+  have h_lt_of_lt (a b : ℕ) (hab : a < b) (hb : b < m) : φ a < φ b := by
+    rw [h_of_lt a (hab.trans hb), h_of_lt b hb]
+    exact hk (Fin.mk_lt_mk.2 hab)
+  have h_lt_of_lt_of_le (a b : ℕ) (ha : a < m) (hb : m ≤ b) : φ a < φ b := by
+    rw [h_of_lt a ha, h_of_le b hb]
+    exact (h_lt_C _).trans_le (Nat.le_add_left C b)
+  have h_lt_of_le (a b : ℕ) (hab : a < b) (ha : m ≤ a) : φ a < φ b := by
+    rw [h_of_le a ha, h_of_le b (ha.trans hab.le)]
+    exact Nat.add_lt_add_right hab C
+  have h_strictMono : StrictMono φ := by
+    intro a b hab
+    rcases lt_or_ge b m with hb | hb
+    · exact h_lt_of_lt a b hab hb
+    rcases lt_or_ge a m with ha | ha
+    · exact h_lt_of_lt_of_le a b ha hb
+    · exact h_lt_of_le a b hab ha
+  show ∃ (φ : ℕ → ℕ) (C : ℕ), StrictMono φ ∧ (∀ i : Fin m, φ i.val = k i) ∧ ∀ n, m ≤ n → φ n = n + C
+  exact ⟨φ, C, h_strictMono, fun i => h_of_lt i i.isLt, h_of_le⟩
 
 end Paclib

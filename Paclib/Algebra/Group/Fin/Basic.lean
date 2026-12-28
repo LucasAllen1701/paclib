@@ -65,11 +65,10 @@ theorem Fin.succ_sub_one {n : ℕ} (i : Fin n) : i.succ - 1 = castSucc i :=
 /-- Adding one moves every index, when there are at least two.
 (Tau Ceti: `add_one_ne_self`) -/
 theorem Fin.add_one_ne_left {n : ℕ} [NeZero n] (hn : 2 ≤ n) (i : Fin n) : i + 1 ≠ i := by
-  intro h
-  have hone : (1 : Fin n) = 0 := by
-    apply add_left_cancel (a := i)
-    simpa using h
-  have hval := congrArg Fin.val hone
-  simp [Nat.mod_eq_of_lt (by omega : 1 < n)] at hval
+  have h_val_one : ((1 : Fin n) : ℕ) = 1 := by
+    rw [Fin.val_one', Nat.mod_eq_of_lt hn]
+  have h_one_ne_zero : (1 : Fin n) ≠ 0 := fun h => Nat.one_ne_zero (by rw [← h_val_one, h, Fin.val_zero])
+  show i + 1 ≠ i
+  exact fun h => h_one_ne_zero (add_left_cancel (a := i) (by rw [h, add_zero]))
 
 end Paclib

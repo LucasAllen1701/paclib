@@ -23,12 +23,13 @@ open _root_.Fin in
 (Tau Ceti: `Fin.natAdd_succAbove_castAdd`) -/
 theorem Fin.succAbove_natAdd_castAdd {n m : ℕ} (j : Fin (m + 1)) (k : Fin n) :
     (natAdd n j).succAbove (castAdd m k) = castAdd (m + 1) k := by
-  have val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
+  have h_val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
       (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
     fun p i => apply_ite Fin.val _ _ _
+  have h_val_lt : ↑k < n := k.isLt
+  show (natAdd n j).succAbove (castAdd m k) = castAdd (m + 1) k
   ext
-  simp only [val_succAbove, val_castAdd, val_natAdd]
-  have := k.isLt
+  simp only [h_val_succAbove, val_castAdd, val_natAdd]
   split_ifs <;> omega
 
 open _root_.Fin in
@@ -36,11 +37,12 @@ open _root_.Fin in
 (Tau Ceti: `Fin.natAdd_succAbove_natAdd`) -/
 theorem Fin.succAbove_natAdd_natAdd {n m : ℕ} (j : Fin (m + 1)) (i : Fin m) :
     (natAdd n j).succAbove (natAdd n i) = natAdd n (j.succAbove i) := by
-  have val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
+  have h_val_succAbove : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
       (p.succAbove i : ℕ) = if (i : ℕ) < p then (i : ℕ) else (i : ℕ) + 1 :=
     fun p i => apply_ite Fin.val _ _ _
+  show (natAdd n j).succAbove (natAdd n i) = natAdd n (j.succAbove i)
   ext
-  simp only [val_succAbove, val_natAdd]
+  simp only [h_val_succAbove, val_natAdd]
   split_ifs <;> omega
 
 open _root_.Fin in
@@ -70,23 +72,19 @@ open _root_.Fin in
 theorem Fin.injective_comp_succAbove_of_eq {α : Sort*} {n : ℕ} {b : Fin (n + 1) → α} {p q : Fin (n + 1)}
     (h : b p = b q) (hp : Function.Injective (b ∘ p.succAbove)) :
     Function.Injective (b ∘ q.succAbove) := by
-  obtain rfl | hpq := eq_or_ne p q
+  have h_ite (hpq : p ≠ q) (z : Fin (n + 1)) : (if z = p then q else z) ≠ p ∧ b (if z = p then q else z) = b z := by
+    split_ifs with hz
+    · exact ⟨hpq.symm, hz ▸ h.symm⟩
+    · exact ⟨hz, rfl⟩
+  have h_eq_of_ite_eq (z w : Fin (n + 1)) (hz : z ≠ q) (hw : w ≠ q) (hzw : (if z = p then q else z) = if w = p then q else w) : z = w := by
+    grind
+  have h_of_ne (hpq : p ≠ q) : Function.Injective (b ∘ q.succAbove) := fun x y hxy =>
+    succAbove_right_injective (h_eq_of_ite_eq _ _ (succAbove_ne q x) (succAbove_ne q y)
+      (eq_of_injective_comp_succAbove hp (h_ite hpq _).1 (h_ite hpq _).1 ((h_ite hpq _).2.trans (hxy.trans (h_ite hpq _).2.symm))))
+  show Function.Injective (b ∘ q.succAbove)
+  rcases eq_or_ne p q with rfl | hpq
   · exact hp
-  intro x y hxy
-  have key (z : Fin (n + 1)) :
-      (if z = p then q else z) ≠ p ∧ b (if z = p then q else z) = b z := by
-    split_ifs with hzp
-    · exact ⟨hpq.symm, hzp ▸ h.symm⟩
-    · exact ⟨hzp, rfl⟩
-  have hx := key (q.succAbove x)
-  have hy := key (q.succAbove y)
-  have := eq_of_injective_comp_succAbove hp hx.1 hy.1 (hx.2.trans (hxy.trans hy.2.symm))
-  refine succAbove_right_injective (p := q) ?_
-  split_ifs at this with h₁ h₂ h₂
-  · exact h₁.trans h₂.symm
-  · exact absurd this.symm (succAbove_ne q y)
-  · exact absurd this (succAbove_ne q x)
-  · exact this
+  · exact h_of_ne hpq
 
 open _root_.Fin in
 /-- Leaving out an index whose value occurs again does not change the range.
@@ -94,12 +92,15 @@ open _root_.Fin in
 theorem Fin.range_comp_succAbove_of_eq {α : Type*} {n : ℕ} {b : Fin (n + 1) → α}
     {p q : Fin (n + 1)} (hpq : p ≠ q) (h : b p = b q) :
     Set.range (b ∘ p.succAbove) = Set.range b := by
+  have h_mem_range_comp_succAbove (i : Fin (n + 1)) : b i ∈ Set.range (b ∘ p.succAbove) := by
+    by_cases hi : i = p
+    · obtain ⟨z, hz⟩ := exists_succAbove_eq hpq.symm
+      exact ⟨z, by simp [hz, hi, h]⟩
+    · obtain ⟨z, hz⟩ := exists_succAbove_eq hi
+      exact ⟨z, by simp [hz]⟩
+  show Set.range (b ∘ p.succAbove) = Set.range b
   refine (Set.range_comp_subset_range _ _).antisymm ?_
   rintro _ ⟨i, rfl⟩
-  by_cases hi : i = p
-  · obtain ⟨z, hz⟩ := exists_succAbove_eq hpq.symm
-    exact ⟨z, by simp [hz, hi, h]⟩
-  · obtain ⟨z, hz⟩ := exists_succAbove_eq hi
-    exact ⟨z, by simp [hz]⟩
+  exact h_mem_range_comp_succAbove i
 
 end Paclib

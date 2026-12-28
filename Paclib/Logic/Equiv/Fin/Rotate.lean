@@ -32,40 +32,45 @@ theorem Fin.coe_finRotate_symm_zero {n : ℕ} [NeZero n] : ((finRotate n).symm 0
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   exact congrArg Fin.val (h_finRotate_add_one_symm_zero m)
 
+/-- The value of a rotation, for every `n`: the last index goes to `0`, and the others go up by one.
+(Tau Ceti: `Fin.coe_finRotate_eq_ite`) -/
+theorem Fin.coe_finRotate_eq_ite {n : ℕ} (i : Fin n) :
+    (finRotate n i : ℕ) = if (i : ℕ) + 1 = n then 0 else (i : ℕ) + 1 := by
+  have h_succ (m : ℕ) (i : Fin (m + 1)) : (finRotate (m + 1) i : ℕ) = if (i : ℕ) + 1 = m + 1 then 0 else (i : ℕ) + 1 := by
+    rw [coe_finRotate]
+    simp [Fin.ext_iff]
+  show (finRotate n i : ℕ) = if (i : ℕ) + 1 = n then 0 else (i : ℕ) + 1
+  cases n with
+  | zero => exact i.elim0
+  | succ m => exact h_succ m i
+
 open _root_.Fin in
 /-- Reversing after a rotation is an involution.
 (Tau Ceti: `Fin.finRotate_rev_finRotate_rev`) -/
 theorem Fin.finRotate_rev_finRotate_rev {n : ℕ} (i : Fin n) :
     finRotate n (finRotate n i.rev).rev = i := by
-  cases n with
-  | zero => exact elim0 i
-  | succ n =>
-    have := i.isLt
-    ext
-    simp only [coe_finRotate, Fin.ext_iff, val_last, val_rev]
-    split_ifs <;> omega
+  have h_val_lt : (i : ℕ) < n := i.isLt
+  show finRotate n (finRotate n i.rev).rev = i
+  ext
+  rw [coe_finRotate_eq_ite, val_rev, coe_finRotate_eq_ite, val_rev]
+  split_ifs <;> omega
 
 open _root_.Fin in
 /-- Rotating `k` times adds `k` modulo `n`.
 (Tau Ceti: `Fin.coe_finRotate_pow`) -/
 theorem Fin.coe_finRotate_pow {n : ℕ} (k : ℕ) (c : Fin n) :
     ((finRotate n ^ k) c : ℕ) = (c + k) % n := by
-  induction k with
-  | zero => simp [Nat.mod_eq_of_lt c.isLt]
-  | succ k ih =>
-    have : NeZero n := ⟨Nat.pos_iff_ne_zero.mp c.pos⟩
+  have h_zero : ((finRotate n ^ 0) c : ℕ) = (c + 0) % n := by
+    simp [Nat.mod_eq_of_lt c.isLt]
+  have h_neZero : NeZero n := ⟨Nat.pos_iff_ne_zero.mp c.pos⟩
+  have h_succ : ∀ (k : ℕ), ↑((finRotate n ^ k) c) = (↑c + k) % n → ↑((finRotate n ^ (k + 1)) c) = (↑c + (k + 1)) % n := by
+    intro k ih
     rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, val_add, ih, val_one',
       ← Nat.add_mod, ← add_assoc]
-
-/-- The value of a rotation, for every `n`: the last index goes to `0`, and the others go up by one.
-(Tau Ceti: `Fin.coe_finRotate_eq_ite`) -/
-theorem Fin.coe_finRotate_eq_ite {n : ℕ} (i : Fin n) :
-    (finRotate n i : ℕ) = if (i : ℕ) + 1 = n then 0 else (i : ℕ) + 1 := by
-  cases n with
-  | zero => exact i.elim0
-  | succ m =>
-    rw [coe_finRotate]
-    simp [Fin.ext_iff]
+  show ((finRotate n ^ k) c : ℕ) = (c + k) % n
+  induction k with
+  | zero => exact h_zero
+  | succ k ih => exact h_succ k ih
 
 /-- The rotation sends `i.castSucc` to `i.succ`.
 (Tau Ceti: `Fin.finRotate_castSucc`) -/
@@ -84,25 +89,26 @@ open _root_.Fin in
 (Tau Ceti: `Fin.finRotate_succ_eq_succ_succAbove`) -/
 theorem Fin.finRotate_succ_eq_succ_succAbove {n : ℕ} (i : Fin n) :
     finRotate (n + 1) i.succ = i.succ.succAbove (finRotate n i) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
-  have := i.isLt
+  have h_val_succAbove : (i.succ.succAbove (finRotate n i) : ℕ) = if (finRotate n i : ℕ) < i.succ then (finRotate n i : ℕ) else finRotate n i + 1 :=
+    apply_ite Fin.val _ _ _
+  show finRotate (n + 1) i.succ = i.succ.succAbove (finRotate n i)
   ext
-  simp only [succAbove]
-  split_ifs <;> simp only [lt_def, val_castSucc, val_succ, coe_finRotate, Fin.ext_iff,
-    val_last] at * <;> split_ifs at * <;> omega
+  rw [h_val_succAbove, coe_finRotate_eq_ite, coe_finRotate_eq_ite, val_succ]
+  split_ifs <;> omega
 
 open _root_.Fin in
 /-- Off `i`, the rotations of `Fin n` and `Fin (n + 1)` agree after the embedding that skips `i.succ`.
 (Tau Ceti: `Fin.finRotate_succ_succAbove_of_ne`) -/
 theorem Fin.finRotate_succ_succAbove_of_ne {n : ℕ} {i k : Fin n} (hk : k ≠ i) :
     finRotate (n + 1) (i.succ.succAbove k) = i.succ.succAbove (finRotate n k) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
-  rw [Ne, Fin.ext_iff] at hk
-  have := k.isLt
-  have := i.isLt
+  have h_val_succAbove (l : Fin n) : (i.succ.succAbove l : ℕ) = if (l : ℕ) < i.succ then (l : ℕ) else l + 1 :=
+    apply_ite Fin.val _ _ _
+  have h_val_ne : (k : ℕ) ≠ i := val_ne_of_ne hk
+  have h_val_lt : (i : ℕ) < n := i.isLt
+  have h_val_lt' : (k : ℕ) < n := k.isLt
+  show finRotate (n + 1) (i.succ.succAbove k) = i.succ.succAbove (finRotate n k)
   ext
-  simp only [succAbove]
-  split_ifs <;> simp only [lt_def, val_castSucc, val_succ, coe_finRotate, Fin.ext_iff,
-    val_last] at * <;> split_ifs at * <;> omega
+  rw [h_val_succAbove, coe_finRotate_eq_ite, coe_finRotate_eq_ite, h_val_succAbove, val_succ]
+  split_ifs <;> omega
 
 end Paclib

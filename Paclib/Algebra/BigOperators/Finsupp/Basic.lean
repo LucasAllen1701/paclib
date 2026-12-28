@@ -32,7 +32,7 @@ theorem Finsupp.eq_zero_of_sum_eq_apply_of_nonneg {ι M : Type*} [AddCommMonoid 
     [IsOrderedCancelAddMonoid M] {f : ι →₀ M} (hf : 0 ≤ f) {a b : ι}
     (hsum : (f.sum fun _ c => c) = f a) (hba : b ≠ a) : f b = 0 := by
   classical
-  have hle : f a + f b ≤ f a + 0 :=
+  have h_add_le : f a + f b ≤ f a + 0 :=
     calc f a + f b
         ≤ ∑ k ∈ insert a (insert b f.support), f k :=
           Finset.add_le_sum (fun i _ => hf i) (Finset.mem_insert_self _ _)
@@ -43,16 +43,20 @@ theorem Finsupp.eq_zero_of_sum_eq_apply_of_nonneg {ι M : Type*} [AddCommMonoid 
             (fun _ h => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h))
             (fun _ c => c) (fun _ _ => rfl)).symm
       _ = f a + 0 := by rw [hsum, add_zero]
-  exact le_antisymm (le_of_add_le_add_left hle) (hf b)
+  show f b = 0
+  exact le_antisymm (le_of_add_le_add_left h_add_le) (hf b)
 
 /-- A nonnegative function with sum zero is zero.
 (Tau Ceti: `Finsupp.eq_zero_of_sum_eq_zero_of_nonneg`) -/
 theorem Finsupp.eq_zero_of_sum_eq_zero_of_nonneg {ι M : Type*} [AddCommMonoid M] [PartialOrder M]
     [IsOrderedAddMonoid M] {f : ι →₀ M} (hf : 0 ≤ f)
     (h : f.sum (fun _ r => r) = 0) : f = 0 := by
+  have h_notMem_support (i : ι) (hi : i ∉ f.support) : (f : ι → M) i = (0 : ι → M) i := by
+    simpa using hi
+  show f = 0
   ext i
   by_cases hi : i ∈ f.support
   · exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf j)).mp h i hi
-  · simpa using hi
+  · exact h_notMem_support i hi
 
 end Paclib

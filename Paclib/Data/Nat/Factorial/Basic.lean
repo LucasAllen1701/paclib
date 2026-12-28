@@ -50,8 +50,14 @@ open _root_.Nat in
 /-- A square as a falling factorial.
 (Tau Ceti: `Nat.sq_eq_descFactorial_two_add`) -/
 theorem Nat.sq_eq_descFactorial_two_add (n : ℕ) : n ^ 2 = n.descFactorial 2 + n := by
+  have h_zero : 0 ^ 2 = (0 : ℕ).descFactorial 2 + 0 := by
+    simp
+  have h_succ : ∀ (n : ℕ), (n + 1) ^ 2 = (n + 1).descFactorial 2 + (n + 1) := by
+    intro n
+    rw [succ_descFactorial_succ, descFactorial_one, Nat.pow_two, succ_mul, Nat.mul_comm]
+  show n ^ 2 = n.descFactorial 2 + n
   rcases n with _ | n
-  · simp
-  · rw [succ_descFactorial_succ, descFactorial_one, Nat.pow_two, succ_mul, Nat.mul_comm]
+  · exact h_zero
+  · exact h_succ n
 
 end Paclib

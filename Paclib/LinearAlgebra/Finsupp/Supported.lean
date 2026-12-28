@@ -23,10 +23,11 @@ open _root_.Finsupp in
 (Tau Ceti: `Finsupp.mem_range_mapDomain_iff'`) -/
 theorem Finsupp.mem_range_mapDomain_iff' {α β M : Type*} [AddCommMonoid M] (f : α → β) (x : β →₀ M) :
     x ∈ Set.range (mapDomain f) ↔ ∀ b ∉ Set.range f, x b = 0 := by
-  have h : LinearMap.range (lmapDomain M ℕ f) = supported M ℕ (Set.range f) := by
+  have h_range_lmapDomain : LinearMap.range (lmapDomain M ℕ f) = supported M ℕ (Set.range f) := by
     simpa only [supported_univ, Submodule.map_top, Set.image_univ] using
       lmapDomain_supported M ℕ f Set.univ
+  show x ∈ Set.range (mapDomain f) ↔ ∀ b ∉ Set.range f, x b = 0
   simpa only [LinearMap.mem_range, lmapDomain_apply, mem_supported', Set.mem_range] using
-    SetLike.ext_iff.1 h x
+    SetLike.ext_iff.1 h_range_lmapDomain x
 
 end Paclib

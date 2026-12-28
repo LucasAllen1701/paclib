@@ -29,26 +29,33 @@ theorem Finsupp.nsmul_mapRange_div_add_mapRange_mod {σ : Type*} (p : ℕ) (α :
 (Tau Ceti: `Finsupp.nsmul_add_eq_nsmul_add_iff`) -/
 theorem Finsupp.nsmul_add_eq_nsmul_add_iff {σ : Type*} (p : ℕ) {μ μ' ν ν' : σ →₀ ℕ} (hν : ∀ i, ν i < p) (hν' : ∀ i, ν' i < p) :
     p • μ + ν = p • μ' + ν' ↔ μ = μ' ∧ ν = ν' := by
-  refine ⟨fun h => ?_, fun h => by rw [h.1, h.2]⟩
-  have hi (i : σ) : p * μ i + ν i = p * μ' i + ν' i := by simpa using DFunLike.congr_fun h i
-  have hνν' : ν = ν' := by
+  have h_apply (h : p • μ + ν = p • μ' + ν') (i : σ) : p * μ i + ν i = p * μ' i + ν' i := by
+    simpa using DFunLike.congr_fun h i
+  have h_right (h : p • μ + ν = p • μ' + ν') : ν = ν' := by
     ext i
     simpa [Nat.mul_add_mod, Nat.mod_eq_of_lt (hν i), Nat.mod_eq_of_lt (hν' i)] using
-      congrArg (· % p) (hi i)
-  subst hνν'
-  refine ⟨Finsupp.ext fun i => ?_, rfl⟩
-  have hp : 0 < p := Nat.zero_lt_of_lt (hν i)
-  exact Nat.eq_of_mul_eq_mul_left hp (by simpa using hi i)
+      congrArg (· % p) (h_apply h i)
+  have h_mul_apply (h : p • μ + ν = p • μ' + ν') (i : σ) : p * μ i = p * μ' i := by
+    simpa [h_right h] using h_apply h i
+  have h_left (h : p • μ + ν = p • μ' + ν') : μ = μ' :=
+    Finsupp.ext fun i => Nat.eq_of_mul_eq_mul_left (Nat.zero_lt_of_lt (hν i)) (h_mul_apply h i)
+  show p • μ + ν = p • μ' + ν' ↔ μ = μ' ∧ ν = ν'
+  exact ⟨fun h => ⟨h_left h, h_right h⟩, fun h => by rw [h.1, h.2]⟩
 
 open _root_.List in
 /-- The value at `a` of the sum of `single k 1` over a list is the number of times that `a` occurs.
 (Tau Ceti: `List.sum_map_single_one_apply`) -/
 theorem List.sum_map_single_one_apply {α R : Type*} [AddCommMonoidWithOne R] [DecidableEq α] (l : List α) (a : α) :
     (l.map fun k => Finsupp.single k (1 : R)).sum a = l.count a := by
-  induction l with
-  | nil => simp
-  | cons k l ih =>
+  have h_nil : (([] : List α).map fun k => Finsupp.single k (1 : R)).sum a = ([] : List α).count a := by
+    simp
+  have h_cons (k : α) (l : List α) (ih : (l.map fun k => Finsupp.single k (1 : R)).sum a = l.count a) :
+      ((k :: l).map fun k => Finsupp.single k (1 : R)).sum a = (k :: l).count a := by
     simp only [map_cons, sum_cons, Finsupp.add_apply, ih, count_cons, Finsupp.single_apply]
     split_ifs <;> simp_all [add_comm]
+  show (l.map fun k => Finsupp.single k (1 : R)).sum a = l.count a
+  induction l with
+  | nil => exact h_nil
+  | cons k l ih => exact h_cons k l ih
 
 end Paclib

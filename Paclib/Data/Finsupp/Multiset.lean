@@ -54,17 +54,24 @@ open _root_.Finsupp in
 theorem Finsupp.exists_sum_single_eq_iff {α : Type*} {n : ℕ} (l : α →₀ ℕ) :
     (∃ f : Fin n → α, ∑ t, single (f t) 1 = l) ↔ (l.sum fun _ k => k) = n := by
   classical
-  refine ⟨?_, fun hl => ?_⟩
-  · rintro ⟨f, rfl⟩
+  have h_sum (f : Fin n → α) : ((∑ t, single (f t) 1).sum fun x k => k) = n := by
     rw [← sum_finsetSum_index (fun _ => rfl) fun _ _ _ => rfl]
     simp
-  · have hL : (toMultiset l).toList.length = n := by
-      rw [Multiset.length_toList, card_toMultiset]
-      exact hl
-    refine ⟨fun t => (toMultiset l).toList.get (Fin.cast hL.symm t),
+  have h_mp : (∃ (f : Fin n → α), ∑ t : Fin n, single (f t) 1 = l) → (l.sum fun x k => k) = n := by
+    rintro ⟨f, rfl⟩
+    exact h_sum f
+  have h_length (hl : (l.sum fun x k => k) = n) : (toMultiset l).toList.length = n := by
+    rw [Multiset.length_toList, card_toMultiset]
+    exact hl
+  have h_mpr (hl : (l.sum fun x k => k) = n) : ∃ (f : Fin n → α), ∑ t : Fin n, single (f t) 1 = l := by
+    refine ⟨fun t => (toMultiset l).toList.get (Fin.cast (h_length hl).symm t),
       Function.LeftInverse.injective toMultiset_toFinsupp ?_⟩
     rw [toMultiset_sum_single_one, Fin.univ_val_map,
-      ← List.ofFn_congr hL (toMultiset l).toList.get, List.ofFn_get, Multiset.coe_toList]
+      ← List.ofFn_congr (h_length hl) (toMultiset l).toList.get, List.ofFn_get, Multiset.coe_toList]
+  show (∃ f : Fin n → α, ∑ t, single (f t) 1 = l) ↔ (l.sum fun _ k => k) = n
+  refine ⟨?_, fun hl => ?_⟩
+  · exact h_mp
+  · exact h_mpr hl
 
 open _root_.Multiset in
 /-- The function that counts `k` copies of `i`.

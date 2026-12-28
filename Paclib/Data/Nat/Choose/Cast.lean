@@ -23,11 +23,16 @@ open _root_.Nat in
 (Tau Ceti: `Nat.cast_choose_mul_sub`) -/
 theorem Nat.cast_choose_mul_sub {R : Type*} [Ring R] (n k : ℕ) :
     (n.choose k : R) * ((n : R) - k) = ((k : R) + 1) * (n.choose (k + 1) : R) := by
-  rcases le_or_gt k n with h | h
-  · rw [← cast_sub h, ← cast_mul, ← choose_succ_right_eq, cast_mul,
+  have h_of_le (h : k ≤ n) : (n.choose k : R) * ((n : R) - k) = ((k : R) + 1) * (n.choose (k + 1) : R) := by
+    rw [← cast_sub h, ← cast_mul, ← choose_succ_right_eq, cast_mul,
       cast_succ]
     exact (cast_commute _ _).eq
-  · simp [choose_eq_zero_of_lt h, choose_eq_zero_of_lt (h.trans (lt_succ_self k))]
+  have h_of_lt (h : n < k) : (n.choose k : R) * ((n : R) - k) = ((k : R) + 1) * (n.choose (k + 1) : R) := by
+    simp [choose_eq_zero_of_lt h, choose_eq_zero_of_lt (h.trans (lt_succ_self k))]
+  show (n.choose k : R) * ((n : R) - k) = ((k : R) + 1) * (n.choose (k + 1) : R)
+  rcases le_or_gt k n with h | h
+  · exact h_of_le h
+  · exact h_of_lt h
 
 open _root_.Nat in
 /-- The product of two inverse factorials, with a binomial coefficient.

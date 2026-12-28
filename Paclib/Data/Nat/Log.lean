@@ -94,9 +94,10 @@ theorem Nat.clog_div_le_clog_sub_one {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog
 (Tau Ceti: `Nat.log_mul_add`) -/
 theorem Nat.log_mul_add {b n e : ℕ} (hb : 1 < b) (hn : n ≠ 0) (he : e < b) :
     Nat.log b (b * n + e) = Nat.log b n + 1 := by
-  have hle : b ≤ b * n + e :=
+  have h_le : b ≤ b * n + e :=
     (Nat.le_mul_of_pos_right b (Nat.pos_of_ne_zero hn)).trans (Nat.le_add_right _ _)
-  rw [Nat.log_of_one_lt_of_le hb hle, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he]
+  show Nat.log b (b * n + e) = Nat.log b n + 1
+  rw [Nat.log_of_one_lt_of_le hb h_le, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he]
   simp
 
 end Paclib

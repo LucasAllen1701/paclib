@@ -30,6 +30,7 @@ theorem Finsupp.card_le_prod_of_forall_le {σ : Type*} [Fintype σ] {s : Finset 
     rw [card_Iic, prod_subset (subset_univ _) fun i _ hi => by
       simp [f, notMem_support_iff.1 hi]]
     simp [f]
+  show #s ≤ ∏ i, (r i + 1)
   exact (card_le_card hs).trans hf.le
 
 open _root_.Filter in

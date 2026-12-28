@@ -40,7 +40,10 @@ theorem Finsupp.degree_sub_single_one_add_one {σ : Type*} {s : σ →₀ ℕ} {
 (Tau Ceti: `Finsupp.prod_choose_eq_zero`) -/
 theorem Finsupp.prod_choose_eq_zero {σ : Type*} {d m : σ →₀ ℕ} (h : ¬d ≤ m) :
     (d.prod fun j k => (m j).choose k) = 0 := by
-  obtain ⟨j, hj⟩ : ∃ j, m j < d j := by simpa [Finsupp.le_def] using h
+  have h_exists_lt : ∃ j, m j < d j := by
+    simpa [Finsupp.le_def] using h
+  show (d.prod fun j k => (m j).choose k) = 0
+  obtain ⟨j, hj⟩ := h_exists_lt
   exact Finset.prod_eq_zero (Finsupp.mem_support_iff.2 (by omega)) (Nat.choose_eq_zero_of_lt hj)
 
 open _root_.Finsupp in
@@ -48,16 +51,21 @@ open _root_.Finsupp in
 (Tau Ceti: `Finsupp.prod_choose_le_two_pow_degree`) -/
 theorem Finsupp.prod_choose_le_two_pow_degree {σ : Type*} (d m : σ →₀ ℕ) :
     (d.prod fun j k => (m j).choose k) ≤ 2 ^ m.degree := by
-  by_cases hdm : d ≤ m
-  · calc (d.prod fun j k => (m j).choose k)
+  have h_of_le (hdm : d ≤ m) : (d.prod fun j k => (m j).choose k) ≤ 2 ^ m.degree := by
+    calc (d.prod fun j k => (m j).choose k)
         ≤ ∏ j ∈ d.support, 2 ^ m j :=
           Finset.prod_le_prod fun j _ => Nat.choose_le_two_pow (m j) (d j)
       _ ≤ ∏ j ∈ m.support, 2 ^ m j :=
           Finset.prod_le_prod_of_subset_of_one_le (support_mono hdm)
             fun _ _ _ => Nat.one_le_two_pow
       _ = 2 ^ m.degree := by rw [Finset.prod_pow_eq_pow_sum, degree_apply]
-  · rw [prod_choose_eq_zero hdm]
+  have h_of_not_le (hdm : ¬d ≤ m) : (d.prod fun j k => (m j).choose k) ≤ 2 ^ m.degree := by
+    rw [prod_choose_eq_zero hdm]
     exact Nat.zero_le _
+  show (d.prod fun j k => (m j).choose k) ≤ 2 ^ m.degree
+  by_cases hdm : d ≤ m
+  · exact h_of_le hdm
+  · exact h_of_not_le hdm
 
 open _root_.Finsupp in
 /-- The size of the multiset of `d` is the degree of `d`.
@@ -73,12 +81,17 @@ open _root_.Finsupp in
 theorem Finsupp.weight_toFinsupp {σ M : Type*} [DecidableEq σ] [AddCommMonoid M]
     (w : σ → M) (s : Multiset σ) :
     weight w s.toFinsupp = (s.map w).sum := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons i s ih =>
+  have h_zero : weight w (0 : Multiset σ).toFinsupp = ((0 : Multiset σ).map w).sum := by
+    simp
+  have h_cons (i : σ) (s : Multiset σ) (ih : weight w s.toFinsupp = (s.map w).sum) :
+      weight w (i ::ₘ s).toFinsupp = ((i ::ₘ s).map w).sum := by
     rw [← Multiset.singleton_add, Multiset.toFinsupp_add,
       Multiset.toFinsupp_singleton, map_add, weight_single]
     simpa using congrArg (w i + ·) ih
+  show weight w s.toFinsupp = (s.map w).sum
+  induction s using Multiset.induction_on with
+  | empty => exact h_zero
+  | cons i s ih => exact h_cons i s ih
 
 open _root_.Finsupp in
 /-- A product of powers of one element is its power by the degree.
@@ -92,8 +105,9 @@ open _root_.Finsupp in
 (Tau Ceti: `Finsupp.degree_optionElim`) -/
 theorem Finsupp.degree_optionElim {σ R : Type*} [AddCommMonoid R] (f : σ →₀ R) (y : R) :
     (f.optionElim y).degree = y + f.degree := by
-  have h (g : Option σ →₀ R) : g.degree = g.sum fun _ e => e := degree_apply g
-  rw [h, sum_option_index _ _ (fun _ => rfl) fun _ _ _ => rfl, optionElim_apply_none,
+  have h_degree_apply (g : Option σ →₀ R) : g.degree = g.sum fun _ e => e := degree_apply g
+  show (f.optionElim y).degree = y + f.degree
+  rw [h_degree_apply, sum_option_index _ _ (fun _ => rfl) fun _ _ _ => rfl, optionElim_apply_none,
     some_optionElim, degree_apply, Finsupp.sum]
 
 open _root_.Finsupp in
@@ -128,9 +142,18 @@ open _root_.Finsupp in
 theorem Finsupp.weight_ite_eq_mapDomain_apply {σ τ R : Type*} [DecidableEq τ] [Semiring R]
     (b : σ → τ) (e : σ →₀ R) (h : τ) :
     weight (fun j => if b j = h then (1 : R) else 0) e = e.mapDomain b h := by
+  have h_zero : weight (fun j => if b j = h then (1 : R) else 0) (0 : σ →₀ R) = (0 : σ →₀ R).mapDomain b h := by
+    simp
+  have h_add (f g : σ →₀ R) (hf : weight (fun j => if b j = h then (1 : R) else 0) f = f.mapDomain b h)
+      (hg : weight (fun j => if b j = h then (1 : R) else 0) g = g.mapDomain b h) :
+      weight (fun j => if b j = h then (1 : R) else 0) (f + g) = (f + g).mapDomain b h := by
+    simp only [map_add, hf, hg, mapDomain_add, Finsupp.add_apply]
+  have h_single (j : σ) (n : R) : weight (fun j => if b j = h then (1 : R) else 0) (single j n) = (single j n).mapDomain b h := by
+    by_cases hj : b j = h <;> simp [weight_single, mapDomain_single, hj]
+  show weight (fun j => if b j = h then (1 : R) else 0) e = e.mapDomain b h
   induction e using Finsupp.induction_linear with
-  | zero => simp
-  | add f g hf hg => simp only [map_add, hf, hg, mapDomain_add, Finsupp.add_apply]
-  | single j n => by_cases hj : b j = h <;> simp [weight_single, mapDomain_single, hj]
+  | zero => exact h_zero
+  | add f g hf hg => exact h_add f g hf hg
+  | single j n => exact h_single j n
 
 end Paclib
