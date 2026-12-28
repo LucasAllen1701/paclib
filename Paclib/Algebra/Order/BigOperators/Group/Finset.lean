@@ -39,12 +39,15 @@ theorem one_sub_sum_le_prod_one_sub {ι R : Type*} [CommRing R] [LinearOrder R] 
     linarith [mul_le_mul_of_nonneg_left ih (sub_nonneg.2 h1), mul_nonneg h0 hs]
   have h_one_sub_sum_empty_le : 1 - ∑ i ∈ (∅ : Finset ι), f i ≤ ∏ i ∈ (∅ : Finset ι), (1 - f i) := by
     simp
+  have h_cons (a : ι) (s : Finset ι) (ha : a ∉ s)
+      (ih : (∀ i ∈ s, 0 ≤ f i) → (∀ i ∈ s, f i ≤ 1) → 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)) (h0 : ∀ i ∈ cons a s ha, 0 ≤ f i)
+      (h1 : ∀ i ∈ cons a s ha, f i ≤ 1) : 1 - ∑ i ∈ cons a s ha, f i ≤ ∏ i ∈ cons a s ha, (1 - f i) :=
+    cons_le a s ha (ih (fun i hi => h0 i (mem_cons_of_mem hi)) fun i hi => h1 i (mem_cons_of_mem hi))
+      (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))
   show 1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)
   induction s using Finset.cons_induction with
   | empty => exact h_one_sub_sum_empty_le
-  | cons a s ha ih =>
-    exact cons_le a s ha (ih (fun i hi => h0 i (mem_cons_of_mem hi)) fun i hi => h1 i (mem_cons_of_mem hi))
-      (h0 a (mem_cons_self a s)) (h1 a (mem_cons_self a s)) (sum_nonneg fun i hi => h0 i (mem_cons_of_mem hi))
+  | cons a s ha ih => exact h_cons a s ha ih h0 h1
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem Finset.sum_div_const_le_sum_div {ι : Type*} (s : Finset ι) (f : ι → ℕ) (d : ℕ) : ∑ i ∈ s, f i / d ≤ (∑ i ∈ s, f i) / d := by

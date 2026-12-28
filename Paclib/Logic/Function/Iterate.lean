@@ -24,11 +24,13 @@ open _root_.Function in
 theorem Function.exists_iterate_apply_eq {α β : Type*} {f : α → α} {g : β → β}
     {Φ : α → β} (h : ∀ a, ∃ m, g^[m] (Φ a) = Φ (f a)) (n : ℕ) (a : α) :
     ∃ m, g^[m] (Φ a) = Φ (f^[n] a) := by
-  induction n generalizing a with
-  | zero => exact ⟨0, rfl⟩
-  | succ n ih =>
+  have h_succ (n : ℕ) (ih : ∀ a, ∃ m, g^[m] (Φ a) = Φ (f^[n] a)) (a : α) : ∃ m, g^[m] (Φ a) = Φ (f^[n + 1] a) := by
     obtain ⟨m₁, h₁⟩ := h a
     obtain ⟨m₂, h₂⟩ := ih (f a)
     exact ⟨m₂ + m₁, by rw [Function.iterate_add_apply, h₁, h₂, Function.iterate_succ_apply]⟩
+  show ∃ m, g^[m] (Φ a) = Φ (f^[n] a)
+  induction n generalizing a with
+  | zero => exact ⟨0, rfl⟩
+  | succ n ih => exact h_succ n ih a
 
 end Paclib

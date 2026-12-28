@@ -66,9 +66,13 @@ theorem Finset.noncommProd_inv {α G : Type*} [DivisionMonoid G] (s : Finset α)
         (noncommProd_commute s f (hc a s ha comm) (f a)
           (fun b hb => comm.forall₂ (mem_cons_self _ _) (mem_cons_of_mem hb))).inv_inv.eq
       _ = _ := by rw [noncommProd_cons, mul_inv_rev]
+  have h_empty (comm : ((∅ : Finset α) : Set α).Pairwise (fun a b => Commute (f a) (f b))) :
+      (∅ : Finset α).noncommProd (fun a => (f a)⁻¹) (fun _ ha _ hb hab => (comm ha hb hab).inv_inv) =
+        ((∅ : Finset α).noncommProd f comm)⁻¹ :=
+    (noncommProd_empty _ _).trans inv_one.symm
   show s.noncommProd (fun a => (f a)⁻¹) (fun _ ha _ hb hab => (comm ha hb hab).inv_inv) = (s.noncommProd f comm)⁻¹
   induction s using Finset.cons_induction_on with
-  | empty => exact (noncommProd_empty _ _).trans (inv_one.symm)
+  | empty => exact h_empty comm
   | cons a s ha ih => exact h_noncommProd_cons_inv a s ha ih comm
 
 end Paclib

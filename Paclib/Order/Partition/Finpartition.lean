@@ -204,26 +204,34 @@ theorem Finpartition.eq_bot_iff_forall_card_eq_one {α : Type*} [DecidableEq α]
     rintro rfl B hB
     obtain ⟨i, -, rfl⟩ := mem_bot_iff.1 hB
     exact card_singleton i
+  have h_exists_subset (h : ∀ B ∈ P.parts, #B = 1) (B : Finset α) (hB : B ∈ P.parts) :
+      ∃ C ∈ (⊥ : Finpartition s).parts, B ⊆ C := by
+    obtain ⟨i, rfl⟩ := card_eq_one.1 (h B hB)
+    exact ⟨{i}, mem_bot_iff.2 ⟨i, P.le hB (mem_singleton_self i), rfl⟩, le_rfl⟩
   show P = ⊥ ↔ ∀ B ∈ P.parts, #B = 1
   refine ⟨?_, fun h => le_bot_iff.1 fun B hB => ?_⟩
   · exact h_card_eq_one
-  · obtain ⟨i, rfl⟩ := card_eq_one.1 (h B hB)
-    exact ⟨{i}, mem_bot_iff.2 ⟨i, P.le hB (mem_singleton_self i), rfl⟩, le_rfl⟩
+  · exact h_exists_subset h B hB
 
 open _root_.Finset _root_.Finpartition in
 /-- A set with exactly one element in each part has as many elements as there are parts.
 (Tau Ceti: `Finpartition.card_filter_eq_card_parts`) -/
 theorem Finpartition.card_filter_eq_card_parts {α : Type*} [DecidableEq α] {s : Finset α} {P : Finpartition s} {p : α → Prop} [DecidablePred p]
     (h : ∀ B ∈ P.parts, ∃! x, x ∈ B ∧ p x) : #{x ∈ s | p x} = #P.parts := by
-  refine card_bij (fun x _ => P.part x) (fun x hx => P.part_mem.2 (mem_filter.1 hx).1) ?_ ?_
-  · intro x hx y hy hxy
+  have h_eq_of_part_eq : ∀ a₁ ∈ {x ∈ s | p x}, ∀ a₂ ∈ {x ∈ s | p x}, P.part a₁ = P.part a₂ → a₁ = a₂ := by
+    intro x hx y hy hxy
     obtain ⟨hxs, hpx⟩ := mem_filter.1 hx
     obtain ⟨hys, hpy⟩ := mem_filter.1 hy
     exact (h _ (P.part_mem.2 hxs)).unique ⟨P.mem_part_self.2 hxs, hpx⟩
       ⟨hxy ▸ P.mem_part_self.2 hys, hpy⟩
-  · intro B hB
+  have h_exists_part_eq : ∀ b ∈ P.parts, ∃ a, ∃ (_ : a ∈ {x ∈ s | p x}), P.part a = b := by
+    intro B hB
     obtain ⟨x, ⟨hxB, hpx⟩, -⟩ := h B hB
     exact ⟨x, mem_filter.2 ⟨P.le hB hxB, hpx⟩, P.part_eq_of_mem hB hxB⟩
+  show #{x ∈ s | p x} = #P.parts
+  refine card_bij (fun x _ => P.part x) (fun x hx => P.part_mem.2 (mem_filter.1 hx).1) ?_ ?_
+  · exact h_eq_of_part_eq
+  · exact h_exists_part_eq
 
 open _root_.Finset _root_.Finpartition in
 /-- (Tau Ceti: `Finpartition.part_restrict`) -/

@@ -81,9 +81,10 @@ theorem MvPolynomial.totalDegree_pderiv_le {R σ : Type*} [CommSemiring R] (i : 
     (pderiv i p).totalDegree ≤ p.totalDegree := by
   have h_of_pderiv_eq_zero (zero : (pderiv i) p = 0) : (pderiv i p).totalDegree ≤ p.totalDegree := by
     simp [zero]
+  have h_of_pderiv_ne_zero (ne : (pderiv i) p ≠ 0) : (pderiv i p).totalDegree ≤ p.totalDegree := (totalDegree_pderiv_lt ne).le
   show (pderiv i p).totalDegree ≤ p.totalDegree
   obtain zero | ne := eq_or_ne (pderiv i p) 0
   · exact h_of_pderiv_eq_zero zero
-  · exact (totalDegree_pderiv_lt ne).le
+  · exact h_of_pderiv_ne_zero ne
 
 end Paclib

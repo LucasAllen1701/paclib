@@ -162,12 +162,15 @@ open _root_.Matrix in
 theorem Matrix.exists_eq_mul_iff_forall_col_mem {R m n r : Type*} [CommSemiring R] [Fintype r]
     {M : Matrix m r R} {N : Matrix m n R} :
     (∃ A : Matrix r n R, N = M * A) ↔ ∀ j, N.col j ∈ M.mulVecLin.range := by
+  have h_exists_eq_mul : (∀ (j : n), N.col j ∈ M.mulVecLin.range) → ∃ A, N = M * A := by
+    intro mem
+    choose v hv using mem
+    exact ⟨(of v)ᵀ, ext fun i j => (congrFun (hv j) i).symm⟩
+  show (∃ A : Matrix r n R, N = M * A) ↔ ∀ j, N.col j ∈ M.mulVecLin.range
   constructor
   · rintro ⟨A, rfl⟩ j
     exact ⟨A.col j, rfl⟩
-  · intro mem
-    choose v hv using mem
-    exact ⟨(of v)ᵀ, ext fun i j => (congrFun (hv j) i).symm⟩
+  · exact h_exists_eq_mul
 
 open _root_.Matrix in
 /-- If the column space of `N` lies in that of `M`, then `N = M A` for some `A`. (abc-lean:

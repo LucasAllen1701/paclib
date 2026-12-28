@@ -20,9 +20,14 @@ open _root_.Equiv MulAction
 @[elab_as_elim] theorem Equiv.Perm.adjacent_induction {n : ℕ} {motive : Perm (Fin n) → Prop} (g : Perm (Fin n)) (one : motive 1)
     (adjacent : ∀ i j : Fin n, i.val + 1 = j → motive (swap i j))
     (mul : ∀ g h, motive g → motive h → motive (g * h)) : motive g := by
+  have h_zero (motive : Perm (Fin 0) → Prop) (g : Perm (Fin 0)) (one : motive 1) : motive g := Subsingleton.elim 1 g ▸ one
+  have h_succ (n : ℕ) (motive : Perm (Fin (n + 1)) → Prop) (g : Perm (Fin (n + 1))) (one : motive 1)
+      (adjacent : ∀ i j : Fin (n + 1), i.val + 1 = j → motive (swap i j))
+      (mul : ∀ g h, motive g → motive h → motive (g * h)) : motive g :=
+    Submonoid.dense_induction _ (Perm.mclosure_swap_castSucc_succ n) (by rintro _ ⟨i, rfl⟩; exact adjacent _ _ rfl) one mul g
+  show motive g
   obtain _ | n := n
-  · exact Subsingleton.elim 1 g ▸ one
-  · exact Submonoid.dense_induction _ (Perm.mclosure_swap_castSucc_succ n) (by rintro _ ⟨i, rfl⟩; exact adjacent _ _ rfl) one
-      mul g
+  · exact h_zero motive g one
+  · exact h_succ n motive g one adjacent mul
 
 end Paclib

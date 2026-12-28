@@ -22,10 +22,12 @@ namespace Paclib
 open _root_.WithTop in
 /-- (Tau Ceti: `WithTop.exists_le_and_coe_le`) -/
 theorem WithTop.exists_le_and_le {α : Type*} [Preorder α] [IsCodirectedOrder α] (x : WithTop α) (a : α) : ∃ b : α, b ≤ a ∧ (b : WithTop α) ≤ x := by
-  induction x with
-  | top => exact ⟨a, le_rfl, le_top⟩
-  | coe k =>
+  have h_exists_le_and_le (k : α) : ∃ b : α, b ≤ a ∧ (b : WithTop α) ≤ ↑k := by
     obtain ⟨b, hbk, hba⟩ := exists_le_le k a
     exact ⟨b, hba, coe_le_coe.2 hbk⟩
+  show ∃ b : α, b ≤ a ∧ (b : WithTop α) ≤ x
+  induction x with
+  | top => exact ⟨a, le_rfl, le_top⟩
+  | coe k => exact h_exists_le_and_le k
 
 end Paclib

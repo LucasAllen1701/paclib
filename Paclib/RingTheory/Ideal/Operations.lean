@@ -26,11 +26,16 @@ open _root_.Ideal in
 theorem Ideal.sup_pow_add_le_pow_sup_pow_succ {R : Type*} [CommSemiring R] {I J : Ideal R}
     {i m : ℕ} :
     (I ⊔ J) ^ (i + m) ≤ I ^ i ⊔ J ^ (m + 1) := by
+  have h_of_le (j : ℕ) (le : i ≤ j) : I ^ j * J ^ (i + m - j) ≤ I ^ i ⊔ J ^ (m + 1) :=
+    mul_le_left.trans ((pow_le_pow_right le).trans le_sup_left)
+  have h_of_lt (j : ℕ) (lt : j < i) : I ^ j * J ^ (i + m - j) ≤ I ^ i ⊔ J ^ (m + 1) :=
+    mul_le_right.trans ((pow_le_pow_right (by omega)).trans le_sup_right)
+  show (I ⊔ J) ^ (i + m) ≤ I ^ i ⊔ J ^ (m + 1)
   rw [← Submodule.add_eq_sup, add_pow, sum_eq_sup]
   refine Finset.sup_le fun j _ => mul_le_left.trans ?_
   obtain le | lt := le_or_gt i j
-  · exact mul_le_left.trans ((pow_le_pow_right le).trans le_sup_left)
-  · exact mul_le_right.trans ((pow_le_pow_right (by omega)).trans le_sup_right)
+  · exact h_of_le j le
+  · exact h_of_lt j lt
 
 open _root_.Ideal _root_.Set in
 /-- A product of more than `n q` members of an ideal with `n` generators lies in the ideal

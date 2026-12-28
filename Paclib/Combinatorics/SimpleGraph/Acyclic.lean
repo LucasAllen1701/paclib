@@ -30,10 +30,13 @@ theorem SimpleGraph.Walk.IsPath.eq_of_mem_edges {V : Type*} {G : SimpleGraph V} 
       ((SimpleGraph.Walk.cons_isPath_iff h q).1 hp).2 (q.fst_mem_support_of_mem_edges h'))
   have h_of_mem_edges_nil (hw : s(u, w) ∈ (SimpleGraph.Walk.nil : G.Walk u u).edges) : w = x := by
     simp at hw
+  have h_cons {v' : V} (h : G.Adj u v') (q : G.Walk v' v) (hp : (SimpleGraph.Walk.cons h q).IsPath)
+      (hw : s(u, w) ∈ (SimpleGraph.Walk.cons h q).edges) (hx : s(u, x) ∈ (SimpleGraph.Walk.cons h q).edges) : w = x :=
+    (h_eq hp hw).trans (h_eq hp hx).symm
   show w = x
   cases p with
   | nil => exact h_of_mem_edges_nil hw
-  | cons h q => exact (h_eq hp hw).trans (h_eq hp hx).symm
+  | cons h q => exact h_cons h q hp hw hx
 
 /-- Any two vertices of a walk are joined by a path inside the walk. (formal-conjectures: `exists_subpath_between`, there for a
 path, and with a direction) -/
@@ -130,13 +133,18 @@ theorem SimpleGraph.Walk.isTree_induce_support {V : Type*} {G : SimpleGraph V} {
       (hx : x ∈ p.support) (hux : G.Adj u x) : x = v := by
     obtain ⟨i, rfl, hi⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.1 hx
     exact (congrArg p.getVert (h_eq_zero hi (h_length_le hp hux))).trans p.getVert_zero
-  show (G.induce {w | w ∈ p.support}).IsTree
-  induction p with
-  | nil => exact h_nil _ ▸ SimpleGraph.IsTree.of_subsingleton
-  | cons h p ih =>
-    exact h_cons h p ▸ SimpleGraph.IsTree.induce_insert
+  have h_isTree_nil (u' : V) : (G.induce {w | w ∈ (SimpleGraph.Walk.nil : G.Walk u' u').support}).IsTree :=
+    h_nil _ ▸ SimpleGraph.IsTree.of_subsingleton
+  have h_isTree_cons {u' v' w : V} (h : G.Adj u' v') (p : G.Walk v' w)
+      (ih : p.length = G.dist v' w → (G.induce {w | w ∈ p.support}).IsTree)
+      (hp : (SimpleGraph.Walk.cons h p).length = G.dist u' w) : (G.induce {w | w ∈ (SimpleGraph.Walk.cons h p).support}).IsTree :=
+    h_cons h p ▸ SimpleGraph.IsTree.induce_insert
       (ih (SimpleGraph.length_eq_dist_of_subwalk hp (SimpleGraph.Walk.isSubwalk_cons p h))) p.start_mem_support h
       fun _ hx hux => h_eq hp hx hux
+  show (G.induce {w | w ∈ p.support}).IsTree
+  induction p with
+  | nil => exact h_isTree_nil _
+  | cons h p ih => exact h_isTree_cons h p ih hp
 
 /-- (formal-conjectures: `Connected.exists_induced_tree_containing_pair`) -/
 theorem SimpleGraph.Reachable.exists_isTree_induce {V : Type*} {G : SimpleGraph V} {u v : V} (h : G.Reachable u v) :

@@ -23,11 +23,12 @@ open _root_.Set in
 theorem Set.IsPWO.of_finite_inter_Iic {α : Type*} [LinearOrder α] {s : Set α} (hs : ∀ a ∈ s, (s ∩ Iic a).Finite) : s.IsPWO := by
   have h_lt_zero (f : ℕ → α) (h : ¬∃ n, 0 < n ∧ f 0 ≤ f n) : ∀ (n : ℕ), 0 < n → f n < f 0 := by
     simpa using h
+  have h_mem_Iic_zero_of_lt_zero_of_pos (f : ℕ → α) (h : ∀ (n : ℕ), 0 < n → f n < f 0) (n : ℕ) (hn : 0 < n) : f n ∈ Iic (f 0) := (h n hn).le
   have hmem (f : ℕ → α) (hf : ∀ (n : ℕ), f n ∈ s) (h : ∀ (n : ℕ), 0 < n → f n < f 0) (n : ℕ) : f n ∈ s ∩ Iic (f 0) := by
     refine ⟨hf n, ?_⟩
     rcases n.eq_zero_or_pos with rfl | hn
     · exact le_rfl
-    · exact (h n hn).le
+    · exact h_mem_Iic_zero_of_lt_zero_of_pos f h n hn
   show s.IsPWO
   rw [IsPWO, partiallyWellOrderedOn_iff_exists_lt]
   intro f hf

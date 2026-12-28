@@ -67,11 +67,12 @@ theorem Fintype.prod_ite_eq_update {ι α M : Type*} [Fintype ι] [DecidableEq �
   have h_eq_update_of_exists_update_eq (h : ι → α) : (∃ a, Function.update f i a = h) → h = Function.update f i (h i) := by
     rintro ⟨x, rfl⟩
     simp
+  have h_exists_update_eq (h : ι → α) : h = Function.update f i (h i) → ∃ a, Function.update f i a = h := fun hh => ⟨h i, hh.symm⟩
   have himage : ({h | h = Function.update f i (h i)} : Finset (ι → α)) = univ.image (Function.update f i) := by
     ext h
     simp only [mem_filter, mem_univ, true_and, mem_image]
     constructor
-    · exact fun hh => ⟨h i, hh.symm⟩
+    · exact h_exists_update_eq h
     · exact h_eq_update_of_exists_update_eq h
   show ∏ h, (if h = Function.update f i (h i) then g h else 1) = ∏ x, g (Function.update f i x)
   rw [← prod_filter]

@@ -33,13 +33,18 @@ A proof in H-form is a list of **steps**, then `show [goal]` and **a proof of th
 - **Names.** A step is called `h_` and the naming tool's name for its statement: `have h_pow_pos : 0 < a ^ n` (SPEC §6.3). If that is too long,
   use `h1`, `h2`, …. A step that proves the goal in one case is named after the case (`h_of_not_reachable`). `lake exe paclib steps --out FILE MODULE` finds the names, and `scripts/hform/run.py` puts them in.
 - **Leaf proofs.** A step's proof and the proof of the goal can be any tactics on the goal, with
-  four limits:
+  five limits:
   1. no steps of their own;
   2. no tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h`,
      `specialize h x` all become steps);
   3. every arm of a split and every bullet is **one `exact`** (or `rfl`), after any `intro`s, `obtain`s and `choose`s, and not
      `exact by …`. Every other arm or bullet becomes a step, also when it is a single `simp` (the owner, 2026-12-28);
-  4. what follows an `obtain` or a `choose` is **one tactic**, after any further `intro`s, `obtain`s and `choose`s. The rest becomes steps.
+  4. the `exact` of an arm or bullet **builds no proof inside** (the owner, 2026-12-28; SPEC §6.3). It applies one step, hypothesis or lemma to
+     things that have names: `exact foo x hx`. A `fun` that proves something, a `by` block, `h x hx` and `h.symm` inside it are facts without a
+     name. If the fact holds for the whole proof, it gets its own `have`: `exact (foo fun j _ => hf j).mp h i hi` becomes
+     `have h_foo : ∀ i ∈ s, f i = 0 := (foo fun j _ => hf j).mp h` and `exact h_foo i hi`. If it depends on the case, the case becomes the step:
+     `exact Or.inl (h_a hx)` becomes `have h_of_mem (hx : x ∈ s) : A ∨ B := Or.inl (h_a hx)` and `exact h_of_mem hx`;
+  5. what follows an `obtain` or a `choose` is **one tactic**, after any further `intro`s, `obtain`s and `choose`s. The rest becomes steps.
 - **Tactics that change hypotheses and the goal.** Split them when you can: `simp at h ⊢` becomes a
   step for `h` plus `simp` on the goal. Ones that cannot be split (`subst`, `cases h`, `simp_all`,
   `contrapose`) stay in the proof of the goal.
@@ -87,7 +92,7 @@ and a step that got no name (`h1`) can use one. Steps 1 and 2 as written are for
    `python3 scripts/e1/score.py .lake/e1/src MOD`. It prints `MOD hform strict total` and writes
    per-theorem records (`hform`, `why`, `strict`, `whyStrict`) to `/tmp/score-MOD.json`. The reason
    names the first thing that fails, for example `in a step: nested step (line N)`,
-   ``arm or bullet that is not an `exact` `` or `hypothesis rewrite in a proof`. erdos_613 needs more than
+   ``arm or bullet that is not an `exact` ``, ``arm or bullet whose `exact` builds a proof inside`` or `hypothesis rewrite in a proof`. erdos_613 needs more than
    6 GB, so run it on its own with `PACLIB_HF_MEM_KB=11000000`.
 2. **Try the metaprogram first.** List the theorem names in `data/e1/hform/MOD.only` (one per
    line), then run `python3 scripts/e1/hform.py MOD`. It rewrites each theorem it can, checks the
