@@ -18,11 +18,15 @@ The statements compared are
   takes it as a premise.
 
 Each statement is first put in a canonical form (`canonical`): hypotheses with the same type are
-merged into one, and the hypotheses (the binders whose type is a proposition) come after the
-variables, sorted by their type. So the order in which hypotheses happen to sit in the context
-does not count, and neither does a hypothesis the proof happened to have twice. The variables
-keep their context order. Two statements are the same when their canonical forms are
-alpha-equivalent (`Expr` equality, which ignores binder names), after metadata is removed.
+merged into one, the type classes come after the types they are about, and the hypotheses (the
+binders whose type is a proposition) come after the variables. Type classes and hypotheses are
+sorted by their type. So the order in which they happen to sit in the context does not count, and
+neither does a hypothesis the proof happened to have twice. The other variables keep their context
+order.
+
+Two statements are the same when their canonical forms have the same key (`canonKey`). It leaves
+out the names of binders and universes, whether a binder is explicit, and which way Lean found an
+instance (`eraseInsts`).
 A lifted step that only restates one of its hypotheses (`∀ Γ, h → h`) is left out: it is an
 alias, not a fact.
 
@@ -35,9 +39,8 @@ marked when a constant of that name already exists (`taken`) and when that const
 same thing (`same`, the lemma is already in the library). The rewriter takes the first free one.
 
 **Across files** (A4). With `--all`, the output also lists the statements that occur once in the
-file, so that `scripts/au/a4/cross.py` can match statements between files. Each group has a `key`
-that is the same in every process for the same statement up to renaming (binder names and
-universe names are erased). For placing a lemma, each group lists the modules its statement's
+file, so that `scripts/au/a4/cross.py` can match statements between files. The key of a group is
+the same in every process. For placing a lemma, each group lists the modules its statement's
 constants come from, each step member the modules its proof's constants come from, and the file
 lists where each of its own declarations ends.
 -/
@@ -69,23 +72,98 @@ structure SameMember where
   colon) -/
   nsig : Nat := 0
   stmt : Expr
+  key : String
 deriving Inhabited
 
+/-- The statement with binder names and universe names erased, and every binder made explicit: two statements that are the same up
+to renaming print the same. Whether a variable is written `(x : α)` or `{x : α}` is not part of what a statement says, but it is
+printed (until 2026-12-28 it was left in, and equal statements in different files did not match for it). `binders` keeps it. -/
+partial def eraseNames (e : Expr) (binders : Bool := false) : Expr :=
+  let ps := (collectLevelParams {} e).params
+  let e := e.instantiateLevelParams ps.toList (ps.toList.mapIdx fun i _ => Level.param (Name.mkSimple s!"u{i}"))
+  go e
+where
+  go : Expr → Expr
+    | .forallE _ t b bi => .forallE `x (go t) (go b) (if binders then bi else .default)
+    | .lam _ t b bi => .lam `x (go t) (go b) (if binders then bi else .default)
+    | .letE _ t v b nd => .letE `x (go t) (go v) (go b) nd
+    | .app f a => .app (go f) (go a)
+    | .mdata _ b => go b
+    | .proj s i b => .proj s i (go b)
+    | e => e
+
+/-- A key for a closed statement, the same in every process for statements that are the same up
+to renaming. With `binders`, statements also differ when a variable is explicit in one and implicit in the other. -/
+def stmtKey (e : Expr) (binders : Bool := false) : String :=
+  let h := (toString (eraseNames e binders)).hash
+  let hex := String.ofList (Nat.toDigits 16 h.toNat)
+  "".pushn '0' (16 - hex.length) ++ hex
+
+/-- What stands in a key for an instance that Lean finds by itself (`eraseInsts`). -/
+def foundInst : Expr := mkConst `_inst
+
+/-- Whether every instance that `e` uses is one for all files. A `scoped` or `local` instance is not: two files can each turn on
+a different one, and then Lean finds different instances for the same type. -/
+def globalInsts (e : Expr) : MetaM Bool :=
+  e.getUsedConstants.allM fun c => do
+    return match ← getInstanceAttrKind? c with
+      | some k => (k matches .global)
+      | none => true
+
+/-- The instance `a` at a place where Lean looks for a `type`: whether Lean, asked for one, finds `a` (up to unfolding instances). -/
+def isFound (type a : Expr) : MetaM Bool :=
+  tryCatchRuntimeEx (do
+    let some r ← synthInstance? type | return false
+    unless ← withNewMCtxDepth (withReducibleAndInstances (isDefEq a r)) do return false
+    globalInsts r) fun _ => return false
+
+/-- `e` with `foundInst` for each instance argument that Lean finds by itself. The same instance can be written in several ways
+(the order of `ℕ` comes from its lattice or from its linear order), and which one a statement has depends on how it was elaborated,
+not on what it says. An instance that Lean does not find stays: with two topologies on a type, it matters which one is meant.
+The result is only good for a key: it does not type-check. -/
+def eraseInsts (e : Expr) : MetaM Expr := do
+  let tag := `paclib.found
+  let e ← Meta.transform (← instantiateMVars e) (pre := fun e => do
+    if let .mdata d _ := e then return if d.contains tag then .done e else .continue
+    unless e.isApp do return .continue
+    let f := e.getAppFn
+    let mut args := e.getAppArgs
+    let mut type ← inferType f
+    let mut from_ := 0
+    for i in [0:args.size] do
+      unless type.isForall do
+        type ← whnf (type.instantiateRevRange from_ i args)
+        from_ := i
+      let .forallE _ d b bi := type | return .continue
+      if bi.isInstImplicit && (← isFound (d.instantiateRevRange from_ i args) args[i]!) then
+        args := args.modify i (.mdata (KVMap.empty.setBool tag true))
+      type := b
+    return .continue (mkAppN f args))
+  return e.replace fun
+    | .mdata d _ => if d.contains tag then some foundInst else none
+    | _ => none
+
+/-- The key of a canonical statement (`canonical`): `stmtKey`, whichever way Lean found the instances in it. -/
+def canonKey (s : Expr) : MetaM String :=
+  return stmtKey (← withLCtx {} {} (eraseInsts s))
+
 /-- The canonical form of `∀ fvs, t` (see the module doc). Returns the binders in order, each
-binder's position in it, the merged hypotheses, and the statement. Falls back to the order of
-`fvs` when moving a hypothesis would put it after something that depends on it. -/
+binder's position in it, the merged hypotheses, and the statement. -/
 def canonical (fvs : Array Expr) (t : Expr) :
     MetaM (Array Expr × Array Nat × Array (Name × Name) × Expr) := do
-  let mut keep : Array Expr := #[]
   let mut rep : Array Expr := #[]
   let mut seen : Array (Expr × Expr) := #[]
   let mut merged : Array (Name × Name) := #[]
-  let mut data : Array Expr := #[]
+  let mut vars : Array Expr := #[]
+  let mut insts : Array (Expr × Expr) := #[]
   let mut props : Array (Expr × Expr) := #[]
+  -- the binders that each one's type (and value) mentions
+  let mut deps : Std.HashMap Expr (Array Expr) := {}
   for x in fvs do
     let d ← x.fvarId!.getDecl
-    if !d.isLet && (← isProp d.type) then
-      let ty := stripMData (← instantiateMVars d.type)
+    let ty := stripMData (← instantiateMVars d.type)
+    let isProp ← isProp d.type
+    if !d.isLet && isProp then
       match seen.find? (·.1 == ty) with
       | some (_, r) =>
         rep := rep.push r
@@ -93,37 +171,63 @@ def canonical (fvs : Array Expr) (t : Expr) :
         continue
       | none => seen := seen.push (ty, x)
       props := props.push (x, ty)
+    else if !d.isLet && (← isClass? d.type).isSome then
+      insts := insts.push (x, ty)
     else
-      data := data.push x
-    keep := keep.push x
+      vars := vars.push x
     rep := rep.push x
+    let val ← match d.value? with
+      | some v => instantiateMVars v
+      | none => pure ty
+    deps := deps.insert x (fvs.filter fun y => ty.containsFVar y.fvarId! || val.containsFVar y.fvarId!)
   let t' := t.replaceFVars fvs rep
-  -- the sort key: the type with the variables abstracted and every hypothesis it mentions
-  -- replaced by one placeholder, so that it does not depend on names or on the context
+  -- the sort key: the type with the variables abstracted, no names of universes, and one placeholder for every hypothesis,
+  -- for every type class and for every instance that Lean finds from those of the statement, so
+  -- that it does not depend on names or on the context
+  let instIds := insts.map (·.1)
   let propIds := props.map (·.1)
-  let key (ty : Expr) : Expr :=
-    (ty.replace fun e => if e.isFVar && propIds.contains e then some (mkConst `_hyp) else none).abstract data
-  let sorted := props.qsort fun (_, a) (_, b) =>
-    let ka := key a; let kb := key b
-    ka.hash < kb.hash || (ka.hash == kb.hash && Expr.lt ka kb)
-  -- then, in that order, each hypothesis once the hypotheses its type mentions are placed
-  let mut placed : Array Expr := #[]
-  let mut rest := sorted.toList.map (·.1)
-  while !rest.isEmpty do
-    let ready ← rest.filterM fun x => do
-      let ty ← instantiateMVars (← x.fvarId!.getDecl).type
-      return propIds.all fun y => y == x || placed.contains y || !ty.containsFVar y.fvarId!
-    let next := match ready with
-      | x :: _ => x
-      | [] => rest.head!
-    placed := placed.push next
-    rest := rest.erase next
-  let pos (order : Array Expr) : Array Nat :=
-    rep.map fun r => (order.findIdx? (· == r)).getD 0
-  for order in [data ++ placed, keep] do
-    let s ← instantiateMVars (← mkForallFVars order t')
-    if !s.hasFVar && !s.hasMVar then
-      return (order, pos order, merged, stripMData s)
+  -- not `getLocalInstances`, which is empty where the steps of a proof are read
+  let localInsts ← fvs.filterMapM fun x => do
+    return (← isClass? (← inferType x)).map ({ className := ·, fvar := x })
+  let key (ty : Expr) : MetaM Expr := do
+    let ty ← withTheReader Meta.Context (fun c => { c with localInstances := localInsts }) (eraseInsts ty)
+    let us := (collectLevelParams {} ty).params
+    let ty := ty.instantiateLevelParams us.toList (us.toList.map fun _ => .zero)
+    return (ty.replace fun e =>
+      if !e.isFVar then none
+      else if propIds.contains e then some (mkConst `_hyp)
+      else if instIds.contains e then some foundInst
+      else none).abstract vars
+  -- equal keys keep the order of the context
+  let sort (xs : Array (Expr × Expr)) : MetaM (Array Expr) := do
+    let ks ← xs.mapIdxM fun i (x, ty) => return (x, ← key ty, i)
+    return (ks.qsort fun (_, a, i) (_, b, j) =>
+      a.hash < b.hash || (a.hash == b.hash && (Expr.lt a b || (a == b && i < j)))).map (·.1)
+  let sortedInsts ← sort insts
+  let sorted := sortedInsts ++ (← sort props)
+  -- the variables in their order, each after what its type mentions; before a variable that is not
+  -- a type (`{ι κ : Type*} [Fintype ι] [Fintype κ] (i : ι)`) and after the last one, the type
+  -- classes whose types are there; then the hypotheses
+  let ready (order : Array Expr) (x : Expr) : Bool :=
+    !order.contains x && (deps.getD x #[]).all order.contains
+  let rec place (fuel : Nat) (order : Array Expr) (x : Expr) : Array Expr :=
+    match fuel with
+    | 0 => order
+    | fuel + 1 =>
+      if order.contains x then order
+      else
+        let ds := deps.getD x #[]
+        ((vars ++ sorted).foldl (fun o y => if ds.contains y then place fuel o y else o) order).push x
+  let mut order : Array Expr := #[]
+  for v in vars do
+    unless ← isTypeFormer v do
+      while let some i := sortedInsts.find? (ready order) do order := order.push i
+    order := place (fvs.size + 1) order v
+  for x in sorted do order := place (fvs.size + 1) order x
+  let s ← instantiateMVars (← mkForallFVars order t')
+  if !s.hasFVar && !s.hasMVar then
+    let o := order
+    return (o, rep.map fun r => (o.findIdx? (· == r)).getD 0, merged, stripMData s)
   let s ← instantiateMVars (← mkForallFVars fvs t)
   return (fvs, (List.range fvs.size).toArray, #[], stripMData s)
 
@@ -185,30 +289,6 @@ def afterColonBinders (stx : Syntax) : Option Nat := do
   let sig ← findKind stx ``Parser.Command.declSig
   return typeBinders sig[1][1]
 
-
-/-- The statement with binder names and universe names erased, and every binder made explicit: two statements that are the same up
-to renaming print the same. Whether a variable is written `(x : α)` or `{x : α}` is not part of what a statement says, but it is
-printed (until 2026-12-28 it was left in, and equal statements in different files did not match for it). `binders` keeps it. -/
-partial def eraseNames (e : Expr) (binders : Bool := false) : Expr :=
-  let ps := (collectLevelParams {} e).params
-  let e := e.instantiateLevelParams ps.toList (ps.toList.mapIdx fun i _ => Level.param (Name.mkSimple s!"u{i}"))
-  go e
-where
-  go : Expr → Expr
-    | .forallE _ t b bi => .forallE `x (go t) (go b) (if binders then bi else .default)
-    | .lam _ t b bi => .lam `x (go t) (go b) (if binders then bi else .default)
-    | .letE _ t v b nd => .letE `x (go t) (go v) (go b) nd
-    | .app f a => .app (go f) (go a)
-    | .mdata _ b => go b
-    | .proj s i b => .proj s i (go b)
-    | e => e
-
-/-- A key for a closed statement, the same in every process for statements that are the same up
-to renaming. With `binders`, statements also differ when a variable is explicit in one and implicit in the other. -/
-def stmtKey (e : Expr) (binders : Bool := false) : String :=
-  let h := (toString (eraseNames e binders)).hash
-  let hex := String.ofList (Nat.toDigits 16 h.toNat)
-  "".pushn '0' (16 - hex.length) ++ hex
 
 /-- The module a constant comes from: `none` for the file's own. -/
 def moduleOf (env : Environment) (c : Name) : Option Name :=
@@ -293,7 +373,7 @@ def sameMember (srcs : Std.HashMap Name DeclSrc) (u : AUnit) : MetaM (Option Sam
     let s ← forallTelescope t fun xs body => do
       let (_, _, _, s) ← canonical xs body
       return s
-    return .inl (some { u, order := #[], perm := #[], merged := #[], nsig, stmt := s })
+    return .inl (some { u, order := #[], perm := #[], merged := #[], nsig, stmt := s, key := ← canonKey s })
   else if u.kind == "step" && u.name == u.step then
     try
       let t ← instantiateMVars u.type
@@ -303,7 +383,7 @@ def sameMember (srcs : Std.HashMap Name DeclSrc) (u : AUnit) : MetaM (Option Sam
         if (← instantiateMVars (← inferType x)) == t then return .inr ()
       let (order, perm, merged, s) ← canonical fvs t
       if s.hasMVar || s.hasFVar then return .inl none
-      return .inl (some { u, order, perm, merged, stmt := s })
+      return .inl (some { u, order, perm, merged, stmt := s, key := ← canonKey s })
     catch _ => return .inl none
   else return .inl none
 
@@ -349,7 +429,7 @@ def groupJson (env : Environment) (nctx : Naming.Ctx) (scopes : Std.HashMap Name
       ("proofMods", toJson (pdeps.1.map toString)), ("proofOwn", toJson (pdeps.2.map toString))])
   return Json.mkObj [("source", match source with | some t => toJson t | none => Json.null),
     ("sourceRoot", match sourceRoot with | some t => toJson t | none => Json.null),
-    ("key", toJson (stmtKey s)), ("names", Json.arr names),
+    ("key", toJson first.key), ("names", Json.arr names),
     ("mods", toJson (smods.map toString)), ("own", toJson (sown.map toString)),
     ("consts", toJson (s.getUsedConstants.filterMap fun c =>
       if c.isInternal then none else some #[c.toString, ((moduleOf env c).map toString).getD ""])),
@@ -372,17 +452,17 @@ def sameRun (env : Environment) (decls : Array Name) (scopes : Std.HashMap Name 
       | some (.inl none) => pure ()
       | some (.inr ()) => aliases := aliases + 1
       | none => skipped := skipped + 1
-    -- the groups: alpha-equivalent statements
-    let mut byStmt : Std.HashMap Expr (Array Nat) := {}
+    -- the groups: statements with the same key
+    let mut byKey : Std.HashMap String (Array Nat) := {}
     for i in [0:members.size] do
-      let s := members[i]!.stmt
-      byStmt := byStmt.insert s ((byStmt.getD s #[]).push i)
+      let k := members[i]!.key
+      byKey := byKey.insert k ((byKey.getD k #[]).push i)
     let mut gj : Array Json := #[]
     let mut nInst := 0
-    for (s, ids) in byStmt.toList do
+    for (_, ids) in byKey.toList do
       if ids.size < 2 && !all then continue
       let ms := ids.map (members[·]!)
-      match ← budgeted (groupJson env nctx scopes s ms) with
+      match ← budgeted (groupJson env nctx scopes ms[0]!.stmt ms) with
       | some j =>
         nInst := nInst + ms.size
         gj := gj.push j

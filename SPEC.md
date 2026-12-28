@@ -282,6 +282,8 @@ In practice:
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
 - Whether a variable is explicit, `(x : α)`, or implicit, `{x : α}`, does not count (since 2026-12-28; before that, equal statements in different files did not match for it).
+- The order of the **type classes** does not count, so `[Fintype ι] [Fintype κ]` and `[Fintype κ] [Fintype ι]` are the same (since 2026-12-28).
+- Which way Lean found an instance does not count (since 2026-12-28). The order of `ℕ` comes from its lattice or from its linear order, and both are the instance that Lean finds for `ℕ`. An instance that Lean does not find by itself still counts, and so does one that is only turned on in some files. With two topologies on a type, it matters which one is meant.
 - Matching works within one file and across the files of a run (A4). A lemma shared across files goes where §9.1 says.
 - Each new lemma gets the naming tool's first suggestion that is not taken (A4). A person or Claude then checks it by the rule of §9.1. If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
 

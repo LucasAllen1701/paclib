@@ -46,7 +46,7 @@ def keyOf (env : Environment) (ci : ConstantInfo) : MetaM String := do
     let s ← forallTelescope v.type fun xs body => do
       let (_, _, _, s) ← AU.canonical xs body
       return s
-    return AU.stmtKey s
+    AU.canonKey s
   | .inductInfo v =>
     let ctors := v.ctors.filterMap (env.find? ·) |>.map (·.type)
     return AU.stmtKey (ctors.foldl mkApp (AU.stripMData v.type))

@@ -47,9 +47,8 @@ def moduleStmts (env : Environment) (thms : Array Name) (print : Option (Std.Has
         let (_, _, _, s) ← canonical xs body
         return s
       if s.hasFVar || s.hasMVar then return none
-      return some s
-    let some (some s) := r | skipped := skipped + 1; continue
-    let k := stmtKey s
+      return some (s, ← canonKey s)
+    let some (some (s, k)) := r | skipped := skipped + 1; continue
     let member := Json.mkObj [("decl", toJson n.toString), ("kind", toJson "theorem"),
       ("step", toJson ""), ("size", toJson (0 : Nat))]
     match byKey[k]? with

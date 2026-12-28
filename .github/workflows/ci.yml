@@ -64,6 +64,10 @@ jobs:
         run: |
           lake build Paclib.Tactic.Gen
           lake env lean scripts/gen/Examples.lean
+      - name: The antiunifier takes the expected statements for the same (SPEC §7.1)
+        run: |
+          lake build Paclib.Tactic.AU.Same
+          lake env lean scripts/au/SameExamples.lean
       - name: The bundle search finds the expected bundles and families (docs/bundles.md)
         run: |
           python3 scripts/bundles/test.py

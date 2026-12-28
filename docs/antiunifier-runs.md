@@ -10,8 +10,8 @@ This page has the first run of both. The second is on [Tau Ceti](tau-ceti-abc-le
 * Tau Ceti gave 24 lemmas for paclib (§3).
 * Less repeats inside Tau Ceti's proofs than SPEC §9.6 expected. In the 444 files that we read, 172 statements occur at least twice in the
   H-form copy, and 40 of these are proved again at some length (§2).
-* The antiunifier missed equal statements when a variable was explicit in one and implicit in the other. That is fixed. It misses others for two
-  reasons that are not fixed (§4).
+* The antiunifier missed equal statements for three reasons, which are fixed: a variable explicit in one and implicit in the other, type classes in
+  another order, and instances that Lean found another way (§4).
 * The near-misses are in [a list of their own](antiunifier-near-misses.md) (§5).
 
 ## 1. paclib
@@ -97,16 +97,24 @@ Two of them, `Equiv.Perm.swap_mul_pow_apply_of_lt` and `Equiv.Perm.swap_mul_pow_
 did not match. The key now leaves this out. On the copy, the number of repeated statements went from 167 to 172, and on the originals from 144 to 148. The review check still
 sees the difference when it asks whether a lemma has changed, because it matters to whoever uses the lemma.
 
-**Not fixed.** Both are visible in the near-misses under "the same text, but not matched", or when paclib's lemmas are compared with the lemma of
-Tau Ceti that they are credited to: 363 of 391 have the same key.
+**Fixed: the order of type classes, and instances found another way.** `[Fintype ι] [Fintype κ]` and `[Fintype κ] [Fintype ι]` did not match.
+Neither did two statements when one has the order of `ℕ` from its lattice and the other from its linear order. The two orders are equal by
+definition, and the statements print the same. Type classes are now sorted as hypotheses are, and an instance is left out of the key when Lean
+finds it by itself. Any other instance stays in the key, so statements about two topologies on one type still differ (SPEC §7.1).
+`scripts/au/SameExamples.lean` has the examples that CI checks.
 
-* **The order of variables and their type classes.** `[Fintype ι] [Fintype κ]` and `[Fintype κ] [Fintype ι]` do not match. Neither do
-  `∀ x y, 0 < x → 0 < y → …` and `∀ x, 0 < x → ∀ y, 0 < y → …`. Most of the 21 families on Tau Ceti are of this kind.
-* **Instances found along another path.** `ℕ` is a lattice as `Nat.instLattice` and as a linear order. The two are equal by definition, but the
-  statements print the same and do not match. About 14 of paclib's lemmas differ from their original only in this.
+The runs with the new key:
 
-**Recommended next:** sort the type classes as the hypotheses are sorted already, and leave instances out of the key when they belong to a
-class with one value for its type. Then compile each match, as the scripts do anyway.
+* **paclib:** nothing new. The same 18 statements repeat in 333 files.
+* **Tau Ceti's originals:** no match is lost. Five times, two groups of the same statement are now one, and four statements that were not matched
+  are. So 147 statements repeat, where 148 did. The families under "the same text, but not matched" went from 14 to 6.
+* **paclib's lemmas and their originals:** of the 391 lemmas that are credited to one in Tau Ceti, 386 have its key, where 363 had it. The other
+  five differ in what they say (such as `s = t` and `t = s`), or have a proof written into the statement that was found another way.
+
+The copy in H-form was not read again, so its numbers on this page, and the list of near-misses, are from before this change.
+
+**Not fixed.** A step whose statement begins with `∀ i, …` does not match one that has `i` as a variable already. Three of the 6 families that are left are
+of this kind.
 
 ## 5. Near-misses
 
