@@ -133,14 +133,17 @@ different or a false statement. The pull request lists them.
 |---|---|
 | Not in H-form after they were adapted | 115 |
 | Finished by the tool | 103 |
-| Of these, left as the tool wrote them | 38 |
-| Of these, steps got better names by hand | 37 |
-| Of these, rewritten by hand to be shorter or easier to read | 28 |
+| Of these, left as the tool wrote them | 29 |
+| Of these, steps got better names by hand | 32 |
+| Of these, changed by hand to be shorter or easier to read | 42 |
 | Written by hand | 12 |
 
 The tool failed on the 12 for these reasons: a name was unknown after a case split or an `obtain` (4), a tactic rewrites a hypothesis and the
 tool did not take it apart (3), `generalize` made a statement that is not type correct (2), a rewrite did not work outside its place (1), an induction
-hypothesis became too general (1), or a bullet kept several tactics (1). Many of the 28 had a chain of steps that each rewrite one hypothesis, where one direct step is enough.
+hypothesis became too general (1), or a bullet kept several tactics (1). Many of the 42 had a chain of steps that each rewrite one hypothesis, where one direct step is enough.
+
+In a case or a bullet, the `exact` only applies a step, a hypothesis or a lemma to things that have names already. A fact that it would build on the
+spot has its own `have`. 23 proofs were changed for this during the review of the pull request, and 14 of them are among the 42 only for that reason.
 
 **Not in paclib.**
 

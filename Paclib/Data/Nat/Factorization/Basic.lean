@@ -25,11 +25,14 @@ theorem Nat.ordProj_dvd_ordCompl_of_ne {N : ℕ} {p q : ℕ} (hq : q.Prime) (hpq
     p ^ N.factorization p ∣ N / q ^ N.factorization q := by
   have h_dvd_one (h : q ∣ p ^ N.factorization p) (hp : ¬Nat.Prime p) : q ∣ 1 := by
     rwa [Nat.factorization_eq_zero_of_not_prime N hp, pow_zero] at h
+  have h_not_dvd_of_prime (hp : p.Prime) : ¬q ∣ p ^ N.factorization p := fun h => hpq (Nat.prime_eq_prime_of_dvd_pow hq hp h).symm
+  have h_not_dvd_of_not_prime (hp : ¬p.Prime) : ¬q ∣ p ^ N.factorization p := fun h => hq.not_dvd_one (h_dvd_one h hp)
+  have h_not_dvd : ¬q ∣ p ^ N.factorization p := by
+    by_cases hp : p.Prime
+    · exact h_not_dvd_of_prime hp
+    · exact h_not_dvd_of_not_prime hp
   show p ^ N.factorization p ∣ N / q ^ N.factorization q
-  refine Nat.dvd_ordCompl_of_dvd_not_dvd (Nat.ordProj_dvd N p) fun h => ?_
-  by_cases hp : p.Prime
-  · exact hpq (Nat.prime_eq_prime_of_dvd_pow hq hp h).symm
-  · exact hq.ne_one (Nat.dvd_one.1 (h_dvd_one h hp))
+  exact Nat.dvd_ordCompl_of_dvd_not_dvd (Nat.ordProj_dvd N p) h_not_dvd
 
 /-- The smallest prime factor is one of the prime factors.
 (Tau Ceti: `Nat.minFac_mem_primeFactors`) -/
@@ -82,21 +85,26 @@ theorem Nat.div_mul_ordCompl_of_dvd {m n : ℕ} (p : ℕ) (h : n ∣ m) :
     simp
   have h_ne_zero (hm : m ≠ 0) : n ≠ 0 := ne_zero_of_dvd_ne_zero hm h
   have h_factorization_le (hm : m ≠ 0) : n.factorization p ≤ m.factorization p := (factorization_le_iff_dvd (h_ne_zero hm) hm).2 h p
+  have h_mul_ordProj (hm : m ≠ 0) : m / n * ordCompl[p] n * ordProj[p] n = ordCompl[p] m * p ^ (m.factorization p - n.factorization p) * ordProj[p] n := by
+    rw [mul_assoc, mul_comm (ordCompl[p] n), ordProj_mul_ordCompl_eq_self, Nat.div_mul_cancel h,
+      mul_assoc, ← pow_add, Nat.sub_add_cancel (h_factorization_le hm), mul_comm, ordProj_mul_ordCompl_eq_self]
+  have h_of_ne_zero (hm : m ≠ 0) : m / n * ordCompl[p] n = ordCompl[p] m * p ^ (m.factorization p - n.factorization p) :=
+    Nat.eq_of_mul_eq_mul_right (ordProj_pos n p) (h_mul_ordProj hm)
   show m / n * ordCompl[p] n = ordCompl[p] m * p ^ (m.factorization p - n.factorization p)
   rcases eq_or_ne m 0 with rfl | hm
   · exact h_zero
-  refine Nat.eq_of_mul_eq_mul_right (ordProj_pos n p) ?_
-  rw [mul_assoc, mul_comm (ordCompl[p] n), ordProj_mul_ordCompl_eq_self, Nat.div_mul_cancel h,
-    mul_assoc, ← pow_add, Nat.sub_add_cancel (h_factorization_le hm), mul_comm, ordProj_mul_ordCompl_eq_self]
+  · exact h_of_ne_zero hm
 
 /-- The powers of a prime `p` are the numbers that no other prime divides.
 (Tau Ceti: `Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`) -/
 theorem Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq {p k : ℕ} (hp : p.Prime) :
     (∀ q : ℕ, q.Prime → q ≠ p → ¬ q ∣ k) ↔ ∃ n : ℕ, p ^ n = k := by
+  have h_of_eq_two (hp2 : p = 2) : ∃ q : ℕ, q.Prime ∧ q ≠ p := ⟨3, Nat.prime_three, by omega⟩
+  have h_of_ne_two (hp2 : p ≠ 2) : ∃ q : ℕ, q.Prime ∧ q ≠ p := ⟨2, Nat.prime_two, hp2.symm⟩
   have h_exists_prime_ne : ∃ q : ℕ, q.Prime ∧ q ≠ p := by
     by_cases hp2 : p = 2
-    · exact ⟨3, Nat.prime_three, by omega⟩
-    · exact ⟨2, Nat.prime_two, Ne.symm hp2⟩
+    · exact h_of_eq_two hp2
+    · exact h_of_ne_two hp2
   have h_ne_zero (h : ∀ q : ℕ, q.Prime → q ≠ p → ¬q ∣ k) : k ≠ 0 := by
     rintro rfl
     obtain ⟨q, hq, hqp⟩ := h_exists_prime_ne
@@ -243,12 +251,12 @@ theorem Nat.exists_dvd_and_eq_mul_pow_of_dvd_factorization {m n : ℕ} {S : Fins
     rw [h_prod, Finsupp.prod, ← prod_pow, ← prod_mul_distrib]
     refine prod_congr rfl fun p _ => ?_
     rw [← pow_mul, ← pow_add, mod_add_div']
+  have h_zero : ∃ a u : ℕ, a ∣ (∏ p ∈ S, p) ^ (n - 1) ∧ 0 = a * u ^ n := ⟨1, 0, one_dvd _, by simp [hn]⟩
+  have h_of_ne_zero (hm : m ≠ 0) : ∃ a u : ℕ, a ∣ (∏ p ∈ S, p) ^ (n - 1) ∧ m = a * u ^ n := ⟨_, _, h_dvd, h_eq_mul_pow hm⟩
   show ∃ a u : ℕ, a ∣ (∏ p ∈ S, p) ^ (n - 1) ∧ m = a * u ^ n
   rcases eq_or_ne m 0 with rfl | hm
-  · exact ⟨1, 0, one_dvd _, by simp [hn]⟩
-  refine ⟨∏ p ∈ S, p ^ (f p % n), ∏ p ∈ m.primeFactors, p ^ (f p / n), ?_, ?_⟩
-  · exact h_dvd
-  · exact h_eq_mul_pow hm
+  · exact h_zero
+  · exact h_of_ne_zero hm
 
 /-- If `P * Q` is an `n`-th power and the common prime factors lie in `S`, then `P` is an `n`-th power up to a factor from `S`.
 (Tau Ceti: `Int.exists_dvd_and_eq_mul_pow_of_mul_eq_pow`) -/
@@ -275,17 +283,26 @@ theorem Int.exists_dvd_and_eq_mul_pow_of_mul_eq_pow {n : ℕ} {S : Finset ℕ} {
             Finsupp.add_apply, h_factorization_right p hpQ, add_zero]
       _ = n * y.natAbs.factorization p := by
           rw [h_mul_eq, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+  have h_dvd_of_eq_zero (p : ℕ) (hp : P.natAbs.factorization p = 0) : n ∣ P.natAbs.factorization p := hp ▸ dvd_zero n
+  have h_dvd_of_ne_zero (p : ℕ) (hpS : p ∉ S) (hp : P.natAbs.factorization p ≠ 0) : n ∣ P.natAbs.factorization p :=
+    ⟨_, h_factorization_left p (h_left_ne_zero p hp) (h_not_dvd_right p hpS hp)⟩
   have h_dvd_factorization (p : ℕ) (hpS : p ∉ S) : n ∣ P.natAbs.factorization p := by
     by_cases hp : P.natAbs.factorization p = 0
-    · exact hp ▸ dvd_zero n
-    · exact ⟨_, h_factorization_left p (h_left_ne_zero p hp) (h_not_dvd_right p hpS hp)⟩
+    · exact h_dvd_of_eq_zero p hp
+    · exact h_dvd_of_ne_zero p hpS hp
   have h_cast_dvd (a : ℕ) (ha : a ∣ (∏ p ∈ S, p) ^ (n - 1)) : (a : ℤ) ∣ (∏ p ∈ S, (p : ℤ)) ^ (n - 1) := by
     simpa only [Nat.cast_pow, Nat.cast_prod] using Int.natCast_dvd_natCast.2 ha
+  have h_of_eq (a u : ℕ) (ha : a ∣ (∏ p ∈ S, p) ^ (n - 1)) (hau : P.natAbs = a * u ^ n) (hP : P = P.natAbs) :
+      ∃ a u : ℤ, a ∣ (∏ p ∈ S, (p : ℤ)) ^ (n - 1) ∧ P = a * u ^ n :=
+    ⟨a, u, h_cast_dvd a ha, by rw [hP, hau, Nat.cast_mul, Nat.cast_pow]⟩
+  have h_of_eq_neg (a u : ℕ) (ha : a ∣ (∏ p ∈ S, p) ^ (n - 1)) (hau : P.natAbs = a * u ^ n) (hP : P = -P.natAbs) :
+      ∃ a u : ℤ, a ∣ (∏ p ∈ S, (p : ℤ)) ^ (n - 1) ∧ P = a * u ^ n :=
+    ⟨-a, u, neg_dvd.2 (h_cast_dvd a ha), by rw [hP, hau, Nat.cast_mul, Nat.cast_pow, neg_mul]⟩
   have h_exists (a u : ℕ) (ha : a ∣ (∏ p ∈ S, p) ^ (n - 1)) (hau : P.natAbs = a * u ^ n) :
       ∃ a u : ℤ, a ∣ (∏ p ∈ S, (p : ℤ)) ^ (n - 1) ∧ P = a * u ^ n := by
     rcases Int.natAbs_eq P with hP | hP
-    · exact ⟨a, u, h_cast_dvd a ha, by rw [hP, hau, Nat.cast_mul, Nat.cast_pow]⟩
-    · exact ⟨-a, u, neg_dvd.2 (h_cast_dvd a ha), by rw [hP, hau, Nat.cast_mul, Nat.cast_pow, neg_mul]⟩
+    · exact h_of_eq a u ha hau hP
+    · exact h_of_eq_neg a u ha hau hP
   show ∃ a u : ℤ, a ∣ (∏ p ∈ S, (p : ℤ)) ^ (n - 1) ∧ P = a * u ^ n
   obtain ⟨a, u, ha, hau⟩ := Nat.exists_dvd_and_eq_mul_pow_of_dvd_factorization hn h_dvd_factorization
   exact h_exists a u ha hau

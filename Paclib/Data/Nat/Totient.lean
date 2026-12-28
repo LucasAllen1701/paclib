@@ -38,9 +38,11 @@ theorem Nat.totient_le_two_iff {n : ℕ} :
   have h_exists_two (hn : 0 < n) : ∃ a m, Odd m ∧ n = 2 ^ a * m := Nat.exists_eq_two_pow_mul_odd hn.ne'
   have h_exists_three (m : ℕ) (hm : Odd m) : ∃ b k, ¬3 ∣ k ∧ m = 3 ^ b * k :=
     Nat.exists_eq_pow_mul_and_not_dvd hm.pos.ne' 3 (by norm_num)
+  have h_not_two_dvd (b k : ℕ) (hm : Odd (3 ^ b * k)) : ¬2 ∣ k :=
+    fun h => Nat.not_even_iff_odd.2 hm (even_iff_two_dvd.2 (h.mul_left _))
   have h_not_dvd (b k p : ℕ) (hm : Odd (3 ^ b * k)) (hk : ¬3 ∣ k) (hp : p = 2 ∨ p = 3) : ¬p ∣ k := by
     rcases hp with rfl | rfl
-    · exact fun h => Nat.not_even_iff_odd.2 hm (even_iff_two_dvd.2 (h.mul_left _))
+    · exact h_not_two_dvd b k hm
     · exact hk
   have h_eq_one (a b k : ℕ) (hm : Odd (3 ^ b * k)) (hk : ¬3 ∣ k) (h : ∀ d, d ∣ 2 ^ a * (3 ^ b * k) → d.totient ≤ 2) : k = 1 :=
     Nat.eq_one_iff_not_exists_prime_dvd.2 fun p hp hpk =>

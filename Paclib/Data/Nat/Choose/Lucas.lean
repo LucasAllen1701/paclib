@@ -149,20 +149,30 @@ theorem Nat.forall_not_dvd_choose_iff {p : ℕ} [hp : Fact p.Prime] (n : ℕ) :
   have h_mp (r q : ℕ) : (r + 1 = p ∧ ∃ a < p, ∃ m, q + 1 = (a + 1) * p ^ m) → ∃ a < p, ∃ m, r + p * q + 1 = (a + 1) * p ^ m := by
     rintro ⟨hr, a, ha, m, hm⟩
     exact ⟨a, ha, m + 1, h_eq_mul_pow r q a m hr hm⟩
+  have h_mpr_zero (r q a : ℕ) (hq : q ≠ 0) (ha : a < p) (hm : r + p * q + 1 = (a + 1) * p ^ 0) : r + 1 = p ∧ ∃ a < p, ∃ m, q + 1 = (a + 1) * p ^ m :=
+    (h_false r q a (h_le_mul q hq) ha (by simpa using hm)).elim
+  have h_eq_mul_pow_of_succ (r q a m : ℕ) (hr : r + 1 = p) (hm : r + p * q + 1 = (a + 1) * p ^ (m + 1)) : q + 1 = (a + 1) * p ^ m :=
+    Nat.eq_of_mul_eq_mul_left h_pos (h_mul_eq r q a m hr hm)
+  have h_mpr_succ (r q a m : ℕ) (hr : r < p) (ha : a < p) (hm : r + p * q + 1 = (a + 1) * p ^ (m + 1)) :
+      r + 1 = p ∧ ∃ a < p, ∃ m, q + 1 = (a + 1) * p ^ m :=
+    ⟨h_add_one_eq r q a m hr hm, a, ha, m, h_eq_mul_pow_of_succ r q a m (h_add_one_eq r q a m hr hm) hm⟩
   have h_mpr (r q : ℕ) (hr : r < p) (hq : q ≠ 0) :
       (∃ a < p, ∃ m, r + p * q + 1 = (a + 1) * p ^ m) → r + 1 = p ∧ ∃ a < p, ∃ m, q + 1 = (a + 1) * p ^ m := by
     rintro ⟨a, ha, _ | m, hm⟩
-    · exact (h_false r q a (h_le_mul q hq) ha (by simpa using hm)).elim
-    · exact ⟨h_add_one_eq r q a m hr hm, a, ha, m, Nat.eq_of_mul_eq_mul_left h_pos (h_mul_eq r q a m (h_add_one_eq r q a m hr hm) hm)⟩
-  have h_of_ne_zero (r q : ℕ) (hr : r < p) (hq : q ≠ 0) (ih : (∀ k ≤ q, ¬p ∣ q.choose k) ↔ ∃ a < p, ∃ m, q + 1 = (a + 1) * p ^ m) :
+    · exact h_mpr_zero r q a hq ha hm
+    · exact h_mpr_succ r q a m hr ha hm
+  have h_of_ne_zero (r q : ℕ) (hr : r < p) (hq : q ≠ 0)
+      (ih : ∀ n < r + p * q, (∀ k ≤ n, ¬p ∣ n.choose k) ↔ ∃ a < p, ∃ m, n + 1 = (a + 1) * p ^ m) :
       (∀ k ≤ r + p * q, ¬p ∣ (r + p * q).choose k) ↔ ∃ a < p, ∃ m, r + p * q + 1 = (a + 1) * p ^ m := by
-    rw [forall_not_dvd_choose_add_mul_iff hr, or_iff_right hq, ih]
+    rw [forall_not_dvd_choose_add_mul_iff hr, or_iff_right hq, ih q (h_lt r q hq)]
     exact ⟨h_mp r q, h_mpr r q hr hq⟩
+  have h_of_eq_zero (r : ℕ) (hr : r < p) : (∀ k ≤ r + p * 0, ¬p ∣ (r + p * 0).choose k) ↔ ∃ a < p, ∃ m, r + p * 0 + 1 = (a + 1) * p ^ m :=
+    (forall_not_dvd_choose_add_mul_iff hr).trans (h_digit r hr)
   have h_add_mul (r q : ℕ) (hr : r < p) (ih : ∀ n < r + p * q, (∀ k ≤ n, ¬p ∣ n.choose k) ↔ ∃ a < p, ∃ m, n + 1 = (a + 1) * p ^ m) :
       (∀ k ≤ r + p * q, ¬p ∣ (r + p * q).choose k) ↔ ∃ a < p, ∃ m, r + p * q + 1 = (a + 1) * p ^ m := by
     rcases eq_or_ne q 0 with rfl | hq
-    · exact (forall_not_dvd_choose_add_mul_iff hr).trans (h_digit r hr)
-    · exact h_of_ne_zero r q hr hq (ih q (h_lt r q hq))
+    · exact h_of_eq_zero r hr
+    · exact h_of_ne_zero r q hr hq ih
   have h_ind (n : ℕ) (ih : ∀ l < n, (∀ k ≤ l, ¬p ∣ l.choose k) ↔ ∃ a < p, ∃ m, l + 1 = (a + 1) * p ^ m) :
       (∀ k ≤ n, ¬p ∣ n.choose k) ↔ ∃ a < p, ∃ m, n + 1 = (a + 1) * p ^ m := by
     simpa only [mod_add_div] using h_add_mul (n % p) (n / p) (mod_lt n h_pos) (by simpa only [mod_add_div] using ih)

@@ -68,13 +68,15 @@ theorem Nat.Prime.lcm_mul_eq_of_dvd_of_not_mul_dvd {q n m : ℕ} (hq : q.Prime) 
 theorem Nat.Prime.dvd_gcd_of_dvd_pow_sub_pow_of_dvd_mul {p : ℕ} (hp : p.Prime)
     {a b n : ℕ} (hba : b ≤ a) (hn : 0 < n) (hdiv : p ∣ a ^ n - b ^ n)
     (hmul : p ∣ a * b) : p ∣ a.gcd b := by
-  have h_pow_le := Nat.pow_le_pow_left hba n
+  have h_pow_le : b ^ n ≤ a ^ n := Nat.pow_le_pow_left hba n
+  have h_dvd_right (ha : p ∣ a) : p ∣ b := hp.dvd_of_dvd_pow ((Nat.dvd_sub_iff_right h_pow_le (ha.pow hn.ne')).1 hdiv)
+  have h_dvd_left (hb : p ∣ b) : p ∣ a := hp.dvd_of_dvd_pow ((Nat.dvd_sub_iff_left h_pow_le (hb.pow hn.ne')).1 hdiv)
+  have h_of_dvd_left (ha : p ∣ a) : p ∣ a.gcd b := Nat.dvd_gcd ha (h_dvd_right ha)
+  have h_of_dvd_right (hb : p ∣ b) : p ∣ a.gcd b := Nat.dvd_gcd (h_dvd_left hb) hb
   show p ∣ a.gcd b
-  rcases hp.dvd_mul.mp hmul with ha | hb
-  · exact Nat.dvd_gcd ha (hp.dvd_of_dvd_pow
-      ((Nat.dvd_sub_iff_right h_pow_le (ha.pow hn.ne')).mp hdiv))
-  · exact Nat.dvd_gcd (hp.dvd_of_dvd_pow
-      ((Nat.dvd_sub_iff_left h_pow_le (hb.pow hn.ne')).mp hdiv)) hb
+  rcases hp.dvd_mul.1 hmul with ha | hb
+  · exact h_of_dvd_left ha
+  · exact h_of_dvd_right hb
 
 /-- For coprime `a` and `b`, a prime divisor of `a ^ n - b ^ n` divides neither of them.
 (Tau Ceti: `Nat.Coprime.not_dvd_mul_of_dvd_pow_sub_pow`) -/

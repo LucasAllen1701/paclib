@@ -51,12 +51,13 @@ theorem Finsupp.eq_zero_of_sum_eq_apply_of_nonneg {ι M : Type*} [AddCommMonoid 
 theorem Finsupp.eq_zero_of_sum_eq_zero_of_nonneg {ι M : Type*} [AddCommMonoid M] [PartialOrder M]
     [IsOrderedAddMonoid M] {f : ι →₀ M} (hf : 0 ≤ f)
     (h : f.sum (fun _ r => r) = 0) : f = 0 := by
-  have h_notMem_support (i : ι) (hi : i ∉ f.support) : (f : ι → M) i = (0 : ι → M) i := by
+  have h_of_mem_support : ∀ i ∈ f.support, f i = 0 := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hf j).1 h
+  have h_of_notMem_support (i : ι) (hi : i ∉ f.support) : f i = 0 := by
     simpa using hi
   show f = 0
   ext i
   by_cases hi : i ∈ f.support
-  · exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf j)).mp h i hi
-  · exact h_notMem_support i hi
+  · exact h_of_mem_support i hi
+  · exact h_of_notMem_support i hi
 
 end Paclib

@@ -45,10 +45,11 @@ theorem Nat.apply_eq_of_modEq_of_period_on_Icc {α : Type*} {f : ℕ → α} {p 
   have h_of_le (a b : ℕ) (hal : l ≤ a) (hbr : b ≤ r) (hle : a ≤ b) (hab : a ≡ b [MOD p]) : f a = f b := by
     obtain ⟨k, rfl⟩ := (Nat.modEq_iff_exists_eq_add hle).1 hab
     exact (h_apply_add_mul a hal k hbr).symm
+  have h_of_ge (hle : b ≤ a) : f a = f b := (h_of_le b a hb.1 ha.2 hle hab.symm).symm
   show f a = f b
   rcases le_total a b with hle | hle
   · exact h_of_le a b ha.1 hb.2 hle hab
-  · exact (h_of_le b a hb.1 ha.2 hle hab.symm).symm
+  · exact h_of_ge hle
 
 /-- If two intervals overlap in at least `p + q` points, a period `p` on the first and a period `q` on the second give the period `p` on both together.
 (Tau Ceti: `Nat.period_on_Icc_min_max`) -/
@@ -80,10 +81,12 @@ theorem Nat.period_on_Icc_min_max {α : Type*} {f : ℕ → α} {p q l r L R : �
     obtain ⟨y, hy, hyt⟩ := Finset.mem_image.mp (hmem t)
     obtain ⟨hyl, hyq⟩ := Finset.mem_Ico.mp hy
     exact h_add_eq t ht₂ y hyt hyl (hyr y hyq)
+  have h_of_not_first (t : ℕ) (ht : min l L ≤ t) (htp : t + p ≤ max r R) (hfirst : ¬(l ≤ t ∧ t + p ≤ r)) : f (t + p) = f t :=
+    h_add_of_le_and_add_le t (ht₂ t ht htp hfirst)
   show ∀ (t : ℕ), min l L ≤ t → t + p ≤ max r R → f (t + p) = f t
   intro t ht htp
   by_cases hfirst : l ≤ t ∧ t + p ≤ r
   · exact h₁ t hfirst.1 hfirst.2
-  exact h_add_of_le_and_add_le t (ht₂ t ht htp hfirst)
+  · exact h_of_not_first t ht htp hfirst
 
 end Paclib

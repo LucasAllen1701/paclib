@@ -50,11 +50,18 @@ open _root_.Fin in
 (Tau Ceti: `Fin.eq_succ_or_eq_castSucc_or_eq_succAbove`) -/
 theorem Fin.eq_succ_or_eq_castSucc_or_eq_succAbove {n : ℕ} (i : Fin n) (j : Fin (n + 1)) :
     j = i.succ ∨ j = i.castSucc ∨ ∃ k, k ≠ i ∧ j = i.succ.succAbove k := by
+  have h_of_eq (k : Fin n) (hk : k = i) :
+      i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l :=
+    .inr (.inl (hk ▸ succAbove_succ_self k))
+  have h_of_ne (k : Fin n) (hk : k ≠ i) :
+      i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l :=
+    .inr (.inr ⟨k, hk, rfl⟩)
+  show j = i.succ ∨ j = i.castSucc ∨ ∃ k, k ≠ i ∧ j = i.succ.succAbove k
   obtain rfl | ⟨k, rfl⟩ := eq_self_or_eq_succAbove i.succ j
   · exact .inl rfl
   by_cases hk : k = i
-  · exact .inr (.inl (hk ▸ succAbove_succ_self k))
-  · exact .inr (.inr ⟨k, hk, rfl⟩)
+  · exact h_of_eq k hk
+  · exact h_of_ne k hk
 
 open _root_.Fin in
 /-- If `b` is injective without the index `q`, then it separates any two indices other than `q`.
@@ -72,9 +79,11 @@ open _root_.Fin in
 theorem Fin.injective_comp_succAbove_of_eq {α : Sort*} {n : ℕ} {b : Fin (n + 1) → α} {p q : Fin (n + 1)}
     (h : b p = b q) (hp : Function.Injective (b ∘ p.succAbove)) :
     Function.Injective (b ∘ q.succAbove) := by
+  have h_ite_of_eq (hpq : p ≠ q) (z : Fin (n + 1)) (hz : z = p) : q ≠ p ∧ b q = b z :=
+    ⟨hpq.symm, hz ▸ h.symm⟩
   have h_ite (hpq : p ≠ q) (z : Fin (n + 1)) : (if z = p then q else z) ≠ p ∧ b (if z = p then q else z) = b z := by
     split_ifs with hz
-    · exact ⟨hpq.symm, hz ▸ h.symm⟩
+    · exact h_ite_of_eq hpq z hz
     · exact ⟨hz, rfl⟩
   have h_eq_of_ite_eq (z w : Fin (n + 1)) (hz : z ≠ q) (hw : w ≠ q) (hzw : (if z = p then q else z) = if w = p then q else w) : z = w := by
     grind
@@ -92,15 +101,17 @@ open _root_.Fin in
 theorem Fin.range_comp_succAbove_of_eq {α : Type*} {n : ℕ} {b : Fin (n + 1) → α}
     {p q : Fin (n + 1)} (hpq : p ≠ q) (h : b p = b q) :
     Set.range (b ∘ p.succAbove) = Set.range b := by
-  have h_mem_range_comp_succAbove (i : Fin (n + 1)) : b i ∈ Set.range (b ∘ p.succAbove) := by
+  have h_mem_of_ne (i : Fin (n + 1)) (hi : i ≠ p) : b i ∈ Set.range (b ∘ p.succAbove) := by
+    obtain ⟨z, rfl⟩ := exists_succAbove_eq hi
+    exact ⟨z, rfl⟩
+  have h_mem_of_eq (i : Fin (n + 1)) (hi : i = p) : b i ∈ Set.range (b ∘ p.succAbove) := by
+    rw [hi, h]
+    exact h_mem_of_ne q hpq.symm
+  have h_mem (i : Fin (n + 1)) : b i ∈ Set.range (b ∘ p.succAbove) := by
     by_cases hi : i = p
-    · obtain ⟨z, hz⟩ := exists_succAbove_eq hpq.symm
-      exact ⟨z, by simp [hz, hi, h]⟩
-    · obtain ⟨z, hz⟩ := exists_succAbove_eq hi
-      exact ⟨z, by simp [hz]⟩
+    · exact h_mem_of_eq i hi
+    · exact h_mem_of_ne i hi
   show Set.range (b ∘ p.succAbove) = Set.range b
-  refine (Set.range_comp_subset_range _ _).antisymm ?_
-  rintro _ ⟨i, rfl⟩
-  exact h_mem_range_comp_succAbove i
+  exact (Set.range_comp_subset_range _ _).antisymm (Set.range_subset_iff.2 h_mem)
 
 end Paclib

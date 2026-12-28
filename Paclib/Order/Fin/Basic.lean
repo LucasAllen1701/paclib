@@ -94,18 +94,13 @@ theorem Fin.exists_orderHom_succAbove_eq {m : ℕ} (l : Fin (m + 2)) :
 theorem Monotone.notMem_Ioo_castSucc_succ {β : Type*} [Preorder β] {n : ℕ} {a : Fin (n + 1) → β}
     (ha : Monotone a) (i : Fin n) (k : Fin (n + 1)) :
     a k ∉ Set.Ioo (a i.castSucc) (a i.succ) := by
-  intro hk
-  have hki' (hki : ¬k ≤ i.castSucc) : ¬(k : ℕ) ≤ (i : ℕ) := by
-    simpa only [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc] using hki
-  have h_add_one_le (hki : ¬(k : ℕ) ≤ (i : ℕ)) : (i : ℕ) + 1 ≤ (k : ℕ) := by
-    omega
-  have hik (hki : ¬k ≤ i.castSucc) : i.succ ≤ k := by
-    simp only [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
-    exact h_add_one_le (hki' hki)
-  show False
-  by_cases hki : k ≤ i.castSucc
-  · exact (not_lt_of_ge (ha hki)) hk.1
-  · exact (not_lt_of_ge (ha (hik hki))) hk.2
+  have h_of_le (hki : k ≤ i.castSucc) : a k ∉ Set.Ioo (a i.castSucc) (a i.succ) := fun hk => (ha hki).not_gt hk.1
+  have h_of_gt (hki : i.castSucc < k) : a k ∉ Set.Ioo (a i.castSucc) (a i.succ) :=
+    fun hk => (ha (Fin.castSucc_lt_iff_succ_le.1 hki)).not_gt hk.2
+  show a k ∉ Set.Ioo (a i.castSucc) (a i.succ)
+  rcases le_or_gt k i.castSucc with hki | hki
+  · exact h_of_le hki
+  · exact h_of_gt hki
 
 /-- The interiors of the steps of an antitone sequence do not meet the other steps.
 (Tau Ceti: `Antitone.eq_of_mem_Ioo_of_mem_Icc_fin`) -/
@@ -113,10 +108,14 @@ theorem Antitone.eq_of_mem_Ioo_of_mem_Icc {α : Type*} [Preorder α] {n : ℕ}
     {a : Fin (n + 1) → α} (ha : Antitone a) {i j : Fin n} {x : α}
     (hi : x ∈ Set.Ioo (a i.succ) (a i.castSucc)) (hj : x ∈ Set.Icc (a j.succ) (a j.castSucc)) :
     i = j := by
+  have h_le (i j : Fin n) (hij : i < j) : a j.castSucc ≤ a i.succ := ha (Fin.succ_le_castSucc_iff.2 hij)
+  have h_of_lt (hij : i < j) : i = j := absurd hi.1 (hj.2.trans (h_le i j hij)).not_gt
+  have h_of_gt (hij : j < i) : i = j := absurd hi.2 ((h_le j i hij).trans hj.1).not_gt
+  show i = j
   rcases lt_trichotomy i j with hij | rfl | hij
-  · exact absurd (hj.2.trans (ha (Fin.succ_le_castSucc_iff.2 hij))) (not_le_of_gt hi.1)
+  · exact h_of_lt hij
   · rfl
-  · exact absurd ((ha (Fin.succ_le_castSucc_iff.2 hij)).trans hj.1) (not_le_of_gt hi.2)
+  · exact h_of_gt hij
 
 /-- A strictly antitone sequence of natural numbers falls by at least one in each step.
 (Tau Ceti: `StrictAnti.add_sub_le_nat`) -/

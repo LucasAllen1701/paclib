@@ -24,17 +24,24 @@ theorem Fin.exists_mem_Icc_castSucc_succ {β : Type*} [LinearOrder β] {n : ℕ}
     (a : Fin (n + 1) → β) (hn : n ≠ 0)
     {x : β} (hx : x ∈ Set.Icc (a 0) (a (Fin.last n))) :
     ∃ i : Fin n, x ∈ Set.Icc (a i.castSucc) (a i.succ) := by
-  have h_exists_le_succ (n : ℕ) (a : Fin (n.succ + 1) → β) (hx : x ∈ Set.Icc (a 0) (a (Fin.last n.succ))) : ∃ i : Fin (n + 1), x ≤ a i.succ :=
+  have h_exists_le_succ (n : ℕ) (a : Fin (n + 1 + 1) → β) (hx : x ∈ Set.Icc (a 0) (a (Fin.last (n + 1)))) : ∃ i : Fin (n + 1), x ≤ a i.succ :=
     ⟨Fin.last n, hx.2⟩
-  have h_succ (n : ℕ) (a : Fin (n.succ + 1) → β) (hx : x ∈ Set.Icc (a 0) (a (Fin.last n.succ))) :
-      ∃ (i : Fin n.succ), x ∈ Set.Icc (a i.castSucc) (a i.succ) := by
-    refine ⟨Fin.find _ (h_exists_le_succ n a hx), ?_, Fin.find_spec (h_exists_le_succ n a hx)⟩
-    cases hi : Fin.find _ (h_exists_le_succ n a hx) using Fin.cases with
+  have h_lt_find (n : ℕ) (a : Fin (n + 1 + 1) → β) (h : ∃ i : Fin (n + 1), x ≤ a i.succ) (i : Fin n) (hi : Fin.find _ h = i.succ) :
+      i.castSucc < Fin.find _ h := by
+    rw [hi]
+    exact i.castSucc_lt_succ
+  have h_apply_le (n : ℕ) (a : Fin (n + 1 + 1) → β) (h : ∃ i : Fin (n + 1), x ≤ a i.succ) (i : Fin n) (hi : Fin.find _ h = i.succ) :
+      a i.succ.castSucc ≤ x :=
+    (not_le.1 (Fin.find_min h (h_lt_find n a h i hi))).le
+  have h_apply_find_le (n : ℕ) (a : Fin (n + 1 + 1) → β) (hx : x ∈ Set.Icc (a 0) (a (Fin.last (n + 1)))) (h : ∃ i : Fin (n + 1), x ≤ a i.succ) :
+      a (Fin.find _ h).castSucc ≤ x := by
+    cases hi : Fin.find _ h using Fin.cases with
     | zero => exact hx.1
-    | succ i =>
-      exact (not_le.mp (Fin.find_min (h_exists_le_succ n a hx) (j := i.castSucc)
-        (by rw [hi]; exact i.castSucc_lt_succ))).le
-  show ∃ (i : Fin n), x ∈ Set.Icc (a i.castSucc) (a i.succ)
+    | succ i => exact h_apply_le n a h i hi
+  have h_succ (n : ℕ) (a : Fin (n + 1 + 1) → β) (hx : x ∈ Set.Icc (a 0) (a (Fin.last (n + 1)))) :
+      ∃ i : Fin (n + 1), x ∈ Set.Icc (a i.castSucc) (a i.succ) :=
+    ⟨_, h_apply_find_le n a hx (h_exists_le_succ n a hx), Fin.find_spec (h_exists_le_succ n a hx)⟩
+  show ∃ i : Fin n, x ∈ Set.Icc (a i.castSucc) (a i.succ)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
   exact h_succ n a hx
 
@@ -45,17 +52,23 @@ theorem Fin.Iic_union_Ici_union_iUnion_Icc_castSucc_succ {β : Type*} [LinearOrd
     (b : Fin (n + 1) → β) :
     (Set.Iic (b 0) ∪ Set.Ici (b (Fin.last n))) ∪ ⋃ j : Fin n, Set.Icc (b j.castSucc) (b j.succ) =
       Set.univ := by
-  have hn (x : β) (hl : ¬x ≤ b 0) (hr : ¬b (Fin.last n) ≤ x) : n ≠ 0 := by
+  have h_ne_zero (x : β) (hl : ¬x ≤ b 0) (hr : ¬b (Fin.last n) ≤ x) : n ≠ 0 := by
     rintro rfl
     exact hr (le_of_not_ge hl)
-  show Iic (b 0) ∪ Ici (b (Fin.last n)) ∪ ⋃ (j : Fin n), Icc (b j.castSucc) (b j.succ) = univ
+  have h_of_le_zero (x : β) (hl : x ≤ b 0) : x ∈ (Set.Iic (b 0) ∪ Set.Ici (b (Fin.last n))) ∪ ⋃ j : Fin n, Set.Icc (b j.castSucc) (b j.succ) :=
+    Or.inl (Or.inl hl)
+  have h_of_last_le (x : β) (hr : b (Fin.last n) ≤ x) : x ∈ (Set.Iic (b 0) ∪ Set.Ici (b (Fin.last n))) ∪ ⋃ j : Fin n, Set.Icc (b j.castSucc) (b j.succ) :=
+    Or.inl (Or.inr hr)
+  have h_of_not_le (x : β) (hl : ¬x ≤ b 0) (hr : ¬b (Fin.last n) ≤ x) :
+      x ∈ (Set.Iic (b 0) ∪ Set.Ici (b (Fin.last n))) ∪ ⋃ j : Fin n, Set.Icc (b j.castSucc) (b j.succ) :=
+    Or.inr (Set.mem_iUnion.2 (exists_mem_Icc_castSucc_succ b (h_ne_zero x hl hr) ⟨le_of_not_ge hl, le_of_not_ge hr⟩))
+  show (Set.Iic (b 0) ∪ Set.Ici (b (Fin.last n))) ∪ ⋃ j : Fin n, Set.Icc (b j.castSucc) (b j.succ) = Set.univ
   refine Set.eq_univ_of_forall fun x => ?_
   by_cases hl : x ≤ b 0
-  · exact Or.inl (Or.inl hl)
+  · exact h_of_le_zero x hl
   by_cases hr : b (Fin.last n) ≤ x
-  · exact Or.inl (Or.inr hr)
-  exact Or.inr (Set.mem_iUnion.2 (exists_mem_Icc_castSucc_succ b (hn x hl hr)
-    ⟨(le_of_not_ge hl), (le_of_not_ge hr)⟩))
+  · exact h_of_last_le x hr
+  · exact h_of_not_le x hl hr
 
 open _root_.Fin in
 /-- A sequence that starts above `c`, ends below `c` and never takes the value `c` crosses it in one step.

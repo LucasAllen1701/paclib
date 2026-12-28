@@ -40,12 +40,13 @@ theorem Equiv.Perm.eq_one_or_eq_swap (e : Equiv.Perm (Fin 2)) :
   have h_map_zero (h0 : e 0 ≠ 0) : e 0 = 1 := Fin.eq_one_of_ne_zero _ h0
   have h_map_one_of_ne (h0 : e 0 ≠ 0) : e 1 = 0 :=
     not_not.1 fun h1 => Fin.zero_ne_one (e.injective ((h_map_zero h0).trans (Fin.eq_one_of_ne_zero _ h1).symm))
-  have h_eq_one (h0 : e 0 = 0) : e = 1 := Equiv.ext (Fin.forall_fin_two.2 ⟨h0, h_map_one h0⟩)
-  have h_eq_swap (h0 : e 0 ≠ 0) : e = Equiv.swap 0 1 :=
-    Equiv.ext (Fin.forall_fin_two.2 ⟨by simpa using h_map_zero h0, by simpa using h_map_one_of_ne h0⟩)
+  have h_of_eq_zero (h0 : e 0 = 0) : e = 1 ∨ e = Equiv.swap 0 1 :=
+    Or.inl (Equiv.ext (Fin.forall_fin_two.2 ⟨h0, h_map_one h0⟩))
+  have h_of_ne_zero (h0 : e 0 ≠ 0) : e = 1 ∨ e = Equiv.swap 0 1 :=
+    Or.inr (Equiv.ext (Fin.forall_fin_two.2 ⟨by simpa using h_map_zero h0, by simpa using h_map_one_of_ne h0⟩))
   show e = 1 ∨ e = Equiv.swap 0 1
   by_cases h0 : e 0 = 0
-  · exact Or.inl (h_eq_one h0)
-  · exact Or.inr (h_eq_swap h0)
+  · exact h_of_eq_zero h0
+  · exact h_of_ne_zero h0
 
 end Paclib

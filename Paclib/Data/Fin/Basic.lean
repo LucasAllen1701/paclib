@@ -48,15 +48,20 @@ open _root_.Fin in
 (Tau Ceti: `Fin.exists_succ_succ_eq`) -/
 theorem Fin.exists_succ_succ_eq {n : ℕ} {j : Fin (n + 2)} :
     (∃ k : Fin n, k.succ.succ = j) ↔ 1 < j := by
+  have h_not_one_lt_zero : ¬(1 : Fin (n + 2)) < 0 := by
+    simp
+  have h_exists_of_one_lt_succ_zero (n : ℕ) (hj : (1 : Fin (n + 1 + 1)) < (0 : Fin (n + 1)).succ) : ∃ k : Fin n, k.succ.succ = (0 : Fin (n + 1)).succ :=
+    absurd hj (by simp)
   have h_exists_of_one_lt_succ (j : Fin (n + 1)) (hj : 1 < j.succ) : ∃ (k : Fin n), k.succ.succ = j.succ := by
     cases j using cases with
-    | zero => exact absurd hj (by simp)
+    | zero => exact h_exists_of_one_lt_succ_zero _ hj
     | succ k => exact ⟨k, rfl⟩
+  have h_exists_of_one_lt (hj : 1 < j) : ∃ k : Fin n, k.succ.succ = j := by
+    cases j using cases with
+    | zero => exact absurd hj h_not_one_lt_zero
+    | succ j => exact h_exists_of_one_lt_succ j hj
   show (∃ k : Fin n, k.succ.succ = j) ↔ 1 < j
-  refine ⟨by rintro ⟨k, rfl⟩; simp [lt_def], fun hj => ?_⟩
-  cases j using cases with
-  | zero => exact absurd hj (by simp)
-  | succ j => exact h_exists_of_one_lt_succ j hj
+  exact ⟨by rintro ⟨k, rfl⟩; simp [lt_def], h_exists_of_one_lt⟩
 
 open _root_.Fin in
 open _root_.Fin.NatCast in

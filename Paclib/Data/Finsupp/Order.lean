@@ -53,18 +53,17 @@ theorem Finsupp.eq_of_antitone_of_ncard_eq {α : Type*} [Zero α] [PartialOrder 
     (hf : Antitone f) (hg : Antitone g)
     (h : ∀ a > 0, {i | f i = a}.ncard = {i | g i = a}.ncard) : f = g := by
   have h_ne_zero (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hi : ¬f i ≤ g i) : f i ≠ 0 := fun h0 => hi (h0 ▸ nonneg_of_antitone hg i)
-  have h_lt (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hi : ¬f i ≤ g i) (j : ℕ) (hj : j ∈ {i_1 | g i_1 = f i}) : j < i :=
+  have h_lt (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hi : ¬f i ≤ g i) (j : ℕ) (hj : g j = f i) : j < i :=
     lt_of_not_ge fun hij => hi (hj ▸ hg hij)
-  have h_apply_le : ∀ {f g : ℕ →₀ α}, Antitone g → ∀ {i : ℕ},
-      (∀ j < i, f j = g j) → (∀ a, {i | f i = a}.ncard = {i | g i = a}.ncard) → f i ≤ g i := by
-    intro f g hg i hfg h
-    by_contra hi
-    refine (Set.ncard_lt_ncard ⟨fun j hj => ?_, fun h => ?_⟩ <|
-      f.support.finite_toSet.subset (t := {j | f j = f i}) fun j (hj : f j = f i) =>
-        mem_support_iff.mpr (hj ▸ h_ne_zero f g hg i hi)).ne
-        (h _).symm
-    · exact (hfg j (h_lt f g hg i hi j hj)).trans hj
-    · exact hi (h (rfl : f i = f i)).ge
+  have h_subset (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hfg : ∀ j < i, f j = g j) (hi : ¬f i ≤ g i) : {j | g j = f i} ⊆ {j | f j = f i} :=
+    fun j hj => (hfg j (h_lt f g hg i hi j hj)).trans hj
+  have h_ssubset (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hfg : ∀ j < i, f j = g j) (hi : ¬f i ≤ g i) : {j | g j = f i} ⊂ {j | f j = f i} :=
+    ⟨h_subset f g hg i hfg hi, fun h => hi (h (rfl : f i = f i)).ge⟩
+  have h_finite (f : ℕ →₀ α) (i : ℕ) (hi : f i ≠ 0) : {j | f j = f i}.Finite :=
+    f.support.finite_toSet.subset fun j (hj : f j = f i) => mem_support_iff.2 (hj ▸ hi)
+  have h_apply_le (f g : ℕ →₀ α) (hg : Antitone g) (i : ℕ) (hfg : ∀ j < i, f j = g j)
+      (h : ∀ a, {i | f i = a}.ncard = {i | g i = a}.ncard) : f i ≤ g i :=
+    not_not.1 fun hi => (Set.ncard_lt_ncard (h_ssubset f g hg i hfg hi) (h_finite f i (h_ne_zero f g hg i hi))).ne (h _).symm
   have h_ncard_of_not_pos (a : α) (ha : ¬0 < a) : {i | f i = a}.ncard = {i | g i = a}.ncard := by
     rw [ncard_setOf_eq_of_nonneg_of_not_pos (nonneg_of_antitone hf) ha,
       ncard_setOf_eq_of_nonneg_of_not_pos (nonneg_of_antitone hg) ha]
@@ -72,12 +71,12 @@ theorem Finsupp.eq_of_antitone_of_ncard_eq {α : Type*} [Zero α] [PartialOrder 
     by_cases ha : 0 < a
     · exact h a ha
     · exact h_ncard_of_not_pos a ha
+  have h_ind (i : ℕ) (ih : ∀ j < i, f j = g j) : f i = g i :=
+    le_antisymm (h_apply_le f g hg i ih h_ncard) (h_apply_le g f hf i (fun j hj => (ih j hj).symm) fun a => (h_ncard a).symm)
   show f = g
   ext i
   induction i using Nat.strong_induction_on with
-  | ind i ih =>
-    exact le_antisymm (h_apply_le hg ih h_ncard)
-      (h_apply_le hf (fun j hj => (ih j hj).symm) fun a => (h_ncard a).symm)
+  | ind i ih => exact h_ind i ih
 
 open _root_.Finsupp in
 /-- `single u 1` lies below `f` exactly if `u` is in the support of `f`.
