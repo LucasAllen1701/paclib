@@ -44,11 +44,13 @@ theorem Polynomial.sum_rootMultiplicity_le_natDegree (p : R[X]) (s : Finset R) :
 theorem Polynomial.prod_X_sub_C_dvd {s : Finset R} (h : ∀ a ∈ s, p.eval a = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
   have h_prod_X_sub_C_dvd (hp : p = 0) : ∏ a ∈ s, (X - C a) ∣ p := by
     simp [hp]
+  have h_of_ne_zero (hp : ¬p = 0) : ∏ a ∈ s, (X - C a) ∣ p :=
+    (Multiset.prod_X_sub_C_dvd_iff_le_roots hp s.val).2
+      ((Multiset.le_iff_subset s.nodup).2 fun a ha => (mem_roots hp).2 (h a ha))
   show ∏ a ∈ s, (X - C a) ∣ p
   by_cases hp : p = 0
   · exact h_prod_X_sub_C_dvd hp
-  · exact (Multiset.prod_X_sub_C_dvd_iff_le_roots hp s.val).2
-      ((Multiset.le_iff_subset s.nodup).2 fun a ha => (mem_roots hp).2 (h a ha))
+  · exact h_of_ne_zero hp
 
 open _root_.Polynomial in
 /-- If `π` divides the constant term of `c`, then `π ^ (m - l)` divides the coefficient of `X ^ l`

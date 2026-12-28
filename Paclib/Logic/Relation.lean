@@ -78,14 +78,19 @@ theorem Relation.eqvGen_congr {α : Type*} {r r' : α → α → Prop} {x : α}
     EqvGen r x y ↔ EqvGen r' x y := by
   have h_symmGen_iff : ∀ y, ReflTransGen (SymmGen r) x y → ∀ z, SymmGen r y z ↔ SymmGen r' y z := by
     simpa only [← EqvGen.reflTransGen_symmGen] using h
+  have h_reflTransGen_symmGen {b c : α} (hab : ReflTransGen (SymmGen r) x b) (hbc : SymmGen r b c) (ih : ReflTransGen (SymmGen r') x b) :
+      ReflTransGen (SymmGen r') x c :=
+    ih.tail ((h_symmGen_iff _ hab _).1 hbc)
   have h_mp {z : α} (hz : ReflTransGen (SymmGen r) x z) : ReflTransGen (SymmGen r') x z := by
     induction hz with
     | refl => exact .refl
-    | tail hab hbc ih => exact ih.tail ((h_symmGen_iff _ hab _).1 hbc)
+    | tail hab hbc ih => exact h_reflTransGen_symmGen hab hbc ih
+  have h_symmGen_reflTransGen {b c : α} (hbc : SymmGen r' b c) (ih : ReflTransGen (SymmGen r) x b) : ReflTransGen (SymmGen r) x c :=
+    ih.tail ((h_symmGen_iff _ ih _).2 hbc)
   have h_mpr {z : α} (hz : ReflTransGen (SymmGen r') x z) : ReflTransGen (SymmGen r) x z := by
     induction hz with
     | refl => exact .refl
-    | tail _ hbc ih => exact ih.tail ((h_symmGen_iff _ ih _).2 hbc)
+    | tail _ hbc ih => exact h_symmGen_reflTransGen hbc ih
   show EqvGen r x y ↔ EqvGen r' x y
   simpa only [← EqvGen.reflTransGen_symmGen] using (⟨h_mp, h_mpr⟩ : ReflTransGen (SymmGen r) x y ↔ ReflTransGen (SymmGen r') x y)
 

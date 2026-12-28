@@ -20,11 +20,12 @@ variable {V W : Type*} {G : SimpleGraph V} {u v : V}
 /-- A function that agrees at the two ends of every edge is constant on each component. (crypto-notes:
 `SimpleGraph.Reachable.apply_eq`) -/
 theorem SimpleGraph.Reachable.apply_eq {f : V → W} (r : G.Reachable u v) (h : ∀ ⦃a b⦄, G.Adj a b → f a = f b) : f u = f v := by
+  have h_cons {u' v' w : V} (a : G.Adj u' v') (ih : f v' = f w) : f u' = f w := (h a).trans ih
   have walk (p : G.Walk u v) : f u = f v := by
     clear r
     induction p with
     | nil => rfl
-    | cons a _ ih => exact (h a).trans ih
+    | cons a _ ih => exact h_cons a ih
   show f u = f v
   obtain ⟨p⟩ := r
   exact walk p

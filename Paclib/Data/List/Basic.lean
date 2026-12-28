@@ -57,10 +57,13 @@ theorem List.foldl_headD_or {α : Type*} (l : List α) (p : α → Bool) (b : Bo
   have h_foldl_headD_or_nil (b : Bool) :
       ([] : List α).foldl (fun w a => [w.headD false || p a]) [b] = [b || ([] : List α).any p] := by
     simp
+  have h_cons (a : α) (l : List α) (ih : ∀ b, l.foldl (fun w a => [w.headD false || p a]) [b] = [b || l.any p])
+      (b : Bool) : (a :: l).foldl (fun w a => [w.headD false || p a]) [b] = [b || (a :: l).any p] :=
+    (ih (b || p a)).trans (by rw [List.any_cons, Bool.or_assoc])
   show l.foldl (fun w a => [w.headD false || p a]) [b] = [b || l.any p]
   induction l generalizing b with
   | nil => exact h_foldl_headD_or_nil b
-  | cons a l ih => exact (ih (b || p a)).trans (by rw [List.any_cons, Bool.or_assoc])
+  | cons a l ih => exact h_cons a l ih b
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem List.decide_drop_length_sub_ne_nil {α : Type*} {l : List α} {j : ℕ} (hj : j ≤ l.length) :

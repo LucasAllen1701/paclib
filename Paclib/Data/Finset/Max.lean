@@ -53,10 +53,15 @@ theorem Finset.exists_last_min_image {α β : Type*} [LinearOrder α] [LinearOrd
     rw [hlast.2]
     refine lt_of_le_of_ne (hmin b hb) fun h => ?_
     exact hab.not_ge (({b ∈ s | f b = f a}).le_max' b (mem_filter.mpr ⟨hb, h.symm⟩))
+  have h_apply_max'_le (a : α) (ha : a ∈ s) (hmin : ∀ x' ∈ s, f a ≤ f x') : ∀ b ∈ s, f ({b ∈ s | f b = f a}.max' (ht a ha)) ≤ f b :=
+    h_max'_le a hmin (ht a ha) (hlast a (ht a ha))
+  have h_apply_max'_lt (a : α) (ha : a ∈ s) (hmin : ∀ x' ∈ s, f a ≤ f x') :
+      ∀ b ∈ s, {b ∈ s | f b = f a}.max' (ht a ha) < b → f ({b ∈ s | f b = f a}.max' (ht a ha)) < f b :=
+    h_max'_filter_eq_lt a hmin (ht a ha) (hlast a (ht a ha))
   have h_of_mem_of_le (a : α) (ha : a ∈ s) (hmin : ∀ x' ∈ s, f a ≤ f x') : ∃ a ∈ s, (∀ b ∈ s, f a ≤ f b) ∧ ∀ b ∈ s, a < b → f a < f b := by
     refine ⟨(s.filter fun b => f b = f a).max' (ht a ha), (hlast a (ht a ha)).1, ?_, ?_⟩
-    · exact h_max'_le a hmin (ht a ha) (hlast a (ht a ha))
-    · exact h_max'_filter_eq_lt a hmin (ht a ha) (hlast a (ht a ha))
+    · exact h_apply_max'_le a ha hmin
+    · exact h_apply_max'_lt a ha hmin
   show ∃ a ∈ s, (∀ b ∈ s, f a ≤ f b) ∧ ∀ b ∈ s, a < b → f a < f b
   obtain ⟨a, ha, hmin⟩ := s.exists_min_image f hs
   exact h_of_mem_of_le a ha hmin

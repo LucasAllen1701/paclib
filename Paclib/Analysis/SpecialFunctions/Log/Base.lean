@@ -53,10 +53,12 @@ theorem Real.logb_two_two_mul_natCast_le (n : ℕ) : Real.logb 2 (2 * n) ≤ n :
   have h_two_mul_natCast_le : (2 : ℝ) * n ≤ 2 ^ n := by exact_mod_cast Nat.two_mul_le_two_pow n
   have h_logb_two_two_mul_zero_le : Real.logb 2 (2 * (0 : ℕ)) ≤ (0 : ℕ) := by
     simp
+  have h_of_pos (hn : 0 < n) : Real.logb 2 (2 * n) ≤ n :=
+    (Real.logb_le_logb_of_le one_lt_two (by positivity) h_two_mul_natCast_le).trans_eq (Real.logb_self_pow one_lt_two n)
   show Real.logb 2 (2 * n) ≤ n
   rcases n.eq_zero_or_pos with rfl | hn
   · exact h_logb_two_two_mul_zero_le
-  · exact (Real.logb_le_logb_of_le one_lt_two (by positivity) h_two_mul_natCast_le).trans_eq (Real.logb_self_pow one_lt_two n)
+  · exact h_of_pos hn
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem Real.tendsto_logb_natCast_atTop_atTop {b : ℝ} (hb : 1 < b) :
@@ -92,10 +94,12 @@ theorem Real.natCast_clog_two_ceil_lt {x : ℝ} (hx : 1 ≤ x) : (Nat.clog 2 ⌈
   have h_natCast_clog_lt_of_eq_zero (h : Nat.clog 2 ⌈x⌉₊ = 0) : (Nat.clog 2 ⌈x⌉₊ : ℝ) < Real.logb 2 x + 1 := by
     rw [h]
     exact_mod_cast h_logb_two_nonneg.trans_lt (lt_add_one _)
+  have h_of_clog_two_ceil_pos (h : 0 < Nat.clog 2 ⌈x⌉₊) : (Nat.clog 2 ⌈x⌉₊ : ℝ) < Real.logb 2 x + 1 :=
+    sub_lt_iff_lt_add.1 ((Nat.cast_pred h).symm.trans_lt (h3 h))
   show (Nat.clog 2 ⌈x⌉₊ : ℝ) < Real.logb 2 x + 1
   rcases Nat.eq_zero_or_pos (Nat.clog 2 ⌈x⌉₊) with h | h
   · exact h_natCast_clog_lt_of_eq_zero h
-  · exact sub_lt_iff_lt_add.1 ((Nat.cast_pred h).symm.trans_lt (h3 h))
+  · exact h_of_clog_two_ceil_pos h
 
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Real.natCast_size_le_two_mul_logb_two_natCast {n : ℕ} (hn : 2 ≤ n) : (n.size : ℝ) ≤ 2 * Real.logb 2 n := by

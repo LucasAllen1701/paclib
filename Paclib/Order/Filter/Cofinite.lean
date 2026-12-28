@@ -40,11 +40,14 @@ open _root_.Filter in
 /-- (Tau Ceti: `Filter.Tendsto.exists_gt_forall_le`) -/
 theorem Filter.Tendsto.exists_lt_and_forall_le {α β : Type*} {f : α → β} [LinearOrder β] [NoMaxOrder β] (hf : Tendsto f cofinite atTop)
     {b : β} (hb : ∀ a, b < f a) : ∃ c, b < c ∧ ∀ a, c ≤ f a := by
+  have h_of_nonempty [Nonempty α] : ∃ c, b < c ∧ ∀ a, c ≤ f a := by
+    obtain ⟨a₀, ha₀⟩ := hf.exists_forall_le
+    exact ⟨f a₀, hb a₀, ha₀⟩
+  show ∃ c, b < c ∧ ∀ a, c ≤ f a
   cases isEmpty_or_nonempty α
   · obtain ⟨c, hc⟩ := exists_gt b
     exact ⟨c, hc, isEmptyElim⟩
-  · obtain ⟨a₀, ha₀⟩ := hf.exists_forall_le
-    exact ⟨f a₀, hb a₀, ha₀⟩
+  · exact h_of_nonempty
 
 open _root_.Filter in
 /-- (Tau Ceti: `Filter.Tendsto.extend_cofinite`) -/
@@ -72,11 +75,13 @@ theorem Filter.Tendsto.exists_seq_tendsto_range_subset {ι α : Type*} [Countabl
   have h_tendsto_extend (f : ι → ℕ) : Tendsto (Function.extend f g fun x => b) atTop l := by
     rw [← Nat.cofinite_eq_atTop]
     exact Paclib.Filter.Tendsto.extend_cofinite hg f hb
+  have h_range_subset (f : ι → ℕ) (hf : Function.Injective f) : range g ⊆ range (Function.extend f g fun x => b) := by
+    rintro _ ⟨i, rfl⟩
+    exact ⟨f i, hf.extend_apply _ _ _⟩
   have h_of_injective (f : ι → ℕ) (hf : Function.Injective f) : ∃ x : ℕ → α, Tendsto x atTop l ∧ range g ⊆ range x := by
     refine ⟨Function.extend f g fun _ => b, ?_, ?_⟩
     · exact h_tendsto_extend f
-    · rintro _ ⟨i, rfl⟩
-      exact ⟨f i, hf.extend_apply _ _ _⟩
+    · exact h_range_subset f hf
   show ∃ x : ℕ → α, Tendsto x atTop l ∧ range g ⊆ range x
   obtain ⟨f, hf⟩ := exists_injective_nat ι
   exact h_of_injective f hf

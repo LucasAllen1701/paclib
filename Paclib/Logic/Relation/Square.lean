@@ -98,13 +98,14 @@ theorem sup_right {s₂ : α → γ → Prop} (h : Square r s s' r') (h₂ : Squ
 theorem reflTransGen_left {r : α → α → Prop} {s : α → β → Prop} {r' : β → β → Prop} (h : Square r s s r') :
     Square (ReflTransGen r) s s (ReflTransGen r') := by
   intro x y z hxy hxz
-  show ∃ w, s y w ∧ ReflTransGen r' z w
-  induction hxy with
-  | refl => exact ⟨z, hxz, .refl⟩
-  | tail _ hab ih =>
+  have h_exists_and_reflTransGen {b c : α} (hab : r b c) (ih : ∃ w, s b w ∧ ReflTransGen r' z w) : ∃ w, s c w ∧ ReflTransGen r' z w := by
     obtain ⟨u, hau, hzu⟩ := ih
     obtain ⟨w, hbw, huw⟩ := h hab hau
     exact ⟨w, hbw, hzu.tail huw⟩
+  show ∃ w, s y w ∧ ReflTransGen r' z w
+  induction hxy with
+  | refl => exact ⟨z, hxz, .refl⟩
+  | tail _ hab ih => exact h_exists_and_reflTransGen hab ih
 
 /-- If a relation follows each step, then it follows a run. A simulation is such a relation. -/
 theorem reflTransGen_right {r : α → β → Prop} {s : α → α → Prop} {s' : β → β → Prop} (h : Square r s s' r) :
@@ -125,9 +126,10 @@ theorem reflTransGen_of_reflTransGen (h : Square r (ReflTransGen s) (ReflTransGe
 /-- Strong confluence gives confluence, for two relations. -/
 theorem reflTransGen_of_reflGen (h : Square r s (ReflGen s) (ReflTransGen r)) :
     Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r) := by
+  have h_refl (x y : α) (hxy : r x y) : ∃ w, ReflGen s y w ∧ ReflTransGen r x w := ⟨y, .refl, .single hxy⟩
   have h_reflGen : Square r (ReflGen s) (ReflGen s) (ReflTransGen r) := fun x y z hxy hxz => by
     cases hxz with
-    | refl => exact ⟨y, .refl, .single hxy⟩
+    | refl => exact h_refl x y hxy
     | single hxz => exact h hxy hxz
   have h_run : Square (ReflTransGen r) (ReflGen s) (ReflGen s) (ReflTransGen r) := by
     simpa only [reflTransGen_eq_self] using h_reflGen.reflTransGen_left
@@ -146,21 +148,27 @@ theorem of_wellFounded (h : Square r s (ReflTransGen s) (ReflTransGen r)) (wf : 
     obtain ⟨w, hvw, hzw⟩ := ih z' (.inr hxz') (hz'u.trans huv) hz'z
     exact ⟨w, hyv.trans hvw, hzw⟩
   intro x
-  show ∀ ⦃y z⦄, ReflTransGen r x y → ReflTransGen s x z → ∃ w, ReflTransGen s y w ∧ ReflTransGen r z w
-  induction x using wf.induction with
-  | _ x ih =>
-    exact fun y z hxy hxz => match hxy.cases_head, hxz.cases_head with
+  have h_exists_reflTransGen (x : α)
+      (ih : ∀ x', (r ⊔ s) x x' → ∀ ⦃y z⦄, ReflTransGen r x' y → ReflTransGen s x' z →
+        ∃ w, ReflTransGen s y w ∧ ReflTransGen r z w) :
+      ∀ ⦃y z : α⦄, ReflTransGen r x y → ReflTransGen s x z → ∃ w, ReflTransGen s y w ∧ ReflTransGen r z w :=
+    fun y z hxy hxz => match hxy.cases_head, hxz.cases_head with
       | .inl h_eq, _ => ⟨z, h_eq ▸ hxz, .refl⟩
       | _, .inl h_eq => ⟨y, .refl, h_eq ▸ hxy⟩
       | .inr ⟨_, hxy', hy'y⟩, .inr ⟨_, hxz', hz'z⟩ => h_of_steps ih hxy' hy'y hxz' hz'z
+  show ∀ ⦃y z⦄, ReflTransGen r x y → ReflTransGen s x z → ∃ w, ReflTransGen s y w ∧ ReflTransGen r z w
+  induction x using wf.induction with
+  | _ x ih => exact h_exists_reflTransGen x ih
 
 /-- A simulation reflects termination: if `y` simulates `x` and no run from `y` goes on for ever, then none from `x` does. -/
 theorem acc_swap {r : α → β → Prop} {s : α → α → Prop} {s' : β → β → Prop} (h : Square r s s' r) {x : α} {y : β} (hxy : r x y)
     (hy : Acc (Function.swap s') y) : Acc (Function.swap s) x := by
+  have h_acc_swap (y : β) (ih : ∀ (y_1 : β), Function.swap s' y_1 y → ∀ {x : α}, r x y_1 → Acc (Function.swap s) x) (x : α)
+      (hxy : r x y) : Acc (Function.swap s) x :=
+    ⟨_, fun z hxz => let ⟨w, hyw, hzw⟩ := h hxy hxz; ih w hyw hzw⟩
   show Acc (Function.swap s) x
   induction hy generalizing x with
-  | intro y _ ih =>
-    exact ⟨_, fun z hxz => let ⟨w, hyw, hzw⟩ := h hxy hxz; ih w hyw hzw⟩
+  | intro y _ ih => exact h_acc_swap y ih x hxy
 
 end Relation.Square
 

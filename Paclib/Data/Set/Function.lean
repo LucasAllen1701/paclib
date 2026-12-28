@@ -57,11 +57,13 @@ theorem Set.injective_of_injOn_of_union_eq_univ {X Y : Type*} {A B : Set X} {g :
   intro x y hxy
   have hxy' : x ∈ A ↔ y ∈ A := by
     rw [← hP, ← hP, hxy]
+  have h_of_mem (hx : x ∈ A) : x = y := hA hx (hxy'.1 hx) hxy
+  have h_of_notMem (hx : x ∉ A) : x = y :=
+    hB (compl_subset_iff_union.mpr hAB hx) (compl_subset_iff_union.mpr hAB (hxy'.not.1 hx)) hxy
   show x = y
   by_cases hx : x ∈ A
-  · exact hA hx (hxy'.1 hx) hxy
-  · exact hB (compl_subset_iff_union.mpr hAB hx) (compl_subset_iff_union.mpr hAB (hxy'.not.1 hx))
-      hxy
+  · exact h_of_mem hx
+  · exact h_of_notMem hx
 
 open _root_.Set in
 /-- (Tau Ceti: `Set.eqOn_update_of_notMem`) -/
@@ -83,11 +85,14 @@ theorem Set.injOn_update_of_injOn_diff {α β : Type*} [DecidableEq α] {G : α 
     rwa [h₂, Function.update_self, Function.update_of_ne h₁] at h
   have h'_2 (h₁ : ¬x = a) (h₂ : ¬y = a) : G x = G y := by
     rwa [Function.update_of_ne h₁, Function.update_of_ne h₂] at h
+  have h_of_eq_left (h₁ : x = a) (h₂ : ¬y = a) : x = y := (hL y hy h₂ (h' h₁ h₂).symm).elim
+  have h_of_eq_right (h₁ : ¬x = a) (h₂ : y = a) : x = y := (hL x hx h₁ (h'_1 h₁ h₂)).elim
+  have h_of_ne (h₁ : ¬x = a) (h₂ : ¬y = a) : x = y := hG ⟨hx, h₁⟩ ⟨hy, h₂⟩ (h'_2 h₁ h₂)
   show x = y
   by_cases h₁ : x = a <;> by_cases h₂ : y = a
   · exact h_eq h₁ h₂
-  · exact (hL y hy h₂ (h' h₁ h₂).symm).elim
-  · exact (hL x hx h₁ (h'_1 h₁ h₂)).elim
-  · exact hG ⟨hx, h₁⟩ ⟨hy, h₂⟩ (h'_2 h₁ h₂)
+  · exact h_of_eq_left h₁ h₂
+  · exact h_of_eq_right h₁ h₂
+  · exact h_of_ne h₁ h₂
 
 end Paclib

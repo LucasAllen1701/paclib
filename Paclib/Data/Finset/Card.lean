@@ -123,13 +123,17 @@ theorem Finset.isFixedPt_iterate_of_card_le_card_add {α : Type*} [Fintype α] {
     IsFixedPt f (f^[n] s) := by
   have h_zero : IsFixedPt f (f^[0] s) ∨ #s + 0 ≤ #(f^[0] s) := by
     simp
+  have h_of_isFixedPt (k : ℕ) (hk : IsFixedPt f (f^[k] s)) : IsFixedPt f (f (f^[k] s)) ∨ #s + k + 1 ≤ #(f (f^[k] s)) := .inl hk.apply
+  have h_of_not_isFixedPt (k : ℕ) (ih : IsFixedPt f (f^[k] s) ∨ #s + k ≤ #(f^[k] s)) (hk : ¬IsFixedPt f (f^[k] s)) :
+      IsFixedPt f (f (f^[k] s)) ∨ #s + k + 1 ≤ #(f (f^[k] s)) :=
+    .inr ((ih.resolve_left hk).trans_lt
+      (card_lt_card ((hf _).ssubset_of_ne (Ne.symm hk))))
   have h_succ (k : ℕ) (ih : IsFixedPt f (f^[k] s) ∨ #s + k ≤ #(f^[k] s)) :
       IsFixedPt f (f^[k + 1] s) ∨ #s + k + 1 ≤ #(f^[k + 1] s) := by
     rw [iterate_succ_apply']
     by_cases hk : IsFixedPt f (f^[k] s)
-    · exact .inl hk.apply
-    · exact .inr ((ih.resolve_left hk).trans_lt
-        (card_lt_card ((hf _).ssubset_of_ne (Ne.symm hk))))
+    · exact h_of_isFixedPt k hk
+    · exact h_of_not_isFixedPt k ih hk
   have h_isFixedPt_or_le (k : ℕ) : IsFixedPt f (f^[k] s) ∨ #s + k ≤ #(f^[k] s) := by
     induction k with
     | zero => exact h_zero

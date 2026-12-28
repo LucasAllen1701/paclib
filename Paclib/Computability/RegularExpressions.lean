@@ -40,9 +40,16 @@ theorem RegularExpression.exists_iSup_iSup_const_eq_matches' {α ι : Type*} {s 
     obtain ⟨r, hr⟩ := h₁
     obtain ⟨r', hr'⟩ := h₂
     exact ⟨r + r', (iSup_insert (f := l)).trans (congrArg₂ (· ⊔ ·) hr hr')⟩
+  have h_exists_empty : ∃ r : RegularExpression α, ⨆ i ∈ (∅ : Set ι), l i = r.matches' :=
+    ⟨0, by simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot]; rfl⟩
+  have h_exists_insert {i : ι} {t : Set ι}
+      (ih : (∀ j ∈ t, ∃ r : RegularExpression α, l j = r.matches') → ∃ r : RegularExpression α, ⨆ j ∈ t, l j = r.matches')
+      (h : ∀ j ∈ insert i t, ∃ r : RegularExpression α, l j = r.matches') :
+      ∃ r : RegularExpression α, ⨆ j ∈ insert i t, l j = r.matches' :=
+    h_insert _ _ (h _ (Set.mem_insert _ _)) (ih fun i hi => h i (Set.mem_insert_of_mem _ hi))
   show ∃ r : RegularExpression α, ⨆ i ∈ s, l i = r.matches'
   induction s, hs using Set.Finite.induction_on with
-  | empty => exact ⟨0, by simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot]; rfl⟩
-  | insert _ _ ih => exact h_insert _ _ (h _ (Set.mem_insert _ _)) (ih fun i hi => h i (Set.mem_insert_of_mem _ hi))
+  | empty => exact h_exists_empty
+  | insert _ _ ih => exact h_exists_insert ih h
 
 end Paclib

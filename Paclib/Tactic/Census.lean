@@ -1020,18 +1020,100 @@ def exactBy? (it : Syntax) : Option Syntax := do
   guard (e.getKind == ``Lean.Parser.Term.byTactic)
   (findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.tacticSeq1Indented || s.getKind == ``Lean.Parser.Tactic.tacticSeqBracketed) e)[0]?
 
-/-- An arm or bullet that is done: after what opens it, one `exact` (or `rfl`). Everything else is a step for its goal, and the arm becomes
-`exact s …` (SPEC §6.1, step 2). -/
-def armDone (src : String) (items : Array Syntax) : Bool :=
+/-! ### What the `exact` of an arm may be
+
+It applies one step, hypothesis or lemma to things that have names: `exact foo x hx`. A proof that is built inside, be it a `fun`, a `by` block or only
+`h x hx` in `foo x (h x hx)`, is a fact without a name, and gets its own `have` (the owner, 2026-12-28; SPEC §6.3). -/
+
+/-- The places of the terms that are proofs, in the file. -/
+abbrev Proofs := Std.HashSet (Nat × Nat)
+
+/-- Terms that build something from tactics or cases, whatever stands in them. -/
+def buildsTerm (k : SyntaxNodeKind) : Bool :=
+  [``Lean.Parser.Term.byTactic, ``Lean.Parser.Term.match, ``Lean.Parser.Term.let, ``Lean.Parser.Term.have, ``Lean.Parser.Term.show,
+    ``Lean.Parser.Term.suffices, ``Lean.calc, ``termIfThenElse, ``termDepIfThenElse].contains k
+
+/-- `(e)`, `(e : T)` as `e`. -/
+partial def noParens (e : Syntax) : Syntax :=
+  if e.getKind == ``Lean.Parser.Term.paren || e.getKind == ``Lean.Parser.Term.typeAscription then noParens e[1] else e
+
+/-- A `by` block, or a term that Lean read as a proof. -/
+def isProofIn (ps : Proofs) (e : Syntax) : Bool :=
+  e.getKind == ``Lean.Parser.Term.byTactic || ((rangeOf e).map ps.contains).getD false
+
+/-- `e.1`, `e.mp`: the parts of `e`, and the ways to use an equivalence. -/
+def isPart (e : Syntax) : Bool :=
+  e.getKind == ``Lean.Parser.Term.proj && (e[2].getKind == fieldIdxKind || e[2].getId == `mp || e[2].getId == `mpr)
+
+/-- A term with a name: a name, a part `h.1` of it, a pair `⟨h, h'⟩` of such terms, or an object (not a proof) without a proof built in it. A name such
+as `h.symm` or `hp.two_le` stands for a lemma applied to `h`, and is in `ps`. -/
+partial def hasName (ps : Proofs) (e : Syntax) : Bool :=
+  let e := noParens e
+  let k := e.getKind
+  if e.isIdent then !isProofIn ps e
+  else if e.isAtom || e.getNumArgs == 0 then true
+  else if k == ``Lean.Parser.Term.anonymousCtor then e.getArgs.all (hasName ps)
+  else if k == ``Lean.Parser.Term.dotIdent || k == ``Lean.Parser.Term.hole || k == ``Lean.Parser.Term.explicit then true
+  else if isPart e then hasName ps e[0]
+  else !isProofIn ps e && e.getArgs.all (hasName ps)
+
+/-- The proofs built in `e`, which stands inside the `exact` of an arm. -/
+partial def builtIn (ps : Proofs) (e : Syntax) : Array Syntax :=
+  let e' := noParens e
+  if hasName ps e' then #[]
+  else if e'.getKind != ``Lean.Parser.Term.anonymousCtor && isProofIn ps e' then #[e]
+  else e'.getArgs.foldl (fun acc a => acc ++ builtIn ps a) #[]
+
+/-- The facts that the term `e` of an arm's `exact` builds inside, or `none` if `e` is a `by` block, a `match`, … itself. The `fun`s at the start
+are the arm's `intro`s. -/
+partial def builtFacts? (ps : Proofs) (e : Syntax) : Option (Array Syntax) :=
+  let e := noParens e
+  let k := e.getKind
+  if e.isIdent then some #[]
+  else if k == ``Lean.Parser.Term.fun then
+    if e[1].getKind == ``Lean.Parser.Term.basicFun then builtFacts? ps e[1][3] else none
+  else if buildsTerm k then none
+  else if k == ``Lean.Parser.Term.app then (builtFacts? ps e[0]).map (· ++ e[1].getArgs.flatMap (builtIn ps))
+  else if k == ``«term_<|_» || k == ``«term_$__» then (builtFacts? ps e[0]).map (· ++ builtIn ps e[2])
+  else if isPart e then builtFacts? ps e[0]
+  else some (e.getArgs.flatMap (builtIn ps))
+
+/-- The places of the proofs among the terms of `nodes` in the range `r`. A single name is one of them if it is a lemma applied to a variable or a
+hypothesis (`h.symm`). -/
+def proofsIn (nodes : Array (ContextInfo × Info)) (r : Nat × Nat) : IO Proofs := do
+  let mut out : Proofs := {}
+  for (ctx, i) in nodes do
+    let .ofTermInfo ti := i | continue
+    if ti.stx.isAtom then continue
+    let some (a, b) := rangeOf ti.stx | continue
+    if a < r.1 || r.2 < b || out.contains (a, b) then continue
+    if ti.stx.isIdent && (ti.stx.getId.isAtomic || (ti.lctx.findFromUserName? ti.stx.getId.getRoot).isNone) then continue
+    let isP ← try ctx.runMetaM ti.lctx (do
+        let e := (← instantiateMVars ti.expr).consumeMData
+        if ti.stx.isIdent && (e.isFVar || (← getEnv).isProjectionFn (e.getAppFn.constName?.getD .anonymous)) then return false
+        Meta.isProof e)
+      catch _ => pure false
+    if isP then out := out.insert (a, b)
+  return out
+
+/-- The one `exact` that an arm is, after what opens it. -/
+def armShape? (src : String) (items : Array Syntax) : Option Syntax :=
+  match items.toList.dropWhile fun it => onlyIntros (ownText src it) || unpacks src it with
+  | [it] => if it.getKind == ``Lean.Parser.Tactic.exact then some it else none
+  | _ => none
+
+/-- An arm or bullet that is done: after what opens it, one `exact` that builds no proof inside (or `rfl`). Everything else is a step for its goal,
+and the arm becomes `exact s …` (SPEC §6.1, step 2). -/
+def armDone (src : String) (ps : Proofs) (items : Array Syntax) : Bool :=
   match items.toList.dropWhile fun it => onlyIntros (ownText src it) || unpacks src it with
   | [it] =>
     let t := trimS ((((rangeOf it).map fun (a, b) => slice src a b).getD "").replace "\n" " ")
-    t == "rfl" || (firstWord t == "exact" && (exactBy? it).isNone)
+    t == "rfl" || (it.getKind == ``Lean.Parser.Tactic.exact && builtFacts? ps it[1] == some #[])
   | _ => false
 
 /-- Why a leaf proof (the items of one tactic sequence) is not one, if it is not. `arm`: the
 sequence is an arm or a bullet, which must be one `exact` (`armDone`). -/
-partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
+partial def leafWhy (src : String) (fm : FileMap) (ps : Proofs) (items : Array Syntax) (arm : Bool) : Option String := Id.run do
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
   let line (it : Syntax) := lineOf fm ((rangeOf it).map (·.1) |>.getD 0)
   -- `intro x; t` in an arm is one tactic, `refine fun x => …` (rule 4)
@@ -1040,7 +1122,10 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
   let opens (it : Syntax) := isIntro it || unpacks src it
   if arm && (items.toList.dropWhile opens).length > 1 then
     return some s!"arm or bullet of several tactics (line {line items[0]!})"
-  if arm && !armDone src items then
+  if arm && !armDone src ps items then
+    if let some it := items.back? then
+      if it.getKind == ``Lean.Parser.Tactic.exact && (exactBy? it).isNone then
+        return some s!"arm or bullet whose `exact` builds a proof inside (line {line (((builtFacts? ps it[1]).bind (·[0]?)).getD it)})"
     return some s!"arm or bullet that is not an `exact` (line {line items[0]!})"
   -- what follows an `obtain` is about its witness: one tactic, the rest is a step for every such witness
   if let some k := items.findIdx? (unpacks src) then
@@ -1061,7 +1146,7 @@ partial def leafWhy (src : String) (fm : FileMap) (items : Array Syntax) (arm : 
     -- the sequences inside this tactic: its arms, bullets and `by` blocks
     let inner := (it.getArgs.foldl (fun acc c => innerSeqs c (["·", ".", "case", "case'", "next"].contains (firstAtom it)) acc) #[])
     for (sq, a) in inner do
-      if let some r := leafWhy src fm (seqOf sq) a then return some r
+      if let some r := leafWhy src fm ps (seqOf sq) a then return some r
   return none
 
 /-- A step at the top of a proof: `have`, `let`, `set`, `intro`, and `rintro` that only names. -/
@@ -1071,7 +1156,7 @@ def isTopStep (src : String) (it : Syntax) : Bool :=
     (contextWords.contains w || onlyIntros (ownText src it))
 
 /-- The new H-form check: steps, then a leaf proof of the goal. -/
-def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option String := Id.run do
+def hformWhy (src : String) (fm : FileMap) (ps : Proofs) (items : Array Syntax) : Option String := Id.run do
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice src a b).getD ""
   let mut i := 0
   while h : i < items.size do
@@ -1083,7 +1168,7 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
     if !isTopStep src it then break
     -- the step's proof is a leaf proof (a term's `by` blocks are)
     for (sq, a) in (it.getArgs.foldl (fun acc c => innerSeqs c false acc) #[]) do
-      if let some r := leafWhy src fm (seqOf sq) a then return some ("in a step: " ++ r)
+      if let some r := leafWhy src fm ps (seqOf sq) a then return some ("in a step: " ++ r)
     i := i + 1
   if i == items.size then return some "no proof of the goal"
   -- an `obtain` with steps or the `show` after it
@@ -1093,7 +1178,7 @@ def hformWhy (src : String) (fm : FileMap) (items : Array Syntax) : Option Strin
         firstWord (text it) == "show" then
       return some s!"`{firstWord (text rest[0]!)}` above {if firstWord (text it) == "show" then "the `show`" else "a step"} (line {
         lineOf fm ((rangeOf rest[0]!).map (·.1) |>.getD 0)})"
-  return (leafWhy src fm (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
+  return (leafWhy src fm ps (items.extract i items.size) false).map ("in the proof of the goal: " ++ ·)
 
 /-- Whether the proof has steps and no `show` after them (§6.1, rule 5). `hformWhy` accepts such a proof. -/
 def showMissing (src : String) (items : Array Syntax) : Bool := Id.run do
@@ -1218,7 +1303,7 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (cfg : Cfg) : 
           else
             ok := false; if why == "" then why := s!"non-step tactic `{w}`"
         -- the owner's definition of 2026-12-20; the one above is now the strict level
-        let why2 := hformWhy src fm itemStx
+        let why2 := hformWhy src fm (← proofsIn nodes ((rangeOf root.stx).getD (0, 0))) itemStx
         if why2.isNone then stats := { stats with hform := stats.hform + 1 }
         let body := ((rangeOf root.stx).map fun (a, b) => slice src a b).getD ""
         let hasSorry : Bool := decide ((body.splitOn "sorry").length > 1)

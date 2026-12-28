@@ -88,9 +88,11 @@ theorem Matrix.PosDef.fromBlocks_zero {ι κ R : Type*} [Ring R] [PartialOrder R
   have h_pos_of_inr {v : ι ⊕ κ → R} (hr : v ∘ Sum.inr ≠ 0) : 0 < star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) := by
     rw [h_dotProduct]
     exact add_pos_of_nonneg_of_pos (hA.posSemidef.dotProduct_mulVec_nonneg _) (hB.dotProduct_mulVec_pos hr)
+  have h_pos_of_eq_zero (v : ι ⊕ κ → R) (hv : v ≠ 0) (hl : v ∘ Sum.inl = 0) : 0 < star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) :=
+    h_pos_of_inr (h_inr_ne_zero hv hl)
   have h_pos {v : ι ⊕ κ → R} (hv : v ≠ 0) : 0 < star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) := by
     by_cases hl : v ∘ Sum.inl = 0
-    · exact h_pos_of_inr (h_inr_ne_zero hv hl)
+    · exact h_pos_of_eq_zero v hv hl
     · exact h_pos_of_inl hl
   show (fromBlocks A 0 0 B).PosDef
   exact .of_dotProduct_mulVec_pos (hA.isHermitian.fromBlocks (by simp) hB.isHermitian) fun _ hv => h_pos hv

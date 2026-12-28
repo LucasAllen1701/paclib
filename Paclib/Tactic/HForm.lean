@@ -135,6 +135,10 @@ structure Env where
   /-- keep the user's `refine`/`apply` and prove each goal it leaves in a bullet (the owner's
   rule of 2026-12-19) -/
   applySplit : Bool := false
+  /-- the places of the proofs among the terms of the file (`Census.proofsIn`) -/
+  proofs : Proofs := {}
+  /-- the terms of the file, by their places -/
+  terms : Std.HashMap (Nat × Nat) (ContextInfo × TermInfo) := {}
   /-- write the proof as a person would: a step uses the earlier steps instead of taking them as hypotheses, and `by exact e` is `e` -/
   tidy : Bool := false
 
@@ -1403,7 +1407,8 @@ the goals Lean recorded:
 * a `have`/`obtain`/`let`/`set`/`choose`/`replace` inside a leaf proof is hoisted to the top, its
   statement closed over the variables and hypotheses it needs (`∀ Δ, T`), and later uses become
   `(h Δ)`;
-* an arm or bullet that is not one `exact` becomes a step for its goal (`∀ Δ, G`), and the arm becomes
+* a fact that the `exact` of an arm builds inside becomes a step, if it holds for the whole proof;
+* any other arm or bullet that is not one `exact` of something applied to names becomes a step for its goal (`∀ Δ, G`), and the arm becomes
   `exact s Δ`;
 * a tactic that rewrites a hypothesis and leaves the goal open (`simp at h`, `rw [R] at h ⊢`)
   becomes a step `h'` per hypothesis (the goal part stays), and `h` is renamed `h'` in what
@@ -1425,6 +1430,8 @@ structure V2 where
   /-- values put in for local `let`s: dropped from `simp [...]` lists at the end -/
   letVals : Array String := #[]
   names : Std.HashSet String := {}
+  /-- terms in the `exact` of an arm that became steps: their places, and the uses of the steps -/
+  pulled : Array ((Nat × Nat) × String) := #[]
   nSteps : Nat := 0
   nArms : Nat := 0
   nHyps : Nat := 0
@@ -1565,7 +1572,127 @@ def oneExact? (ps : Array Piece) : Option String :=
   | #[(t, _)] => if t.startsWith "exact " && !(t.startsWith "exact by") then some t else none
   | _ => none
 
+/-- Does the `exact` with the text `t` apply a step to arguments inside (`foo x (h1 x)`)? Then it builds a fact there. -/
+def usesInside (t : String) : Bool := Id.run do
+  let cs := (trimS (String.ofList (t.toList.drop 6))).toList.toArray
+  let mut i := 0
+  while i < cs.size do
+    if cs[i]! == StepText.markOpen then
+      let (_, args, j) := StepText.readMark cs i
+      if !args.isEmpty && !(i == 0 && j == cs.size) then return true
+      i := j
+    else i := i + 1
+  return false
+
+/-- The `exact` that an arm is, after what opens it, or that its steps will leave. -/
+def armExact? (src : String) (items : Array Syntax) : Option Syntax := do
+  let it ← items.back?
+  guard (it.getKind == ``Lean.Parser.Tactic.exact && (exactBy? it).isNone)
+  guard <| items.pop.all fun s =>
+    let w := firstWord (ownText src s)
+    onlyIntros (ownText src s) || unpacks src s || contextWords.contains w || atHyp (ownText src s) || w == "specialize" || w == "show"
+  return it
+
+/-- `h.elim fun x hx => e` with `h : ∃ x, P x`: the term `h`, the names, and `e`. -/
+def elimWitness? (terms : Std.HashMap (Nat × Nat) (ContextInfo × TermInfo)) (e : Syntax) : IO (Option (String → String × String) × Syntax) := do
+  let e := noParens e
+  let no := (none, e)
+  if e.getKind != ``Lean.Parser.Term.app || e[1].getNumArgs != 1 then return no
+  let f := noParens e[1][0]
+  if f.getKind != ``Lean.Parser.Term.fun || f[1].getKind != ``Lean.Parser.Term.basicFun || f[1][1].getNumArgs != 0 then return no
+  let some (ctx, ti) := (rangeOf e).bind terms.get? | return no
+  let t ← try ctx.runMetaM ti.lctx (instantiateMVars ti.expr) catch _ => return no
+  if !t.isAppOf ``Exists.elim then return no
+  let some (a, b) := rangeOf e[0] | return no
+  let xs := f[1][0].getArgs
+  if xs.size < 2 || xs.any (fun x => ![``Lean.Parser.Term.anonymousCtor, ``Lean.Parser.Term.hole].contains x.getKind && !x.isIdent) then return no
+  return (some fun src =>
+    let h := slice src a b
+    (String.ofList (h.toList.take (h.length - ".elim".length)),
+      "⟨" ++ ", ".intercalate (xs.toList.map fun x => ((rangeOf x).map fun (a, b) => slice src a b).getD "_") ++ "⟩"), f[1][3])
+
+/-- The first applications of the term `e`, larger ones first: `(foo x).mp h` and `foo x` of `(foo x).mp h i hi`, each with the application in the
+file that it is a part of and the number of arguments left out. The first component keeps the brackets around it. -/
+partial def startsOf (outer : Syntax) (whole : Bool := true) : Array (Syntax × Syntax × Nat) :=
+  let e := noParens outer
+  if e.getKind == ``Lean.Parser.Term.app then
+    let n := e[1].getNumArgs
+    let own := (List.range n).toArray.filterMap fun k =>
+      if k == 0 && whole then none else
+        some (if k == 0 then outer else e.setArg 1 (e[1].setArgs (e[1].getArgs.extract 0 (n - k))), e, k)
+    own ++ startsOf e[0] false
+  else if e.getKind == ``Lean.Parser.Term.proj then startsOf e[0] false
+  else #[]
+
+/-- `e` without its last `k` explicit arguments, if what is left has all arguments that its lemma takes. -/
+def dropArgs? (e : Expr) (k : Nat) : MetaM (Option Expr) := do
+  let mut e := e.consumeMData
+  let mut k := k
+  while k > 0 do
+    let .app f _ := e | return none
+    let .forallE _ _ _ bi ← whnf (← inferType f) | return none
+    if bi.isExplicit then k := k - 1
+    e := f.consumeMData
+  let rec count : Expr → Nat
+    | .forallE _ _ b _ => count b + 1
+    | _ => 0
+  let hd ← inferType e.getAppFn
+  return if e.getAppNumArgs < count (← instantiateMVars hd) then none else some e
+
 mutual
+
+/-- The fact that the `exact` of an arm builds inside becomes a step (SPEC §6.3), if it holds for all of the proof: it takes nothing from the arm.
+It is the largest first part of the term that does, such as `(foo fun j _ => hf j).mp h` in `(foo fun j _ => hf j).mp h i hi`, or the one argument
+that is built there. `false` if there is no such fact: then the arm itself becomes a step. -/
+partial def pullBuilt (ref : IO.Ref V2) (e : Syntax) (B : Std.HashSet FVarId) (sub : List (String × String)) (col : Nat) : M Bool := do
+  let env ← read
+  let some fs := builtFacts? env.proofs e | return false
+  if fs.isEmpty then return true
+  let rs := fs.filterMap rangeOf
+  let mut body := noParens e
+  while body.getKind == ``Lean.Parser.Term.fun do body := noParens body[1][3]
+  -- a step for the term `p`, in the place `r`
+  let step (p : Syntax) (r : Nat × Nat) (lctx : LocalContext) (ty : Expr) : M Bool := do
+    let (old, old') := (← ref.get, ← get)
+    let (pf, delta) ← stepProofV2 ref p lctx ty col B sub
+    let insts ← inMeta (withLCtx lctx {} (delta.allM fun f => return (← Meta.isClass? (lctx.get! f).type).isSome))
+    if !insts || (← get).fail.isSome then
+      ref.set old
+      set old'
+      return false
+    let id ← pushStep ref { name := ← freshV2 ref "h", lctx, delta, type := ty, body := pf }
+    let use := useOf id lctx #[] sub
+    ref.modify fun s => { s with nHoist := s.nHoist + 1, pulled := s.pulled.push (r, use) }
+    return true
+  for (p, w, k) in startsOf body do
+    let some (a, b) := rangeOf p | continue
+    if !rs.all fun (x, y) => a ≤ x && y ≤ b then continue
+    let some (_, ti) := (rangeOf w).bind env.terms.get? | continue
+    let some (t, ty) ← inMeta (try withLCtx ti.lctx (← localInstancesOf ti.lctx) do
+        let some t ← dropArgs? (← instantiateMVars ti.expr) k | return none
+        let ty ← instantiateMVars (← inferType t)
+        return if ty.hasExprMVar || !(← Meta.isProp ty) then none else some (t, ty.headBeta)
+      catch _ => return none) | continue
+    if (collectFVars {} t).fvarIds.any (!B.contains ·) then continue
+    if ← step (if k == 0 then noParens p else p) (a, b) ti.lctx ty then return true
+  let #[f] := fs | return false
+  let some r := rangeOf f | return false
+  let p := noParens f
+  let some rp := rangeOf p | return false
+  let mut at? : Option (LocalContext × Expr) := none
+  if p.getKind == ``Lean.Parser.Term.byTactic then
+    if let some g ← goalIn rp then
+      let gi ← info g
+      at? := some (gi.lctx, gi.type)
+  else if let some (_, ti) := env.terms.get? rp then
+    at? ← inMeta (try withLCtx ti.lctx (← localInstancesOf ti.lctx) do
+        if let some t := ti.expectedType? then
+          let t ← instantiateMVars t
+          if !t.hasExprMVar then return some (ti.lctx, t.headBeta)
+        return some (ti.lctx, (← instantiateMVars (← inferType (← instantiateMVars ti.expr))).headBeta)
+      catch _ => return none)
+  let some (lctx, ty) := at? | return false
+  step p r lctx ty
 
 /-- The proof `p` of a step of type `ty` put in shape, and the variables and hypotheses outside `B` that it needs. -/
 partial def stepProofV2 (ref : IO.Ref V2) (p : Syntax) (lctx : LocalContext) (ty : Expr) (col : Nat)
@@ -1611,7 +1738,7 @@ partial def stepProofV2 (ref : IO.Ref V2) (p : Syntax) (lctx : LocalContext) (ty
 /-- The leaf proof of a tactic sequence (its items), hoisting what the procedure hoists. `B`: what is
 in scope at the top, where hoisted steps go. -/
 partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B0 : Std.HashSet FVarId)
-    (sub0 : List (String × String)) : M (Array Piece) := do
+    (sub0 : List (String × String)) (arm : Bool := false) : M (Array Piece) := do
   let env ← read
   let mut B := B0
   let text (it : Syntax) := ((rangeOf it).map fun (a, b) => slice env.src a b).getD ""
@@ -1887,6 +2014,20 @@ partial def leafV2 (ref : IO.Ref V2) (items : Array Syntax) (B0 : Std.HashSet FV
       if args.length == 1 && sub.any (·.1 == args.head!) then
         out := out.push (s!"obtain rfl := {substAll args.head! sub}", col)
         i := i + 1; continue
+    -- the `exact` of an arm: what it builds inside becomes a step
+    if arm && last && (armExact? env.src items).isSome then
+      let mut e := it[1]
+      if ((builtFacts? env.proofs e).getD #[]).size > 0 then
+        -- `h.elim fun x hx => e` is `obtain ⟨x, hx⟩ := h; exact e`
+        repeat
+          let (some f, e') ← elimWitness? env.terms e | break
+          if (builtFacts? env.proofs e').isNone then break
+          let (h, pat) := f env.src
+          out := out.push (s!"obtain {pat} := {oneLine (substAll h sub)}", col)
+          e := e'
+        if !(← pullBuilt ref e B sub col) then return #[]
+        out := out.push ("exact " ++ (← spliceV2 ref e B sub), col)
+        i := i + 1; continue
     -- anything else, with its arms, bullets and `by` blocks done
     let txt ← spliceV2 ref it B sub
     out := out.push (txt, col)
@@ -1901,9 +2042,10 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
   let some (a, b) := rangeOf it | return ""
   let isArm0 := ["·", ".", "case", "case'", "next"].contains (firstAtom it)
   let inner := it.getArgs.foldl (fun acc c => innerSeqs c isArm0 acc) #[]
-  let mut reps : Array ((Nat × Nat) × String) := #[]
+  let mut reps : Array ((Nat × Nat) × String) := (← ref.get).pulled.filter fun ((x, y), _) => a ≤ x && y ≤ b
   for (sq, arm) in inner do
     let some (x, y) := rangeOf sq | continue
+    if reps.any fun ((x', y'), _) => x' ≤ x && y ≤ y' then continue
     let items := if arm then insideExactBy (seqOf sq) else seqOf sq
     let ga? ← goalIn (x, y)
     -- what the arm's `rcases … with rfl` removed is not named any more
@@ -1912,7 +2054,19 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
       | none => pure sub
     let c := colOf env.src x
     let text (s : Syntax) := ((rangeOf s).map fun (a, b) => slice env.src a b).getD ""
-    let body ← if arm && !armDone env.src items then do
+    -- an arm that is one `exact`, and so is what it becomes
+    let good (ps : Array Piece) := match ps.back? with
+      | some (t, _) => t == "rfl" || (t.startsWith "exact " && !usesInside t)
+      | none => false
+    let mut kept? : Option (Array Piece) := none
+    if arm && ((armShape? env.src items).any (fun it => (builtFacts? env.proofs it[1]).isSome) || armDone env.src env.proofs items) then
+      let (old, old') := (← ref.get, ← get)
+      let ps ← leafV2 ref items B sub (arm := true)
+      if good ps && (← get).fail.isNone then kept? := some ps
+      else
+        ref.set old
+        set old'
+    let body ← if let some ps := kept? then pure ps else if arm then do
         -- an arm or bullet that is more than an `exact`: a step for its goal
         match ga? with
         | none => fail "an arm without a goal"; pure #[]
@@ -1922,19 +2076,30 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
           let inside := dropNames sub gai.lctx delta
           let leaf ← leafV2 ref items B inside
           -- its own steps may leave one `exact`: then the arm is done
-          if let some e := oneExact? leaf then
-            pure #[(substAll e (sub.filter (!inside.contains ·)), leaf.back!.2)]
+          let e? := do
+            guard ((armExact? env.src items).any fun it => builtFacts? env.proofs it[1] == some #[])
+            let e := substAll (← oneExact? leaf) (sub.filter (!inside.contains ·))
+            guard (!usesInside e)
+            return e
+          if let some e := e? then
+            pure #[(e, leaf.back!.2)]
           else
             let id ← pushStep ref { name := ← freshV2 ref "h", lctx := gai.lctx, delta, type := gai.type, body := leaf }
             ref.modify fun s => { s with nArms := s.nArms + 1 }
             pure #[("exact " ++ useOf id gai.lctx delta sub (← get).hidden, c)]
       else leafV2 ref items B sub
     -- a `by` block on one line stays on one line
-    let short := !(slice env.src x y).contains '\n' && body.all fun (t, _) => !t.contains '\n'
+    let short := !(slice env.src x y).contains '\n' && (body.all fun (t, _) => !t.contains '\n') && body.size ≤ (seqOf sq).size
+    -- a longer one after `| c =>` starts on a new line
+    let line := ((slice env.src 0 x).splitOn "\n").getLast!
+    let lead := (line.toList.takeWhile (· == ' ')).length
+    let onNew := !short && body.size > (seqOf sq).size && (trimS_ line).endsWith "=>"
+    let c := if onNew then lead + 2 else c
     let ls := renderPieces body c
     let txt := match ls.toList with
       | [] => "skip"
-      | l :: rest => if short then "; ".intercalate (body.toList.map (trimS ·.1)) else "\n".intercalate (trimS l :: rest)
+      | l :: rest => if short then "; ".intercalate (body.toList.map (trimS ·.1)) else
+        (if onNew then "\n" ++ String.ofList (List.replicate c ' ') else "") ++ "\n".intercalate (trimS l :: rest)
     reps := reps.push ((x, y), txt)
   -- splice, with the substitution applied between the replaced ranges
   let sorted := reps.qsort (fun p q => p.1.1 < q.1.1)
@@ -1949,7 +2114,7 @@ partial def spliceV2 (ref : IO.Ref V2) (it : Syntax) (B : Std.HashSet FVarId)
     if env.tidy && r.startsWith "exact " && !r.startsWith "exact by" && (short == "by" || short.endsWith " by" || short.endsWith "(by" || short.endsWith "⟨by") &&
         StepText.opensTerm (String.ofList (short.toList.take (short.length - 2))) then
       out := String.ofList (short.toList.take (short.length - 2)) ++ String.ofList (r.toList.drop 6)
-    else out := head ++ r
+    else out := (if r.startsWith "\n" then trimS_ head else head) ++ r
     pos := y
   out := out ++ substAll (slice env.src pos b) sub
   return out
@@ -2131,7 +2296,13 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
   let once := owners.fold (fun s n fs => if fs.size == 1 then s.insert n else s) {}
   let classicalTop := ns.any fun (_, _, ti) => firstAtom ti.stx == "classical"
   let ctx ← if classicalTop then withClassical ctx else pure ctx
-  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken, once }
+  let mut terms : Std.HashMap (Nat × Nat) (ContextInfo × TermInfo) := {}
+  for (c, i) in nodes do
+    let .ofTermInfo ti := i | continue
+    let some r := rangeOf ti.stx | continue
+    if !terms.contains r then terms := terms.insert r (c, ti)
+  let proofs ← proofsIn nodes ((rangeOf root.stx).getD (0, 0))
+  let env : Env := { src, ctx, first, nodes := ns, heartbeats, taken, once, terms, proofs }
   let ref ← IO.mkRef ({} : V2)
   let go : M Json := do
     let items := mainSeq root.stx
@@ -2161,7 +2332,11 @@ def oneTheoremV2 (src : String) (thm : Name) (nodes : Array (ContextInfo × Info
           let hd := reindent (slice src a pa) col 0
           let hd := hd.modify (hd.size - 1) (trimS_ · ++ " ")
           let withEnd (e : String) := hd.modify (hd.size - 1) (· ++ e)
-          ref.modify fun s => { s with above := s.above.push (.text (withEnd "by" ++ renderPieces body 2) (withEnd "sorry")) }
+          -- one short tactic after the `by` stays there
+          let ls := match body with
+            | #[(t, _)] => if !(slice src pa b).contains '\n' && !t.contains '\n' then withEnd ("by " ++ t) else withEnd "by" ++ renderPieces body 2
+            | _ => withEnd "by" ++ renderPieces body 2
+          ref.modify fun s => { s with above := s.above.push (.text ls (withEnd "sorry")) }
         else
           let ls := reindent (← spliceV2 ref it B []) col 0
           ref.modify fun s => { s with above := s.above.push (.text ls ls) }

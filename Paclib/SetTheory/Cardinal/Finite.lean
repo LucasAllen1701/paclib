@@ -49,11 +49,13 @@ theorem Nat.card_sigma_eq_finsum_card {ι : Type*} (β : ι → Type*) [∀ i, F
   have h_card_sigma_of_not_finite (hs : ¬s.Finite) [Infinite s] : Nat.card ((i : ↑s) × β ↑i) = ∑ᶠ (i : ι), Nat.card (β i) := by
     rw [Nat.card_eq_zero_of_infinite, finsum_of_infinite_support hs]
   have h_card_sigma_eq_finsum_card (hs : ¬s.Finite) (this : Infinite s) : Nat.card ((i : ↑s) × β ↑i) = ∑ᶠ (i : ι), Nat.card (β i) := h_card_sigma_of_not_finite hs
+  have h_of_not_finite (hs : ¬s.Finite) : Nat.card ((i : ↑s) × β ↑i) = ∑ᶠ (i : ι), Nat.card (β i) :=
+    h_card_sigma_eq_finsum_card hs (h_infinite_of_not_finite hs)
   show Nat.card (Σ i, β i) = ∑ᶠ i, Nat.card (β i)
   rw [← Nat.card_congr e]
   by_cases hs : s.Finite
   · exact h_card_sigma (this_1 hs)
-  · exact h_card_sigma_eq_finsum_card hs (h_infinite_of_not_finite hs)
+  · exact h_of_not_finite hs
 
 open _root_.Nat in
 /-- (Tau Ceti: `Nat.card_sigma_of_forall_card_eq`) -/
@@ -62,18 +64,22 @@ theorem Nat.card_sigma_of_card_eq {α : Type*} {β : α → Type*} {d : ℕ}
   have h_infinite {a : α} (ha : Infinite (β a)) : Infinite (Sigma β) := Infinite.of_injective (Sigma.mk a) sigma_mk_injective
   have h_isEmpty (h0 : ∀ a, Nat.card (β a) = 0) (hβ : ¬∃ a, Infinite (β a)) : IsEmpty (Sigma β) :=
     isEmpty_sigma.2 fun a => (Nat.card_eq_zero.1 (h0 a)).resolve_right (not_exists.1 hβ a)
+  have h_of_exists_infinite (hβ : ∃ a, Infinite (β a)) : Nat.card (Sigma β) = 0 := Nat.card_eq_zero.2 (.inr (hβ.elim fun _ ha => h_infinite ha))
+  have h_of_forall_finite (h0 : ∀ a, Nat.card (β a) = 0) (hβ : ¬∃ a, Infinite (β a)) : Nat.card (Sigma β) = 0 :=
+    Nat.card_eq_zero.2 (.inl (h_isEmpty h0 hβ))
   have h_zero (h0 : ∀ a, Nat.card (β a) = 0) : Nat.card (Sigma β) = 0 := by
     by_cases hβ : ∃ a, Infinite (β a)
-    · exact Nat.card_eq_zero.2 (.inr (hβ.elim fun _ ha => h_infinite ha))
-    · exact Nat.card_eq_zero.2 (.inl (h_isEmpty h0 hβ))
+    · exact h_of_exists_infinite hβ
+    · exact h_of_forall_finite h0 hβ
   have h_equiv (hd : d ≠ 0) (a : α) : Nonempty (β a ≃ Fin d) :=
     ⟨(Nat.equivFinOfCardPos (by rwa [h a])).trans (finCongr (h a))⟩
   have h_ne_zero (hd : d ≠ 0) : Nat.card (Sigma β) = d * Nat.card α := by
     rw [Nat.card_congr ((Equiv.sigmaCongrRight fun a => (h_equiv hd a).some).trans (Equiv.sigmaEquivProd α (Fin d))),
       Nat.card_prod, Nat.card_fin, mul_comm]
+  have h_of_eq_zero (h : ∀ a, Nat.card (β a) = 0) : Nat.card (Sigma β) = 0 * Nat.card α := (h_zero h).trans (zero_mul _).symm
   show Nat.card (Sigma β) = d * Nat.card α
   rcases eq_or_ne d 0 with rfl | hd
-  · exact (h_zero h).trans (zero_mul _).symm
+  · exact h_of_eq_zero h
   · exact h_ne_zero hd
 
 open _root_.Nat in
@@ -96,10 +102,12 @@ theorem ENat.nonempty_equiv_of_card_eq {α β : Type*} [Countable α] [Countable
     simpa [ENat.card_eq_coe_natCard] using h
   have h_of_finite (hα : Finite α) (hβ : Finite β) : Nonempty (α ≃ β) := Finite.card_eq.1 (h_natCard_eq hα hβ)
   have h_of_infinite (hα : Infinite α) (hβ : Infinite β) : Nonempty (α ≃ β) := nonempty_equiv_of_countable
+  have h_finite [hα : Finite α] : Finite β := h_finite_iff.1 hα
+  have h_infinite [hα : Infinite α] : Infinite β := h_infinite_iff.1 hα
   show Nonempty (α ≃ β)
   rcases finite_or_infinite α with hα | hα
-  · exact h_of_finite hα (h_finite_iff.1 hα)
-  · exact h_of_infinite hα (h_infinite_iff.1 hα)
+  · exact h_of_finite hα h_finite
+  · exact h_of_infinite hα h_infinite
 
 /-- (Tau Ceti: `finite_of_natCast_card_ne_zero`) -/
 theorem Nat.finite_of_natCast_card_ne_zero {α R : Type*} [AddMonoidWithOne R]

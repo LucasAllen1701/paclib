@@ -30,8 +30,12 @@ theorem Nat.pow_le_pow_mul {t u k : ℕ} (h : t ≤ u ^ k) (a : ℕ) : t ^ a ≤
 
 /-- (crypto-notes: `Complexity.add_two_pow_le`) -/
 theorem Nat.add_two_pow_le (n c : ℕ) : (n + 2) ^ c ≤ 3 ^ c * n ^ c + 3 ^ c := by
+  have h_of_eq_zero : (0 + 2) ^ c ≤ 3 ^ c * 0 ^ c + 3 ^ c := (Nat.pow_le_pow_left (by decide) c).trans (Nat.le_add_left ..)
+  have h_of_pos (pos : 0 < n) : (n + 2) ^ c ≤ 3 ^ c * n ^ c + 3 ^ c :=
+    ((Nat.pow_le_pow_left (by omega) c).trans_eq (Nat.mul_pow 3 n c)).trans (Nat.le_add_right ..)
+  show (n + 2) ^ c ≤ 3 ^ c * n ^ c + 3 ^ c
   rcases n.eq_zero_or_pos with rfl | pos
-  · exact (Nat.pow_le_pow_left (by decide) c).trans (Nat.le_add_left ..)
-  · exact ((Nat.pow_le_pow_left (by omega) c).trans_eq (Nat.mul_pow 3 n c)).trans (Nat.le_add_right ..)
+  · exact h_of_eq_zero
+  · exact h_of_pos pos
 
 end Paclib

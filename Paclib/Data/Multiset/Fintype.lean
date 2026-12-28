@@ -52,11 +52,13 @@ theorem Multiset.map_val_univ_eq_map_val_univ_iff {ι α : Type*} [Fintype ι] {
   have h_map_val_univ : (∃ (σ : Equiv.Perm ι), g ∘ ⇑σ = f) → Finset.univ.val.map f = Finset.univ.val.map g := by
     rintro ⟨σ, rfl⟩
     rw [← Multiset.map_map, Multiset.map_univ_val_equiv]
-  show Finset.univ.val.map f = Finset.univ.val.map g ↔ ∃ σ : Equiv.Perm ι, g ∘ σ = f
-  constructor
-  · intro h
+  have h_exists_comp_eq : Finset.univ.val.map f = Finset.univ.val.map g → ∃ σ : Equiv.Perm ι, g ∘ σ = f := by
+    intro h
     exact ⟨(Equiv.sigmaFiberEquiv f).symm.trans ((Equiv.sigmaCongrRight fun a => Fintype.equivOfCardEq (h_card h a)).trans (Equiv.sigmaFiberEquiv g)),
       funext fun i => (Fintype.equivOfCardEq (h_card h (f i)) ⟨i, rfl⟩).2⟩
+  show Finset.univ.val.map f = Finset.univ.val.map g ↔ ∃ σ : Equiv.Perm ι, g ∘ σ = f
+  constructor
+  · exact h_exists_comp_eq
   · exact h_map_val_univ
 
 end Paclib
