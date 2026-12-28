@@ -19,7 +19,7 @@ The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apach
 namespace Paclib
 
 open Topology Filter in
-/-- (Tau Ceti: a step of `MulAction.isMeagre_or_mem_residual_of_orbitRel_invariant` and of its additive version) -/
+/-- (Tau Ceti: a step of `MulAction.isMeagre_or_mem_residual_of_orbitRel_invariant` and of `exists_mem_orientedGS_of_not_isMeagre`) -/
 theorem isMeagre_sdiff_of_eventuallyEq_residual {X : Type*} [TopologicalSpace X] {s t : Set X} (h : s =ᵇ t) : IsMeagre (t \ s) :=
   mem_of_superset h.mem_iff fun _ hx hxts => hxts.2 (hx.2 hxts.1)
 

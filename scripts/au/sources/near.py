@@ -14,7 +14,9 @@ number or a coercion is of another type.
 
 This only makes a list for a person to read. It proves nothing, and no lemma comes from it.
 
-usage: near.py --out FILE.json [--diffs 1] [--min-size 8] DIR...
+--md writes the list for people to read, by what differs (docs/antiunifier-near-misses.md is made of these).
+
+usage: near.py --out FILE.json [--md FILE.md] [--diffs 1] [--min-size 8] DIR...
 """
 import argparse, collections, glob, json, os, re
 
@@ -151,9 +153,34 @@ def read(text, binders):
     return toks, " ".join(skel(toks)), sorted(" ".join(name(i, {})) for i in insts)
 
 
+KINDS = [("NUM", "A number differs"), ("REL", "A relation differs"), ("OP", "An operation differs"), ("TYPE", "A type differs"),
+         ("NAME", "Another name differs"), ("CLASS", "Only the type classes differ"), ("SAME TEXT", "The same text, but not matched")]
+
+
+def markdown(fams):
+    """The families, each once, under the first of KINDS that differs in it."""
+    out, left = [], list(fams)
+    for k, title in KINDS:
+        here = [F for F in left if k in F["kinds"]]
+        left = [F for F in left if k not in F["kinds"]]
+        if not here:
+            continue
+        out.append(f"### {title}: {len(here)}\n")
+        for F in here:
+            d = [x for x in F["diffs"]]
+            out.append("- " + (", ".join(f"`{x}`" for x in d[:3]) + (f" and {len(d) - 3} more" if len(d) > 3 else "") if d else "Nothing in the text"))
+            for s in F["statements"]:
+                places = list(dict.fromkeys(m.split(": ", 1)[1].split(" / ")[0] for m in s["members"]))
+                more = f" and {len(places) - 2} more" if len(places) > 2 else ""
+                out.append(f"  - `{s['display']}` ({', '.join(f'`{x}`' for x in places[:2])}{more})")
+        out.append("")
+    return "\n".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--md")
     ap.add_argument("--diffs", type=int, default=1)
     ap.add_argument("--min-size", type=int, default=8, help="least number of tokens after the variables")
     ap.add_argument("dirs", nargs="+")
@@ -213,6 +240,8 @@ def main():
                         places=sum(len(m["members"]) for m in ms)))
     out.sort(key=lambda F: (-len(F["statements"]), -F["places"]))
     json.dump(out, open(a.out, "w"), indent=1, ensure_ascii=False)
+    if a.md:
+        open(a.md, "w").write(markdown(out))
     n = collections.Counter("+".join(F["kinds"]) for F in out)
     print(f"{len(stmts)} statements, {unread} not read; {twins} additive pairs left out; {len(out)} families of near-misses, "
           f"{sum(len(F['statements']) for F in out)} statements in them")

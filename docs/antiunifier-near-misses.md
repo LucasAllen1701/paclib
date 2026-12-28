@@ -1,0 +1,618 @@
+# Near-misses of the antiunifier
+
+Statements that the antiunifier does not match, because they differ in one constant, relation, operation, type or other name
+([how it was made](antiunifier-runs.md), §5). The list is for a person to read. Nothing here has been generalized, and most of these pairs
+are as they should be, such as a lemma for `≤` beside the one for `<`.
+
+Each entry gives what differs, then the statements, each with up to two theorems in which it occurs. A statement may be a theorem or a step in
+the proof of the theorem named. Additive versions of a lemma are left out. `sorry` in a statement stands for a piece that Lean could not print back.
+
+## paclib
+
+### A number differs: 1
+
+- `.2 ↦ .1`
+  - `Primrec fun a => (-a.2).toNat` (`Paclib.Primrec.int_mul`)
+  - `Primrec fun a => (-a.1).toNat` (`Paclib.Primrec.int_mul`)
+
+### A relation differs: 6
+
+- `= ↦ ≠`, `≤ ↦ <`
+  - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] (i : σ) (p : MvPolynomial σ R), (MvPolynomial.pderiv i) p ≠ 0 → ((MvPolynomial.pderiv i) p).totalDegree ≤ p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_le`)
+  - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] (i : σ) (p : MvPolynomial σ R), (MvPolynomial.pderiv i) p = 0 → ((MvPolynomial.pderiv i) p).totalDegree ≤ p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_le`)
+  - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] {i : σ} {p : MvPolynomial σ R}, (MvPolynomial.pderiv i) p ≠ 0 → ((MvPolynomial.pderiv i) p).totalDegree < p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_lt`)
+- `≠ ↦ =`
+  - `∀ {n : ℕ} (i k : Fin n), k = i → i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l` (`Paclib.Fin.eq_succ_or_eq_castSucc_or_eq_succAbove`)
+  - `∀ {n : ℕ} (i k : Fin n), k ≠ i → i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l` (`Paclib.Fin.eq_succ_or_eq_castSucc_or_eq_succAbove`)
+- `≤ ↦ <`
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : LinearOrder β] [x5 : AddCommMonoid M] [x6 : PartialOrder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) ≤ toLex (Finsupp.mapDomain f y) ↔ toLex x ≤ toLex y)` (`Paclib.Finsupp.toLex_mapDomain_le_toLex_mapDomain_iff`)
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : Preorder β] [x5 : AddCommMonoid M] [x6 : Preorder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) < toLex (Finsupp.mapDomain f y) ↔ toLex x < toLex y)` (`Paclib.Finsupp.toLex_mapDomain_lt_toLex_mapDomain_iff`)
+- `≠ ↦ =`
+  - `∀ {p : ℕ}, p = 2 → ∃ q, Nat.Prime q ∧ q ≠ p` (`Paclib.Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`)
+  - `∀ {p : ℕ}, p ≠ 2 → ∃ q, Nat.Prime q ∧ q ≠ p` (`Paclib.Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`)
+- `= ↦ ⊆`
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a ⊆ Q.part a` (`Paclib.Finpartition.part_mono`)
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a = Q.part a` (`Paclib.Finpartition.ext_of_part`)
+- `∉ ↦ ∈`
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∈ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Paclib.Finpartition.part_inf`)
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∉ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Paclib.Finpartition.part_inf`)
+
+### An operation differs: 3
+
+- `* ↦ -`
+  - `∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (A : Matrix n n 𝕜) (f g : ℝ → ℝ), cfc (fun x => f x * g x) A = cfc f A * cfc g A` (`Paclib.Matrix.cfc_mul`)
+  - `∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (A : Matrix n n 𝕜) (f g : ℝ → ℝ), cfc (fun x => f x - g x) A = cfc f A - cfc g A` (`Paclib.Matrix.cfc_sub`)
+- `⨆ ↦ ⨅`
+  - `∀ {α : Type u_1} {ι : Sort u_2} {L : ι → Language α} [x3 : Finite ι], (∀ (i : ι), (L i).IsRegular) → (⨆ i, L i).IsRegular` (`Paclib.Language.IsRegular.iSup`)
+  - `∀ {α : Type u_1} {ι : Sort u_2} {L : ι → Language α} [x3 : Finite ι], (∀ (i : ι), (L i).IsRegular) → (⨅ i, L i).IsRegular` (`Paclib.Language.IsRegular.iInf`)
+- `- ↦ +`
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ (f + g) μ` (`Paclib.AdaptedIntegrable.add`)
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ (f - g) μ` (`Paclib.AdaptedIntegrable.sub`)
+
+### A type differs: 1
+
+- `ℕ ↦ ℤ`
+  - `∀ (m : ℤ), 2 * (m * (m - 1) / 2) = m * (m - 1)` (`Paclib.Int.two_mul_mul_sub_one_ediv_two`)
+  - `∀ (n : ℕ), 2 * (n * (n - 1) / 2) = n * (n - 1)` (`Paclib.Nat.two_mul_mul_sub_one_div_two`)
+
+### Another name differs: 13
+
+- `.castSucc ↦ .succ`
+  - `∀ {m : ℕ} {α : Sort u_1} (k : Fin m) (y : Fin m → α) (u v : α), k.castSucc ≠ k.succ → Function.update (k.castSucc.insertNth u y) k.succ v k.succ = Function.update (k.succ.insertNth v y) k.castSucc u k.succ` (`Paclib.Fin.update_insertNth_castSucc_succ`)
+  - `∀ {m : ℕ} {α : Sort u_1} (k : Fin m) (y : Fin m → α) (u v : α), k.castSucc ≠ k.succ → Function.update (k.castSucc.insertNth u y) k.succ v k.castSucc = Function.update (k.succ.insertNth v y) k.castSucc u k.castSucc` (`Paclib.Fin.update_insertNth_castSucc_succ`)
+- `Antitone ↦ Monotone`
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Monotone f → Monotone g → (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → f = g` (`Paclib.Monotone.eq_of_card_filter_eq`)
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Antitone f → Antitone g → (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → f = g` (`Paclib.Antitone.eq_of_card_filter_eq`)
+- `Odd ↦ Even`
+  - `∀ {ι : Type u_1} [x1 : Finite ι], Nat.card { s // Even s.card } = 2 ^ (Nat.card ι - 1)` (`Paclib.Nat.card_subtype_even_card`)
+  - `∀ {ι : Type u_1} [x1 : Finite ι] [x2 : Nonempty ι], Nat.card { s // Odd s.card } = 2 ^ (Nat.card ι - 1)` (`Paclib.Nat.card_subtype_odd_card`)
+- `Sum.inl ↦ Sum.inr`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → B.PosDef → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inr ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → B.PosDef → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inl ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+- `.PosDef ↦ .PosSemidef`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ] [x10 : AddLeftMono R], B.PosSemidef → A.PosSemidef → (Matrix.fromBlocks A 0 0 B).PosSemidef` (`Paclib.Matrix.PosSemidef.fromBlocks_zero`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], B.PosDef → (Matrix.fromBlocks A 0 0 B).PosDef` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+- `.IsHermitian ↦ .PosSemidef`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] [x6 : DecidableEq ι] {A : ι → Matrix κ κ R}, (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).IsHermitian` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] [x6 : Fintype ι] [x7 : Fintype κ] [x8 : DecidableEq ι] {A : ι → Matrix κ κ R} [x10 : AddLeftMono R], (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).PosSemidef` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
+- `.castSucc ↦ .succ`
+  - `∀ {n : ℕ} (k i : Fin n), i ≠ k → k.succ.succAbove i ≠ k.succ` (`Paclib.Fin.swap_castSucc_succ_succAbove`)
+  - `∀ {n : ℕ} (k i : Fin n), i ≠ k → k.succ.succAbove i ≠ k.castSucc` (`Paclib.Fin.swap_castSucc_succ_succAbove`)
+- `Relation.ReflGen ↦ Relation.ReflTransGen`
+  - `∀ {α : Type u_1} {r s : α → α → Prop}, Paclib.Relation.Square r (Relation.ReflGen s) (Relation.ReflGen s) (Relation.ReflTransGen r) → Paclib.Relation.Square (Relation.ReflTransGen r) (Relation.ReflGen s) (Relation.ReflGen s) (Relation.ReflTransGen r)` (`Paclib.Relation.Square.reflTransGen_of_reflGen`)
+  - `∀ {α : Type u_1} {r s : α → α → Prop}, Paclib.Relation.Square r (Relation.ReflTransGen s) (Relation.ReflTransGen s) (Relation.ReflTransGen r) → Paclib.Relation.Square (Relation.ReflTransGen r) (Relation.ReflTransGen s) (Relation.ReflTransGen s) (Relation.ReflTransGen r)` (`Paclib.Relation.Square.reflTransGen_of_reflTransGen`)
+- `.BoundedAtFilter ↦ .ZeroAtFilter`
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : SeminormedAddCommGroup β], (∀ i ∈ s, l.BoundedAtFilter (f i)) → l.BoundedAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.BoundedAtFilter.sum`)
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : TopologicalSpace β] [x7 : AddCommMonoid β] [x8 : ContinuousAdd β], (∀ i ∈ s, l.ZeroAtFilter (f i)) → l.ZeroAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.ZeroAtFilter.sum`)
+- `IsGreatest ↦ IsLeast`
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsGreatest s a` (`Paclib.IsChain.exists_isGreatest`)
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsLeast s a` (`Paclib.IsChain.exists_isLeast`)
+- `MeasureTheory.Submartingale ↦ MeasureTheory.Supermartingale`
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0} [x10 : LE E], MeasureTheory.Submartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Submartingale.adaptedIntegrable`)
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0} [x10 : LE E], MeasureTheory.Supermartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Supermartingale.adaptedIntegrable`)
+- `Nonempty ↦ Subsingleton`
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Nonempty (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Subsingleton (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
+- `Infinite ↦ Finite`
+  - `∀ {α : Type u_1} {β : Type u_2}, (Finite α ↔ Finite β) → ∀ [hα : Finite α], Finite β` (`Paclib.ENat.nonempty_equiv_of_card_eq`)
+  - `∀ {α : Type u_1} {β : Type u_2}, (Infinite α ↔ Infinite β) → ∀ [hα : Infinite α], Infinite β` (`Paclib.ENat.nonempty_equiv_of_card_eq`)
+
+## Tau Ceti
+
+From the copy in H-form of 444 files (commit d91980b).
+
+### A number differs: 4
+
+- `0 ↦ 2`, `0 ↦ 3`, `0 ↦ 7` and 24 more
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (6 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (2 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (4 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (3 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (0 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (5 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (1 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℤ} (c : ℤ), c % 8 = 5 → c % 8 = n % 8 * (7 ^ 2 % 8) % 8 → n % 8 = 5` (`TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq`)
+- `1 ↦ 2`
+  - `∀ {n : ℕ} {i : Fin (n + 2)}, ↑i < n + 2` (`Fin.eq_castSucc_last_or_eq_last`)
+  - `∀ {j : ℕ} (t : Fin (j + 1)), ↑t < j + 1` (`Fin.sum_sum_ite_apply_last_eq_apply_zero`, `Fin.finRotate_rev_finRotate_rev` and 3 more)
+- `1 ↦ 2`
+  - `∀ {R : Type u_1} {M : Type u_2} {N : Type u_3} [x3 : CommSemiring R] [x4 : AddCommMonoid M] [x5 : Module R M] [x6 : AddCommMonoid N] [x7 : Module R N] (x : ↥(Submodule.torsion R (M × N))), ↑((TauCeti.Submodule.torsionProdEquiv R M N) x).1 = (↑x).1` (`TauCeti.Submodule.torsionProdEquiv_apply_fst_coe`)
+  - `∀ {R : Type u_1} {M : Type u_2} {N : Type u_3} [x3 : CommSemiring R] [x4 : AddCommMonoid M] [x5 : Module R M] [x6 : AddCommMonoid N] [x7 : Module R N] (x : ↥(Submodule.torsion R (M × N))), ↑((TauCeti.Submodule.torsionProdEquiv R M N) x).2 = (↑x).2` (`TauCeti.Submodule.torsionProdEquiv_apply_snd_coe`)
+- `1 ↦ 2`
+  - `∀ {a b : ℕ} {x y : ZMod (a * b)}, x.cast = y.cast → ∀ (h : a.Coprime b), ((ZMod.chineseRemainder h) x).1 = ((ZMod.chineseRemainder h) y).1` (`ZMod.eq_of_cast_eq_of_coprime`)
+  - `∀ {a b : ℕ} {x y : ZMod (a * b)}, x.cast = y.cast → ∀ (h : a.Coprime b), ((ZMod.chineseRemainder h) x).2 = ((ZMod.chineseRemainder h) y).2` (`ZMod.eq_of_cast_eq_of_coprime`)
+
+### A relation differs: 30
+
+- `≤ ↦ <`
+  - `∀ {ε : ℝ} {k : ℤ} {s : ℝ}, s ∈ ε.gridCell k → 0 ≤ ε` (`Real.abs_le_of_mem_gridCell`)
+  - `∀ {ε : ℝ} {k : ℤ} {s : ℝ}, s ∈ ε.gridCell k → 0 < ε` (`Real.pos_of_mem_gridCell`, `Real.abs_sub_le_of_mem_gridCell`)
+- `= ↦ ≤`
+  - `∀ (M : Type u_1) [x1 : AddCommGroup M], Nat.card (CharacterModule M) = Nat.card M` (`TauCeti.natCard_characterModule`)
+  - `∀ (M : Type u_1) [x1 : AddCommGroup M] [x2 : Finite M], Nat.card (CharacterModule M) ≤ Nat.card M` (`TauCeti.natCard_characterModule`)
+- `≤ ↦ <`
+  - `∀ {x y : WithTop ℝ}, x.toEReal ≤ y.toEReal ↔ x ≤ y` (`WithTop.toEReal_le_toEReal_iff`)
+  - `∀ {x y : WithTop ℝ}, x.toEReal < y.toEReal ↔ x < y` (`WithTop.toEReal_lt_toEReal_iff`)
+- `≤ ↦ <`
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {n : ℕ} (x : Fin n → α) (t : α), #{i | x ((Tuple.sort x) i) ≤ t} = #{i | x i ≤ t}` (`TauCeti.orderStatistic_le_iff`)
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {n : ℕ} (x : Fin n → α) (t : α), #{i | x ((Tuple.sort x) i) < t} = #{i | x i < t}` (`TauCeti.orderStatistic_lt_iff`)
+- `< ↦ ≤`
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {n : ℕ} (k : Fin n) (x : Fin n → α) (t : α), TauCeti.orderStatistic k x ≤ t ↔ ↑k < #{i | x i ≤ t}` (`TauCeti.orderStatistic_le_iff`)
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {n : ℕ} (k : Fin n) (x : Fin n → α) (t : α), TauCeti.orderStatistic k x < t ↔ ↑k < #{i | x i < t}` (`TauCeti.orderStatistic_lt_iff`)
+- `< ↦ =`
+  - `∀ {β : Type u_2} [x1 : LinearOrder β] {n : ℕ} (b : Fin (n + 1) → β) (k i : Fin (n + 1)), b i < b k → (if i < k then 1 else 0) = ((if i < k ∧ b i < b k then 1 else 0) + if i < k ∧ b i = b k then 1 else 0) + if i < k ∧ b k < b i then 1 else 0` (`Finset.neg_one_pow_card_univ_inversions_comp_succAbove`)
+  - `∀ {β : Type u_2} [x1 : LinearOrder β] {n : ℕ} (b : Fin (n + 1) → β) (k i : Fin (n + 1)), b i = b k → (if i < k then 1 else 0) = ((if i < k ∧ b i < b k then 1 else 0) + if i < k ∧ b i = b k then 1 else 0) + if i < k ∧ b k < b i then 1 else 0` (`Finset.neg_one_pow_card_univ_inversions_comp_succAbove`)
+- `≤ ↦ <`
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : LinearOrder β] [x5 : AddCommMonoid M] [x6 : PartialOrder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) ≤ toLex (Finsupp.mapDomain f y) ↔ toLex x ≤ toLex y)` (`Finsupp.toLex_mapDomain_le_toLex_mapDomain_iff`)
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : Preorder β] [x5 : AddCommMonoid M] [x6 : Preorder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) < toLex (Finsupp.mapDomain f y) ↔ toLex x < toLex y)` (`Finsupp.toLex_mapDomain_lt_toLex_mapDomain_iff`)
+- `≤ ↦ <`
+  - `∀ [x0 : LinearOrder sorry] {a : sorry} {b : sorry}, sorry ↔ a < b` (`TauCeti.DegRevLex.single_lt_iff`)
+  - `∀ [x0 : LinearOrder sorry] {a : sorry} {b : sorry}, sorry ↔ a ≤ b` (`TauCeti.DegRevLex.single_le_iff`)
+- `< ↦ ≤`
+  - `∀ {σ : Type u_1} [x1 : LinearOrder σ] {a b : σ →₀ ℕ} [x4 : WellFoundedGT σ], TauCeti.MonomialOrder.degRevLex.toSyn a < TauCeti.MonomialOrder.degRevLex.toSyn b ↔ sorry` (`TauCeti.MonomialOrder.degRevLex_lt_iff`)
+  - `∀ {σ : Type u_1} [x1 : LinearOrder σ] {a b : σ →₀ ℕ} [x4 : WellFoundedGT σ], TauCeti.MonomialOrder.degRevLex.toSyn a ≤ TauCeti.MonomialOrder.degRevLex.toSyn b ↔ sorry` (`TauCeti.MonomialOrder.degRevLex_le_iff`)
+- `≤ ↦ <`
+  - `∀ [x0 : LinearOrder sorry] {a : TauCeti.DegRevLex (sorry →₀ ℕ)} {b : TauCeti.DegRevLex (sorry →₀ ℕ)}, sorry ↔ Finsupp.degree (TauCeti.ofDegRevLex a) < Finsupp.degree (TauCeti.ofDegRevLex b) ∨ Finsupp.degree (TauCeti.ofDegRevLex a) = Finsupp.degree (TauCeti.ofDegRevLex b) ∧ toColex (TauCeti.ofDegRevLex b) ≤ toColex (TauCeti.ofDegRevLex a)` (`TauCeti.DegRevLex.le_iff`)
+  - `∀ [x0 : LinearOrder sorry] {a : TauCeti.DegRevLex (sorry →₀ ℕ)} {b : TauCeti.DegRevLex (sorry →₀ ℕ)}, sorry ↔ Finsupp.degree (TauCeti.ofDegRevLex a) < Finsupp.degree (TauCeti.ofDegRevLex b) ∨ Finsupp.degree (TauCeti.ofDegRevLex a) = Finsupp.degree (TauCeti.ofDegRevLex b) ∧ toColex (TauCeti.ofDegRevLex b) < toColex (TauCeti.ofDegRevLex a)` (`TauCeti.DegRevLex.lt_iff`)
+- `< ↦ ≤`
+  - `∀ {σ : Type u_1} [x1 : LinearOrder σ] {a b : σ} [x4 : WellFoundedGT σ], TauCeti.MonomialOrder.degRevLex.toSyn (Finsupp.single a 1) < TauCeti.MonomialOrder.degRevLex.toSyn (Finsupp.single b 1) ↔ b < a` (`TauCeti.MonomialOrder.degRevLex_single_lt_iff`)
+  - `∀ {σ : Type u_1} [x1 : LinearOrder σ] {a b : σ} [x4 : WellFoundedGT σ], TauCeti.MonomialOrder.degRevLex.toSyn (Finsupp.single a 1) ≤ TauCeti.MonomialOrder.degRevLex.toSyn (Finsupp.single b 1) ↔ b ≤ a` (`TauCeti.MonomialOrder.degRevLex_single_le_iff`)
+- `< ↦ ≤`
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) {a b : σ →₀ ℕ}, (m.weightRefinement 0).toSyn a ≤ (m.weightRefinement 0).toSyn b ↔ m.toSyn a ≤ m.toSyn b` (`MonomialOrder.weightRefinement_zero_le_iff`)
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) {a b : σ →₀ ℕ}, (m.weightRefinement 0).toSyn a < (m.weightRefinement 0).toSyn b ↔ m.toSyn a < m.toSyn b` (`MonomialOrder.weightRefinement_zero_lt_iff`)
+- `< ↦ ≤`
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) (w : σ → ℕ) {a b : σ →₀ ℕ}, (m.weightRefinement w).toSyn a < (m.weightRefinement w).toSyn b ↔ (Finsupp.weight w) a < (Finsupp.weight w) b ∨ (Finsupp.weight w) a = (Finsupp.weight w) b ∧ m.toSyn a < m.toSyn b` (`MonomialOrder.weightRefinement_lt_iff`)
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) (w : σ → ℕ) {a b : σ →₀ ℕ}, (m.weightRefinement w).toSyn a ≤ (m.weightRefinement w).toSyn b ↔ (Finsupp.weight w) a < (Finsupp.weight w) b ∨ (Finsupp.weight w) a = (Finsupp.weight w) b ∧ m.toSyn a ≤ m.toSyn b` (`MonomialOrder.weightRefinement_le_iff`)
+- `≤ ↦ <`
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) (w : σ → ℕ) {a b : σ →₀ ℕ}, (Finsupp.weight w) a = (Finsupp.weight w) b → ((m.weightRefinement w).toSyn a < (m.weightRefinement w).toSyn b ↔ m.toSyn a < m.toSyn b)` (`MonomialOrder.weightRefinement_lt_iff_of_weight_eq`)
+  - `∀ {σ : Type u_1} (m : MonomialOrder σ) (w : σ → ℕ) {a b : σ →₀ ℕ}, (Finsupp.weight w) a = (Finsupp.weight w) b → ((m.weightRefinement w).toSyn a ≤ (m.weightRefinement w).toSyn b ↔ m.toSyn a ≤ m.toSyn b)` (`MonomialOrder.weightRefinement_le_iff_of_weight_eq`)
+- `= ↦ ≤`
+  - `∀ {σ : Type u_1} (n : ℕ) [x2 : Finite σ], Finite { s // Finsupp.degree s = n }` (`Finsupp.finite_degree_eq`)
+  - `∀ {σ : Type u_1} (n : ℕ) [x2 : Finite σ], Finite { s // Finsupp.degree s ≤ n }` (`Finsupp.finite_degree_le`)
+- `< ↦ ≠`
+  - `∀ {x : ℤ}, x < 0 → (if x < 0 then -1 else 1) = x.sign` (`Int.ite_lt_zero_eq_sign`)
+  - `∀ {x : ℤ}, x ≠ 0 → (if x < 0 then -1 else 1) = x.sign` (`Int.ite_lt_zero_eq_sign`)
+- `≤ ↦ <`
+  - `∀ {e : ℚ≥0} {x : WithZero (Multiplicative ℤ)} (he : 1 < e), (WithZeroMulInt.toNNRat (LT.lt.ne_zero he)) x < 1 ↔ x < 1` (`WithZeroMulInt.toNNRat_lt_one_iff`)
+  - `∀ {e : ℚ≥0} {x : WithZero (Multiplicative ℤ)} (he : 1 < e), (WithZeroMulInt.toNNRat (LT.lt.ne_zero he)) x ≤ 1 ↔ x ≤ 1` (`WithZeroMulInt.toNNRat_le_one_iff`)
+- `≠ ↦ <`
+  - `∀ {α : Type u_1} (u v : List α) (a a' : α) {k : ℕ}, k ≠ u.length → (u ++ a :: v)[k]? = (u ++ a' :: v)[k]?` (`List.getElem?_append_cons_of_ne`)
+  - `∀ {α : Type u_1} (u v : List α) (a a' : α) {k : ℕ}, k < u.length → (u ++ a :: v)[k]? = (u ++ a' :: v)[k]?` (`List.getElem?_append_cons_of_ne`)
+- `< ↦ =`
+  - `∀ {u : ℚ}, u.squarefreePart < 0 ↔ u < 0` (`Rat.squarefreePart_neg_iff`)
+  - `∀ {u : ℚ}, u.squarefreePart = 0 ↔ u = 0` (`Rat.squarefreePart_eq_zero_iff`)
+- `≤ ↦ <`
+  - `∀ {m : ℕ} {z w : ℤ}, ↑z = ↑w → 0 < z * w → ↑z.natAbs = ↑w.natAbs` (`ZMod.natCast_natAbs_eq_of_mul_nonneg`)
+  - `∀ {m : ℕ} {z w : ℤ}, ↑z = ↑w → 0 ≤ z * w → ↑z.natAbs = ↑w.natAbs` (`ZMod.natCast_natAbs_eq_of_mul_nonneg`)
+- `< ↦ ≤`
+  - `∀ {α : Type u_1} [x1 : PartialOrder α] {a b : α}, a ≤ b → ∀ [x5 : TauCeti.Order.IsCatenary α], ∃ s, s.head = a ∧ s.last = b` (`TauCeti.Order.IsCatenary.exists_covBy_series`)
+  - `∀ {α : Type u_1} [x1 : Preorder α] {a b : α}, a < b → ∀ [x5 : TauCeti.Order.IsCatenary α], ∃ s, s.head = a ∧ s.last = b` (`TauCeti.Order.IsCatenary.exists_covBy_series_of_lt`)
+- `≤ ↦ <`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LE α] [x3 : Preorder β] {f g : α ↪o β}, ⇑f ≤ ⇑g ↔ f ≤ g` (`OrderEmbedding.coe_le_coe`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LE α] [x3 : Preorder β] {f g : α ↪o β}, ⇑f < ⇑g ↔ f < g` (`OrderEmbedding.coe_lt_coe`)
+- `≤ ↦ <`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LE α] [x3 : LT α] [x4 : LE β] [x5 : LT β] {f g : α ↪o β}, toLex f < toLex g ↔ toLex ⇑f < toLex ⇑g` (`OrderEmbedding.toLex_lt_toLex_iff`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : PartialOrder β] {f g : α ↪o β}, toLex f ≤ toLex g ↔ toLex ⇑f ≤ toLex ⇑g` (`OrderEmbedding.toLex_le_toLex_iff`)
+- `∈ ↦ ∉`
+  - `∀ {ι : Type u_1} (w : ι → ℝ) {S T : Set ι} (i : ι), ¬(i ∈ S ∧ i ∉ T ∨ i ∈ T ∧ i ∉ S) → i ∈ S → S.indicator w i = T.indicator w i` (`TauCeti.eventually_summatory_indicator_sub_eq`)
+  - `∀ {ι : Type u_1} (w : ι → ℝ) {S T : Set ι} (i : ι), ¬(i ∈ S ∧ i ∉ T ∨ i ∈ T ∧ i ∉ S) → i ∉ S → S.indicator w i = T.indicator w i` (`TauCeti.eventually_summatory_indicator_sub_eq`)
+- `≤ ↦ =`
+  - `∀ {α : Type u_2} {β : Type u_3} [x2 : DecidableEq α] [x3 : DecidableEq β] {s : Finset α} {f : α → β} {P Q : Finpartition (Finset.image f s)}, Finpartition.comap f P ≤ Finpartition.comap f Q ↔ P ≤ Q` (`Finpartition.comap_le_comap_iff`)
+  - `∀ {α : Type u_2} {β : Type u_3} [x2 : DecidableEq α] [x3 : DecidableEq β] {s : Finset α} {f : α → β} {P Q : Finpartition (Finset.image f s)}, Finpartition.comap f P = Finpartition.comap f Q ↔ P = Q` (`Finpartition.comap_inj`)
+- `∈ ↦ ∉`
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∈ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Finpartition.part_inf`)
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∉ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Finpartition.part_inf`)
+- `⊆ ↦ =`
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a ⊆ Q.part a` (`Finpartition.part_mono`)
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a = Q.part a` (`Finpartition.ext_of_part`)
+- `∈ ↦ ∉`
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P : Finpartition s} {a b : α}, P.part a = P.part b → a ∉ s → b ∉ s` (`Finpartition.part_eq_part_of_le`)
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P : Finpartition s} {a b : α}, a ∈ s → P.part a = P.part b → b ∈ s` (`Finpartition.mem_part_of_part_eq_part`)
+- `∉ ↦ ∈`
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {s : Finset α} (P : Finpartition s) {x : α}, x ∈ s → (P.formPerm x = x ↔ #(P.part x) ≤ 1)` (`Finpartition.formPerm_apply_eq_self_iff`)
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {s : Finset α} (P : Finpartition s) {x : α}, x ∉ s → (P.formPerm x = x ↔ #(P.part x) ≤ 1)` (`Finpartition.formPerm_apply_eq_self_iff`)
+- `= ↦ ≤`
+  - `∀ {X : Type u} {r : X → Ordinal.{w}}, (∀ o < ω_ 1, (r ⁻¹' {o}).Countable) → (∀ (x : X), r x < ω_ 1) → #X ≤ ℵ_ 1` (`TauCeti.mk_le_aleph_one_of_countable_preimage`)
+  - `∀ {X : Type u} {r : X → Ordinal.{w}}, (∀ o < ω_ 1, (r ⁻¹' {o}).Countable) → (∀ (x : X), r x < ω_ 1) → ∀ [x4 : Uncountable X], #X = ℵ_ 1` (`TauCeti.mk_eq_aleph_one_of_countable_preimage`)
+
+### An operation differs: 11
+
+- `+ ↦ -`, `- ↦ +`, `.a ↦ .c` and 2 more
+  - `∀ {R : Type u_1} [x1 : Sub R] (f g : TauCeti.BinaryQuadraticForm R), (f - g).b = f.b - g.b` (`TauCeti.BinaryQuadraticForm.sub_b`)
+  - `∀ {R : Type u_1} [x1 : Add R] (f g : TauCeti.BinaryQuadraticForm R), (f + g).a = f.a + g.a` (`TauCeti.BinaryQuadraticForm.add_a`)
+  - `∀ {R : Type u_1} [x1 : Add R] (f g : TauCeti.BinaryQuadraticForm R), (f + g).c = f.c + g.c` (`TauCeti.BinaryQuadraticForm.add_c`)
+  - `∀ {R : Type u_1} [x1 : Add R] (f g : TauCeti.BinaryQuadraticForm R), (f + g).b = f.b + g.b` (`TauCeti.BinaryQuadraticForm.add_b`)
+  - `∀ {R : Type u_1} [x1 : Sub R] (f g : TauCeti.BinaryQuadraticForm R), (f - g).c = f.c - g.c` (`TauCeti.BinaryQuadraticForm.sub_c`)
+  - `∀ {R : Type u_1} [x1 : Sub R] (f g : TauCeti.BinaryQuadraticForm R), (f - g).a = f.a - g.a` (`TauCeti.BinaryQuadraticForm.sub_a`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`, `∪ ↦ ∩`
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] {s t : Set α}, MeasureTheory.AnalyticSet s → MeasureTheory.AnalyticSet t → MeasureTheory.AnalyticSet (s ∪ t)` (`MeasureTheory.AnalyticSet.union`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] {s t : Set α} [x4 : T2Space α], MeasureTheory.AnalyticSet s → MeasureTheory.AnalyticSet t → MeasureTheory.AnalyticSet (s ∩ t)` (`MeasureTheory.AnalyticSet.inter`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] [x2 : MeasurableSpace α] {s t : Set α}, MeasurableSet t → MeasureTheory.AnalyticSet s → ∀ [x7 : BorelSpace α], MeasureTheory.AnalyticSet (s ∩ t)` (`MeasureTheory.AnalyticSet.inter_measurableSet`)
+- `⊤ ↦ ⊥`
+  - `∀ (d a : ℝ), ↑d - (⊥ + ↑a) = ↑d - ⊥ - ↑a` (`EReal.coe_sub_add_coe`)
+  - `∀ (d a : ℝ), ↑d - (⊤ + ↑a) = ↑d - ⊤ - ↑a` (`EReal.coe_sub_add_coe`)
+- `⨅ ↦ ⨆`
+  - `∀ {ι : Sort u_1} (f : ι → EReal) (a : ℝ), ⨅ i, f i - ↑a = (⨅ i, f i) - ↑a` (`EReal.iInf_sub_coe`)
+  - `∀ {ι : Sort u_1} (f : ι → EReal) (a : ℝ), ⨆ i, f i - ↑a = (⨆ i, f i) - ↑a` (`EReal.iSup_sub_coe`)
+- `- ↦ +`
+  - `∀ {n : ℕ} (i : Fin n) [x2 : NeZero n], 2 ≤ n → i + 1 ≠ i` (`TauCeti.add_one_ne_self`)
+  - `∀ {n : ℕ} (i : Fin n) [x2 : NeZero n], 2 ≤ n → i - 1 ≠ i` (`TauCeti.sub_one_ne_self`)
+- `- ↦ +`
+  - `∀ {R : Type u_1} [x1 : Semiring R] (f g : TauCeti.BinaryQuadraticForm R) (x y : R), (f + g).eval x y = f.eval x y + g.eval x y` (`TauCeti.BinaryQuadraticForm.eval_add`)
+  - `∀ {R : Type u_1} [x1 : Ring R] (f g : TauCeti.BinaryQuadraticForm R) (x y : R), (f - g).eval x y = f.eval x y - g.eval x y` (`TauCeti.BinaryQuadraticForm.eval_sub`)
+- `min ↦ max`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), a ≤ b → min (f (min a b)) (f (max a b)) = min (f a) (f b)` (`TauCeti.min_apply_min_max`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), a ≤ b → max (f (min a b)) (f (max a b)) = max (f a) (f b)` (`TauCeti.max_apply_min_max`)
+- `max ↦ min`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), b ≤ a → max (f (min a b)) (f (max a b)) = max (f a) (f b)` (`TauCeti.max_apply_min_max`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), b ≤ a → min (f (min a b)) (f (max a b)) = min (f a) (f b)` (`TauCeti.min_apply_min_max`)
+- `max ↦ min`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), max (f (min a b)) (f (max a b)) = max (f a) (f b)` (`TauCeti.max_apply_min_max`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : LinearOrder α] [x3 : LinearOrder β] (f : α → β) (a b : α), min (f (min a b)) (f (max a b)) = min (f a) (f b)` (`TauCeti.min_apply_min_max`)
+- `+ ↦ -`
+  - `∀ {ι : Type u_1} (N : ι → ℕ) {M : Type u_2} [x3 : SubtractionCommMonoid M] (w₁ w₂ : ι → M) (x : ℝ) [x7 : Northcott N], TauCeti.summatory N (w₁ - w₂) x = TauCeti.summatory N w₁ x - TauCeti.summatory N w₂ x` (`TauCeti.summatory_sub`)
+  - `∀ {ι : Type u_1} (N : ι → ℕ) {M : Type u_2} [x3 : AddCommMonoid M] (w₁ w₂ : ι → M) (x : ℝ) [x7 : Northcott N], TauCeti.summatory N (w₁ + w₂) x = TauCeti.summatory N w₁ x + TauCeti.summatory N w₂ x` (`TauCeti.summatory_add`)
+- `• ↦ +`
+  - `∀ {X : Type u_1} [x1 : TopologicalSpace X] {G : Type u_2} [x3 : Group G] [x4 : MulAction G X] [x5 : MulAction.IsTopologicallyTransitive G X] [x6 : ContinuousConstSMul G X] (U : Set X), IsOpen U → U.Nonempty → ⋃ g, g • U ∈ residual X` (`MulAction.isMeagre_or_mem_residual_of_orbitRel_invariant`)
+  - `∀ {X : Type u_1} [x1 : TopologicalSpace X] {G : Type u_2} [x3 : AddGroup G] [x4 : AddAction G X] [x5 : AddAction.IsTopologicallyTransitive G X] [x6 : ContinuousConstVAdd G X] (U : Set X), IsOpen U → U.Nonempty → ⋃ g, g +ᵥ U ∈ residual X` (`AddAction.isMeagre_or_mem_residual_of_orbitRel_invariant`)
+
+### A type differs: 5
+
+- `ℕ ↦ ℤ`
+  - `∀ (n : ℕ) (k : ℤ), (ZMod.toRatAddCircle n) ↑k = ↑(↑k / ↑n)` (`ZMod.toRatAddCircle_intCast`)
+  - `∀ (n k : ℕ), (ZMod.toRatAddCircle n) ↑k = ↑(↑k / ↑n)` (`ZMod.toRatAddCircle_natCast`)
+- `ℕ ↦ ℤ`
+  - `∀ (b : ℤ), b ≠ 0 → ↑b ≠ 0` (`TauCeti.Int.exists_eq_mod_eight_eq_five_mul_sq_iff_exists_squarefree_mod_eight_eq_five_mul_sq`)
+  - `∀ {n : ℕ}, n ≠ 0 → ↑n ≠ 0` (`AddCircle.coe_intCast_div_natCast_eq_zero_iff`)
+- `ℝ ↦ ℕ`
+  - `∀ {c : ℝ}, 0 < c → 0 < ↑c` (`EReal.coe_mul_le_coe_mul_iff`)
+  - `∀ (N : ℕ), 0 < N → 0 < ↑N` (`Real.exists_nat_step_lt_of_lt`)
+- `ℕ ↦ ℤ`
+  - `∀ {R : Type u_1} [x1 : Semiring R] (n : ℕ) (f : TauCeti.BinaryQuadraticForm R) (x y : R), (n • f).eval x y = n • f.eval x y` (`TauCeti.BinaryQuadraticForm.eval_nsmul`)
+  - `∀ {R : Type u_1} [x1 : Ring R] (n : ℤ) (f : TauCeti.BinaryQuadraticForm R) (x y : R), (n • f).eval x y = n • f.eval x y` (`TauCeti.BinaryQuadraticForm.eval_zsmul`)
+- `ℤ ↦ ℕ`
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {s : Finset α} (P : Finpartition s) (k : ℕ) (x : α), P.part ((P.formPerm ^ k) x) = P.part x` (`Finpartition.part_formPerm_pow_apply`)
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] {s : Finset α} (P : Finpartition s) (k : ℤ) (x : α), P.part ((P.formPerm ^ k) x) = P.part x` (`Finpartition.part_formPerm_zpow_apply`)
+
+### Another name differs: 84
+
+- `Continuous ↦ Function.Injective`, `Continuous ↦ Measurable`, `Continuous ↦ Topology.IsClosedEmbedding` and 12 more
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) [x3 : T1Space α], Topology.IsClosedEmbedding (PiNat.prependWord w)` (`PiNat.isClosedEmbedding_prependWord`)
+  - `∀ {α : Type u_1} (w : List α), Function.Injective (PiNat.prependWord w)` (`PiNat.prependWord_injective`)
+  - `∀ {α : Type u_1} [x1 : MeasurableSpace α] (w : List α), Measurable (PiNat.prependWord w)` (`PiNat.measurable_prependWord`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α), Topology.IsEmbedding (PiNat.prependWord w)` (`PiNat.isEmbedding_prependWord`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) [x3 : DiscreteTopology α], Topology.IsOpenEmbedding (PiNat.prependWord w)` (`PiNat.isOpenEmbedding_prependWord`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α), Continuous (PiNat.prependWord w)` (`PiNat.continuous_prependWord`)
+- `.firstSign ↦ .signVariations`, `.lastSign ↦ .firstSign`, `.lastSign ↦ .signVariations` and 3 more
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R], [].firstSign = 0` (`List.firstSign_nil`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R], [].lastSign = 0` (`List.lastSign_nil`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R], [].permanencesMinusVariations = 0` (`List.permanencesMinusVariations_nil`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R], [].signVariations = 0` (`List.signVariations_eq_zero_of_forall_eq_zero`)
+- `.fullCycleType ↦ .cycleType`, `.partition.parts ↦ .cycleType`, `.partition.parts ↦ .fullCycleType` and 3 more
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Fintype α] [x3 : DecidableEq α] [x4 : Fintype β] [x5 : DecidableEq β] (e : α ≃ β) (σ : Equiv.Perm α), (e.permCongr σ).cycleType = σ.cycleType` (`Equiv.Perm.cycleType_permCongr`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Fintype α] [x3 : DecidableEq α] [x4 : Fintype β] [x5 : DecidableEq β] (e : α ≃ β) (σ : Equiv.Perm α), (e.permCongr σ).support.card = σ.support.card` (`Equiv.Perm.card_support_permCongr`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Fintype α] [x3 : DecidableEq α] [x4 : Fintype β] [x5 : DecidableEq β] (e : α ≃ β) (σ : Equiv.Perm α), (e.permCongr σ).fullCycleType = σ.fullCycleType` (`Equiv.Perm.fullCycleType_permCongr`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Fintype α] [x3 : DecidableEq α] [x4 : Fintype β] [x5 : DecidableEq β] (e : α ≃ β) (σ : Equiv.Perm α), (e.permCongr σ).partition.parts = σ.partition.parts` (`Equiv.Perm.parts_partition_permCongr`)
+- `.a ↦ .b`, `.a ↦ .discrim`, `.b ↦ .discrim` and 3 more
+  - `∀ {R : Type u_1} [x1 : Semiring R] {S : Type u_2} [x3 : Semiring S] (φ : R →+* S) (f : TauCeti.BinaryQuadraticForm R), (TauCeti.BinaryQuadraticForm.map φ f).c = φ f.c` (`TauCeti.BinaryQuadraticForm.map_c`)
+  - `∀ {R : Type u_1} [x1 : CommRing R] {S : Type u_2} [x3 : CommRing S] (φ : R →+* S) (f : TauCeti.BinaryQuadraticForm R), (TauCeti.BinaryQuadraticForm.map φ f).discrim = φ f.discrim` (`TauCeti.BinaryQuadraticForm.discrim_map`)
+  - `∀ {R : Type u_1} [x1 : Semiring R] {S : Type u_2} [x3 : Semiring S] (φ : R →+* S) (f : TauCeti.BinaryQuadraticForm R), (TauCeti.BinaryQuadraticForm.map φ f).b = φ f.b` (`TauCeti.BinaryQuadraticForm.map_b`)
+  - `∀ {R : Type u_1} [x1 : Semiring R] {S : Type u_2} [x3 : Semiring S] (φ : R →+* S) (f : TauCeti.BinaryQuadraticForm R), (TauCeti.BinaryQuadraticForm.map φ f).a = φ f.a` (`TauCeti.BinaryQuadraticForm.map_a`)
+- `IsClopen ↦ IsClosed`, `IsClopen ↦ IsOpen`, `IsOpen ↦ IsClosed` and 3 more
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) [x3 : T1Space α], IsClosed (PiNat.wordCylinder w)` (`PiNat.isClosed_wordCylinder`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) [x3 : DiscreteTopology α], IsClopen (PiNat.wordCylinder w)` (`PiNat.isClopen_wordCylinder`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) [x3 : DiscreteTopology α], IsOpen (PiNat.wordCylinder w)` (`PiNat.isOpen_wordCylinder`)
+  - `∀ {α : Type u_1} [x1 : MeasurableSpace α] (w : List α) [x3 : MeasurableSingletonClass α], MeasurableSet (PiNat.wordCylinder w)` (`PiNat.measurableSet_wordCylinder`)
+- `IsGδ ↦ IsMeagre`, `MeasurableSet ↦ IsGδ`, `MeasurableSet ↦ IsMeagre` and 1 more
+  - `IsMeagre {p | TauCeti.eZero p.1 p.2}` (`TauCeti.isMeagre_eZero`)
+  - `MeasurableSet {p | TauCeti.eZero p.1 p.2}` (`TauCeti.measurableSet_eZero`)
+  - `IsGδ {p | TauCeti.eZero p.1 p.2}ᶜ` (`TauCeti.isGδ_compl_eZero`)
+  - `MeasurableSet {p | TauCeti.vitaliRel p.1 p.2}` (`TauCeti.measurableSet_vitaliRel`)
+- `IsCancelSMul ↦ MulAction.IsPretransitive`, `MulAction.IsPretransitive ↦ IsCancelSMul`
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] (H : Subgroup G) [x5 : MulAction.IsPretransitive G X] [x6 : H.Normal], MulAction.IsPretransitive H.normalizerQuotient (MulAction.orbitRel.Quotient (↥H) X)` (`Subgroup.normalizerQuotient_isPretransitive_orbitRelQuotient_of_normal`)
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] (H : Subgroup G) [x5 : MulAction.IsPretransitive (↥(Subgroup.normalizer ↑H)) X], MulAction.IsPretransitive H.normalizerQuotient (MulAction.orbitRel.Quotient (↥H) X)` (`Subgroup.normalizerQuotient_isPretransitive_orbitRelQuotient`)
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] (H : Subgroup G) [x5 : IsCancelSMul (↥(Subgroup.normalizer ↑H)) X], IsCancelSMul H.normalizerQuotient (MulAction.orbitRel.Quotient (↥H) X)` (`TauCeti.MulAction.normalizerQuotientOrbitRelQuotientIsCancelSMul`)
+- `Even ↦ Odd`, `Odd ↦ Even`
+  - `∀ {ι : Type u_1} [hι : IsEmpty ι], Nat.card { S // Even S.card } = 2 ^ (Nat.card ι - 1)` (`TauCeti.card_even_card_finset`)
+  - `∀ {ι : Type u_1} [x1 : Finite ι], Nat.card { S // Even S.card } = 2 ^ (Nat.card ι - 1)` (`TauCeti.card_even_card_finset`)
+  - `∀ {ι : Type u_1} [x1 : Finite ι] [x2 : Nonempty ι], Nat.card { S // Odd S.card } = 2 ^ (Nat.card ι - 1)` (`TauCeti.card_odd_card_finset`)
+- `B ↦ C`, `B ↦ D`, `C ↦ D`
+  - `∀ (x y : ℚ), let D := ↑x.den * ↑y.den; let B := x.num * ↑y.den; let C := y.num * ↑x.den; let g := ↑(D.gcd ↑(B.gcd C)); g ∣ D` (`Rat.exists_primitive_common_denominator`)
+  - `∀ (x y : ℚ), let D := ↑x.den * ↑y.den; let B := x.num * ↑y.den; let C := y.num * ↑x.den; let g := ↑(D.gcd ↑(B.gcd C)); g ∣ C` (`Rat.exists_primitive_common_denominator`)
+  - `∀ (x y : ℚ), let D := ↑x.den * ↑y.den; let B := x.num * ↑y.den; let C := y.num * ↑x.den; let g := ↑(D.gcd ↑(B.gcd C)); g ∣ B` (`Rat.exists_primitive_common_denominator`)
+- `.a ↦ .b`, `.a ↦ .c`, `.b ↦ .c`
+  - `∀ {R : Type u_1} [x1 : Neg R] (f : TauCeti.BinaryQuadraticForm R), (-f).b = -f.b` (`TauCeti.BinaryQuadraticForm.neg_b`)
+  - `∀ {R : Type u_1} [x1 : Neg R] (f : TauCeti.BinaryQuadraticForm R), (-f).a = -f.a` (`TauCeti.BinaryQuadraticForm.neg_a`)
+  - `∀ {R : Type u_1} [x1 : Neg R] (f : TauCeti.BinaryQuadraticForm R), (-f).c = -f.c` (`TauCeti.BinaryQuadraticForm.neg_c`)
+- `.b ↦ .a`, `.b ↦ .c`, `.c ↦ .a`
+  - `∀ {R : Type u_1} {S : Type u_2} [x2 : SMul S R] (r : S) (f : TauCeti.BinaryQuadraticForm R), (r • f).c = r • f.c` (`TauCeti.BinaryQuadraticForm.smul_c'`)
+  - `∀ {R : Type u_1} {S : Type u_2} [x2 : SMul S R] (r : S) (f : TauCeti.BinaryQuadraticForm R), (r • f).b = r • f.b` (`TauCeti.BinaryQuadraticForm.smul_b'`)
+  - `∀ {R : Type u_1} {S : Type u_2} [x2 : SMul S R] (r : S) (f : TauCeti.BinaryQuadraticForm R), (r • f).a = r • f.a` (`TauCeti.BinaryQuadraticForm.smul_a'`)
+- `BaireMeasurableSet ↦ IsMeagre`, `IsNowhereDense ↦ BaireMeasurableSet`, `IsNowhereDense ↦ IsMeagre`
+  - `∀ {X : Type u_1} {Y : Type u_2} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {s : Set (X × Y)}, IsMeagre s → ∀ [x6 : SecondCountableTopology Y], ∀ᵇ (x : X), IsMeagre ((fun x_1 => (x, x_1)) ⁻¹' s)` (`IsMeagre.eventually_isMeagre_curry_left`)
+  - `∀ {X : Type u_1} {Y : Type u_2} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {s : Set (X × Y)}, IsNowhereDense s → ∀ [x6 : SecondCountableTopology Y], ∀ᵇ (x : X), IsNowhereDense ((fun x_1 => (x, x_1)) ⁻¹' s)` (`IsNowhereDense.eventually_isNowhereDense_curry_left`)
+  - `∀ {X : Type u_1} {Y : Type u_2} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {s : Set (X × Y)}, BaireMeasurableSet s → ∀ [x6 : SecondCountableTopology Y], ∀ᵇ (x : X), BaireMeasurableSet ((fun x_1 => (x, x_1)) ⁻¹' s)` (`BaireMeasurableSet.baireMeasurableSet_curry_left`)
+- `.snd ↦ .fst`
+  - `∀ {n : ℕ} (p : { p // p.fst ≠ p.snd }), ↑(↑p).fst < n` (`TauCeti.finDistinctPairsRevSwap_val_fst_add_val_snd`, `TauCeti.finDistinctPairsRevSwap_eq_self_iff`)
+  - `∀ {n : ℕ} (p : { p // p.fst ≠ p.snd }), ↑(↑p).snd < n` (`TauCeti.finDistinctPairsRevSwap_val_fst_add_val_snd`, `TauCeti.finDistinctPairsRevSwap_eq_self_iff`)
+- `.partition.parts ↦ .fullCycleType`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.support = Finset.univ → σ.partition.parts = σ.cycleType` (`Equiv.Perm.parts_partition_eq_cycleType_iff`, `Equiv.Perm.parts_partition_eq_cycleType`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.support = Finset.univ → σ.fullCycleType = σ.cycleType` (`Equiv.Perm.fullCycleType_eq_cycleType`)
+- `IsAddCyclic ↦ Finite`
+  - `∀ {𝕜 : Type u_1} [x1 : DivisionRing 𝕜] (p : 𝕜) {n : ℕ}, ↑n ≠ 0 → Finite ↥(AddCircle p)[↑n]` (`AddCircle.eq_torsionBy_of_natCard_eq`)
+  - `∀ {𝕜 : Type u_1} [x1 : DivisionRing 𝕜] (p : 𝕜) {n : ℕ}, ↑n ≠ 0 → IsAddCyclic ↥(AddCircle p)[↑n]` (`AddCircle.isAddCyclic_torsionBy`)
+- `.normalizerQuotientToQuotientOfNormal ↦ .normalizerQuotientEquivQuotientOfNormal`
+  - `∀ {G : Type u_1} [x1 : Group G] (H : Subgroup G) (g : ↥(Subgroup.normalizer ↑H)) [x4 : H.Normal], H.normalizerQuotientEquivQuotientOfNormal (H.normalizerQuotientMk g) = (QuotientGroup.mk' H) ↑g` (`Subgroup.normalizerQuotientEquivQuotientOfNormal_mk`)
+  - `∀ {G : Type u_1} [x1 : Group G] (H : Subgroup G) (g : ↥(Subgroup.normalizer ↑H)) [x4 : H.Normal], H.normalizerQuotientToQuotientOfNormal (H.normalizerQuotientMk g) = (QuotientGroup.mk' H) ↑g` (`Subgroup.normalizerQuotientToQuotientOfNormal_mk`)
+- `Type ↦ Sort`
+  - `∀ {G : Type u_1} {α : Type u_2} {β : Sort u_3} [x3 : Group G] [x4 : MulAction G α] {f : α → β} (a : α), f (1 • a) = f a` (`TauCeti.apply_eq_of_mem_closure`)
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] {Y : Type u_3} {f : X → Y} (x : X), f (1 • x) = f x` (`TauCeti.MulAction.card_le_card_orbitRelQuotient_closure_of_surjective`)
+- `Type ↦ Sort`
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] {Y : Type u_3} {f : X → Y} (g : G), (∀ (x : X), f (g • x) = f x) → ∀ (x : X), f (g⁻¹ • x) = f x` (`TauCeti.MulAction.card_le_card_orbitRelQuotient_closure_of_surjective`)
+  - `∀ {G : Type u_1} {α : Type u_2} {β : Sort u_3} [x3 : Group G] [x4 : MulAction G α] {f : α → β} (g : G), (∀ (a : α), f (g • a) = f a) → ∀ (a : α), f (g⁻¹ • a) = f a` (`TauCeti.apply_eq_of_mem_closure`)
+- `Type ↦ Sort`
+  - `∀ {G : Type u_1} {α : Type u_2} {β : Sort u_3} [x3 : Group G] [x4 : MulAction G α] {f : α → β} (g g' : G), (∀ (a : α), f (g • a) = f a) → (∀ (a : α), f (g' • a) = f a) → ∀ (a : α), f ((g * g') • a) = f a` (`TauCeti.apply_eq_of_mem_closure`)
+  - `∀ {G : Type u_1} {X : Type u_2} [x2 : Group G] [x3 : MulAction G X] {Y : Type u_3} {f : X → Y} (g g' : G), (∀ (x : X), f (g • x) = f x) → (∀ (x : X), f (g' • x) = f x) → ∀ (x : X), f ((g * g') • x) = f x` (`TauCeti.MulAction.card_le_card_orbitRelQuotient_closure_of_surjective`)
+- `Quantale.rightMulResiduation ↦ AddQuantale.rightAddResiduation`
+  - `∀ {α : Type u_1} [x1 : AddSemigroup α] [x2 : CompleteLattice α] (y : α) [x4 : IsAddQuantale α], AddQuantale.rightAddResiduation ⊥ y = ⊤` (`AddQuantale.bot_rightAddResiduation`)
+  - `∀ {α : Type u_1} [x1 : Semigroup α] [x2 : CompleteLattice α] (y : α) [x4 : IsQuantale α], Quantale.rightMulResiduation ⊥ y = ⊤` (`Quantale.bot_rightMulResiduation`)
+- `Quantale.rightMulResiduation ↦ AddQuantale.rightAddResiduation`
+  - `∀ {α : Type u_1} [x1 : Semigroup α] [x2 : CompleteLattice α] (x : α) [x4 : IsQuantale α], Quantale.rightMulResiduation x ⊤ = ⊤` (`Quantale.rightMulResiduation_top`)
+  - `∀ {α : Type u_1} [x1 : AddSemigroup α] [x2 : CompleteLattice α] (x : α) [x4 : IsAddQuantale α], AddQuantale.rightAddResiduation x ⊤ = ⊤` (`AddQuantale.rightAddResiduation_top`)
+- `TauCeti.unitSumUnitEquivFinTwo.symm ↦ TauCeti.unitSumUnitSumUnitEquivFinThree.symm`
+  - `TauCeti.unitSumUnitEquivFinTwo.symm 0 = Sum.inl ()` (`TauCeti.unitSumUnitEquivFinTwo_symm_zero`)
+  - `TauCeti.unitSumUnitSumUnitEquivFinThree.symm 0 = Sum.inl ()` (`TauCeti.unitSumUnitSumUnitEquivFinThree_symm_zero`)
+- `TauCeti.unitSumUnitSumUnitEquivFinThree ↦ TauCeti.unitSumUnitEquivFinTwo`
+  - `TauCeti.unitSumUnitEquivFinTwo (Sum.inl ()) = 0` (`TauCeti.unitSumUnitEquivFinTwo_inl`)
+  - `TauCeti.unitSumUnitSumUnitEquivFinThree (Sum.inl ()) = 0` (`TauCeti.unitSumUnitSumUnitEquivFinThree_inl`)
+- `.castSucc.castSucc ↦ .succ.castSucc`
+  - `∀ {n : ℕ} (l k : Fin n), k < l → k.succ.castSucc < l.succ.castSucc` (`Fin.contractNth_castSucc_insertNth_succ_castSucc`)
+  - `∀ {n : ℕ} (l k : Fin n), k < l → k.castSucc.castSucc < l.succ.castSucc` (`Fin.contractNth_castSucc_insertNth_succ_castSucc`)
+- `.castSucc.castSucc ↦ .succ.castSucc`
+  - `∀ {n : ℕ} (l k : Fin n), l < k → l.succ.castSucc ≤ k.castSucc.castSucc` (`Fin.contractNth_castSucc_insertNth_succ_castSucc`)
+  - `∀ {n : ℕ} (l k : Fin n), l < k → l.succ.castSucc ≤ k.succ.castSucc` (`Fin.contractNth_castSucc_insertNth_succ_castSucc`)
+- `Antitone ↦ Monotone`
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Monotone f → Monotone g → (∀ (a : α), #{i | f i = a} = #{i | g i = a}) → f = g` (`Monotone.eq_of_card_filter_eq`)
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Antitone f → Antitone g → (∀ (a : α), #{i | f i = a} = #{i | g i = a}) → f = g` (`Antitone.eq_of_card_filter_eq`)
+- `u_3 ↦ u_1`
+  - `∀ {γ : Type u_3} [x1 : Preorder γ] [x2 : LocallyFiniteOrder γ] {i j : γ} {S : Finset γ}, S ⊆ Finset.Ioo i j → ∀ s ∈ S, i < s ∧ s < j` (`Finset.card_image_comp_eq_and_image_comp_subset_Ioo_iff`)
+  - `∀ {α : Type u_1} [x1 : LinearOrder α] [x2 : LocallyFiniteOrder α] {a b : α} {T : Finset α}, T ⊆ Finset.Ioo a b → ∀ s ∈ T, a < s ∧ s < b` (`Finset.exists_adjacent_eq_of_not_card_image_and_image_subset_Ioo`)
+- `.NestedOrDisjoint ↦ .Crosses`
+  - `∀ {V : Type u_1} {S T : Finset V}, S.NestedOrDisjoint T ↔ T.NestedOrDisjoint S` (`Finset.nestedOrDisjoint_comm`)
+  - `∀ {V : Type u_1} {S T : Finset V}, S.Crosses T ↔ T.Crosses S` (`Finset.crosses_comm`)
+- `.Crosses ↦ .NestedOrDisjoint`
+  - `∀ {V : Type u_1} {S T : Finset V}, S.Crosses T → T.Crosses S` (`Finset.Crosses.symm`)
+  - `∀ {V : Type u_1} {S T : Finset V}, S.NestedOrDisjoint T → T.NestedOrDisjoint S` (`Finset.NestedOrDisjoint.symm`)
+- `.permanencesMinusVariations ↦ .firstSign`
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] (l : List R), (0 :: l).firstSign = l.firstSign` (`List.firstSign_zero_cons`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] (l : List R), (0 :: l).permanencesMinusVariations = l.permanencesMinusVariations` (`List.permanencesMinusVariations_zero_cons`)
+- `.lastSign ↦ .firstSign`
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] {l : List R}, l.lastSign = 0 ↔ ∀ x ∈ l, x = 0` (`List.lastSign_eq_zero_iff`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] {l : List R}, l.firstSign = 0 ↔ ∀ x ∈ l, x = 0` (`List.firstSign_eq_zero_iff`)
+- `.firstSign ↦ .lastSign`
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] (a : R), [a].lastSign = SignType.sign a` (`List.lastSign_singleton`)
+  - `∀ {R : Type u_1} [x1 : Zero R] [x2 : LinearOrder R] (a : R), [a].firstSign = SignType.sign a` (`List.firstSign_singleton`)
+- `.gcd ↦ .lcm`
+  - `∀ {Q R : ℕ}, (TauCeti.Nat.IsExactDivisor R 0 → R = 1) → (TauCeti.Nat.IsExactDivisor Q 0 → Q = 1) → TauCeti.Nat.IsExactDivisor Q 0 → TauCeti.Nat.IsExactDivisor R 0 → TauCeti.Nat.IsExactDivisor (Q.lcm R) 0` (`TauCeti.Nat.IsExactDivisor.lcm`)
+  - `∀ {Q R : ℕ}, (TauCeti.Nat.IsExactDivisor R 0 → R = 1) → (TauCeti.Nat.IsExactDivisor Q 0 → Q = 1) → TauCeti.Nat.IsExactDivisor Q 0 → TauCeti.Nat.IsExactDivisor R 0 → TauCeti.Nat.IsExactDivisor (Q.gcd R) 0` (`TauCeti.Nat.IsExactDivisor.gcd`)
+- `.lcm ↦ .gcd`
+  - `∀ {N Q R : ℕ}, TauCeti.Nat.IsExactDivisor R N → TauCeti.Nat.IsExactDivisor Q N → TauCeti.Nat.IsExactDivisor (Q.gcd R) N` (`TauCeti.Nat.IsExactDivisor.gcd`)
+  - `∀ {N Q R : ℕ}, TauCeti.Nat.IsExactDivisor R N → TauCeti.Nat.IsExactDivisor Q N → TauCeti.Nat.IsExactDivisor (Q.lcm R) N` (`TauCeti.Nat.IsExactDivisor.lcm`)
+- `TauCeti.additiveIntUnitsAddEquiv ↦ TauCeti.additiveIntUnitsLinearEquiv`
+  - `∀ (u : Additive ℤˣ), TauCeti.additiveIntUnitsAddEquiv u = if Additive.toMul u = 1 then 0 else 1` (`TauCeti.additiveIntUnitsAddEquiv_apply`)
+  - `∀ (u : Additive ℤˣ), TauCeti.additiveIntUnitsLinearEquiv u = if Additive.toMul u = 1 then 0 else 1` (`TauCeti.additiveIntUnitsLinearEquiv_apply`)
+- `Fintype.card ↦ Nat.card`
+  - `∀ {α : Type u_1} (σ : Equiv.Perm α) [x2 : Finite α], TauCeti.orbitCount σ ≤ Nat.card α` (`Equiv.Perm.orbitCount_le_card`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] (σ : Equiv.Perm α), TauCeti.orbitCount σ ≤ Fintype.card α` (`Equiv.Perm.sign_eq_neg_one_pow_card_sub_orbitCount`)
+- `.partition.parts ↦ .fullCycleType`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.fullCycleType = 0 ↔ Fintype.card α = 0` (`Equiv.Perm.fullCycleType_eq_zero_iff`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.partition.parts = 0 ↔ Fintype.card α = 0` (`Equiv.Perm.parts_partition_eq_zero_iff`)
+- `.partition.parts.sum ↦ .fullCycleType.sum`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α), σ.fullCycleType.sum = Fintype.card α` (`Equiv.Perm.sum_fullCycleType`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.partition.parts.sum = Fintype.card α` (`Equiv.Perm.parts_partition_eq_cycleType_iff`)
+- `.fullCycleType ↦ .partition.parts`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α) {n : ℕ}, n ≠ 1 → Multiset.count n σ.fullCycleType = Multiset.count n σ.cycleType` (`Equiv.Perm.count_fullCycleType_of_ne_one`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α) {n : ℕ}, n ≠ 1 → Multiset.count n σ.partition.parts = Multiset.count n σ.cycleType` (`Equiv.Perm.count_parts_partition_of_ne_one`)
+- `.partition.parts ↦ .fullCycleType`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.partition.parts = σ.cycleType ↔ σ.support = Finset.univ` (`Equiv.Perm.parts_partition_eq_cycleType_iff`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] {σ : Equiv.Perm α}, σ.fullCycleType = σ.cycleType ↔ σ.support = Finset.univ` (`Equiv.Perm.fullCycleType_eq_cycleType_iff`)
+- `.partition.parts ↦ .fullCycleType`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α), σ⁻¹.fullCycleType = σ.fullCycleType` (`Equiv.Perm.fullCycleType_inv`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α), σ⁻¹.partition.parts = σ.partition.parts` (`Equiv.Perm.parts_partition_inv`)
+- `.fullCycleType ↦ .partition.parts`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α), Multiset.count 1 σ.partition.parts = Fintype.card α - σ.support.card` (`Equiv.Perm.count_one_parts_partition`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (σ : Equiv.Perm α), Multiset.count 1 σ.fullCycleType = Fintype.card α - σ.support.card` (`Equiv.Perm.count_one_fullCycleType`)
+- `.fullCycleType ↦ .partition.parts`
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (g σ : Equiv.Perm α), (g * σ * g⁻¹).fullCycleType = σ.fullCycleType` (`Equiv.Perm.fullCycleType_conj`)
+  - `∀ {α : Type u_1} [x1 : Fintype α] [x2 : DecidableEq α] (g σ : Equiv.Perm α), (g * σ * g⁻¹).partition.parts = σ.partition.parts` (`Equiv.Perm.parts_partition_conj`)
+- `Sum.inr ↦ Sum.inl`
+  - `∀ {k : ℕ} {n : ℕ} (j : Fin k), (TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inr j).swap = ((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inr j)).rev` (`TauCeti.finSumFinRevEquiv_swap`)
+  - `∀ {k : ℕ} {n : ℕ} (i : Fin k), (TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inl i).swap = ((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inl i)).rev` (`TauCeti.finSumFinRevEquiv_swap`)
+- `Sum.inr ↦ Sum.inl`
+  - `∀ {k : ℕ} {n : ℕ} (i : Fin k), ↑((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.map Fin.rev Fin.rev (Sum.inl i))) = ↑((finRotate (k + k) ^ k) ((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inl i)).rev)` (`TauCeti.finSumFinRevEquiv_map_rev`)
+  - `∀ {k : ℕ} {n : ℕ} (j : Fin k), ↑((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.map Fin.rev Fin.rev (Sum.inr j))) = ↑((finRotate (k + k) ^ k) ((TauCeti.finSumFinRevEquiv k k (k + k) (Eq.refl (k + k))) (Sum.inr j)).rev)` (`TauCeti.finSumFinRevEquiv_map_rev`)
+- `Prod.snd ↦ Prod.fst`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] {s : Set (α × β)}, MeasureTheory.AnalyticSet s → MeasureTheory.AnalyticSet (Prod.fst '' s)` (`MeasureTheory.AnalyticSet.image_fst`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] {s : Set (α × β)}, MeasureTheory.AnalyticSet s → MeasureTheory.AnalyticSet (Prod.snd '' s)` (`MeasureTheory.AnalyticSet.image_snd`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] {E : Setoid α} {s : Set α} [x4 : T2Space α], MeasureTheory.AnalyticSet {p | E p.1 p.2} → MeasureTheory.AnalyticSet s → MeasureTheory.AnalyticSet (Quotient.mk E ⁻¹' Quotient.mk E '' s)` (`MeasureTheory.AnalyticSet.preimage_image_quotientMk`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] [x2 : MeasurableSpace α] {E : Setoid α} {s : Set α}, MeasurableSet s → MeasureTheory.AnalyticSet {p | E p.1 p.2} → ∀ [x7 : BorelSpace α], MeasureTheory.AnalyticSet (Quotient.mk E ⁻¹' Quotient.mk E '' s)` (`MeasureTheory.AnalyticSet.preimage_image_quotientMk_measurableSet`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] {R : SetRel α β} {t : Set β} [x6 : T2Space β], MeasureTheory.AnalyticSet R → MeasureTheory.AnalyticSet t → MeasureTheory.AnalyticSet (R.preimage t)` (`MeasureTheory.AnalyticSet.relPreimage`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] [x4 : MeasurableSpace β] {R : SetRel α β} {t : Set β} [x7 : BorelSpace β], MeasurableSet t → MeasureTheory.AnalyticSet R → MeasureTheory.AnalyticSet (R.preimage t)` (`MeasureTheory.AnalyticSet.relPreimage_measurableSet`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] [x4 : MeasurableSpace α] {R : SetRel α β} {s : Set α} [x7 : BorelSpace α], MeasurableSet s → MeasureTheory.AnalyticSet R → MeasureTheory.AnalyticSet (R.image s)` (`MeasureTheory.AnalyticSet.relImage_measurableSet`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : TopologicalSpace α] [x3 : TopologicalSpace β] {R : SetRel α β} {s : Set α}, MeasureTheory.AnalyticSet s → ∀ [x7 : T2Space α], MeasureTheory.AnalyticSet R → MeasureTheory.AnalyticSet (R.image s)` (`MeasureTheory.AnalyticSet.relImage`)
+- `u ↦ u_1`
+  - `∀ {X : Type u_1} [x1 : TopologicalSpace X] [x2 : MeasurableSpace X] {A : Set X} [x4 : BorelSpace X], MeasurableSet A → ∀ [x6 : PolishSpace X], StandardBorelSpace ↑A` (`Setoid.countable_or_hasCantorAntichainOn_of_measurableSet`)
+  - `∀ {X : Type u} [x1 : MeasurableSpace X] {s : Set X} [x3 : StandardBorelSpace X], MeasurableSet s → StandardBorelSpace ↑s` (`MeasurableSet.mk_eq_continuum_of_not_countable`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {s : Set X} [x3 : T2Space X], ¬s.Countable → MeasureTheory.AnalyticSet s → #↑s = 𝔠` (`MeasureTheory.AnalyticSet.mk_eq_continuum_of_not_countable`)
+  - `∀ {X : Type u} [x1 : MeasurableSpace X] {s : Set X}, ¬s.Countable → ∀ [x4 : StandardBorelSpace X], MeasurableSet s → #↑s = 𝔠` (`MeasurableSet.mk_eq_continuum_of_not_countable`)
+- `MeasurableSet ↦ MeasureTheory.AnalyticSet`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {s : Set X} [x3 : T2Space X], ¬s.Countable → MeasureTheory.AnalyticSet s → ∃ f, Set.range f ⊆ s ∧ Continuous f ∧ Function.Injective f` (`MeasureTheory.AnalyticSet.exists_nat_bool_injection_of_not_countable`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] [x2 : MeasurableSpace X] {s : Set X} [x4 : BorelSpace X], ¬s.Countable → ∀ [x6 : PolishSpace X], MeasurableSet s → ∃ f, Set.range f ⊆ s ∧ Continuous f ∧ Function.Injective f` (`MeasurableSet.exists_nat_bool_injection_of_not_countable`)
+- `TauCeti.BinaryQuadraticForm.equivProd ↦ TauCeti.BinaryQuadraticForm.addEquivProd`
+  - `∀ {R : Type u_1} (f : TauCeti.BinaryQuadraticForm R), TauCeti.BinaryQuadraticForm.equivProd f = (f.a, f.b, f.c)` (`TauCeti.BinaryQuadraticForm.equivProd_apply`)
+  - `∀ {R : Type u_1} [x1 : AddCommMonoid R] (f : TauCeti.BinaryQuadraticForm R), TauCeti.BinaryQuadraticForm.addEquivProd f = (f.a, f.b, f.c)` (`TauCeti.BinaryQuadraticForm.addEquivProd_apply`)
+- `TauCeti.BinaryQuadraticForm.addEquivProd.symm ↦ TauCeti.BinaryQuadraticForm.equivProd.symm`
+  - `∀ {R : Type u_1} [x1 : AddCommMonoid R] (t : R × R × R), (TauCeti.BinaryQuadraticForm.addEquivProd.symm t).b = t.2.1` (`TauCeti.BinaryQuadraticForm.addEquivProd_symm_apply_b`)
+  - `∀ {R : Type u_1} (t : R × R × R), (TauCeti.BinaryQuadraticForm.equivProd.symm t).b = t.2.1` (`TauCeti.BinaryQuadraticForm.equivProd_symm_apply_b`)
+- `.a ↦ .c`
+  - `∀ {f : TauCeti.BinaryQuadraticForm ℤ}, ¬IsSquare f.discrim → f.a ≠ 0` (`TauCeti.BinaryQuadraticForm.a_ne_zero_of_not_isSquare_discrim`)
+  - `∀ {f : TauCeti.BinaryQuadraticForm ℤ}, ¬IsSquare f.discrim → f.c ≠ 0` (`TauCeti.BinaryQuadraticForm.c_ne_zero_of_not_isSquare_discrim`)
+- `TauCeti.BinaryQuadraticForm.equivProd.symm ↦ TauCeti.BinaryQuadraticForm.addEquivProd.symm`
+  - `∀ {R : Type u_1} (t : R × R × R), (TauCeti.BinaryQuadraticForm.equivProd.symm t).c = t.2.2` (`TauCeti.BinaryQuadraticForm.equivProd_symm_apply_c`)
+  - `∀ {R : Type u_1} [x1 : AddCommMonoid R] (t : R × R × R), (TauCeti.BinaryQuadraticForm.addEquivProd.symm t).c = t.2.2` (`TauCeti.BinaryQuadraticForm.addEquivProd_symm_apply_c`)
+- `TauCeti.BinaryQuadraticForm.equivProd.symm ↦ TauCeti.BinaryQuadraticForm.addEquivProd.symm`
+  - `∀ {R : Type u_1} [x1 : AddCommMonoid R] (t : R × R × R), (TauCeti.BinaryQuadraticForm.addEquivProd.symm t).a = t.1` (`TauCeti.BinaryQuadraticForm.addEquivProd_symm_apply_a`)
+  - `∀ {R : Type u_1} (t : R × R × R), (TauCeti.BinaryQuadraticForm.equivProd.symm t).a = t.1` (`TauCeti.BinaryQuadraticForm.equivProd_symm_apply_a`)
+- `IsGreatest ↦ IsLeast`
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsGreatest s a` (`IsChain.exists_isGreatest`)
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsLeast s a` (`IsChain.exists_isLeast`)
+- `.im ↦ .re`
+  - `∀ {α : Type u_1} {l : Filter α} {R : Type u_2} [x3 : CommRing R] [x4 : Algebra R (l.Germ ℂ)] {f : α → ℂ}, (∀ (z : ℂ), IsAlgebraic R ↑fun x => z) → ∀ [x7 : NoZeroDivisors R], (IsAlgebraic R ↑fun y => star (f y)) → IsAlgebraic R ↑f → IsAlgebraic R ↑fun y => ↑(f y).re` (`Filter.Germ.isAlgebraic_re_im`)
+  - `∀ {α : Type u_1} {l : Filter α} {R : Type u_2} [x3 : CommRing R] [x4 : Algebra R (l.Germ ℂ)] {f : α → ℂ}, (∀ (z : ℂ), IsAlgebraic R ↑fun x => z) → ∀ [x7 : NoZeroDivisors R], (IsAlgebraic R ↑fun y => star (f y)) → IsAlgebraic R ↑f → IsAlgebraic R ↑fun y => ↑(f y).im` (`Filter.Germ.isAlgebraic_re_im`)
+- `.BoundedAtFilter ↦ .ZeroAtFilter`
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : SeminormedAddCommGroup β], (∀ i ∈ s, l.BoundedAtFilter (f i)) → l.BoundedAtFilter (∑ i ∈ s, f i)` (`Filter.BoundedAtFilter.sum`)
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : TopologicalSpace β] [x7 : AddCommMonoid β] [x8 : ContinuousAdd β], (∀ i ∈ s, l.ZeroAtFilter (f i)) → l.ZeroAtFilter (∑ i ∈ s, f i)` (`Filter.ZeroAtFilter.sum`)
+- `Set.Icc ↦ Set.uIcc`
+  - `∀ {α : Type u_1} [x1 : Lattice α] {a b : α} {N : ℕ} {s : Fin (N + 1) → α} (i : Fin (N + 1)), s 0 = a → s (Fin.last N) = b → Monotone s → s i ∈ Set.uIcc a b` (`Monotone.mem_uIcc_of_map_zero_of_map_last`)
+  - `∀ {α : Type u_1} [x1 : Preorder α] {a b : α} {N : ℕ} {s : Fin (N + 1) → α} (i : Fin (N + 1)), s 0 = a → s (Fin.last N) = b → Monotone s → s i ∈ Set.Icc a b` (`Monotone.mem_Icc_of_map_zero_of_map_last`)
+- `Order.pred ↦ Order.succ`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Preorder α] [x3 : Preorder β] [x4 : PredOrder α] [x5 : PredOrder β] (b : β) [x7 : NoMinOrder β], Order.pred (toLex (Sum.inr b)) = toLex (Sum.inr (Order.pred b))` (`Sum.Lex.pred_inr`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Preorder α] [x3 : Preorder β] [x4 : SuccOrder α] [x5 : SuccOrder β] (b : β) [x7 : NoMaxOrder α], Order.succ (toLex (Sum.inr b)) = toLex (Sum.inr (Order.succ b))` (`Sum.Lex.succ_inr`)
+- `Order.succ ↦ Order.pred`
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Preorder α] [x3 : Preorder β] [x4 : PredOrder α] [x5 : PredOrder β] (a : α) [x7 : NoMinOrder β], Order.pred (toLex (Sum.inl a)) = toLex (Sum.inl (Order.pred a))` (`Sum.Lex.pred_inl`)
+  - `∀ {α : Type u_1} {β : Type u_2} [x2 : Preorder α] [x3 : Preorder β] [x4 : SuccOrder α] [x5 : SuccOrder β] (a : α) [x7 : NoMaxOrder α], Order.succ (toLex (Sum.inl a)) = toLex (Sum.inl (Order.succ a))` (`Sum.Lex.succ_inl`)
+- `Finite ↦ Infinite`
+  - `∀ {α : Type u_1} {β : Type u_2}, ENat.card α = ENat.card β → Finite α → Finite β` (`TauCeti.nonempty_equiv_of_enatCard_eq`)
+  - `∀ {α : Type u_1} {β : Type u_2}, Infinite α → ENat.card α = ENat.card β → Infinite β` (`TauCeti.nonempty_equiv_of_enatCard_eq`)
+- `Nonempty ↦ Subsingleton`
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Nonempty (X ↑i)` (`Nat.card_pi_eq_prod_of_card_eq_one`)
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Subsingleton (X ↑i)` (`Nat.card_pi_eq_prod_of_card_eq_one`)
+- `.HasPerfectAntichainOn ↦ .HasCantorAntichainOn`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {A B : Set X}, A ⊆ B → E.HasCantorAntichainOn A → E.HasCantorAntichainOn B` (`Setoid.HasCantorAntichainOn.mono`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {A B : Set X}, A ⊆ B → E.HasPerfectAntichainOn A → E.HasPerfectAntichainOn B` (`Setoid.HasPerfectAntichainOn.mono`)
+- `.HasPerfectAntichainOn ↦ .HasCantorAntichainOn`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E F : Setoid X} {A : Set X}, F.HasPerfectAntichainOn A → E ≤ F → E.HasPerfectAntichainOn A` (`Setoid.HasPerfectAntichainOn.mono_relation`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E F : Setoid X} {A : Set X}, F.HasCantorAntichainOn A → E ≤ F → E.HasCantorAntichainOn A` (`Setoid.HasCantorAntichainOn.mono_relation`)
+- `.HasCantorAntichainOn ↦ .HasPerfectAntichainOn`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {A : Set X}, E.IsThinOn A ↔ ¬E.HasPerfectAntichainOn A` (`Setoid.isThinOn_iff`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {A : Set X} [x4 : TopologicalSpace.IsCompletelyMetrizableSpace X], E.IsThinOn A ↔ ¬E.HasCantorAntichainOn A` (`Setoid.isThinOn_iff_not_hasCantorAntichainOn`)
+- `.HasCantorAntichainOn ↦ .IsThinOn`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {Y : Type u_1} [x4 : TopologicalSpace Y] [x5 : MeasurableSpace X] [x6 : MeasurableSpace Y] {F : Setoid Y} {g : X → Y} (A : Set X), (∀ (x y : X), F (g x) (g y) ↔ E x y) → ∀ [x11 : BorelSpace X], MeasurableEmbedding g → ∀ [x13 : BorelSpace Y] [x14 : PolishSpace X] [x15 : PolishSpace Y], F.IsThinOn (g '' A) ↔ E.IsThinOn A` (`Setoid.isThinOn_image_iff`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {E : Setoid X} {Y : Type u_1} [x4 : TopologicalSpace Y] [x5 : MeasurableSpace X] [x6 : MeasurableSpace Y] {F : Setoid Y} {g : X → Y} (A : Set X), (∀ (x y : X), F (g x) (g y) ↔ E x y) → ∀ [x11 : BorelSpace X], MeasurableEmbedding g → ∀ [x13 : BorelSpace Y] [x14 : PolishSpace X] [x15 : PolishSpace Y], F.HasCantorAntichainOn (g '' A) ↔ E.HasCantorAntichainOn A` (`Setoid.hasCantorAntichainOn_image_iff`)
+- `.preimage ↦ .image`
+  - `∀ {X : Type u_1} {G : SetRel X X} {A : Set X}, G.IsIndependent A ↔ Disjoint A (G.preimage A)` (`SetRel.isIndependent_iff_disjoint_preimage`)
+  - `∀ {X : Type u_1} {G : SetRel X X} {A : Set X}, G.IsIndependent A ↔ Disjoint A (G.image A)` (`SetRel.isIndependent_iff_disjoint_image`)
+- `.BorelBireducible ↦ .BorelReducible`
+  - `∀ {X : Type u} {Y : Type v} {Z : Type w} [x3 : MeasurableSpace X] [x4 : MeasurableSpace Y] [x5 : MeasurableSpace Z] {E : Setoid X} {F : Setoid Y} {G : Setoid Z}, F.BorelReducible G → E.BorelReducible F → E.BorelReducible G` (`Setoid.BorelReducible.trans`)
+  - `∀ {X : Type u} {Y : Type v} {Z : Type w} [x3 : MeasurableSpace X] [x4 : MeasurableSpace Y] [x5 : MeasurableSpace Z] {E : Setoid X} {F : Setoid Y} {G : Setoid Z}, E.BorelBireducible F → F.BorelBireducible G → E.BorelBireducible G` (`Setoid.BorelBireducible.trans`)
+- `b ↦ a`
+  - `∀ {α : Type u} {A : List Bool → Set α} (hdom : ∀ (x : ℕ → Bool), x ∈ (CantorScheme.inducedMap A).fst), let f := fun (x : ℕ → Bool) => (CantorScheme.inducedMap A).snd ⟨x, hdom x⟩; ∀ (a b : ℕ → Bool), f a ∈ A (PiNat.res a (PiNat.firstDiff a b + 1)) → f a ∈ A (a (PiNat.firstDiff a b) :: PiNat.res a (PiNat.firstDiff a b))` (`CantorScheme.VanishingDiam.exists_antichain_map`)
+  - `∀ {α : Type u} {A : List Bool → Set α} (hdom : ∀ (x : ℕ → Bool), x ∈ (CantorScheme.inducedMap A).fst), let f := fun (x : ℕ → Bool) => (CantorScheme.inducedMap A).snd ⟨x, hdom x⟩; ∀ (a b : ℕ → Bool), f b ∈ A (PiNat.res b (PiNat.firstDiff a b + 1)) → f b ∈ A (b (PiNat.firstDiff a b) :: PiNat.res b (PiNat.firstDiff a b))` (`CantorScheme.VanishingDiam.exists_antichain_map`)
+- `b ↦ a`
+  - `∀ {α : Type u} {A : List Bool → Set α} (hdom : ∀ (x : ℕ → Bool), x ∈ (CantorScheme.inducedMap A).fst), let f := fun (x : ℕ → Bool) => (CantorScheme.inducedMap A).snd ⟨x, hdom x⟩; (∀ (a : ℕ → Bool) (n : ℕ), f a ∈ A (PiNat.res a n)) → ∀ (a b : ℕ → Bool), f a ∈ A (PiNat.res a (PiNat.firstDiff a b + 1))` (`CantorScheme.VanishingDiam.exists_antichain_map`)
+  - `∀ {α : Type u} {A : List Bool → Set α} (hdom : ∀ (x : ℕ → Bool), x ∈ (CantorScheme.inducedMap A).fst), let f := fun (x : ℕ → Bool) => (CantorScheme.inducedMap A).snd ⟨x, hdom x⟩; (∀ (a : ℕ → Bool) (n : ℕ), f a ∈ A (PiNat.res a n)) → ∀ (a b : ℕ → Bool), f b ∈ A (PiNat.res b (PiNat.firstDiff a b + 1))` (`CantorScheme.VanishingDiam.exists_antichain_map`)
+- `Filter.atTop ↦ Filter.cofinite`
+  - `∀ {x y : ℕ → Bool}, TauCeti.eZero x y ↔ ∀ᶠ (n : ℕ) in Filter.cofinite, x n = y n` (`TauCeti.eZero_iff_cofinite`)
+  - `∀ {x y : ℕ → Bool}, TauCeti.eZero x y ↔ ∀ᶠ (n : ℕ) in Filter.atTop, x n = y n` (`TauCeti.eZero_iff`)
+- `TauCeti.eZero ↦ TauCeti.vitaliRel`
+  - `#(Quotient TauCeti.vitaliRel) = 𝔠` (`TauCeti.mk_quotient_vitaliRel`)
+  - `#(Quotient TauCeti.eZero) = 𝔠` (`TauCeti.mk_quotient_eZero`)
+- `TauCeti.eZero ↦ TauCeti.vitaliRel`
+  - `¬MeasurableSpace.CountablySeparated (Quotient TauCeti.vitaliRel)` (`TauCeti.not_countablySeparated_quotient_vitaliRel`)
+  - `¬MeasurableSpace.CountablySeparated (Quotient TauCeti.eZero)` (`TauCeti.not_countablySeparated_quotient_eZero`)
+- `IsGδ ↦ MeasurableSet`
+  - `∀ (S : Set (List Bool)), MeasurableSet (TauCeti.orientedGS S)` (`TauCeti.measurableSet_orientedGS`)
+  - `∀ (S : Set (List Bool)), IsGδ (TauCeti.orientedGS S)ᶜ` (`TauCeti.isGδ_compl_orientedGS`)
+- `MeasurableSet ↦ IsGδ`
+  - `∀ (S : Set (List Bool)), MeasurableSet {p | (TauCeti.gSGraph S).Adj p.1 p.2}` (`TauCeti.measurableSet_gSGraph`)
+  - `∀ (S : Set (List Bool)), IsGδ {p | (TauCeti.gSGraph S).Adj p.1 p.2}ᶜ` (`TauCeti.isGδ_compl_gSGraph`)
+- `IsMeagre ↦ BaireMeasurableSet`
+  - `∀ {X : Type u_1} {Y : Type u_2} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {s : Set (X × Y)} [x5 : SecondCountableTopology X], IsMeagre s → ∀ᵇ (y : Y), IsMeagre ((fun x => (x, y)) ⁻¹' s)` (`IsMeagre.eventually_isMeagre_curry_right`)
+  - `∀ {X : Type u_1} {Y : Type u_2} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {s : Set (X × Y)} [x5 : SecondCountableTopology X], BaireMeasurableSet s → ∀ᵇ (y : Y), BaireMeasurableSet ((fun x => (x, y)) ⁻¹' s)` (`BaireMeasurableSet.baireMeasurableSet_curry_right`)
+- `IsOpen ↦ Dense`
+  - `∀ {X : Type u_1} [x1 : TopologicalSpace X] (k : ℕ → ℕ) (n : ℕ) (T : Set (Set (Fin (k n) → X))), (∀ t ∈ T, IsOpen t) → ∀ (D : ℕ → Set (Fin (k n) → X)), (∀ (m : ℕ), D m = Set.univ ∨ D m ∈ T) → ∀ (m : ℕ), IsOpen (D m)` (`TauCeti.mycielski`)
+  - `∀ {X : Type u_1} [x1 : TopologicalSpace X] (k : ℕ → ℕ) (n : ℕ) (T : Set (Set (Fin (k n) → X))), (∀ t ∈ T, Dense t) → ∀ (D : ℕ → Set (Fin (k n) → X)), (∀ (m : ℕ), D m = Set.univ ∨ D m ∈ T) → ∀ (m : ℕ), Dense (D m)` (`TauCeti.mycielski`)
+- `Measurable ↦ Continuous`
+  - `∀ {α : Type u_1} [x1 : MeasurableSpace α] (w : List α), ∀ n < w.length, Measurable fun c => PiNat.prependWord w c n` (`PiNat.measurable_prependWord`)
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α), ∀ n < w.length, Continuous fun a => PiNat.prependWord w a n` (`PiNat.continuous_prependWord`)
+- `Measurable ↦ Continuous`
+  - `∀ {α : Type u_1} [x1 : TopologicalSpace α] (w : List α) (n : ℕ), w.length ≤ n → Continuous fun a => PiNat.prependWord w a n` (`PiNat.continuous_prependWord`)
+  - `∀ {α : Type u_1} [x1 : MeasurableSpace α] (w : List α) (n : ℕ), w.length ≤ n → Measurable fun c => PiNat.prependWord w c n` (`PiNat.measurable_prependWord`)
+- `Preperfect ↦ IsOpen`
+  - `∀ {X : Type u} {Y : Type v} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {g₁ g₂ : X → Y} {U S : Set X}, Set.EqOn g₁ g₂ (U \ S) → IsDiscrete (U ∩ S) → IsOpen U → ∀ [x11 : T2Space Y], ContinuousOn g₁ U → ContinuousOn g₂ U → ∀ [x14 : PerfectSpace X], Set.EqOn g₁ g₂ U` (`IsOpen.eqOn_of_continuousOn_of_eqOn_sdiff_of_isDiscrete`)
+  - `∀ {X : Type u} {Y : Type v} [x2 : TopologicalSpace X] [x3 : TopologicalSpace Y] {g₁ g₂ : X → Y} {U S : Set X}, Set.EqOn g₁ g₂ (U \ S) → IsDiscrete (U ∩ S) → Preperfect U → ∀ [x11 : T2Space Y], ContinuousOn g₁ U → ContinuousOn g₂ U → Set.EqOn g₁ g₂ U` (`Preperfect.eqOn_of_continuousOn_of_eqOn_sdiff_of_isDiscrete`)
+- `IsOpen ↦ Preperfect`
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {U S : Set X}, IsOpen U → ∀ [x5 : PerfectSpace X], IsDiscrete (U ∩ S) → U ⊆ closure (U \ S)` (`IsOpen.subset_closure_sdiff_of_isDiscrete`)
+  - `∀ {X : Type u} [x1 : TopologicalSpace X] {U S : Set X}, IsDiscrete (U ∩ S) → Preperfect U → U ⊆ closure (U \ S)` (`Preperfect.subset_closure_sdiff_of_isDiscrete`)
+
+### The same text, but not matched: 21
+
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {P : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ}, P.HasMarginals a b → (∀ (i : ι), 0 < a i) → ∀ (i : ι), Nonempty κ` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_le`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {P : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} (i : ι), (∀ (i : ι), 0 < a i) → P.HasMarginals a b → Nonempty κ` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {P : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} (i : ι), (∀ (i : ι), 0 < a i) → P.HasMarginals a b → Nonempty κ` (`Matrix.IsDiagonalScaling.relEntropy_sub_relEntropyDual_iterate_le`, `Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le_mul_projectiveDiameter`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {P : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ}, P.HasMarginals a b → (∀ (i : ι), 0 < a i) → ∀ (i : ι), Nonempty κ` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_succ_le_mul_projectiveDiameter`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ}, (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → P.IsDiagonalScaling K u v → (∀ (i : ι), 0 < u i) → ∀ (i : ι) (j : κ), 0 < P i j` (`Matrix.IsDiagonalScaling.eq_of_hasMarginals`, `Matrix.IsDiagonalScaling.relEntropy_le`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} (i : ι) (j : κ), (∀ (i : ι), 0 < u i) → (∀ (i : ι) (j : κ), 0 < K i j) → P.IsDiagonalScaling K u v → (∀ (j : κ), 0 < v j) → 0 < P i j` (`Matrix.IsDiagonalScaling.pos`, `Matrix.IsDiagonalScaling.relEntropy_sub_relEntropyDual_iterate_le`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ}, (∀ (i : ι), 0 < a i) → P.IsDiagonalScaling K u v → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → P.HasMarginals a b → ∀ (i : ι), 0 < u i` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_le`, `Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ}, (∀ (i : ι), 0 < a i) → P.IsDiagonalScaling K u v → P.HasMarginals a b → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → ∀ (i : ι), 0 < u i` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_succ_le_mul_projectiveDiameter`, `Matrix.IsDiagonalScaling.relEntropy_sub_relEntropyDual_iterate_le` and 1 more)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {P : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ}, P.HasMarginals a b → (∀ (j : κ), 0 < v j) → (∀ (i : ι), 0 < a i) → (∀ (i : ι) (j : κ), 0 < K i j) → P.IsDiagonalScaling K u v → ∀ (i : ι), 0 < u i` (`Matrix.sinkhornPlan_iterate_apply_le_exp_mul_projectiveDiameter_mul`, `Matrix.abs_sum_sinkhornPlan_iterate_apply_sub_le` and 1 more)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {P : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ}, (∀ (j : κ), 0 < v j) → (∀ (i : ι), 0 < a i) → P.HasMarginals a b → (∀ (i : ι) (j : κ), 0 < K i j) → P.IsDiagonalScaling K u v → ∀ (i : ι), 0 < u i` (`Matrix.le_exp_mul_sinkhornPlan_iterate_apply`, `Matrix.sinkhornPlan_iterate_apply_le_exp_mul`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {P : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ}, (∀ (j : κ), 0 < v j) → (∀ (i : ι), 0 < a i) → P.HasMarginals a b → (∀ (i : ι) (j : κ), 0 < K i j) → Nonempty ι → P.IsDiagonalScaling K u v → ∀ (j : κ), 0 < b j` (`Matrix.le_exp_mul_sinkhornPlan_iterate_apply`, `Matrix.sinkhornPlan_iterate_apply_le_exp_mul`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {P : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ}, P.HasMarginals a b → (∀ (j : κ), 0 < v j) → (∀ (i : ι), 0 < a i) → (∀ (i : ι) (j : κ), 0 < K i j) → Nonempty ι → P.IsDiagonalScaling K u v → ∀ (j : κ), 0 < b j` (`Matrix.sinkhornPlan_iterate_apply_le_exp_mul_projectiveDiameter_mul`, `Matrix.le_exp_mul_projectiveDiameter_mul_sinkhornPlan_iterate_apply`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ}, (∀ (i : ι), 0 < a i) → P.IsDiagonalScaling K u v → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → Nonempty ι → P.HasMarginals a b → ∀ (j : κ), 0 < b j` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ}, (∀ (i : ι), 0 < a i) → P.IsDiagonalScaling K u v → P.HasMarginals a b → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → Nonempty ι → ∀ (j : κ), 0 < b j` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_succ_le_mul_projectiveDiameter`, `Matrix.IsDiagonalScaling.relEntropy_sub_relEntropyDual_iterate_le` and 1 more)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {a : ι → ℝ} {b : κ → ℝ} {ε : ℝ} {C' Q : Matrix ι κ ℝ}, (∀ (j : κ), 0 < b j) → (∀ (i : ι), 0 < a i) → Q ∈ Matrix.transportPolytope a b → 0 < ε → IsMinOn (C'.entropicTransportObjective ε a b) (Matrix.transportPolytope a b) Q → ∀ (i : ι) (j : κ), 0 < Q i j` (`Matrix.norm_sub_le_of_isMinOn_entropicTransportObjective`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {a : ι → ℝ} {b : κ → ℝ} {ε : ℝ} {C P : Matrix ι κ ℝ} (i : ι) (j : κ), (∀ (i : ι), 0 < a i) → 0 < ε → P ∈ Matrix.transportPolytope a b → IsMinOn (C.entropicTransportObjective ε a b) (Matrix.transportPolytope a b) P → (∀ (j : κ), 0 < b j) → 0 < P i j` (`Matrix.pos_of_isMinOn_entropicTransportObjective`)
+- Nothing in the text
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P : Finpartition s} {a b : α}, a ∈ s → P.part a = P.part b → b ∈ P.part a` (`Finpartition.mem_part_of_part_eq_part`, `Finpartition.mem_iff_mem_of_part_eq_part`)
+  - `∀ {α : Type u_2} [x1 : DecidableEq α] {s : Finset α} {P : Finpartition s} {a b : α}, P.part a = P.part b → a ∈ s → b ∈ P.part a` (`Finpartition.part_eq_part_of_le`)
+- Nothing in the text
+  - `∀ {p q : ℝ}, 0 < p → 0 < q → 1 - q / p ≤ Real.log p - Real.log q` (`Real.sq_sub_le_mul_sub_mul_log_sub_log`)
+  - `∀ (s : ℝ), 0 < s → ∀ (c : ℝ), 0 < c → 1 - c / s ≤ Real.log s - Real.log c` (`TauCeti.sq_sqrt_sub_sqrt_le_mul_log_sub_mul_log_sub`)
+- Nothing in the text
+  - `∀ {m : ℕ} {i j : Fin m}, i ≤ j → ↑i ≤ ↑j` (`StrictMono.add_sub_le_nat`)
+  - `∀ {r : ℕ} ⦃i k : Fin r⦄, i ≤ k → ↑i ≤ ↑k` (`StrictMono.antitone_sub_sub`)
+- Nothing in the text
+  - `∀ {α : Type u_1} {s : Finset α} {a : α}, a ∉ s → ∀ {b : α}, b ∈ s → b ≠ a` (`Finset.card_inversions_insert_add_card_filter_lt`)
+  - `∀ {ι : Type u_1} {σ : Finset ι} {v a : ι}, a ∈ σ → v ∉ σ → a ≠ v` (`Finsupp.exists_transfer_vector`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] (K : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) {P : Matrix ι κ ℝ} (i : ι) (j : κ), P.HasMarginals a b → (∀ (i : ι) (j : κ), 0 ≤ P i j) → (∀ (i : ι), 0 < a i) → (∀ (Q : Matrix ι κ ℝ), (∀ (i : ι) (j : κ), 0 ≤ Q i j) → Q.HasMarginals a b → P.relEntropy K ≤ Q.relEntropy K) → (∀ (j : κ), 0 < b j) → 0 < P i j` (`Matrix.pos_of_relEntropy_minOn`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {P : Matrix ι κ ℝ}, (∀ (i : ι), 0 < a i) → P.HasMarginals a b → (∀ (i : ι) (j : κ), 0 ≤ P i j) → (∀ (j : κ), 0 < b j) → (∀ (Q : Matrix ι κ ℝ), (∀ (i : ι) (j : κ), 0 ≤ Q i j) → Q.HasMarginals a b → P.relEntropy K ≤ Q.relEntropy K) → ∀ (i : ι) (j : κ), 0 < P i j` (`Matrix.exists_isDiagonalScaling_of_relEntropy_minOn`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ} (j : κ), (∀ (i : ι), 0 < a i) → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → P.IsDiagonalScaling K u v → P.HasMarginals a b → ∀ [x16 : Nonempty ι], 0 < b j` (`Matrix.IsDiagonalScaling.col_marginal_pos`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {P K : Matrix ι κ ℝ} {u : ι → ℝ} {v : κ → ℝ} {a : ι → ℝ} {b : κ → ℝ}, (∀ (i : ι), 0 < a i) → P.IsDiagonalScaling K u v → (∀ (j : κ), 0 < v j) → (∀ (i : ι) (j : κ), 0 < K i j) → P.HasMarginals a b → ∀ [x15 : Nonempty ι] (j : κ), 0 < b j` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornStep_iterate_le`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {u₀ : ι → ℝ} (n : ℕ), (∀ (i : ι) (j : κ), 0 < K i j) → (∀ (j : κ), 0 < b j) → Nonempty κ → (∀ (i : ι), 0 < a i) → (∀ (i : ι), 0 < u₀ i) → ∀ (i : ι), 0 < (K.sinkhornStep a b)^[n] u₀ i` (`Matrix.le_exp_mul_projectiveDiameter_mul_sinkhornPlan_iterate_apply`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {u₀ : ι → ℝ} (n : ℕ), (∀ (i : ι) (j : κ), 0 < K i j) → (∀ (j : κ), 0 < b j) → Nonempty κ → (∀ (i : ι), 0 < a i) → (∀ (i : ι), 0 < u₀ i) → ∀ (i : ι), 0 < (K.sinkhornStep a b)^[n] u₀ i` (`Matrix.le_exp_mul_sinkhornPlan_iterate_apply`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype ι] [x3 : Fintype κ] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {u₀ : ι → ℝ} (n : ℕ), IsEmpty ι → K.transpose.sinkhornUpdate b ((K.sinkhornStep a b)^[n] u₀) = 0` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le_mul_projectiveDiameter`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} [x2 : Fintype κ] [x3 : Fintype ι] {K : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {u₀ : ι → ℝ} (n : ℕ), IsEmpty ι → K.transpose.sinkhornUpdate b ((K.sinkhornStep a b)^[n] u₀) = 0` (`Matrix.IsDiagonalScaling.hilbertProjectiveDist_sinkhornUpdate_iterate_le`)
+- Nothing in the text
+  - `∀ {b : ℕ} (z : ℕ), 0 < b → z % b < b` (`Nat.exists_length_eq_ofDigits_eq_of_le_two_mul_pow`)
+  - `∀ {p : ℕ}, 0 < p → ∀ (k : ℕ), k % p < p` (`Nat.forall_not_dvd_choose_add_mul_iff`)
+- Nothing in the text
+  - `∀ {N Q : ℕ}, N ≠ 0 → Q ∣ N → Q ≠ 0` (`TauCeti.Nat.isExactDivisor_iff_factorization`)
+  - `∀ {m n : ℕ}, n ∣ m → m ≠ 0 → n ≠ 0` (`Nat.div_mul_ordCompl_of_dvd`)
+- Nothing in the text
+  - `∀ (k : ℕ) {θ : ℤ}, Odd θ → IsUnit ↑θ` (`ZMod.BinaryQuadraticForm.exists_plane_cyclic_coefficients_of_odd`)
+  - `∀ (n : ℕ) {a : ℤ}, Odd a → IsUnit ↑a` (`ZMod.isUnit_intCast_two_pow_of_odd`)
+- Nothing in the text
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] [x2 : Finite α] (M : List (Equiv.Perm α)), (∀ g ∈ M, g.IsSwap) → Nat.card α ≤ TauCeti.orbitCount M.prod + M.length` (`Equiv.Perm.isLeast_card_sub_orbitCount`)
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {L : List (Equiv.Perm α)} [x3 : Finite α], (∀ g ∈ L, g.IsSwap) → Nat.card α ≤ TauCeti.orbitCount L.prod + L.length` (`TauCeti.card_le_orbitCount_add_length`)
+- Nothing in the text
+  - `∀ {ι : Type u_1} (N : ι → ℕ) [x2 : Northcott N] (a b : ℝ) (i : ι), i ∈ {j ∈ TauCeti.normLE N b | a < ↑(N j)} ↔ ↑(N i) ∈ Set.Ioc a b` (`TauCeti.measure_summatoryStieltjes`)
+  - `∀ {ι : Type u_1} (N : ι → ℕ) (a b : ℝ) [x4 : Northcott N] (i : ι), i ∈ {j ∈ TauCeti.normLE N b | a < ↑(N j)} ↔ ↑(N i) ∈ Set.Ioc a b` (`TauCeti.restrict_Ioc_measure_summatoryStieltjes`)
+- Nothing in the text
+  - `∀ {Y : Type v} [x1 : MeasurableSpace Y], ¬Countable Y → ∀ [x3 : StandardBorelSpace Y], ⊥.BorelReducible ⊥` (`Setoid.isSmooth_iff_borelReducible_bot`)
+  - `∀ {Y : Type v} [x1 : MeasurableSpace Y], ¬Countable Y → ∀ [x3 : StandardBorelSpace Y], ⊥.BorelReducible ⊥` (`Setoid.isSmooth_iff_borelReducible_bot`)

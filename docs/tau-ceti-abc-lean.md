@@ -4,7 +4,7 @@ Rows 4 and 5 of [corpora.md](corpora.md) §1 are [Tau Ceti](https://github.com/T
 [abc-lean](https://github.com/lsernau/abc-lean) (commit `6b1a33c`). Both are under the Apache 2.0 licence and on paclib's versions of Lean and
 Mathlib. This page says what paclib took from them, how it was chosen, and what is left. It covers basic lemmas only. No
 definition was taken, and the main results are not touched. There are two batches so far, both of 2026-12-28: sections 2 and 3 are about the
-first, whose numbers are in this table, and section 4 is about the second.
+first, whose numbers are in this table, and section 4 is about the second. Section 5 is about 24 lemmas that Tau Ceti proves more than once.
 
 | | Tau Ceti | abc-lean |
 |---|---|---|
@@ -161,7 +161,12 @@ spot has its own `have`. 23 proofs were changed for this during the review of th
 The other 139 of the 359 were left out at the first reading. On 13 of the lemmas that are in paclib
 `exact?` ran out of time, which counts as not proved. The pull request lists them.
 
-## 5. What is next in these two
+## 5. What repeats inside Tau Ceti
+
+On 2026-12-28 the antiunifier read the 444 files of the checkout, in the original and as a copy in H-form. 24 more lemmas came from that. They are
+in general form too. [The antiunifier on paclib and on Tau Ceti](antiunifier-runs.md) lists them and says what stayed out.
+
+## 6. What is next in these two
 
 * Tau Ceti's other basic folders, in the same way: `ZMod`, `List`, `Int`, `Matrix`, `ENNReal` and smaller ones in `Data`, then `Algebra`.
 * The definitions of both. SPEC §9.1 leaves open where such definitions would go.
