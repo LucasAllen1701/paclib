@@ -1,12 +1,14 @@
 # Patterns: shapes that recur in proofs
 
 SPEC §3 calls the way a goal is proved from facts, whatever the facts are, a *pattern*. This page is about the first step (2026-12-28): a
-search that lists the shapes that come up most in paclib's proofs. It writes no tactics and no lemmas. The question is what patterns should
+search that lists the shapes that come up most in paclib's proofs. It writes no tactics and no lemmas. The question was what patterns should
 become: tactics, lemmas, or a catalogue. Everything that recurs is listed. The readings are Claude's, and nothing was left out because of them.
 
-**In short.** By Claude's reading, mostly a catalogue. The 56 shapes that are in ten files or more have at most three moves, and all but one
-(`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes are
-lemmas that are missing. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
+**Settled with the project owner (2026-12-28): patterns are a catalogue.** Claude agrees, and adds that a shape which turns out to state a fact becomes a lemma, like the three in §2.
+
+**In short.** The 56 shapes that are in ten files or more have at most three moves, and all but one
+(`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes were
+lemmas that paclib did not have. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
 
 | | |
 |---|---|
