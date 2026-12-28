@@ -744,6 +744,34 @@ unsafe def commonMain (args : List String) : IO UInt32 := do
   Gen.runCommon roots prefixes outF twins jobs maxShape
   return 0
 
+/-- The hypotheses of theorems and proof steps, for `scripts/bundles/run.py` (`Paclib.Bundles`). -/
+unsafe def bundlesMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut prefixes : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut skip : Std.HashSet Name := {}
+  let mut steps := false
+  let mut jobs := 4
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--steps" :: tl => steps := true; rest := tl
+    | "--jobs" :: k :: tl => jobs := k.toNat?.getD jobs; rest := tl
+    | "--twins" :: f :: tl =>
+      for l in ← IO.FS.lines f do
+        if let [_, b] := l.splitOn " " then skip := skip.insert (modName b)
+      rest := tl
+    | m :: tl => prefixes := prefixes.push (modName m); rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib bundles --out FILE [--steps] [--twins FILE] [--jobs J] --root MODULE... MODULE_PREFIX..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Bundles.runBundles roots prefixes outF steps skip jobs
+  return 0
+
 /-- A5: theorem statements read from a build (`Paclib.AU.runStmts`). -/
 unsafe def stmtsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -817,6 +845,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "same" :: rest => sameMain rest
   | "gen" :: rest => genMain rest
   | "common" :: rest => commonMain rest
+  | "bundles" :: rest => bundlesMain rest
   | "stmts" :: rest => stmtsMain rest
   | "decls" :: rest => declsMain rest
   | "review" :: rest => reviewMain rest

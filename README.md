@@ -84,6 +84,9 @@ dropped (SPEC §9.4). On unseen Mathlib files, 23 of 30 general lemmas and 21 of
 which passes the bar, the second one narrowly (**PASS**, after a first version that failed). See
 [docs/generalize.md](docs/generalize.md).
 
+`python3 scripts/bundles/run.py` lists the sets of hypotheses that come up most in a library, in its theorems and in the steps of
+their proofs. They are candidates for structures. See [docs/bundles.md](docs/bundles.md).
+
 `python3 scripts/review/run.py` checks what a branch adds to the library: no new lemma that `exact?` proves from Mathlib or that
 paclib already has, no `sorry`, and no extra axioms. It also lists the few things that a person should look at, for the top of the
 pull request. CI runs it on every pull request (SPEC §9.6).

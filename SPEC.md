@@ -107,7 +107,8 @@ original Lean file
 | **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
 | **Patterns census** | — | Planned |
 | **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
-| **Constructions finder** | — | Planned: write the definitions and links, and bundle shared hypotheses (§9.2) |
+| **Bundle search** | `scripts/bundles/run.py` (`Paclib/Tactic/Bundles.lean`) | Works: lists the sets of hypotheses that come up most in theorems and steps, and writes nothing ([bundles](docs/bundles.md)) |
+| **Constructions finder** | — | Planned: write the definitions and links, and the structures for bundles (§9.2) |
 | **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
@@ -378,7 +379,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 ### 8.3 Next
 
 1. **Patterns census.** Collect the proofs that come after `show`, and see which shapes recur.
-2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2).
+2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2). The search for them exists since 2026-12-28 ([bundles](docs/bundles.md)). The project owner judged that the bundles are real objects and wants to keep them (2026-12-28). Two structures for Tau Ceti have been written by hand since ([bundles](docs/bundles.md) §5). Which come next, and whether a tool should propose them, is **(open)**.
 3. **The library.** Collect, name and publish (§9).
 
 The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
@@ -467,6 +468,8 @@ theorem Preserves.comp (hg : Preserves s t g) (hf : Preserves r s f) : Preserves
 **Structures and classes.** Fields that several structures or classes share become a smaller paclib structure, with a proof that each original gives one. The originals are not changed. The same idea applies to the constructors of inductive types, but how it would work there is not worked out yet.
 
 **Bundles.** When several steps, lemmas or theorems share a set of variables and hypotheses, that set becomes a `structure`, and the statements take it as one argument.
+
+The first step is a search that only lists them (2026-12-28, [docs/bundles.md](docs/bundles.md)). A bundle there is a set of hypotheses, tied together by the terms they are about, that several theorems have in their statement or in a step, up to renaming variables. By Claude's reading, 10 of the 20 at the top of Mathlib's list with three or more hypotheses are real mathematical objects, such as a prime ideal over a prime ideal. Pairs rarely are, and paclib itself has almost no bundles yet.
 
 **Rules**
 
