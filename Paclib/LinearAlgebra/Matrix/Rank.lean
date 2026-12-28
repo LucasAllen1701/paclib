@@ -159,8 +159,8 @@ theorem Matrix.le_rank_iff_exists_submatrix_det_ne_zero {α ι K : Type*} [Finty
 open _root_.Matrix in
 /-- One has `N = M A` for some `A` if and only if the columns of `N` lie in the image of `M`.
 (abc-lean: `Matrix.exists_eq_mul_iff_forall_col_mem`) -/
-theorem Matrix.exists_eq_mul_iff_forall_col_mem {R m n r : Type*} [CommSemiring R] [Fintype n]
-    [Fintype r] {M : Matrix m r R} {N : Matrix m n R} :
+theorem Matrix.exists_eq_mul_iff_forall_col_mem {R m n r : Type*} [CommSemiring R] [Fintype r]
+    {M : Matrix m r R} {N : Matrix m n R} :
     (∃ A : Matrix r n R, N = M * A) ↔ ∀ j, N.col j ∈ M.mulVecLin.range := by
   constructor
   · rintro ⟨A, rfl⟩ j

@@ -53,7 +53,7 @@ theorem Polynomial.prod_X_sub_C_dvd {s : Finset R} (h : ∀ a ∈ s, p.eval a = 
 open _root_.Polynomial in
 /-- If `π` divides the constant term of `c`, then `π ^ (m - l)` divides the coefficient of `X ^ l`
 in every multiple of `c ^ m`. (abc-lean: `Polynomial.pow_sub_dvd_coeff`) -/
-theorem Polynomial.pow_sub_dvd_coeff {A : Type*} [CommRing A] {π : A} {c : A[X]}
+theorem Polynomial.pow_sub_dvd_coeff_pow_mul {A : Type*} [CommRing A] {π : A} {c : A[X]}
     (hc : π ∣ c.coeff 0) (g : A[X]) (m l : ℕ) :
     π ^ (m - l) ∣ (c ^ m * g).coeff l := by
   have factor : ∀ (o : Option (Fin m)) k,

@@ -97,7 +97,7 @@ theorem Set.ncard_preimage_div_const (S : Set ℕ) (n : ℕ) : ((· / n) ⁻¹' 
 open _root_.Set in
 /-- The rank of a value, the number of values below it, tells the values of an injective function apart.
 (Tau Ceti: `Set.injective_ncard_setOf_lt`) -/
-theorem Set.injective_ncard_setOf_lt {ι α : Type*} [Finite ι] [LinearOrder α] {f : ι → α}
+theorem Set.ncard_setOf_lt_injective {ι α : Type*} [Finite ι] [LinearOrder α] {f : ι → α}
     (hf : Function.Injective f) : Function.Injective fun a => {i | f i < f a}.ncard := by
   have h_ncard_lt (a b : ι) (hab : f a < f b) : {i | f i < f a}.ncard < {i | f i < f b}.ncard :=
     ncard_lt_ncard ⟨fun i hi => lt_trans hi hab, fun hsub => lt_irrefl (f a) (hsub hab)⟩
