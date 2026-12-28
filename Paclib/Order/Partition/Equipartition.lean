@@ -28,10 +28,12 @@ theorem Finpartition.exists_card_parts_le_card_le {ι : Type*} [DecidableEq ι] 
     refine ⟨⊥, ((card_bot s).trans_lt hsk).le, fun A hA => ?_⟩
     obtain ⟨a, -, rfl⟩ := mem_bot_iff.1 hA
     simp
+  have h_of_le_card (hks : k ≤ #s) : ∃ E : Finpartition s, E.parts.card ≤ k ∧ ∀ A ∈ E.parts, A.card ≤ s.card / k + 1 := by
+    obtain ⟨E, hE, hcard⟩ := exists_equipartition_card_eq s hk hks
+    exact ⟨E, hcard.le, fun A hA => hcard ▸ hE.card_part_le_average_add_one hA⟩
   show ∃ E : Finpartition s, E.parts.card ≤ k ∧ ∀ A ∈ E.parts, A.card ≤ s.card / k + 1
   obtain hks | hsk := le_or_gt k s.card
-  · obtain ⟨E, hE, hcard⟩ := exists_equipartition_card_eq s hk hks
-    exact ⟨E, hcard.le, fun A hA => hcard ▸ hE.card_part_le_average_add_one hA⟩
+  · exact h_of_le_card hks
   · exact h_of_card_lt hsk
 
 open _root_.Finset _root_.Finpartition in

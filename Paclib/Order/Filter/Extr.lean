@@ -24,10 +24,12 @@ open _root_.Set in
 theorem isMinOn_setOf_mem_and_le_iff {X β : Type*} [LinearOrder β] {f : X → β}
     {S : Set X} {u : X} {b : β} (hu : f u ≤ b) :
     IsMinOn f {x ∈ S | f x ≤ b} u ↔ IsMinOn f S u := by
+  have h_mem_setOf_le_of_not_le (x : X) (hb : ¬f x ≤ b) : x ∈ {x | (fun x => f u ≤ f x) x} := hu.trans (le_of_not_ge hb)
+  show IsMinOn f {x ∈ S | f x ≤ b} u ↔ IsMinOn f S u
   refine ⟨fun h x hx => ?_, fun h x hx => h hx.1⟩
   by_cases hb : f x ≤ b
   · exact h ⟨hx, hb⟩
-  · exact hu.trans (le_of_not_ge hb)
+  · exact h_mem_setOf_le_of_not_le x hb
 
 open _root_.Set in
 /-- (Tau Ceti: `isMaxOn_univ_iff_eq`) -/

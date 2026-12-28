@@ -39,10 +39,11 @@ theorem exists_finset_isAtom_sup_eq {L : Type*} [Lattice L] [BoundedOrder L] [Is
       (hax : a ≤ x) (b : L) (hb : IsCompl a b) : ∃ s : Finset L, (∀ a ∈ s, IsAtom a) ∧ s.SupIndep id ∧ s.sup id = x := by
     obtain ⟨s, hatom, hindep, hssup⟩ := ih _ (hlt x a ha hax b hb)
     exact h_exists_forall x a ha hax b hb s hatom hindep hssup
+  have h_exists_bot : ∃ s : Finset L, (∀ a ∈ s, IsAtom a) ∧ s.SupIndep id ∧ s.sup id = ⊥ := ⟨∅, by simp⟩
   have h_of_forall_lt (x : L) (ih : ∀ y < x, ∃ (s : Finset L), (∀ a ∈ s, IsAtom a) ∧ s.SupIndep id ∧ s.sup id = y) :
       ∃ s : Finset L, (∀ a ∈ s, IsAtom a) ∧ s.SupIndep id ∧ s.sup id = x := by
     obtain rfl | ⟨a, ha, hax⟩ := eq_bot_or_exists_atom_le x
-    · exact ⟨∅, by simp⟩
+    · exact h_exists_bot
     obtain ⟨b, hb⟩ := exists_isCompl a
     exact h_exists_forall_isAtom x ih a ha hax b hb
   show ∃ s : Finset L, (∀ a ∈ s, IsAtom a) ∧ s.SupIndep id ∧ s.sup id = x

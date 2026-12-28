@@ -28,12 +28,15 @@ open _root_.Sym in
 /-- (Tau Ceti: `Sym.mem_range_map`) -/
 theorem Sym.mem_range_map_iff {α β : Type*} {n : ℕ} (f : α → β) {w : Sym β n} :
     w ∈ Set.range (Sym.map f) ↔ ∀ b ∈ w, b ∈ Set.range f := by
+  have h_mem_range_map_of_mem_range (hw : ∀ b ∈ w, b ∈ Set.range f) : w ∈ Set.range (map f) := by
+    choose g hg using fun b : {b // b ∈ w} => hw b b.2
+    exact ⟨Sym.map g w.attach,
+      (Sym.map_map _ _ _).trans ((Sym.map_congr fun b _ => hg b).trans w.attach_map_coe)⟩
+  show w ∈ Set.range (Sym.map f) ↔ ∀ b ∈ w, b ∈ Set.range f
   refine ⟨?_, fun hw => ?_⟩
   · rintro ⟨s, rfl⟩ b hb
     obtain ⟨a, -, rfl⟩ := Sym.mem_map.1 hb
     exact Set.mem_range_self a
-  · choose g hg using fun b : {b // b ∈ w} => hw b b.2
-    exact ⟨Sym.map g w.attach,
-      (Sym.map_map _ _ _).trans ((Sym.map_congr fun b _ => hg b).trans w.attach_map_coe)⟩
+  · exact h_mem_range_map_of_mem_range hw
 
 end Paclib

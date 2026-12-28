@@ -29,14 +29,20 @@ theorem Set.exists_lt_mem_Ioc_of_mem_Ioc {α : Type*} [LinearOrder α] {τ : ℕ
   have h_of_le (n : ℕ) (h : ∃ j < n, t ∈ Ioc (τ j) (τ (j + 1))) : ∃ j < n + 1, t ∈ Ioc (τ j) (τ (j + 1)) := by
     obtain ⟨j, hj, htj⟩ := h
     exact ⟨j, hj.trans n.lt_succ_self, htj⟩
+  have h_succ_of_le (n : ℕ) (ih : t ∈ Ioc (τ 0) (τ n) → ∃ j < n, t ∈ Ioc (τ j) (τ (j + 1))) (ht : t ∈ Ioc (τ 0) (τ (n + 1)))
+      (htn : t ≤ τ n) : ∃ j < n + 1, t ∈ Ioc (τ j) (τ (j + 1)) :=
+    h_of_le n (ih ⟨ht.1, htn⟩)
+  have h_succ_of_not_le (n : ℕ) (ht : t ∈ Ioc (τ 0) (τ (n + 1))) (htn : ¬t ≤ τ n) : ∃ j < n + 1, t ∈ Ioc (τ j) (τ (j + 1)) :=
+    ⟨n, n.lt_succ_self, lt_of_not_ge htn, ht.2⟩
   have h_succ (n : ℕ) (ih : t ∈ Ioc (τ 0) (τ n) → ∃ j < n, t ∈ Ioc (τ j) (τ (j + 1))) (ht : t ∈ Ioc (τ 0) (τ (n + 1))) :
       ∃ j < n + 1, t ∈ Ioc (τ j) (τ (j + 1)) := by
     by_cases htn : t ≤ τ n
-    · exact h_of_le n (ih ⟨ht.1, htn⟩)
-    · exact ⟨n, n.lt_succ_self, lt_of_not_ge htn, ht.2⟩
+    · exact h_succ_of_le n ih ht htn
+    · exact h_succ_of_not_le n ht htn
+  have h_zero (ht : t ∈ Ioc (τ 0) (τ 0)) : ∃ j < 0, t ∈ Ioc (τ j) (τ (j + 1)) := (ht.1.not_ge ht.2).elim
   show ∃ j < n, t ∈ Ioc (τ j) (τ (j + 1))
   induction n with
-  | zero => exact (ht.1.not_ge ht.2).elim
+  | zero => exact h_zero ht
   | succ n ih => exact h_succ n ih ht
 
 open _root_.Set in
@@ -45,10 +51,12 @@ theorem MonotoneOn.notMem_Ioc_add_one {α : Type*} [Preorder α] {τ : ℕ → �
     {n i j : ℕ} {t : α} (hτ : MonotoneOn τ (Iic n)) (hi : i < n) (hj : j < n)
     (hij : i ≠ j) (ht : t ∈ Ioc (τ j) (τ (j + 1))) : t ∉ Ioc (τ i) (τ (i + 1)) := by
   intro hit
+  have h_not_lt : ¬i < j := fun hij => (hit.2.trans (hτ (hij.trans hj) hj.le hij)).not_gt ht.1
+  have h_not_gt : ¬j < i := fun hij => (ht.2.trans (hτ (hij.trans hi) hi.le hij)).not_gt hit.1
   show False
   rcases lt_or_gt_of_ne hij with hij | hij
-  · exact (hit.2.trans (hτ (hij.trans hj) hj.le hij)).not_gt ht.1
-  · exact (ht.2.trans (hτ (hij.trans hi) hi.le hij)).not_gt hit.1
+  · exact h_not_lt hij
+  · exact h_not_gt hij
 
 open _root_.Set in
 /-- An interval with none of the points `s i` inside lies between two neighbours.

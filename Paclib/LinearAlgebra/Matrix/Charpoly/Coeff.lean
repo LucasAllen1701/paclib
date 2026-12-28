@@ -51,10 +51,12 @@ theorem Matrix.isNilpotent_of_mulVec_mem {R ι : Type*} [CommRing R] [Fintype ι
     IsNilpotent M := by
   have h_zero : ∀ v ∈ F 0, M ^ 0 *ᵥ v = 0 := by
     simp [bot]
+  have h_mulVec_pow_add_one (k : ℕ) (ih : ∀ v ∈ F k, M ^ k *ᵥ v = 0) : ∀ v ∈ F (k + 1), M ^ (k + 1) *ᵥ v = 0 :=
+    fun v hv => by rw [pow_succ, ← mulVec_mulVec, ih _ (lowers k v hv)]
   have kills (k : ℕ) : ∀ v ∈ F k, M ^ k *ᵥ v = 0 := by
     induction k with
     | zero => exact h_zero
-    | succ k ih => exact fun v hv => by rw [pow_succ, ← mulVec_mulVec, ih _ (lowers k v hv)]
+    | succ k ih => exact h_mulVec_pow_add_one k ih
   show IsNilpotent M
   exact ⟨N, ext_iff_mulVec.2 fun v => by simpa [top] using kills N v⟩
 

@@ -56,9 +56,10 @@ theorem Nat.pow_add_pow_lt_pow {b i j n : ℕ} (hb : 2 < b) (hi : i < n) (hj : j
 theorem Nat.two_mul_le_two_pow (n : ℕ) : 2 * n ≤ 2 ^ n := by
   have h_two_mul_zero_le : 2 * 0 ≤ 2 ^ 0 := by
     simp
+  have h_two_mul_add_one_le (n : ℕ) : 2 * (n + 1) ≤ 2 ^ (n + 1) := (Nat.mul_le_mul_left 2 Nat.lt_two_pow_self).trans_eq (pow_succ' 2 n).symm
   show 2 * n ≤ 2 ^ n
   cases n with
   | zero => exact h_two_mul_zero_le
-  | succ n => exact (Nat.mul_le_mul_left 2 Nat.lt_two_pow_self).trans_eq (pow_succ' 2 n).symm
+  | succ n => exact h_two_mul_add_one_le n
 
 end Paclib

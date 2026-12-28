@@ -44,14 +44,19 @@ theorem Set.exists_countable_forall_iff {X ι : Type*} [Countable ι] {P : ι �
     simpa only [S, h, ite_false, mem_ofPred_eq, not_not] using hx
   have hy'_1 (i : ι) (y : X) (hy : y ∉ S i) (h : ¬{x | P i x}.Countable) : P i y := by
     simpa only [S, h, ite_false, mem_ofPred_eq, not_not] using hy
+  have h_iff_of_countable (i : ι) (x : X) (hx : x ∉ S i) (y : X) (hy : y ∉ S i) (h : {x | P i x}.Countable) : P i x ↔ P i y :=
+    iff_of_false (hx' i x hx h) (hy' i y hy h)
+  have h_iff_of_not_countable (i : ι) (x : X) (hx : x ∉ S i) (y : X) (hy : y ∉ S i) (h : ¬{x | P i x}.Countable) : P i x ↔ P i y :=
+    iff_of_true (hx'_1 i x hx h) (hy'_1 i y hy h)
   have hoff (i : ι) (x : X) (hx : x ∉ S i) (y : X) (hy : y ∉ S i) : P i x ↔ P i y := by
     by_cases h : {x | P i x}.Countable
-    · exact iff_of_false (hx' i x hx h) (hy' i y hy h)
-    · exact iff_of_true (hx'_1 i x hx h) (hy'_1 i y hy h)
+    · exact h_iff_of_countable i x hx y hy h
+    · exact h_iff_of_not_countable i x hx y hy h
+  have h_notMem (x : X) (hx : x ∉ ⋃ i, S i) (i : ι) : x ∉ S i := fun h => hx (mem_iUnion_of_mem i h)
   show ∃ N : Set X, N.Countable ∧ ∀ x ∉ N, ∀ y ∉ N, ∀ i, P i x ↔ P i y
   refine ⟨⋃ i, S i, countable_iUnion hS, fun x hx y hy i => hoff i x ?_ y ?_⟩
-  · exact fun h => hx (mem_iUnion_of_mem i h)
-  · exact fun h => hy (mem_iUnion_of_mem i h)
+  · exact h_notMem x hx i
+  · exact h_notMem y hy i
 
 open _root_.Setoid in
 /-- (Tau Ceti: `Setoid.countable_quotient_comap_val_iff`) -/

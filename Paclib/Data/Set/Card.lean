@@ -103,10 +103,12 @@ theorem Set.ncard_setOf_lt_injective {ι α : Type*} [Finite ι] [LinearOrder α
     ncard_lt_ncard ⟨fun i hi => lt_trans hi hab, fun hsub => lt_irrefl (f a) (hsub hab)⟩
       (toFinite _)
   intro a b h
+  have h_not_lt : ¬f a < f b := fun hlt => (h_ncard_lt a b hlt).ne h
+  have h_not_gt : ¬f b < f a := fun hlt => (h_ncard_lt b a hlt).ne h.symm
   show a = b
   by_contra hne
   rcases lt_or_gt_of_ne (hf.ne hne) with hlt | hlt
-  · exact (h_ncard_lt a b hlt).ne h
-  · exact (h_ncard_lt b a hlt).ne h.symm
+  · exact h_not_lt hlt
+  · exact h_not_gt hlt
 
 end Paclib

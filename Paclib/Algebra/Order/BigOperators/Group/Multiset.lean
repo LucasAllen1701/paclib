@@ -34,9 +34,12 @@ theorem Multiset.sum_sub_add {M : Type*} [AddCommMonoid M] [DecidableEq M] {s t 
 /-- (A5: found 3 times in Anthropic ETH) -/
 theorem Multiset.sum_erase_le {M : Type*} [AddCommMonoid M] [PartialOrder M] [CanonicallyOrderedAdd M]
     [DecidableEq M] (s : Multiset M) (a : M) : (s.erase a).sum ≤ s.sum := by
+  have h_of_mem (h : a ∈ s) : (s.erase a).sum ≤ s.sum := le_add_self.trans_eq (Multiset.sum_erase h)
+  have h_of_notMem (h : a ∉ s) : (s.erase a).sum ≤ s.sum := (congrArg Multiset.sum (Multiset.erase_of_notMem h)).le
+  show (s.erase a).sum ≤ s.sum
   by_cases h : a ∈ s
-  · exact le_add_self.trans_eq (Multiset.sum_erase h)
-  · exact (congrArg Multiset.sum (Multiset.erase_of_notMem h)).le
+  · exact h_of_mem h
+  · exact h_of_notMem h
 
 open _root_.Multiset in
 /-- The sum of a multiset of numbers, counted in layers.
@@ -55,9 +58,12 @@ theorem Multiset.sum_eq_sum_range_countP_lt {s : Multiset ℕ} {B : ℕ} (hs : �
     rw [sum_cons, ih fun x hx => hs x (mem_cons_of_mem hx)]
     simp only [countP_cons, Finset.sum_add_distrib, Finset.sum_boole, Nat.cast_id]
     rw [h_filter_lt_range a ha, Finset.card_range, add_comm]
+  have h_sum_cons_of_le (a : ℕ) (s : Multiset ℕ) (ih : (∀ x ∈ s, x ≤ B) → s.sum = ∑ k ∈ Finset.range B, s.countP (k < ·))
+      (hs : ∀ x ∈ a ::ₘ s, x ≤ B) : (a ::ₘ s).sum = ∑ k ∈ Finset.range B, (a ::ₘ s).countP (k < ·) :=
+    h_sum_cons a s ih hs (ha a s hs)
   show s.sum = ∑ k ∈ Finset.range B, s.countP (k < ·)
   induction s using Multiset.induction_on with
   | empty => exact h_sum_zero
-  | cons a s ih => exact h_sum_cons a s ih hs (ha a s hs)
+  | cons a s ih => exact h_sum_cons_of_le a s ih hs
 
 end Paclib

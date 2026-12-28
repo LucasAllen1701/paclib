@@ -24,10 +24,12 @@ theorem Function.Injective.of_triangular {ι κ M N : Type*} [LinearOrder ι] [Z
     {f : κ → M → N} {z : ι → M} {π : ι → κ} (h₀ : ∀ i j, i < j → f (π i) (z j) = 0)
     (hp : ∀ j, f (π j) (z j) ≠ 0) : Function.Injective π := by
   intro i j hij
+  have h_not_lt : ¬i < j := fun h => hp j (hij ▸ h₀ i j h)
+  have h_not_gt : ¬j < i := fun h => hp i (hij.symm ▸ h₀ j i h)
   show i = j
   by_contra hne
   rcases lt_or_gt_of_ne hne with h | h
-  · exact hp j (hij ▸ h₀ i j h)
-  · exact hp i (hij.symm ▸ h₀ j i h)
+  · exact h_not_lt h
+  · exact h_not_gt h
 
 end Paclib

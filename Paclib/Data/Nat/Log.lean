@@ -62,9 +62,10 @@ theorem Nat.clog_two_of_one_lt {n : ℕ} (h : 1 < n) : Nat.clog 2 n = (n - 1).lo
 theorem Nat.clog_le (b n : ℕ) : Nat.clog b n ≤ n := by
   have h_clog_le_of_le_one (h : b ≤ 1) : Nat.clog b n ≤ n := by
     simp [Nat.clog_of_left_le_one h]
+  have h_of_one_lt (h : 1 < b) : Nat.clog b n ≤ n := Nat.clog_le_of_le_pow (Nat.lt_pow_self h).le
   show Nat.clog b n ≤ n
   rcases Nat.lt_or_ge 1 b with h | h
-  · exact Nat.clog_le_of_le_pow (Nat.lt_pow_self h).le
+  · exact h_of_one_lt h
   · exact h_clog_le_of_le_one h
 
 /-- Rounding up. (CSLib: `clog2_half_le`) -/

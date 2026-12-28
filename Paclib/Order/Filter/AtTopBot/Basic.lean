@@ -69,10 +69,11 @@ theorem Filter.tendsto_comp_natFloor_iff {R X : Type*} [Semiring R] [LinearOrder
       ⟨⌈x⌉₊, fun n hn => Nat.le_of_ceil_le hn⟩
   have h_tendsto_atTop (h : Tendsto (fun (x : R) => u ⌊x⌋₊) atTop l) : Tendsto u atTop l := by
     simpa [Function.comp_def] using h.comp hcast
+  have h_exists_forall_le_imp_le_floor : ∀ (b : ℕ), ∃ i, ∀ (a : R), i ≤ a → b ≤ ⌊a⌋₊ := fun n => ⟨n, fun x hx => Nat.le_floor hx⟩
   show Tendsto (fun (x : R) => u ⌊x⌋₊) atTop l ↔ Tendsto u atTop l
   refine ⟨fun h => ?_, fun h => h.comp ?_⟩
   · exact h_tendsto_atTop h
-  · exact tendsto_atTop_atTop.2 fun n => ⟨n, fun x hx => Nat.le_floor hx⟩
+  · exact tendsto_atTop_atTop.2 h_exists_forall_le_imp_le_floor
 
 open _root_.Filter in
 /-- A sequence that tends to infinity with steps up of at most one takes every large value.

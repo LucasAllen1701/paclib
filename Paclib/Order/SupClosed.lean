@@ -67,12 +67,14 @@ theorem InfClosed.exists_finset_sup_inf {α : Type*} [DistribLattice α] [OrderB
   have h_sup_image_fst_inf_snd_prod : (Finset.image (fun p => p.1 ⊓ p.2) (s ×ˢ t)).sup id = s.sup id ⊓ t.sup id := by
     simpa only [Finset.sup_image, Function.comp_def, id_eq] using
       (Finset.sup_inf_sup s t id id).symm
-  show ∃ r : Finset α, (∀ U ∈ r, U ∈ B) ∧ r.sup id = s.sup id ⊓ t.sup id
-  refine ⟨(s ×ˢ t).image (fun p => p.1 ⊓ p.2), ?_, ?_⟩
-  · intro W hW
+  have h_mem_of_mem_image : ∀ U ∈ Finset.image (fun p => p.1 ⊓ p.2) (s ×ˢ t), U ∈ B := by
+    intro W hW
     obtain ⟨⟨U, V⟩, hp, rfl⟩ := Finset.mem_image.mp hW
     obtain ⟨hU, hV⟩ := Finset.mem_product.mp hp
     exact hB (hs U hU) (ht V hV)
+  show ∃ r : Finset α, (∀ U ∈ r, U ∈ B) ∧ r.sup id = s.sup id ⊓ t.sup id
+  refine ⟨(s ×ˢ t).image (fun p => p.1 ⊓ p.2), ?_, ?_⟩
+  · exact h_mem_of_mem_image
   · exact h_sup_image_fst_inf_snd_prod
 
 end Paclib
