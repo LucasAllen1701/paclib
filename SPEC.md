@@ -158,11 +158,12 @@ Step 4 comes before step 5 to avoid going around in circles.
 
 ### 6.2 What a leaf proof may contain
 
-A step's proof, and the proof of the goal, may use any tactics on the goal, with four limits:
+A step's proof, and the proof of the goal, may use any tactics on the goal, with five limits:
 
 - no steps of its own;
 - no tactic that rewrites a hypothesis and leaves the goal open;
 - each case or bullet is one `exact` (or `rfl`), after any `intro`s, `obtain`s and `choose`s. Everything else in it is a step of its own (§6.1, step 2), also when it is a single tactic such as `simp` (project owner, 2026-12-28);
+- the `exact` of a case or bullet builds no proof inside: it applies a step, a hypothesis or a lemma to things that have names (project owner, 2026-12-28; details in §6.3);
 - what follows an `obtain` or a `choose` is a single tactic, after any further `intro`s, `obtain`s and `choose`s (it is about the witness, so the rest belongs in steps, §6.3).
 
 Tactic proofs and proof terms are both fine.
@@ -184,6 +185,22 @@ What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only nam
   The steps no longer depend on a witness that only this proof has, so the antiunifier can compare them with the steps of other proofs. The same goes for the other ways to take a witness out: `rcases h with ⟨x, hx⟩`, `rintro ⟨x, hx⟩` and `have ⟨x, hx⟩ := h`. For `choose f hf using h`, the steps are stated for every function `f` that satisfies `hf`. A `let` built from the witness becomes a function of it (`let w (v : α) := …`). An `obtain` with alternatives (`h | h`) is a split, and `obtain rfl := h` is a `subst`.
 - **A new existence is a step of its own.** `obtain ⟨x, hx⟩ : ∃ x, P x := by …` states a fact, so it becomes `have ex : ∃ x, P x := by …`, and `obtain ⟨x, hx⟩ := ex` below the `show`. When the existence is a hypothesis, or a lemma applied to arguments, there is no new fact to state. (This part was proposed while carrying out the rule and is not yet confirmed by the owner.)
 - **Bullets that share a witness.** When bullets prove `∃ x, P x ∧ Q x` with one unknown `x`, the `Q` bullet becomes `∀ x, P x → Q x`, the `P` bullet becomes its own step, and the witness is filled in after the `show`. If the general statement is false, the bullet stays in the proof of the goal.
+- **Facts built inside a case.** A fact that the `exact` of a case or bullet builds on the spot, such as `fun j _ => hf j`, gets a `have` of its own (project owner, 2026-12-28):
+
+  ```lean
+  -- before
+  · exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf j)).mp h i hi
+  -- after
+  have h_support : ∀ i ∈ f.support, f i = 0 := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf j)).mp h
+  · exact h_support i hi
+  ```
+
+  `exact foo x hx` stays as it is, because a `have` for it would only repeat the goal. The reading is strict: already `exact Or.inl (h_eq_one h0)` breaks the rule, because `h_eq_one h0` has no name. In detail:
+  - *Things with names* are variables, hypotheses, steps and lemmas, the parts `h.1` and `h.2` of a hypothesis, pairs `⟨x, hx⟩` of things with names, and all objects, such as `n + 1`, unless a proof is built in them. `h.symm`, `h.le` and `hp.two_le` are lemmas applied to `h`, so inside an `exact` they count as built there. (Parts and pairs are Claude's reading.)
+  - *What the `exact` applies* is one step, hypothesis or lemma. For an equivalence `(foo x).2 h` counts as applying `foo`. `(foo x).symm` and `(foo x).trans h` build `foo x` first.
+  - *Where the new step goes.* If the fact holds for the whole proof, as in the example, it is the step. If it depends on the case (`h_eq_one h0`), the case itself becomes the step: `have h_of_eq_zero (h0 : e 0 = 0) : e = 1 ∨ e = Equiv.swap 0 1 := Or.inl (h_eq_one h0)`, and `exact h_of_eq_zero h0`.
+  - The `fun`s at the start of the `exact` are the case's `intro`s.
+  - The rule is about cases and bullets only. The proof of a step, and the last `exact` of a proof without cases, may build facts inside.
 - **Rewritten hypotheses.** The new step is `h'`, and everything after it uses `h'` in place of `h`. A rewrite that turns a hypothesis into `False` becomes `have s : False`.
 - **Names.** A step is named by the naming tool, with `h_` in front: `have h_pow_pos : 0 < a ^ n := …`. Without the `h_`, a step called `pow_pos` would hide Mathlib's `pow_pos` for the rest of the proof. A step that proves the goal itself in one case is named after the case: `have h_of_not_reachable (hu : ¬G.Reachable w u) : …`. If the tool's name has more than 30 characters, the step stays `h1`. A name only matters inside its proof, so anyone may change it, and the command leaves a name that a person chose alone. (The owner left the choice to Claude, 2026-12-27. The limit of 30 is Claude's too.)
 - **Order.** Steps come in dependency order, and a step may use earlier steps by name.
@@ -229,6 +246,8 @@ The way new steps are written was redone on 2026-12-28, after the owner approved
 The text of the proofs that both versions could do was 41% longer than the hand-tidied text before, and is 8% longer now. What still fails: tactics that rewrite a hypothesis and leave side goals, `all_goals` with open ends, statements that Lean prints in a form it can't read back, and proofs by recursion on the theorem itself.
 
 **First use on a new batch** (Tau Ceti and abc-lean, 2026-12-28). Of 350 proofs, 158 were not in H-form after they were adapted. The tool finished 148 of them, and 10 were written by hand. Another 14 of its proofs were then shortened by hand, and steps in 24 got a better name than the tool's. The 10 failed because of a name lost after a case split, a `let` inside a proof, a statement that Lean prints in a form it can't read back, or an induction hypothesis that became too general ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §2).
+
+**The rule on facts built inside a case** (§6.3, 2026-12-28) changed 75 of the 629 tactic proofs in the library. The tool finished 74 of them. The other one was written by hand, about 70 steps got a better name by hand, and about 20 statements were shortened.
 
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 
