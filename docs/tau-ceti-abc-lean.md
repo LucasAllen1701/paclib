@@ -121,7 +121,7 @@ new, each at the path of the Mathlib module that the lemma belongs to. That is w
 | `Fin.prod_univ_three_rotate` | a sum over `Fin 3` | a product in a commutative monoid, with the sum as its additive form |
 | `StrictMono.exists_strictMono_nat_extension` | two versions | only the stronger one |
 | `Fin.Iic_union_Ici_union_iUnion_Icc_castSucc_succ` | the whole line on the left | the whole line on the right, as in Mathlib's lemmas of this kind |
-| `Monotone.notMem_Ioo_castSucc_succ` | in the namespace `Fin`, the function is explicit | in the namespace of its hypothesis, the function is implicit |
+| `Monotone.notMem_Ioo_castSucc_succ` | in the namespace `TauCeti`, the function is explicit | in the namespace of its hypothesis, the function is implicit |
 
 **Names.** The naming tool was overruled for 139 of the 205 names (with the additive forms and the helper): 79 of its names say too
 little, 49 go against a habit of Mathlib or have a shorter form, 6 would break the match with a partner lemma, and 5 read as a
