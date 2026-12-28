@@ -103,15 +103,18 @@ definition, and the statements print the same. Type classes are now sorted as hy
 finds it by itself. Any other instance stays in the key, so statements about two topologies on one type still differ (SPEC §7.1).
 `scripts/au/SameExamples.lean` has the examples that CI checks.
 
-We ran an almost final version on paclib again, and it finds nothing new: the same 18 repeated statements in 332 files.
+The runs with the new key:
 
-**Still to do.** On Tau Ceti's originals, statements that were in two groups because of their type classes are now in one, and a few new ones
-match. But one match is lost: the theorem `Setoid.measurableSingletonClass_quotient` no longer matches the steps that state the same. This has to
-be understood before the change goes in. The H-form copy has not been read again, so the numbers for Tau Ceti on this page, and the list of
-near-misses, are from before this change.
+* **paclib:** nothing new. The same 18 statements repeat in 333 files.
+* **Tau Ceti's originals:** no match is lost. Five times, two groups of the same statement are now one, and four statements that were not matched
+  are. So 147 statements repeat, where 148 did. The families under "the same text, but not matched" went from 14 to 6.
+* **paclib's lemmas and their originals:** of the 391 lemmas that are credited to one in Tau Ceti, 386 have its key, where 363 had it. The other
+  five differ in what they say (such as `s = t` and `t = s`), or have a proof written into the statement that was found another way.
 
-**Not fixed.** A step whose statement begins with `∀ i, …` does not match one that has `i` as a variable already. Some of the 21 families under "the same
-text, but not matched" are of this kind.
+The copy in H-form was not read again, so its numbers on this page, and the list of near-misses, are from before this change.
+
+**Not fixed.** A step whose statement begins with `∀ i, …` does not match one that has `i` as a variable already. Three of the 6 families that are left are
+of this kind.
 
 ## 5. Near-misses
 

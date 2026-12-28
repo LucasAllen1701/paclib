@@ -181,14 +181,18 @@ def canonical (fvs : Array Expr) (t : Expr) :
       | none => pure ty
     deps := deps.insert x (fvs.filter fun y => ty.containsFVar y.fvarId! || val.containsFVar y.fvarId!)
   let t' := t.replaceFVars fvs rep
-  -- the sort key: the type with the variables abstracted, and one placeholder for every hypothesis,
+  -- the sort key: the type with the variables abstracted, no names of universes, and one placeholder for every hypothesis,
   -- for every type class and for every instance that Lean finds from those of the statement, so
   -- that it does not depend on names or on the context
   let instIds := insts.map (·.1)
   let propIds := props.map (·.1)
-  let localInsts := (← getLocalInstances).filter (fvs.contains ·.fvar)
+  -- not `getLocalInstances`, which is empty where the steps of a proof are read
+  let localInsts ← fvs.filterMapM fun x => do
+    return (← isClass? (← inferType x)).map ({ className := ·, fvar := x })
   let key (ty : Expr) : MetaM Expr := do
     let ty ← withTheReader Meta.Context (fun c => { c with localInstances := localInsts }) (eraseInsts ty)
+    let us := (collectLevelParams {} ty).params
+    let ty := ty.instantiateLevelParams us.toList (us.toList.map fun _ => .zero)
     return (ty.replace fun e =>
       if !e.isFVar then none
       else if propIds.contains e then some (mkConst `_hyp)

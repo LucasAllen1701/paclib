@@ -2,6 +2,8 @@ import Paclib.Tactic.AU.Same
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Data.Fintype.Sum
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 /-!
 # Which statements the antiunifier takes for the same
@@ -12,8 +14,13 @@ different keys, and `#differ a b` when it gives them the same one.
 
 open Lean Meta Elab Command
 
+/-- The key of a theorem. A step of a proof is read without its local instances, and has to get the same key. -/
 def keyOfThm (n : Name) : MetaM String := do
-  Paclib.AU.canonKey (← forallTelescope (← getConstInfo n).type fun xs b => return (← Paclib.AU.canonical xs b).2.2.2)
+  let (a, b) ← forallTelescope (← getConstInfo n).type fun xs t => do
+    let key : MetaM String := do Paclib.AU.canonKey (← Paclib.AU.canonical xs t).2.2.2
+    return (← key, ← withLCtx (← getLCtx) {} key)
+  unless a == b do throwError "{n} has another key as a step"
+  return a
 
 elab "#same " a:ident b:ident : command => liftTermElabM do
   let (a, b) := (← realizeGlobalConstNoOverloadWithInfo a, ← realizeGlobalConstNoOverloadWithInfo b)
@@ -43,6 +50,21 @@ theorem needs₁ {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (x : 
 theorem needs₂ {R M : Type*} [DecidableEq R] [AddCommMonoid M] [Nontrivial M] [Semiring R] (x : M) [Module R M] : (1 : R) • x = x :=
   one_smul R x
 #same needs₁ needs₂
+
+-- the names of the universes do not change how the type classes are sorted
+universe u
+theorem univ₁ {X : Type*} [MeasurableSpace X] {E : Setoid X} (h : ∀ x, MeasurableSet {y | E x y}) :
+    (∀ x, MeasurableSet {y | E x y}) ∧ Nonempty (Setoid X) := ⟨h, ⟨E⟩⟩
+theorem univ₂ {X : Type u} {E : Setoid X} [MeasurableSpace X] (h : ∀ x, MeasurableSet {y | E x y}) :
+    (∀ x, MeasurableSet {y | E x y}) ∧ Nonempty (Setoid X) := ⟨h, ⟨E⟩⟩
+#same univ₁ univ₂
+
+-- a type class that is a hypothesis is sorted with the hypotheses
+theorem prop₁ {R : Type*} [Ring R] [NoZeroDivisors R] {u : R} {m : ℕ} (hu : orderOf u = 2 * m) (hm : m ≠ 0) :
+    (∃ a : R, a * a = u) ∨ orderOf u ≠ m := .inr (by omega)
+theorem prop₂ {R : Type*} [Ring R] {u : R} {m : ℕ} (hm : m ≠ 0) (hu : orderOf u = 2 * m) [NoZeroDivisors R] :
+    (∃ a : R, a * a = u) ∨ orderOf u ≠ m := .inr (by omega)
+#same prop₁ prop₂
 
 -- the order of the variables does count
 theorem vars₁ (m n : ℕ) (_ : 0 < m) : m ≤ m + n := Nat.le_add_right m n
