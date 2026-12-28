@@ -6,6 +6,9 @@ Copyright (c) 2025 Ching-Tsun Chou.
 
 Adapted from https://github.com/google-deepmind/formal-conjectures (commit d3dbc6f), Apache 2.0:
 Copyright 2026 The Formal Conjectures Authors.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Nat.Nth
 import Mathlib.Tactic
@@ -22,6 +25,11 @@ The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 
 
 The lemmas marked "formal-conjectures" are adapted from formal-conjectures, which is under the Apache 2.0 licence, as paclib is.
 `docs/cslib-formal-conjectures.md` says how they were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -58,5 +66,20 @@ theorem StrictMono.sub_zero {f : ℕ → ℕ} (hf : StrictMono f) : StrictMono (
 /-- (formal-conjectures: `Nat.nth_divisors_zero`, there for the divisors of a number) -/
 theorem IsLeast.nth_zero {p : ℕ → Prop} {n : ℕ} (h : IsLeast {k | p k} n) : Nat.nth p 0 = n :=
   Nat.nth_zero.trans h.csInf_eq
+
+open _root_.Nat in
+/-- If no number that satisfies `p` has exactly `k` before it, `Nat.nth p k` is `0`.
+(Tau Ceti: `Nat.nth_eq_zero_of_forall_count_ne`) -/
+theorem Nat.nth_eq_zero_of_forall_count_ne {p : ℕ → Prop} [DecidablePred p] {k : ℕ}
+    (h : ∀ n, p n → count p n ≠ k) : nth p k = 0 := by
+  by_contra h'
+  exact h _ (nth_mem_of_ne_zero h') (count_nth fun hf => lt_card_toFinset_of_nth_ne_zero h' hf)
+
+open _root_.Nat in
+/-- What `Nat.nth p k = m` means, also when there is no such number.
+(Tau Ceti: `Nat.nth_eq_iff`) -/
+theorem Nat.nth_eq_iff {p : ℕ → Prop} [DecidablePred p] {k m : ℕ} :
+    nth p k = m ↔ (p m ∧ count p m = k) ∨ (m = 0 ∧ ∀ n, ¬(p n ∧ count p n = k)) := by
+  grind [nth_count, nth_eq_zero_of_forall_count_ne]
 
 end Paclib
