@@ -123,8 +123,9 @@ new, each at the path of the Mathlib module that the lemma belongs to. That is w
 | `Fin.Iic_union_Ici_union_iUnion_Icc_castSucc_succ` | the whole line on the left | the whole line on the right, as in Mathlib's lemmas of this kind |
 | `Monotone.notMem_Ioo_castSucc_succ` | in the namespace `Fin`, the function is explicit | in the namespace of its hypothesis, the function is implicit |
 
-**Names.** The naming tool was overruled for 133 of the 198: 77 of its names say too little, 47 go against a habit of Mathlib or have a shorter
-form, 6 would break the match with a partner lemma, and 3 read as a different or a false statement. The pull request lists them.
+**Names.** The naming tool was overruled for 139 of the 205 names (with the additive forms and the helper): 79 of its names say too
+little, 49 go against a habit of Mathlib or have a shorter form, 6 would break the match with a partner lemma, and 5 read as a
+different or a false statement. The pull request lists them.
 
 **Proofs.** They are adapted from the originals, are in H-form and use only Lean's three standard axioms.
 
@@ -154,7 +155,8 @@ hypothesis became too general (1), or a bullet kept several tactics (1). Many of
   `Fin.sub_one_ne_left` here.
 * These three rest on Tau Ceti's theorem of alternatives and wait for it: `MonomialOrder.exists_pos_weight_lt` and the two lemmas after it.
 
-The other 139 of the 359 were left out at the first reading. TIMEOUTS
+The other 139 of the 359 were left out at the first reading. On 13 of the lemmas that are in paclib
+`exact?` ran out of time, which counts as not proved. The pull request lists them.
 
 ## 5. What is next in these two
 
