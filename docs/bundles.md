@@ -248,7 +248,7 @@ structure RingSystem {I : Type*} [Preorder I] (R : I → Type*) [∀ i, Semiring
 | Row 17 | 4 | `3 ≤ 1 ~ 2` |
 
 - **When every pair has a homomorphism** (row 3), all of them are isomorphisms, so the system says that the rings are all identified with one ring
-  (`RingSystem.eq_ofRingEquiv`). The preorder is what allows homomorphisms that go one way only.
+  (`Paclib.RingSystem.eq_ofRingEquiv`). The preorder is what allows homomorphisms that go one way only.
 - **It is close to something that Mathlib has.** The two laws are those of `DirectedSystem`, which is about functions, and the file has the link. A system is also a
   functor from `I` to semirings.
 - **It does not replace the classes.** Lean finds the third homomorphism of a triple from the other two through `RingHomCompTriple`.

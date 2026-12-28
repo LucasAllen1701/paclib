@@ -33,6 +33,8 @@ The laws are Mathlib's `DirectedSystem`, which is about functions. A system is a
 * `RingSystem.ofRingEquiv`: rings that are all identified with one ring form a system in which every pair has a map.
 -/
 
+namespace Paclib
+
 /-- A family of rings with compatible homomorphisms `R i →+* R j` for `i ≤ j`. -/
 @[ext (iff := false)]
 structure RingSystem {I : Type*} [Preorder I] (R : I → Type*) [∀ i, Semiring (R i)] where
@@ -89,3 +91,5 @@ theorem eq_ofRingEquiv (h : ∀ i j : I, i ≤ j) (o : I) : S = ofRingEquiv fun 
   exact (RingHom.congr_fun (S.map_comp_map (h i o) (h o j)) x).symm
 
 end RingSystem
+
+end Paclib
