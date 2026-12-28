@@ -8,13 +8,17 @@ constant is replaced by a placeholder for its class (number, relation, operation
 Statements with the same skeleton are compared token by token. Two are a near-miss when at most
 `--diffs` different replacements turn one into the other (`2 ↦ 3` counts once, however often).
 
+Two kinds have no replacement: `CLASS`, when only the type classes differ, and `SAME TEXT`, when the statements print the same.
+The second are matches that the antiunifier missed: Lean found an instance along another path (`ℕ` is a lattice in two ways), or a
+number or a coercion is of another type.
+
 This only makes a list for a person to read. It proves nothing, and no lemma comes from it.
 
 usage: near.py --out FILE.json [--diffs 1] [--min-size 8] DIR...
 """
 import argparse, collections, glob, json, os, re
 
-TOKEN = re.compile(r"[A-Za-z_α-ωΑ-Ωℓ𝕜𝓝ℕℤℚℝℂ∞][\w.'!?✝₀-₉ₐ-ₜᵢⱼ𝕜]*|\d+|:=|[^\s\w]")
+TOKEN = re.compile(r"\.[A-Za-z][\w.']*|[A-Za-z_α-ωΑ-Ωℓ𝕜𝓝ℕℤℚℝℂ∞][\w.'!?✝₀-₉ₐ-ₜᵢⱼ𝕜]*|\d+|:=|[^\s\w]")
 REL = {"≤", "<", "≥", ">", "=", "≠", "∣", "∈", "∉", "⊆", "⊂", "⊇", "≡", "∤", "~", "≈"}
 OP = {"+", "*", "-", "/", "^", "⊓", "⊔", "∪", "∩", "∑", "∏", "•", "⨆", "⨅", "⋃", "⋂", "∧", "∨", "%", "min", "max"}
 OP |= {"⊤", "⊥", "∅", "Finset.univ", "Set.univ", "∃", "∀"}
@@ -85,9 +89,30 @@ def cls(t):
     return "NAME" if re.match(r"[^\W\d]", t) else None
 
 
+def cards(ts):
+    """`#s` written as `s.card`: which of the two is printed depends on what the file has open."""
+    out, i = [], 0
+    while i < len(ts):
+        if ts[i] != "#" or i + 1 == len(ts):
+            out.append(ts[i])
+            i += 1
+            continue
+        j, depth = i + 1, 0
+        while True:
+            depth += (ts[j] in OPEN) - (ts[j] in CLOSE)
+            j += 1
+            if depth <= 0 or j == len(ts):
+                break
+        body = cards(ts[i + 1:j])
+        out += body[:-1] + [body[-1] + ".card"] if len(body) == 1 else body + [".card"]
+        i = j
+    return out
+
+
 def read(text, binders):
     """The tokens of a statement with variables numbered, and its skeleton."""
-    groups, hyps, concl = split_top(TOKEN.findall(text))
+    text = re.sub(r"([)}\]⟩])\.card\b", r"\1 .card", text)
+    groups, hyps, concl = split_top(cards(TOKEN.findall(text)))
     num, types, insts = {}, [], []
     for g in groups:
         if ":" not in g:
@@ -160,11 +185,12 @@ def main():
                 A, B = stmts[x]["toks"], stmts[y]["toks"]
                 diff = {(p, q) for p, q in zip(A, B) if p != q}
                 mult = lambda ts: [additive(t).removeprefix("Mul") for t in ts]
-                if mult(A) == mult(B):
+                if mult(A) == mult(B) and (diff or stmts[x]["insts"] != stmts[y]["insts"]):
                     twins += 1      # an additive pair: `to_additive` already writes one from the other
                     continue
-                if len(diff) <= a.diffs and (diff or stmts[x]["insts"] != stmts[y]["insts"]):
-                    kinds = sorted({cls(p.lstrip(".")) for p, _ in diff}) or ["CLASS"]
+                if len(diff) <= a.diffs:
+                    kinds = sorted({cls(p.lstrip(".")) for p, _ in diff}) or \
+                        ["CLASS" if stmts[x]["insts"] != stmts[y]["insts"] else "SAME TEXT"]
                     pairs.append((x, y, sorted(diff), kinds))
     # families: the connected components of the pairs
     root = {}

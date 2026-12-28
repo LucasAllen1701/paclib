@@ -186,16 +186,17 @@ def afterColonBinders (stx : Syntax) : Option Nat := do
   return typeBinders sig[1][1]
 
 
-/-- The statement with binder names and universe names erased: two statements that are the same up
-to renaming print the same. -/
-partial def eraseNames (e : Expr) : Expr :=
+/-- The statement with binder names and universe names erased, and every binder made explicit: two statements that are the same up
+to renaming print the same. Whether a variable is written `(x : α)` or `{x : α}` is not part of what a statement says, but it is
+printed (until 2026-12-28 it was left in, and equal statements in different files did not match for it). `binders` keeps it. -/
+partial def eraseNames (e : Expr) (binders : Bool := false) : Expr :=
   let ps := (collectLevelParams {} e).params
   let e := e.instantiateLevelParams ps.toList (ps.toList.mapIdx fun i _ => Level.param (Name.mkSimple s!"u{i}"))
   go e
 where
   go : Expr → Expr
-    | .forallE _ t b bi => .forallE `x (go t) (go b) bi
-    | .lam _ t b bi => .lam `x (go t) (go b) bi
+    | .forallE _ t b bi => .forallE `x (go t) (go b) (if binders then bi else .default)
+    | .lam _ t b bi => .lam `x (go t) (go b) (if binders then bi else .default)
     | .letE _ t v b nd => .letE `x (go t) (go v) (go b) nd
     | .app f a => .app (go f) (go a)
     | .mdata _ b => go b
@@ -203,9 +204,9 @@ where
     | e => e
 
 /-- A key for a closed statement, the same in every process for statements that are the same up
-to renaming. -/
-def stmtKey (e : Expr) : String :=
-  let h := (toString (eraseNames e)).hash
+to renaming. With `binders`, statements also differ when a variable is explicit in one and implicit in the other. -/
+def stmtKey (e : Expr) (binders : Bool := false) : String :=
+  let h := (toString (eraseNames e binders)).hash
   let hex := String.ofList (Nat.toDigits 16 h.toNat)
   "".pushn '0' (16 - hex.length) ++ hex
 

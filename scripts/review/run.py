@@ -166,7 +166,8 @@ def compare(old, new):
     c = {"new": [], "changed": [], "renamed": [], "gone": []}
     for d in new:
         if d["name"] in by_name:
-            if by_name[d["name"]]["key"] != d["key"]:
+            # `form` also sees whether a variable is explicit, which matters to whoever uses the lemma
+            if any(by_name[d["name"]][k] != d[k] for k in ("key", "form")):
                 c["changed"].append(d)
         else:
             was = [n for n in keys[d["key"]] if n not in now]

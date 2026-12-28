@@ -76,7 +76,7 @@ def declJson (env : Environment) (mods : Array Name) (m n : Name) (kind : String
   let suggested ← if kind == "theorem" then pure (← AU.budgeted (Naming.lemmaName? n ci.type)).join else pure none
   let own := ci.type.getUsedConstants.filter fun c => inModules env mods c && !(env.find? c matches some (.thmInfo _))
   return Json.mkObj [("name", toJson n), ("kind", toJson kind), ("module", toJson m), ("line", toJson line),
-    ("key", toJson (key.getD s!"? {n}")), ("axioms", toJson axs), ("uses", toJson uses), ("unused", toJson extra),
+    ("key", toJson (key.getD s!"? {n}")), ("form", toJson (AU.stmtKey ci.type (binders := true))), ("axioms", toJson axs), ("uses", toJson uses), ("unused", toJson extra),
     ("own", toJson own), ("suggested", toJson suggested)]
 
 /-- Run `k` in an environment with the modules `roots`. -/
