@@ -59,6 +59,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
       if let some d := root.mctxAfter.findDecl? g then
         for x in d.lctx do taken := taken.insert x.userName.eraseMacroScopes.toString
   let items := mainSeq root.stx
+  let goal? := (root.goalsBefore.head?.bind root.mctxAfter.findDecl?).map (·.type)
   let mut edits : Array ((Nat × Nat) × String) := #[]
   let mut steps : Array Json := #[]
   for h : i in [0:items.size] do
@@ -79,7 +80,12 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
       steps := steps.push (Json.mkObj [("old", toJson old), ("new", Json.null), ("why", "the name may be a person's choice")]); continue
     let new? ← try ctx.runMetaM {} <| withLCtx d1.lctx d1.localInstances do
         let ty ← instantiateMVars x.type
-        if ← isProp ty then Naming.stepName? ty (fun n => n != old && taken.contains n) else return none
+        if !(← isProp ty) then return none
+        let isTaken := fun n => n != old && taken.contains n
+        -- a case of the goal is named after its hypotheses, everything else after what it says
+        if let some goal := goal? then
+          if let some n ← Naming.caseName? ty goal isTaken then return some n
+        Naming.stepName? ty isTaken
       catch _ => pure none
     let some new := new? | steps := steps.push (Json.mkObj [("old", toJson old), ("new", Json.null), ("why", "no name, or too long")]); continue
     taken := taken.insert new
@@ -93,7 +99,7 @@ def oneTheorem (src : String) (thm : Name) (nodes : Array (ContextInfo × Info))
       let lt := ((rangeOf later).map fun (a, b) => slice src a b).getD ""
       let r := trimS (String.ofList (lt.toList.drop 4))
       let again := firstWord lt == "have" &&
-        (if old == "this" then r.startsWith ":" else (r.startsWith old && !(r.toList.drop old.length).head!.isAlphanum && us.size > 0))
+        (if old == "this" then r.startsWith ":" else (r.startsWith old && !((r.toList.drop old.length).head?.any StepText.isIdChar) && us.size > 0))
       -- the first of them is then the later step's own name
       edits := edits ++ ((if again && old != "this" then us.extract 1 us.size else us).map (·, new))
       if again then break
