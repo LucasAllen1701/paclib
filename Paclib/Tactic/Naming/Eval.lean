@@ -5,8 +5,8 @@ import Paclib.Tactic.Naming.Rank
 
 Writes, for the theorems of a library that is already well named (Mathlib), the real name next to
 all the names the tool considers, in its
-order. `scripts/naming/rank.py` learns from this which form to prefer, and
-measures how often the tool agrees with Mathlib.
+order. `scripts/naming/rank.py` learns from this which names to prefer, and
+measures how often the tool agrees with Mathlib. paclib's own names can be written out in the same way.
 -/
 
 namespace Paclib.Naming
@@ -14,21 +14,21 @@ namespace Paclib.Naming
 open Lean Meta
 
 /-- Was this theorem named by a person? Leaves out internal and private names, fields of structures
-and unnamed instances. -/
+unnamed instances, and names that are only kept for a while. -/
 def namedByHand (c : Name) : MetaM Bool := do
   let env ← getEnv
-  if c.isInternalDetail || isPrivateName c || env.isProjectionFn c then return false
+  if c.isInternalDetail || isPrivateName c || env.isProjectionFn c || Linter.isDeprecated env c then return false
   let .str _ s := c | return false
   if s.startsWith "inst" && (← isInstance c) then return false
   return (← findDeclarationRanges? c).isSome
 
-/-- Write every `m`-th theorem of the library `root`, starting with the `k`-th, to `out`. -/
-def dump (root : Name) (k m : Nat) (out : System.FilePath) : MetaM Nat := do
+/-- Write every `m`-th theorem of the library `root`, starting with the `k`-th, to `out`. With `space`, the tool is told the namespace. For a
+library other than Mathlib, it is told the namespace without the library's own name in front, and paclib's weights are used. -/
+def dump (root : Name) (k m : Nat) (space : Bool) (out : System.FilePath) : MetaM Nat := do
   let env ← getEnv
   let ctx := mkCtx env
+  let house := root != `Mathlib
   let h ← IO.FS.Handle.mk out .write
-  -- one shape is shared by many theorems: read its counts once
-  let mut counts : Std.HashMap String (Array (Std.HashMap String (Nat × Nat))) := {}
   let mut i := 0
   let mut written := 0
   let thms := env.constants.map₁.fold (init := #[]) fun acc c ci =>
@@ -40,13 +40,17 @@ def dump (root : Name) (k m : Nat) (out : System.FilePath) : MetaM Nat := do
     unless ← namedByHand c do continue
     i := i + 1
     if i % m != k then continue
-    let (s, cs) ← withCurrHeartbeats <| formsOf ctx type
-    let key := s.levels[0]!
-    let cnt := counts.getD key (lookup s.levels)
-    counts := counts.insert key cnt
-    let scored := cs.zipIdx.map fun (c, j) => (c, score cnt c.form, j)
-    let cs := (scored.qsort fun (_, a, i) (_, b, j) => a > b || (a == b && i < j)).map (·.1)
+    let here := if house then some (c.getPrefix.replacePrefix root .anonymous) else if space then some c.getPrefix else none
+    let (s, cs) ← withCurrHeartbeats <| formsOf ctx type here
+    -- best first, and each name with all its forms
+    let place : Std.HashMap (Option Name × String) Nat :=
+      .ofList ((rank s cs here house).zipIdx.map fun ((c, _), j) => ((c.ns, c.base), j)).toList
+    let cs := (cs.zipIdx.qsort fun (a, i) (b, j) =>
+      let (a, b) := (place.getD (a.ns, a.base) 0, place.getD (b.ns, b.base) 0)
+      a < b || (a == b && i < j)).map (·.1)
+    let lemma_ ← if house then withCurrHeartbeats <| lemmaNames c type 1000 else pure #[]
     h.putStrLn <| Json.compress <| Json.mkObj [("name", toJson c.toString), ("mod", toJson mod.toString),
+      ("space", toJson here.isSome), ("house", toJson house), ("lemma", toJson (lemma_.map (·.toString))),
       ("shape", Json.arr #[toJson s.rel, toJson s.l, toJson s.r, toJson s.hyps, toJson s.dot, toJson s.law]),
       ("cands", toJson (cs.map fun x => #[x.form, (x.ns.map (·.toString)).getD "", x.base]))]
     written := written + 1
