@@ -76,6 +76,7 @@ srcDir = ".lake/corpora/compfiles"
 name = "Lemmas"
 globs = [
   "Paclib.Algebra.+",
+  "Paclib.AlgebraicTopology.+",
   "Paclib.Analysis.+",
   "Paclib.Basic.+",
   "Paclib.Combinatorics.+",

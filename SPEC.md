@@ -228,6 +228,8 @@ The way new steps are written was redone on 2026-12-28, after the owner approved
 
 The text of the proofs that both versions could do was 41% longer than the hand-tidied text before, and is 8% longer now. What still fails: tactics that rewrite a hypothesis and leave side goals, `all_goals` with open ends, statements that Lean prints in a form it can't read back, and proofs by recursion on the theorem itself.
 
+**First use on a new batch** (Tau Ceti and abc-lean, 2026-12-28). Of 350 proofs, 158 were not in H-form after they were adapted. The tool finished 148 of them, and 10 were written by hand. Another 14 of its proofs were then shortened by hand, and steps in 24 got a better name than the tool's. The 10 failed because of a name lost after a case split, a `let` inside a proof, a statement that Lean prints in a form it can't read back, or an induction hypothesis that became too general ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §2).
+
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
 
 ---

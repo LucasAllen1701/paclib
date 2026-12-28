@@ -2,7 +2,12 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
+Copyright 2026 Anthropic, PBC.
 -/
+import Mathlib.LinearAlgebra.Matrix.Nonsingular
+import Paclib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Paclib.LinearAlgebra.Matrix.ToLin
 
@@ -11,11 +16,16 @@ import Paclib.LinearAlgebra.Matrix.ToLin
 
 Lemmas that at least two other files of the library use, whose statements mention only Lean and Mathlib, and which `exact?`
 does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.LinearAlgebra.Matrix.Rank`.
+
+## From abc-lean
+
+The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
 
-open Module
+open _root_.Module
 open _root_.Matrix
 variable {K ι m n : Type*} [Field K] [Fintype n]
 
@@ -69,5 +79,105 @@ theorem Matrix.card_le_rank {α : Type*} [Fintype ι] [LinearOrder α] {A : Matr
     rw [← Matrix.rank_add_finrank_ker (A.submatrix f c), h_ker_mulVecLin_submatrix, finrank_bot, add_zero]
   show Fintype.card ι ≤ A.rank
   exact h_rank_submatrix.ge.trans (rank_submatrix_le A f c)
+
+open _root_.LinearIndependent _root_.Matrix _root_.Module _root_.Function in
+/-- Over a domain, a square matrix with linearly independent rows has nonzero determinant.
+(abc-lean: `LinearIndependent.det_ne_zero`) -/
+theorem LinearIndependent.det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Type*}
+    [CommRing R] [IsDomain R] {v : ι → ι → R} (hv : LinearIndependent R v) :
+    (of v).det ≠ 0 :=
+  nonsingular_iff_det_ne_zero.1 (.of_linearIndependent_row hv)
+
+open _root_.Matrix in
+/-- Among vectors that span `K ^ ι` one can choose the rows of a square matrix with nonzero
+determinant. (abc-lean: `Matrix.exists_det_ne_zero_of_span_eq_top`) -/
+theorem Matrix.exists_det_ne_zero_of_span_eq_top {α ι K : Type*} [Fintype ι] [Field K]
+    [DecidableEq ι] {g : α → ι → K} (span_eq : Submodule.span K (Set.range g) = ⊤) :
+    ∃ p : ι → α, (of fun i => g (p i)).det ≠ 0 := by
+  have h_of_eq (e : Basis ι K (ι → K)) (p : ι → α) (eq : ∀ (i : ι), g (p i) = e i) :
+      ∃ (p : ι → α), (of fun (i : ι) => g (p i)).det ≠ 0 := by
+    use p
+    simpa only [eq] using! Paclib.LinearIndependent.det_ne_zero e.linearIndependent
+  have h_of_mem_range (e : Basis ι K (ι → K)) (mem : ∀ (i : ι), e i ∈ Set.range g) : ∃ (p : ι → α), (of fun (i : ι) => g (p i)).det ≠ 0 := by
+    choose p eq using mem
+    exact h_of_eq e p eq
+  show ∃ (p : ι → α), (of fun (i : ι) => g (p i)).det ≠ 0
+  obtain ⟨e, mem⟩ := Paclib.Module.Basis.exists_forall_mem_of_span_eq_top (Pi.basisFun K ι) span_eq
+  exact h_of_mem_range e mem
+
+open _root_.Matrix in
+/-- Vectors are linearly independent if and only if some maximal minor is nonzero. (abc-lean:
+`linearIndependent_iff_exists_det_ne_zero`) -/
+theorem linearIndependent_iff_exists_det_ne_zero {α ι K : Type*} [Fintype ι] [Field K]
+    [DecidableEq ι] {v : ι → α → K} :
+    LinearIndependent K v ↔ ∃ r : ι → α, (of fun i j => v i (r j)).det ≠ 0 := by
+  refine ⟨fun independent => ?_, fun ⟨r, det_ne⟩ =>
+    (linearIndependent_rows_of_det_ne_zero det_ne).of_comp (LinearMap.funLeft K K r)⟩
+  obtain ⟨r, det_ne⟩ :=
+    Matrix.exists_det_ne_zero_of_span_eq_top (span_flip_eq_top_iff_linearIndependent.2 independent)
+  exact ⟨r, by rwa [← det_transpose]⟩
+
+open _root_.Matrix in
+/-- If a set `s` of vectors spans a space of finite dimension at least `r`, then some `r` members
+of `s` are the columns of a matrix with a nonzero minor of size `r`. (abc-lean:
+`Matrix.exists_det_ne_zero_of_le_finrank`) -/
+theorem Matrix.exists_det_ne_zero_of_le_finrank {α K : Type*} [Field K] {s : Set (α → K)} {r : ℕ}
+    [FiniteDimensional K (Submodule.span K s)] (le : r ≤ Module.finrank K (Submodule.span K s)) :
+    ∃ c : Fin r → α → K, (∀ j, c j ∈ s) ∧ ∃ row : Fin r → α, (of fun i j => c j (row i)).det ≠ 0 := by
+  obtain ⟨b, mem, -, independent⟩ := Submodule.exists_fun_fin_finrank_span_eq K s
+  obtain ⟨row, det_ne⟩ :=
+    linearIndependent_iff_exists_det_ne_zero.1 (independent.comp _ (Fin.castLE_injective le))
+  exact ⟨_, fun _ => mem _, row, (det_transpose _).symm.trans_ne det_ne⟩
+
+open _root_.Matrix _root_.Module _root_.Function in
+/-- **Rank and minors.** A matrix over a field has rank at least `r` if and only if it has a
+nonzero minor of size `r`. (abc-lean: `Matrix.le_rank_iff_exists_submatrix_det_ne_zero`) -/
+theorem Matrix.le_rank_iff_exists_submatrix_det_ne_zero {α ι K : Type*} [Fintype ι] [Field K]
+    {A : Matrix α ι K} {r : ℕ} :
+    r ≤ A.rank ↔ ∃ (row : Fin r → α) (col : Fin r → ι), (A.submatrix row col).det ≠ 0 := by
+  have h_finite : FiniteDimensional K ↥(Submodule.span K (Set.range A.col)) :=
+    FiniteDimensional.span_of_finite K (Set.finite_range A.col)
+  have h_exists_of_col (c : Fin r → α → K) (row : Fin r → α) (col : Fin r → ι)
+      (det_ne : (of fun i j => c j (row i)).det ≠ 0) (eq : ∀ j, A.col (col j) = c j) :
+      ∃ (row : Fin r → α) (col : Fin r → ι), (A.submatrix row col).det ≠ 0 := by
+    use row, col
+    simpa only [← eq] using! det_ne
+  have h_exists_col (le : r ≤ A.rank) : ∃ (c : Fin r → α → K) (row : Fin r → α) (col : Fin r → ι),
+      (of fun i j => c j (row i)).det ≠ 0 ∧ ∀ j, A.col (col j) = c j := by
+    simpa [Classical.skolem, and_comm] using
+      exists_det_ne_zero_of_le_finrank (le.trans_eq A.rank_eq_finrank_span_cols)
+  have h_exists (le : r ≤ A.rank) :
+      ∃ (row : Fin r → α) (col : Fin r → ι), (A.submatrix row col).det ≠ 0 := by
+    obtain ⟨c, row, col, det_ne, eq⟩ := h_exists_col le
+    exact h_exists_of_col c row col det_ne eq
+  have h_le (row : Fin r → α) (col : Fin r → ι) (det_ne : (A.submatrix row col).det ≠ 0) :
+      r ≤ A.rank := by
+    simpa [rank_of_det_ne_zero det_ne] using rank_submatrix_le A row col
+  show r ≤ A.rank ↔ ∃ (row : Fin r → α) (col : Fin r → ι), (A.submatrix row col).det ≠ 0
+  exact ⟨h_exists, fun ⟨row, col, det_ne⟩ => h_le row col det_ne⟩
+
+open _root_.Matrix in
+/-- One has `N = M A` for some `A` if and only if the columns of `N` lie in the image of `M`.
+(abc-lean: `Matrix.exists_eq_mul_iff_forall_col_mem`) -/
+theorem Matrix.exists_eq_mul_iff_forall_col_mem {R m n r : Type*} [CommSemiring R] [Fintype r]
+    {M : Matrix m r R} {N : Matrix m n R} :
+    (∃ A : Matrix r n R, N = M * A) ↔ ∀ j, N.col j ∈ M.mulVecLin.range := by
+  constructor
+  · rintro ⟨A, rfl⟩ j
+    exact ⟨A.col j, rfl⟩
+  · intro mem
+    choose v hv using mem
+    exact ⟨(of v)ᵀ, ext fun i j => (congrFun (hv j) i).symm⟩
+
+open _root_.Matrix in
+/-- If the column space of `N` lies in that of `M`, then `N = M A` for some `A`. (abc-lean:
+`Matrix.exists_mul_eq_of_range_mulVecLin_le`) -/
+theorem Matrix.exists_mul_eq_of_range_mulVecLin_le {R m n r : Type*} [CommSemiring R] [Fintype n]
+    [Fintype r] {M : Matrix m r R} {N : Matrix m n R} (le : N.mulVecLin.range ≤ M.mulVecLin.range)
+    :
+    ∃ A : Matrix r n R, M * A = N := by
+  classical
+  simpa only [eq_comm] using exists_eq_mul_iff_forall_col_mem.2 fun j =>
+    le ⟨Pi.single j 1, N.mulVec_single_one j⟩
 
 end Paclib
