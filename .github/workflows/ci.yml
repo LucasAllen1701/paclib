@@ -66,6 +66,8 @@ jobs:
           lake env lean scripts/gen/Examples.lean
       - name: The bundle search finds the expected bundles (docs/bundles.md)
         run: python3 scripts/bundles/test.py
+      - name: The patterns census reads the expected shapes (docs/patterns.md)
+        run: python3 scripts/patterns/test.py
       - name: The case studies build, with their links to the originals
         run: |
           lake build CaseStudies
