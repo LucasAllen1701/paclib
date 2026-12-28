@@ -41,7 +41,8 @@ def taken? (type : Expr) (c : Cand) : TermElabM (Option MessageData) := do
 
 /-- The names shown to the user: the best `k`, with a remark on the ones in use. -/
 def report (type : Expr) (k : Nat := 5) : TermElabM MessageData := do
-  let best := ((← suggest type).take k).map (·.1)
+  let here ← getCurrNamespace
+  let best := ((← suggest type (if here.isAnonymous then none else some here)).take k).map (·.1)
   if best.isEmpty then return m!"No name found: the conclusion mentions no constant."
   let mut msg := m!"Suggested names, best first:"
   for c in best do
