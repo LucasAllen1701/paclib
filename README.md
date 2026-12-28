@@ -87,6 +87,9 @@ which passes the bar, the second one narrowly (**PASS**, after a first version t
 `python3 scripts/bundles/run.py` lists the sets of hypotheses that come up most in a library, in its theorems and in the steps of
 their proofs. They are candidates for structures. See [docs/bundles.md](docs/bundles.md).
 
+The antiunifier has read all of paclib and part of Tau Ceti, whose repeated steps gave 24 lemmas. Statements that differ in one constant
+are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
+
 `python3 scripts/patterns/run.py` lists the shapes that come up most in proofs in H-form: how a goal is proved from facts, whatever the
 facts are. See [docs/patterns.md](docs/patterns.md).
 

@@ -4,11 +4,11 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
 Copyright (c) 2026 The Tau Ceti contributors.
 -/
-import Mathlib.Data.ENNReal.Real
+import Mathlib.Basic.ENNReal.Real
 import Mathlib.Tactic
 
 /-!
-# Basic lemmas at the place of `Mathlib.Data.ENNReal.Real`
+# Basic lemmas at the place of `Mathlib.Basic.ENNReal.Real`
 
 ## From Tau Ceti
 

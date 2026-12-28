@@ -66,7 +66,7 @@ def unused (v : TheoremVal) : MetaM (Array Name) :=
       else later := later.push d.type
     return out.reverse
 
-def declJson (env : Environment) (mods : Array Name) (n : Name) (kind : String) (ci : ConstantInfo) : MetaM Json := do
+def declJson (env : Environment) (mods : Array Name) (m n : Name) (kind : String) (ci : ConstantInfo) : MetaM Json := do
   let key ← AU.budgeted (keyOf env ci)
   let line := ((declRangeExt.find? env n).map (·.range.pos.line)).getD 0
   let (uses, extra) ← match ci with
@@ -75,8 +75,8 @@ def declJson (env : Environment) (mods : Array Name) (n : Name) (kind : String) 
   let axs := (← collectAxioms n).filter (![``propext, ``Quot.sound, ``Classical.choice].contains ·)
   let suggested ← if kind == "theorem" then pure (← AU.budgeted (Naming.lemmaName? n ci.type)).join else pure none
   let own := ci.type.getUsedConstants.filter fun c => inModules env mods c && !(env.find? c matches some (.thmInfo _))
-  return Json.mkObj [("name", toJson n), ("kind", toJson kind), ("module", toJson (AU.moduleOf env n)), ("line", toJson line),
-    ("key", toJson (key.getD s!"? {n}")), ("axioms", toJson axs), ("uses", toJson uses), ("unused", toJson extra),
+  return Json.mkObj [("name", toJson n), ("kind", toJson kind), ("module", toJson m), ("line", toJson line),
+    ("key", toJson (key.getD s!"? {n}")), ("form", toJson (AU.stmtKey ci.type (binders := true))), ("axioms", toJson axs), ("uses", toJson uses), ("unused", toJson extra),
     ("own", toJson own), ("suggested", toJson suggested)]
 
 /-- Run `k` in an environment with the modules `roots`. -/
@@ -86,7 +86,8 @@ def withModules {α : Type} (roots : Array Name) (k : Environment → MetaM α) 
   let (a, _) ← ((k env).run' {} {}).toIO ctx { env }
   return a
 
-/-- Write the declarations of the modules `mods`, one JSON object per line. -/
+/-- Write the declarations of the modules `mods`, one JSON object per line. A theorem that two modules state with the same name is
+written once for each: Lean imports both without an error when the statements agree. -/
 def runDecls (mods : Array Name) (out : System.FilePath) : IO Unit := withModules mods fun env => do
   let h ← IO.FS.Handle.mk out .write
   for m in mods do
@@ -94,7 +95,7 @@ def runDecls (mods : Array Name) (out : System.FilePath) : IO Unit := withModule
     for n in env.header.moduleData[i.toNat]!.constNames do
       let some ci := env.find? n | continue
       let some kind := kindOf env n ci | continue
-      h.putStrLn (← declJson env mods n kind ci).compress
+      h.putStrLn (← declJson env mods m n kind ci).compress
 
 inductive Outcome
   /-- the proof, printed, and the theorem that it applies -/

@@ -50,7 +50,10 @@ def main():
         mods += [l.strip() for l in open(a.modules) if l.strip() and not l.startswith("#")]
     for g in a.globs:
         mods += modules_under(project, g)
-    env = dict(os.environ, PACLIB_SOURCE_ROOT=os.path.abspath(a.source_root or project))
+    # the environment that `lake env` sets, read once: a `lake` next to each file takes a second and 1 GB
+    r = subprocess.run(["lake", "env", "env", "-0"], cwd=project, capture_output=True, text=True, check=True)
+    env = dict(kv.split("=", 1) for kv in r.stdout.split("\0") if "=" in kv)
+    env["PACLIB_SOURCE_ROOT"] = os.path.abspath(a.source_root or project)
     status_path = os.path.join(out, "_status.json")
     status = json.load(open(status_path)) if os.path.exists(status_path) else {}
 
@@ -60,7 +63,7 @@ def main():
             return m, status.get(m, {"ok": True, "secs": None, "cached": True})
         t = time.time()
         try:
-            r = subprocess.run(["lake", "env", exe, "same", "--all", "--out", dst] + a.opt + [m],
+            r = subprocess.run([exe, "same", "--all", "--out", dst] + a.opt + [m],
                                cwd=project, env=env, capture_output=True, text=True,
                                timeout=a.timeout)
             ok = r.returncode == 0 and os.path.exists(dst)

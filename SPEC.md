@@ -99,7 +99,7 @@ original Lean file
 |---|---|---|
 | **H-formalizer** | `python3 scripts/hform/run.py PATH...` for files and folders (§6.5); the tool itself is `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
-| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
+| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several; `scripts/au/sources` for another project | Works within a file and across files (§7). Run on all of paclib and on 444 files of Tau Ceti ([runs](docs/antiunifier-runs.md)) |
 | **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 32% of theorems, among the first five for 46% ([naming](docs/naming.md)). The antiunifier uses it |
 | **Step namer** | `lake exe paclib steps` (`Paclib/Tactic/StepNames.lean`); `scripts/hform/run.py` runs it last | Works: names `have` steps with the naming tool, as `h_…` (§6.3) |
 | **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
@@ -274,12 +274,13 @@ In practice:
 
 **There are no quality filters.** A lemma is not dropped for being easy, short, or a restatement of something simple (§2).
 
-**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right.
+**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5).
 
 **What counts as the same**
 
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
+- Whether a variable is explicit, `(x : α)`, or implicit, `{x : α}`, does not count (since 2026-12-28; before that, equal statements in different files did not match for it).
 - Matching works within one file and across the files of a run (A4). A lemma shared across files goes where §9.1 says.
 - Each new lemma gets the naming tool's first suggestion that is not taken (A4). A person or Claude then checks it by the rule of §9.1. If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
 
@@ -530,7 +531,7 @@ The process has two steps (project owner, 2026-12-27):
 | It stops the pull request if | It lists for a person to judge |
 |---|---|
 | `exact?` proves a new lemma from Mathlib | new definitions, with the names chosen for them, and definitions or statements that changed or are gone |
-| a new lemma states the same as another lemma of paclib, up to renaming variables and reordering hypotheses | new lemmas that are a case of another lemma of paclib, and older ones that are a case of a new one |
+| a new lemma states the same as another lemma of paclib, up to renaming variables and reordering hypotheses, or two files have a lemma with the same name | new lemmas that are a case of another lemma of paclib, and older ones that are a case of a new one |
 | anything in the library uses `sorry`, or an axiom that is not one of Lean's three | new lemmas with a hypothesis or variable that the proof does not use |
 | a new file is in a folder that `lakefile.toml` does not list, so nothing would build it | new lemmas whose proof rests on a single theorem of Mathlib, because they may be a case of it (§9.1) |
 | | new lemmas on which `exact?` ran out of time |
@@ -542,7 +543,7 @@ The process has two steps (project owner, 2026-12-27):
 
 **Proposed, not settled (open)**
 
-- **The antiunifier runs on the source repositories too**, not only on paclib. Most repetition is inside their proofs, and a finished lemma does not show it.
+- **The antiunifier runs on the source repositories too**, not only on paclib, because a finished lemma does not show what repeats inside the proofs. The first run, on Tau Ceti, is in [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
 - **What step 2 finds goes through the same sorting and check** as new mathematics.
 - **When an older lemma becomes a case of a new one**, it keeps its statement and gets a short proof from the new one.
 - **Small pull requests.** Step 2 opens at most one a day.

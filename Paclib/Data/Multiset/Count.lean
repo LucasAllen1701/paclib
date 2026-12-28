@@ -78,4 +78,40 @@ theorem Multiset.eq_of_countP_le_eq_countP_le {α : Type*} [LinearOrder α] {s t
   ext a
   exact h_count_congr a (h_countP_le a)
 
+open _root_.Multiset in
+/-- If each element of `t` is related to at most one element of `s`, then counting, for each element of `s`, the elements of `t`
+related to it counts every element of `t` once, except those that are related to none.
+(Tau Ceti: `Multiset.sum_countP_add_countP_eq_card`) -/
+theorem Multiset.sum_countP_add_countP_eq_card {α β : Type*} {r : α → β → Prop} [DecidableEq α] [∀ a, DecidablePred (r a)] {s : Multiset α} {t : Multiset β}
+    (h : ∀ b ∈ t, ∀ a ∈ s, ∀ a' ∈ s, r a b → r a' b → a = a') :
+    ∑ a ∈ s.toFinset, t.countP (r a) + t.countP (fun b => ∀ a ∈ s, ¬r a b) = card t := by
+  have h_of_mem {b : β} {a : α} (hb : ∀ a ∈ s, ∀ a' ∈ s, r a b → r a' b → a = a') (ha : a ∈ s) (hab : r a b) :
+      (∑ a ∈ s.toFinset, if r a b then 1 else 0) + (if ∀ a ∈ s, ¬r a b then 1 else 0) = 1 := by
+    rw [Finset.sum_eq_single_of_mem a (mem_toFinset.2 ha) fun a' ha' hne => ite_eq_right fun hr => hne (hb a' (mem_toFinset.1 ha') a ha hr hab),
+      ite_eq_left hab, ite_eq_right fun h => h a ha hab]
+  have h_of_forall_not {b : β} (hb : ∀ a ∈ s, ¬r a b) :
+      (∑ a ∈ s.toFinset, if r a b then 1 else 0) + (if ∀ a ∈ s, ¬r a b then 1 else 0) = 1 := by
+    rw [Finset.sum_eq_zero fun a ha => ite_eq_right (hb a (mem_toFinset.1 ha)), ite_eq_left hb]
+  have h_of_exists {b : β} (hb : ∀ a ∈ s, ∀ a' ∈ s, r a b → r a' b → a = a') (hr : ∃ a ∈ s, r a b) :
+      (∑ a ∈ s.toFinset, if r a b then 1 else 0) + (if ∀ a ∈ s, ¬r a b then 1 else 0) = 1 := by
+    obtain ⟨a, ha, hab⟩ := hr
+    exact h_of_mem hb ha hab
+  have h_forall_not {b : β} (hr : ¬∃ a ∈ s, r a b) : ∀ a ∈ s, ¬r a b := fun a ha hab => hr ⟨a, ha, hab⟩
+  have h_sum_add_ite {b : β} (hb : ∀ a ∈ s, ∀ a' ∈ s, r a b → r a' b → a = a') :
+      (∑ a ∈ s.toFinset, if r a b then 1 else 0) + (if ∀ a ∈ s, ¬r a b then 1 else 0) = 1 :=
+    (em (∃ a ∈ s, r a b)).elim (h_of_exists hb) fun hr => h_of_forall_not (h_forall_not hr)
+  have h_zero : ∑ a ∈ s.toFinset, (0 : Multiset β).countP (r a) + (0 : Multiset β).countP (fun b => ∀ a ∈ s, ¬r a b) = card (0 : Multiset β) := by
+    simp
+  have h_cons (b : β) (t : Multiset β)
+      (ih : (∀ b ∈ t, ∀ a ∈ s, ∀ a' ∈ s, r a b → r a' b → a = a') →
+        ∑ a ∈ s.toFinset, t.countP (r a) + t.countP (fun b => ∀ a ∈ s, ¬r a b) = card t)
+      (h : ∀ b' ∈ b ::ₘ t, ∀ a ∈ s, ∀ a' ∈ s, r a b' → r a' b' → a = a') :
+      ∑ a ∈ s.toFinset, (b ::ₘ t).countP (r a) + (b ::ₘ t).countP (fun b => ∀ a ∈ s, ¬r a b) = card (b ::ₘ t) := by
+    simp only [countP_cons, Finset.sum_add_distrib, card_cons]
+    rw [add_add_add_comm, ih fun b' hb' => h b' (mem_cons_of_mem hb'), h_sum_add_ite (h b (mem_cons_self b t))]
+  show ∑ a ∈ s.toFinset, t.countP (r a) + t.countP (fun b => ∀ a ∈ s, ¬r a b) = card t
+  induction t using Multiset.induction_on with
+  | empty => exact h_zero
+  | cons b t ih => exact h_cons b t ih h
+
 end Paclib

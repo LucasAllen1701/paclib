@@ -302,4 +302,11 @@ theorem Finpartition.prod_parts_bind {α M : Type*} [Lattice α] [OrderBot α] [
   refine prod_biUnion fun A _ B _ hAB => disjoint_left.2 fun b hbA hbB => ?_
   exact (Q A.1 A.2).ne_bot hbA (disjoint_self.1 ((P.disjoint A.2 B.2 (Subtype.val_injective.ne hAB)).mono ((Q A.1 A.2).le hbA) ((Q B.1 B.2).le hbB)))
 
+/-- (Tau Ceti: `Finpartition.mem_part_of_part_eq_part`) -/
+theorem Finpartition.mem_part_of_part_eq_part {α : Type*} [DecidableEq α] {s : Finset α} {P : Finpartition s} {a b : α} (ha : a ∈ s) (h : P.part a = P.part b) :
+    b ∈ P.part a := by
+  have h_mem : b ∈ s := P.part_nonempty.1 (h ▸ P.part_nonempty.2 ha)
+  show b ∈ P.part a
+  exact h ▸ P.mem_part h_mem
+
 end Paclib
