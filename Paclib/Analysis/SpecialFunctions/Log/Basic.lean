@@ -5,6 +5,9 @@ Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a
 
 Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
 Copyright (c) 2026 Samuel Schlesinger.
+
+Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
+Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -19,6 +22,11 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Analy
 
 The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
 `docs/cslib-formal-conjectures.md` says how they were chosen.
+
+## From abc-lean
+
+The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -41,5 +49,22 @@ theorem Nat.mul_log_sub_le_log_factorial (n : ℕ) : n * Real.log n - n ≤ Real
     rw [Real.log_div h_pow_pos.ne' (by positivity), Real.log_pow]
   show n * Real.log n - n ≤ Real.log n.factorial
   linarith
+
+open _root_.Real in
+/-- A power `c ^ m` of a number `c ≥ 0` is at most `exp (m c)`, as `c ≤ exp c`. (abc-lean:
+`Real.pow_le_exp_mul`) -/
+theorem Real.pow_le_exp_natCast_mul {c : ℝ} (hc : 0 ≤ c) (m : ℕ) :
+    c ^ m ≤ exp (m * c) :=
+  (pow_le_pow_left₀ hc (by linarith [add_one_le_exp c]) m).trans_eq (exp_nat_mul ..).symm
+
+open _root_.Real in
+/-- **Logarithms are negligible.** For `x, c ≥ 0` and `a > 0`, we have `c log x ≤ x / a + a c ^
+2`. (abc-lean: `Real.mul_log_le_div_add`) -/
+theorem Real.mul_log_le_div_add_mul_sq {x c a : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c) (ha : 0 < a) :
+    c * log x ≤ x / a + a * c ^ 2 :=
+  calc c * log x = 2 * c * log √x := by linear_combination -2 * c * log_sqrt hx
+    _ ≤ 2 * c * √x := by grw [log_le_self (sqrt_nonneg x)]
+    _ ≤ a * c ^ 2 + a⁻¹ * √x ^ 2 := two_mul_le_add_mul_sq ha
+    _ = x / a + a * c ^ 2 := by rw [sq_sqrt hx, inv_mul_eq_div, add_comm]
 
 end Paclib

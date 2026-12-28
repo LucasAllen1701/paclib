@@ -2,6 +2,9 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd), which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
+Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -11,6 +14,11 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 
 Lemmas that at least two other files of the library use, whose statements mention only Lean and Mathlib, and which `exact?`
 does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.LinearAlgebra.Matrix.ToLin`.
+
+## From abc-lean
+
+The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -40,5 +48,26 @@ theorem exists_mul_eq_one {κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι
   show ∃ G : Matrix κ ι K, B * G = 1
   obtain ⟨g, hg⟩ := Bᵀ.mulVecLin.exists_leftInverse_of_injective (LinearMap.ker_eq_bot'.2 h)
   exact ⟨_, h_mul_transpose _ (h_toMatrix'_mul_transpose g hg)⟩
+
+open _root_.Matrix _root_.Module in
+/-- Let `f : R → S` be a ring homomorphism. A matrix over `S` that takes vectors with entries in
+the image of `f` to such vectors has its entries there: its columns are the images of the unit
+vectors. (abc-lean: `Matrix.exists_map_eq_of_mulVec_comp`) -/
+theorem Matrix.exists_map_eq_of_mulVec_comp {ι κ : Type*} [Fintype ι] {R S : Type*} [Semiring R]
+    [Semiring S] (f : R →+* S) {A : Matrix κ ι S} (maps : ∀ a, ∃ c, f ∘ c = A *ᵥ f ∘ a) :
+    ∃ B : Matrix κ ι R, B.map f = A := by
+  classical
+  choose column eq using fun j => maps (Pi.single j 1)
+  exact ⟨(of column)ᵀ, ext fun i j => by
+    simpa [mulVec, dotProduct, Pi.single_apply, apply_ite f] using congrFun (eq j) i⟩
+
+open _root_.Matrix in
+/-- A matrix that is injective on vectors can be cancelled on the left. (abc-lean:
+`Matrix.mul_left_cancel_of_mulVec_injective`) -/
+theorem Matrix.mul_left_cancel_of_mulVec_injective {l m n : Type*} [Fintype m] {R : Type*}
+    [Semiring R] {A : Matrix l m R} (injective : Function.Injective A.mulVec) {X Y : Matrix m n R}
+    (mul_eq : A * X = A * Y) :
+    X = Y :=
+  ext_col fun j => injective (funext fun i => congrFun₂ mul_eq i j)
 
 end Paclib
