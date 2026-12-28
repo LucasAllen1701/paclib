@@ -6,7 +6,7 @@ become: tactics, lemmas, or a catalogue. Everything that recurs is listed. The r
 
 **In short.** By Claude's reading, mostly a catalogue. The 56 shapes that are in ten files or more have at most three moves, and all but one
 (`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes are
-lemmas that are missing, and one group could be a tactic: take an existence apart and build another from it.
+lemmas that are missing. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
 
 | | |
 |---|---|
@@ -84,7 +84,7 @@ above it is left out here, but not in the full list.
 |---|---|---|---|---|---|---|
 | 1 | 110 | 61 | 2 | `⟨○, _, _⟩` | `Paclib.ReducibleBy.refl` | Catalogue: a witness with two facts |
 | 2 | 62 | 51 | 2 | `fun … ↦ _ _` | `Paclib.Function.ne_of_not_exists_eq` | Catalogue: use a hypothesis |
-| 3 | 31 | 21 | 3 | `obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Finpartition.bind_le` | **Tactic?** Carry a witness over |
+| 3 | 31 | 21 | 3 | `obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Finpartition.bind_le` | Catalogue: carry a witness over (§2) |
 | 4 | 30 | 23 | 3 | `⟨fun … ↦ _, fun … ↦ _⟩` | `Paclib.Pairwise.disjoint_iff_ne` | Catalogue: both directions |
 | 5 | 20 | 15 | 3 | `fun … ↦ ⟨○, _, _⟩` | `Paclib.reducibleBy_eq_true_iff` | Catalogue: as 1 |
 | 6 | 38 | 26 | 2 | `⟨_, fun … ↦ _⟩` | `Paclib.ReducibleBy.refl` | Catalogue |
@@ -92,14 +92,14 @@ above it is left out here, but not in the full list.
 | 8 | 37 | 27 | 2 | `Iff.mpr _ ⟨_, _⟩` | `Paclib.Finset.notMem_union_of_notMem_of_notMem` | Catalogue: the same, then prove both parts |
 | 9 | 18 | 12 | 3 | `⟨○, _, _, _⟩` | `Paclib.StrictMono.exists_strictMono_nat_extension` | Catalogue: as 1 |
 | 10 | 17 | 11 | 3 | `⟨○, _, fun … ↦ _⟩` | `Paclib.ReducibleBy.refl` | Catalogue: as 1 |
-| 11 | 11 | 9 | 4 | `obtain ⟨_, _⟩ := _; obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Relation.Square.comp_left` | **Tactic?** As 3, with two witnesses |
+| 11 | 11 | 9 | 4 | `obtain ⟨_, _⟩ := _; obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Relation.Square.comp_left` | Catalogue: as 3, with two witnesses |
 | 12 | 30 | 15 | 2 | `funext (fun … ↦ _)` | `Paclib.Fin.append_comp_swap_castAdd` | Catalogue: equal at every point |
 | 13 | 14 | 11 | 3 | `⟨○, _, rfl⟩` | `Paclib.StraightLine.straightLine_one` | Catalogue: the witness is defined to fit |
 | 14 | 9 | 7 | 4 | `⟨fun … ↦ ⟨_, _⟩, fun … ↦ _⟩` | `Paclib.martingale_iff` | Catalogue: both directions |
 | 15 | 13 | 10 | 3 | `⟨○, ○, _, _⟩` | `Paclib.StrictMono.exists_strictMono_nat_extension` | Catalogue: as 1, two witnesses |
 | 16 | 24 | 20 | 2 | `fun … ↦ Iff.mpr _ _` | `Paclib.Fin.orderSucc_eq_self_of_not_lt` | Catalogue |
-| 17 | 12 | 8 | 3 | `fun ⟨_, _⟩ ↦ ⟨○, _, _⟩` | `Paclib.Relation.comp_mono` | **Tactic?** As 3, written as a term |
-| 18 | 8 | 6 | 4 | `⟨○, _, ○, _, _⟩` | `Paclib.Relation.Square.comp_left` | **Tactic?** As 3, one existence inside another |
+| 17 | 12 | 8 | 3 | `fun ⟨_, _⟩ ↦ ⟨○, _, _⟩` | `Paclib.Relation.comp_mono` | Catalogue: as 3, written as a term |
+| 18 | 8 | 6 | 4 | `⟨○, _, ○, _, _⟩` | `Paclib.Relation.Square.comp_left` | Catalogue: as 3, one existence inside another |
 | 19 | 23 | 18 | 2 | `fun … ↦ by rw […]` | `Paclib.Nat.cast_eq_zero_iff_of_subsingleton_addUnits` | Catalogue |
 | 20 | 22 | 19 | 2 | `⟨_, fun ⟨_, _⟩ ↦ _⟩` | `Paclib.Matrix.le_rank_iff_exists_submatrix_det_ne_zero` | Catalogue: both directions |
 
@@ -145,9 +145,18 @@ Only four pairs are in three theorems or more, and no longer run is. How a goal 
 name would save little. Only six shapes have four moves or more and are in five files or more: four of them build an existence, one proves an equivalence in both
 directions, and one is a rewrite followed by `Finset.sum_congr`.
 
-**A tactic, perhaps: carry a witness over.** `obtain ⟨x, h⟩ := _` followed by `exact ⟨○, …⟩` takes an existence apart and builds another. With one fact for the new witness it is in
-46 theorems, and with two in 31 (rows 3, 11, 17 and 18). Mathlib's `Exists.imp` does this when the witness stays the same, and 12 theorems use it. Nobody has checked yet whether
-a tactic would do better, or whether `grind` or `aesop` already does this.
+**Probably not a tactic: carry a witness over.** `obtain ⟨x, h⟩ := _` followed by `exact ⟨○, …⟩` takes an existence apart and builds another. With one fact for the new witness it is in
+46 theorems, and with two in 31 (rows 3, 11, 17 and 18). Mathlib's `Exists.imp` does this when the witness stays the same, and 12 theorems use it.
+
+Lean's automation was tried in place of the 45 such proofs that are written with `obtain` and `exact` and go from one existence to another:
+
+| | Proved, of 45 |
+|---|---|
+| `grind` or `aesop`, with nothing added | 3 |
+| … or with the lemmas that the proof uses, which `simp_all` was given too | 6 |
+
+When only logic is needed, both prove it: they did so in five small examples made for this, such as from `∃ x, p x` and `∀ x, p x → q (f x)` to `∃ y, q y`. In the library, the new witness is mostly an object that has to be thought of,
+or its facts need lemmas. A tactic would have to be told both, so it would save only the word `obtain`.
 
 **Lemmas.** These recur, and `exact?` finds no single theorem of Mathlib for them:
 
