@@ -1,8 +1,9 @@
 # Bundles: hypotheses that go together
 
 SPEC §9.2 calls a set of variables and hypotheses that several statements share a *bundle*, and wants it to become a `structure`.
-This page is about the first step (2026-12-28): a search that lists the bundles that come up most. It writes no structures. The question is
-whether the bundles look like real mathematical objects.
+This page is about the first step (2026-12-28): a search that lists the bundles that come up most. It writes no structures. The question was
+whether the bundles look like real mathematical objects. The project owner's answer is yes, and keep them (2026-12-28), with the remark that the real
+test is whether mathematicians see them that way too. Two structures have been written by hand since (§5).
 
 **In short.** By Claude's reading, half of them do when there are at least three hypotheses: 10 of the top 20 in Mathlib. Pairs are mostly two
 facts that happen to meet, such as `a ∈ s` and `b ∈ s`. paclib itself has almost no bundles yet.
@@ -142,3 +143,77 @@ python3 scripts/bundles/run.py list --min 8 --files 5 /tmp/mathlib.jsonl   # onl
 `list` takes several files at once and counts them together. `read` also takes a part of a library, such as `Mathlib.Topology`. For another project, build
 it and give its folder: `read --package .lake/corpora/tauceti … TauCeti` (here at the tag `v4.36.0`, commit `d91980b`). `--classes` lists class assumptions that go together, such as
 `[Field α] [LinearOrder α] [IsStrictOrderedRing α]`. `python3 scripts/bundles/test.py` checks the search on small examples, and CI runs it.
+
+## 5. Two structures, written by hand
+
+The first and the third bundle of Tau Ceti are now structures, in `scripts/bundles/tauceti/`. The theorems that have the bundle are stated again with the
+structure. The files import Tau Ceti, so they are not part of paclib's library or of CI. They were checked by hand against commit `d91980b`:
+
+```sh
+cd .lake/corpora/tauceti
+lake build TauCeti.Data.Matrix.Sinkhorn.Rate TauCeti.Computability.SacksSplitting.Degree
+lake env lean ../../../scripts/bundles/tauceti/SinkhornScaling.lean
+lake env lean ../../../scripts/bundles/tauceti/Enumeration.lean
+```
+
+### The Sinkhorn scaling
+
+```lean
+structure IsSinkhornScaling (P K : Matrix ι κ ℝ) (u : ι → ℝ) (v : κ → ℝ) (a : ι → ℝ) (b : κ → ℝ) : Prop where
+  scaling : IsDiagonalScaling P K u v      -- P i j = u i * K i j * v j
+  marginals : HasMarginals P a b           -- row sums a, column sums b
+  kernel_pos : ∀ i j, 0 < K i j
+  left_pos : ∀ i, 0 < u i
+  right_pos : ∀ j, 0 < v j
+```
+
+One theorem before and after:
+
+```lean
+theorem tendsto_sinkhornPlan_iterate {K : Matrix ι κ ℝ} (hK : ∀ i j, 0 < K i j)
+    {a : ι → ℝ} (ha : ∀ i, 0 < a i) {b : κ → ℝ} {P : Matrix ι κ ℝ}
+    {u : ι → ℝ} {v : κ → ℝ} (hP : IsDiagonalScaling P K u v) (hPm : HasMarginals P a b)
+    (hv : ∀ j, 0 < v j) {u₀ : ι → ℝ} (hu₀ : ∀ i, 0 < u₀ i) :
+    Tendsto (fun n ↦ K.sinkhornPlan a b ((K.sinkhornStep a b)^[n] u₀)) atTop (𝓝 P)
+
+theorem tendsto_sinkhornPlan_iterate (h : IsSinkhornScaling P K u v a b) (hu₀ : ∀ i, 0 < u₀ i) :
+    Tendsto (fun n ↦ K.sinkhornPlan a b ((K.sinkhornStep a b)^[n] u₀)) atTop (𝓝 P)
+```
+
+| 17 theorems | Before | After |
+|---|---|---|
+| Hypotheses in the statements | 105 | 34 |
+| Proofs that show again that `u` is positive | 10 | 0 |
+| Characters in the 12 proofs that were redone | 7,265 | 4,272, and 1,415 for the shared facts |
+
+The other five theorems are proved from the originals. For the 12, the originals follow from the new versions with their statements unchanged, and the file shows it.
+
+- **The search did not find the best form.** It found `a` positive, because that is what Tau Ceti assumes. With `u` positive instead, rows and columns
+  play the same part, so every fact about rows gives the one about columns. It also includes the hypotheses of
+  row 4 of the table, and the positivity of `a` follows.
+- **The structure has theorems of its own.** With positive marginals of equal mass there is a Sinkhorn scaling (the Sinkhorn–Knopp theorem), and there is only one
+  matrix `P`. One step of the iteration gives another Sinkhorn scaling. All three are short to state now.
+- **What it costs.** A few lemmas need only part of the structure. For example, `relEntropyDual_eq_relEntropy` holds without `K` being positive, so it was left as it is.
+
+### The enumeration in finite stages
+
+```lean
+structure IsEnumeration (B : ℕ → Finset ℕ) : Prop where
+  monotone : Monotone B
+  computable : Computable fun s => Finset.equivBitIndices.symm (B s)
+
+structure IsNoncomputableEnumeration (B : ℕ → Finset ℕ) : Prop extends IsEnumeration B where
+  not_computable : ¬ComputablePred (· ∈ stageLimit B)
+```
+
+- **It is the object that the subject is about.** The sets that have an enumeration are exactly the computably enumerable sets, and the sets that have a noncomputable one
+  are exactly those that are not computable. Both are proved in the file.
+- **The gain is smaller.** The nine public theorems go from 32 hypotheses to 14. Their proofs stay the same, because they only passed the hypotheses on. The other four of
+  the 13 are private to Tau Ceti's files and were not restated.
+- **Four theorems nearby do not fit.** The construction of a simple set (`TauCeti.simple_coneAvoidingSet` and three more) asks for stages that are primitive recursive, which is
+  more than computable.
+
+### What this shows
+
+A structure pays off when the proofs keep working out the same facts from the hypotheses, as with the scaling. When they only pass the hypotheses on, it saves
+reading and little else. And choosing the fields was a mathematical decision both times, so a tool that writes structures should propose them and leave the choice to a person.

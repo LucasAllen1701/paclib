@@ -379,7 +379,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 ### 8.3 Next
 
 1. **Patterns census.** Collect the proofs that come after `show`, and see which shapes recur.
-2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2). The search for them exists since 2026-12-28 ([bundles](docs/bundles.md)). Whether to write structures for what it finds, and for which, is the owner's decision **(open)**.
+2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2). The search for them exists since 2026-12-28 ([bundles](docs/bundles.md)). The project owner judged that the bundles are real objects and wants to keep them (2026-12-28). Two structures for Tau Ceti have been written by hand since ([bundles](docs/bundles.md) §5). Which come next, and whether a tool should propose them, is **(open)**.
 3. **The library.** Collect, name and publish (§9).
 
 The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
