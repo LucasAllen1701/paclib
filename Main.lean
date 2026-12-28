@@ -772,6 +772,27 @@ unsafe def bundlesMain (args : List String) : IO UInt32 := do
   Bundles.runBundles roots prefixes outF steps skip jobs
   return 0
 
+/-- Bundles as families of any size, for `scripts/bundles/run.py` (`Paclib.Families`). -/
+unsafe def familiesMain (args : List String) : IO UInt32 := do
+  let mut inp : Option System.FilePath := none
+  let mut out : Option System.FilePath := none
+  let mut roots : Array Name := #[]
+  let mut jobs := 4
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--in" :: f :: tl => inp := some f; rest := tl
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--jobs" :: k :: tl => jobs := k.toNat?.getD jobs; rest := tl
+    | "--root" :: m :: tl | m :: tl => roots := roots.push (modName m); rest := tl
+    | [] => break
+  let (some inF, some outF) := (inp, out)
+    | IO.eprintln "usage: lake exe paclib families --in FILE --out FILE [--jobs J] [--root MODULE...]"; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Families.runFamilies roots inF outF jobs
+  return 0
+
 /-- A5: theorem statements read from a build (`Paclib.AU.runStmts`). -/
 unsafe def stmtsMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -846,6 +867,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "gen" :: rest => genMain rest
   | "common" :: rest => commonMain rest
   | "bundles" :: rest => bundlesMain rest
+  | "families" :: rest => familiesMain rest
   | "stmts" :: rest => stmtsMain rest
   | "decls" :: rest => declsMain rest
   | "review" :: rest => reviewMain rest

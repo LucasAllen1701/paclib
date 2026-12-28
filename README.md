@@ -85,7 +85,8 @@ which passes the bar, the second one narrowly (**PASS**, after a first version t
 [docs/generalize.md](docs/generalize.md).
 
 `python3 scripts/bundles/run.py` lists the sets of hypotheses that come up most in a library, in its theorems and in the steps of
-their proofs. They are candidates for structures. See [docs/bundles.md](docs/bundles.md).
+their proofs. They are candidates for structures. `run.py families` reads those for two, three or four objects as families of any size,
+such as three rings with homomorphisms between them, and Lean checks that the original is a case. See [docs/bundles.md](docs/bundles.md).
 
 `python3 scripts/review/run.py` checks what a branch adds to the library: no new lemma that `exact?` proves from Mathlib or that
 paclib already has, no `sorry`, and no extra axioms. It also lists the few things that a person should look at, for the top of the

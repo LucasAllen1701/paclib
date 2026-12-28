@@ -2,6 +2,7 @@
 """List the sets of hypotheses that come up most in theorems and in the steps of their proofs (SPEC §9.2, "Bundles").
 
 usage: run.py read --out FILE [--steps] [--twins FILE] [--package DIR] [--jobs J] MODULE_PREFIX...
+       run.py families [--min N] [--files N] [--size K] [--package DIR] [--jobs J] [--out FILE.md] FILE
        run.py list [--min N] [--top N] [--classes] [--theorems] [--files N] [--out FILE.md] FILE...
 
 `read` takes the hypotheses out of a build. Build the modules first; `lake build Lemmas paclib` for paclib. `--package` is the
@@ -12,10 +13,13 @@ forms that `to_additive` made are left out.
 have it. The list is sorted by the number of hypotheses that the theorems would lose if a structure stood for the bundle. Nothing is
 written into any Lean file.
 
+`families` takes the bundles of `list` and asks for each whether some of its variables play the same role, so that it is a family of any
+size (`Paclib/Tactic/Families.lean`). It needs the build that `read` took FILE from, and Lean checks every answer.
+
   python3 scripts/bundles/run.py read --steps --out /tmp/paclib.jsonl Paclib
   python3 scripts/bundles/run.py list /tmp/paclib.jsonl
 """
-import argparse, collections, pathlib, re, subprocess, sys
+import argparse, collections, json, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -208,6 +212,63 @@ def report(a):
         print("\n".join(lines))
 
 
+def positions(miner, b):
+    """Where the hypotheses of a bundle are in the list of the theorem it is printed from."""
+    left, out = list(enumerate(miner.src[b["row"]]["items"])), []
+    for l, alts in b["items"]:
+        k = next(k for k, (_, it) in enumerate(left) if it[0] == l and set(alternatives(it)) == set(alts))
+        out.append(left.pop(k)[0])
+    return sorted(out)
+
+
+def lean_families(miner, bundles, package, jobs, extra=()):
+    """What `paclib families` says of each bundle. A bundle that occurs only in steps of proofs has no statement to read it from."""
+    todo = [{"id": i, "decl": miner.src[b["row"]]["decl"], "items": positions(miner, b)}
+            for i, b in enumerate(bundles) if not miner.src[b["row"]]["step"]]
+    roots = sorted({miner.src[bundles[t["id"]]["row"]]["module"] for t in todo})
+    roots = [m for m in roots if m.split(".")[0] != "Mathlib"]
+
+    def sh(cmd):
+        return subprocess.run(["lake", "env", *cmd], cwd=package, check=True, capture_output=True, text=True).stdout.strip()
+
+    with tempfile.TemporaryDirectory() as d:
+        inp, out = pathlib.Path(d, "in.jsonl"), pathlib.Path(d, "out.jsonl")
+        inp.write_text("".join(json.dumps(t) + "\n" for t in todo))
+        # the project need not depend on paclib
+        path = ":".join([sh(["printenv", "LEAN_PATH"]), str(ROOT / ".lake/build/lib/lean"), *extra])
+        cmd = [str(ROOT / ".lake/build/bin/paclib"), "families", "--in", str(inp), "--out", str(out), "--jobs", str(jobs)]
+        subprocess.run(cmd + [x for m in roots for x in ("--root", m)], cwd=package, check=True, env={**os.environ, "LEAN_PATH": path})
+        return {r["id"]: r for r in map(json.loads, out.read_text().splitlines())}
+
+
+def families(a):
+    labels, rows, _, _ = load_all(a.files_in)
+    m = mine.Miner(labels, rows, min_support=a.min)
+    found = [b for b in mine.mine(m, a.jobs) if len(b["files"]) >= a.files and b["size"] >= a.size]
+    found.sort(key=lambda b: (-saved(b), -len(b["decls"]), b["key"]))
+    got = lean_families(m, found, pathlib.Path(a.package).resolve(), a.jobs)
+    # bundles that give the same family stand together, the most used first
+    groups = collections.defaultdict(list)
+    for i, r in sorted(got.items()):
+        if "key" in r:
+            groups[r["key"]].append((found[i], r))
+    order = sorted(groups.values(), key=lambda g: -len({d for b, _ in g for d in b["decls"]}))
+    kinds = collections.Counter(r["cond"] for r in got.values() if "key" in r)
+    lines = [f"{len(found):,} bundles, {len(found) - len(got):,} of them only in steps and not read. {sum(kinds.values()):,} are families: "
+             + ", ".join(f"{n} {k}" for k, n in kinds.most_common()) + f". They give {len(order):,} different families. "
+             + f"{sum('error' in r for r in got.values())} failed.", "",
+             "| | Theorems | Files | Members | Pairs | Family | Follows | For example |", "|---|---|---|---|---|---|---|---|"]
+    for i, g in enumerate(order, 1):
+        r = g[0][1]
+        decls, files = {d for b, _ in g for d in b["decls"]}, {f for b, _ in g for f in b["files"]}
+        code = lambda xs: "<br>".join(f"`{x}`" for x in xs)
+        lines.append(f"| {i} | {len(decls)} | {len(files)} | {', '.join(map(str, sorted({r['size'] for _, r in g})))} | {r['cond']} | "
+                     f"`{' '.join(r['binders'])}`<br>{code(r['laws'])} | {code(r['implied'])} | "
+                     f"{', '.join('`' + m.src[b['row']]['decl'] + '`' for b, _ in g[:3])} |".replace("\n", " "))
+    text = "\n".join(lines) + "\n"
+    pathlib.Path(a.out).write_text(text) if a.out else print(text)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -227,8 +288,16 @@ def main():
     l.add_argument("--jobs", type=int, default=4)
     l.add_argument("--out")
     l.add_argument("files_in", nargs="+")
+    f = sub.add_parser("families")
+    f.add_argument("--min", type=int, default=3, help="the least number of declarations (3)")
+    f.add_argument("--files", type=int, default=1, help="the least number of files (1)")
+    f.add_argument("--size", type=int, default=2, help="the least number of hypotheses (2)")
+    f.add_argument("--package", default=str(ROOT))
+    f.add_argument("--jobs", type=int, default=4)
+    f.add_argument("--out")
+    f.add_argument("files_in", nargs=1)
     a = p.parse_args()
-    read(a) if a.cmd == "read" else report(a)
+    {"read": read, "list": report, "families": families}[a.cmd](a)
 
 
 if __name__ == "__main__":
