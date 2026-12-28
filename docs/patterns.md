@@ -160,13 +160,13 @@ or its facts need lemmas. A tactic would have to be told both, so it would save 
 
 **Lemmas.** These recur, and `exact?` finds no single theorem of Mathlib for them:
 
-| Lemma | Where it would be used |
+| Lemma | Where it was written out |
 |---|---|
-| If `s` is finite and every `f i` is in `s`, then the range of `f` is finite | 7 theorems, in `Computability/MyhillNerode` and `GroupTheory/GroupAction/Quotient` |
-| If every left quotient of `L` is in one finite set, then `L` is regular | 6 of these 7 |
-| Two functions on `Fin (m + n)` are equal if they agree on both halves | 5 theorems, in `Data/Fin/Tuple/Basic` |
+| `Set.Finite.range_of_forall_mem`: if `s` is finite and every `f i` is in `s`, then the range of `f` is finite | 7 theorems, in `Computability/MyhillNerode` and `GroupTheory/GroupAction/Quotient` |
+| `Language.IsRegular.of_forall_leftQuotient_mem`: if every left quotient of `L` is in one finite set, then `L` is regular | 6 of these 7 |
+| `Fin.funext_castAdd_natAdd`: two functions on `Fin (m + n)` are equal if they agree on both halves | 5 theorems, in `Data/Fin/Tuple/Basic` |
 
-All three have proofs of one line, which were checked in Lean. They are not in the library yet.
+All three have proofs of one line. They are in the library since 2026-12-28, and those 12 proofs use them. The counts on this page are from before that.
 
 **A lemma that paclib has and does not use.** Two proofs write `Nat.cast_pos.2 k.factorial_pos` (in `Real.logb_two_natCast_add_two_pow_le` and
 `Real.exists_add_two_pow_le_mul_two_rpow`), which is `Paclib.Nat.natCast_factorial_pos`.
