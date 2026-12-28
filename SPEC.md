@@ -105,7 +105,7 @@ original Lean file
 | **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
 | **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
-| **Patterns census** | — | Planned |
+| **Patterns census** | `scripts/patterns/run.py` (`Paclib/Tactic/Patterns.lean`) | Works: lists the shapes that come up most in proofs, and writes nothing ([patterns](docs/patterns.md)) |
 | **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
 | **Bundle search** | `scripts/bundles/run.py` (`Paclib/Tactic/Bundles.lean`) | Works: lists the sets of hypotheses that come up most in theorems and steps, and writes nothing ([bundles](docs/bundles.md)) |
 | **Constructions finder** | — | Planned: write the definitions and links, and the structures for bundles (§9.2) |
@@ -378,7 +378,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 ### 8.3 Next
 
-1. **Patterns census.** Collect the proofs that come after `show`, and see which shapes recur.
+1. **Patterns census.** Collect the proofs that come after `show`, and see which shapes recur. The search exists since 2026-12-28 ([patterns](docs/patterns.md)): 977 shapes are in at least three theorems of paclib. By Claude's reading most belong in a catalogue, a few are lemmas, and one group may be a tactic. What patterns become is **(open)**.
 2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2). The search for them exists since 2026-12-28 ([bundles](docs/bundles.md)). The project owner judged that the bundles are real objects and wants to keep them (2026-12-28). Two structures for Tau Ceti have been written by hand since ([bundles](docs/bundles.md) §5). Which come next, and whether a tool should propose them, is **(open)**.
 3. **The library.** Collect, name and publish (§9).
 
