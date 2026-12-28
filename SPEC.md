@@ -274,12 +274,13 @@ In practice:
 
 **There are no quality filters.** A lemma is not dropped for being easy, short, or a restatement of something simple (§2).
 
-**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right.
+**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5).
 
 **What counts as the same**
 
 - The order of the **variables** counts, and the order of the **hypotheses** does not (settled with the project owner, 2026-12-25). Hypotheses are sorted before statements are compared.
 - A hypothesis that is stated twice counts once.
+- Whether a variable is explicit, `(x : α)`, or implicit, `{x : α}`, does not count (since 2026-12-28; before that, equal statements in different files did not match for it).
 - Matching works within one file and across the files of a run (A4). A lemma shared across files goes where §9.1 says.
 - Each new lemma gets the naming tool's first suggestion that is not taken (A4). A person or Claude then checks it by the rule of §9.1. If a suggested name already belongs to a theorem with the same statement, no lemma is made and the members call that theorem.
 
@@ -542,7 +543,7 @@ The process has two steps (project owner, 2026-12-27):
 
 **Proposed, not settled (open)**
 
-- **The antiunifier runs on the source repositories too**, not only on paclib. Most repetition is inside their proofs, and a finished lemma does not show it.
+- **The antiunifier runs on the source repositories too**, not only on paclib, because a finished lemma does not show what repeats inside the proofs. The first run, on Tau Ceti, is in [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
 - **What step 2 finds goes through the same sorting and check** as new mathematics.
 - **When an older lemma becomes a case of a new one**, it keeps its statement and gets a short proof from the new one.
 - **Small pull requests.** Step 2 opens at most one a day.

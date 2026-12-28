@@ -103,4 +103,9 @@ theorem Nat.sort_Ico_le (a b : ℕ) : (Finset.Ico a b).sort = List.range' a (b -
   rw [Nat.Ico_eq_range']
   exact List.mergeSort_eq_self _ List.pairwise_le_range'
 
+/-- (Tau Ceti: a step of `Finset.removeNth_orderEmbOfFin_symm_eq` and of `Set.powersetCard.conj_permOfDisjoint_singleton_erase`) -/
+theorem Finset.orderEmbOfFin_orderIsoOfFin_symm {α : Type*} [LinearOrder α] (s : Finset α) {k : ℕ} (h : s.card = k) (x : s) :
+    s.orderEmbOfFin h ((s.orderIsoOfFin h).symm x) = x :=
+  congrArg Subtype.val ((s.orderIsoOfFin h).apply_symm_apply x)
+
 end Paclib

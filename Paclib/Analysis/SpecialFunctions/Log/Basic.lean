@@ -8,6 +8,9 @@ Copyright (c) 2026 Samuel Schlesinger.
 
 Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
 Copyright 2026 Anthropic, PBC.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -26,6 +29,11 @@ The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 
 ## From abc-lean
 
 The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
 `docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
@@ -66,5 +74,28 @@ theorem Real.mul_log_le_div_add_mul_sq {x c a : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ 
     _ ≤ 2 * c * √x := by grw [log_le_self (sqrt_nonneg x)]
     _ ≤ a * c ^ 2 + a⁻¹ * √x ^ 2 := two_mul_le_add_mul_sq ha
     _ = x / a + a * c ^ 2 := by rw [sq_sqrt hx, inv_mul_eq_div, add_comm]
+
+open _root_.Real in
+/-- (Tau Ceti: a step of `Real.sq_sub_le_mul_sub_mul_log_sub_log` and of `sq_sqrt_sub_sqrt_le_mul_log_sub_mul_log_sub`) -/
+theorem Real.one_sub_div_le_log_sub_log {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : 1 - y / x ≤ log x - log y := by
+  simpa only [inv_div, log_div hx.ne' hy.ne'] using one_sub_inv_le_log_of_pos (div_pos hx hy)
+
+open _root_.Real in
+/-- (Tau Ceti: `Real.mul_sq_log_sub_log_le_sub_mul_log_sub_log`) -/
+theorem Real.mul_sq_log_sub_log_le {x y m : ℝ} (hx : 0 < x) (hy : 0 < y) (hmx : m ≤ x) (hmy : m ≤ y) :
+    m * (log x - log y) ^ 2 ≤ (x - y) * (log x - log y) := by
+  have h_mul_log_sub_log_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : b * (log a - log b) ≤ a - b := by
+    rw [← log_div ha.ne' hb.ne']
+    calc b * log (a / b) ≤ b * (a / b - 1) := mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (div_pos ha hb)) hb.le
+      _ = a - b := by field_simp
+  have h_of_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hm : m ≤ b) (h : b ≤ a) :
+      m * (log a - log b) ^ 2 ≤ (a - b) * (log a - log b) :=
+    calc m * (log a - log b) ^ 2 ≤ b * (log a - log b) ^ 2 := mul_le_mul_of_nonneg_right hm (sq_nonneg _)
+      _ = b * (log a - log b) * (log a - log b) := by ring
+      _ ≤ (a - b) * (log a - log b) := mul_le_mul_of_nonneg_right (h_mul_log_sub_log_le ha hb) (sub_nonneg.2 (log_le_log hb h))
+  have h_of_ge (h : x ≤ y) : m * (log x - log y) ^ 2 ≤ (x - y) * (log x - log y) := by
+    linarith [h_of_le hy hx hmx h]
+  show m * (log x - log y) ^ 2 ≤ (x - y) * (log x - log y)
+  exact (le_total y x).elim (h_of_le hx hy hmy) h_of_ge
 
 end Paclib
