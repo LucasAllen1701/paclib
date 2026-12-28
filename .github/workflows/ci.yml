@@ -74,6 +74,8 @@ jobs:
           lake env lean scripts/bundles/FamilyExamples.lean
       - name: The patterns census reads the expected shapes (docs/patterns.md)
         run: python3 scripts/patterns/test.py
+      - name: The graph has the expected links and layers (docs/graph.md)
+        run: python3 scripts/graph/test.py
       - name: The case studies build, with their links to the originals
         run: |
           lake build CaseStudies

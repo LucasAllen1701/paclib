@@ -94,6 +94,9 @@ are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
 `python3 scripts/patterns/run.py` lists the shapes that come up most in proofs in H-form: how a goal is proved from facts, whatever the
 facts are. See [docs/patterns.md](docs/patterns.md).
 
+`python3 scripts/graph/run.py --out FILE.html` draws which result of paclib uses which, with the basic definitions and lemmas in the bottom layer. See
+[docs/graph.md](docs/graph.md).
+
 `python3 scripts/review/run.py` checks what a branch adds to the library: no new lemma that `exact?` proves from Mathlib or that
 paclib already has, no `sorry`, and no extra axioms. It also lists the few things that a person should look at, for the top of the
 pull request. CI runs it on every pull request (SPEC §9.6).

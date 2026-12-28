@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layers of paclib</title>
+<meta name="claude:search" content="The dependency graph of paclib, a Lean 4 library of small lemmas, drawn in layers: basic definitions and lemmas at the bottom, and each result one layer above the highest one it uses. Zoom, search, and pick a result to see its Lean statement, what it rests on and what rests on it. A second view lists every result by layer. Similar to a Lean blueprint graph.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#101715);--ink:light-dark(#14201c,#e6efeb);--soft:light-dark(#52625c,#9db0a8);--line:light-dark(#c9d6d0,#2c3a35);
+  --band:light-dark(#0f7d66,#37c2a2);--edge:light-dark(#7d918a,#6d837b);--node:light-dark(#1d3a32,#cfe3db);
+  --below:light-dark(#c2410c,#ff9460);--above:light-dark(#2f55d4,#8fabff);--field:light-dark(#f2f6f4,#1a2421)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,30%);background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:24px;line-height:1.1}
+h2{margin:0 0 4px;font:600 18px/1.3 "Source Code Pro",ui-monospace,monospace;overflow-wrap:anywhere}
+h3{margin:18px 0 4px;font-size:16px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer}
+button:hover{background:var(--field)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--above);outline-offset:1px}
+[hidden]{display:none!important}
+.views{display:flex}.views button:first-child{border-radius:6px 0 0 6px}.views button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.find{position:relative;flex:1 1 220px;max-width:420px}
+.find input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+#hits{position:absolute;z-index:3;top:48px;left:0;right:0;max-height:50vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0003}
+#hits p{margin:0;padding:10px 12px;color:var(--soft)}
+main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
+#stage{position:relative;overflow:hidden}
+#graph{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#graph.drag{cursor:grabbing}
+.band{fill:var(--band)}
+.edge{fill:none;stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.55}
+.said{stroke-dasharray:4 3}
+.node{fill:var(--node);stroke:var(--bg);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.picked .edge{opacity:.1}.picked .node{opacity:.22}
+.picked .edge.below{stroke:var(--below);opacity:.6}.picked .edge.above{stroke:var(--above);opacity:.6}.picked .edge.near{stroke-width:2.5;opacity:1}
+.picked .node.below{fill:var(--below);opacity:1}.picked .node.above{fill:var(--above);opacity:1}
+.picked .node.self{opacity:1;stroke:var(--ink);stroke-width:3}
+#names text{font:13px "Source Code Pro",ui-monospace,monospace;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
+#gutter rect{fill:var(--bg);opacity:.86}
+#gutter text{font:600 14px "Source Sans 3",system-ui,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
+#foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:8px 16px;border-top:1px solid var(--line)}
+.tools{display:flex;gap:6px;margin-left:auto}.tools button{min-width:44px}
+#key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}
+#key svg{width:22px;height:12px;margin-right:6px;vertical-align:-1px}
+#tip{position:absolute;z-index:2;max-width:min(420px,80%);padding:8px 10px;background:var(--ink);color:var(--bg);border-radius:6px;font:13px/1.4 "Source Code Pro",ui-monospace,monospace;pointer-events:none;overflow-wrap:anywhere}
+#list{height:100%;overflow:auto;padding:0 16px 40px}
+#list summary{padding:12px 0;font-size:18px;font-weight:600;cursor:pointer;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line)}
+#list h3{font-size:15px;color:var(--soft)}
+.names{margin:0;padding:0;list-style:none}
+#list .names{columns:280px}
+.names button,#hits button{display:block;width:100%;min-height:32px;padding:4px 6px;border:0;border-radius:4px;background:none;text-align:left;font:14px/1.4 "Source Code Pro",ui-monospace,monospace;overflow-wrap:anywhere;break-inside:avoid}
+@media(pointer:coarse){.names button,#hits button{min-height:44px}}
+.names button:hover,#hits button:hover{background:var(--field)}
+.names small,#hits small{color:var(--soft);font:14px "Source Sans 3",system-ui,sans-serif}
+aside{overflow:auto;padding:16px;border-left:1px solid var(--line)}
+aside p{margin:6px 0;max-width:68ch;overflow-wrap:anywhere}
+aside .meta{color:var(--soft)}
+aside code{font:.9em "Source Code Pro",ui-monospace,monospace}
+aside pre{margin:10px 0;padding:10px 12px;background:var(--field);border-radius:6px;font:14px/1.5 "Source Code Pro",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--above)}
+#key svg{flex:none}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) 38%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#key{display:none}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Layers of paclib</h1>
+  <div class="views"><button id="show-graph" aria-pressed="true">Graph</button><button id="show-list" aria-pressed="false">List</button></div>
+  <div class="find"><input id="search" type="search" placeholder="Find a result by name or statement" aria-label="Find a result by name or statement" autocomplete="off"><div id="hits" hidden></div></div>
+</header>
+<main>
+  <div id="stage">
+  <svg id="graph" role="group" aria-label="The graph. The list has the same results as text."><g id="world"><g id="bands"></g><g id="edges"></g><g id="nodes"></g></g><g id="names"></g><g id="gutter"></g></svg>
+  <div id="tip" hidden></div>
+  <div id="list" hidden></div>
+  </div>
+  <div id="foot">
+  <div id="key">
+    <div><svg viewBox="0 0 22 12"><rect class="node" x="6" y="1" width="10" height="10"/></svg>definition</div>
+    <div><svg viewBox="0 0 22 12"><circle class="node" cx="11" cy="6" r="5"/></svg>lemma or theorem</div>
+    <div><svg viewBox="0 0 22 12"><path class="edge said" style="opacity:1" d="M0 6H22"/></svg>used in the statement</div>
+    <div><svg viewBox="0 0 22 12"><path class="edge" style="opacity:1" d="M0 6H22"/></svg>used only in the proof or definition</div>
+  </div>
+  <div class="tools"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Whole graph</button></div>
+  </div>
+</main>
+<aside id="about" aria-live="polite"></aside>
+<script>
+{
+const G = /*DATA*/null;
+const N = G.nodes, $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e };
+const draw = (parent, tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e };
+const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+
+// What a node uses, and what uses it
+N.forEach((n, i) => { n.id = i; n.uses = [...n.statement, ...n.rest]; n.users = [] });
+N.forEach(n => n.uses.forEach(m => N[m].users.push(n.id)));
+const isDef = n => n.kind !== 'theorem', linked = N.filter(n => n.at), alone = N.filter(n => !n.at);
+const subject = n => n.file.split('/')[1].replace(/([a-z])([A-Z])/g, '$1 $2');
+const reach = (id, next) => { const seen = new Set(), todo = [id]; while (todo.length) for (const m of N[todo.pop()][next]) if (!seen.has(m)) { seen.add(m); todo.push(m) } return seen };
+
+// The drawing. The places come from scripts/graph/layers.py
+const R = 5, PAD = 24, width = Math.max(0, ...linked.map(n => n.at[0])), top = G.bands.length ? G.bands.at(-1)[0] : 0;
+const inLayer = G.bands.map((_, l) => N.filter(n => n.layer === l));
+G.bands.forEach(([a, b], l) => draw($('bands'), 'rect', {class: 'band', x: -20000, width: 40000 + width, y: a - PAD, height: b - a + 2 * PAD, opacity: .24 - .18 * l / Math.max(1, G.bands.length - 1)}));
+const edges = [];
+for (const n of linked) for (const m of n.uses) {
+  const [x, y] = N[m].at, [u, v] = n.at, h = (y - v) * .45;
+  edges.push({from: m, to: n.id, e: draw($('edges'), 'path', {class: 'edge' + (n.statement.includes(m) ? ' said' : ''), d: `M${x} ${y}C${x} ${y - h} ${u} ${v + h} ${u} ${v}`})});
+}
+for (const n of linked) {
+  const [x, y] = n.at;
+  n.e = isDef(n) ? draw($('nodes'), 'rect', {class: 'node', x: x - R, y: y - R, width: 2 * R, height: 2 * R}) : draw($('nodes'), 'circle', {class: 'node', cx: x, cy: y, r: R});
+}
+
+// Zoom and move. `view` maps the drawing to the screen
+const svg = $('graph'), view = {k: 1, x: 0, y: 0};
+let picked = null, below = new Set, above = new Set, frame = 0;
+const size = () => [svg.clientWidth, svg.clientHeight];
+const minZoom = () => { const [w, h] = size(); return Math.min((w - 130) / (width + 20), (h - 30) / (2 * PAD - top)) };
+function paint() {
+  frame = 0;
+  const [w, h] = size(), {k, x, y} = view;
+  $('world').setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
+  // names, the most used first, wherever there is room
+  const boxes = [], names = [];
+  const free = b => boxes.every(c => b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]);
+  $('gutter').replaceChildren();
+  draw($('gutter'), 'rect', {x: 0, y: 0, width: 98, height: h});
+  G.bands.forEach(([a, b], l) => {
+    const m = y + k * (a + b) / 2, all = inLayer[l].length;
+    if (m < 0 || m > h) return;
+    const t = draw($('gutter'), 'text', {x: 10, y: m - 2}), s = draw($('gutter'), 'text', {x: 10, y: m + 14, style: 'font-weight:400'});
+    t.textContent = l ? `Layer ${l}` : 'Bottom layer';
+    s.textContent = l ? plural(all, 'result') : plural(inLayer[0].filter(n => n.at).length, 'result');
+    boxes.push([0, m - 18, 100, m + 20]);
+  });
+  const shown = n => picked === null || !N[picked].at || n.id === picked || below.has(n.id) || above.has(n.id);
+  for (const n of linked) if (shown(n)) { const X = x + k * n.at[0], Y = y + k * n.at[1], r = R * k; boxes.push([X - r, Y - r, X + r, Y + r]) }
+  const rank = n => (n.id === picked ? 1e6 : 0) + (picked !== null && (below.has(n.id) || above.has(n.id)) ? 1e3 : 0) + n.users.length * 2 + (isDef(n) ? 3 : 0);
+  for (const n of [...linked].sort((a, b) => rank(b) - rank(a) || a.id - b.id)) {
+    const X = x + k * n.at[0], Y = y + k * n.at[1];
+    if (X < 0 || X > w || Y < 0 || Y > h) continue;
+    if (!shown(n)) continue;
+    const len = n.name.length * 7.9, r = R * k + 2;
+    for (const [bx, by] of [[X - len / 2, Y - r - 16], [X + r, Y - 8], [X - r - len, Y - 8], [X - len / 2, Y + r]]) {
+      const box = [bx, by, bx + len, by + 16];
+      if (bx < 100 || bx + len > w - 2 || !free(box)) continue;
+      boxes.push(box); names.push([n.name, bx, by + 12]);
+      break;
+    }
+    if (names.length > 70) break;
+  }
+  $('names').replaceChildren();
+  for (const [s, a, b] of names) draw($('names'), 'text', {x: a, y: b}).textContent = s;
+}
+const later = () => { frame ||= requestAnimationFrame(paint) };
+function fit() {
+  const [w, h] = size(), k = view.k = Math.min(minZoom(), 4);
+  view.x = 105 + (w - 115 - k * width) / 2; view.y = h / 2 - k * top / 2;
+  later();
+}
+function start() {  // the whole graph, or its left part on a small screen
+  fit();
+  if (view.k < .5) { view.k = Math.min(.8, (size()[1] - 30) / (2 * PAD - top)); view.x = 115; view.y = size()[1] / 2 - view.k * top / 2 }
+}
+function zoom(f, cx = size()[0] / 2, cy = size()[1] / 2) {
+  const k = Math.min(12, Math.max(Math.min(minZoom(), 4) * .8, view.k * f)), g = k / view.k;
+  view.x = cx - g * (cx - view.x); view.y = cy - g * (cy - view.y); view.k = k;
+  later();
+}
+function show(n) {  // bring a node, and all that it rests on or supports, into sight
+  const ns = [n, ...[...below, ...above].map(m => N[m])], [w, h] = size();
+  const xs = ns.map(m => m.at[0]), ys = ns.map(m => m.at[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
+  view.k = Math.max(minZoom(), Math.min(2, (w - 320) / (b - a + 1), (h - 120) / (d - c + 1)));
+  view.x = w / 2 + 40 - view.k * (a + b) / 2; view.y = h / 2 - view.k * (c + d) / 2;
+  later();
+}
+const nearest = (cx, cy, max) => {
+  let best = null, d = max;
+  for (const n of linked) { const e = Math.hypot(view.x + view.k * n.at[0] - cx, view.y + view.k * n.at[1] - cy); if (e < d) { d = e; best = n } }
+  return best;
+};
+const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+const fingers = new Map();
+let moved = 0;
+svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); if (!fingers.size) moved = 0; fingers.set(e.pointerId, at(e)); $('tip').hidden = true });
+svg.addEventListener('pointermove', e => {
+  const p = at(e), q = fingers.get(e.pointerId);
+  if (!q) return hover(e, p);
+  const other = [...fingers].find(([i]) => i !== e.pointerId)?.[1];
+  moved += Math.hypot(p[0] - q[0], p[1] - q[1]);
+  if (other) {
+    zoom(Math.hypot(p[0] - other[0], p[1] - other[1]) / Math.max(1, Math.hypot(q[0] - other[0], q[1] - other[1])), other[0], other[1]);
+  } else if (moved > 4) { view.x += p[0] - q[0]; view.y += p[1] - q[1]; svg.classList.add('drag'); later() }
+  fingers.set(e.pointerId, p);
+});
+const lift = e => {
+  if (!fingers.delete(e.pointerId)) return;
+  svg.classList.remove('drag');
+  if (e.type === 'pointerup' && !fingers.size && moved <= 4) { const n = nearest(...at(e), 20); pick(n ? n.id : null) }
+};
+svg.addEventListener('pointerup', lift); svg.addEventListener('pointercancel', lift);
+svg.addEventListener('pointerleave', () => { $('tip').hidden = true });
+svg.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...at(e)) }, {passive: false});
+function hover(e, [x, y]) {
+  const n = e.pointerType === 'mouse' ? nearest(x, y, 16) : null, tip = $('tip');
+  svg.style.cursor = n ? 'pointer' : '';
+  tip.hidden = !n;
+  if (!n) return;
+  tip.textContent = n.name;
+  tip.style.left = Math.max(4, Math.min(x + 14, size()[0] - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = (y + 20 + tip.offsetHeight > size()[1] ? y - tip.offsetHeight - 12 : y + 18) + 'px';
+}
+$('in').onclick = () => zoom(1.5); $('out').onclick = () => zoom(1 / 1.5); $('fit').onclick = fit;
+
+// The panel on one result
+const KIND = {def: 'Definition', inductive: 'Inductive type'};
+const broken = s => s.split(/(?<=[._])/).flatMap(t => [t, document.createElement('wbr')]);  // where a long name may break
+const item = (id, note = '') => el('li', {}, el('button', {onclick: () => pick(id, true)}, ...broken(N[id].name), note && el('small', {}, note)));
+const names = (ids, note) => el('ul', {className: 'names'}, ...ids.map(id => item(id, note?.(id))));
+function prose(s) {  // a docstring: paragraphs, with `code` and **bold**
+  return s.trim().split(/\n\s*\n/).map(p => el('p', {}, ...p.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map(t => /^`.+`$/s.test(t) ? el('code', {}, t.slice(1, -1)) : /^\*\*.+\*\*$/s.test(t) ? el('b', {}, t.slice(2, -2)) : t)));
+}
+function about() {
+  const box = $('about');
+  box.scrollTop = 0;
+  if (picked === null) {
+    const most = [...N].sort((a, b) => b.users.length - a.users.length || a.id - b.id).filter(n => n.users.length).slice(0, 12);
+    box.replaceChildren(
+      el('p', {}, `Definitions and lemmas that use nothing else of paclib are at the bottom. Everything else is one layer above the highest result it uses, so every line goes up.`),
+      el('p', {}, `The graph has the ${linked.length.toLocaleString('en')} of ${plural(N.length, 'result')} that are linked to another one. The other ${alone.length.toLocaleString('en')} rest on Mathlib alone and nothing in paclib uses them yet. They are in the list.`),
+      el('p', {}, 'Pick a result to see what it rests on and what rests on it.'),
+      el('h3', {}, 'Used most often'), names(most.map(n => n.id), id => ` ${plural(N[id].users.length, 'time')}`));
+    return;
+  }
+  const n = N[picked], high = [...n.uses].sort((a, b) => N[b].layer - N[a].layer || a - b), up = [...n.users].sort((a, b) => N[a].layer - N[b].layer || a - b);
+  const where = id => ` ${N[id].layer ? 'layer ' + N[id].layer : 'bottom layer'}`;
+  const count = (what, set, color) => el('p', {}, Object.assign(el('span', {className: 'dot'}), {style: `background:var(--${color})`}), `${what} ${plural(set.size, 'result')} in all`);
+  box.replaceChildren(
+    el('h2', {}, ...broken(n.name)),
+    el('p', {className: 'meta'}, `${KIND[n.kind] ?? n.kind[0].toUpperCase() + n.kind.slice(1)}, ${n.layer ? 'layer ' + n.layer : 'bottom layer'}, `, el('a', {href: `${G.source}${n.file}#L${n.line}`, target: '_blank', rel: 'noopener'}, n.file.replace(/^Paclib\//, ''))),
+    ...prose(n.doc),
+    el('pre', {}, n.lean),
+    ...(n.uses.length ? [el('h3', {}, 'Uses directly'), names(high, where), count('It rests on', below, 'below')] : [el('p', {}, 'It uses nothing else of paclib.')]),
+    ...(n.users.length ? [el('h3', {}, 'Used directly by'), names(up, where), count('It supports', above, 'above')] : [el('p', {}, 'Nothing in paclib uses it yet.')]),
+    el('p', {}, el('button', {onclick: () => pick(null)}, 'Clear')));
+}
+function pick(id, go = false) {
+  picked = id;
+  below = id === null ? new Set : reach(id, 'uses'); above = id === null ? new Set : reach(id, 'users');
+  const on = id !== null && N[id].at;
+  svg.classList.toggle('picked', !!on);
+  const down = i => i === id || below.has(i), up = i => i === id || above.has(i);
+  for (const n of linked) { const c = n.e.classList; c.toggle('below', below.has(n.id)); c.toggle('above', above.has(n.id)); c.toggle('self', n.id === id) }
+  for (const {from, to, e} of edges) { const c = e.classList; c.toggle('below', on && down(from) && down(to)); c.toggle('above', on && up(from) && up(to)); c.toggle('near', on && (from === id || to === id)) }
+  about();
+  if (on && go && $('list').hidden) show(N[id]); else later();
+}
+
+// The list
+function list() {
+  const groups = [];
+  for (let l = G.bands.length - 1; l >= 0; l--) groups.push([l ? `Layer ${l}` : 'Bottom layer', inLayer[l].filter(n => n.at)]);
+  groups.push(['Bottom layer, not linked to anything', alone]);
+  $('list').replaceChildren(...groups.map(([title, ns], i) => {
+    const by = Map.groupBy ? Map.groupBy(ns, subject) : ns.reduce((m, n) => m.set(subject(n), [...m.get(subject(n)) || [], n]), new Map);
+    return el('details', {open: i < 4}, el('summary', {}, `${title}: ${ns.length.toLocaleString('en')}`),
+      ...[...by].sort((a, b) => a[0] < b[0] ? -1 : 1).flatMap(([s, ms]) => [el('h3', {}, s), names(ms.map(n => n.id))]));
+  }));
+}
+function tab(graph) {
+  $('show-graph').ariaPressed = graph; $('show-list').ariaPressed = !graph;
+  svg.style.display = graph ? '' : 'none'; $('foot').hidden = !graph; $('tip').hidden = true;
+  $('list').hidden = graph;
+  if (!graph && !$('list').firstChild) list();
+  if (graph) picked !== null && N[picked].at ? show(N[picked]) : fit();
+}
+$('show-graph').onclick = () => tab(true); $('show-list').onclick = () => tab(false);
+
+// The search
+const text = N.map(n => (n.name + ' ' + n.lean).toLowerCase());
+function find() {
+  const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean), hits = $('hits');
+  hits.hidden = !words.length;
+  if (!words.length) return;
+  const inName = n => words.every(w => n.name.toLowerCase().includes(w));
+  const found = N.filter((n, i) => words.every(w => text[i].includes(w))).sort((a, b) => inName(b) - inName(a) || b.users.length - a.users.length);
+  hits.replaceChildren(...found.slice(0, 40).map(n => el('button', {onclick: () => { hits.hidden = true; pick(n.id, true) }}, ...broken(n.name), el('small', {}, n.at ? ` ${n.layer ? 'layer ' + n.layer : 'bottom layer'}` : ' not linked'))),
+    el('p', {}, found.length > 40 ? `${plural(found.length, 'result')}, the first 40 are here` : found.length ? plural(found.length, 'result') : 'No result has these words'));
+}
+$('search').oninput = find; $('search').onfocus = find;
+$('search').onkeydown = e => { if (e.key === 'Enter') $('hits').querySelector('button')?.click(); if (e.key === 'ArrowDown') { e.preventDefault(); $('hits').querySelector('button')?.focus() } };
+addEventListener('pointerdown', e => { if (!e.target.closest('.find')) $('hits').hidden = true });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('hits').hidden) pick(null); else $('hits').hidden = true } });
+
+let last = '';
+const watch = new ResizeObserver(() => { const now = size().join(); if (now !== last && size()[0]) { const first = !last; last = now; first || picked === null ? start() : later() } });
+watch.observe(svg);
+about();
+}
+</script>
+</body>
+</html>

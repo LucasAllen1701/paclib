@@ -110,6 +110,7 @@ original Lean file
 | **Bundle search** | `scripts/bundles/run.py` (`Paclib/Tactic/Bundles.lean`) | Works: lists the sets of hypotheses that come up most in theorems and steps, and writes nothing ([bundles](docs/bundles.md)) |
 | **Families** | `#family`, `scripts/bundles/run.py families` (`Paclib/Tactic/Families.lean`) | Works: reads a bundle for two, three or four objects as a family of any size, and Lean checks that the bundle is a case of it ([bundles](docs/bundles.md) §6) |
 | **Constructions finder** | — | Planned: write the definitions and links, and the structures for bundles (§9.2) |
+| **Graph** | `scripts/graph/run.py` (`Paclib/Tactic/Graph.lean`) | Works: draws which result of paclib uses which, in layers, as a page to read ([graph](docs/graph.md)) |
 | **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
