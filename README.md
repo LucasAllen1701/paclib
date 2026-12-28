@@ -85,7 +85,8 @@ which passes the bar, the second one narrowly (**PASS**, after a first version t
 [docs/generalize.md](docs/generalize.md).
 
 `python3 scripts/bundles/run.py` lists the sets of hypotheses that come up most in a library, in its theorems and in the steps of
-their proofs. They are candidates for structures. See [docs/bundles.md](docs/bundles.md).
+their proofs. They are candidates for structures. `run.py families` reads those for two, three or four objects as families of any size,
+such as three rings with homomorphisms between them, and Lean checks that the original is a case. See [docs/bundles.md](docs/bundles.md).
 
 The antiunifier has read all of paclib and part of Tau Ceti, whose repeated steps gave 24 lemmas. Statements that differ in one constant
 are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md).

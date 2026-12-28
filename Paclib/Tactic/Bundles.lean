@@ -194,12 +194,31 @@ partial def conjuncts (e : Expr) : Array Expr :=
   | some (p, q) => conjuncts p ++ conjuncts q
   | none => #[e]
 
+/-- The hypotheses among the binders `xs`, in order, with the parts of a conjunction one by one. The mark says that it is a class
+assumption, and not a hypothesis. -/
+def hypotheses (xs : Array Expr) : MetaM (Array (Expr × Bool)) := do
+  let env ← getEnv
+  let mut terms : FVarIdSet := {}
+  let mut hyps : Array (Expr × Bool) := #[]
+  for x in xs do
+    let d ← x.fvarId!.getDecl
+    let ty ← instantiateMVars d.type
+    let isInst := (← isClass? ty).isSome
+    let isP ← isProp ty
+    unless isInst || isP || ty.getForallBody.isSort do terms := terms.insert x.fvarId!
+    if d.binderInfo.isInstImplicit && isInst then
+      -- a class that says something about a term is a hypothesis
+      let aboutTerm := isP && (collectFVars {} (norm env ty)).fvarIds.any terms.contains
+      hyps := hyps.push (ty, !aboutTerm)
+    else if isP then
+      for c in conjuncts ty do hyps := hyps.push (c, false)
+  return hyps
+
 /-- The items of a statement with the binders `xs`, and the names of the variables. For a structure or a definition, `parts`
 are its parts, and only these count: what it assumes of its parameters is not something that it states. -/
 def itemsOf (decl : Name) (xs : Array Expr) (parts : Option (Array Expr)) : BM (Array String × Array Item) := do
   let env ← getEnv
   let mut vs : Vars := {}
-  let mut hyps : Array (Expr × Bool) := #[]
   for x in xs do
     let d ← x.fvarId!.getDecl
     let ty ← instantiateMVars d.type
@@ -209,13 +228,9 @@ def itemsOf (decl : Name) (xs : Array Expr) (parts : Option (Array Expr)) : BM (
     let kind : Kind := if isInst then .inst else if isP then .proof else
       if ty.getForallBody.isSort then .type else .term
     vs := vs.insert x.fvarId! (vs.size, { fvar := x.fvarId!, name := d.userName.eraseMacroScopes.toString, kind, type := nty })
-    if d.binderInfo.isInstImplicit && isInst then
-      -- a class that says something about a term is a hypothesis
-      let aboutTerm := isP && (collectFVars {} nty).fvarIds.any fun y => vs[y]?.any (·.2.kind == .term)
-      hyps := hyps.push (ty, !aboutTerm)
-    else if isP then
-      for c in conjuncts ty do hyps := hyps.push (c, false)
-  if let some ps := parts then hyps := ps.map (·, false)
+  let hyps ← match parts with
+    | some ps => pure (ps.map (·, false))
+    | none => hypotheses xs
   let mut items : Array Item := #[]
   for (ty, isCls) in hyps do
     let e := norm env ty
@@ -394,6 +409,10 @@ def printLabel (s : Sample) : MetaM (String × Array String) := do
     let types ← s.slots.mapM fun i => do return line (toString (← ppExpr (← inferType xs[i]!)))
     return (text, types)
 
+/-- The namespaces that are open when a hypothesis is printed, for short names and for their notations. -/
+def printSpaces (env : Environment) : List Name :=
+  [`CategoryTheory, `CategoryTheory.Limits, `MeasureTheory, `ENNReal, `NNReal, `Topology, `BigOperators].filter env.isNamespace
+
 /-- Write the hypotheses of the theorems in the modules with the given prefixes, and with `steps` those of their proof steps,
 one JSON object per line: first the labels, then the statements. `skip` holds declarations
 to leave out, such as those that `to_additive` made. -/
@@ -403,9 +422,7 @@ def runBundles (roots prefixes : Array Name) (out : System.FilePath) (steps : Bo
   let mods := env.allImportedModuleNames
   let opts : Options := ({} : Options).setBool `pp.proofs false |>.setBool `pp.sorrySource false
   let ctx : Core.Context := { fileName := "<bundles>", fileMap := default, maxHeartbeats := 0, maxRecDepth := 100000, options := opts }
-  -- for printing: short names, and the notations of these namespaces
-  let spaces : List Name := [`CategoryTheory, `CategoryTheory.Limits, `MeasureTheory, `ENNReal, `NNReal, `Topology, `BigOperators]
-  let spaces := spaces.filter env.isNamespace
+  let spaces := printSpaces env
   let (_, st) ← (spaces.forM fun n => activateScoped n : CoreM Unit).toIO ctx { env }
   let printEnv := st.env
   let printCtx := { ctx with openDecls := spaces.map (.simple · []) }
