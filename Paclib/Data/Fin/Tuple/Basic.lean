@@ -34,6 +34,11 @@ The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apach
 
 namespace Paclib
 
+/-- Two functions on `Fin (m + n)` are equal if they agree on the first `m` places and on the last `n`. -/
+theorem Fin.funext_castAdd_natAdd {m n : ℕ} {α : Fin (m + n) → Sort*} {f g : (i : Fin (m + n)) → α i}
+    (h : ∀ i, f (Fin.castAdd n i) = g (Fin.castAdd n i)) (h' : ∀ i, f (Fin.natAdd m i) = g (Fin.natAdd m i)) : f = g :=
+  funext fun i => Fin.addCases h h' i
+
 /-- (A5: found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
 theorem Fin.update_append_castAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin m) (x : α) :
     Function.update (Fin.append f g) (Fin.castAdd n i) x = Fin.append (Function.update f i x) g := by
@@ -44,7 +49,7 @@ theorem Fin.update_append_castAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g
       Fin.append (Function.update f i x) g (Fin.natAdd m j) :=
     fun j => by rw [Function.update_of_ne (Fin.ne_of_val_ne (by simp; omega)), Fin.append_right, Fin.append_right]
   show Function.update (Fin.append f g) (Fin.castAdd n i) x = Fin.append (Function.update f i x) g
-  exact funext fun j => Fin.addCases h_update_append_castAdd_castAdd h_update_append_castAdd_natAdd j
+  exact Fin.funext_castAdd_natAdd h_update_append_castAdd_castAdd h_update_append_castAdd_natAdd
 
 /-- (A5: found 4 times in OpenAI SAT, OpenAI VP ≠ VNP) -/
 theorem Fin.update_append_natAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g : Fin n → α) (i : Fin n) (x : α) :
@@ -56,7 +61,7 @@ theorem Fin.update_append_natAdd {m n : ℕ} {α : Type*} (f : Fin m → α) (g 
       Fin.append f (Function.update g i x) (Fin.natAdd m j) :=
     fun j => by simp [Function.update_apply]
   show Function.update (Fin.append f g) (Fin.natAdd m i) x = Fin.append f (Function.update g i x)
-  exact funext fun j => Fin.addCases h_update_append_natAdd_castAdd h_update_append_natAdd_natAdd j
+  exact Fin.funext_castAdd_natAdd h_update_append_natAdd_castAdd h_update_append_natAdd_natAdd
 
 /-- (CSLib: `castAdd_ne_natAdd`) -/
 theorem Fin.castAdd_ne_natAdd {m n : ℕ} (i : Fin m) (j : Fin n) : Fin.castAdd n i ≠ Fin.natAdd m j :=
@@ -65,7 +70,7 @@ theorem Fin.castAdd_ne_natAdd {m n : ℕ} (i : Fin m) (j : Fin n) : Fin.castAdd 
 /-- (CSLib: `comp_append`) -/
 theorem Fin.comp_append {α β : Type*} {m n : ℕ} (f : α → β) (a : Fin m → α) (b : Fin n → α) :
     f ∘ Fin.append a b = Fin.append (f ∘ a) (f ∘ b) :=
-  funext fun i => Fin.addCases (fun _ => by simp) (fun _ => by simp) i
+  Fin.funext_castAdd_natAdd (fun _ => by simp) fun _ => by simp
 
 open _root_.Fin in
 /-- Two insertions commute, with the positions adjusted.
@@ -249,8 +254,7 @@ theorem Fin.append_comp_swap_castAdd {m : ℕ} {α : Sort*} {n : ℕ} (u : Fin m
       append u v (Equiv.swap (castAdd n j) (castAdd n k) (natAdd m i)) = append (u ∘ Equiv.swap j k) v (natAdd m i) := by
     rw [Equiv.swap_apply_of_ne_of_ne (h_ne i j) (h_ne i k), append_right, append_right]
   show append u v ∘ Equiv.swap (castAdd n j) (castAdd n k) = append (u ∘ Equiv.swap j k) v
-  funext i
-  exact addCases h_apply_castAdd h_apply_natAdd i
+  exact Fin.funext_castAdd_natAdd h_apply_castAdd h_apply_natAdd
 
 open _root_.Fin in
 /-- Swapping two entries in the second of two joined tuples.
@@ -265,8 +269,7 @@ theorem Fin.append_comp_swap_natAdd {m : ℕ} {α : Sort*} {n : ℕ} (u : Fin m 
       append u v (Equiv.swap (natAdd m j) (natAdd m k) (natAdd m i)) = append u (v ∘ Equiv.swap j k) (natAdd m i) := by
     rw [← (natAdd_injective n m).map_swap j k i, append_right, append_right, Function.comp_apply]
   show append u v ∘ Equiv.swap (natAdd m j) (natAdd m k) = append u (v ∘ Equiv.swap j k)
-  funext i
-  exact addCases h_apply_castAdd h_apply_natAdd i
+  exact Fin.funext_castAdd_natAdd h_apply_castAdd h_apply_natAdd
 
 open _root_.Fin in
 /-- Contracting after the first entry and dropping the first entry commute.

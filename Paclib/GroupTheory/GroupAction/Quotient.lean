@@ -4,6 +4,7 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
 Copyright 2026 Anthropic, PBC.
 -/
+import Paclib.Data.Set.Finite.Range
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Tactic
@@ -42,7 +43,7 @@ open _root_.MulAction in
 theorem MulAction.finite_orbit_pi {G X : Type*} [Group G] [MulAction G X] {ι : Type*} [Finite ι]
     {x : ι → X} (finite : ∀ i, (orbit G (x i)).Finite) :
     (orbit G x).Finite :=
-  (Set.Finite.pi' finite).subset (Set.range_subset_iff.2 fun g i => mem_orbit (x i) g)
+  Set.Finite.range_of_forall_mem (Set.Finite.pi' finite) fun g i => mem_orbit (x i) g
 
 open _root_.MulAction in
 /-- If the stabiliser of a point is open then its orbit map is locally constant, as it factors

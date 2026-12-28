@@ -1,12 +1,14 @@
 # Patterns: shapes that recur in proofs
 
 SPEC §3 calls the way a goal is proved from facts, whatever the facts are, a *pattern*. This page is about the first step (2026-12-28): a
-search that lists the shapes that come up most in paclib's proofs. It writes no tactics and no lemmas. The question is what patterns should
+search that lists the shapes that come up most in paclib's proofs. It writes no tactics and no lemmas. The question was what patterns should
 become: tactics, lemmas, or a catalogue. Everything that recurs is listed. The readings are Claude's, and nothing was left out because of them.
 
-**In short.** By Claude's reading, mostly a catalogue. The 56 shapes that are in ten files or more have at most three moves, and all but one
-(`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes are
-lemmas that are missing. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
+**Settled with the project owner (2026-12-28): patterns are a catalogue.** Claude agrees, and adds that a shape which turns out to state a fact becomes a lemma, like the three in §2.
+
+**In short.** The 56 shapes that are in ten files or more have at most three moves, and all but one
+(`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes were
+lemmas that paclib did not have. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
 
 | | |
 |---|---|
@@ -160,13 +162,13 @@ or its facts need lemmas. A tactic would have to be told both, so it would save 
 
 **Lemmas.** These recur, and `exact?` finds no single theorem of Mathlib for them:
 
-| Lemma | Where it would be used |
+| Lemma | Where it was written out |
 |---|---|
-| If `s` is finite and every `f i` is in `s`, then the range of `f` is finite | 7 theorems, in `Computability/MyhillNerode` and `GroupTheory/GroupAction/Quotient` |
-| If every left quotient of `L` is in one finite set, then `L` is regular | 6 of these 7 |
-| Two functions on `Fin (m + n)` are equal if they agree on both halves | 5 theorems, in `Data/Fin/Tuple/Basic` |
+| `Set.Finite.range_of_forall_mem`: if `s` is finite and every `f i` is in `s`, then the range of `f` is finite | 7 theorems, in `Computability/MyhillNerode` and `GroupTheory/GroupAction/Quotient` |
+| `Language.IsRegular.of_forall_leftQuotient_mem`: if every left quotient of `L` is in one finite set, then `L` is regular | 6 of these 7 |
+| `Fin.funext_castAdd_natAdd`: two functions on `Fin (m + n)` are equal if they agree on both halves | 5 theorems, in `Data/Fin/Tuple/Basic` |
 
-All three have proofs of one line, which were checked in Lean. They are not in the library yet.
+All three have proofs of one line. They are in the library since 2026-12-28, and those 12 proofs use them. The counts on this page are from before that.
 
 **A lemma that paclib has and does not use.** Two proofs write `Nat.cast_pos.2 k.factorial_pos` (in `Real.logb_two_natCast_add_two_pow_le` and
 `Real.exists_add_two_pow_le_mul_two_rpow`), which is `Paclib.Nat.natCast_factorial_pos`.

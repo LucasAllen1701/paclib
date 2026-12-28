@@ -103,9 +103,12 @@ definition, and the statements print the same. Type classes are now sorted as hy
 finds it by itself. Any other instance stays in the key, so statements about two topologies on one type still differ (SPEC §7.1).
 `scripts/au/SameExamples.lean` has the examples that CI checks.
 
-We ran it on paclib again, and it finds nothing new: the same 18 repeated statements in 332 files. **The run on Tau Ceti is still to do.** The
-misses were seen there, so the numbers for Tau Ceti on this page, and the list of near-misses, are from before this change. Before it, 363 of
-391 lemmas of paclib had the same key as the lemma of Tau Ceti that they are credited to, and about 14 of the others differed only in how an instance was found.
+We ran an almost final version on paclib again, and it finds nothing new: the same 18 repeated statements in 332 files.
+
+**Still to do.** On Tau Ceti's originals, statements that were in two groups because of their type classes are now in one, and a few new ones
+match. But one match is lost: the theorem `Setoid.measurableSingletonClass_quotient` no longer matches the steps that state the same. This has to
+be understood before the change goes in. The H-form copy has not been read again, so the numbers for Tau Ceti on this page, and the list of
+near-misses, are from before this change.
 
 **Not fixed.** A step whose statement begins with `∀ i, …` does not match one that has `i` as a variable already. Some of the 21 families under "the same
 text, but not matched" are of this kind.
