@@ -247,6 +247,8 @@ The text of the proofs that both versions could do was 41% longer than the hand-
 
 **First use on a new batch** (Tau Ceti and abc-lean, 2026-12-28). Of 350 proofs, 158 were not in H-form after they were adapted. The tool finished 148 of them, and 10 were written by hand. Another 14 of its proofs were then shortened by hand, and steps in 24 got a better name than the tool's. The 10 failed because of a name lost after a case split, a `let` inside a proof, a statement that Lean prints in a form it can't read back, or an induction hypothesis that became too general ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §2).
 
+**Second use** (Tau Ceti's `Fin`, `Nat` and `Finsupp`, 2026-12-28). 115 proofs were not in H-form after they were adapted. The tool finished 103, and 12 were written by hand. Of the 103, 29 stayed as the tool wrote them, 32 got better step names, and 42 were changed by hand to be shorter or easier to read ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §4).
+
 **The rule on facts built inside a case** (§6.3, 2026-12-28) changed 75 of the 629 tactic proofs in the library. The tool finished 74 of them. The other one was written by hand, about 70 steps got a better name by hand, and about 20 statements were shortened.
 
 It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.

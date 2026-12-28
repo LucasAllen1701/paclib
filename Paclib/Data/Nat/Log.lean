@@ -5,6 +5,9 @@ Adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a
 
 Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
 Copyright (c) 2025 Sorrachai Yingchareonthawornhcai.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Log
@@ -25,6 +28,11 @@ https://github.com/openai/math (commit 25d68c0), both Apache 2.0. `docs/A5-libra
 
 The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
 `docs/cslib-formal-conjectures.md` says how they were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -82,5 +90,15 @@ theorem Nat.clog_add_sub_one_div {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b (
 /-- Rounding down. (CSLib: `clog2_floor_half_le`) -/
 theorem Nat.clog_div_le_clog_sub_one {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.clog b (n / b) ≤ Nat.clog b n - 1 :=
   (Nat.clog_mono_right b (Nat.div_le_div_right (by omega))).trans_eq (Nat.clog_add_sub_one_div hb n)
+
+/-- One more digit raises the logarithm by one.
+(Tau Ceti: `Nat.log_mul_add`) -/
+theorem Nat.log_mul_add {b n e : ℕ} (hb : 1 < b) (hn : n ≠ 0) (he : e < b) :
+    Nat.log b (b * n + e) = Nat.log b n + 1 := by
+  have h_le : b ≤ b * n + e :=
+    (Nat.le_mul_of_pos_right b (Nat.pos_of_ne_zero hn)).trans (Nat.le_add_right _ _)
+  show Nat.log b (b * n + e) = Nat.log b n + 1
+  rw [Nat.log_of_one_lt_of_le hb h_le, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he]
+  simp
 
 end Paclib
