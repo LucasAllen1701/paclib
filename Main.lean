@@ -843,6 +843,14 @@ unsafe def declsMain (args : List String) : IO UInt32 := do
   Review.runDecls (mods.map modName).toArray out
   return 0
 
+/-- Which declarations of the library use which, for `scripts/graph/run.py` (`Paclib.Graph`). -/
+unsafe def graphMain (args : List String) : IO UInt32 := do
+  let "--out" :: out :: mods := args | IO.eprintln "usage: lake exe paclib graph --out FILE MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Graph.runGraph (mods.map modName).toArray out
+  return 0
+
 /-- Which theorems follow from one theorem of Mathlib, or of the library (`Paclib.Review`). -/
 unsafe def reviewMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -892,6 +900,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "patterns" :: rest => patternsMain rest
   | "stmts" :: rest => stmtsMain rest
   | "decls" :: rest => declsMain rest
+  | "graph" :: rest => graphMain rest
   | "review" :: rest => reviewMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest

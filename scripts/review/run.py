@@ -124,8 +124,8 @@ def search(todo, news, mods, jobs, size=60):
     return found
 
 
-def signature(d):
-    """The declaration as its file has it, up to the `:=` before its proof or value."""
+def signature(d, flat=True):
+    """The declaration as its file has it, up to the `:=` before its proof or value. `flat` puts it on one line."""
     f = ROOT / (d["module"].replace(".", "/") + ".lean")
     text = "".join(open(f).readlines()[d["line"] - 1:])
     text = re.sub(r"\A(\s*(/--.*?-/|@\[[^\]]*\]))+", "", text, flags=re.S)
@@ -143,7 +143,7 @@ def signature(d):
         elif depth == 0 or t == "\n\n":
             text = text[:m.start()]
             break
-    return " ".join(text.split())
+    return " ".join(text.split()) if flat else text.strip()
 
 
 def short(n):
