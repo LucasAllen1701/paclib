@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Analysis.SpecialFunctions.Pow.Real`.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -46,5 +54,9 @@ theorem Real.exists_add_two_pow_le_mul_two_rpow (k : ℕ) {ε : ℝ} (hε : 0 < 
   show ∃ C : ℕ, ∀ n : ℕ, ((n : ℝ) + 2) ^ k ≤ C * 2 ^ (ε * n)
   obtain ⟨C, hC⟩ := exists_nat_ge (k.factorial * Real.exp (2 * c) / c ^ k)
   exact ⟨C, h_natCast_le C hC⟩
+
+/-- (Tau Ceti: a step of `sq_sqrt_sub_sqrt_le_mul_log_sub_mul_log_sub`, there for `n = 2`) -/
+theorem Real.exists_pos_pow_eq {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : n ≠ 0) : ∃ c : ℝ, 0 < c ∧ c ^ n = a :=
+  ⟨a ^ (n⁻¹ : ℝ), Real.rpow_pos_of_pos ha _, Real.rpow_inv_natCast_pow ha.le hn⟩
 
 end Paclib

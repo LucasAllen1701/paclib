@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
 Copyright 2026 Anthropic, PBC.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 ## From abc-lean
 
 The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
 `docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
@@ -28,5 +36,11 @@ theorem Equiv.Perm.sum_sub_one_map_cycleType_eq_zero {α : Type*} [Fintype α] [
     Multiset.eq_zero_iff_forall_notMem]
   exact forall₂_congr fun k hk =>
     iff_false_intro (Nat.sub_ne_zero_of_lt (one_lt_of_mem_cycleType hk))
+
+/-- (Tau Ceti: `Equiv.Perm.parts_partition_eq_cycleType_iff`) -/
+theorem Equiv.Perm.parts_partition_eq_cycleType_iff {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α} :
+    σ.partition.parts = σ.cycleType ↔ σ.support = Finset.univ := by
+  rw [Equiv.Perm.parts_partition, add_eq_left, ← Multiset.card_eq_zero, Multiset.card_replicate, Nat.sub_eq_zero_iff_le, ← Finset.card_eq_iff_eq_univ,
+    (Finset.card_le_univ _).ge_iff_eq]
 
 end Paclib

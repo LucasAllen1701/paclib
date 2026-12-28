@@ -72,4 +72,9 @@ theorem Finset.card_filter_lt_lt_card_filter_lt {I : Type*} [Preorder I] [Fintyp
   show #{k | k < i} < #{k | k < j}
   exact card_lt_card h_ssubset
 
+/-- (Tau Ceti: a step of `Matrix.exists_hasMarginals_abs_le`, there in `ℝ`) -/
+theorem Fintype.one_le_cast_card (α : Type*) [Fintype α] [Nonempty α] (R : Type*) [AddMonoidWithOne R] [PartialOrder R] [AddLeftMono R] [ZeroLEOneClass R] :
+    (1 : R) ≤ Fintype.card α := by
+  simpa using Nat.mono_cast (α := R) (Fintype.card_pos (α := α))
+
 end Paclib

@@ -261,7 +261,7 @@ open _root_.Fin in
 (Tau Ceti: `Fin.append_comp_swap_natAdd`) -/
 theorem Fin.append_comp_swap_natAdd {m : ℕ} {α : Sort*} {n : ℕ} (u : Fin m → α) (v : Fin n → α) (j k : Fin n) :
     append u v ∘ Equiv.swap (natAdd m j) (natAdd m k) = append u (v ∘ Equiv.swap j k) := by
-  have h_ne (i : Fin m) (j : Fin n) : castAdd n i ≠ natAdd m j := ne_of_val_ne (by simp only [val_castAdd, val_natAdd]; omega)
+  have h_ne (i : Fin m) (j : Fin n) : castAdd n i ≠ natAdd m j := castAdd_ne_natAdd i j
   have h_apply_castAdd (i : Fin m) :
       append u v (Equiv.swap (natAdd m j) (natAdd m k) (castAdd n i)) = append u (v ∘ Equiv.swap j k) (castAdd n i) := by
     rw [Equiv.swap_apply_of_ne_of_ne (h_ne i j) (h_ne i k), append_left, append_left]
