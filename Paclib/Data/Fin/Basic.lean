@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Fin.Basic
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Data.Fin.Basic`.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -24,5 +32,61 @@ theorem Fin.ne_of_le_of_lt {n c : ℕ} {i j : Fin n} (hi : c ≤ i) (hj : (j : �
 /-- (A5: 2 statements, found 4 times in OpenAI SAT) -/
 theorem Fin.not_exists_castAdd_eq_of_le {m n : ℕ} {i : Fin (n + m)} (h : n ≤ i) : ¬∃ j, Fin.castAdd m j = i :=
   fun ⟨j, hj⟩ => (hj ▸ h : n ≤ (Fin.castAdd m j : ℕ)).not_gt j.isLt
+
+open _root_.Fin in
+/-- An index of `Fin (n + 2)` that is at least `n` is one of the last two.
+(Tau Ceti: `Fin.eq_castSucc_last_or_eq_last`) -/
+theorem Fin.eq_castSucc_last_or_eq_last {n : ℕ} {i : Fin (n + 2)} (hi : n ≤ i.val) :
+    i = castSucc (last n) ∨ i = last (n + 1) := by
+  have := i.isLt
+  simp only [Fin.ext_iff, val_castSucc, val_last]
+  omega
+
+open _root_.Fin in
+/-- The indices of the form `k.succ.succ` are those above `1`.
+(Tau Ceti: `Fin.exists_succ_succ_eq`) -/
+theorem Fin.exists_succ_succ_eq {n : ℕ} {j : Fin (n + 2)} :
+    (∃ k : Fin n, k.succ.succ = j) ↔ 1 < j := by
+  refine ⟨by rintro ⟨k, rfl⟩; simp [lt_def], fun hj => ?_⟩
+  cases j using cases with
+  | zero => exact absurd hj (by simp)
+  | succ j =>
+    cases j using cases with
+    | zero => exact absurd hj (by simp)
+    | succ k => exact ⟨k, rfl⟩
+
+open _root_.Fin in
+open _root_.Fin.NatCast in
+/-- A natural number strictly between `0` and `n` is not zero in `Fin n`.
+(Tau Ceti: `Fin.natCast_ne_zero`) -/
+theorem Fin.natCast_ne_zero {n a : ℕ} [NeZero n] (ha : a ≠ 0) (han : a < n) : (a : Fin n) ≠ 0 :=
+  natCast_eq_zero.not.2 (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero ha) han)
+
+open _root_.Fin in
+/-- The value of `1` in `Fin m` is `1`, when `m` is at least two.
+(Tau Ceti: `Fin.val_one_of_two_le`) -/
+theorem Fin.val_one_of_two_le {m : ℕ} [NeZero m] (hm : 2 ≤ m) : ((1 : Fin m) : ℕ) = 1 := by
+  rw [val_one', Nat.mod_eq_of_lt hm]
+
+/-- A function on `Fin (n + 1)` that is invariant under adding one is constant.
+(Tau Ceti: `apply_eq_apply_zero_of_add_one`) -/
+theorem Fin.apply_eq_apply_zero_of_add_one {β : Type*} {n : ℕ} {f : Fin (n + 1) → β}
+    (h : ∀ i, f (i + 1) = f i) (i : Fin (n + 1)) : f i = f 0 := by
+  induction i using Fin.induction with
+  | zero => rfl
+  | succ i ih => rw [← Fin.coeSucc_eq_succ, h, ih]
+
+/-- If each step `φ k` takes `w k.castSucc` to `w k.succ`, then all steps together take `w 0` to the last value.
+(Tau Ceti: `Fin.foldl_comp_apply_of_succ_eq`) -/
+theorem Fin.foldl_comp_apply_of_succ_eq {α : Sort*} {l : ℕ} (φ : Fin l → α → α) (w : Fin (l + 1) → α)
+    (hw : ∀ k, w k.succ = φ k (w k.castSucc)) :
+    Fin.foldl l (fun g k => φ k ∘ g) id (w 0) = w (Fin.last l) := by
+  induction l with
+  | zero => rfl
+  | succ l ih =>
+    rw [Fin.foldl_succ_last, Function.comp_apply, ← Fin.castSucc_zero,
+      ih (fun k => φ k.castSucc) (fun k => w k.castSucc)
+        (fun k => by simpa only [Fin.succ_castSucc] using hw k.castSucc),
+      ← hw, Fin.succ_last]
 
 end Paclib

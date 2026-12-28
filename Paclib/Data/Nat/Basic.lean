@@ -3,6 +3,9 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The lemmas generalize statements in https://github.com/anthropics/formal-math (commit 6bb031d) and
 https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Nat.Basic
 import Mathlib.Tactic
@@ -13,6 +16,11 @@ import Mathlib.Tactic
 General forms of statements that repeat in the proofs of VP ≠ VNP and the refutations of ETH by Anthropic and OpenAI, that mention
 only Lean and Mathlib, and that `exact?` does not prove (`docs/A5-library.md`).
 They are at the place of `Mathlib.Data.Nat.Basic`.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -85,5 +93,16 @@ theorem Nat.pow_le_two_pow_mul (x n : ℕ) : x ^ n ≤ 2 ^ (x * n) :=
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Nat.mul_pow_mono {a b c d x : ℕ} (hab : a ≤ b) (hcd : c ≤ d) (hx : 0 < x) : a * x ^ c ≤ b * x ^ d :=
   Nat.mul_le_mul hab (Nat.pow_le_pow_right hx hcd)
+
+/-- Among any `q` consecutive numbers there is a multiple of `q`.
+(Tau Ceti: `Nat.exists_dvd_between_of_pos`) -/
+theorem Nat.exists_dvd_between_of_pos {q : ℕ} (hq : 0 < q) (M : ℕ) :
+    ∃ m, q ∣ m ∧ M ≤ m ∧ m < M + q := by
+  refine ⟨q * ((M + q - 1) / q), ⟨_, rfl⟩, ?_, ?_⟩
+  · have hrem := Nat.mod_lt (M + q - 1) hq
+    have hdiv := Nat.mod_add_div (M + q - 1) q
+    omega
+  · have := Nat.mul_div_le (M + q - 1) q
+    omega
 
 end Paclib

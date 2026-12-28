@@ -6,6 +6,9 @@ https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
 
 Lemmas marked "crypto-notes" are adapted from note 000017 of https://github.com/anthropics/crypto-notes (commit a9d52cd),
 which is dual licensed, MIT or CC0.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic
@@ -25,6 +28,11 @@ The lemmas marked "A4" are general forms of statements that repeat in Tao's meas
 ## From the crypto-notes library
 
 `docs/crypto-notes.md` says how the lemmas marked "crypto-notes" were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -78,5 +86,20 @@ theorem div_pow_nonneg {K : Type*} [Semifield K] [LinearOrder K] [IsStrictOrdere
 /-- (crypto-notes: `Cryptography.one_div_natCast_le`) -/
 theorem one_div_natCast_le_one_div_natCast_right {K : Type*} [Semifield K] [LinearOrder K] [IsStrictOrderedRing K] {m n : ℕ}
     (hm : 0 < m) (h : m ≤ n) : (1 / n : K) ≤ 1 / m := by gcongr
+
+/-- A natural number other than `0` whose inverse is below one is at least two.
+(Tau Ceti: `two_le_of_cast_inv_lt_one`) -/
+theorem Nat.two_le_of_cast_inv_lt_one {α : Type*} [DivisionSemiring α] [Preorder α]
+    {p : ℕ} (hp : p ≠ 0) (h : (p : α)⁻¹ < 1) : 2 ≤ p := by
+  refine (Nat.two_le_iff p).2 ⟨hp, ?_⟩
+  rintro rfl
+  simp at h
+
+/-- A fraction `b / M` with `b < M` is at most `1 - 1 / M`.
+(Tau Ceti: `Nat.cast_div_le_one_sub_inv`) -/
+theorem Nat.cast_div_le_one_sub_one_div {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α]
+    {b M : ℕ} (hb : b < M) : (b : α) / M ≤ 1 - 1 / M := by
+  rw [le_sub_iff_add_le, ← add_div, div_le_one (by exact_mod_cast (Nat.zero_le _).trans_lt hb)]
+  exact_mod_cast hb
 
 end Paclib

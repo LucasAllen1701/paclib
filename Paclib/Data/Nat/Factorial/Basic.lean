@@ -6,6 +6,9 @@ https://github.com/openai/math (commit 25d68c0), both Apache 2.0.
 
 Adapted from https://github.com/leanprover/cslib (v4.36.0, commit 22b3963), Apache 2.0:
 Copyright (c) 2026 Lean FRO, LLC.
+
+Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
+Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Factorial.Basic
@@ -23,6 +26,11 @@ They are at the place of `Mathlib.Data.Nat.Factorial.Basic`.
 
 The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 licence, as paclib is.
 `docs/cslib-formal-conjectures.md` says how they were chosen.
+
+## From Tau Ceti
+
+The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
+`docs/tau-ceti-abc-lean.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -37,5 +45,13 @@ theorem Nat.clog_factorial_le_mul_clog {b : ℕ} (hb : 1 < b) (n : ℕ) : Nat.cl
     (Nat.factorial_le_pow n).trans ((Nat.pow_le_pow_left (Nat.le_pow_clog hb n) n).trans_eq (by rw [← pow_mul, mul_comm]))
   show Nat.clog b n.factorial ≤ n * Nat.clog b n
   exact Nat.clog_le_of_le_pow h_factorial_le
+
+open _root_.Nat in
+/-- A square as a falling factorial.
+(Tau Ceti: `Nat.sq_eq_descFactorial_two_add`) -/
+theorem Nat.sq_eq_descFactorial_two_add (n : ℕ) : n ^ 2 = n.descFactorial 2 + n := by
+  rcases n with _ | n
+  · simp
+  · rw [succ_descFactorial_succ, descFactorial_one, Nat.pow_two, succ_mul, Nat.mul_comm]
 
 end Paclib
