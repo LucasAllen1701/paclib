@@ -18,6 +18,7 @@ size (`Paclib/Tactic/Families.lean`). It needs the build that `read` took FILE f
 
   python3 scripts/bundles/run.py read --steps --out /tmp/paclib.jsonl Paclib
   python3 scripts/bundles/run.py list /tmp/paclib.jsonl
+  python3 scripts/bundles/run.py families /tmp/paclib.jsonl
 """
 import argparse, collections, json, os, pathlib, re, subprocess, sys, tempfile
 
