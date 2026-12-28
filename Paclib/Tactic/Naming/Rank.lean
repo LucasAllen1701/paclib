@@ -4,55 +4,103 @@ import Paclib.Tactic.Naming.Table
 /-!
 # Naming, step 3: which name first
 
-`Table.lean` counts, for each shape of statement and each form of name, how often Mathlib's own name
-has that form. It is written by `scripts/naming/rank.py learn`. A shape that is rare in Mathlib
-borrows from coarser ones.
+Each name gets a few *marks*: what form it has for this shape of statement, how long it is, how it ends, whether it says its
+namespace twice. `Table.lean` gives a weight to each mark, and the name with the largest sum comes first. The weights are those with
+which Mathlib's own names come out first most often; `scripts/naming/rank.py learn` finds them. A second set of weights, for marks that
+begin with `$`, is what paclib's names add to that (SPEC §9.1): they say more of the statement than Mathlib's do.
 -/
 
 namespace Paclib.Naming
 
 open Lean Meta
 
-/-- The shape as a key of the table, from exact to coarse. The same as `levels` in
-`scripts/naming/rank.py`. -/
-def Shape.levels (s : Shape) : Array String :=
-  let law := if s.law == "-" then "-" else "law"
-  #[s!"A {s.rel} {s.l} {s.r} {s.hyps} {s.dot} {s.law}",
-    s!"B {s.rel} {min s.hyps 1} {s.law}",
-    s!"C {s.rel} {min s.hyps 1} {s.dot} {law}", s!"D {min s.hyps 1} {s.dot} {law}", "E"]
-
-/-- The counts for the given keys: form ↦ (Mathlib uses it, it was possible). -/
-def lookup (keys : Array String) : Array (Std.HashMap String (Nat × Nat)) := Id.run do
-  let mut out : Array (Std.HashMap String (Nat × Nat)) := keys.map fun _ => {}
+/-- The weight of each mark. -/
+def weights : Std.HashMap String Float := Id.run do
+  let mut m := {}
   for line in tableText.splitOn "\n" do
-    let [k, es] := line.splitOn "\t" | continue
-    let some i := keys.idxOf? k | continue
-    let mut m : Std.HashMap String (Nat × Nat) := {}
-    for e in es.splitOn " " do
-      let [f, a, n] := e.splitOn ":" | continue
-      m := m.insert f (a.toNat!, n.toNat!)
-    out := out.set! i m
+    let [w, ks] := line.splitOn "\t" | continue
+    let v := (w.toInt?.getD 0)
+    for k in ks.splitOn "|" do m := m.insert k (Float.ofInt v / 10)
+  return m
+
+/-- A form in four parts: its marker (`~`, `n:`, `c:`, `s:`), what it hangs from (`.`, `P.`, `L.` or `-`), its core and its hypotheses. -/
+def splitForm (form : String) : String × String × String × String :=
+  let rec marker (fuel : Nat) (m f : String) : String × String :=
+    match fuel, ["s:", "c:", "n:", "~"].find? (f.startsWith ·) with
+    | k + 1, some p => marker k (m ++ p) (f.drop p.length).toString
+    | _, _ => (m, f)
+  let (m, f) := marker 5 "" form
+  let (ns, f) := match ["P.", "L.", "."].find? (f.startsWith ·) with
+    | some p => (p, (f.drop p.length).toString)
+    | none => ("-", f)
+  match f.splitOn "_of" with
+  | [] | [_] => (m, ns, f, "")
+  | core :: rest => (m, ns, core, "_of" ++ "_of".intercalate rest)
+
+/-- The marks that the form of a name gets, for this shape of statement. The same as `form_marks` in `scripts/naming/rank.py`. -/
+def formMarks (s : Shape) (form : String) : Array String :=
+  let (m, ns, core, hyps) := splitForm form
+  let law := if s.law == "-" then "-" else "law"
+  let h := min s.hyps 1
+  #[s!"B {form} {s.rel} {h} {s.law}", s!"C {form} {s.rel} {h} {s.dot} {law}",
+    s!"c {ns}{core} {s.rel} {s.l} {s.r}", s!"cl {core} {s.rel} {s.law}",
+    s!"o {ns} {hyps} {s.hyps} {s.dot} {s.rel}", s!"o2 {hyps} {s.hyps}",
+    s!"m {m} {s.rel}", s!"m2 {m} {core}", s!"n {ns} {s.dot} {s.rel}"]
+
+/-- Words that say how a name ends or begins. The same as `CLOSED` in `scripts/naming/rank.py`. -/
+def closedWords : Std.HashSet String := .insertMany notationWords [
+  "of", "const", "apply", "def", "congr", "self", "left", "right", "pos", "nonneg", "card", "sum", "prod", "univ", "fun", "id", "pi", "setOf"]
+
+/-- The marks that the name itself gets. `space` is the namespace that the lemma is meant for, if that is known. The same as `name_marks` in
+`scripts/naming/rank.py`. -/
+def nameMarks (s : Shape) (space : Option Name) (ns : Option Name) (base : String) : Array String := Id.run do
+  let ws := (base.splitOn "_").toArray
+  let n := min ws.size 10
+  let mut out := #[s!"w {n}", s!"w {n} {s.rel}", s!"L {min (base.length / 10) 6}"]
+  let last := ws.back!
+  if closedWords.contains last then out := out ++ #[s!"l {last}", s!"l {last} {s.rel}"]
+  if closedWords.contains ws[0]! then out := out.push s!"i {ws[0]!}"
+  out := out.push s!"k {min (ws.filter (· == "of")).size 3} {s.hyps}"
+  if (ws.toList.zip ws.toList.tail).any fun (a, b) => a == b then out := out.push "dup"
+  if let some j := ws.idxOf? "of" then
+    if j > 0 && closedWords.contains ws[j - 1]! then out := out.push s!"bo {ws[j - 1]!}"
+  let some space := space | return out
+  let same := ns.any space.isSuffixOf && space != .anonymous
+  out := out.push <| if ns.isSome then (if same then "h same" else "h diff") else if space == .anonymous then "h root" else "h none"
+  if let .str _ l := space then
+    let w := decap l
+    if ws.contains w then out := out.push (if same then "h rep." else if ws[0]! == w then "h rep first" else "h rep")
   return out
 
-/-- How likely Mathlib is to use this form here: the count at each level, smoothed by the coarser one. -/
-def score (counts : Array (Std.HashMap String (Nat × Nat))) (form : String) : Float :=
-  counts.reverse.foldl (init := 0.01) fun p m =>
-    match m[form]? with
-    | some (a, n) => (a.toFloat + 20 * p) / (n.toFloat + 20)
-    | none => p
+/-- The marks that paclib weighs in its own way. -/
+def houseMarks : List String := ["c", "cl", "o2", "w", "L", "l", "k", "m", "n", "bo", "i"]
 
-/-- The names a statement could have, best first, each once. -/
-def rank (shape : Shape) (cands : Array Cand)
-    (counts : Array (Std.HashMap String (Nat × Nat)) := lookup shape.levels) : Array (Cand × Float) :=
-  let scored := cands.map fun c => (c, score counts c.form)
-  let sorted := scored.zipIdx.qsort fun ((_, a), i) ((_, b), j) => a > b || (a == b && i < j)
-  sorted.foldl (init := #[]) fun acc ((c, s), _) =>
-    if acc.any fun (d, _) => d.ns == c.ns && d.base == c.base then acc else acc.push (c, s)
+/-- The names a statement could have, best first, each once. A name that has several forms counts with all of them. With `house`, paclib's
+own weights are added. -/
+def rank (shape : Shape) (cands : Array Cand) (space : Option Name := none) (house : Bool := false) : Array (Cand × Float) := Id.run do
+  let weigh (ks : Array String) : Float := ks.foldl (init := 0) fun t k =>
+    let t := t + weights.getD k 0
+    if house && houseMarks.contains (k.takeWhile (· != ' ')).toString then t + weights.getD ("$" ++ k) 0 else t
+  let mut forms : Std.HashMap String Float := {}
+  let mut at_ : Std.HashMap (Option Name × String) Nat := {}
+  let mut out : Array (Cand × Float × Float) := #[]  -- the weight of the name, and the sum over its forms
+  for c in cands do
+    let f ← match forms[c.form]? with
+      | some f => pure f
+      | none => pure (weigh (formMarks shape c.form))
+    forms := forms.insert c.form f
+    match at_[(c.ns, c.base)]? with
+    | some i => out := out.modify i fun (d, w, t) => (d, w, t + Float.exp f)
+    | none =>
+      at_ := at_.insert (c.ns, c.base) out.size
+      out := out.push (c, weigh (nameMarks shape space c.ns c.base), Float.exp f)
+  let scored := out.map fun (c, w, t) => (c, w + Float.log t)
+  return (scored.zipIdx.qsort fun ((_, a), i) ((_, b), j) => a > b || (a == b && i < j)).map (·.1)
 
-/-- Suggest names for a closed statement, best first. -/
-def suggest (type : Expr) : MetaM (Array (Cand × Float)) := do
-  let (shape, cands) ← formsOf (mkCtx (← getEnv)) type
-  return rank shape cands
+/-- Suggest names for a closed statement, best first. `space` is the namespace that the lemma is meant for, if that is known. -/
+def suggest (type : Expr) (space : Option Name := none) (house : Bool := false) : MetaM (Array (Cand × Float)) := do
+  let (shape, cands) ← formsOf (mkCtx (← getEnv)) type space
+  return rank shape cands space house
 
 /-! ## The name that paclib uses (SPEC §9.1) -/
 
@@ -62,20 +110,25 @@ def maxLemmaName : Nat := 40
 /-- The most characters after `h_` in the name of a step. A step's name is repeated within a few lines. -/
 def maxStepName : Nat := 30
 
-/-- What the naming tool calls the lemma `n`: the first suggestion that is not too long and not taken, read in the namespace of `n`
-if it says none. Taken means that another constant has the name, in paclib or, without the `Paclib` in front, in Mathlib or Lean: inside
-`namespace Paclib` the new lemma would hide that one. `none` if no suggestion is left. -/
-def lemmaName? (n : Name) (type : Expr) : MetaM (Option Name) := do
+/-- What the naming tool calls the lemma `n`, best first: the suggestions that are not too long and not taken, read in the namespace of `n`
+if they say none. Taken means that another constant has the name, in paclib or, without the `Paclib` in front, in Mathlib or Lean: inside
+`namespace Paclib` the new lemma would hide that one. At most `k` names. -/
+def lemmaNames (n : Name) (type : Expr) (k : Nat) : MetaM (Array Name) := do
   let env ← getEnv
   let top := n.getRoot
-  for (c, _) in ← suggest type do
+  let mut out := #[]
+  for (c, _) in ← suggest type (n.getPrefix.replacePrefix top .anonymous) (house := true) do
+    if out.size ≥ k then break
     if c.base.length > maxLemmaName then continue
     let base := Name.str .anonymous c.base
     let m := match c.ns with
       | some p => if top.isPrefixOf p then p ++ base else top ++ p ++ base
       | none => n.getPrefix ++ base
-    if m == n || !(env.contains m || env.contains (m.replacePrefix top .anonymous)) then return some m
-  return none
+    if !out.contains m && (m == n || !(env.contains m || env.contains (m.replacePrefix top .anonymous))) then out := out.push m
+  return out
+
+/-- The first of `lemmaNames`: the name that the lemma `n` gets. -/
+def lemmaName? (n : Name) (type : Expr) : MetaM (Option Name) := return (← lemmaNames n type 1)[0]?
 
 /-- What the naming tool calls a step that states `type`: `h_` and the first suggestion. Names that hang from a predicate
 (`Continuous.mul`) are left out, because a step has no namespace. If `taken` has the name, the next suggestion is used. `none` if the first

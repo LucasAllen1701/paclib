@@ -327,17 +327,19 @@ unsafe def tacticsMain (args : List String) : IO UInt32 := do
   return code
 
 def nameEvalUsage : String :=
-  "usage: lake exe paclib name-eval [--every M] [--from K] [--root LIB] --out FILE MODULE...\n\
+  "usage: lake exe paclib name-eval [--every M] [--from K] [--root LIB] [--space] --out FILE MODULE...\n\
    \n\
    Imports the modules and writes, for every M-th theorem of the library LIB (default Mathlib),\n\
-   its real name next to all the names the naming tool considers. Read by scripts/naming/rank.py."
+   its real name next to all the names the naming tool considers. Read by scripts/naming/rank.py.\n\
+   --space tells the tool the namespace of each theorem."
 
 /-- The naming tool against real names; see `Paclib.Tactic.Naming.Eval`. -/
 unsafe def nameEvalMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
-  let mut every := 40
+  let mut every := 1
   let mut first := 0
   let mut root := `Mathlib
+  let mut space := false
   let mut mods : Array Name := #[]
   let mut rest := args
   while !rest.isEmpty do
@@ -345,6 +347,7 @@ unsafe def nameEvalMain (args : List String) : IO UInt32 := do
     | "--out" :: f :: tl => out := some f; rest := tl
     | "--every" :: n :: tl => every := max 1 (n.toNat?.getD every); rest := tl
     | "--from" :: n :: tl => first := n.toNat?.getD first; rest := tl
+    | "--space" :: tl => space := true; rest := tl
     | "--root" :: r :: tl => root := modName r; rest := tl
     | m :: tl => mods := mods.push (modName m); rest := tl
     | [] => break
@@ -353,7 +356,7 @@ unsafe def nameEvalMain (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   enableInitializersExecution
   let env ← importModules (mods.map ({ module := · })) {} (loadExts := true)
-  let (n, _) ← (Naming.dump root first every outF).run'.toIO
+  let (n, _) ← (Naming.dump root first every space outF).run'.toIO
     { fileName := "<name-eval>", fileMap := default, maxHeartbeats := 0 } { env }
   IO.println s!"{n} theorems written to {outF}"
   return 0

@@ -100,7 +100,7 @@ original Lean file
 | **H-formalizer** | `python3 scripts/hform/run.py PATH...` for files and folders (§6.5); the tool itself is `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
 | **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
 | **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several | Works within a file and across files (§7) |
-| **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 29% of theorems, among the first five for 42% ([naming](docs/naming.md)). The antiunifier uses it |
+| **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 32% of theorems, among the first five for 46% ([naming](docs/naming.md)). The antiunifier uses it |
 | **Step namer** | `lake exe paclib steps` (`Paclib/Tactic/StepNames.lean`); `scripts/hform/run.py` runs it last | Works: names `have` steps with the naming tool, as `h_…` (§6.3) |
 | **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
 | **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |

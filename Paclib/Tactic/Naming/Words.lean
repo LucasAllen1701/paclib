@@ -31,7 +31,7 @@ def spellings : Std.HashMap Name String := .ofList [
   (``Exists, "exists"), (`NNNorm.nnNorm, "nnnorm"), (`ENorm.eNorm, "enorm"), (`SProd.sprod, "prod"),
   (`Bracket.bracket, "lie"), (`Quiver.Hom, "hom"), (`ZMod, "zmod"), (`intervalIntegral, "integral"),
   (`Set.ofPred, "setOf"), (`starRingEnd, "conj"), (`Prod.map, "prodMap"), (`Sum.elim, "sumElim"),
-  (`Matrix.vecCons, "cons"), (`AEMeasurable, "aemeasurable"), (`MDifferentiable, "mdifferentiable"),
+  (`Matrix.vecCons, "cons"), (`Option.elim, "optionElim"), (`Nat.card, "natCard"), (`AEMeasurable, "aemeasurable"), (`MDifferentiable, "mdifferentiable"),
   (`MDifferentiableAt, "mdifferentiableAt"), (`MDifferentiableOn, "mdifferentiableOn"),
   (`MDifferentiableWithinAt, "mdifferentiableWithinAt"),
   (`MeasureTheory.AEStronglyMeasurable, "aestronglyMeasurable")]
@@ -61,6 +61,11 @@ def relationConsts : Std.HashSet Name := .ofList [
 def postfixWords : Std.HashSet String := .ofList [
   "symm", "flip", "hom", "inv", "app", "obj", "map", "unop", "left", "right"]
 
+/-- Functions written between their two arguments, although they are no notation of Lean's core: `A *ᵥ v` is read `A_mulVec_v`.
+Recognized by the last part of the constant's name. -/
+def infixWords : Std.HashSet String := .ofList [
+  "comp", "trans", "mulVec", "vecMul", "dotProduct", "tmul", "kronecker", "hadamard"]
+
 /-- Constants that are never read. -/
 def silentConsts : Std.HashSet Name := .ofList [
   `modelWithCornersSelf, `RingHom.id, `id, `SummationFilter.unconditional, `MeasureTheory.MeasureSpace.volume]
@@ -68,6 +73,10 @@ def silentConsts : Std.HashSet Name := .ofList [
 /-- What the words depend on: the environment and its table of recommended spellings. -/
 structure Ctx where
   env : Environment
+  /-- the variables that stand for types or families of types -/
+  types : FVarIdSet := {}
+  /-- Mathlib often leaves out what a reader can guess: casts, `Finset.univ`, `setOf`, `const` and `and`. This is that shorter reading. -/
+  short : Bool := false
   spell : Std.HashMap Name String
   /-- functions Lean shows as an arrow (`@[coe]`) -/
   coes : NameSet
@@ -84,13 +93,14 @@ def mkCtx (env : Environment) : Ctx := Id.run do
   for (n, _) in Meta.coeExt.getState env do coes := coes.insert n
   return { env, spell := m, coes }
 
-/-- Which arguments of a constant are explicit. -/
+/-- Which arguments of a constant are explicit, and have no default value. -/
 def explicitMask (ctx : Ctx) (c : Name) : Array Bool := Id.run do
   let some ci := ctx.env.find? c | return #[]
   let mut t := ci.type
   let mut out := #[]
   while t.isForall do
-    out := out.push (t.bindingInfo! == .default)
+    let d := t.bindingDomain!
+    out := out.push (t.bindingInfo! == .default && !d.isAppOf ``autoParam && !d.isAppOf ``optParam)
     t := t.bindingBody!
   return out
 
@@ -100,6 +110,30 @@ def buildsSort (ctx : Ctx) (c : Name) : Bool := Id.run do
   let mut t := ci.type
   while t.isForall do t := t.bindingBody!
   return t.isSort
+
+/-- Is `x.f` a way to write `f x`? It is if the first explicit argument has the type that `f` is named after. -/
+def usesDot (ctx : Ctx) (c : Name) : Bool := Id.run do
+  let some ci := ctx.env.find? c | return false
+  let mut t := ci.type
+  while t.isForall do
+    if t.bindingInfo! == .default then return t.bindingDomain!.getAppFn.isConstOf c.getPrefix
+    t := t.bindingBody!
+  return false
+
+/-- Is this expression a type, such as `ι → ℝ`, and not a statement? -/
+def isType (ctx : Ctx) (e : Expr) : Bool :=
+  match e with
+  | .forallE _ _ b _ => isType ctx b
+  | .sort _ => true
+  | .mdata _ e => isType ctx e
+  | _ => match e.getAppFn with
+    | .fvar x => ctx.types.contains x
+    | .const c _ => Id.run do
+      let some ci := ctx.env.find? c | return false
+      let mut t := ci.type
+      while t.isForall do t := t.bindingBody!
+      return t.isSort && !t.isProp
+    | _ => false
 
 /-- Is this a coercion from a structure to its parent, such as `RingHom.toMonoidHom`? -/
 def isParentProj (ctx : Ctx) (c : Name) : Bool :=
@@ -125,7 +159,7 @@ def isLinear (ty inst : Expr) : Bool :=
   (match ty.getAppFn with
     | .const n _ => [``Nat, ``Int, `Real, `NNReal, `ENNReal, `Rat, `Ordinal, `Cardinal, `EReal, `ENat].contains n
     | _ => false) ||
-  (inst.find? fun | .const n _ => n.getPrefix == `LinearOrder | _ => false).isSome
+  (inst.find? fun | .const n _ => (n.toString.splitOn "LinearOrder").length > 1 | _ => false).isSome
 
 /-- The word for a constant applied to `args`. -/
 def constWord (ctx : Ctx) (c : Name) (args : Array Expr) : String :=
@@ -203,6 +237,43 @@ def binop? (ctx : Ctx) (e : Expr) : Option (Name × String × Expr × Expr) :=
     else none
   | _ => none
 
+/-- The explicit arguments of a function that are neither types nor instances. -/
+def valueArgs (ctx : Ctx) (e : Expr) : Array Expr :=
+  match e.getAppFn with
+  | .const c _ =>
+    let mask := explicitMask ctx c
+    (e.getAppArgs.zipIdx.filter fun (a, i) => mask.getD i true && !isType ctx a).map (·.1)
+  | _ => #[]
+
+/-- `p.1` and `p.2` for the variable `p` of the `fun` around it. -/
+def isComponent (e : Expr) : Bool :=
+  (e.isAppOfArity ``Prod.fst 3 || e.isAppOfArity ``Prod.snd 3) && e.appArg! == .bvar 0
+
+/-- `fun a b => a ≤ b`: only the notation, for a function that takes a relation or an operation. -/
+def isBareOp (ctx : Ctx) (e : Expr) : Bool :=
+  match e with
+  | .lam _ _ (.lam _ _ b _) _ => (binop? ctx b).any fun (_, _, x, y) => x == .bvar 1 && y == .bvar 0
+  | _ => false
+
+/-- The elements of `![a, b]`. -/
+partial def vecElems? (e : Expr) : Option (Array Expr) :=
+  if e.isAppOf `Matrix.vecEmpty then some #[]
+  else if e.isAppOfArity `Matrix.vecCons 4 then (vecElems? (e.getArg! 3)).map (#[e.getArg! 2] ++ ·)
+  else none
+
+/-- `s` in `↥s`, the type of the elements of `s`. -/
+def elements? (c : Name) (a : Array Expr) : Option Expr :=
+  if c == `Set.Elem then a.back?
+  else if c == ``Subtype then
+    match a.back? with
+    | some (.lam _ _ b _) =>
+      if b.isAppOfArity ``Membership.mem 5 && b.getArg! 4 == .bvar 0 && !(b.getArg! 3).hasLooseBVars then some (b.getArg! 3) else none
+    | _ => none
+  else none
+
+/-- Casts, which the short reading leaves out. -/
+def castConsts : Std.HashSet Name := .ofList [``Nat.cast, ``Int.cast, `Rat.cast, `NNRat.cast, ``Subtype.val]
+
 mutual
 
 /-- The words of an expression, in the order Mathlib reads them. -/
@@ -213,8 +284,11 @@ partial def words (ctx : Ctx) (e : Expr) : Array String := Id.run do
   | .lam _ t b _ =>
     let b := b.consumeMData
     -- a fixed operand is read `const`: `fun x => c * x` is `const_mul`
+    if ctx.short && isBareOp ctx e then return #[]
     if let some (c, w, x, y) := binop? ctx b then
-      if !relationConsts.contains c && !t.isSort then
+      -- `fun p => p.1 * p.2` is multiplication
+      if isComponent x && isComponent y then return #[w]
+      if !relationConsts.contains c && !t.isSort && !ctx.short then
         if !x.hasLooseBVar 0 && y.hasLooseBVar 0 && isAtom x then
           return #["const", w] ++ words ctx y
         if !y.hasLooseBVar 0 && x.hasLooseBVar 0 && isAtom y then
@@ -223,10 +297,11 @@ partial def words (ctx : Ctx) (e : Expr) : Array String := Id.run do
     | .bvar 0 => #["id"]
     | b' => if b'.hasLooseBVar 0 then words ctx b else
         let w := words ctx b
-        if w.isEmpty then #["const"] else w
+        if w.isEmpty && !ctx.short then #["const"] else w
   | .letE _ _ _ b _ => words ctx b
   | .forallE _ t b _ =>
-    if b.hasLooseBVar 0 then
+    if isType ctx b then #[if b.hasLooseBVar 0 then "pi" else "fun"] ++ words ctx t ++ words ctx b
+    else if b.hasLooseBVar 0 then
       -- `∀ x ∈ s, p` and `∀ x y, p` are read `forall p`
       let b := match b with
         | .forallE _ t' b' _ => if t'.isAppOf ``Membership.mem && !b'.hasLooseBVar 0 then b' else b
@@ -241,10 +316,11 @@ partial def words (ctx : Ctx) (e : Expr) : Array String := Id.run do
   | _ =>
   if let some n := numeral? e then #[numeralWord n]
   else if let some (ty, f, xs) := funLike? e then
-    let fw := words ctx f
+    -- `Matrix.of f` is only a way to write `f`
+    let fw := if ctx.short && f.isAppOf `Matrix.of then #[] else words ctx f
     let xw := xs.flatMap (words ctx)
     if fw.isEmpty then
-      if xw.isEmpty then #[]
+      if xw.isEmpty || f.isAppOf `Matrix.of then xw
       else if ty.isAppOf `MeasureTheory.Measure then #["measure"] ++ xw
       else #["map"] ++ xw
     else fw ++ xw
@@ -260,11 +336,22 @@ partial def constWords (ctx : Ctx) (c : Name) (a : Array Expr) : Array String :=
   -- `{a, b}`
   else if c == ``Insert.insert && a.size == 5 && a[4]!.isAppOf ``Singleton.singleton then
     #["pair"] ++ words ctx a[3]! ++ words ctx (a[4]!.appArg!)
+  -- `![a, b]` for variables says nothing
+  else if (vecElems? (mkAppN (.const c []) a)).any (·.all isAtom) then #[]
+  -- `↥s`, the elements of `s`
+  else if let some s := elements? c a then words ctx s
+  -- `K⟮a⟯`
+  else if c == `IntermediateField.adjoin && a.back?.any (·.isAppOf ``Singleton.singleton) then
+    #["adjoin", "simple"] ++ words ctx a.back!.appArg!
+  else if ctx.short && (c == `Finset.univ || c == `Set.ofPred) then a[2:].toArray.flatMap (words ctx)
+  -- `∀ᶠ x in l, p x`, without the filter
+  else if ctx.short && (c == `Filter.Eventually || c == `Filter.Frequently) && a.size == 3 then
+    #[constWord ctx c a] ++ words ctx a[1]!
   -- `∫ x in s, f x ∂μ` is `setIntegral`
   else if (c == `MeasureTheory.integral || c == `MeasureTheory.lintegral) && a.any (·.isAppOf `MeasureTheory.Measure.restrict) then
     let m := (a.find? (·.isAppOf `MeasureTheory.Measure.restrict)).get!.getAppArgs
     #[if c == `MeasureTheory.integral then "setIntegral" else "setLIntegral"] ++ words ctx m.back! ++ words ctx a.back!
-  else if isParentProj ctx c then (a.back?.map (words ctx)).getD #[]
+  else if isParentProj ctx c || (ctx.short && castConsts.contains c && a.back?.any fun e => !(words ctx e).isEmpty) then (a.back?.map (words ctx)).getD #[]
   else if c == ``Exists && a.size == 2 then
     let bw := match a[1]! with
       | .lam _ _ b _ =>
@@ -284,13 +371,18 @@ partial def constWords (ctx : Ctx) (c : Name) (a : Array Expr) : Array String :=
   else
     let mask := explicitMask ctx c
     let args := (a.zipIdx.filter fun (_, i) => mask.getD i true).map (·.1)
+    let args := if infixWords.contains c.getString! then args.filter (!isType ctx ·) else args
     -- a field such as `ℝ` in `HasDerivAt` is not read, but `card_bool` is
-    let args := if args.size > 1 then args.filter (!isBareType ctx ·) else args
+    let args := if args.size > 1 then args.filter fun e => !(isBareType ctx e || e.isForall && isType ctx e) else args
     let aw := args.flatMap (words ctx)
     let w := constWord ctx c a
     if w == "coe" && aw.isEmpty then #[]
     else if suffixPredicates.contains c then aw.push w
-    else if postfixWords.contains c.getString! && args.size ≥ 1 then
+    else if args.size ≥ 2 && infixWords.contains c.getString! then
+      let xw := words ctx args[0]!
+      let yw := args[1:].toArray.flatMap (words ctx)
+      if ctx.short && w == "comp" && !xw.isEmpty && !yw.isEmpty then xw ++ yw else xw.push w ++ yw
+    else if postfixWords.contains c.getString! && args.size ≥ 1 && (c.getString! != "map" || usesDot ctx c) then
       words ctx args[0]! ++ #[w] ++ args[1:].toArray.flatMap (words ctx)
     else #[w] ++ aw
 
@@ -308,6 +400,8 @@ partial def relWords (ctx : Ctx) (c : Name) (w : String) (x y : Expr) : Array St
   else if w == "ge" && zero y then xw.push "nonneg"
   else if w == "pow" && numeral? y == some 2 then #["sq"] ++ xw
   else if w == "max" || w == "min" then #[w] ++ xw ++ yw
+  else if ctx.short && w == "and" then xw ++ yw
+  else if ctx.short && w == "comp" && !xw.isEmpty && !yw.isEmpty then xw ++ yw
   else if xw.isEmpty && yw.isEmpty && x == y && !relationConsts.contains c then #[w, "self"]
   else xw.push w ++ yw
 
