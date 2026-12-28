@@ -6,8 +6,6 @@ Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Order.Extension.Linear
-import Mathlib.Order.Extension.Linear
-import Mathlib.Order.Extension.Linear
 import Mathlib.Tactic
 
 /-!

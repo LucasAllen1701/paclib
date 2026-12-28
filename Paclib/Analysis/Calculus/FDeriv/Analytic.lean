@@ -11,12 +11,6 @@ import Mathlib.RingTheory.Flat.Basic
 import Mathlib.Topology.Algebra.Module.Determinant
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.RingTheory.Complex
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.Topology.Algebra.Module.Determinant
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.RingTheory.Complex
 import Mathlib.Tactic
 
 /-!

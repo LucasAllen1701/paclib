@@ -6,7 +6,6 @@ Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Tactic
 
 /-!

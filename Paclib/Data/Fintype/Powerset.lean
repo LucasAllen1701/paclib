@@ -6,7 +6,6 @@ Copyright (c) 2026 The Tau Ceti contributors.
 -/
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.SetTheory.Cardinal.Finite
 import Paclib.Data.Finset.SymmDiff
 import Mathlib.Tactic
 

@@ -8,12 +8,6 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.Order.Interval.Set.Monotone
 import Mathlib.RingTheory.Bialgebra.Basic
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import Mathlib.Order.Interval.Set.Monotone
-import Mathlib.RingTheory.Bialgebra.Basic
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import Mathlib.Order.Interval.Set.Monotone
-import Mathlib.RingTheory.Bialgebra.Basic
 import Mathlib.Tactic
 
 /-!
@@ -26,15 +20,6 @@ The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apach
 -/
 
 namespace Paclib
-
-open _root_.Submodule _root_.Module _root_.Function in
-/-- The rank-nullity theorem for the restriction of a linear map to a subspace. (abc-lean:
-`Submodule.finrank_map_add_finrank_inf_ker`) -/
-theorem Submodule.finrank_map_add_finrank_inf_ker {K V V' : Type*} [DivisionRing K] [AddCommGroup V]
-    [Module K V] [AddCommGroup V'] [Module K V'] (W : Submodule K V) [Module.Finite K W]
-    (f : V →ₗ[K] V') :
-    finrank K (W.map f) + finrank K ↥(W ⊓ LinearMap.ker f) = finrank K W := by
-  simpa [← finrank_eq_rank, ← Nat.cast_add] using f.lift_rank_map_add_rank_inf_ker W
 
 open _root_.Submodule _root_.Matrix _root_.Module in
 /-- If `F` is an increasing chain of subspaces of `V`, then `F (j + 1) ≤ F j`, that is `F (j + 1)

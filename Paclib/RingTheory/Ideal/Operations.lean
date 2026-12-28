@@ -7,10 +7,6 @@ Copyright 2026 Anthropic, PBC.
 import Mathlib.RingTheory.Ideal.Operations
 import Paclib.Algebra.Algebra.Operations
 import Mathlib.Combinatorics.Pigeonhole
-import Paclib.Algebra.Algebra.Operations
-import Mathlib.Combinatorics.Pigeonhole
-import Paclib.Algebra.Algebra.Operations
-import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Tactic
 
 /-!

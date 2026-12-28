@@ -6,8 +6,6 @@ Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.MvPolynomial.Ideal
-import Mathlib.RingTheory.MvPolynomial.Ideal
-import Mathlib.RingTheory.MvPolynomial.Ideal
 import Mathlib.Tactic
 
 /-!

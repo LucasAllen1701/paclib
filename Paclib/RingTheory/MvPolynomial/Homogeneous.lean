@@ -6,8 +6,6 @@ Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.Data.Sym.Card
-import Mathlib.Data.Sym.Card
-import Mathlib.Data.Sym.Card
 import Mathlib.Tactic
 
 /-!

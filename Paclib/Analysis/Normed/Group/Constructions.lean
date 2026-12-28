@@ -6,7 +6,6 @@ Copyright 2026 Anthropic, PBC.
 -/
 import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.Analysis.Normed.Group.Ultra
-import Mathlib.Analysis.Normed.Group.Ultra
 import Mathlib.Tactic
 
 /-!
