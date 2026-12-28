@@ -39,9 +39,9 @@ The antiunifier compares theorems and steps. Few of the original proofs have ste
 |---|---|---|
 | Theorems | 3,326 | 3,325 |
 | Steps | 2,455 | 4,844 |
-| Statements that occur at least twice | @ORIG@ | 172 |
+| Statements that occur at least twice | 148 | 172 |
 
-How the 172 repeat:
+125 statements are in both columns, so 195 repeat in all. How the 172 in the copy repeat:
 
 | | Only Mathlib's notions | With Tau Ceti's own definitions |
 |---|---|---|
@@ -94,11 +94,11 @@ Two of them, `Equiv.Perm.swap_mul_pow_apply_of_lt` and `Equiv.Perm.swap_mul_pow_
 ## 4. What the antiunifier misses
 
 **Fixed: explicit and implicit variables.** `∀ (x : α), …` and `∀ {x : α}, …` had different keys, so that equal statements in different files
-did not match. The key now leaves this out. On the copy, the number of repeated statements went from 167 to 172. The review check still
+did not match. The key now leaves this out. On the copy, the number of repeated statements went from 167 to 172, and on the originals from 144 to 148. The review check still
 sees the difference when it asks whether a lemma has changed, because it matters to whoever uses the lemma.
 
 **Not fixed.** Both are visible in the near-misses under "the same text, but not matched", or when paclib's lemmas are compared with the lemma of
-Tau Ceti that they are credited to: @OK@ of @N@ have the same key.
+Tau Ceti that they are credited to: 363 of 391 have the same key.
 
 * **The order of variables and their type classes.** `[Fintype ι] [Fintype κ]` and `[Fintype κ] [Fintype ι]` do not match. Neither do
   `∀ x y, 0 < x → 0 < y → …` and `∀ x, 0 < x → ∀ y, 0 < y → …`. Most of the 21 families on Tau Ceti are of this kind.
