@@ -50,6 +50,9 @@ commands the kernel checks the general form, and the old declaration as a case o
 
 More examples, checked by CI, are in `scripts/gen/Examples.lean`.
 
+Two more things can stand after `over`. `RingSystem` states a theorem about several rings for a system of rings ([bundles.md](bundles.md) §8), and the name of a type variable of
+the theorem looks for weaker classes on it ([existing-tools.md](existing-tools.md) §7). They are in `Paclib.Tactic.Gen.System` and `Paclib.Tactic.Gen.Classes`.
+
 ## How the lemma tool works
 
 1. Take the proof term, and walk through it with the constants replaced by variables.
@@ -245,7 +248,8 @@ changed tool keeps the same 13 groups as before.
 - Two general definitions of the same originals get in each other's way. Name one, or undo the first before trying a second.
 - The rules are simple tests. A person still has to read what goes into the library.
 - It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
-- It does not weaken the classes of a type that is a variable already: a lemma about commutative rings stays one, even if its proof works in a semiring.
+- `paclib gen` does not weaken the classes of a type that is a variable already. Since 2026-12-30 `#generalize THM over R` does it for a type variable `R`, and `scripts/gen/classes.py find`
+  for a library ([existing-tools.md](existing-tools.md) §7).
 - `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.
 - Names of hypotheses come from the lemmas they replace (`h_mem_Icc`).
 

@@ -66,7 +66,7 @@ them, the step from that theorem takes more than filling in its variables.
 
 * **The generalizer does not weaken type classes.** It turns `ℝ` into a variable type and finds the classes that the proof needs, but it leaves a type alone that
   is a variable already. `Matrix.mul_apply_mem` was stated for commutative rings and needs only a semiring. The four lemmas of this kind in §1 were found by reading,
-  so there are likely to be more. `scripts/gen/classes.py` has since found 80 (§6).
+  so there are likely to be more. `scripts/gen/classes.py` has since found 80 (§6), and `#generalize d over R` now does it for a type variable `R` (§7).
 * **It does not follow a chain of lemmas.** When a proof uses another lemma of paclib about `ℝ`, that lemma becomes a hypothesis of the general version, as it
   should for a lemma of Mathlib. For the four lemmas on convex functions, the first had to be generalized by hand before the others could follow.
 * **It keeps the proof.** The first lemma on convex functions needed a new one, and so did `Set.IsPWO.of_finite_inter_Iic`.
@@ -94,6 +94,7 @@ python3 scripts/bundles/run.py families --min 2
 .lake/build/bin/paclib common --out OUT/common.jsonl --jobs 2 --root Mathlib --root Paclib Mathlib Paclib
 python3 scripts/gen/classes.py try OUT/classes --jobs 9 FILES   # 50 minutes with nine jobs
 python3 scripts/gen/classes.py check                            # after changing statements
+python3 scripts/gen/classes.py find OUT/find --jobs 6           # §7, two and a half minutes
 .lake/build/bin/paclib review --out OUT/case.jsonl --todo OUT/todo MODULES   # a line `paclib NAME` in OUT/todo for each theorem
 ```
 
@@ -148,3 +149,36 @@ still ran out, after 18 minutes each. Giving each candidate its own small budget
 For ten of the lemmas at most 25 candidates used up their own budget, and for `Subgroup.iSup_conj_smul_sup`, with a smaller budget to finish at all, it was 487, nearly all of them rules of logic and equality such as `Iff.rfl`.
 We read their names, and none of them states the lemma. Nor did the search find anything for the nine other lemmas of this run on which `exact?` ran out of time. As a test, the same search finds `Subgroup.relIndex_sup_right`
 and `Subgroup.inf_normalizer_le_normalizer_sup` when it looks for their statements. This would be a good change to `paclib review`.
+
+## 7. Weaker classes, read from the proof
+
+2026-12-30. The first point of §4 was that the generalizer leaves a type alone that is a variable already. §6 worked around it by changing the text and compiling again, which took
+50 minutes. The generalizer can now do it itself (`Paclib/Tactic/Gen/Classes.lean`): it treats the type variable and its classes as constants, as it does with `ℝ`, and goes down from the classes that
+the theorem has, one step at a time, for as long as the proof still works.
+
+```lean
+#generalize Paclib.Matrix.rank_le_card_of_eq_zero over K
+-- Field became Semifield.
+```
+
+**What remains in paclib.** `classes.py find` read 707 type variables with a class of algebra, order or norm, in 513 theorems. Three lemmas can be weaker:
+
+| Lemma | Now | Enough |
+|---|---|---|
+| `IntermediateField.algHom_ext_of_adjoin_eq_top` | the target is a ring | a semiring |
+| `Matrix.rank_le_card_of_eq_zero` | fields | semifields |
+| `summable_div_pow` | normed fields | normed division rings |
+
+They are left for the next run of the tools on paclib. For 16 more type variables the classes can be weaker only with a new hypothesis, which `find` does not list. Seven type variables, in five
+theorems, ran out of time.
+
+**How much does it miss?** We ran it on the 58 files as they were before §6, where the answers are known. Of the 78 theorems whose statement §6 changed it finds 58. The other 20:
+
+| Why | Theorems |
+|---|---|
+| The proof goes through a lemma for the stronger class. For weaker classes the same text makes Lean find another way, but `find` sees only the first | 13 |
+| The proof uses another lemma of paclib that has to be weakened first | 6 |
+| Out of time | 1 |
+
+It also finds two that §6 changed in a `variable` line. So the gap is much smaller than it was, and not closed: `find` reads the one proof that is there, and `try` lets Lean look for the proof again.
+`find` is quick enough to run after every batch of new lemmas, and `try` finds more on the new files alone.

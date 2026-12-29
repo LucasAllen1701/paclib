@@ -472,9 +472,30 @@ A theorem written as text is a little weaker than what `generalize_decl` adds. F
 
 ### All of Mathlib
 
-@@TABLE@@
+`scripts/gen/systems.py` runs the tool on every theorem of Mathlib that has a `RingHomCompTriple`, which says that one homomorphism is the composition of two others.
 
-@@REST@@
+| | Theorems |
+|---|---|
+| Read | 207 (168 about three rings, 32 about four, 7 about five or six) |
+| Have a general form, checked by the kernel | 207 |
+| The original follows from it | 198 |
+| Written as text that Lean accepts | 192 |
+| of these, with the original's own proof | 152 |
+
+* **The nine where the original does not follow** have rings of different kinds, for example a commutative semiring and two semirings that need not be commutative. A system has one class for all of its rings, and the tool takes
+  the one that the theorem needs most of.
+* **The 15 without text** can still be added with `generalize_decl`. Lean cannot read their statements back from any of the ways to print them, mostly because a function such as `comp` stands
+  there with only some of its arguments.
+
+What the general theorems lose, and what the tool refuses:
+
+* All rings of a system are in one universe. Mathlib's theorems allow one for each ring.
+* A hypothesis on a composed homomorphism goes only if Mathlib has an instance for compositions. It has one for `RingHomSurjective`, but none for `RingHomIsometric`, so
+  `Continuous.clm_comp_const` and its like keep their third hypothesis.
+* Two different homomorphisms between the same two rings, or one from a ring to itself, are refused, since a preorder has only one arrow between two elements. Three
+  homomorphisms of which nobody says that they fit together are refused too.
+
+None of these theorems is in paclib. They restate theorems of Mathlib, and the five of §7 were the case study. The tool is for the day when paclib has theorems of its own on systems.
 
 ### Running it
 

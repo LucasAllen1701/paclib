@@ -89,9 +89,18 @@ def below : List (Name × List (Option Name)) := [
   (`LinearOrder, [`PartialOrder]), (`PartialOrder, [`Preorder]), (`Preorder, [none]),
   (`IsStrictOrderedRing, [`IsOrderedRing]), (`IsOrderedRing, [`IsOrderedAddMonoid]), (`IsOrderedAddMonoid, [none])]
 
-/-- The classes to start from: algebra, order, and what relates them. In each list the strongest comes first. -/
+/-- The same for the classes with a norm. -/
+def belowNormed : List (Name × List (Option Name)) := [
+  (`NontriviallyNormedField, [`NormedField]), (`NormedField, [`NormedDivisionRing, `NormedCommRing, `Field]),
+  (`NormedDivisionRing, [`NormedRing, `DivisionRing]), (`NormedCommRing, [`SeminormedCommRing, `NormedRing]), (`NormedRing, [`SeminormedRing]),
+  (`SeminormedCommRing, [`SeminormedRing, `CommRing]), (`SeminormedRing, [`SeminormedAddCommGroup, `Ring]),
+  (`NormedAddCommGroup, [`SeminormedAddCommGroup]), (`SeminormedAddCommGroup, [`AddCommGroup])]
+
+/-- The classes to start from: algebra with or without a norm, order, and what relates them. In each list the strongest comes first. -/
 def start : Array (Array Name) := #[
-  #[`Field, `Semifield, `DivisionRing, `DivisionSemiring, `CommRing, `Ring, `CommSemiring, `Semiring, `NonAssocSemiring, `NonUnitalSemiring,
+  #[`NontriviallyNormedField, `NormedField, `NormedDivisionRing, `NormedCommRing, `NormedRing, `SeminormedCommRing, `SeminormedRing,
+    `NormedAddCommGroup, `SeminormedAddCommGroup,
+    `Field, `Semifield, `DivisionRing, `DivisionSemiring, `CommRing, `Ring, `CommSemiring, `Semiring, `NonAssocSemiring, `NonUnitalSemiring,
     `NonUnitalNonAssocSemiring, `AddCommGroup, `AddGroup, `AddCommMonoid, `AddMonoid, `AddCommSemigroup, `AddSemigroup,
     `CommGroup, `Group, `CommMonoid, `Monoid, `CommSemigroup, `Semigroup],
   #[`LinearOrder, `PartialOrder, `Preorder], #[`IsStrictOrderedRing, `IsOrderedRing, `IsOrderedAddMonoid]]
@@ -113,7 +122,7 @@ def descend (n newName : Name) (T : Expr) : MetaM (Option Result) := do
     again := false
     for i in [0:slots.size] do
       let some c := slots[i]! | continue
-      for w in (below.lookup c).getD [] do
+      for w in ((below ++ belowNormed).lookup c).getD [] do
         if let some (r, k) ← attempt (slots.set! i w) then
           if k ≤ c₀ then
             slots := slots.set! i w
@@ -165,7 +174,12 @@ def Found.saysNothingNew (f : Found) : MetaM Bool :=
         let t ← inferType y
         if t.isAppOf `Module && t.getAppNumArgs ≥ 2 && t.getArg! 1 == R then
           if (← classAt? `Ring (t.getArg! 0)).isSome then return true
-    return f.before.qsort (· < ·) == f.after.qsort (· < ·)
+    -- an ordered ring with division is strictly ordered
+    let strict (a : Array String) : Array String :=
+      if a.any (["Field", "Semifield", "DivisionRing", "DivisionSemiring", "NormedField"].contains ·) then
+        a.map fun c => if c == "IsOrderedRing" then "IsStrictOrderedRing" else c
+      else a
+    return (strict f.before).qsort (· < ·) == (strict f.after).qsort (· < ·)
 
 /-- The positions of the type variables with a class of the ladders. -/
 def variables (n : Name) : MetaM (Array Nat) := do
