@@ -9,7 +9,14 @@ lake build Lemmas paclib
 python3 scripts/graph/run.py --out /tmp/paclib-graph.html
 ```
 
-This takes a few seconds. The page is one file that opens in any browser. The graph is not in the repository, because every pull request with mathematics changes it.
+This takes a few seconds. To have the English too, which takes about four minutes more:
+
+```sh
+python3 scripts/english/run.py --json /tmp/english.jsonl
+python3 scripts/graph/run.py --english /tmp/english.jsonl --out /tmp/paclib-graph.html
+```
+
+The page is one file that opens in any browser. The graph is not in the repository, because every pull request with mathematics changes it.
 
 ## 1. What it shows (2026-12-29)
 
@@ -33,9 +40,9 @@ SPEC §2 has in mind, at least not through its own lemmas. The graph does not sh
 
 - **Squares** are definitions, structures and inductive types. **Circles** are lemmas and theorems.
 - **A dashed line** means that the statement above uses the one below. **A full line** means that only its proof or definition does.
-- **Pick a result** to see its docstring, its statement in Lean, what it uses and what uses it. Everything that it rests on, directly or not, becomes orange, and
+- **Pick a result** to see its docstring, its statement and proof in [English](english.md), its statement in Lean, what it uses and what uses it. Everything that it rests on, directly or not, becomes orange, and
   everything that rests on it becomes blue.
-- **The search** looks in names and statements.
+- **The search** looks in names and statements, also in the English ones.
 - **Results without links** are left out of the drawing. They are in the list, by subject, and the search finds them.
 - Zoom with the wheel or two fingers, and drag to move. More names appear when there is room.
 
@@ -56,5 +63,3 @@ the text of the files (2026-12-28): every longer name of a paclib lemma (with an
 - `simp` leaves no trace of a lemma that holds by `rfl`, so such a use is missing.
 - Two types that are defined together have no link between them, because neither comes first.
 - The case studies and the tools are not in the graph.
-
-**Later.** The English version of a statement or a proof (the next tool that is planned) can go into the panel, as one more field of each node.

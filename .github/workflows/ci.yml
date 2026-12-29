@@ -76,6 +76,10 @@ jobs:
         run: python3 scripts/patterns/test.py
       - name: The graph has the expected links and layers (docs/graph.md)
         run: python3 scripts/graph/test.py
+      - name: The translator gives the expected English, and its phrases fit Lean (docs/english.md)
+        run: |
+          python3 scripts/english/test.py
+          python3 scripts/english/run.py --check-phrases
       - name: The case studies build, with their links to the originals
         run: |
           lake build CaseStudies

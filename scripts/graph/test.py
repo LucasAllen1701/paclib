@@ -43,7 +43,8 @@ def main():
         env = {**os.environ, "LEAN_PATH": d}
         subprocess.run(["lake", "env", "lean", "-o", f"{d}/GraphExamples.olean", str(HERE / "Examples.lean")], cwd=run.ROOT, check=True)
         rows = run.read(["GraphExamples"], f"{d}/out.jsonl", env)
-    g = run.graph(rows, text=lambda r: "</script>")
+    said = {"text": {"paras": ["Let $x < 1$."], "items": ["`</script>`"]}, "proof": [{"p": "By `a`."}], "uses": [{"name": "a", "text": {"paras": ["$<!--$"], "items": []}}]}
+    g = run.graph(rows, text=lambda r: "</script><!--", english=run.english([{"name": "GraphExamples.double_eq", **said}, {"name": "GraphExamples.alone", "error": "no"}]))
     ns = g["nodes"]
     short = [n["name"].removeprefix("GraphExamples.") for n in ns]
     names = lambda ids: " ".join(sorted(short[i] for i in ids))
@@ -54,7 +55,11 @@ def main():
     # the page has the data, and nothing in it can end the script
     html = run.page(g)
     data = re.search(r"const G = (.*);\n", html).group(1)
-    assert json.loads(data) == json.loads(json.dumps(g)) and "<" not in data
+    assert json.loads(data) == json.loads(json.dumps(g)) and not re.search("</|<!", data)
+    # the English is only where there is some
+    assert [(s, n["english"], n["proof"], n["lemmas"]) for s, n in zip(short, ns) if "english" in n] == [
+        ("double_eq", "<p>Let <i>x</i> &lt; 1.</p><ul><li><code>&lt;/script&gt;</code></li></ul>", "<p>By <code>a</code>.</p>", ["a"])]
+    assert g["lemmas"] == {"a": "<p>&lt;!--</p>"}
 
     uses = {r["name"]: r["statement"] + r["rest"] for r in rows}
     big = {f"{l}.{i}": sorted({f"{l - 1}.{i * 7 % 40}", f"{l // 2}.{(i * 5 + l) % 40}"}) if l else [] for l in range(8) for i in range(40)}

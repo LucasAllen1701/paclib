@@ -1,0 +1,1744 @@
+# How to say each definition in English (docs/english.md). `Phrases.lean` explains the format.
+# To check this file: python3 scripts/english/run.py --check-phrases
+
+# ---- Logic, equality and order
+
+Eq a b := ${a:51} = {b:51}$
+  not: ${a:51} ≠ {b:51}$
+  words: {a} equals {b}
+Ne a b := ${a:51} ≠ {b:51}$
+  words: {a} is different from {b}
+HEq a b := ${a:51} = {b:51}$
+  words: {a} equals {b}
+LE.le a b (α := (Set _)) := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+LE.le a b (α := (Finset _)) := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+LE.le a b (α := (Submodule _ _)) := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+LE.le a b (α := (Ideal _)) := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+LE.le a b (α := (Subgroup _)) := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+LE.le a b := ${a:51} ≤ {b:51}$
+  not: ${a:51} ≰ {b:51}$
+  words: {a} is at most {b}
+LT.lt a b := ${a:51} < {b:51}$
+  not: ${a:51} ≮ {b:51}$
+  words: {a} is less than {b}
+GE.ge a b := ${a:51} ≥ {b:51}$
+  not: ${a:51} ≱ {b:51}$
+  words: {a} is at least {b}
+GT.gt a b := ${a:51} > {b:51}$
+  not: ${a:51} ≯ {b:51}$
+  words: {a} is greater than {b}
+Dvd.dvd a b := ${a:51} ∣ {b:51}$
+  not: ${a:51} ∤ {b:51}$
+  words: {a} divides {b}
+Membership.mem s a := ${a:51} ∈ {s:51}$
+  not: ${a:51} ∉ {s:51}$
+  words: {a} is in {s}
+HasSubset.Subset a b := ${a:51} ⊆ {b:51}$
+  not: ${a:51} ⊈ {b:51}$
+  words: {a} is contained in {b}
+HasSSubset.SSubset a b := ${a:51} ⊂ {b:51}$
+  not: ${a:51} ⊄ {b:51}$
+  words: {a} is strictly contained in {b}
+CovBy a b := {b} is the next element after {a}
+Set.Subset a b := ${a:51} ⊆ {b:51}$
+Fact p := {p}
+Decidable p := -
+DecidableEq α := -
+DecidablePred p := -
+DecidableRel r := -
+DecidableLE α := -
+DecidableLT α := -
+BEq α := -
+LawfulBEq α := -
+Nonempty α := {α} is nonempty
+  not: {α} is empty
+IsEmpty α := {α} is empty
+  not: {α} is nonempty
+Unique α := {α} is a set[s] with exactly one element
+Subsingleton α := {α} has at most one element
+Nontrivial α := {α} has at least two elements
+Fintype α := {α} is finite
+Finite α := {α} is finite
+  not: {α} is infinite
+Infinite α := {α} is infinite
+Countable α := {α} is countable
+Encodable α := {α} is countable
+Denumerable α := {α} is countably infinite
+Primcodable α := {α} is coded by natural numbers
+Setoid α := {α} has a chosen equivalence relation
+
+ite p a b := $(if {p} then {a} else {b})$
+dite p (h ↦ a) (h' ↦ b) := $(if {p} then {a} else {b})$
+Decidable.decide p := $(1 if {p}, and 0 if not)$
+id a := {a}
+rfl := a proof
+
+# ---- Order classes
+
+LE α := {α} has a relation $≤$
+LT α := {α} has a relation $<$
+PartialOrder α & [Preorder α] := {α} is partially ordered
+LinearOrder K & Field K & IsStrictOrderedRing K := {K} is an ordered field[s]
+LinearOrder K & Semifield K & IsStrictOrderedRing K := {K} is an ordered semifield[s]
+PartialOrder K & Field K & IsStrictOrderedRing K := {K} is a partially ordered field[s]
+LinearOrder R & CommRing R & IsStrictOrderedRing R := {R} is an ordered commutative ring[s]
+LinearOrder R & Ring R & IsStrictOrderedRing R := {R} is an ordered ring[s]
+LinearOrder R & CommSemiring R & IsStrictOrderedRing R := {R} is an ordered commutative semiring[s]
+LinearOrder R & Semiring R & IsStrictOrderedRing R := {R} is an ordered semiring[s]
+PartialOrder R & CommRing R & IsStrictOrderedRing R := {R} is a partially ordered commutative ring[s]
+PartialOrder R & Ring R & IsStrictOrderedRing R := {R} is a partially ordered ring[s]
+PartialOrder R & CommSemiring R & IsStrictOrderedRing R := {R} is a partially ordered commutative semiring[s]
+PartialOrder R & Semiring R & IsStrictOrderedRing R := {R} is a partially ordered semiring[s]
+PartialOrder R & CommRing R & IsOrderedRing R := {R} is a partially ordered commutative ring[s]
+PartialOrder R & Ring R & IsOrderedRing R := {R} is a partially ordered ring[s]
+PartialOrder R & CommSemiring R & IsOrderedRing R := {R} is a partially ordered commutative semiring[s]
+PartialOrder R & Semiring R & IsOrderedRing R := {R} is a partially ordered semiring[s]
+LinearOrder R & CommSemiring R & IsOrderedRing R := {R} is an ordered commutative semiring[s]
+LinearOrder R & Semiring R & IsOrderedRing R := {R} is an ordered semiring[s]
+LinearOrder G & AddCommGroup G & IsOrderedAddMonoid G := {G} is an ordered abelian group[s]
+PartialOrder G & AddCommGroup G & IsOrderedAddMonoid G := {G} is a partially ordered abelian group[s]
+LinearOrder G & AddCommMonoid G & IsOrderedAddMonoid G := {G} is an ordered commutative monoid[s]
+PartialOrder G & AddCommMonoid G & IsOrderedAddMonoid G := {G} is a partially ordered commutative monoid[s]
+Preorder α := {α} is a preordered set[s]
+PartialOrder α := {α} is a partially ordered set[s]
+LinearOrder α := {α} is a linearly ordered set[s]
+Lattice α := {α} is a lattice[s]
+DistribLattice α := {α} is a distributive lattice[s]
+SemilatticeSup α := {α} is a partially ordered set[s] with joins
+SemilatticeInf α := {α} is a partially ordered set[s] with meets
+CompleteLattice α := {α} is a complete lattice[s]
+ConditionallyCompleteLattice α := {α} is a conditionally complete lattice[s]
+GeneralizedCoheytingAlgebra α := {α} is a generalized co-Heyting algebra[s]
+IsModularLattice α := {α} is modular
+OrderBot α := {α} has a least element
+OrderTop α := {α} has a greatest element
+BoundedOrder α := {α} has a least and a greatest element
+OrderInfSet α := {α} has infima of all sets
+SupSet α := {α} has a supremum for each subset
+InfSet α := {α} has an infimum for each subset
+NoMaxOrder α := {α} has no greatest element
+NoMinOrder α := {α} has no least element
+DenselyOrdered α := {α} is densely ordered
+SuccOrder α := {α} has a next element after each element
+PredOrder α := {α} has an element just before each element
+LocallyFiniteOrder α := {α} has only finite intervals
+LocallyFiniteOrderBot α := {α} has only finitely many elements below each element
+WellFoundedLT α := {α} is well-founded
+WellFoundedGT α := {α} has no infinite strictly increasing sequence
+IsWellOrder α r := {r} is a well-order on {α}
+Archimedean α := {α} is Archimedean
+FloorSemiring α := {α} has a floor function
+FloorRing α := {α} has a floor function
+IsDirectedOrder α := {α} is directed
+IsCodirectedOrder α := {α} is directed downwards
+IsCompactlyGenerated α := {α} is compactly generated
+AddLeftMono α := adding on the left keeps $≤$ in {α}
+AddRightMono α := adding on the right keeps $≤$ in {α}
+MulLeftMono α := multiplying on the left keeps $≤$ in {α}
+MulRightMono α := multiplying on the right keeps $≤$ in {α}
+IsOrderedAddMonoid α := addition keeps $≤$ in {α}
+IsOrderedCancelAddMonoid α := addition keeps and reflects $≤$ in {α}
+IsOrderedMonoid α := multiplication keeps $≤$ in {α}
+IsOrderedCancelMonoid α := multiplication keeps and reflects $≤$ in {α}
+IsOrderedRing R := the order on {R} fits its addition and multiplication
+IsStrictOrderedRing R := the order on {R} fits its addition and multiplication strictly
+CanonicallyOrderedAdd α := in {α}, $a ≤ b$ means that $b = a + c$ for some $c$
+ZeroLEOneClass α := $0 ≤ 1$ in {α}
+Std.Refl r := {r} is reflexive
+IsTrans α r := {r} is transitive
+Std.Symm r := {r} is symmetric
+Std.Antisymm r := {r} is antisymmetric
+Std.Total r := {r} is total
+Std.LawfulEqCmp c := {c} says "equal" only for equal elements
+Std.TransCmp c := {c} is transitive
+SetLike A B := the elements of {A} are subsets of {B}
+FunLike F α β := the elements of {F} are functions from {α} to {β}
+Function.swap (LT.lt) := the relation $>$
+Function.swap r a b := ${r:1000}({b}, {a})$
+Function.swap r := the reverse of {r}
+
+# ---- Numbers and arithmetic
+
+HAdd.hAdd a b := ${a:65} + {b:66}$ @65
+HSub.hSub a b := ${a:65} − {b:66}$ @65
+HMul.hMul a b := ${a:70} · {b:71}$ @70
+HDiv.hDiv a b := ${a:70} / {b:71}$ @70
+HMod.hMod a b := ${a:70} mod {b:71}$ @70
+HPow.hPow a n := ${a:76}^{{n}}$ @75
+HSMul.hSMul a x := ${a:74} · {x:73}$ @70
+HVAdd.hVAdd a x := ${a:65} + {x:66}$ @65
+Neg.neg a := $−{a:75}$ @70
+Inv.inv a := ${a:1000}^{−1}$
+HXor.hXor a b := ${a:58} xor {b:59}$ @58
+HAnd.hAnd a b := ${a:60} and {b:61}$ @60
+HOr.hOr a b := ${a:55} or {b:56}$ @55
+Nat.succ n := ${n:65} + 1$ @65
+Nat.pred n := ${n-1}$ @65
+Max.max a b (α := (Set _)) := ${a:65} ∪ {b:66}$ @65
+Min.min a b (α := (Set _)) := ${a:70} ∩ {b:71}$ @70
+Max.max a b (α := (Finset _)) := ${a:65} ∪ {b:66}$ @65
+Min.min a b (α := (Finset _)) := ${a:70} ∩ {b:71}$ @70
+Max.max a b (α := (Submodule _ _)) := ${a:65} + {b:66}$ @65
+Min.min a b (α := (Submodule _ _)) := ${a:70} ∩ {b:71}$ @70
+Max.max a b (α := (Ideal _)) := ${a:65} + {b:66}$ @65
+Min.min a b (α := (Ideal _)) := ${a:70} ∩ {b:71}$ @70
+Max.max a b (α := (AddSubgroup _)) := ${a:65} + {b:66}$ @65
+Min.min a b (α := (AddSubgroup _)) := ${a:70} ∩ {b:71}$ @70
+Max.max a b (α := A) [LinearOrder A] := $max({a}, {b})$
+Min.min a b (α := A) [LinearOrder A] := $min({a}, {b})$
+Max.max a b := ${a:65} ⊔ {b:66}$ @65
+Min.min a b := ${a:70} ⊓ {b:71}$ @70
+abs a := $|{a}|$
+Norm.norm a := $‖{a}‖$
+NNNorm.nnnorm a := $‖{a}‖$
+ENorm.enorm a := $‖{a}‖$
+Dist.dist a b := $dist({a}, {b})$
+Star.star a := ${a:1000}^{*}$
+PosPart.posPart a := ${a:1000}^{+}$
+NegPart.negPart a := ${a:1000}^{−}$
+Nat.cast a := {a}
+Int.cast a := {a}
+Rat.cast a := {a}
+RCLike.ofReal a := {a}
+Complex.ofReal a := {a}
+ENNReal.ofReal a := $max({a}, 0)$
+ENNReal.toReal a := {a}
+NNReal.toReal a := {a}
+ENNReal.ofNNReal a := {a}
+NNReal := nonnegative real number[s]
+  symbol: $ℝ_{≥0}$
+WithTop.some a := {a}
+WithBot.some a := {a}
+Bool.toNat b := {b}
+Bool.true := $true$
+Bool.false := $false$
+Bool.not b := $not {b:1000}$
+Int.natAbs a := $|{a}|$
+Int.toNat a := $max({a}, 0)$
+Int.negSucc n := $−({n} + 1)$
+Nat := natural number[s]
+  symbol: $ℕ$
+Int := integer[s]
+  symbol: $ℤ$
+Rat := rational number[s]
+  symbol: $ℚ$
+Real := real number[s]
+  symbol: $ℝ$
+Complex := complex number[s]
+  symbol: $ℂ$
+ENNReal := number[s] in $[0, ∞]$
+  symbol: $[0, ∞]$
+EReal := extended real number[s]
+  symbol: $[−∞, ∞]$
+ENat := natural number[s] or $∞$
+  symbol: $ℕ ∪ {∞}$
+Bool := truth value[s]
+  symbol: ${true, false}$
+ZMod n := integer[s] modulo {n}
+  symbol: $ℤ/{n:71}$
+Cardinal := cardinal number[s]
+  symbol: the class of cardinal numbers
+Ordinal := ordinal number[s]
+  symbol: the class of ordinal numbers
+Fin 0 := element[s] of $∅$
+  symbol: $∅$
+Fin 1 := element[s] of ${0}$
+  symbol: ${0}$
+Fin 2 := element[s] of ${0, 1}$
+  symbol: ${0, 1}$
+Fin 3 := element[s] of ${0, 1, 2}$
+  symbol: ${0, 1, 2}$
+Fin n := element[s] of ${0, …, {n-1}}$
+  symbol: ${0, …, {n-1}}$
+Unit := element[s] of a set with one element
+  symbol: a set with one element
+PUnit := element[s] of a set with one element
+  symbol: a set with one element
+Empty := element[s] of the empty set
+  symbol: $∅$
+Ordering := outcome[s] of a comparison (less, equal or greater)
+Nat.factorial n := ${n:1000}!$
+Nat.ascFactorial n k := ${n:65}·({n:65} + 1)⋯({n:65} + {k:66} − 1)$ @70
+Nat.descFactorial n k := ${n:65}·({n:65} − 1)⋯({n:65} − {k:66} + 1)$ @70
+Nat.superFactorial n := $1!·2!⋯{n:1000}!$ @70
+Nat.choose n k := $C({n}, {k})$
+Nat.multichoose n k := $C({n:65} + {k:66} − 1, {k})$
+Nat.centralBinom n := $C(2{n:1000}, {n})$
+Nat.gcd a b := $gcd({a}, {b})$
+Int.gcd a b := $gcd({a}, {b})$
+Nat.lcm a b := $lcm({a}, {b})$
+Nat.Coprime a b := {a} and {b} are coprime
+IsCoprime a b := {a} and {b} are coprime
+Nat.Prime p := {p} is prime
+Prime p := {p} is prime
+Irreducible p := {p} is irreducible
+Nat.primeFactors n := the set of prime factors of {n}
+Nat.properDivisors n := the set of proper divisors of {n}
+Nat.divisors n := the set of divisors of {n}
+Nat.factorization n p := the exponent of {p} in {n}
+Nat.factorization n := the prime factorization of {n}
+Nat.minFac n := the least prime factor of {n}
+Nat.totient n := $φ({n})$
+Nat.sqrt n := $⌊√{n:1000}⌋$
+Nat.nthRoot k n := $⌊{n:1000}^{1/{k:71}}⌋$
+Nat.log b n := $⌊log_{{b}}({n})⌋$
+Nat.clog b n := $⌈log_{{b}}({n})⌉$
+Nat.log2 n := $⌊log_{2}({n})⌋$
+Nat.size n := the number of binary digits of {n}
+Nat.digits b n := the list of digits of {n} in base {b}
+Nat.ofDigits b l := the number with digits {l} in base {b}
+Nat.bits n := the list of binary digits of {n}
+Nat.bitIndices n := the list of positions of the ones in {n} in binary
+Nat.testBit n i := the binary digit of {n} at place {i}
+Nat.ldiff a b := the number with the binary ones of {a} that are not in {b}
+Nat.count (n ↦ p) k := the number of ${n} < {k}$ with {p}
+Nat.nth (n ↦ p) k := number {k} (from $0$) in the list of all ${n}$ with {p}
+Nat.find _ (p := (n ↦ p)) := the least {n} with {p}
+Nat.ModEq n a b := ${a:51} ≡ {b:51} (mod {n})$
+Int.ModEq n a b := ${a:51} ≡ {b:51} (mod {n})$
+Nat.iterate f n x := ${f:1000}^{{n}}({x})$
+Nat.iterate f n := ${f:1000}^{{n}}$
+Nat.floor a := $⌊{a}⌋$
+Nat.ceil a := $⌈{a}⌉$
+Int.floor a := $⌊{a}⌋$
+Int.ceil a := $⌈{a}⌉$
+Int.fract a := the fractional part of {a}
+round a := {a} rounded to the nearest integer
+Even n := {n} is even
+  not: {n} is not even
+Odd n := {n} is odd
+Rat.num q := the numerator of {q}
+Rat.den q := the denominator of {q}
+Real.sqrt x := $√{x:1000}$
+Real.exp x := $exp({x})$
+Complex.exp x := $exp({x})$
+NormedSpace.exp x := $exp({x})$
+Real.log x := $log({x})$
+Real.logb b x := $log_{{b}}({x})$
+ENNReal.log x := $log({x})$
+Real.sin x := $sin({x})$
+Real.cos x := $cos({x})$
+Real.cot x := $cot({x})$
+Real.pi := $π$
+Real.sign x := $sign({x})$
+Real.sigmoid x := $1/(1 + exp(−{x:75}))$
+SignType.sign x := $sign({x})$
+SignType.sign := the sign function
+Complex.re z := $Re({z})$
+Complex.im z := $Im({z})$
+RCLike.re z := $Re({z})$
+RCLike.im z := $Im({z})$
+bernoulli n := $B_{{n}}$
+ArithmeticFunction.sigma k n := $σ_{{k}}({n})$
+FloorDiv.floorDiv b a := ${b:1000} / {a:1000}$ rounded down
+CeilDiv.ceilDiv b a := ${b:1000} / {a:1000}$ rounded up
+FloorDiv α β := {β} can be divided by {α} with rounding down
+CeilDiv α β := {β} can be divided by {α} with rounding up
+
+# ---- Sets and functions
+
+Set α := subset[s] of {α}
+Finset α := finite subset[s] of {α}
+Set.Elem s := element[s] of {s}
+  symbol: {s}
+Subtype (x ↦ (Membership.mem s _)) := element[s] of {s}
+  symbol: {s}
+Subtype (x ↦ p) := element[s] of ${{x} | {p}}$
+  symbol: ${{x} | {p}}$
+Subtype.val x := {x}
+Subtype.mk x _ := {x}
+SetLike.coe s := {s}
+Finset.val s := {s}
+Set.ofPred (x ↦ p) := ${{x} | {p}}$
+setOf (x ↦ p) := ${{x} | {p}}$
+Set.univ (α := A) := {A}
+Finset.univ (α := A) := {A}
+EmptyCollection.emptyCollection := $∅$
+Singleton.singleton a := ${{a:0}}$
+Insert.insert a (Singleton.singleton b) := ${{a:0}, {b:0}}$
+Insert.insert a s := ${{a:0}} ∪ {s:66}$ @65
+Union.union a b := ${a:65} ∪ {b:66}$ @65
+Inter.inter a b := ${a:70} ∩ {b:71}$ @70
+SDiff.sdiff a b := ${a:70} \ {b:71}$ @70
+Compl.compl a := ${a:1000}^\{c}$
+symmDiff a b := ${a:65} △ {b:66}$ @65
+SProd.sprod a b := ${a:82} × {b:83}$ @70
+Prod α β := pair[s] in ${α:36} × {β:35}$
+  symbol: ${α:36} × {β:35}$ @35
+Sigma (i ↦ β) := pair[s] $({i}, x)$ with $x ∈ {β}$
+  symbol: the disjoint union of all {β}
+Sum α β := element[s] of ${α:30} ⊔ {β:31}$
+  symbol: ${α:30} ⊔ {β:31}$ @30
+Option α := element[s] of ${α:30} ⊔ \{none}$
+  symbol: ${α:30} ⊔ \{none}$ @30
+WithTop α := element[s] of ${α:30} ⊔ {∞}$
+  symbol: ${α:30} ⊔ {∞}$ @30
+WithBot α := element[s] of ${α:30} ⊔ {−∞}$
+  symbol: ${α:30} ⊔ {−∞}$ @30
+Prod.mk a b := $({a}, {b})$
+Prod.fst (Prod.mk a _) := {a}
+Prod.snd (Prod.mk _ b) := {b}
+Prod.fst p := ${p:1000}_{1}$
+Prod.snd p := ${p:1000}_{2}$
+Sigma.mk a b := $({a}, {b})$
+Sigma.fst (Sigma.mk a _) := {a}
+Sigma.snd (Sigma.mk _ b) := {b}
+Sigma.fst p := ${p:1000}_{1}$
+Sigma.snd p := ${p:1000}_{2}$
+Prod.swap p := {p} with its two parts swapped
+Prod.map f g := ${f:36} × {g:35}$ @35
+Sum.inl a := $inl({a})$
+Sum.inr a := $inr({a})$
+Sum.elim f g := the function that is {f} on the left part and {g} on the right part
+Sum.map f g := the function that is {f} on the left part and {g} on the right part
+Option.some a := {a}
+Option.none := $none$
+Option.map f a := ${f:1000}({a})$
+Option.bind a f := ${f:1000}({a})$
+Option.elim a b f := ${f:1000}({a})$ (or {b}, if {a} is $none$)
+Option.unattach a := {a}
+Set.range (i ↦ e) := the set of all {e}
+Set.image (x ↦ e) s := ${{e} | {x} ∈ {s}}$
+Finset.image (x ↦ e) s := ${{e} | {x} ∈ {s}}$
+Finset.map f s := ${f:1000}({s})$
+Set.preimage f s := ${f:1000}^{−1}({s})$
+Finset.preimage f s _ := ${f:1000}^{−1}({s})$
+Set.iUnion (i ↦ e) := $⋃_{{i}} {e:67}$ @60
+Set.iInter (i ↦ e) := $⋂_{{i}} {e:67}$ @60
+Set.sUnion s := the union of {s}
+Set.sInter s := the intersection of {s}
+Finset.biUnion s (i ↦ e) := $⋃_{{i} ∈ {s}} {e:67}$ @60
+Finset.powerset s := the set of subsets of {s}
+Set.powerset s := the set of subsets of {s}
+Finset.powersetCard n s := the set of subsets of {s} with {n} elements
+Set.powersetCard α n := the set of subsets of {α} with {n} elements
+Set.powersetCard.map n f s := ${f:1000}({s})$
+Set.powersetCard.ofFinEmb n β f := the image of {f}
+Finset.filter (x ↦ p) (Finset.univ) := ${{x} | {p}}$
+Finset.filter (x ↦ p) s := ${{x} ∈ {s} | {p}}$
+Finset.erase s a := ${s:70} \ {{a:0}}$ @70
+Finset.range n := ${0, …, {n-1}}$
+Finset.attach s := {s}
+Finset.toLeft s := the left part of {s}
+Finset.toRight s := the right part of {s}
+Finset.disjSum s t := ${s:30} ⊔ {t:31}$ @30
+Finset.sigma s (i ↦ t) := the disjoint union of {t} over ${i} ∈ {s}$
+Finset.product s t := ${s:36} × {t:35}$ @35
+Finset.offDiag s := the set of pairs of different elements of {s}
+Finset.sort s _ := the sorted list of {s}
+Finset.min' s _ := the least element of {s}
+Finset.max' s _ := the greatest element of {s}
+Finset.orderEmbOfFin s _ i := element number {i} of {s} in order
+Finset.orderEmbOfFin s _ := the increasing list of {s}
+Finset.orderIsoOfFin s _ i := element number {i} of {s} in order
+Finset.orderIsoOfFin s _ := the increasing list of {s}
+Finset.HasAntidiagonal.antidiagonal n := the set of pairs $(a, b)$ with $a + b = {n}$
+Finset.HasAntidiagonal α := {α} has only finitely many ways to write each element as a sum
+Finset.piAntidiag s n := the set of functions on {s} with sum {n}
+Finset.finsupp s t := the set of functions that are zero off {s} and have their values in {t}
+Fintype.piFinset (i ↦ t) := the set of functions $f$ with $f({i}) ∈ {t}$ for all {i}
+Set.pi (Set.univ) (i ↦ t) := the set of functions $f$ with $f({i}) ∈ {t}$ for all {i}
+Set.pi s (i ↦ t) := the set of functions $f$ with $f({i}) ∈ {t}$ for all ${i} ∈ {s}$
+Set.graphOn f s := the graph of {f} on {s}
+Set.offDiag s := the set of pairs of different elements of {s}
+Set.toFinset s := {s}
+Set.Finite.toFinset _ := the finite set
+List.toFinset l := the set of entries of {l}
+Multiset.toFinset l := the set of elements of {l}
+Finset.card s := $|{s}|$
+Fintype.card α := $|{α}|$
+Nat.card α := $|{α}|$
+ENat.card α := $|{α}|$
+Set.ncard s := $|{s}|$
+Set.encard s := $|{s}|$
+Cardinal.mk α := $|{α}|$
+Cardinal.lift a := {a}
+Ordinal.lift a := {a}
+Cardinal.toNat a := {a}
+Set.Finite s := {s} is finite
+  not: {s} is infinite
+Set.Infinite s := {s} is infinite
+Set.Countable s := {s} is countable
+Set.Nonempty s := {s} is nonempty
+  not: {s} is empty
+Finset.Nonempty s := {s} is nonempty
+  not: {s} is empty
+Set.Subsingleton s := {s} has at most one element
+Set.Nontrivial s := {s} has at least two elements
+Disjoint a b := {a} and {b} are disjoint
+IsCompl a b := {a} and {b} are complements of each other
+Set.Pairwise s (x y ↦ p) := for all different ${x}, {y} ∈ {s}$, {p} @2
+Pairwise (x y ↦ p) := for all different {x} and {y}, {p} @2
+Set.PairwiseDisjoint s f := the sets ${f:1000}(i)$ for $i ∈ {s}$ are pairwise disjoint
+Function.onFun r f x y := ${r:1000}({f:1000}({x}), {f:1000}({y}))$
+Function.onFun r f := the relation {r} between values of {f}
+Function.Injective f := {f} is injective
+Function.Surjective f := {f} is surjective
+Function.Bijective f := {f} is bijective
+Function.Involutive f := {f} is its own inverse
+Function.LeftInverse g f := {g} is a left inverse of {f}
+Function.RightInverse g f := {g} is a right inverse of {f}
+Function.IsFixedPt f x := {x} is a fixed point of {f}
+Function.fixedPoints f := the set of fixed points of {f}
+Function.periodicPts f := the set of periodic points of {f}
+Function.comp f (Subtype.val) x := ${f:1000}({x})$
+Function.comp f g x := ${f:1000}({g:1000}({x}))$
+Function.comp f g := ${f:90} ∘ {g:91}$ @90
+Function.const _ a := the constant {a}
+Function.uncurry f := {f}
+Function.update f a b := {f} with its value at {a} changed to {b}
+Function.extend f g h := the function that is {g} along {f}, and {h} off its range
+Function.support f := the support of {f}
+Function.Embedding α β := injective function[s] from {α} to {β}
+Function.Embedding.trans f g := ${g:90} ∘ {f:91}$ @90
+Function.Embedding.inl := the inclusion of the left part
+Function.Embedding.inr := the inclusion of the right part
+Function.Pullback f g := pair[s] $(x, y)$ with ${f:1000}(x) = {g:1000}(y)$
+Function.Pullback.fst p := the first part of {p}
+Function.Pullback.snd p := the second part of {p}
+Equiv.Perm α := permutation[s] of {α}
+Equiv α β := bijection[s] from {α} to {β}
+Equiv.symm e := ${e:1000}^{−1}$
+Equiv.trans e f := ${f:90} ∘ {e:91}$ @90
+Equiv.toFun e := {e}
+Equiv.invFun e := ${e:1000}^{−1}$
+Equiv.toEmbedding e := {e}
+Equiv.refl α := the identity of {α}
+Equiv.swap a b := the swap of {a} and {b}
+Equiv.piCongrLeft P e := the bijection between families that relabels the indices along {e}
+Equiv.Perm.support s := the set of elements that {s} moves
+Equiv.Perm.cycleType s := the cycle type of {s}
+Equiv.Perm.partition s := the partition of the cycle type of {s}
+Equiv.Perm.sign s := the sign of {s}
+Equiv.Perm.SameCycle s x y := {x} and {y} are in the same cycle of {s}
+Equiv.Perm.IsCycle s := {s} is a cycle
+Set.InjOn f s := {f} is injective on {s}
+Set.SurjOn f s t := {f} maps {s} onto {t}
+Set.BijOn f s t := {f} is a bijection from {s} to {t}
+Set.MapsTo f s t := {f} maps {s} into {t}
+Set.EqOn f g s := {f} and {g} are equal on {s}
+Set.LeftInvOn g f s := {g} is a left inverse of {f} on {s}
+Set.indicator s f := the function {f}, set to $0$ outside {s}
+Set.restrict s f := the restriction of {f} to {s}
+Set.projIcc a b _ x := the point of $[{a}, {b}]$ nearest to {x}
+Set.Icc a b := $[{a}, {b}]$
+Set.Ico a b := $[{a}, {b})$
+Set.Ioc a b := $({a}, {b}]$
+Set.Ioo a b := $({a}, {b})$
+Set.Iic b := $(−∞, {b}]$
+Set.Iio b := $(−∞, {b})$
+Set.Ici b := $[{b}, ∞)$
+Set.Ioi b := $({b}, ∞)$
+Set.uIcc a b := the interval between {a} and {b}
+Finset.Icc a b := $[{a}, {b}]$
+Finset.Ico a b := $[{a}, {b})$
+Finset.Ioc a b := $({a}, {b}]$
+Finset.Ioo a b := $({a}, {b})$
+Finset.Iic b := $(−∞, {b}]$
+Finset.Iio b := $(−∞, {b})$
+Finset.Ici b := $[{b}, ∞)$
+Finset.Ioi b := $({b}, ∞)$
+Set.OrdConnected s := {s} is an interval, in the sense that it has all elements between two of its own
+SetRel α β := relation[s] between {α} and {β}
+PartialEquiv α β := bijection[s] from a subset of {α} to a subset of {β}
+PartialEquiv.source e := the domain of {e}
+PartialEquiv.target e := the image of {e}
+PartialEquiv.toFun e := {e}
+PartialEquiv.trans e f := ${f:90} ∘ {e:91}$ @90
+PartialEquiv.restr e s := the restriction of {e} to {s}
+PartialEquiv.symm e := ${e:1000}^{−1}$
+Encodable.encode a := the code of {a}
+Denumerable.ofNat _ n := the element with code {n}
+Part α := element[s] of {α} that may be undefined
+Part.Dom a := {a} is defined
+Part.get a _ := the value of {a}
+
+# ---- Sums and products
+
+Finset.sum (Finset.univ) (i ↦ e) (ι := (Fin n)) := $∑_{{i} = 0}^{{n-1}} {e:67}$ @67
+Finset.sum (Finset.univ) (i ↦ e) (ι := T) := $∑_{{i} ∈ {T}} {e:67}$ @67
+Finset.sum (Finset.range n) (i ↦ e) := $∑_{{i} = 0}^{{n-1}} {e:67}$ @67
+Finset.sum s (i ↦ e) := $∑_{{i} ∈ {s}} {e:67}$ @67
+Finset.prod (Finset.univ) (i ↦ e) (ι := (Fin n)) := $∏_{{i} = 0}^{{n-1}} {e:67}$ @67
+Finset.prod (Finset.univ) (i ↦ e) (ι := T) := $∏_{{i} ∈ {T}} {e:67}$ @67
+Finset.prod (Finset.range n) (i ↦ e) := $∏_{{i} = 0}^{{n-1}} {e:67}$ @67
+Finset.prod s (i ↦ e) := $∏_{{i} ∈ {s}} {e:67}$ @67
+Finset.noncommProd s (i ↦ e) _ := $∏_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup (Finset.univ) (i ↦ e) := $max_{{i}} {e:67}$ @67
+Finset.sup s (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup' s _ (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf' s _ (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
+tsum (i ↦ e) _ := $∑_{{i}} {e:67}$ @67
+tprod (i ↦ e) _ := $∏_{{i}} {e:67}$ @67
+finsum (i ↦ e) := $∑_{{i}} {e:67}$ @67
+Summable (i ↦ e) _ := the series $∑_{{i}} {e:67}$ converges
+  not: the series $∑_{{i}} {e:67}$ does not converge
+Multipliable (i ↦ e) _ := the infinite product $∏_{{i}} {e:67}$ converges
+HasSum (i ↦ e) a _ := the series $∑_{{i}} {e:67}$ converges to {a}
+HasProd (i ↦ e) a _ := the infinite product $∏_{{i}} {e:67}$ converges to {a}
+SummationFilter.unconditional _ := unconditional summation
+Finsupp.sum f (a b ↦ e) := the sum of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
+Finsupp.prod f (a b ↦ e) := the product of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
+iSup (i ↦ e) := $sup_{{i}} {e:67}$ @67
+iInf (i ↦ e) := $inf_{{i}} {e:67}$ @67
+
+SupSet.sSup s := $sup({s})$
+InfSet.sInf s := $inf({s})$
+Top.top (α := (Submodule _ M)) := {M}
+Top.top (α := (Ideal R)) := {R}
+Top.top (α := (Subgroup G)) := {G}
+Top.top (α := (AddSubgroup G)) := {G}
+Top.top (α := (Submonoid G)) := {G}
+Top.top (α := (Subalgebra _ A)) := {A}
+Top.top (α := (Set A)) := {A}
+Top.top (α := (IntermediateField _ L)) := {L}
+Top.top := $⊤$
+Bot.bot (α := (Submodule _ M)) := ${0}$
+Bot.bot (α := (Ideal R)) := ${0}$
+Bot.bot (α := (Subgroup G)) := ${1}$
+Bot.bot (α := (AddSubgroup G)) := ${0}$
+Bot.bot (α := (Submonoid G)) := ${1}$
+Bot.bot (α := (Set _)) := $∅$
+Bot.bot (α := (Finset _)) := $∅$
+Bot.bot := $⊥$
+IsLeast s a := {a} is the least element of {s}
+IsGreatest s a := {a} is the greatest element of {s}
+IsLUB s a := {a} is the least upper bound of {s}
+IsGLB s a := {a} is the greatest lower bound of {s}
+upperBounds s := the set of upper bounds of {s}
+lowerBounds s := the set of lower bounds of {s}
+BddAbove s := {s} is bounded above
+BddBelow s := {s} is bounded below
+Minimal (x ↦ p) a := {a} is minimal among the ${x}$ with {p}
+Maximal (x ↦ p) a := {a} is maximal among the ${x}$ with {p}
+IsMin a := {a} is minimal
+IsMax a := {a} is maximal
+IsAtom a := {a} is an atom
+IsCompactElement a := {a} is a compact element
+Monotone f := {f} is increasing
+Antitone f := {f} is decreasing
+StrictMono f := {f} is strictly increasing
+StrictAnti f := {f} is strictly decreasing
+MonotoneOn f s := {f} is increasing on {s}
+AntitoneOn f s := {f} is decreasing on {s}
+StrictMonoOn f s := {f} is strictly increasing on {s}
+StrictAntiOn f s := {f} is strictly decreasing on {s}
+IsMinOn f s a := {f} has its least value on {s} at {a}
+IsMaxOn f s a := {f} has its greatest value on {s} at {a}
+GaloisConnection l u := {l} and {u} form a Galois connection, that is, $l(a) ≤ b$ exactly when $a ≤ u(b)$
+Directed (x y ↦ (LE.le x y)) f := the family {f} is directed
+Directed r f := the family {f} is directed for {r}
+DirectedOn (x y ↦ (LE.le x y)) s := {s} is directed
+DirectedOn r s := {s} is directed for {r}
+IsChain r s := {s} is a chain for {r}
+IsAntichain r s := {s} is an antichain for {r}
+Set.IsPWO s := {s} is partially well-ordered
+Set.IsWF s := {s} is well-founded
+InfClosed s := {s} is closed under meets
+SupClosed s := {s} is closed under joins
+iSupIndep f := the family {f} is independent
+Finset.SupIndep s f := the family {f} is independent on {s}
+WellFounded r := {r} is well-founded
+Acc r a := no infinite chain for {r} goes down from {a}
+Order.succ a := the next element after {a}
+Order.pred a := the element just before {a}
+OrderHom α β := increasing function[s] from {α} to {β}
+OrderIso α β := order isomorphism[s] from {α} to {β}
+OrderEmbedding α β := order embedding[s] of {α} into {β}
+OrderIso.symm e := ${e:1000}^{−1}$
+OrderHom.toFun f := {f}
+OrderHom.lfp f := the least fixed point of {f}
+OrderHom.gfp f := the greatest fixed point of {f}
+OrderHom.nextFixed f x _ := the least fixed point of {f} above {x}
+OrderHom.prevFixed f x _ := the greatest fixed point of {f} below {x}
+Lex α := element[s] of {α}, in lexicographic order,
+  symbol: {α}
+toLex a := {a}
+ofLex a := {a}
+OrderDual α := element[s] of {α}, in the reverse order,
+  symbol: {α}
+ULift α := element[s] of {α}
+  symbol: {α}
+RelSeries r := finite chain[s] for {r}
+RelSeries.head s := the first element of {s}
+RelSeries.last s := the last element of {s}
+RelSeries.length s := the length of {s}
+RelSeries.toFun s := {s}
+RelSeries.map s f := the image of {s} under {f}
+RelSeries.smash s t _ := {s} followed by {t}
+
+# ---- Relations
+
+Relation.ReflTransGen r a b := {b} can be reached from {a} by steps of {r}
+Relation.ReflTransGen r := the relation of being reachable by steps of {r}
+Relation.TransGen r a b := {b} can be reached from {a} by one or more steps of {r}
+Relation.TransGen r := the relation of being reachable by one or more steps of {r}
+Relation.ReflGen r a b := {b} is {a} or one step of {r} from it
+Relation.ReflGen r := the relation of being at most one step of {r} away
+Relation.EqvGen r a b := {a} and {b} are linked by steps of {r} in either direction
+Relation.EqvGen r := the equivalence relation that {r} generates
+Relation.SymmGen r a b := {a} and {b} are one step of {r} apart, in either direction
+Relation.SymmGen r := the relation {r} in either direction
+Relation.Join r a b := {a} and {b} have a common point that {r} takes both to
+Relation.Join r := the relation of being joined by {r}
+Relation.Comp r s a b := {r} followed by {s} relates {a} to {b}
+Relation.Comp r s := the relation {r} followed by {s}
+Equivalence r := {r} is an equivalence relation
+Setoid.r a b := ${a:51} ≈ {b:51}$
+Setoid.comap f r := the equivalence relation that {r} gives along {f}
+Quotient s := class[es] of {s}
+Quotient.mk _ a := the class of {a}
+Quot.mk _ a := the class of {a}
+
+# ---- Vectors indexed by {0, …, n − 1}
+
+Fin.val i := {i}
+Fin.mk i _ := {i}
+Fin.last n := {n}
+Fin.succ i := ${i:65} + 1$ @65
+Fin.castSucc i := {i}
+Fin.castAdd _ i := {i}
+Fin.natAdd m i := ${m:65} + {i:66}$ @65
+Fin.cast _ i := {i}
+Fin.castLE _ i := {i}
+Fin.rev i := the mirror image of {i}
+Fin.ofNat n k := ${k:70} mod {n:71}$ @70
+Fin.is_lt i := a proof
+Fin.succAbove p i := entry {i} of the list without {p}
+Fin.succAbove p := the increasing list without {p}
+Fin.predAbove p i := {i}, moved down by one if it is above {p}
+Fin.cons x f := the list of {x} followed by {f}
+Fin.snoc f x := the list of {f} followed by {x}
+Fin.append f g := the list of {f} followed by {g}
+Fin.tail f := the list {f} without its first entry
+Fin.init f := the list {f} without its last entry
+Fin.insertNth i x f := the list {f} with {x} put in at place {i}
+Fin.removeNth i f := the list {f} without place {i}
+Fin.contractNth i op g := the list {g} with entries {i} and ${i:65} + 1$ joined by {op}
+Fin.partialProd f k := the product of the first {k} entries of {f}
+Fin.partialProd f := the partial products of {f}
+Fin.partialSum f k := the sum of the first {k} entries of {f}
+Fin.partialSum f := the partial sums of {f}
+Fin.foldl n f a := the result of applying {f} for each $i < {n}$ in turn, starting from {a}
+finRotate n i := {i} moved one place round
+finRotate n := the rotation of ${0, …, {n-1}}$ by one place
+finProdFinEquiv := the bijection from pairs to numbers
+finSigmaFinEquiv := the bijection from pairs to numbers
+Finset.equivBitIndices n := the set of positions of the ones in {n} in binary
+Finset.equivBitIndices := the bijection that takes a number to the positions of its binary ones
+Tuple.sort f := the permutation that sorts {f}
+Matrix.vecCons a (Matrix.vecEmpty) := $({a})$
+Matrix.vecCons a (Matrix.vecCons b (Matrix.vecEmpty)) := $({a}, {b})$
+Matrix.vecCons a (Matrix.vecCons b (Matrix.vecCons c (Matrix.vecEmpty))) := $({a}, {b}, {c})$
+Matrix.vecCons a v := the list of {a} followed by {v}
+Matrix.vecEmpty := the empty list
+hammingNorm x := the number of nonzero entries of {x}
+hammingDist x y := the number of places where {x} and {y} differ
+
+# ---- Lists and multisets
+
+List α := list[s] of {α*}
+List.nil := the empty list
+List.cons a (List.nil) := $[{a}]$
+List.cons a l := ${a:68} :: {l:67}$ @67
+HAppend.hAppend a b := ${a:65} ++ {b:66}$ @65
+List.length l := $|{l}|$
+List.map (a ↦ e) l := the list of all {e} for {a} in {l}
+List.filter f l := the entries of {l} with {f}
+List.sum l := the sum of {l}
+List.prod l := the product of {l}
+List.flatten l := the lists in {l} joined together
+List.flatMap f l := the lists {f} gives for the entries of {l}, joined together
+List.ofFn f := the list of values of {f}
+List.finRange n := the list $0, …, {n-1}$
+List.range n := the list $0, …, {n-1}$
+List.range' a n _ := the list of {n} numbers from {a} on
+List.replicate n a := the list with {n} copies of {a}
+List.reverse l := the reverse of {l}
+List.take n l := the first {n} entries of {l}
+List.drop n l := {l} without its first {n} entries
+List.dropLast l := {l} without its last entry
+List.tail l := {l} without its first entry
+List.erase l a := {l} without the first {a}
+List.count a l := the number of times {a} is in {l}
+List.countP f l := the number of entries of {l} with {f}
+List.getD l i a := entry {i} of {l} (or {a}, if there is none)
+List.headD l a := the first entry of {l} (or {a}, if there is none)
+List.any l f := some entry of {l} has {f}
+List.all l f := every entry of {l} has {f}
+List.foldl f a l := the result of combining {a} with the entries of {l} by {f}, from the left
+List.foldr f a l := the result of combining {a} with the entries of {l} by {f}, from the right
+List.zipWith f l m := the list of values of {f} on the entries of {l} and {m}
+List.product l m := the list of pairs from {l} and {m}
+List.lookup a l := the value for {a} in {l}
+List.Nodup l := {l} has no entry twice
+List.Pairwise r l := every entry of {l} is related by {r} to all later ones
+List.Forall₂ (a b ↦ r) l m := {l} and {m} have the same length, and {r} for each entry {a} of {l} and the entry {b} at the same place in {m}
+List.IsPrefix l m := {l} is the start of {m}
+List.Perm l m := {l} is a rearrangement of {m}
+List.Vector α n := list[s] of {n} {α*}
+List.Vector.head l := the first entry of {l}
+List.Vector.tail l := {l} without its first entry
+List.Vector.toList l := {l}
+Multiset α := multiset[s] of {α*}
+Multiset.card s := $|{s}|$
+Multiset.map (a ↦ e) s := the multiset of all {e} for {a} in {s}
+Multiset.filter (a ↦ p) s := the multiset of the {a} in {s} with {p}
+Multiset.sum s := the sum of {s}
+Multiset.prod s := the product of {s}
+Multiset.cons a s := {s} with one more {a}
+Multiset.erase s a := {s} with one {a} less
+Multiset.count a s := the number of times {a} is in {s}
+Multiset.countP (a ↦ p) s := the number of {a} in {s} with {p}
+Multiset.replicate n a := {n} copies of {a}
+Multiset.sort s _ := the sorted list of {s}
+Multiset.ofList l := {l}
+Multiset.toList s := {s}
+Multiset.Nodup s := {s} has no element twice
+Multiset.Rel r s t := {s} and {t} can be paired off so that {r} relates each pair
+Multiset.toFinsupp s := the function that counts each element of {s}
+Multiset.ToType s := element[s] of {s}
+  symbol: {s}
+Finsupp.toMultiset f := the multiset with ${f:1000}(a)$ copies of each $a$
+Sym α n := multiset[s] of {n} {α*}
+Sym.map f s := the image of {s} under {f}
+Sym.append s t := {s} together with {t}
+Sym2 α := unordered pair[s] of {α*}
+Sym2.mk a b := ${{a:0}, {b:0}}$
+Std.TreeSet α _ := search tree[s] with entries in {α}
+Std.TreeSet.size t := the number of entries of {t}
+Std.TreeSet.ofList l _ := the search tree of {l}
+
+# ---- Functions that are zero almost everywhere
+
+Finsupp α M := function[s] from {α} to {M} that [is|are] zero outside a finite set
+  symbol: the set of functions from {α} to {M} that are zero outside a finite set
+Finsupp.single a b := the function with value {b} at {a} and $0$ elsewhere
+Finsupp.support f := the support of {f}
+Finsupp.mapDomain f x := the function {x} pushed forward along {f}
+Finsupp.mapRange f _ x := ${f:90} ∘ {x:91}$ @90
+Finsupp.degree f := the degree of {f}
+Finsupp.degree := the degree
+Finsupp.weight w f := the weight of {f} for {w}
+Finsupp.weight w := the weight for {w}
+Finsupp.erase a f := {f} with its value at {a} changed to $0$
+Finsupp.filter (x ↦ p) f := the function that equals {f} at each {x} with {p}, and is $0$ elsewhere
+Finsupp.subtypeDomain p f := the restriction of {f} to the elements with {p}
+Finsupp.linearCombination _ v f := $∑_\{i} {f:1000}(i) · {v:1000}(i)$ @67
+Finsupp.linearCombination _ v := the map that takes coefficients to the linear combination of {v}
+Finsupp.sumElim f g := the function that is {f} on the left part and {g} on the right part
+Finsupp.optionElim a f := the function that is {a} at $none$ and {f} elsewhere
+Finsupp.cons a f := the list of {a} followed by {f}
+Finsupp.toFun f := {f}
+
+# ---- Partitions
+
+Finpartition a := partition[s] of {a}
+Finpartition.parts p := the set of parts of {p}
+Finpartition.part p a := the part of {p} that has {a}
+Finpartition.bind p _ := the partition that refines each part of {p}
+Finpartition.restrict p _ := the restriction of {p}
+Finpartition.IsEquipartition p := {p} has parts of nearly equal size
+Nat.Partition n := partition[s] of the number {n}
+Nat.Partition.parts p := the multiset of parts of {p}
+YoungDiagram := Young diagram[s]
+YoungDiagram.card y := the number of cells of {y}
+YoungDiagram.transpose y := the transpose of {y}
+
+# ---- Groups, monoids and rings
+
+Zero α := {α} has a zero
+One α := {α} has a one
+Add α := {α} has an addition
+Mul α := {α} has a multiplication
+Neg α := {α} has a negation
+Sub α := {α} has a subtraction
+Star α := {α} has a star operation
+Norm α := {α} has a norm
+SMul α β := {α} multiplies elements of {β}
+MulOneClass M := {M} has a multiplication with a one
+AddZeroClass M := {M} has an addition with a zero
+Semigroup M := {M} is a semigroup[s]
+Monoid M := {M} is a monoid[s]
+AddMonoid M := {M} is an additive monoid[s]
+AddCommMonoid M := {M} is an additive commutative monoid[s]
+CommMonoid M := {M} is a commutative monoid[s]
+CancelMonoid M := {M} is a cancellative monoid[s]
+DivisionMonoid M := {M} is a monoid[s] with division
+AddMonoidWithOne R := {R} is an additive monoid[s] with a one
+AddCommMonoidWithOne R := {R} is an additive commutative monoid[s] with a one
+MonoidWithZero M := {M} is a monoid[s] with zero
+Group G := {G} is a group[s]
+AddGroup G := {G} is an additive group[s]
+CommGroup G := {G} is an abelian group[s]
+AddCommGroup G := {G} is an abelian group[s]
+LinearOrderedCommGroupWithZero G := {G} is a linearly ordered abelian group[s] with a zero added
+LinearOrderedCommMonoidWithZero G := {G} is a linearly ordered commutative monoid[s] with zero
+Semiring R := {R} is a semiring[s]
+CommSemiring R := {R} is a commutative semiring[s]
+NonUnitalNonAssocSemiring R := {R} is a semiring[s] that need not be associative or have a one
+NonAssocSemiring R := {R} is a semiring[s] that need not be associative
+NonUnitalSemiring R := {R} is a semiring[s] that need not have a one
+NonAssocRing R := {R} is a ring[s] that need not be associative
+Ring R := {R} is a ring[s]
+CommRing R := {R} is a commutative ring[s]
+DivisionRing R := {R} is a division ring[s]
+DivisionSemiring R := {R} is a division semiring[s]
+Field K := {K} is a field[s]
+Semifield K := {K} is a semifield[s]
+IsDomain R := {R} has no zero divisors and is not zero
+NoZeroDivisors R := {R} has no zero divisors
+CharZero R := {R} has characteristic zero
+CharP R p := {R} has characteristic {p}
+HasDistribNeg R := {R} has a negation that commutes with multiplication
+IsLocalRing R := {R} is local
+IsNoetherianRing R := {R} is Noetherian
+IsArtinianRing R := {R} is Artinian
+IsReduced R := {R} is reduced
+IsJacobsonRing R := {R} is a Jacobson ring[s]
+IsPrincipalIdealRing R := {R} has only principal ideals
+PerfectField K := {K} is perfect
+StarRing R := {R} has a star operation
+TrivialStar R := the star operation of {R} is trivial
+NeZero n := ${n:51} ≠ 0$
+Invertible a := {a} is invertible
+IsUnit a := {a} is invertible
+IsNilpotent a := {a} is nilpotent
+IsIdempotentElem a := {a} is idempotent
+IsStarProjection a := {a} is a projection (idempotent and self-adjoint)
+IsSelfAdjoint a := {a} is self-adjoint
+IsRegular a := {a} is not a zero divisor
+IsLeftRegular a := {a} can be cancelled on the left
+Squarefree a := {a} is squarefree
+Commute a b := {a} and {b} commute
+SemiconjBy a x y := ${a:70} · {x:71} = {y:70} · {a:71}$
+Associated a b := {a} and {b} are equal up to a unit
+orderOf a := the order of {a}
+Units M := invertible element[s] of {M}
+AddUnits M := invertible element[s] of {M}
+Units.val u := {u}
+Units.mk0 a _ := {a}
+MonoidHom G H := homomorphism[s] from {G} to {H}
+AddMonoidHom G H := additive homomorphism[s] from {G} to {H}
+MulEquiv G H := isomorphism[s] from {G} to {H}
+AddEquiv G H := additive isomorphism[s] from {G} to {H}
+RingHom R S := ring homomorphism[s] from {R} to {S}
+RingEquiv R S := ring isomorphism[s] from {R} to {S}
+RingHom.id R := the identity of {R}
+RingHom.comp g f := ${g:90} ∘ {f:91}$ @90
+RingHom.ker f := the kernel of {f}
+RingHom.toMonoidHom f := {f}
+RingEquiv.toRingHom f := {f}
+RingHomClass.toRingHom f := {f}
+MonoidHom.ker f := the kernel of {f}
+MonoidHom.range f := the image of {f}
+RingHomCompTriple f g h := {f} followed by {g} is {h}
+RingHomInvPair f g := {f} and {g} are inverse to each other
+RingHomSurjective f := {f} is surjective
+RingHomIsometric f := {f} keeps norms
+IsLocalHom f := {f} takes only units to units
+Submonoid M := submonoid[s] of {M}
+AddSubmonoid M := additive submonoid[s] of {M}
+Submonoid.powers x := the set of powers of {x}
+Submonoid.map f S := ${f:1000}({S})$
+Submonoid.comap f S := ${f:1000}^{−1}({S})$
+Submonoid.closure s := the submonoid that {s} generates
+nonZeroDivisors R := the set of elements of {R} that are not zero divisors
+SubmonoidClass S M := the elements of {S} are submonoids of {M}
+SubgroupClass S G := the elements of {S} are subgroups of {G}
+AddSubgroupClass S G := the elements of {S} are additive subgroups of {G}
+SubringClass S R := the elements of {S} are subrings of {R}
+SubsemiringClass S R := the elements of {S} are subsemirings of {R}
+NonUnitalSubsemiringClass S R := the elements of {S} are subsemirings of {R}, perhaps without a one
+OneMemClass S M := the elements of {S} all have the one of {M}
+ZeroMemClass S M := the elements of {S} all have the zero of {M}
+Subgroup G := subgroup[s] of {G}
+AddSubgroup G := subgroup[s] of {G}
+Subgroup.FiniteIndex H := {H} has finite index
+Subgroup.index H := the index of {H}
+Subgroup.relIndex H K := the index of ${H:70} ∩ {K:71}$ in {K}
+Subgroup.center G := the centre of {G}
+Subgroup.Normal H := {H} is a normal subgroup
+Subgroup.IsComplement s t := every element of the group is a product of one element of {s} and one of {t}, in exactly one way
+Subgroup.closure s := the subgroup that {s} generates
+Subring R := subring[s] of {R}
+Subfield K := subfield[s] of {K}
+Subfield.closure s := the subfield that {s} generates
+MulAction G α := {G} acts on {α}
+AddAction G α := {G} acts on {α}
+DistribMulAction G α := {G} acts on {α} and respects its addition
+DistribSMul G α := {G} multiplies elements of {α} and respects its addition
+SMulZeroClass G α := {G} multiplies elements of {α} and keeps zero
+SMulCommClass M N α := the actions of {M} and {N} on {α} commute
+IsScalarTower M N α := the actions of {M}, {N} and {α} fit together, that is, $(x · y) · z = x · (y · z)$
+MulAction.stabilizer G a := the stabilizer of {a} in {G}
+MulAction.orbit G a := the orbit of {a} under {G}
+MulAction.fixedPoints G α := the set of points of {α} that {G} fixes
+FreeMonoid α := word[s] in {α}
+FreeMonoid.ofList l := the word {l}
+
+# ---- Modules and algebras
+
+AddCommGroup V & Module K V & [Field K] & FiniteDimensional K V := {V} is a finite-dimensional vector space[s] over {K}
+AddCommGroup V & Module K V & [Field K] := {V} is a vector space[s] over {K}
+AddCommGroup M & Module R M & Module.Finite R M := {M} is a finitely generated module[s] over {R}
+AddCommMonoid M & Module R M & Module.Finite R M := {M} is a finitely generated module[s] over {R}
+AddCommGroup M & Module R M := {M} is a module[s] over {R}
+AddCommMonoid M & Module R M := {M} is a module[s] over {R}
+CommRing A & Algebra R A := {A} is a commutative algebra[s] over {R}
+CommSemiring A & Algebra R A := {A} is a commutative algebra[s] over {R}
+Ring A & Algebra R A := {A} is an algebra[s] over {R}
+Semiring A & Algebra R A := {A} is an algebra[s] over {R}
+Field L & Algebra K L := {L} is a field[s] that contains {K}
+Module R M := {M} is a module[s] over {R}
+Algebra R A := {A} is an algebra[s] over {R}
+Module.Finite R M := {M} is finitely generated over {R}
+FiniteDimensional K V := {V} is finite-dimensional over {K}
+Module.Free R M := {M} is free over {R}
+Module.Flat R M := {M} is flat over {R}
+IsNoetherian R M := {M} is a Noetherian module[s] over {R}
+Algebra.EssFiniteType R S := {S} is a localization of a finitely generated algebra over {R}
+Algebra.FiniteType R S := {S} is finitely generated as an algebra over {R}
+Algebra.IsAlgebraic R S := {S} is algebraic over {R}
+Algebra.algebraMap R (Module.End _ M) r := multiplication by {r} on {M}
+Algebra.algebraMap R A r := {r}
+Algebra.algebraMap R A := the map from {R} to {A}
+Algebra.ofId R A := the map from {R} to {A}
+AlgHom R A B := homomorphism[s] of {R}-algebras from {A} to {B}
+AlgEquiv R A B := isomorphism[s] of {R}-algebras from {A} to {B}
+AlgEquiv.symm e := ${e:1000}^{−1}$
+AlgEquiv.toAlgHom f := {f}
+AlgHom.range f := the image of {f}
+AlgHom.toLinearMap f := {f}
+AlgHom.toRingHom f := {f}
+AlgHom.comp g f := ${g:90} ∘ {f:91}$ @90
+AlgHom.id R A := the identity of {A}
+Subalgebra R A := subalgebra[s] of {A} over {R}
+Subalgebra.toSubmodule S := {S}
+Subalgebra.comap f S := ${f:1000}^{−1}({S})$
+Algebra.adjoin R s := the subalgebra over {R} that {s} generates
+IntermediateField K L := field[s] between {K} and {L}
+IntermediateField.adjoin K s := the field that {s} generates over {K}
+IsIntegral R x := {x} is integral over {R}
+IsAlgebraic R x := {x} is algebraic over {R}
+Transcendental R x := {x} is transcendental over {R}
+AlgebraicIndependent R x := the family {x} is algebraically independent over {R}
+minpoly A x := the minimal polynomial of {x} over {A}
+spectrum R a := the spectrum of {a}
+Submodule R M := submodule[s] of {M}
+Submodule.span R s := the span of {s} over {R}
+Submodule.map f N := ${f:1000}({N})$
+Submodule.comap f N := ${f:1000}^{−1}({N})$
+Submodule.mkQ N x := the class of {x} modulo {N}
+Submodule.mkQ N := the quotient map modulo {N}
+Submodule.Quotient.mk x := the class of {x}
+Submodule.FG N := {N} is finitely generated
+Submodule.toAddSubmonoid N := {N}
+Submodule.localized₀ S f N := the localization of {N} at {S}
+Submodule.localized' _ S f N := the localization of {N} at {S}
+HasQuotient.Quotient _ N (A := (Submodule _ M)) := element[s] of ${M:70} / {N:71}$
+  symbol: ${M:70} / {N:71}$ @70
+HasQuotient.Quotient M N := element[s] of ${M:70} / {N:71}$
+  symbol: ${M:70} / {N:71}$ @70
+LinearMap (RingHom.id R) M N := {R}-linear map[s] from {M} to {N}
+LinearMap σ M N := semilinear map[s] from {M} to {N} (along {σ})
+LinearEquiv (RingHom.id R) M N := {R}-linear isomorphism[s] from {M} to {N}
+LinearEquiv σ M N := semilinear isomorphism[s] from {M} to {N} (along {σ})
+LinearEquiv.symm e := ${e:1000}^{−1}$
+LinearEquiv.toLinearMap e := {e}
+LinearMap.comp g f := ${g:90} ∘ {f:91}$ @90
+LinearMap.id := the identity map
+LinearMap.range f := the image of {f}
+LinearMap.ker f := the kernel of {f}
+LinearMap.det f := the determinant of {f}
+LinearMap.trace R M f := the trace of {f}
+LinearMap.toMatrix b c f := the matrix of {f} for {b} and {c}
+Module.End R M := {R}-linear map[s] from {M} to itself
+Module.End.IsSemisimple f := {f} is semisimple
+Module.Basis ι R M := bas[is|es] of {M} over {R} indexed by {ι}
+Module.Basis.repr b x := the coordinates of {x} in {b}
+Module.Basis.repr b := the coordinates in {b}
+Module.Basis.det b v := the determinant of {v} in the basis {b}
+Module.Basis.det b := the determinant in the basis {b}
+Module.finrank R M := the dimension of {M} over {R}
+Module.rank R M := the dimension of {M} over {R}
+Module.Dual R M := linear form[s] on {M}
+LinearIndependent R v := the family {v} is linearly independent over {R}
+LinearIndepOn R v s := the family {v} is linearly independent over {R} on {s}
+AlternatingMap R M N ι := alternating multilinear map[s] from {M} to {N}, with arguments indexed by {ι},
+MultilinearMap (RingHom.id R) M N := {R}-multilinear map[s] from the product of {M} to {N}
+MultilinearMap _ M N := multilinear map[s] from the product of {M} to {N}
+TensorProduct R M N := element[s] of ${M:100} ⊗ {N:101}$
+  symbol: ${M:100} ⊗ {N:101}$ @100
+TensorProduct.tmul _ x y := ${x:100} ⊗ {y:101}$ @100
+TensorProduct.mk _ _ _ x y := ${x:100} ⊗ {y:101}$ @100
+TensorProduct.mk _ M N := the map to the tensor product of {M} and {N}
+dualTensorHom R M N := the map from ${M:1000}^{*} ⊗ {N:101}$ to the linear maps from {M} to {N}
+QuadraticMap R M N := quadratic map[s] from {M} to {N} over {R}
+QuadraticMap.Anisotropic Q := {Q} is zero only at $0$
+QuadraticMap.Nondegenerate (Q := Q) := {Q} is nondegenerate
+QuadraticMap.radical Q := the radical of {Q}
+Projectivization K V := line[s] through $0$ in {V}
+  symbol: the projective space of {V}
+Projectivization.rep x := a vector on the line {x}
+DualNumber R := dual number[s] over {R}
+TrivSqZeroExt.inr x := ${x:71} · ε$ @70
+Ideal.IsPrime I := {I} is prime
+Ideal.IsMaximal I := {I} is maximal
+Ideal.IsTwoSided I := {I} is two-sided
+Ideal.FG I := {I} is finitely generated
+Ideal R := ideal[s] of {R}
+Ideal.span s := the ideal that {s} generates
+Ideal.map f I := the ideal that ${f:1000}({I})$ generates
+Ideal.comap f I := ${f:1000}^{−1}({I})$
+Ideal.Quotient.mk I x := the class of {x} modulo {I}
+Ideal.Quotient.mk I := the quotient map modulo {I}
+Ideal.mapCotangent I J f _ := the map from ${I}/{I}²$ to ${J}/{J}²$ that {f} gives
+Ideal.jacobson I := the Jacobson radical of {I}
+Ideal.radical I := the radical of {I}
+Ring.jacobson R := the Jacobson radical of {R}
+IsLocalRing.maximalIdeal R := the maximal ideal of {R}
+IsLocalRing.ResidueField R := element[s] of the residue field of {R}
+  symbol: the residue field of {R}
+IsLocalRing.ResidueField.map f := the map between residue fields that {f} gives
+IsLocalization S R' := {R'} is the localization at {S}
+IsLocalization.Away x R' := {R'} is the localization at the powers of {x}
+IsLocalization.AtPrime R' P := {R'} is the localization at {P}
+IsLocalizedModule S f := {f} is the localization map of a module at {S}
+IsLocalizedModule.map S f g x := the localization of {x} at {S}
+IsLocalizedModule.map S f g := the map between localizations at {S}
+LocalizedModule.Away x M := element[s] of the localization of {M} at the powers of {x}
+  symbol: the localization of {M} at the powers of {x}
+LocalizedModule S M := element[s] of the localization of {M} at {S}
+  symbol: the localization of {M} at {S}
+LocalizedModule.map S f x := the localization of {f} at {S}, at {x}
+LocalizedModule.map S f := the localization of {f} at {S}
+LocalizedModule.map S := the localization of maps at {S}
+Localization S := element[s] of the localization at {S}
+  symbol: the localization at {S}
+PrimeSpectrum R := prime ideal[s] of {R}
+  symbol: $Spec({R})$
+PrimeSpectrum.asIdeal p := {p}
+PrimeSpectrum.zeroLocus s := $V({s})$
+PrimeSpectrum.basicOpen r := $D({r})$
+Valuation R Γ := valuation[s] on {R} with values in {Γ}
+FiniteField.frobeniusAlgHom K R := the Frobenius map of {R} over {K}
+frobenius R p := the Frobenius map of {R}
+
+# ---- Polynomials
+
+Polynomial R := polynomial[s] over {R}
+  symbol: ${R:1000}[X]$
+Polynomial.eval x p := ${p:1000}({x})$
+Polynomial.eval₂ f x p := the value of {p} at {x}, with coefficients taken along {f}
+Polynomial.aeval x p := ${p:1000}({x})$
+Polynomial.aeval x := the evaluation at {x}
+Polynomial.evalEval x y p := ${p:1000}({x}, {y})$
+Polynomial.aevalAeval x y p := ${p:1000}({x}, {y})$
+Polynomial.aevalAeval x y := the evaluation at $({x}, {y})$
+Polynomial.C a := {a}
+Polynomial.C := the inclusion of the constants
+Polynomial.X := $X$
+Polynomial.monomial n a := ${a:71} · X^{{n}}$ @70
+Polynomial.natDegree p := $deg({p})$
+Polynomial.degree p := $deg({p})$
+Polynomial.leadingCoeff p := the leading coefficient of {p}
+Polynomial.Monic p := {p} is monic
+Polynomial.Separable p := {p} is separable
+Polynomial.Splits p := {p} splits into linear factors
+Polynomial.IsRoot p a := {a} is a root of {p}
+Polynomial.roots p := the multiset of roots of {p}
+Polynomial.rootSet p K := the set of roots of {p} in {K}
+Polynomial.rootMultiplicity a p := the multiplicity of {a} as a root of {p}
+Polynomial.derivative p := ${p:1000}'$
+Polynomial.derivative := the derivative
+Polynomial.map f p := the polynomial {p} with {f} applied to its coefficients
+Polynomial.mapRingHom f := the map between polynomial rings that {f} gives
+Polynomial.support p := the set of exponents in {p}
+Polynomial.divX p := {p} divided by $X$, without its constant term
+Polynomial.comp p q := ${p:1000}({q})$
+Polynomial.signVariations p := the number of sign changes in the coefficients of {p}
+Polynomial.degreeLT R n := the set of polynomials over {R} of degree less than {n}
+Polynomial.degreeLTEquiv R n p := the list of coefficients of {p}
+Polynomial.degreeLTEquiv R n := the map to the list of coefficients
+Polynomial.Chebyshev.T R n := the Chebyshev polynomial $T_{{n}}$
+Polynomial.Bivariate.equivMvPolynomial R p := the polynomial {p} in two variables
+Polynomial.Bivariate.equivMvPolynomial R := the isomorphism from ${R:1000}[X][Y]$ to polynomials in two variables
+MvPolynomial σ R := polynomial[s] over {R} in variables indexed by {σ}
+  symbol: ${R:1000}[x_\{i} : i ∈ {σ}]$
+MvPolynomial.X i := $x_{{i}}$
+MvPolynomial.C a := {a}
+MvPolynomial.C := the inclusion of the constants
+MvPolynomial.monomial m a := ${a:71} · x^{{m}}$ @70
+MvPolynomial.support p := the set of exponents in {p}
+MvPolynomial.vars p := the set of variables in {p}
+MvPolynomial.totalDegree p := the total degree of {p}
+MvPolynomial.degreeOf i p := the degree of {p} in $x_{{i}}$
+MvPolynomial.eval f p := ${p:1000}({f})$
+MvPolynomial.eval f := the evaluation at {f}
+MvPolynomial.aeval f p := ${p:1000}({f})$
+MvPolynomial.aeval f := the evaluation at {f}
+MvPolynomial.eval₂ g f p := the value of {p} at {f}, with coefficients taken along {g}
+MvPolynomial.bind₁ f p := ${p:1000}({f})$
+MvPolynomial.map f p := the polynomial {p} with {f} applied to its coefficients
+MvPolynomial.map f := the map that applies {f} to the coefficients
+MvPolynomial.rename f p := the polynomial {p} with its variables renamed by {f}
+MvPolynomial.rename f := the map that renames the variables by {f}
+MvPolynomial.killCompl _ p := the polynomial {p} with $0$ for the variables that are not in the image
+MvPolynomial.killCompl _ := the map that puts $0$ for the variables that are not in the image
+MvPolynomial.pderiv i p := $∂{p:1000}/∂x_{{i}}$
+MvPolynomial.pderiv i := $∂/∂x_{{i}}$
+MvPolynomial.IsHomogeneous p n := {p} is homogeneous of degree {n}
+MvPolynomial.IsWeightedHomogeneous w p n := {p} is homogeneous of degree {n} for the weights {w}
+MvPolynomial.homogeneousComponent n p := the part of {p} of degree {n}
+MvPolynomial.homogeneousComponent n := the map to the part of degree {n}
+MvPolynomial.homogeneousSubmodule σ R n := the set of homogeneous polynomials of degree {n}
+MvPolynomial.optionEquivLeft R σ p := {p} as a polynomial in one of its variables
+MvPolynomial.optionEquivLeft R σ := the isomorphism that singles out one variable
+MvPolynomial.finSuccEquiv R n p := {p} as a polynomial in its first variable
+MvPolynomial.finSuccEquiv R n := the isomorphism that singles out the first variable
+MvPolynomial.uniqueAlgEquiv R σ p := {p} as a polynomial in one variable
+MvPolynomial.uniqueAlgEquiv R σ := the isomorphism to polynomials in one variable
+AddMonoidAlgebra.coeff p m := the coefficient of $x^{{m}}$ in {p}
+AddMonoidAlgebra.coeff p := the coefficients of {p}
+MonomialOrder σ := monomial order[s] on variables indexed by {σ}
+MonomialOrder.toSyn m a := {a}
+PowerSeries R := power series[|] over {R}
+  symbol: ${R:1000}[[X]]$
+MvPowerSeries σ R := power series[|] over {R} in variables indexed by {σ}
+PowerSeries.coeff n f := the coefficient of $X^{{n}}$ in {f}
+PowerSeries.coeff n := the map to the coefficient of $X^{{n}}$
+PowerSeries.constantCoeff f := the constant coefficient of {f}
+PowerSeries.constantCoeff := the map to the constant coefficient
+PowerSeries.subst a f := ${f:1000}({a})$
+
+# ---- Matrices
+
+Matrix m n R := ${m:36} × {n:36}$ matri[x|ces] over {R}
+Matrix.of f := the matrix with entries {f}
+Matrix.mulVec A v i := entry {i} of ${A:70} · {v:71}$
+Matrix.mulVec A v := ${A:70} · {v:71}$ @70
+Matrix.vecMul v A i := entry {i} of ${v:70} · {A:71}$
+Matrix.vecMul v A := ${v:70} · {A:71}$ @70
+Matrix.mulVecLin A v := ${A:70} · {v:71}$ @70
+Matrix.mulVecLin A := the linear map of {A}
+Matrix.toLin' A := the linear map of {A}
+dotProduct v w := $⟨{v}, {w}⟩$
+Matrix.det A := $det({A})$
+Matrix.trace A := $tr({A})$
+Matrix.rank A := $rank({A})$
+Matrix.transpose A := ${A:1000}^\{T}$
+Matrix.conjTranspose A := ${A:1000}^{*}$
+Matrix.adjugate A := $adj({A})$
+Matrix.charpoly A := the characteristic polynomial of {A}
+Matrix.diagonal d := $diag({d})$
+Matrix.map A f := the matrix {A} with {f} applied to its entries
+Matrix.submatrix A f g := the matrix with entries ${A:1000}({f:1000}(i), {g:1000}(j))$
+Matrix.col A j := column {j} of {A}
+Matrix.row A i := row {i} of {A}
+Matrix.vecMulVec v w := the matrix with entries ${v:1000}(i) · {w:1000}(j)$
+Matrix.fromBlocks A B C D := the block matrix with rows $({A}, {B})$ and $({C}, {D})$
+Matrix.blockDiagonal A := the block diagonal matrix of {A}
+Matrix.BlockTriangular A b := {A} is block triangular for {b}
+Matrix.IsHermitian A := {A} is Hermitian
+Matrix.IsSymm A := {A} is symmetric
+Matrix.IsHermitian.eigenvalues _ i := eigenvalue number {i} of the matrix
+Matrix.IsHermitian.eigenvalues _ := the eigenvalues of the matrix
+Matrix.PosDef A := {A} is positive definite
+Matrix.PosSemidef A := {A} is positive semidefinite
+Matrix.GeneralLinearGroup n R := invertible ${n:36} × {n:36}$ matri[x|ces] over {R}
+Matrix.SpecialLinearGroup n R := ${n:36} × {n:36}$ matri[x|ces] over {R} with determinant $1$
+Holor α ds := tensor[s] over {α} of shape {ds}
+Holor.cprank x := the rank of the tensor {x}
+Holor.CPRankMax n x := {x} is a sum of at most {n} tensors of rank one
+Holor.CPRankMax1 x := {x} is zero or a tensor of rank one
+
+# ---- Topology
+
+TopologicalSpace X := {X} is a topological space[s]
+UniformSpace X := {X} is a uniform space[s]
+MetricSpace X := {X} is a metric space[s]
+PseudoMetricSpace X := {X} is a pseudometric space[s]
+T0Space X := {X} is T₀
+T1Space X := {X} is T₁
+T2Space X := {X} is Hausdorff
+CompactSpace X := {X} is compact
+ConnectedSpace X := {X} is connected
+PreconnectedSpace X := {X} is connected or empty
+DiscreteTopology X := {X} is discrete
+CompleteSpace X := {X} is complete
+ProperSpace X := {X} has only compact closed balls
+IsUltrametricDist X := the distance on {X} is ultrametric
+OrderTopology X := {X} has the topology of its order
+OrderClosedTopology X := the relation $≤$ on {X} is closed
+ContinuousMul G := multiplication in {G} is continuous
+ContinuousAdd G := addition in {G} is continuous
+ContinuousConstSMul G X := each element of {G} acts continuously on {X}
+IsTopologicalGroup G := the group operations of {G} are continuous
+IsTopologicalAddGroup G := the group operations of {G} are continuous
+IsTopologicalRing R := the ring operations of {R} are continuous
+IsTopologicalSemiring R := the ring operations of {R} are continuous
+IsUniformGroup G := the group operations of {G} are uniformly continuous
+IsUniformAddGroup G := the group operations of {G} are uniformly continuous
+IsOpen s := {s} is open
+IsClosed s := {s} is closed
+IsClopen s := {s} is open and closed
+IsCompact s := {s} is compact
+IsConnected s := {s} is connected
+IsPreconnected s := {s} is connected or empty
+IsSimplyConnected s := {s} is simply connected
+IsDiscrete s := {s} is discrete
+IsMeagre s := {s} is meagre
+Dense s := {s} is dense
+DenseRange f := {f} has dense image
+closure s := the closure of {s}
+interior s := the interior of {s}
+frontier s := the boundary of {s}
+convexHull _ s := the convex hull of {s}
+convexHull _ := the convex hull
+Continuous f := {f} is continuous
+ContinuousAt f x := {f} is continuous at {x}
+ContinuousOn f s := {f} is continuous on {s}
+ContinuousWithinAt f s x := {f} is continuous at {x} within {s}
+UniformContinuous f := {f} is uniformly continuous
+IsOpenMap f := {f} takes open sets to open sets
+IsClosedMap f := {f} takes closed sets to closed sets
+IsLocalHomeomorph f := {f} is a local homeomorphism
+IsLocalHomeomorphOn f s := {f} is a local homeomorphism on {s}
+IsCoveringMap f := {f} is a covering map
+IsCoveringMapOn f s := {f} is a covering map over {s}
+IsLocallyConstant f := {f} is locally constant
+IsLocallyInjective f := {f} is locally injective
+IsSeparatedMap f := {f} separates different points with the same image by open sets
+Homeomorph X Y := homeomorphism[s] from {X} to {Y}
+Path x y := path[s] from {x} to {y}
+Path.Homotopic p q := {p} and {q} are homotopic
+TopologicalSpace.Opens X := open subset[s] of {X}
+nhds a := the neighbourhoods of {a}
+nhdsWithin a s := the neighbourhoods of {a} within {s}
+residual X := the comeagre subsets of {X}
+Metric.ball x r := the open ball of radius {r} around {x}
+Metric.closedBall x r := the closed ball of radius {r} around {x}
+Metric.sphere x r := the sphere of radius {r} around {x}
+
+# ---- Limits
+
+Filter α := filter[s] on {α}
+Ultrafilter α := ultrafilter[s] on {α}
+Ultrafilter.toFilter f := {f}
+Filter.atTop := the way to infinity
+Filter.atBot := the way to minus infinity
+Filter.cofinite := the sets with finite complement
+Filter.cocountable := the sets with countable complement
+Filter.NeBot l := {l} is not trivial
+Filter.map f l := the image of {l} under {f}
+Filter.comap f l := the preimage of {l} under {f}
+Filter.pi l := the product of the filters {l}
+Filter.principal s := the sets that contain {s}
+Filter.HasBasis l (i ↦ p) (j ↦ s) := {l} is generated by the sets {s} for the indices with {p}
+Filter.Tendsto (x ↦ e) (Filter.atTop) (nhds a) := {e} tends to {a} as ${x} → ∞$
+Filter.Tendsto (x ↦ e) (Filter.atTop) (Filter.atTop) := {e} tends to infinity as ${x} → ∞$
+Filter.Tendsto (x ↦ e) (Filter.atTop) (Filter.atBot) := {e} tends to minus infinity as ${x} → ∞$
+Filter.Tendsto (x ↦ e) (Filter.atTop) l := {e} tends to {l} as ${x} → ∞$
+Filter.Tendsto (x ↦ e) (nhds b) (nhds a) := {e} tends to {a} as ${x} → {b}$
+Filter.Tendsto (x ↦ e) (nhds b) (Filter.atTop) := {e} tends to infinity as ${x} → {b}$
+Filter.Tendsto (x ↦ e) (nhdsWithin b s) (nhds a) := {e} tends to {a} as ${x} → {b}$ within {s}
+Filter.Tendsto (x ↦ e) (Filter.cofinite) (Filter.cofinite) := each finite set has only finitely many {x} with {e} in it
+Filter.Tendsto (x ↦ e) l (nhds a) := {e} tends to {a} as {x} goes along {l}
+Filter.Tendsto (x ↦ e) l m := {e} tends to {m} as {x} goes along {l}
+Filter.Eventually (x ↦ p) (Filter.atTop) := for all large enough {x}, {p} @2
+Filter.Eventually (x ↦ p) (Filter.atBot) := for all small enough {x}, {p} @2
+Filter.Eventually (x ↦ p) (nhds a) := for all {x} near {a}, {p} @2
+Filter.Eventually (x ↦ p) (nhdsWithin a s) := for all $x ∈ {s}$ near {a}, {p} @2
+Filter.Eventually (x ↦ p) (Filter.cofinite) := for all but finitely many {x}, {p} @2
+Filter.Eventually (x ↦ p) (MeasureTheory.ae μ) := for almost every {x} (for {μ}), {p} @2
+Filter.Eventually (x ↦ p) (residual _) := for all {x} outside a meagre set, {p} @2
+Filter.Eventually (x ↦ p) l := for all {x} far enough along {l}, {p} @2
+Filter.Frequently (x ↦ p) (Filter.atTop) := there are arbitrarily large {x} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.atBot) := there are arbitrarily small {x} such that {p} @2
+Filter.Frequently (x ↦ p) (nhds a) := there are {x} arbitrarily close to {a} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.cofinite) := there are infinitely many {x} such that {p} @2
+Filter.Frequently (x ↦ p) l := there are {x} arbitrarily far along {l} such that {p} @2
+Filter.EventuallyEq (MeasureTheory.ae μ) f g := ${f:51} = {g:51}$ almost everywhere (for {μ})
+Filter.EventuallyEq l f g := {f} and {g} are equal far enough along {l}
+Filter.EventuallyLE (MeasureTheory.ae μ) f g := ${f:51} ≤ {g:51}$ almost everywhere (for {μ})
+Filter.EventuallyLE l f g := ${f:51} ≤ {g:51}$ far enough along {l}
+Filter.EventuallyEqSet l s t := {s} and {t} are the same set far enough along {l}
+Filter.BoundedAtFilter l f := {f} is bounded along {l}
+Filter.ZeroAtFilter l f := {f} tends to $0$ along {l}
+Filter.limUnder l f := the limit of {f} along {l}
+Filter.limsup f l := the limit superior of {f} along {l}
+Filter.liminf f l := the limit inferior of {f} along {l}
+Asymptotics.IsBigO l f g := {f} is $O({g})$ along {l}
+Asymptotics.IsLittleO l f g := {f} is $o({g})$ along {l}
+Asymptotics.IsEquivalent l f g := {f} and {g} are asymptotically equal along {l}
+
+# ---- Analysis
+
+NormedAddCommGroup E & InnerProductSpace 𝕜 E := {E} is an inner product space[s] over {𝕜}
+NormedAddCommGroup E & NormedSpace 𝕜 E & CompleteSpace E := {E} is a Banach space[s] over {𝕜}
+NormedAddCommGroup E & NormedSpace 𝕜 E := {E} is a normed space[s] over {𝕜}
+SeminormedAddCommGroup E & NormedSpace 𝕜 E := {E} is a seminormed space[s] over {𝕜}
+NormedRing A & NormedAlgebra 𝕜 A := {A} is a normed algebra[s] over {𝕜}
+NormedCommRing A & NormedAlgebra 𝕜 A := {A} is a commutative normed algebra[s] over {𝕜}
+NormedAddCommGroup E := {E} is a normed abelian group[s]
+SeminormedAddCommGroup E := {E} is a seminormed abelian group[s]
+SeminormedAddGroup E := {E} is a seminormed group[s]
+NormedAddGroup E := {E} is a normed group[s]
+NormedSpace 𝕜 E := {E} is a normed space[s] over {𝕜}
+InnerProductSpace 𝕜 E := {E} is an inner product space[s] over {𝕜}
+NormedField 𝕜 := {𝕜} is a normed field[s]
+NontriviallyNormedField 𝕜 := {𝕜} is a nontrivially normed field[s]
+NormedRing A := {A} is a normed ring[s]
+NormedCommRing A := {A} is a commutative normed ring[s]
+NormedAlgebra 𝕜 A := {A} is a normed algebra[s] over {𝕜}
+RCLike 𝕜 := {𝕜} is a field[s] equal to $ℝ$ or $ℂ$
+CStarAlgebra A := {A} is a C*-algebra[s]
+Inner.inner _ x y := $⟨{x}, {y}⟩$
+Orthonormal _ v := the family {v} is orthonormal
+EuclideanSpace 𝕜 n := vector[s] in ${𝕜:1000}^{{n}}$
+  symbol: ${𝕜:1000}^{{n}}$
+WithLp.ofLp x := {x}
+WithLp.toLp _ x := {x}
+ContinuousLinearMap (RingHom.id R) M N := continuous {R}-linear map[s] from {M} to {N}
+ContinuousLinearMap _ M N := continuous semilinear map[s] from {M} to {N}
+ContinuousLinearMap.toLinearMap f := {f}
+ContinuousLinearMap.restrictScalars _ f := {f}
+ContinuousLinearMap.det f := the determinant of {f}
+ContinuousLinearMap.comp g f := ${g:90} ∘ {f:91}$ @90
+HasDerivAt f a x := {f} has derivative {a} at {x}
+HasFDerivAt f a x := {f} has derivative {a} at {x}
+DifferentiableAt _ f x := {f} is differentiable at {x}
+Differentiable _ f := {f} is differentiable
+DifferentiableOn _ f s := {f} is differentiable on {s}
+deriv f x := ${f:1000}'({x})$
+deriv f := ${f:1000}'$
+fderiv _ f x := the derivative of {f} at {x}
+iteratedDeriv n f x := the derivative of order {n} of {f} at {x}
+iteratedDeriv n f := the derivative of order {n} of {f}
+AnalyticAt _ f x := {f} is analytic at {x}
+AnalyticOnNhd _ f s := {f} is analytic near {s}
+ConvexOn _ (Set.univ) f := {f} is convex
+ConvexOn _ s f := {f} is convex on {s}
+ConcaveOn _ s f := {f} is concave on {s}
+StrictConvexOn _ s f := {f} is strictly convex on {s}
+Convex _ s := {s} is convex
+cfc f a := ${f:1000}({a})$
+
+# ---- Measure and probability
+
+MeasurableSpace α := {α} is a measurable space[s]
+MeasurableSingletonClass α := {α} has measurable points
+BorelSpace α := {α} has the Borel sets as its measurable sets
+MeasureTheory.MeasureSpace α := {α} is a measure space[s]
+MeasureTheory.Measure α := measure[s] on {α}
+MeasureTheory.IsProbabilityMeasure μ := {μ} is a probability measure
+MeasureTheory.IsFiniteMeasure μ := {μ} is a finite measure
+MeasureTheory.SigmaFinite μ := {μ} is σ-finite
+MeasureTheory.MeasureSpace.volume := the volume
+MeasureTheory.Measure.real μ s := ${μ:1000}({s})$
+MeasureTheory.Measure.pi μ := the product measure of {μ}
+MeasureTheory.Measure.map f μ := the image of {μ} under {f}
+MeasureTheory.Measure.restrict μ s := the restriction of {μ} to {s}
+MeasureTheory.ae μ := the sets of full measure for {μ}
+MeasurableSet s := {s} is measurable
+Measurable f := {f} is measurable
+AEMeasurable f _ := {f} is measurable up to a null set
+MeasureTheory.StronglyMeasurable f := {f} is strongly measurable
+MeasureTheory.AEStronglyMeasurable f _ := {f} is strongly measurable up to a null set
+MeasureTheory.Integrable f μ := {f} is integrable for {μ}
+MeasureTheory.integral μ (x ↦ e) := $∫ {e:67} d{μ:1000}({x})$ @67
+MeasureTheory.lintegral μ (x ↦ e) := $∫ {e:67} d{μ:1000}({x})$ @67
+MeasureTheory.condExp m μ f := the conditional expectation of {f} given {m}
+MeasureTheory.Filtration ι m := filtration[s] indexed by {ι}
+MeasureTheory.Filtration.seq f := {f}
+MeasureTheory.StronglyAdapted F f := {f} is adapted to {F}
+MeasureTheory.Submartingale f F μ := {f} is a submartingale for {F} and {μ}
+MeasureTheory.Supermartingale f F μ := {f} is a supermartingale for {F} and {μ}
+MeasureTheory.Martingale f F μ := {f} is a martingale for {F} and {μ}
+PMF α := probability distribution[s] on {α}
+PMF.pure a := the distribution that always gives {a}
+PMF.bind p f := the distribution of a value of {f} at a random point of {p}
+
+# ---- Graphs
+
+SimpleGraph V := graph[s] on {V}
+SimpleGraph.Adj G v w := {v} and {w} are adjacent in {G}
+SimpleGraph.Reachable G v w := {w} can be reached from {v} in {G}
+SimpleGraph.Walk G v w := walk[s] in {G} from {v} to {w}
+SimpleGraph.Walk.support p := the list of vertices on {p}
+SimpleGraph.Walk.edges p := the list of edges on {p}
+SimpleGraph.Walk.length p := the length of {p}
+SimpleGraph.Walk.IsPath p := {p} is a path
+SimpleGraph.Walk.IsCycle p := {p} is a cycle
+SimpleGraph.Connected G := {G} is connected
+SimpleGraph.Preconnected G := {G} is connected or empty
+SimpleGraph.IsTree G := {G} is a tree
+SimpleGraph.IsAcyclic G := {G} has no cycles
+SimpleGraph.induce s G := the subgraph of {G} on {s}
+SimpleGraph.degree G v := the degree of {v} in {G}
+SimpleGraph.dist G v w := the distance from {v} to {w} in {G}
+SimpleGraph.edist G v w := the distance from {v} to {w} in {G}
+SimpleGraph.egirth G := the length of the shortest cycle of {G}
+SimpleGraph.neighborFinset G v := the set of neighbours of {v} in {G}
+SimpleGraph.neighborSet G v := the set of neighbours of {v} in {G}
+SimpleGraph.edgeFinset G := the set of edges of {G}
+SimpleGraph.edgeSet G := the set of edges of {G}
+SimpleGraph.interedges G s t := the set of edges of {G} from {s} to {t}
+SimpleGraph.Colorable G n := {G} can be coloured with {n} colours
+SimpleGraph.chromaticNumber G := the chromatic number of {G}
+SimpleGraph.CliqueFree G n := {G} has no clique with {n} vertices
+SimpleGraph.cliqueNum G := the clique number of {G}
+SimpleGraph.indepNum G := the independence number of {G}
+SimpleGraph.IsClique G s := {s} is a clique of {G}
+SimpleGraph.IsIndepSet G s := {s} is an independent set of {G}
+SimpleGraph.Iso G H := isomorphism[s] of graphs from {G} to {H}
+SimpleGraph.Subgraph G := subgraph[s] of {G}
+SimpleGraph.Subgraph.verts H := the set of vertices of {H}
+SimpleGraph.Subgraph.edgeSet H := the set of edges of {H}
+SimpleGraph.Subgraph.IsMatching H := {H} is a matching
+
+# ---- Languages and computation
+
+Language α := language[s] over {α}
+Language.IsRegular L := {L} is regular
+Language.reverse L := the reverse of {L}
+Language.leftQuotient L x := the set of words that give a word of {L} when {x} is put in front
+KStar.kstar L := ${L:1000}^{*}$
+RegularExpression α := regular expression[s] over {α}
+RegularExpression.matches' r := the language of {r}
+Primrec f := {f} is primitive recursive
+Computable f := {f} is computable
+Partrec f := {f} is partial recursive
+PrimrecPred (x ↦ p) := it can be decided by a primitive recursive function whether {p}
+PrimrecRel (x y ↦ p) := it can be decided by a primitive recursive function whether {p}
+ComputablePred (x ↦ p) := it can be decided by an algorithm whether {p}
+ManyOneReducible p q := {p} reduces to {q} by a computable function
+OneOneReducible p q := {p} reduces to {q} by an injective computable function
+StateTransition.eval f a := the last state of {f} when it starts at {a}
+Turing.FinTM2 := Turing machine[s] with finitely many stacks
+
+# ---- paclib's own definitions
+
+Paclib.RingSystem R := system[s] of rings on {R}
+Paclib.RingSystem.map S _ (i := i) (j := j) x := the image of {x} in {j}
+Paclib.RingSystem.map S _ (i := i) (j := j) := ${S:1000}_{{i} → {j}}$
+Paclib.RingSystem.comap S f := the system {S} pulled back along {f}
+Paclib.RingSystem.ringEquiv S _ _ (i := i) (j := j) := the isomorphism ${S:1000}_{{i} ≅ {j}}$
+Paclib.RingSystem.ofRingEquiv e := the system of rings that {e} identifies with one ring
+Paclib.RingSystem.ofDirectedSystem f := the system of rings with the homomorphisms {f}
+Paclib.RingSystem.chain S f _ (m := m) (n := n) x := the image of {x} under the composition ${f:1000}_{{m} → {n}}$
+Paclib.RingSystem.chain S f _ (m := m) (n := n) := the composition ${f:1000}_{{m} → {n}}$
+Paclib.IsRoundedDiv f := {f} is a rounded division
+Paclib.ExpandsOn T size count r c := the sets in {T} of size at most {r} expand by the factor {c}, for {size} and {count},
+Paclib.Available free v k x := {x} is available to gate {k} of {v}
+Paclib.StraightLine free leaf gate s f := {f} is computed by a straight-line program with {s} gates
+Paclib.GateInfers free leaf gate ps c := a gate can hold {c} when it reads {ps}
+Paclib.HasCostLE cost r f s := {f} is computed at a cost of at most {s}
+Paclib.ReducibleBy C p q := {p} reduces to {q} by a function of the kind {C}
+Paclib.IsDerivation R l := {l} is a derivation for {R}
+Paclib.IsDerivationOf R l a := {l} is a derivation of {a} for {R}
+Paclib.Derivable R a := {a} is derivable for {R}
+Paclib.Relation.Square r s s' r' := {r}, {s}, {s'} and {r'} form a square
+Paclib.AdaptedIntegrable F f μ := {f} is adapted to {F} and integrable for {μ}
+Paclib.leastCard (s ↦ p) := the least number of elements of a set {s} with {p}
+DirectedSystem F f := the maps {f} form a directed system on {F}
+
+# ---- Seen in paclib, and not above
+
+RingEquiv.symm e := ${e:1000}^{−1}$
+RingEquiv.trans e f := ${f:90} ∘ {e:91}$ @90
+RingHomInvPair.toRingEquiv f _ := {f}
+LinearMap.mk f _ := {f}
+AddHom.mk f _ := {f}
+Bool.or a b := ${a:55} or {b:56}$ @55
+ComplementedLattice α := each element of {α} has a complement
+Cardinal.aleph0 := $ℵ_{0}$
+Cardinal.aleph n := $ℵ_{{n}}$
+Ordinal.omega n := $ω_{{n}}$
+ClosedIicTopology α := the sets $(−∞, a]$ in {α} are closed
+Sym2.lift (Subtype.mk f _) := the function on unordered pairs that {f} gives
+Subtype.map f _ := {f}
+Pure.pure a := {a}
+SetRel.Hom r s := map[s] that take {r} into {s}
+PFunctor := polynomial functor[s]
+PFunctor.A P := the set of shapes of {P}
+PFunctor.B P a := the set of places of {P} in shape {a}
+bne a b := ${a:51} ≠ {b:51}$
+BEq.beq a b := ${a:51} = {b:51}$
+Finset.cons a s _ := ${{a:0}} ∪ {s:66}$ @65
+RelEmbedding.toEmbedding e := {e}
+Std.TreeSet.toList t := the sorted list of the entries of {t}
+Finset.mk s _ := {s}
+List.SortedLT l := {l} is strictly increasing
+Ordering.eq := equal
+Ordering.lt := less
+Ordering.gt := greater
+
+# ---- Seen in proofs
+
+SimpleGraph.Walk.cons _ p := the walk that starts with one more edge and goes on with {p}
+SimpleGraph.Walk.nil := the walk without edges
+SimpleGraph.Walk.getVert p n := vertex number {n} of {p}
+SimpleGraph.Walk.takeUntil p u _ := the part of {p} up to {u}
+SimpleGraph.Walk.map f p := the image of {p} under {f}
+SimpleGraph.Walk.append p q := {p} followed by {q}
+SimpleGraph.Walk.reverse p := {p} in the other direction
+SimpleGraph.Walk.bypass p := {p} without its loops
+SimpleGraph.Adj.toWalk _ := the walk along that edge
+SimpleGraph.Dart G := edge[s] of {G} with a direction
+SimpleGraph.Dart.toProd d := {d}
+SimpleGraph.Embedding.induce s := the inclusion of the subgraph on {s}
+SimpleGraph.Embedding.toHom f := {f}
+SimpleGraph.Subgraph.coe H := {H}
+SimpleGraph.IsNClique G n s := {s} is a clique of {G} with {n} vertices
+SimpleGraph.Coloring G C := colouring[s] of {G} with colours in {C}
+addRightEmbedding a := $x ↦ x + {a:66}$ @10
+addLeftEmbedding a := $x ↦ {a:65} + x$ @10
+Fin.castPred i _ := {i}
+Fin.pred i _ := ${i:65} − 1$ @65
+Fin.castLEEmb _ := the inclusion
+Fin.find p := the first index with {p}
+Fin.elim0 _ := the element that cannot exist
+Fin.predAboveOrderHom p := the map that moves the elements above {p} down by one
+Fin.snocEquiv α := the bijection that adds a last entry
+finCongr _ := the identity
+WellFounded.fix _ f x := the value at {x} of the function that {f} defines by recursion
+MulOpposite α := element[s] of {α} with the multiplication reversed
+  symbol: ${α:1000}^\{op}$
+MulOpposite.op a := {a}
+MulOpposite.unop a := {a}
+FreeMonoid.lift f w := the product of the values of {f} on the letters of {w}
+FreeMonoid.lift f := the map that multiplies the values of {f} on the letters of a word
+DFA α σ := finite automat[on|a] with letters in {α} and states in {σ}
+DFA.step M s a := the state after {s} when {M} reads {a}
+DFA.evalFrom M s x := the state after {s} when {M} reads the word {x}
+DFA.accepts M := the language that {M} accepts
+DFA.accept M := the set of accepting states of {M}
+DFA.start M := the first state of {M}
+IsLocalRing.residue R a := the class of {a} in the residue field
+IsLocalRing.residue R := the map to the residue field of {R}
+IsLocalRing.closedPoint R := the closed point of $Spec({R})$
+IsLocalizedModule.mk' f x s := the fraction of {x} by {s}
+nonunits R := the set of elements of {R} that are not invertible
+Polynomial.eraseLead p := {p} without its leading term
+Real.toEReal a := {a}
+Classical.arbitrary α := a chosen element of {α}
+Exists.choose _ := the element that is chosen there
+Classical.choose _ := the element that is chosen there
+MvPolynomial.esymm σ R n := the elementary symmetric polynomial of degree {n}
+MvPolynomial.psum σ R n := the sum of the powers $x_\{i}^{{n}}$ over all $i ∈ {σ}$
+MvPolynomial.basisMonomials σ R := the basis of monomials
+MvPolynomial.restrictSupport R s := the set of polynomials over {R} with exponents in {s}
+QuotientGroup.mk a := the class of {a}
+Quotient.mk'' a := the class of {a}
+Nat.findGreatest p n := the greatest number up to {n} with {p} (or $0$, if there is none)
+OrderDual.toDual a := {a}
+OrderDual.ofDual a := {a}
+PowerSeries.mk (n ↦ a) := $∑_{{n}} {a:71} · X^{{n}}$ @67
+PowerSeries.X := $X$
+Ideal.toCotangent I x := the class of {x} in ${I:1000}/{I:1000}²$
+Ideal.Cotangent I := element[s] of ${I:1000}/{I:1000}²$
+  symbol: ${I:1000}/{I:1000}²$
+Subgroup.subgroupOf H K := ${H:70} ∩ {K:71}$ @70
+Set.domRestrict s f := the restriction of {f} to {s}
+Set.mulIndicator s f := the function {f}, set to $1$ outside {s}
+Set.image2 f s t := the set of all ${f:1000}(a, b)$ with $a ∈ {s}$ and $b ∈ {t}$
+Set.Infinite.natEmbedding s _ := an injective function from $ℕ$ to {s}
+Set.rangeFactorization f := {f}
+List.get l i := entry {i} of {l}
+List.IsSuffix l m := {l} is the end of {m}
+GetElem.getElem l i _ := entry {i} of {l}
+Module.Basis.reindex b e := the basis {b} with its indices changed by {e}
+Module.Basis.coord b i := the coordinate number {i} for the basis {b}
+Module.Basis.indexEquiv b c := the bijection between the indices of {b} and {c}
+Module.Basis.ofVectorSpace K V := a basis of {V} over {K}
+Module.Basis.ofVectorSpaceIndex K V := the set of indices of a basis of {V} over {K}
+Module.End.eigenspace f a := the eigenspace of {f} for {a}
+Algebra.linearMap R A := the map from {R} to {A}
+Algebra.lmul R A a := the multiplication by {a}
+LinearMap.lsmul R M a := the multiplication by {a}
+LinearMap.toMatrix' f := the matrix of {f}
+LinearMap.restrictScalars R f := {f}
+LinearMap.codRestrict p f _ := {f}
+LinearMap.compLeft f I := the map that applies {f} to each entry
+LinearMap.BilinForm.IsSymm B := {B} is symmetric
+AlgHom.codRestrict f S _ := {f}
+AlgEquiv.toLinearEquiv e := {e}
+Submodule.subtype p := the inclusion of {p}
+Submodule.restrictScalars R p := {p}
+Matrix.scalar n a := the ${n:36} × {n:36}$ matrix with {a} on the diagonal
+Matrix.updateRow A i v := the matrix {A} with row {i} changed to {v}
+Matrix.toSquareBlock A b k := block number {k} on the diagonal of {A}
+Matrix.toBilin' A := the bilinear form of {A}
+Matrix.IsHermitian.eigenvectorUnitary _ := the matrix of eigenvectors
+Pi.single i a := the function with value {a} at {i} and $0$ elsewhere
+RingHom.toIntAlgHom f := {f}
+MeasureTheory.Measure.prod μ ν := the product measure of {μ} and {ν}
+MeasureTheory.Measure.count := the counting measure
+MeasurableEquiv.symm e := ${e:1000}^{−1}$
+MeasurableEquiv.piFinSuccAbove α i := the bijection that takes entry {i} out of a list
+toLinearExtension a := {a}
+slope f a b := the slope of {f} between {a} and {b}
+cond c a b := $(if {c} then {a} else {b})$
+Function.minimalPeriod f x := the least period of {x} under {f}
+Function.Periodic f c := {f} has period {c}
+Function.FactorsThrough g f := {g} depends only on the value of {f}
+Function.Embedding.mk f _ := {f}
+Function.Embedding.subtype p := the inclusion
+Function.End α := function[s] from {α} to itself
+AffineIndependent k p := the family {p} is affinely independent over {k}
+Equiv.funUnique α β := the bijection that takes a function to its only value
+Equiv.arrowCongr e f := the bijection between functions that {e} and {f} give
+Equiv.sumArrowEquivProdArrow α β γ := the bijection from functions on two parts to pairs of functions
+Equiv.ofInjective f _ := the bijection from the domain of {f} to its image
+Equiv.sigmaFiberEquiv f := the bijection from pairs of a value of {f} and a point over it to the points
+Equiv.intEquivNatSumNat := the bijection from $ℤ$ to $ℕ ⊔ ℕ$
+Equiv.mulRight a := $x ↦ x · {a:71}$ @10
+Equiv.mk f _ _ _ := {f}
+RelIso.toEquiv e := {e}
+OrderIso.trans e f := ${f:90} ∘ {e:91}$ @90
+Fintype.equivOfCardEq _ := a bijection between sets of the same size
+Fintype.equivFin α := the numbering of {α}
+Fintype.orderIsoFinOfCardEq α _ := the increasing numbering of {α}
+Finsupp.equivFunOnFinite f := {f}
+Finsupp.extendDomain f := the function {f}, set to $0$ elsewhere
+Finsupp.supported M R s := the set of functions to {M} that are zero outside {s} and at all but finitely many points
+Finsupp.lmapDomain M R f := the map that pushes functions forward along {f}
+AddMonoidAlgebra.supported R S s := the set of elements with exponents in {s}
+Nat.add a b := ${a:65} + {b:66}$ @65
+Nat.Subtype.orderIsoOfNat s := the increasing numbering of {s}
+Ultrafilter.map f u := the image of {u} under {f}
+RegularExpression α := regular expression[s] over {α}
+RegularExpression.char a := the expression {a}
+RegularExpression.epsilon := the expression for the empty word
+RegularExpression.zero := the expression for nothing
+RegularExpression.plus p q := ${p:65} + {q:66}$ @65
+RegularExpression.comp p q := ${p:70} · {q:71}$ @70
+RegularExpression.star p := ${p:1000}^{*}$
+ringChar R := the characteristic of {R}
+Topology.IsOpenEmbedding f := {f} is a homeomorphism onto an open set
+SimplyConnectedSpace X := {X} is simply connected
+OrthonormalBasis ι 𝕜 E := orthonormal bas[is|es] of {E} over {𝕜} indexed by {ι}
+stdOrthonormalBasis 𝕜 E := an orthonormal basis of {E}
+Lagrange.interpolate s v r := the polynomial with value ${r:1000}(i)$ at ${v:1000}(i)$ for each $i ∈ {s}$
+YoungDiagram.cells y := the set of cells of {y}
+Codisjoint a b := {a} and {b} together give everything
+Primrec₂ f := {f} is primitive recursive
+IsEquiv α r := {r} is an equivalence relation
+flip f x y := ${f:1000}({y}, {x})$
+flip f := {f} with its two arguments swapped
+Holor.mul x y := ${x:70} ⊗ {y:71}$ @70
+StateTransition.Reaches f a b := {f} goes from {a} to {b} in some number of steps
+OfNat.ofNat n := ${n}$
