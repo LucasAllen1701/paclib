@@ -115,7 +115,7 @@ The first row leaves out the additive form. The gain is largest for statements w
 first suggestion they had: 200 of the 250. In that sample 14 names got better and 9 got worse, so there the gain is small and could be chance.
 
 The rows are a judgement by Claude, by the reasons of SPEC §9.1. The two suggestions were shown in random order and without saying which tool made which. For #67
-the chosen names were known. The rules were written with the names of #67 in view, so its row flatters the new tool. The 100 lemmas were read one small change before the last version, which that reading led to.
+this did not hide much, because the chosen names and the old suggestions had been read before. The rules were also written with them in view, so that row flatters the new tool. The 100 lemmas were read one small change before the last version, which that reading led to.
 
 Two ideas did not help and are not in the tool: counting how many theorems of Mathlib already begin with a name, to see that it says too little, and giving more weight to the names that were chosen by hand.
 
