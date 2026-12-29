@@ -20,7 +20,7 @@ namespace Paclib
 
 /-- A family that is directed downwards has a least member, if its values are in a well-founded order.
 (The general form of `Directed.exists_eq_iInf` below) -/
-theorem Directed.exists_forall_le {α : Type*} [PartialOrder α] [WellFoundedLT α] {ι : Sort*} [Nonempty ι] {f : ι → α}
+theorem Directed.exists_forall_le {α : Type*} [Preorder α] [WellFoundedLT α] {ι : Sort*} [Nonempty ι] {f : ι → α}
     (hf : Directed (· ≥ ·) f) : ∃ i, ∀ j, f i ≤ f j := by
   obtain ⟨a, hmin⟩ := exists_minimal_of_wellFoundedLT (· ∈ Set.range f) (Set.range_nonempty f)
   obtain ⟨i, rfl⟩ := hmin.1

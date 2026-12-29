@@ -40,7 +40,7 @@ theorem le_of_frequently_mul_le_add {ι : Type*} {l : Filter ι} {r : ι → ℝ
 
 /-- If `n a ≤ n b + c` for all natural numbers `n`, then `a ≤ b`. (abc-lean:
 `le_of_forall_nat_mul_le_add`) -/
-theorem le_of_forall_nat_mul_le_add {K : Type*} [Ring K] [LinearOrder K] [IsStrictOrderedRing K] [Archimedean K] {a b c : K}
+theorem le_of_forall_nat_mul_le_add {K : Type*} [Ring K] [LinearOrder K] [IsOrderedRing K] [Archimedean K] {a b c : K}
     (h : ∀ n : ℕ, n * a ≤ n * b + c) : a ≤ b := by
   by_contra! hab
   obtain ⟨n, hn⟩ := exists_lt_nsmul (sub_pos.2 hab) c

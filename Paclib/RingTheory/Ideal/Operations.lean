@@ -65,7 +65,7 @@ theorem Ideal.span_range_pow_le {A ι : Type*} [CommSemiring A] [Fintype ι] (x 
 open _root_.TensorProduct in
 /-- Let `S = R / I`. The kernel of `M → S ⊗[R] M` is `I M`. (abc-lean: `TensorProduct.ker_mk_one`)
 -/
-theorem TensorProduct.ker_mk_one {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+theorem TensorProduct.ker_mk_one {R S M : Type*} [CommRing R] [Ring S] [Algebra R S]
     [AddCommGroup M] [Module R M] (surjective : Function.Surjective (algebraMap R S)) :
     (mk R S M 1).ker = RingHom.ker (algebraMap R S) • ⊤ := by
   let e := Ideal.quotientKerAlgEquivOfSurjective (f := Algebra.ofId R S) surjective
@@ -84,7 +84,7 @@ theorem Ideal.isCoprime_iff_span_pair_eq_top {R : Type*} [CommSemiring R] {x y :
 
 open scoped _root_.Pointwise in
 /-- If the coset `x + I` does not lie in `p`, it has an element outside `p`. (Stacks: `Ideal.exists_add_mem_notMem_of_not_le`) -/
-theorem Ideal.exists_add_notMem {R : Type*} [CommRing R] {I p : Ideal R} {x : R} (h : ¬(x ∈ p ∧ I ≤ p)) : ∃ y ∈ I, x + y ∉ p := by
+theorem Ideal.exists_add_notMem {R : Type*} [Ring R] {I p : Ideal R} {x : R} (h : ¬(x ∈ p ∧ I ≤ p)) : ∃ y ∈ I, x + y ∉ p := by
   have h_not_subset : ¬x +ᵥ (I : Set R) ⊆ p := mt vadd_coe_subset_coe_iff.1 h
   show ∃ y ∈ I, x + y ∉ p
   simpa [Set.not_subset, Set.mem_vadd_set] using h_not_subset

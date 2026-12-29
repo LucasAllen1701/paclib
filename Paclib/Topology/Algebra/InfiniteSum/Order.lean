@@ -21,7 +21,7 @@ namespace Paclib
 
 /-- (formal-conjectures: `Multipliable.prod_le_tprod_set`) -/
 @[to_additive Paclib.Summable.sum_le_tsum_set /-- (formal-conjectures: `Summable.sum_le_tsum_set`) -/]
-theorem Multipliable.prod_le_tprod_set {ι α : Type*} [PartialOrder α] [CommGroup α] [IsOrderedMonoid α] [UniformSpace α]
+theorem Multipliable.prod_le_tprod_set {ι α : Type*} [Preorder α] [CommGroup α] [IsOrderedMonoid α] [UniformSpace α]
     [IsUniformGroup α] [CompleteSpace α] [OrderClosedTopology α] {f : ι → α} {s : Finset ι} {t : Set ι} (hf : Multipliable f)
     (hst : ↑s ⊆ t) (hft : ∀ i ∈ t, i ∉ s → 1 ≤ f i) : ∏ i ∈ s, f i ≤ ∏' i : t, f i := by
   have h_prod_eq : ∏ i ∈ s, f i = ∏ i ∈ s, t.mulIndicator f i :=

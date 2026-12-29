@@ -21,7 +21,7 @@ The lemmas marked "CSLib" are adapted from CSLib, which is under the Apache 2.0 
 namespace Paclib
 
 /-- (CSLib: `Polynomial.monotone_eval`) -/
-theorem Polynomial.eval_monotone {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R] [CanonicallyOrderedAdd R]
+theorem Polynomial.eval_monotone {R : Type*} [Semiring R] [Preorder R] [CanonicallyOrderedAdd R]
     (p : Polynomial R) : Monotone fun x => p.eval x := by
   have h_eval (x : R) : p.eval x = ∑ i ∈ p.support, p.coeff i * x ^ i := Polynomial.eval_eq_sum
   show Monotone fun x => p.eval x

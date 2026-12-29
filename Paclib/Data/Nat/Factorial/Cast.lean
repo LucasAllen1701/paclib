@@ -22,7 +22,7 @@ theorem Nat.natCast_factorial_ne_zero {R : Type*} [AddMonoidWithOne R] [CharZero
   Nat.cast_ne_zero.2 n.factorial_ne_zero
 
 /-- (A5: found 3 times in Anthropic ETH) -/
-theorem Nat.natCast_factorial_pos {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] (n : ℕ) :
+theorem Nat.natCast_factorial_pos {R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] (n : ℕ) :
     (0 : R) < n.factorial := Nat.cast_pos.2 n.factorial_pos
 
 end Paclib

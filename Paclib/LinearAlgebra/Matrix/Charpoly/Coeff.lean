@@ -45,7 +45,7 @@ theorem Matrix.pow_eq_zero_of_isNilpotent_of_card_le {ι : Type*} [Fintype ι] [
 open _root_.Matrix _root_.Module in
 /-- A matrix that lowers a finite chain of submodules from `0` to the whole space by one step is
 nilpotent. (abc-lean: `Matrix.isNilpotent_of_mulVec_mem`) -/
-theorem Matrix.isNilpotent_of_mulVec_mem {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
+theorem Matrix.isNilpotent_of_mulVec_mem {R ι : Type*} [Semiring R] [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι R} {F : ℕ → Submodule R (ι → R)} {N : ℕ} (bot : F 0 = ⊥) (top : F N = ⊤)
     (lowers : ∀ k : ℕ, ∀ v ∈ F (k + 1), M *ᵥ v ∈ F k) :
     IsNilpotent M := by

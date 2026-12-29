@@ -83,7 +83,7 @@ open _root_.Polynomial _root_.Polynomial.Bivariate in
 open scoped _root_.Polynomial.Bivariate in
 /-- The coefficient of `G` at the exponent `a`, as a polynomial in two variables, is its
 coefficient of `X ^ a 0 * Y ^ a 1`. (abc-lean: `Polynomial.Bivariate.coeff_equivMvPolynomial`) -/
-theorem Polynomial.Bivariate.coeff_equivMvPolynomial {R : Type*} [CommRing R] (G : R[X][Y])
+theorem Polynomial.Bivariate.coeff_equivMvPolynomial {R : Type*} [CommSemiring R] (G : R[X][Y])
     (a : Fin 2 →₀ ℕ) :
     (equivMvPolynomial R G).coeff a = (G.coeff (a 1)).coeff (a 0) := by
   have h_add (P Q : R[X][Y]) (hP : (equivMvPolynomial R P).coeff a = (P.coeff (a 1)).coeff (a 0))
@@ -113,7 +113,7 @@ theorem Polynomial.Bivariate.coeff_equivMvPolynomial {R : Type*} [CommRing R] (G
 open _root_.Polynomial _root_.Polynomial.Bivariate in
 open scoped _root_.Polynomial.Bivariate in
 /-- (abc-lean: `Polynomial.Bivariate.equivMvPolynomial_map`) -/
-theorem Polynomial.Bivariate.equivMvPolynomial_map {R S : Type*} [CommRing R] [CommRing S]
+theorem Polynomial.Bivariate.equivMvPolynomial_map {R S : Type*} [CommSemiring R] [CommSemiring S]
     (φ : R →+* S) (G : R[X][Y]) :
     equivMvPolynomial S (G.map (mapRingHom φ)) = MvPolynomial.map φ (equivMvPolynomial R G) := by
   ext a
@@ -122,7 +122,7 @@ theorem Polynomial.Bivariate.equivMvPolynomial_map {R S : Type*} [CommRing R] [C
 open _root_.Polynomial _root_.Polynomial.Bivariate in
 /-- Evaluation at `(x, y)` is the same in both rings, as `equivMvPolynomial` is evaluation at the
 two variables. (abc-lean: `Polynomial.Bivariate.aeval_equivMvPolynomial`) -/
-theorem Polynomial.Bivariate.aeval_equivMvPolynomial {R A : Type*} [CommRing R] [CommRing A]
+theorem Polynomial.Bivariate.aeval_equivMvPolynomial {R A : Type*} [CommSemiring R] [CommSemiring A]
     [Algebra R A] (x y : A) (G : R[X][Y]) :
     MvPolynomial.aeval ![x, y] (equivMvPolynomial R G) = aevalAeval x y G :=
   have same : (MvPolynomial.aeval ![x, y]).comp (equivMvPolynomial R) = aevalAeval x y := by
@@ -133,7 +133,7 @@ open _root_.Polynomial _root_.Polynomial.Bivariate in
 open scoped _root_.Polynomial.Bivariate in
 /-- A bivariate polynomial has the same value at `(x, y)` in `MvPolynomial (Fin 2) R` and in
 `R[X][Y]`. (abc-lean: `Polynomial.Bivariate.eval_equivMvPolynomial`) -/
-theorem Polynomial.Bivariate.eval_equivMvPolynomial {R : Type*} [CommRing R] (x y : R)
+theorem Polynomial.Bivariate.eval_equivMvPolynomial {R : Type*} [CommSemiring R] (x y : R)
     (G : R[X][Y]) :
     MvPolynomial.eval ![x, y] (equivMvPolynomial R G) = G.evalEval x y := by
   rw [← coe_aevalAeval_eq_evalEval, ← aeval_equivMvPolynomial, MvPolynomial.aeval_eq_eval]
@@ -142,7 +142,7 @@ open _root_.Polynomial _root_.Polynomial.Bivariate in
 open scoped _root_.Polynomial.Bivariate in
 /-- The degree in the variable `1` is the degree in `Y`. (abc-lean:
 `Polynomial.Bivariate.degreeOf_one_equivMvPolynomial`) -/
-theorem Polynomial.Bivariate.degreeOf_one_equivMvPolynomial {R : Type*} [CommRing R] (G : R[X][Y])
+theorem Polynomial.Bivariate.degreeOf_one_equivMvPolynomial {R : Type*} [CommSemiring R] (G : R[X][Y])
     :
     (equivMvPolynomial R G).degreeOf 1 = G.natDegree := by
   have h_coeff_apply (n : ℕ) : (∀ m ∈ ((equivMvPolynomial R) G).support, m 1 ≤ n) → ∀ (N : ℕ), n < N → G.coeff N = 0 := by

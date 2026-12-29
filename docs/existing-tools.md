@@ -66,7 +66,7 @@ them, the step from that theorem takes more than filling in its variables.
 
 * **The generalizer does not weaken type classes.** It turns `ℝ` into a variable type and finds the classes that the proof needs, but it leaves a type alone that
   is a variable already. `Matrix.mul_apply_mem` was stated for commutative rings and needs only a semiring. The four lemmas of this kind in §1 were found by reading,
-  so there are likely to be more.
+  so there are likely to be more. `scripts/gen/classes.py` has since found 80 (§6).
 * **It does not follow a chain of lemmas.** When a proof uses another lemma of paclib about `ℝ`, that lemma becomes a hypothesis of the general version, as it
   should for a lemma of Mathlib. For the four lemmas on convex functions, the first had to be generalized by hand before the others could follow.
 * **It keeps the proof.** The first lemma on convex functions needed a new one, and so did `Set.IsPWO.of_finite_inter_Iic`.
@@ -92,5 +92,59 @@ python3 scripts/au/sources/near.py --out OUT/near.json --md OUT/near.md OUT/same
 python3 scripts/bundles/run.py read --steps
 python3 scripts/bundles/run.py families --min 2
 .lake/build/bin/paclib common --out OUT/common.jsonl --jobs 2 --root Mathlib --root Paclib Mathlib Paclib
+python3 scripts/gen/classes.py try OUT/classes --jobs 9 FILES   # 50 minutes with nine jobs
+python3 scripts/gen/classes.py check                            # after changing statements
 .lake/build/bin/paclib review --out OUT/case.jsonl --todo OUT/todo MODULES   # a line `paclib NAME` in OUT/todo for each theorem
 ```
+
+## 6. The second run
+
+Later on 2026-12-29, after the 52 lemmas on finite groups ([cfsg.md](cfsg.md)). The tools had 360 modules with 1,236 theorems to read.
+
+**Result.** 86 lemmas are more general, four are out and seven are new. Most of it comes from trying weaker type classes, which the generalizer does not do (§4).
+
+| Tool | What it read | What it found | What came of it |
+|---|---|---|---|
+| `scripts/gen/classes.py try`, new | 360 files | Weaker classes in 55 files | 80 more general lemmas, in 48 files |
+| The generalizer | 7,954 attempts | 2,858 general statements, of which 24 need no new hypothesis and no new data | Two lemmas are out |
+| The antiunifier | 2,820 statements of theorems and steps | 21 repeats and 29 families of near-misses | Nothing. The three new repeats are steps that call one Mathlib lemma each |
+| The bundle search | 1,230 theorems and 1,603 steps | 18 sets of hypotheses in three or more theorems, one of them with three hypotheses | Nothing |
+| `#family` | 86 sets of hypotheses about two or more objects | 11 families | Nothing new |
+| `paclib common` | 40,383 definitions of Mathlib and paclib | 392 groups with one form. 17 of them have a definition of paclib in them, all from the code of its tools | Nothing |
+| `paclib review`: is a theorem a case of another one of paclib? | 1,228 theorems, after the changes | 5 are, the same as before; 8 ran out of time | Nothing |
+| Reading the lemmas on groups | 52 theorems | Finiteness and other hypotheses that are not needed | 6 more general lemmas, seven new ones, and two are out |
+
+**Weaker classes.** The script replaces a class by a weaker one and asks Lean whether the file still compiles, for one class at a time. Some examples:
+
+| Lemma | Before | Now |
+|---|---|---|
+| `AlgHom.exists_comp_eq_of_forall_mem_range` | algebras that are rings | that are semirings |
+| `Polynomial.Bivariate.coeff_equivMvPolynomial` and four more on two variables | commutative rings | commutative semirings |
+| `Matrix.isNilpotent_of_mulVec_mem` | commutative rings | any semiring |
+| `Subfield.countable_closure` | fields | division rings |
+| `Valuation.lt_of_mem_span` and two more | valuations on commutative rings | on any ring |
+| `LinearIndependent.card_mul_finrank_le` | an extension of fields | a field and any algebra over it that is a ring |
+| `MulAction.finite_orbit_pi` | actions of groups | of monoids |
+| `ContinuousLinearMap.det_restrictScalars_real` | finite dimension | any dimension |
+| `Nat.cast_le_mul_cast_div_add_one` and nine more on `Nat.cast` | linear orders | partial orders |
+
+A person has to read what it finds:
+
+* **It can change what a statement means.** In `(0 : K) < m / n` for natural numbers `m` and `n`, Lean divides in `ℕ` as soon as `K` has no division. The file compiled, and
+  the lemma was another one. `classes.py check` proves every old statement from its new form, and it would have caught this. It cannot do so for
+  `exists_isConj_of_ncard_le_sum_index`, whose new form has a hypothesis in the place of a type class. That one is proved in `OldStatements.lean`.
+* **It can say nothing new.** An additive monoid with an action of a ring is a group. Changes like this in six files were left out, with a few where the new class is one that
+  nobody would look for.
+
+**The lemmas on groups.** Wielandt's theorem, that the join of two subnormal subgroups is subnormal, held for finite groups. It now needs only that the subnormal subgroups satisfy the ascending chain
+condition. Two of its helper lemmas follow from it and are out. `Subgroup.IsSubnormal.sup_of_le_normalizer` needs no finiteness at all. The lemmas on
+Sylow subgroups, on elements of order `p` in the centre and on primitive actions have weaker hypotheses too.
+
+**Out.** `Subgroup.isSubnormal_iSup_of_forall_le`, `Subgroup.isSubnormal_sup_of_forall_ne_top`, `HasSum.of_eq` and `MeasureTheory.integral_congr`. The generalizer showed that
+the last two hold for any function in the place of the sum or the integral, so they are cases of `Eq.subst` and `congrArg`.
+
+**Does Mathlib have the 11 lemmas on which `exact?` ran out of time?** No. `exact?` has one budget for all of its candidates, and a few on suprema use it up. With ten times the budget the first two
+still ran out, after 18 minutes each. Giving each candidate its own small budget took a minute or two for each lemma, with 6,500 to 7,300 candidates.
+For ten of the lemmas at most 25 candidates used up their own budget, and for `Subgroup.iSup_conj_smul_sup`, with a smaller budget to finish at all, it was 487, nearly all of them rules of logic and equality such as `Iff.rfl`.
+We read their names, and none of them states the lemma. Nor did the search find anything for the nine other lemmas of this run on which `exact?` ran out of time. As a test, the same search finds `Subgroup.relIndex_sup_right`
+and `Subgroup.inf_normalizer_le_normalizer_sup` when it looks for their statements. This would be a good change to `paclib review`.

@@ -21,7 +21,7 @@ namespace Paclib
 open _root_.Valuation _root_.Set in
 /-- If `v ≤ 1` on the scalars `R` and `v < γ` on a set `s`, where `γ ≠ 0`, then `v < γ` on the
 `R`-span of `s`. (abc-lean: `Valuation.lt_of_mem_span`) -/
-theorem Valuation.lt_of_mem_span {R K Γ : Type*} [CommSemiring R] [CommRing K] [Algebra R K]
+theorem Valuation.lt_of_mem_span {R K Γ : Type*} [CommSemiring R] [Ring K] [Algebra R K]
     [LinearOrderedCommGroupWithZero Γ] (v : Valuation K Γ) {γ : Γ} {s : Set K} {x : K}
     (hx : x ∈ Submodule.span R s) (hγ : γ ≠ 0) (scalars : ∀ c : R, v (algebraMap R K c) ≤ 1)
     (generators : ∀ y ∈ s, v y < γ) :
@@ -36,7 +36,7 @@ theorem Valuation.lt_of_mem_span {R K Γ : Type*} [CommSemiring R] [CommRing K] 
 
 /-- If `v ≤ 1` on the scalars `R` and `v ≤ γ` on a set `s`, then `v ≤ γ` on the `R`-span of `s`.
 (abc-lean: `Valuation.le_of_mem_span`) -/
-theorem Valuation.le_of_mem_span {R K Γ : Type*} [CommSemiring R] [CommRing K] [Algebra R K]
+theorem Valuation.le_of_mem_span {R K Γ : Type*} [CommSemiring R] [Ring K] [Algebra R K]
     [LinearOrderedCommGroupWithZero Γ] (v : Valuation K Γ) {γ : Γ} {s : Set K} {x : K}
     (hx : x ∈ Submodule.span R s) (scalars : ∀ c : R, v (algebraMap R K c) ≤ 1)
     (generators : ∀ y ∈ s, v y ≤ γ) :
@@ -46,7 +46,7 @@ theorem Valuation.le_of_mem_span {R K Γ : Type*} [CommSemiring R] [CommRing K] 
 
 /-- If `v ≤ 1` on the scalars `R`, then some member of `s` is as large as a given member `x` of
 the `R`-span of `s` with `v x ≠ 0`. (abc-lean: `Valuation.exists_le_of_mem_span`) -/
-theorem Valuation.exists_le_of_mem_span {R K Γ : Type*} [CommSemiring R] [CommRing K]
+theorem Valuation.exists_le_of_mem_span {R K Γ : Type*} [CommSemiring R] [Ring K]
     [Algebra R K] [LinearOrderedCommGroupWithZero Γ] (v : Valuation K Γ) {s : Set K} {x : K}
     (hx : x ∈ Submodule.span R s) (ne : v x ≠ 0) (scalars : ∀ c : R, v (algebraMap R K c) ≤ 1) :
     ∃ y ∈ s, v x ≤ v y := by

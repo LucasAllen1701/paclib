@@ -17,9 +17,6 @@ namespace Paclib
 open _root_.MeasureTheory Set
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
 
-/-- (crypto-notes: `MeasureTheory.integral_congr`) -/
-theorem MeasureTheory.integral_congr (h : ∀ a, f a = g a) : ∫ a, f a ∂μ = ∫ a, g a ∂μ := by simp [h]
-
 /-- (crypto-notes: `MeasureTheory.abs_integral_le_of_abs_le`) -/
 theorem MeasureTheory.abs_integral_le_integral (hg : Integrable g μ) (h : ∀ a, |f a| ≤ g a) : |∫ a, f a ∂μ| ≤ ∫ a, g a ∂μ :=
   norm_integral_le_of_norm_le (f := f) hg (.of_forall h)

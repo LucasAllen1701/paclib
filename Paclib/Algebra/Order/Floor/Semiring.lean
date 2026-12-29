@@ -16,7 +16,7 @@ The lemmas marked "A4" are general forms of statements that repeat in Tao's meas
 namespace Paclib
 
 /-- (A4: `two_mul_floor_le_floor_two_mul`) -/
-theorem Nat.mul_floor_le_floor_natCast_mul {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [FloorSemiring R]
+theorem Nat.mul_floor_le_floor_natCast_mul {R : Type*} [Semiring R] [LinearOrder R] [IsOrderedRing R] [FloorSemiring R]
     (n : ℕ) {a : R} (ha : 0 ≤ a) : n * ⌊a⌋₊ ≤ ⌊n * a⌋₊ :=
   Nat.le_floor (by push_cast; exact mul_le_mul_of_nonneg_left (Nat.floor_le ha) n.cast_nonneg)
 

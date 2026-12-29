@@ -66,7 +66,7 @@ open scoped _root_.Nat in
 /-- If `exp A` is a unit, then the series `∑ Aᵏ v / k!` converges to `exp A *ᵥ v`. (abc-lean:
 `Matrix.hasSum_exp_mulVec`) -/
 theorem Matrix.hasSum_exp_mulVec {𝕜 ι : Type*} [Fintype ι] [DecidableEq ι]
-    [NontriviallyNormedField 𝕜] [CharZero 𝕜] {A : Matrix ι ι 𝕜} (unit : IsUnit (exp A)) (v : ι → 𝕜) :
+    [NormedField 𝕜] [CharZero 𝕜] {A : Matrix ι ι 𝕜} (unit : IsUnit (exp A)) (v : ι → 𝕜) :
     HasSum (fun k : ℕ => (k ! : 𝕜)⁻¹ • A ^ k *ᵥ v) (exp A *ᵥ v) := by
   simpa [mulVec.addMonoidHomLeft, Function.comp_def, smul_mulVec] using
     (NormedSpace.hasSum_exp_of_isUnit 𝕜 unit).map (mulVec.addMonoidHomLeft v)
@@ -77,7 +77,7 @@ open scoped _root_.Nat in
 /-- An eigenvector of `A` with eigenvalue `c` is one of `exp A` with eigenvalue `exp c`, if both
 series converge. (abc-lean: `Matrix.exp_mulVec_eq_smul_of_isUnit`) -/
 theorem Matrix.exp_mulVec_eq_smul_of_isUnit {𝕜 ι : Type*} [Fintype ι] [DecidableEq ι]
-    [NontriviallyNormedField 𝕜] [CharZero 𝕜] {A : Matrix ι ι 𝕜} {v : ι → 𝕜} {c : 𝕜}
+    [NormedField 𝕜] [CharZero 𝕜] {A : Matrix ι ι 𝕜} {v : ι → 𝕜} {c : 𝕜}
     (unit : IsUnit (exp A)) (unit' : IsUnit (exp c)) (eigen : A *ᵥ v = c • v) :
     exp A *ᵥ v = exp c • v := by
   have powers (k : ℕ) : A ^ k *ᵥ v = c ^ k • v := by

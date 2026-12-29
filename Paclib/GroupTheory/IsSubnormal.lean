@@ -59,104 +59,108 @@ theorem Subgroup.isSubnormal_sup_of_le {K : Subgroup G} (hK : K.IsSubnormal)
   show (A ⊔ B).IsSubnormal
   exact h_map_sup ▸ .trans' (h _ _ hA.subgroupOf hB.subgroupOf) hK
 
-/-- The same for any number of subgroups, if there is no infinite ascending chain of subgroups. (CFSG:
-`GroupTheory.isSubnormal_iSup_of_pair`, for `K = ⊤` and a finite family) -/
-theorem Subgroup.isSubnormal_iSup_of_forall_le [WellFoundedGT (Subgroup G)] {K : Subgroup G} (hK : K.IsSubnormal)
-    (h : ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal) {ι : Sort*} {A : ι → Subgroup G}
-    (hAK : ∀ i, A i ≤ K) (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal := by
-  have h_sup (X : Subgroup G) (hX : X ≤ K ∧ X.IsSubnormal) (Y : Subgroup G) (hY : Y ≤ K ∧ Y.IsSubnormal) :
-      X ⊔ Y ≤ K ∧ (X ⊔ Y).IsSubnormal :=
-    ⟨sup_le hX.1 hY.1, Subgroup.isSubnormal_sup_of_le hK h hX.1 hY.1 hX.2 hY.2⟩
-  have h_range : ∀ X ∈ Set.range A, X ≤ K ∧ X.IsSubnormal := Set.forall_mem_range.2 fun i => ⟨hAK i, hA i⟩
-  have h_finset (t : Finset (Subgroup G)) (ht : (t : Set (Subgroup G)) ⊆ Set.range A) : (t.sup id).IsSubnormal :=
-    (Finset.sup_induction (p := fun X => X ≤ K ∧ X.IsSubnormal) ⟨bot_le, .bot⟩ h_sup fun X hX => h_range X (ht hX)).2
-  have h_exists : ∃ t : Finset (Subgroup G), (t : Set (Subgroup G)) ⊆ Set.range A ∧ ⨆ i, A i = t.sup id :=
-    WellFoundedGT.isSupFiniteCompact (Set.range A)
+/-- If `A` is normal in a subnormal subgroup `M`, and `B ≤ M` is subnormal, then `A ⊔ B` is subnormal. -/
+theorem Subgroup.IsSubnormal.sup_of_le_of_le_normalizer {A B M : Subgroup G} (hM : M.IsSubnormal) (hB : B.IsSubnormal) (hAM : A ≤ M)
+    (hBM : B ≤ M) (hMA : M ≤ Subgroup.normalizer (A : Set G)) : (A ⊔ B).IsSubnormal := by
+  have h_normal : (A.subgroupOf M).Normal := _root_.Subgroup.normal_subgroupOf_of_le_normalizer hMA
+  have h_subgroupOf : ((A ⊔ B).subgroupOf M).IsSubnormal := by
+    rw [_root_.Subgroup.subgroupOf_sup hAM hBM]
+    exact Subgroup.isSubnormal_sup_of_normal hB.subgroupOf
+  show (A ⊔ B).IsSubnormal
+  exact .trans (sup_le hAM hBM) h_subgroupOf hM
+
+/-- Two subnormal subgroups generate a subnormal one if one of them normalizes the other. -/
+theorem Subgroup.IsSubnormal.sup_of_le_normalizer {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal)
+    (h : B ≤ Subgroup.normalizer (A : Set G)) : (A ⊔ B).IsSubnormal := by
+  -- The largest subgroup of `K` that `B` normalizes. A chain from `A` to `⊤` stays one if each `K` in it is replaced by `core K`.
+  let core (K : Subgroup G) : Subgroup G := ⨅ b : B, K.comap (MulAut.conj (b : G)).toMonoidHom
+  have h_mem_core (K : Subgroup G) (x : G) : x ∈ core K ↔ ∀ b ∈ B, b * x * b⁻¹ ∈ K := by simp [core, _root_.Subgroup.mem_iInf]
+  have h_core_eq : core A = A := by
+    ext x
+    rw [h_mem_core]
+    exact ⟨fun hx => by simpa using hx 1 (one_mem B), fun hx b hb => (_root_.Subgroup.mem_normalizer_iff.1 (h hb) x).1 hx⟩
+  have h_core_mono (K L : Subgroup G) (hKL : K ≤ L) : core K ≤ core L := fun x hx =>
+    (h_mem_core L x).2 fun b hb => hKL ((h_mem_core K x).1 hx b hb)
+  have h_le_normalizer (K : Subgroup G) : B ≤ Subgroup.normalizer (core K : Set G) :=
+    _root_.Subgroup.le_normalizer_iff.2 fun b hb x hx => (h_mem_core K _).2 fun c hc => by
+      simpa [mul_assoc] using (h_mem_core K x).1 hx (c * b) (mul_mem hc hb)
+  have h_core_le_normalizer (K L : Subgroup G) (hLK : L ≤ Subgroup.normalizer (K : Set G)) :
+      core L ≤ Subgroup.normalizer (core K : Set G) :=
+    _root_.Subgroup.le_normalizer_iff.2 fun y hy x hx => (h_mem_core K _).2 fun b hb => by
+      simpa [mul_assoc] using (_root_.Subgroup.mem_normalizer_iff.1 (hLK ((h_mem_core L y).1 hy b hb)) _).1 ((h_mem_core K x).1 hx b hb)
+  have h_top : (core ⊤ ⊔ B).IsSubnormal := by simp [core]
+  have h_step (K L : Subgroup G) (hKL : K ≤ L) (hN : (K.subgroupOf L).Normal) (ih : (core L ⊔ B).IsSubnormal) :
+      (core K ⊔ B).IsSubnormal :=
+    Subgroup.IsSubnormal.sup_of_le_of_le_normalizer ih hB ((h_core_mono K L hKL).trans le_sup_left) le_sup_right
+      (sup_le (h_core_le_normalizer K L (_root_.Subgroup.le_normalizer_of_normal_subgroupOf hKL)) (h_le_normalizer K))
+  have h_core (K : Subgroup G) (hK : K.IsSubnormal) : (core K ⊔ B).IsSubnormal := by
+    induction hK with
+    | top => exact h_top
+    | step K L hKL _ hN ih => exact h_step K L hKL hN ih
+  show (A ⊔ B).IsSubnormal
+  exact h_core_eq ▸ h_core A hA
+
+/-- Let there be no infinite ascending chain of subnormal subgroups. If each `A i` generates a subnormal subgroup with every subnormal
+subgroup of `⨆ i, A i`, then `⨆ i, A i` is subnormal. -/
+theorem Subgroup.isSubnormal_iSup_of_forall_sup [WellFoundedGT {H : Subgroup G // H.IsSubnormal}] {ι : Sort*} {A : ι → Subgroup G}
+    (h : ∀ i, ∀ C ≤ ⨆ i, A i, C.IsSubnormal → (A i ⊔ C).IsSubnormal) : (⨆ i, A i).IsSubnormal := by
+  have h_exists : ∃ C : Subgroup G, Maximal (fun C => C.IsSubnormal ∧ C ≤ ⨆ i, A i) C := by
+    obtain ⟨C, hC, h_max⟩ := WellFounded.has_min (wellFounded_gt (α := {H : Subgroup G // H.IsSubnormal}))
+      {C | (C : Subgroup G) ≤ ⨆ i, A i} ⟨⟨⊥, .bot⟩, (bot_le : (⊥ : Subgroup G) ≤ _)⟩
+    exact ⟨C, ⟨C.2, hC⟩, fun D hD hCD => not_lt_iff_le_imp_ge.1 (h_max ⟨D, hD.1⟩ hD.2) hCD⟩
+  have h_le (C : Subgroup G) (hC : Maximal (fun C => C.IsSubnormal ∧ C ≤ ⨆ i, A i) C) (i : ι) : A i ≤ C :=
+    le_sup_left.trans (hC.2 ⟨h i C hC.1.2 hC.1.1, sup_le (le_iSup A i) hC.1.2⟩ le_sup_right)
   show (⨆ i, A i).IsSubnormal
-  obtain ⟨t, ht, h_eq⟩ := h_exists
-  exact h_eq ▸ h_finset t ht
+  obtain ⟨C, hC⟩ := h_exists
+  exact le_antisymm hC.1.2 (iSup_le (h_le C hC)) ▸ hC.1.1
 
 open scoped _root_.Pointwise in
-/-- If two subnormal subgroups generate a subnormal one in every proper subgroup, then also in the whole group, if it has no infinite
-ascending chain of subgroups. (CFSG: the induction step of `GroupTheory.isSubnormal_sup_of_card`, for a finite group) -/
-theorem Subgroup.isSubnormal_sup_of_forall_ne_top [WellFoundedGT (Subgroup G)]
-    (h : ∀ K : Subgroup G, K ≠ ⊤ → ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal)
-    {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
-  -- If `B` and a larger `X` normalize `A`, then either `X ⊔ B = ⊤` and `A` is normal, or the proper subgroup `X ⊔ B` will do.
-  have h_normal (A X : Subgroup G) (hXA : X ≤ Subgroup.normalizer (A : Set G)) (hBA : B ≤ Subgroup.normalizer (A : Set G))
-      (ht : X ⊔ B = ⊤) : A.Normal :=
-    _root_.Subgroup.normalizer_eq_top_iff.1 (top_le_iff.1 (ht.ge.trans (sup_le hXA hBA)))
-  have h_of_eq_top (A X : Subgroup G) (hXA : X ≤ Subgroup.normalizer (A : Set G)) (hBA : B ≤ Subgroup.normalizer (A : Set G))
-      (ht : X ⊔ B = ⊤) : (A ⊔ B).IsSubnormal :=
-    have := h_normal A X hXA hBA ht
-    Subgroup.isSubnormal_sup_of_normal hB
-  have h_of_ne_top (A X : Subgroup G) (hA : A.IsSubnormal) (hAX : A < X) (hXB : (X ⊔ B).IsSubnormal) (ht : X ⊔ B ≠ ⊤) :
-      (A ⊔ B).IsSubnormal :=
-    Subgroup.isSubnormal_sup_of_le hXB (h _ ht) (hAX.le.trans le_sup_left) le_sup_right hA hB
-  have h_le_normalizer (A X : Subgroup G) (hAX : A < X) (hXA : (A.subgroupOf X).Normal) : X ≤ Subgroup.normalizer (A : Set G) :=
-    _root_.Subgroup.le_normalizer_of_normal_subgroupOf hAX.le
-  have h_of_lt (A X : Subgroup G) (hA : A.IsSubnormal) (hBA : B ≤ Subgroup.normalizer (A : Set G)) (hAX : A < X)
-      (hXA : X ≤ Subgroup.normalizer (A : Set G)) (hXB : (X ⊔ B).IsSubnormal) : (A ⊔ B).IsSubnormal := by
-    by_cases ht : X ⊔ B = ⊤
-    · exact h_of_eq_top A X hXA hBA ht
-    · exact h_of_ne_top A X hA hAX hXB ht
-  have h_top_sup : (⊤ ⊔ B).IsSubnormal := by simp
-  have h_of_exists (A X : Subgroup G) (ih : ∀ X > A, X.IsSubnormal → (X ⊔ B).IsSubnormal) (hA : A.IsSubnormal)
-      (hBA : B ≤ Subgroup.normalizer (A : Set G)) (hAX : A < X) (hX : X.IsSubnormal) (hXA : (A.subgroupOf X).Normal) :
-      (A ⊔ B).IsSubnormal :=
-    h_of_lt A X hA hBA hAX (h_le_normalizer A X hAX hXA) (ih X hAX hX)
-  have h_of_le_normalizer (A : Subgroup G) (ih : ∀ X > A, X.IsSubnormal → (X ⊔ B).IsSubnormal) (hA : A.IsSubnormal)
-      (hBA : B ≤ Subgroup.normalizer (A : Set G)) : (A ⊔ B).IsSubnormal := by
-    rcases _root_.Subgroup.IsSubnormal.iff_eq_top_or_exists.1 hA with rfl | ⟨X, hAX, hX, hXA⟩
-    · exact h_top_sup
-    · exact h_of_exists A X ih hA hBA hAX hX hXA
-  -- Otherwise the conjugates of `A` by `B` generate a larger subgroup, which lies in a proper normal subgroup.
-  have h_smul_le_iSup (A : Subgroup G) (b : B) : MulAut.conj (b : G) • A ≤ ⨆ b : B, MulAut.conj (b : G) • A :=
-    le_iSup (fun b : B => MulAut.conj (b : G) • A) b
-  have h_le_iSup (A : Subgroup G) : A ≤ ⨆ b : B, MulAut.conj (b : G) • A := by simpa using h_smul_le_iSup A 1
-  have h_lt_iSup (A : Subgroup G) (hBA : ¬ B ≤ Subgroup.normalizer (A : Set G)) : A < ⨆ b : B, MulAut.conj (b : G) • A :=
-    (h_le_iSup A).lt_of_not_ge fun hle =>
-      hBA (Subgroup.le_normalizer_of_conj_smul_le fun b hb => (h_smul_le_iSup A ⟨b, hb⟩).trans hle)
-  have h_iSup (A K : Subgroup G) (hA : A.IsSubnormal) (hK : K.Normal) (hAK : A ≤ K) (ht : K < ⊤) :
-      (⨆ b : B, MulAut.conj (b : G) • A).IsSubnormal :=
-    Subgroup.isSubnormal_iSup_of_forall_le hK.isSubnormal (h K ht.ne)
-      (fun b => (_root_.Subgroup.pointwise_smul_le_pointwise_smul_iff.2 hAK).trans_eq (_root_.Subgroup.Normal.conj_smul_eq_self _ K))
-      (fun b => hA.smul _)
-  have h_ne_top (A : Subgroup G) (hBA : ¬ B ≤ Subgroup.normalizer (A : Set G)) : A ≠ ⊤ := by
-    rintro rfl
-    exact hBA _root_.Subgroup.le_normalizer_of_normal
-  have h_of_not_le (A : Subgroup G) (ih : ∀ X > A, X.IsSubnormal → (X ⊔ B).IsSubnormal) (hA : A.IsSubnormal)
-      (hBA : ¬ B ≤ Subgroup.normalizer (A : Set G)) : (A ⊔ B).IsSubnormal := by
-    obtain ⟨K, hK, hAK, ht⟩ := hA.exists_normal_and_le_and_lt_top_of_ne (h_ne_top A hBA)
-    exact Subgroup.iSup_conj_smul_sup A B ▸ ih _ (h_lt_iSup A hBA) (h_iSup A K hA hK hAK ht)
-  have h_step (A : Subgroup G) (ih : ∀ X > A, X.IsSubnormal → (X ⊔ B).IsSubnormal) (hA : A.IsSubnormal) :
-      (A ⊔ B).IsSubnormal := by
-    by_cases hBA : B ≤ Subgroup.normalizer (A : Set G)
-    · exact h_of_le_normalizer A ih hA hBA
-    · exact h_of_not_le A ih hA hBA
-  show (A ⊔ B).IsSubnormal
-  exact WellFoundedGT.induction (motive := fun A => A.IsSubnormal → (A ⊔ B).IsSubnormal) A h_step hA
+/-- Let there be no infinite ascending chain of subnormal subgroups. If `A` generates a subnormal subgroup with every subnormal subgroup
+of `N`, and `B` normalizes `N`, then the conjugates of `A` by the elements of `B` generate a subnormal subgroup. -/
+theorem Subgroup.isSubnormal_iSup_conj_smul [WellFoundedGT {H : Subgroup G // H.IsSubnormal}] {A B N : Subgroup G} (hAN : A ≤ N)
+    (hBN : B ≤ Subgroup.normalizer (N : Set G)) (h : ∀ C ≤ N, C.IsSubnormal → (A ⊔ C).IsSubnormal) :
+    (⨆ b : B, MulAut.conj (b : G) • A).IsSubnormal := by
+  have h_smul_eq (b : B) : MulAut.conj (b : G) • N = N := _root_.Subgroup.mem_normalizer_iff_map_conj_eq.1 (hBN b.2)
+  have h_iSup_le : ⨆ b : B, MulAut.conj (b : G) • A ≤ N :=
+    iSup_le fun b => (_root_.Subgroup.pointwise_smul_le_pointwise_smul_iff.2 hAN).trans_eq (h_smul_eq b)
+  have h_inv_smul_le (b : B) (C : Subgroup G) (hC : C ≤ N) : (MulAut.conj (b : G))⁻¹ • C ≤ N := by
+    rwa [_root_.Subgroup.pointwise_smul_subset_iff, inv_inv, h_smul_eq]
+  have h_sup (b : B) (C : Subgroup G) (hCN : C ≤ N) (hC : C.IsSubnormal) : (MulAut.conj (b : G) • A ⊔ C).IsSubnormal := by
+    simpa [_root_.Subgroup.smul_sup] using (h _ (h_inv_smul_le b C hCN) (hC.smul _)).smul (MulAut.conj (b : G))
+  show (⨆ b : B, MulAut.conj (b : G) • A).IsSubnormal
+  exact Subgroup.isSubnormal_iSup_of_forall_sup fun b C hC => h_sup b C (hC.trans h_iSup_le)
 
-/-- Two subnormal subgroups of a finite group generate a subnormal subgroup (Wielandt). (CFSG: `GroupTheory.isSubnormal_sup`) -/
-theorem Subgroup.IsSubnormal.sup {G : Type u} [Group G] [Finite G] {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal) :
-    (A ⊔ B).IsSubnormal := by
-  have h_step (n : ℕ) (ih : ∀ m < n, ∀ (H : Type u) [Group H] [Finite H], Nat.card H = m →
-      ∀ A B : Subgroup H, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal)
-      (H : Type u) [Group H] [Finite H] (hn : Nat.card H = n) (A B : Subgroup H) (hA : A.IsSubnormal) (hB : B.IsSubnormal) :
-      (A ⊔ B).IsSubnormal :=
-    Subgroup.isSubnormal_sup_of_forall_ne_top (fun K hK => ih _
-      (by simpa [hn] using _root_.Subgroup.card_lt_of_lt hK.lt_top) K rfl) hA hB
-  have h_card (n : ℕ) : ∀ (H : Type u) [Group H] [Finite H], Nat.card H = n →
-      ∀ A B : Subgroup H, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal := by
-    induction n using Nat.strong_induction_on with
-    | _ n ih => exact h_step n ih
+open scoped _root_.Pointwise in
+/-- **Wielandt's theorem**: two subnormal subgroups generate a subnormal subgroup, if there is no infinite ascending chain of subnormal
+subgroups. (CFSG: `GroupTheory.isSubnormal_sup`, for a finite group) -/
+theorem Subgroup.IsSubnormal.sup [WellFoundedGT {H : Subgroup G // H.IsSubnormal}] {A B : Subgroup G} (hA : A.IsSubnormal)
+    (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
+  have h_exists : ∃ n, ∃ f : ℕ → Subgroup G, Monotone f ∧ (∀ i, ((f i).subgroupOf (f (i + 1))).Normal) ∧ f 0 = A ∧ f n = ⊤ :=
+    _root_.Subgroup.IsSubnormal.isSubnormal_iff.1 hA
+  have h_zero (f : ℕ → Subgroup G) (h0 : f 0 = A) : ∀ B ≤ f 0, B.IsSubnormal → (A ⊔ B).IsSubnormal := by
+    intro B hB _
+    rwa [sup_eq_left.2 (h0 ▸ hB)]
+  have h_succ (K L : Subgroup G) (hAK : A ≤ K) (hLK : L ≤ Subgroup.normalizer (K : Set G))
+      (ih : ∀ B ≤ K, B.IsSubnormal → (A ⊔ B).IsSubnormal) (B : Subgroup G) (hBL : B ≤ L) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
+    rw [← Subgroup.iSup_conj_smul_sup]
+    exact Subgroup.IsSubnormal.sup_of_le_normalizer (Subgroup.isSubnormal_iSup_conj_smul hAK (hBL.trans hLK) ih) hB
+      (Subgroup.le_normalizer_iSup_conj_smul A B)
+  have h_step (f : ℕ → Subgroup G) (hf : Monotone f) (hN : ∀ i, ((f i).subgroupOf (f (i + 1))).Normal) (h0 : f 0 = A) (n : ℕ)
+      (ih : ∀ B ≤ f n, B.IsSubnormal → (A ⊔ B).IsSubnormal) : ∀ B ≤ f (n + 1), B.IsSubnormal → (A ⊔ B).IsSubnormal :=
+    h_succ (f n) (f (n + 1)) (h0 ▸ hf n.zero_le) (_root_.Subgroup.le_normalizer_of_normal_subgroupOf (hf n.le_succ) (hK := hN n)) ih
+  have h_chain (f : ℕ → Subgroup G) (hf : Monotone f) (hN : ∀ i, ((f i).subgroupOf (f (i + 1))).Normal) (h0 : f 0 = A) (n : ℕ) :
+      ∀ B ≤ f n, B.IsSubnormal → (A ⊔ B).IsSubnormal := by
+    induction n with
+    | zero => exact h_zero f h0
+    | succ n ih => exact h_step f hf hN h0 n ih
   show (A ⊔ B).IsSubnormal
-  exact h_card _ G rfl A B hA hB
+  obtain ⟨n, f, hf, hN, h0, hn⟩ := h_exists
+  exact h_chain f hf hN h0 n B (hn ▸ le_top) hB
 
-/-- Any number of subnormal subgroups of a finite group generate a subnormal subgroup. (CFSG:
-`GroupTheory.subnormal_subgroups_generated_join`) -/
-theorem Subgroup.isSubnormal_iSup [Finite G] {ι : Sort*} {A : ι → Subgroup G} (hA : ∀ i, (A i).IsSubnormal) :
-    (⨆ i, A i).IsSubnormal :=
-  Subgroup.isSubnormal_iSup_of_forall_le .top (fun _ _ => Subgroup.IsSubnormal.sup) (fun _ => le_top) hA
+/-- Any number of subnormal subgroups generate a subnormal subgroup, if there is no infinite ascending chain of subnormal subgroups. (CFSG:
+`GroupTheory.subnormal_subgroups_generated_join`, for a finite group) -/
+theorem Subgroup.isSubnormal_iSup [WellFoundedGT {H : Subgroup G // H.IsSubnormal}] {ι : Sort*} {A : ι → Subgroup G}
+    (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal :=
+  Subgroup.isSubnormal_iSup_of_forall_sup fun i _ _ hC => Subgroup.IsSubnormal.sup (hA i) hC
 
 end Paclib

@@ -55,7 +55,7 @@ theorem Polynomial.prod_X_sub_C_dvd {s : Finset R} (h : ∀ a ∈ s, p.eval a = 
 open _root_.Polynomial in
 /-- If `π` divides the constant term of `c`, then `π ^ (m - l)` divides the coefficient of `X ^ l`
 in every multiple of `c ^ m`. (abc-lean: `Polynomial.pow_sub_dvd_coeff`) -/
-theorem Polynomial.pow_sub_dvd_coeff_pow_mul {A : Type*} [CommRing A] {π : A} {c : A[X]}
+theorem Polynomial.pow_sub_dvd_coeff_pow_mul {A : Type*} [CommSemiring A] {π : A} {c : A[X]}
     (hc : π ∣ c.coeff 0) (g : A[X]) (m l : ℕ) :
     π ^ (m - l) ∣ (c ^ m * g).coeff l := by
   have factor : ∀ (o : Option (Fin m)) k,
@@ -68,7 +68,7 @@ theorem Polynomial.pow_sub_dvd_coeff_pow_mul {A : Type*} [CommRing A] {π : A} {
 open _root_.Polynomial in
 /-- If a polynomial `p` over `F` is the product of the linear factors `X - a i` over `E`, its
 roots in `E` are the `a i`. (abc-lean: `Polynomial.rootSet_eq_range_of_map_eq_prod`) -/
-theorem Polynomial.rootSet_eq_range {F E ι : Type*} [Field F] [Field E]
+theorem Polynomial.rootSet_eq_range {F E ι : Type*} [CommRing F] [Field E]
     [Algebra F E] [Fintype ι] {p : F[X]} {a : ι → E}
     (factors : p.map (algebraMap F E) = ∏ i, (X - C (a i))) :
     p.rootSet E = .range a := by

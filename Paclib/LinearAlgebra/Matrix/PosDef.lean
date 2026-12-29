@@ -101,7 +101,7 @@ open _root_.Matrix in
 /-- A block diagonal matrix acts on the `j`-th block of a vector by its `j`-th block `A j`.
 (abc-lean: `Matrix.blockDiagonal_mulVec_apply`) -/
 theorem Matrix.blockDiagonal_mulVec_apply {ι κ R : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
-    [Semiring R] (A : ι → Matrix κ κ R) (x : κ × ι → R) (a : κ) (j : ι) :
+    [NonUnitalNonAssocSemiring R] (A : ι → Matrix κ κ R) (x : κ × ι → R) (a : κ) (j : ι) :
     (blockDiagonal A *ᵥ x) (a, j) = (A j *ᵥ fun b => x (b, j)) a := by
   simp [mulVec, dotProduct, Fintype.sum_prod_type, blockDiagonal_apply]
 

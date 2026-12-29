@@ -18,7 +18,7 @@ namespace Paclib
 open _root_.Matrix
 
 /-- (crypto-notes: `Shared.Quantum.Kim.gram_submatrix`) -/
-theorem Matrix.conjTranspose_submatrix_mul_submatrix {R l m n o : Type*} [Semiring R] [StarRing R] [Fintype m] [Fintype o]
+theorem Matrix.conjTranspose_submatrix_mul_submatrix {R l m n o : Type*} [NonUnitalNonAssocSemiring R] [StarRing R] [Fintype m] [Fintype o]
     (A : Matrix m n R) (e : o ≃ m) (f : l → n) : (A.submatrix e f)ᴴ * A.submatrix e f = (Aᴴ * A).submatrix f f := by
   rw [conjTranspose_submatrix, submatrix_mul_equiv]
 

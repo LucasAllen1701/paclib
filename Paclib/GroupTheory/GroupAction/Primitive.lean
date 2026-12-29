@@ -19,8 +19,8 @@ namespace Paclib
 
 variable {G : Type*} [Group G]
 
-/-- A nontrivial normal subgroup of a primitive group is transitive. (CFSG: `GroupActions.isPretransitive_of_normal_ne_bot`) -/
-theorem MulAction.isPretransitive_of_normal {X : Type*} [MulAction G X] [FaithfulSMul G X] [MulAction.IsPreprimitive G X]
+/-- A nontrivial normal subgroup of a quasiprimitive group, such as a primitive one, is transitive. (CFSG: `GroupActions.isPretransitive_of_normal_ne_bot`) -/
+theorem MulAction.isPretransitive_of_normal {X : Type*} [MulAction G X] [FaithfulSMul G X] [MulAction.IsQuasiPreprimitive G X]
     {K : Subgroup G} [K.Normal] (hK : K ≠ ⊥) : MulAction.IsPretransitive K X := by
   have h_eq_one (hfix : MulAction.fixedPoints K X = Set.univ) (g : G) (hg : g ∈ K) : g = 1 :=
     eq_of_smul_eq_smul fun x : X => ((hfix ▸ Set.mem_univ x : x ∈ MulAction.fixedPoints K X) ⟨g, hg⟩).trans (one_smul G x).symm

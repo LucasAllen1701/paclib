@@ -63,7 +63,7 @@ open _root_.IntermediateField _root_.Set in
 /-- Let `K = k(s)`. A ring homomorphism on `K` that maps `k` and `s` into a subfield maps all of
 `K` into that subfield. (abc-lean: `IntermediateField.map_mem_of_adjoin_eq_top`) -/
 theorem IntermediateField.map_mem_of_adjoin_eq_top {k K : Type*} [Field k] [Field K] [Algebra k K]
-    {L : Type*} [Field L] {s : Set K} (top : adjoin k s = ⊤) (f : K →+* L) {S : Subfield L}
+    {L : Type*} [DivisionRing L] {s : Set K} (top : adjoin k s = ⊤) (f : K →+* L) {S : Subfield L}
     (constants : ∀ c, f (algebraMap k K c) ∈ S) (generators : ∀ a ∈ s, f a ∈ S) (a : K) :
     f a ∈ S :=
   adjoin_le_subfield k s (K := S.comap f) (range_subset_iff.mpr constants) generators
@@ -73,7 +73,7 @@ open _root_.IntermediateField _root_.Set in
 /-- Two homomorphisms of fields over `k` that agree on generators of `K = k(s)` are equal.
 (abc-lean: `IntermediateField.algHom_ext_of_adjoin_eq_top`) -/
 theorem IntermediateField.algHom_ext_of_adjoin_eq_top {k K : Type*} [Field k] [Field K]
-    [Algebra k K] {L : Type*} [Field L] [Algebra k L] {s : Set K} (top : adjoin k s = ⊤)
+    [Algebra k K] {L : Type*} [Ring L] [Algebra k L] {s : Set K} (top : adjoin k s = ⊤)
     {f g : K →ₐ[k] L} (agree : ∀ a ∈ s, f a = g a) :
     f = g :=
   AlgHom.ext <| map_mem_of_adjoin_eq_top top (.id K) (S := f.toRingHom.eqLocusField g) (by simp)

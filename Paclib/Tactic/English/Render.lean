@@ -172,6 +172,11 @@ def openFun {α : Type} (f : Expr) (hint : Name) (k : Expr → Expr → E α) : 
       withLocalDeclD n t fun x => k x (mkApp f x).headBeta
     | _ => throwError "not a function"
 
+/-- What `Coe` and the like put around an object. -/
+partial def stripFun (e : Expr) : Expr :=
+  -- `DFunLike.coe f x y` is `f x y`. The result has no type, so it is only for finding a phrase
+  if e.isAppOf `DFunLike.coe && e.getAppNumArgs ≥ 5 then stripFun (mkAppN (e.getArg! 4) (e.getAppArgs.extract 5 e.getAppNumArgs)) else e
+
 mutual
 
 /-- Match `e` with a pattern, and go on with what its names stand for. -/
@@ -184,6 +189,7 @@ partial def matchPat {α : Type} (p : Pat) (e : Expr) (bs : Bindings) (k : Bindi
     | none => k (bs.push (n, e))
   | .lit n => if natLit? e == some n then k bs else return none
   | .app c ps =>
+    let e := stripFun e
     if e.getAppFn.constName? != some c then return none
     let (args, _) ← splitArgs e
     if args.size != ps.size then return none
@@ -223,11 +229,6 @@ def matchPattern {α : Type} (p : Pattern) (e : Expr) (bs : Bindings) (k : Bindi
       let some t ← (try some <$> (mkAppM c #[x] : MetaM Expr) catch _ => pure none) | return none
       if (← synthInstance? t).isNone then return none
     k bs (args.extract p.args.size args.size)
-
-/-- What `Coe` and the like put around an object. -/
-partial def stripFun (e : Expr) : Expr :=
-  -- `DFunLike.coe f x y` is `f x y`. The result has no type, so it is only for finding a phrase
-  if e.isAppOf `DFunLike.coe && e.getAppNumArgs ≥ 5 then stripFun (mkAppN (e.getArg! 4) (e.getAppArgs.extract 5 e.getAppNumArgs)) else e
 
 /-- The relations that can stand right after a bound variable: "for every `x ≤ a`". -/
 def relations : List String := ["∈ ", "≤ ", "< ", "≥ ", "> ", "⊆ ", "≠ ", "⊂ ", "∉ "]

@@ -9,6 +9,11 @@ import Mathlib
 import Paclib.Algebra.BigOperators.Finsupp.Basic
 import Paclib.Analysis.Convex.Function
 import Paclib.Data.Fintype.Card
+import Paclib.GroupTheory.ClassEquation
+import Paclib.GroupTheory.GroupAction.Primitive
+import Paclib.GroupTheory.IsSubnormal
+import Paclib.GroupTheory.Nilpotent
+import Paclib.GroupTheory.Sylow
 import Paclib.LinearAlgebra.Dimension.Finrank
 import Paclib.LinearAlgebra.Matrix.NonsingularInverse
 import Paclib.LinearAlgebra.Matrix.Polynomial
@@ -139,5 +144,58 @@ example {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤
 example {α : Type*} (p : Prop) [Decidable p] {l l' : List α} {n : ℕ} (h : l.length ≤ n) (h' : l'.length ≤ n) :
     (if p then l else l').length ≤ n :=
   iteInduction (motive := (List.length · ≤ n)) (fun _ => h) fun _ => h'
+
+/-! ## The second run: lemmas on groups, stated for finite groups or primitive actions before -/
+
+section
+variable {G : Type*} [Group G]
+
+/-- `Subgroup.IsSubnormal.sup` -/
+example [Finite G] {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal :=
+  Subgroup.IsSubnormal.sup hA hB
+
+/-- `Subgroup.isSubnormal_iSup` -/
+example [Finite G] {ι : Sort*} {A : ι → Subgroup G} (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal :=
+  Subgroup.isSubnormal_iSup hA
+
+/-- `Subgroup.isSubnormal_iSup_of_forall_le`, which is out. It does not need the hypotheses on `K`. -/
+example [WellFoundedGT (Subgroup G)] {ι : Sort*} {A : ι → Subgroup G} (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal :=
+  Subgroup.isSubnormal_iSup hA
+
+/-- `Subgroup.isSubnormal_sup_of_forall_ne_top`, which is out. It does not need the hypothesis on proper subgroups. -/
+example [WellFoundedGT (Subgroup G)] {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal :=
+  Subgroup.IsSubnormal.sup hA hB
+
+/-- `exists_isConj_of_ncard_le_sum_index` -/
+example [Finite G] {ι : Type*} [Fintype ι] {r : ι → G} {s : Set G}
+    (hs : ∀ x ∈ s, ∀ y, IsConj x y → y ∈ s) (hr : ∀ i, r i ∈ s) (hne : Pairwise fun i j => ¬ IsConj (r i) (r j))
+    (hsum : s.ncard ≤ ∑ i, (Subgroup.centralizer {r i}).index) {x : G} (hx : x ∈ s) : ∃ i, IsConj (r i) x :=
+  exists_isConj_of_ncard_le_sum_index s.toFinite hs hr hne hsum hx
+
+/-- `IsPGroup.exists_mem_orderOf_eq_mem_center` -/
+example [Finite G] {p : ℕ} [Fact p.Prime] (hG : IsPGroup p G) {K : Subgroup G} [K.Normal] (hK : K ≠ ⊥) :
+    ∃ z ∈ K, orderOf z = p ∧ z ∈ Subgroup.center G :=
+  IsPGroup.exists_mem_orderOf_eq_mem_center hG hK
+
+/-- `Sylow.exists_le_of_not_dvd_index` -/
+example [Finite G] {p : ℕ} [Fact p.Prime] {U : Subgroup G} (hU : ¬ p ∣ U.index) : ∃ P : Sylow p G, (P : Subgroup G) ≤ U :=
+  Sylow.exists_le_of_not_dvd_index hU
+
+/-- `MulAction.isPretransitive_of_normal` -/
+example {X : Type*} [MulAction G X] [FaithfulSMul G X] [MulAction.IsPreprimitive G X] {K : Subgroup G} [K.Normal] (hK : K ≠ ⊥) :
+    MulAction.IsPretransitive K X :=
+  MulAction.isPretransitive_of_normal hK
+
+end
+
+/-! ## The second run: out, because they hold for any function of `f` and say nothing about sums or integrals -/
+
+/-- `HasSum.of_eq` -/
+example {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] {f : ι → M} {a b : M} (h : HasSum f a) (e : a = b) : HasSum f b := e ▸ h
+
+/-- `MeasureTheory.integral_congr` -/
+example {α : Type*} [MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ} (h : ∀ a, f a = g a) :
+    ∫ a, f a ∂μ = ∫ a, g a ∂μ :=
+  congrArg _ (funext h)
 
 end Paclib

@@ -14,7 +14,7 @@ This page has the first run of both. The second is on [Tau Ceti](tau-ceti-abc-le
   another order, and instances that Lean found another way (§4).
 * The near-misses are in [a list of their own](antiunifier-near-misses.md) (§5).
 * A second run on paclib, on 2026-12-29 with 349 files, found no new repeats and one general lemma among the near-misses
-  ([existing-tools.md](existing-tools.md)). The list of near-misses is from that run.
+  ([existing-tools.md](existing-tools.md)). The list of near-misses is from that run. A third run, with the lemmas on finite groups, found nothing new.
 
 ## 1. paclib
 

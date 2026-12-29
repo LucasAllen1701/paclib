@@ -53,8 +53,8 @@ open _root_.Matrix _root_.Module in
 /-- Let `f : R → S` be a ring homomorphism. A matrix over `S` that takes vectors with entries in
 the image of `f` to such vectors has its entries there: its columns are the images of the unit
 vectors. (abc-lean: `Matrix.exists_map_eq_of_mulVec_comp`) -/
-theorem Matrix.exists_map_eq_of_mulVec_comp {ι κ : Type*} [Fintype ι] {R S : Type*} [Semiring R]
-    [Semiring S] (f : R →+* S) {A : Matrix κ ι S} (maps : ∀ a, ∃ c, f ∘ c = A *ᵥ f ∘ a) :
+theorem Matrix.exists_map_eq_of_mulVec_comp {ι κ : Type*} [Fintype ι] {R S : Type*} [NonAssocSemiring R]
+    [NonAssocSemiring S] (f : R →+* S) {A : Matrix κ ι S} (maps : ∀ a, ∃ c, f ∘ c = A *ᵥ f ∘ a) :
     ∃ B : Matrix κ ι R, B.map f = A := by
   classical
   choose column eq using fun j => maps (Pi.single j 1)
@@ -65,7 +65,7 @@ open _root_.Matrix in
 /-- A matrix that is injective on vectors can be cancelled on the left. (abc-lean:
 `Matrix.mul_left_cancel_of_mulVec_injective`) -/
 theorem Matrix.mul_left_cancel_of_mulVec_injective {l m n : Type*} [Fintype m] {R : Type*}
-    [Semiring R] {A : Matrix l m R} (injective : Function.Injective A.mulVec) {X Y : Matrix m n R}
+    [NonUnitalNonAssocSemiring R] {A : Matrix l m R} (injective : Function.Injective A.mulVec) {X Y : Matrix m n R}
     (mul_eq : A * X = A * Y) :
     X = Y :=
   ext_col fun j => injective (funext fun i => congrFun₂ mul_eq i j)

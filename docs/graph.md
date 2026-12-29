@@ -24,14 +24,14 @@ The page is one file that opens in any browser. The graph is not in the reposito
 |---|---|---|
 | 6 | 4 | `RingSystem.chain_injective` |
 | 5 | 6 | `RingSystem.chain_induction`, `Matrix.le_rank_iff_exists_submatrix_det_ne_zero` |
-| 4 | 7 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `straightLine_iff` |
-| 3 | 28 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
-| 2 | 72 | `Relation.Square.reflTransGen_right` |
-| 1 | 227 | `Relation.Square.reflTransGen_left` |
-| 0 | 850 | `RingSystem`, `Relation.Square` |
+| 4 | 9 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `Subgroup.isSubnormal_iSup` |
+| 3 | 31 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
+| 2 | 79 | `Relation.Square.reflTransGen_right` |
+| 1 | 242 | `Relation.Square.reflTransGen_left` |
+| 0 | 878 | `RingSystem`, `Relation.Square` |
 
-There are 1,194 definitions and results, with 502 links. **674 of them (56%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
-them yet. The day before it was 673 of 1,128 (60%). The other 520 are in 141 separate parts, and 90 of those parts are pairs. So paclib is not yet the web that
+There are 1,249 definitions and results, with 536 links. **686 of them (55%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
+them yet. The day before it was 673 of 1,128 (60%). The other 563 are in 152 separate parts, and 95 of those parts are pairs. So paclib is not yet the web that
 SPEC §2 has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
 
 `RingSystem` is used most, by 24 others, then `IsDerivation` (20), `Relation.Square` (13) and `AdaptedIntegrable` (12). All four are general definitions.
