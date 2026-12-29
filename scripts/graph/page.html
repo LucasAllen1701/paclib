@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of paclib</title>
 <meta name="claude:search" content="The dependency graph of paclib, a Lean 4 library of small lemmas, drawn in layers: basic definitions and lemmas at the bottom, and each result one layer above the highest one it uses. Zoom, search, and pick a result to see its statement in Lean and in English, its proof in English, what it rests on and what rests on it. A second view lists every result by layer. Similar to a Lean blueprint graph.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#101715);--ink:light-dark(#14201c,#e6efeb);--soft:light-dark(#52625c,#9db0a8);--line:light-dark(#c9d6d0,#2c3a35);
@@ -14,7 +14,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,30%);background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
+body{margin:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,30%);background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Noto Sans Math",system-ui,sans-serif;overflow:hidden}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:24px;line-height:1.1}
 h2{margin:0 0 4px;font:600 18px/1.3 "Source Code Pro",ui-monospace,monospace;overflow-wrap:anywhere}
@@ -44,7 +44,7 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden
 .picked .node.self{opacity:1;stroke:var(--ink);stroke-width:3}
 #names text{font:13px "Source Code Pro",ui-monospace,monospace;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
 #gutter rect{fill:var(--bg);opacity:.86}
-#gutter text{font:600 14px "Source Sans 3",system-ui,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
+#gutter text{font:600 14px "Source Sans 3","Noto Sans Math",system-ui,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
 #foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:8px 16px;border-top:1px solid var(--line)}
 .tools{display:flex;gap:6px;margin-left:auto}.tools button{min-width:44px}
 #key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}
@@ -58,7 +58,7 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden
 .names button,#hits button{display:block;width:100%;min-height:32px;padding:4px 6px;border:0;border-radius:4px;background:none;text-align:left;font:14px/1.4 "Source Code Pro",ui-monospace,monospace;overflow-wrap:anywhere;break-inside:avoid}
 @media(pointer:coarse){.names button,#hits button{min-height:44px}}
 .names button:hover,#hits button:hover{background:var(--field)}
-.names small,#hits small{color:var(--soft);font:14px "Source Sans 3",system-ui,sans-serif}
+.names small,#hits small{color:var(--soft);font:14px "Source Sans 3","Noto Sans Math",system-ui,sans-serif}
 aside{overflow:auto;padding:16px;border-left:1px solid var(--line)}
 aside p{margin:6px 0;max-width:68ch;overflow-wrap:anywhere}
 aside .meta{color:var(--soft)}
