@@ -137,18 +137,22 @@ theorem Subgroup.IsSubnormal.sup [WellFoundedGT {H : Subgroup G // H.IsSubnormal
     (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
   have h_exists : ∃ n, ∃ f : ℕ → Subgroup G, Monotone f ∧ (∀ i, ((f i).subgroupOf (f (i + 1))).Normal) ∧ f 0 = A ∧ f n = ⊤ :=
     _root_.Subgroup.IsSubnormal.isSubnormal_iff.1 hA
-  have h_zero (B : Subgroup G) (hBA : B ≤ A) : (A ⊔ B).IsSubnormal := by rwa [sup_eq_left.2 hBA]
+  have h_zero (f : ℕ → Subgroup G) (h0 : f 0 = A) : ∀ B ≤ f 0, B.IsSubnormal → (A ⊔ B).IsSubnormal := by
+    intro B hB _
+    rwa [sup_eq_left.2 (h0 ▸ hB)]
   have h_succ (K L : Subgroup G) (hAK : A ≤ K) (hLK : L ≤ Subgroup.normalizer (K : Set G))
       (ih : ∀ B ≤ K, B.IsSubnormal → (A ⊔ B).IsSubnormal) (B : Subgroup G) (hBL : B ≤ L) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
     rw [← Subgroup.iSup_conj_smul_sup]
     exact Subgroup.IsSubnormal.sup_of_le_normalizer (Subgroup.isSubnormal_iSup_conj_smul hAK (hBL.trans hLK) ih) hB
       (Subgroup.le_normalizer_iSup_conj_smul A B)
+  have h_step (f : ℕ → Subgroup G) (hf : Monotone f) (hN : ∀ i, ((f i).subgroupOf (f (i + 1))).Normal) (h0 : f 0 = A) (n : ℕ)
+      (ih : ∀ B ≤ f n, B.IsSubnormal → (A ⊔ B).IsSubnormal) : ∀ B ≤ f (n + 1), B.IsSubnormal → (A ⊔ B).IsSubnormal :=
+    h_succ (f n) (f (n + 1)) (h0 ▸ hf n.zero_le) (_root_.Subgroup.le_normalizer_of_normal_subgroupOf (hf n.le_succ) (hK := hN n)) ih
   have h_chain (f : ℕ → Subgroup G) (hf : Monotone f) (hN : ∀ i, ((f i).subgroupOf (f (i + 1))).Normal) (h0 : f 0 = A) (n : ℕ) :
       ∀ B ≤ f n, B.IsSubnormal → (A ⊔ B).IsSubnormal := by
     induction n with
-    | zero => exact fun B hB _ => h_zero B (h0 ▸ hB)
-    | succ n ih =>
-      exact h_succ (f n) (f (n + 1)) (h0 ▸ hf n.zero_le) (_root_.Subgroup.le_normalizer_of_normal_subgroupOf (hf n.le_succ) (hK := hN n)) ih
+    | zero => exact h_zero f h0
+    | succ n ih => exact h_step f hf hN h0 n ih
   show (A ⊔ B).IsSubnormal
   obtain ⟨n, f, hf, hN, h0, hn⟩ := h_exists
   exact h_chain f hf hN h0 n B (hn ▸ le_top) hB

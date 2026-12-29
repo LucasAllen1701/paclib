@@ -188,4 +188,14 @@ example {X : Type*} [MulAction G X] [FaithfulSMul G X] [MulAction.IsPreprimitive
 
 end
 
+/-! ## The second run: out, because they hold for any function of `f` and say nothing about sums or integrals -/
+
+/-- `HasSum.of_eq` -/
+example {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] {f : ι → M} {a b : M} (h : HasSum f a) (e : a = b) : HasSum f b := e ▸ h
+
+/-- `MeasureTheory.integral_congr` -/
+example {α : Type*} [MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ} (h : ∀ a, f a = g a) :
+    ∫ a, f a ∂μ = ∫ a, g a ∂μ :=
+  congrArg _ (funext h)
+
 end Paclib
