@@ -266,8 +266,9 @@ def report(c, new, found, missing, quick):
         md += [f"- `{short(d['name'])}`  \n  {code(signature(d))}" for d in rest] + ["", "</details>", ""]
     by_hand = [d for d in c["new"] if d["kind"] == "theorem" and d["name"] != d["suggested"]]
     if by_hand:
-        md += [f"### Named by hand: {len(by_hand)} new lemma{'' if len(by_hand) == 1 else 's'}", "",
-               "The naming tool has another name for these. Write the reason next to each one.", ""]
+        n_new = sum(d["kind"] == "theorem" for d in c["new"])
+        md += [f"### Named by hand: {len(by_hand)} of {n_new} new lemma{'' if n_new == 1 else 's'}", "",
+               "The naming tool has another name for these. Write the reason next to each one, and add the count to the table in docs/naming.md.", ""]
         rows = [f"- `{short(d['name'])}`: the tool says " + (code(short(d["suggested"])) if d["suggested"] else "nothing") + ". Reason: "
                 for d in by_hand]
         md += (rows if len(rows) <= 10 else ["<details><summary>The list</summary>", ""] + rows + ["", "</details>"]) + [""]

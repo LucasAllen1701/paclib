@@ -27,14 +27,17 @@ From Lean code, `Paclib.Naming.suggest : Expr → … → MetaM (Array (Cand × 
    read with the `recommended_spelling` table that Lean and Mathlib keep, so `∪` is `union`. Other
    constants are read as the last part of their name. A short list covers what those two miss. There is a
    full reading and a short one, which leaves out what Mathlib often leaves out: casts, `Finset.univ`, `setOf`, `and`.
+   Membership is read element first if the set is a variable (`smul_mem` for `t • m ∈ K`), and set first otherwise (`mem_union`).
 2. **Forms** (`Naming/Forms.lean`). Mathlib rarely reads out the whole statement. The tool lists the
    names that follow one of its habits: only the left side of an equation, the conclusion with `_of_`
    and the hypotheses, a name that hangs from a hypothesis (`Continuous.mul`), or a law with its own
-   name (`comm`, `assoc`, `cancel_left`, `inj`, `mono`, …). A law is listed only if the statement has its shape.
+   name (`comm`, `assoc`, `cancel_left`, `inj`, `mono`, …). A law is listed only if the statement has its shape. A statement with `∃` or `∀`
+   in front gets shorter readings too: without what bounds the variable, or with only its first or last part.
 3. **Rank** (`Naming/Rank.lean`, `Naming/Table.lean`). Each name gets marks: its form for a statement of
-   that shape, its length, its last word, whether it repeats its namespace. Every mark has a weight, and the
+   that shape, its length, its last word, whether it repeats its namespace, how many words of each side it leaves out, and which
+   kinds of hypotheses it names or leaves out. Every mark has a weight, and the
    name with the largest sum comes first. The weights are those that make the names people chose most
-   likely (a log-linear model). They come from 46,726 theorems of Mathlib and 838 lemmas of paclib. paclib's lemmas also
+   likely (a log-linear model). They come from about 48,000 theorems of Mathlib and paclib's own lemmas. paclib's lemmas also
    have weights of their own, because paclib wants names that say more. Only the review check uses those.
 
 No language model is involved. The same statement always gets the same names.
@@ -46,14 +49,14 @@ No language model is involved. The same statement always gets the same names.
 Measured on theorems from Mathlib files that were kept aside: they were not used for the weights, nor looked at while writing the
 rules.
 
-| | Before 2026-12-28 | Now | Now, told the namespace |
-|---|---|---|---|
-| Theorems | 6,354 | 12,722 | 12,409 |
-| Mathlib's name is the first suggestion | 28.8% | 32.4% | 35.2% |
-| … among the first three | 38.4% | 43.2% | 45.3% |
-| … among the first five | 41.3% | 46.3% | 47.4% |
-| … listed at all | 43.9% | 49.0% | 49.3% |
-| Words that the first suggestion shares with Mathlib's name (F1, word order ignored) | 68.9% | 71.8% | 73.1% |
+| | First version | 2026-12-28 | Now (2026-12-29) | 2026-12-28, told the namespace | Now, told the namespace |
+|---|---|---|---|---|---|
+| Theorems | 6,354 | 12,722 | 12,722 | 12,409 | 12,409 |
+| Mathlib's name is the first suggestion | 28.8% | 32.4% | 32.7% | 35.2% | 35.9% |
+| … among the first three | 38.4% | 43.2% | 44.0% | 45.3% | 46.3% |
+| … among the first five | 41.3% | 46.3% | 47.2% | 47.4% | 48.8% |
+| … listed at all | 43.9% | 49.0% | 50.0% | 49.3% | 50.7% |
+| Words that the first suggestion shares with Mathlib's name (F1, word order ignored) | 68.9% | 71.8% | 72.3% | 73.1% | 73.8% |
 
 A suggestion counts only if it is exactly Mathlib's name, up to primes at the end. The namespace is
 compared only for names that hang from a hypothesis. A different name can still be a good one, so
@@ -61,22 +64,67 @@ these numbers understate how often a suggestion is usable.
 
 | Conclusion (told no namespace) | Theorems | First | First five |
 |---|---|---|---|
-| `=` | 6,198 | 38.9% | 48.1% |
-| a predicate (`IsOpen …`) | 2,808 | 27.2% | 43.3% |
-| `↔` | 1,822 | 22.4% | 48.1% |
-| `≤` | 542 | 29.2% | 45.8% |
-| `Injective`, `Monotone`, … | 304 | 37.5% | 53.3% |
-| `∃` | 258 | 6.2% | 15.1% |
+| `=` | 6,198 | 39.0% | 48.6% |
+| a predicate (`IsOpen …`) | 2,808 | 27.6% | 44.4% |
+| `↔` | 1,822 | 23.5% | 49.9% |
+| `≤` | 542 | 30.8% | 46.5% |
+| `Injective`, `Monotone`, … | 304 | 38.8% | 55.6% |
+| `∃` | 258 | 5.0% | 17.8% |
+
+On 2026-12-28 the row for `∃` was 6.2% and 15.1%: Mathlib's exact name comes first a little less often, and is among the first five more often.
 
 The theorems are those that a person named, without deprecated names. They include the additive copies
 that `to_additive` makes.
 
-### Against the names chosen for paclib
+### How many names each batch rewrites
 
-The review check asks for the first suggestion that is free and short enough. The lemmas of #56 were not used to improve the tool. Their
+This is the number to bring down: new lemmas for which the first suggestion that is free and short enough was not used. The review check prints it.
+
+| Pull request | New lemmas | Named by hand | Share | Tool |
+|---|---|---|---|---|
+| #50, all lemmas so far | 367 | 110 | 30% | first version |
+| #55, Tau Ceti and abc-lean | 378 | 232 | 61% | first version |
+| #56, Tau Ceti: `Fin`, `Nat`, `Finsupp` | 205 | 139 | 68% | first version |
+| **#67, Stacks, first batch** | **53** | **28** | **53%** | 2026-12-28; **the starting point for the changes of 2026-12-29** |
+
+Small batches are left out: 13 of 24 in #61, 3 of 3 in #63, 7 of 9 in #68. So is #53, with 75, whose report does not say how many lemmas were new.
+The share also depends on the mathematics: long statements with `∃` are harder than equations.
+
+### The changes of 2026-12-29
+
+The 28 names of #67 showed general causes, and each was changed for all statements:
+
+| Cause | Before | Now |
+|---|---|---|
+| Membership in a variable was read set first | `exists_mem_forall_mem_smul` | `exists_mem_forall_smul_mem` |
+| `∃` was read whole or cut at a fixed place, and type classes inside a `∀` were read as hypotheses | `exists_mem_mem_sub` | `exists_sub_mem_span_image_eq_top` |
+| Nothing told the tool which hypotheses a name leaves out | `span_eq_top` | `span_eq_top_of_isNilpotent` |
+| The namespace was said twice | `PrimeSpectrum.preconnectedSpace_primeSpectrum_iff` | `PrimeSpectrum.preconnectedSpace_iff` is listed too |
+| Mathlib now has other words | `nnnorm`, `enorm`, `real`, `Fin.coe_…` | `nnNorm`, `eNorm`, `measureReal`, `Fin.val_…` |
+| A type class was never named | `finite` | `finite_of_finite` is listed too, if there is no other hypothesis |
+
+How many first suggestions have to be overruled:
+
+| Lemmas | Before | Now |
+|---|---|---|
+| The batch of #67, with weights learned without it | 27 of 52 | 18 of 52 |
+| 100 lemmas of Tau Ceti that paclib does not have | 21 | 17 |
+| 250 others; only the 50 with two different suggestions were read | 20 of the 50 | 15 of the 50 |
+
+The first row leaves out the additive form. The gain is largest for statements with `∃` and `∈`, which the batch of #67 has many of. Most other lemmas keep the
+first suggestion they had: 200 of the 250. In that sample 14 names got better and 9 got worse, so there the gain is small and could be chance.
+
+The rows are a judgement by Claude, by the reasons of SPEC §9.1. The two suggestions were shown in random order and without saying which tool made which. For #67
+the chosen names were known. The rules were written with the names of #67 in view, so its row flatters the new tool. The 100 lemmas were read one small change before the last version, which that reading led to.
+
+Two ideas did not help and are not in the tool: counting how many theorems of Mathlib already begin with a name, to see that it says too little, and giving more weight to the names that were chosen by hand.
+
+### Against the names chosen for #56
+
+This compares the first version with the tool of 2026-12-28. The review check asks for the first suggestion that is free and short enough. The lemmas of #56 had not been used to improve the tool. Their
 names were chosen with the old tool's suggestions in view, which favours the old tool.
 
-| 204 names of #56 | Before | Now |
+| 204 names of #56 | First version | 2026-12-28 |
 |---|---|---|
 | The chosen name is the first suggestion | 32% | 36% |
 | … among the first five | 41% | 50% |
@@ -88,15 +136,17 @@ The last two rows are a judgement. Claude read each statement with the first sug
 saying which tool made which, and decided by the reasons of SPEC §9.1. The four first suggestions that a last change to the tool altered were judged again. It is one
 reading, and a milder one than #56 itself, which overruled the old tool 139 times.
 
-For the 232 names of #55 that were overruled, the chosen name is now the first suggestion for 47 and among the first five for 85. Those
+For the 232 names of #55 that were overruled, the chosen name was then the first suggestion for 47 and among the first five for 85. Those
 names were used to improve the tool, so this says less.
 
 ## What it can't do
 
-* **Long statements.** Reading them out gives a name nobody would use. This is why `∃` does badly.
+* **Long statements.** Reading them out gives a name nobody would use. This is why `∃` still does badly.
 * **Names for ideas.** `Euclid_Euler` is not in the statement.
 * **The namespace.**
-* **Choosing which hypotheses matter.** It offers all of them, the first, the last, or none.
+* **Choosing which hypotheses matter.** It offers all of them, the first, the last, the middle one, two next to each other, or none, and has learned which kinds of hypotheses
+  names tend to mention. It does not know when a name is false without its hypothesis. This is now the main reason why a name is rewritten.
+* **Names that say too little.** `isLocalRing_iff` does not say which of several criteria the lemma is.
 
 ## The names in paclib
 
