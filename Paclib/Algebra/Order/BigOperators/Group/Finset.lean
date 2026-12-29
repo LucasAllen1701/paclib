@@ -64,11 +64,6 @@ theorem Finset.sum_mul_le_sum_mul_mul {ι : Type*} {s : Finset ι} {a b c : ι �
   rw [Finset.sum_mul]
   exact Finset.sum_le_sum fun i hi => (Nat.mul_le_mul_left _ (h i hi)).trans_eq (mul_assoc _ _ _).symm
 
-/-- (A5: found 2 times in Anthropic ETH) -/
-theorem Fintype.sum_univ_le_card_mul {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤ c) :
-    ∑ i, f i ≤ Fintype.card ι * c :=
-  Finset.sum_le_card_nsmul _ _ _ fun i _ => h i
-
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
 theorem Finset.sum_sq_nonneg {ι R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] (s : Finset ι) (f : ι → R) :
     0 ≤ ∑ i ∈ s, f i ^ 2 :=

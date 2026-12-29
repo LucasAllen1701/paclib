@@ -11,22 +11,23 @@ python3 scripts/graph/run.py --out /tmp/paclib-graph.html
 
 This takes a few seconds. The page is one file that opens in any browser. The graph is not in the repository, because every pull request with mathematics changes it.
 
-## 1. What it shows (2026-12-28)
+## 1. What it shows (2026-12-29)
 
 | Layer | Definitions and results | For example |
 |---|---|---|
-| 5 | 1 | `Matrix.le_rank_iff_exists_submatrix_det_ne_zero` |
-| 4 | 2 | `straightLine_iff`, `Matrix.exists_det_ne_zero_of_le_finrank` |
-| 3 | 24 | `Relation.Square.reflTransGen` |
-| 2 | 60 | `Relation.Square.reflTransGen_right` |
-| 1 | 211 | `Relation.Square.reflTransGen_left` |
-| 0 | 830 | `Relation.Square` |
+| 6 | 4 | `RingSystem.chain_injective` |
+| 5 | 6 | `RingSystem.chain_induction`, `Matrix.le_rank_iff_exists_submatrix_det_ne_zero` |
+| 4 | 7 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `straightLine_iff` |
+| 3 | 28 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
+| 2 | 72 | `Relation.Square.reflTransGen_right` |
+| 1 | 227 | `Relation.Square.reflTransGen_left` |
+| 0 | 850 | `RingSystem`, `Relation.Square` |
 
-There are 1,128 definitions and results, with 402 links. **673 of them (60%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
-them yet. The other 455 are in 131 separate parts, and 86 of those parts are pairs. So paclib is not yet the web that SPEC §2 has in mind, at least not
-through its own lemmas. The graph does not show which lemmas of Mathlib they share.
+There are 1,194 definitions and results, with 502 links. **674 of them (56%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
+them yet. The day before it was 673 of 1,128 (60%). The other 520 are in 141 separate parts, and 90 of those parts are pairs. So paclib is not yet the web that
+SPEC §2 has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
 
-`IsDerivation` is used most, by 20 others, then `Relation.Square` (13) and `AdaptedIntegrable` (11). All three are general definitions.
+`RingSystem` is used most, by 24 others, then `IsDerivation` (20), `Relation.Square` (13) and `AdaptedIntegrable` (12). All four are general definitions.
 
 ## 2. Reading it
 

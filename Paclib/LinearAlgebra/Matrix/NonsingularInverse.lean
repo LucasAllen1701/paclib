@@ -51,17 +51,17 @@ theorem Matrix.GeneralLinearGroup.inv_mem_adjoin {A ι : Type*} [CommRing A] [Fi
     Matrix.det_smul_mem (fun _ => Subalgebra.mul_mem _ (Algebra.self_mem_adjoin_singleton A _))
       (by simp)
 
-/-- A product of matrices with entries in a subring `T` has its entries in `T`. (abc-lean:
-`Matrix.mul_apply_mem`) -/
-theorem Matrix.mul_apply_mem {A : Type*} [CommRing A] {σ κ μ ν : Type*} [SetLike σ A]
-    [SubsemiringClass σ A] {T : σ} [Fintype μ] {M : Matrix κ μ A} {N : Matrix μ ν A}
+/-- A product of matrices with entries in a subring `T` has its entries in `T`. It is enough that `T` is closed under sums and
+products. (abc-lean: `Matrix.mul_apply_mem`, there for commutative rings) -/
+theorem Matrix.mul_apply_mem {A : Type*} [NonUnitalNonAssocSemiring A] {σ κ μ ν : Type*} [SetLike σ A]
+    [NonUnitalSubsemiringClass σ A] {T : σ} [Fintype μ] {M : Matrix κ μ A} {N : Matrix μ ν A}
     (hM : ∀ i k, M i k ∈ T) (hN : ∀ k j, N k j ∈ T) (i : κ) (j : ν) :
     (M * N) i j ∈ T :=
   sum_mem (t := Finset.univ) fun k _ => mul_mem (hM i k) (hN k j)
 
 /-- The entry `(i, j)` of `M * N` is zero if for every `k` one of `M i k` and `N k j` is zero.
-(abc-lean: `Matrix.mul_apply_eq_zero`) -/
-theorem Matrix.mul_apply_eq_zero {A : Type*} [CommRing A] {κ μ ν : Type*} [Fintype μ]
+(abc-lean: `Matrix.mul_apply_eq_zero`, there for commutative rings) -/
+theorem Matrix.mul_apply_eq_zero {A : Type*} [NonUnitalNonAssocSemiring A] {κ μ ν : Type*} [Fintype μ]
     {M : Matrix κ μ A} {N : Matrix μ ν A} {i : κ} {j : ν} (h : ∀ k, M i k = 0 ∨ N k j = 0) :
     (M * N) i j = 0 :=
   Finset.sum_eq_zero fun k _ => by rcases h k with h | h <;> simp [h]

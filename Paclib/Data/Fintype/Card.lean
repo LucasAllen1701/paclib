@@ -42,9 +42,6 @@ theorem List.length_eq_card {α : Type*} [Fintype α] {l : List α} (h : ∀ a, 
   congr 1
   ext; simp [h]
 
-/-- (A5: found 3 times in Anthropic ETH, OpenAI VP ≠ VNP) -/
-theorem Fintype.card_pos_of_elem {α : Type*} [Fintype α] (a : α) : 0 < Fintype.card α := Fintype.card_pos_iff.2 ⟨a⟩
-
 /-- (A5: 2 statements, found 10 times in Anthropic VP ≠ VNP) -/
 theorem Fintype.natCast_card_pos {α R : Type*} [Fintype α] [Nonempty α] [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] :
     (0 : R) < Fintype.card α :=
@@ -56,20 +53,19 @@ theorem two_le_natCast_card (R α : Type*) [Semiring R] [PartialOrder R] [IsOrde
   exact_mod_cast Nat.mono_cast (α := R) (Fintype.one_lt_card (α := α))
 
 open _root_.Finset in
-/-- (Tau Ceti: `card_filter_le_card_filter_of_le`) -/
-theorem Finset.card_filter_le_card_filter_of_le {α ι : Type*} [Fintype α] [Preorder ι] {u w : α → ι} (huw : u ≤ w)
-    {p : ι → Prop} [DecidablePred p] (hp : Antitone p) : #{l | p (w l)} ≤ #{l | p (u l)} :=
+/-- (Tau Ceti: `card_filter_le_card_filter_of_le`, there for all of a finite type) -/
+theorem Finset.card_filter_le_card_filter_of_le {α ι : Type*} [Preorder ι] (s : Finset α) {u w : α → ι} (huw : u ≤ w)
+    {p : ι → Prop} [DecidablePred p] (hp : Antitone p) : #{l ∈ s | p (w l)} ≤ #{l ∈ s | p (u l)} :=
   card_le_card (monotone_filter_right _ fun l _ hl => hp (huw l) hl)
 
 open _root_.Finset in
-/-- (Tau Ceti: `card_filter_lt_lt_card_filter_lt`) -/
-theorem Finset.card_filter_lt_lt_card_filter_lt {I : Type*} [Preorder I] [Fintype I] [DecidableRel ((· < ·) : I → I → Prop)] {i j : I} (h : i < j) :
-    #{k | k < i} < #{k | k < j} := by
-  have h_subset : ({k | k < i} : Finset I) ⊆ ({k | k < j} : Finset I) := fun k hk =>
-    mem_filter.2 ⟨mem_univ k, (mem_filter.1 hk).2.trans h⟩
-  have h_ssubset : ({k | k < i} : Finset I) ⊂ ({k | k < j} : Finset I) :=
-    (ssubset_iff_of_subset h_subset).2 ⟨i, by simpa using h, by simp⟩
-  show #{k | k < i} < #{k | k < j}
+/-- (Tau Ceti: `card_filter_lt_lt_card_filter_lt`, there for all of a finite type) -/
+theorem Finset.card_filter_lt_lt_card_filter_lt {I : Type*} [Preorder I] [DecidableRel ((· < ·) : I → I → Prop)]
+    {s : Finset I} {i j : I} (hi : i ∈ s) (h : i < j) : #{k ∈ s | k < i} < #{k ∈ s | k < j} := by
+  have h_subset : s.filter (· < i) ⊆ s.filter (· < j) := monotone_filter_right s fun _ _ hk => hk.trans h
+  have h_ssubset : s.filter (· < i) ⊂ s.filter (· < j) :=
+    (ssubset_iff_of_subset h_subset).2 ⟨i, by simp [hi, h], by simp⟩
+  show #{k ∈ s | k < i} < #{k ∈ s | k < j}
   exact card_lt_card h_ssubset
 
 /-- (Tau Ceti: a step of `Matrix.exists_hasMarginals_abs_le`, there in `ℝ`) -/

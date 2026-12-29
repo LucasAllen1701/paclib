@@ -22,7 +22,7 @@ every time. The first and the last are the same in both. `AdaptedIntegrable` sta
 
 ## Proved once
 
-`AdaptedIntegrable` is closed under `+`, `-`, `•` and almost-everywhere equality. Mathlib proves
+`AdaptedIntegrable` is closed under `+`, finite sums, `-`, `•` and almost-everywhere equality. Mathlib proves
 this inside each lemma about sub- and supermartingales. The examples at the end derive some of
 them, with Mathlib's statements, from the shared versions.
 -/
@@ -56,6 +56,11 @@ theorem congr (hf : AdaptedIntegrable ℱ f μ) (hg : StronglyAdapted ℱ g)
 theorem add (hf : AdaptedIntegrable ℱ f μ) (hg : AdaptedIntegrable ℱ g μ) :
     AdaptedIntegrable ℱ (f + g) μ :=
   ⟨hf.stronglyAdapted.add hg.stronglyAdapted, fun i => (hf.integrable i).add (hg.integrable i)⟩
+
+theorem sum {κ : Type*} {f : κ → ι → Ω → E} {s : Finset κ} (hf : ∀ k ∈ s, AdaptedIntegrable ℱ (f k) μ) :
+    AdaptedIntegrable ℱ (∑ k ∈ s, f k) μ :=
+  Finset.sum_induction _ (AdaptedIntegrable ℱ · μ) (fun _ _ => add)
+    ⟨fun _ => stronglyMeasurable_zero, fun _ => integrable_zero ..⟩ hf
 
 theorem neg (hf : AdaptedIntegrable ℱ f μ) : AdaptedIntegrable ℱ (-f) μ :=
   ⟨hf.stronglyAdapted.neg, fun i => (hf.integrable i).neg⟩

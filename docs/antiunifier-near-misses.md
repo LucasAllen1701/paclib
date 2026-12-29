@@ -9,6 +9,8 @@ the proof of the theorem named. Additive versions of a lemma are left out. `sorr
 
 ## paclib
 
+As of 2026-12-29.
+
 ### A number differs: 1
 
 - `.2 ↦ .1`
@@ -18,84 +20,99 @@ the proof of the theorem named. Additive versions of a lemma are left out. `sorr
 ### A relation differs: 6
 
 - `= ↦ ≠`, `≤ ↦ <`
-  - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] (i : σ) (p : MvPolynomial σ R), (MvPolynomial.pderiv i) p ≠ 0 → ((MvPolynomial.pderiv i) p).totalDegree ≤ p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_le`)
   - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] (i : σ) (p : MvPolynomial σ R), (MvPolynomial.pderiv i) p = 0 → ((MvPolynomial.pderiv i) p).totalDegree ≤ p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_le`)
+  - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] (i : σ) (p : MvPolynomial σ R), (MvPolynomial.pderiv i) p ≠ 0 → ((MvPolynomial.pderiv i) p).totalDegree ≤ p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_le`)
   - `∀ {R : Type u_1} {σ : Type u_2} [x2 : CommSemiring R] {i : σ} {p : MvPolynomial σ R}, (MvPolynomial.pderiv i) p ≠ 0 → ((MvPolynomial.pderiv i) p).totalDegree < p.totalDegree` (`Paclib.MvPolynomial.totalDegree_pderiv_lt`)
 - `≠ ↦ =`
   - `∀ {n : ℕ} (i k : Fin n), k = i → i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l` (`Paclib.Fin.eq_succ_or_eq_castSucc_or_eq_succAbove`)
   - `∀ {n : ℕ} (i k : Fin n), k ≠ i → i.succ.succAbove k = i.succ ∨ i.succ.succAbove k = i.castSucc ∨ ∃ l, l ≠ i ∧ i.succ.succAbove k = i.succ.succAbove l` (`Paclib.Fin.eq_succ_or_eq_castSucc_or_eq_succAbove`)
 - `≤ ↦ <`
-  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : LinearOrder β] [x5 : AddCommMonoid M] [x6 : PartialOrder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) ≤ toLex (Finsupp.mapDomain f y) ↔ toLex x ≤ toLex y)` (`Paclib.Finsupp.toLex_mapDomain_le_toLex_mapDomain_iff`)
-  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : LinearOrder α] [x4 : Preorder β] [x5 : AddCommMonoid M] [x6 : Preorder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) < toLex (Finsupp.mapDomain f y) ↔ toLex x < toLex y)` (`Paclib.Finsupp.toLex_mapDomain_lt_toLex_mapDomain_iff`)
-- `≠ ↦ =`
-  - `∀ {p : ℕ}, p = 2 → ∃ q, Nat.Prime q ∧ q ≠ p` (`Paclib.Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`)
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : Preorder β] [x4 : AddCommMonoid M] [x5 : Preorder M] [x6 : LinearOrder α] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) < toLex (Finsupp.mapDomain f y) ↔ toLex x < toLex y)` (`Paclib.Finsupp.toLex_mapDomain_lt_toLex_mapDomain_iff`)
+  - `∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [x3 : AddCommMonoid M] [x4 : LinearOrder β] [x5 : LinearOrder α] [x6 : PartialOrder M] {f : α → β} {x y : α →₀ M}, StrictMono f → (toLex (Finsupp.mapDomain f x) ≤ toLex (Finsupp.mapDomain f y) ↔ toLex x ≤ toLex y)` (`Paclib.Finsupp.toLex_mapDomain_le_toLex_mapDomain_iff`)
+- `= ↦ ≠`
   - `∀ {p : ℕ}, p ≠ 2 → ∃ q, Nat.Prime q ∧ q ≠ p` (`Paclib.Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`)
-- `= ↦ ⊆`
-  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a ⊆ Q.part a` (`Paclib.Finpartition.part_mono`)
-  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a = Q.part a` (`Paclib.Finpartition.ext_of_part`)
-- `∉ ↦ ∈`
-  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∈ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Paclib.Finpartition.part_inf`)
+  - `∀ {p : ℕ}, p = 2 → ∃ q, Nat.Prime q ∧ q ≠ p` (`Paclib.Nat.Prime.forall_prime_ne_not_dvd_iff_exists_pow_eq`)
+- `∈ ↦ ∉`
   - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∉ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Paclib.Finpartition.part_inf`)
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} (P Q : Finpartition s), ∀ a ∈ s, (P ⊓ Q).part a = P.part a ∩ Q.part a` (`Paclib.Finpartition.part_inf`)
+- `= ↦ ⊆`
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a = Q.part a` (`Paclib.Finpartition.ext_of_part`)
+  - `∀ {α : Type u_1} [x1 : DecidableEq α] {s : Finset α} {P Q : Finpartition s}, ∀ a ∉ s, P.part a ⊆ Q.part a` (`Paclib.Finpartition.part_mono`)
 
-### An operation differs: 3
+### An operation differs: 7
 
-- `* ↦ -`
+- `• ↦ +`
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : Group G] [x5 : SetLike S G] {H : S} {K : T} {x : G}, (x • ↑H ⊆ ↑K → x ∈ K) → ∀ [x10 : SubgroupClass T G], x • ↑H ⊆ ↑K → ↑H ⊆ ↑K` (`Paclib.smul_coe_subset_coe_iff`)
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : SetLike S G] [x5 : AddGroup G] {H : S} {K : T} {x : G} [x9 : AddSubgroupClass T G], (x +ᵥ ↑H ⊆ ↑K → x ∈ K) → x +ᵥ ↑H ⊆ ↑K → ↑H ⊆ ↑K` (`Paclib.vadd_coe_subset_coe_iff`)
+- `• ↦ +`
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : SetLike S G] [x5 : AddGroup G] {H : S} {K : T} {x : G} [x9 : AddSubgroupClass T G], x ∈ K ∧ ↑H ⊆ ↑K → x +ᵥ ↑H ⊆ ↑K` (`Paclib.vadd_coe_subset_coe_iff`)
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : Group G] [x5 : SetLike S G] {H : S} {K : T} {x : G} [x9 : SubgroupClass T G], x ∈ K ∧ ↑H ⊆ ↑K → x • ↑H ⊆ ↑K` (`Paclib.smul_coe_subset_coe_iff`)
+- `• ↦ +`
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : Group G] [x5 : SetLike S G] {H : S} {K : T} {x : G} [x9 : OneMemClass S G], x • ↑H ⊆ ↑K → x ∈ K` (`Paclib.smul_coe_subset_coe_iff`)
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : SetLike S G] [x5 : AddGroup G] {H : S} {K : T} {x : G} [x9 : ZeroMemClass S G], x +ᵥ ↑H ⊆ ↑K → x ∈ K` (`Paclib.vadd_coe_subset_coe_iff`)
+- `• ↦ +`
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : Group G] [x5 : SetLike S G] {H : S} {K : T} {x : G} [x9 : SubgroupClass T G] [x10 : OneMemClass S G], x • ↑H ⊆ ↑K ↔ x ∈ K ∧ ↑H ⊆ ↑K` (`Paclib.smul_coe_subset_coe_iff`)
+  - `∀ {G : Type u_1} {S : Type u_2} {T : Type u_3} [x3 : SetLike T G] [x4 : SetLike S G] [x5 : AddGroup G] {H : S} {K : T} {x : G} [x9 : ZeroMemClass S G] [x10 : AddSubgroupClass T G], x +ᵥ ↑H ⊆ ↑K ↔ x ∈ K ∧ ↑H ⊆ ↑K` (`Paclib.vadd_coe_subset_coe_iff`)
+- `- ↦ *`
   - `∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (A : Matrix n n 𝕜) (f g : ℝ → ℝ), cfc (fun x => f x * g x) A = cfc f A * cfc g A` (`Paclib.Matrix.cfc_mul`)
   - `∀ {𝕜 : Type u_1} {n : Type u_2} [x2 : RCLike 𝕜] [x3 : Fintype n] [x4 : DecidableEq n] (A : Matrix n n 𝕜) (f g : ℝ → ℝ), cfc (fun x => f x - g x) A = cfc f A - cfc g A` (`Paclib.Matrix.cfc_sub`)
-- `⨆ ↦ ⨅`
-  - `∀ {α : Type u_1} {ι : Sort u_2} {L : ι → Language α} [x3 : Finite ι], (∀ (i : ι), (L i).IsRegular) → (⨆ i, L i).IsRegular` (`Paclib.Language.IsRegular.iSup`)
+- `⨅ ↦ ⨆`
   - `∀ {α : Type u_1} {ι : Sort u_2} {L : ι → Language α} [x3 : Finite ι], (∀ (i : ι), (L i).IsRegular) → (⨅ i, L i).IsRegular` (`Paclib.Language.IsRegular.iInf`)
-- `- ↦ +`
-  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ (f + g) μ` (`Paclib.AdaptedIntegrable.add`)
-  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ (f - g) μ` (`Paclib.AdaptedIntegrable.sub`)
+  - `∀ {α : Type u_1} {ι : Sort u_2} {L : ι → Language α} [x3 : Finite ι], (∀ (i : ι), (L i).IsRegular) → (⨆ i, L i).IsRegular` (`Paclib.Language.IsRegular.iSup`)
+- `+ ↦ -`
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} [x5 : NormedAddCommGroup E] {μ : MeasureTheory.Measure Ω} {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ (f - g) μ` (`Paclib.AdaptedIntegrable.sub`)
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} [x5 : NormedAddCommGroup E] {μ : MeasureTheory.Measure Ω} {f g : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, Paclib.AdaptedIntegrable ℱ f μ → Paclib.AdaptedIntegrable ℱ g μ → Paclib.AdaptedIntegrable ℱ (f + g) μ` (`Paclib.AdaptedIntegrable.add`)
 
 ### A type differs: 1
 
 - `ℕ ↦ ℤ`
-  - `∀ (m : ℤ), 2 * (m * (m - 1) / 2) = m * (m - 1)` (`Paclib.Int.two_mul_mul_sub_one_ediv_two`)
   - `∀ (n : ℕ), 2 * (n * (n - 1) / 2) = n * (n - 1)` (`Paclib.Nat.two_mul_mul_sub_one_div_two`)
+  - `∀ (m : ℤ), 2 * (m * (m - 1) / 2) = m * (m - 1)` (`Paclib.Int.two_mul_mul_sub_one_ediv_two`)
 
-### Another name differs: 13
+### Another name differs: 14
 
-- `.castSucc ↦ .succ`
+- `Function.Injective ↦ Function.Surjective`
+  - `∀ {R : ℕ → Type u_1} [x1 : (n : ℕ) → Semiring (R n)] (S : Paclib.RingSystem R) {M : ℕ → Type u_2} [x4 : (n : ℕ) → AddCommMonoid (M n)] [x5 : (n : ℕ) → Module (R n) (M n)] (f : (n : ℕ) → M n →ₛₗ[S.map (Nat.le_succ n)] M (n + 1)) {m n : ℕ}, (∀ (l : ℕ), m ≤ l → l < n → Function.Injective ⇑(f l)) → ∀ (hmn : m ≤ n), Function.Injective ⇑(S.chain f hmn)` (`Paclib.RingSystem.chain_injective`)
+  - `∀ {R : ℕ → Type u_1} [x1 : (n : ℕ) → Semiring (R n)] (S : Paclib.RingSystem R) {M : ℕ → Type u_2} [x4 : (n : ℕ) → AddCommMonoid (M n)] [x5 : (n : ℕ) → Module (R n) (M n)] (f : (n : ℕ) → M n →ₛₗ[S.map (Nat.le_succ n)] M (n + 1)) {m n : ℕ}, (∀ (l : ℕ), m ≤ l → l < n → Function.Surjective ⇑(f l)) → ∀ (hmn : m ≤ n), Function.Surjective ⇑(S.chain f hmn)` (`Paclib.RingSystem.chain_surjective`)
+- `.succ ↦ .castSucc`
   - `∀ {m : ℕ} {α : Sort u_1} (k : Fin m) (y : Fin m → α) (u v : α), k.castSucc ≠ k.succ → Function.update (k.castSucc.insertNth u y) k.succ v k.succ = Function.update (k.succ.insertNth v y) k.castSucc u k.succ` (`Paclib.Fin.update_insertNth_castSucc_succ`)
   - `∀ {m : ℕ} {α : Sort u_1} (k : Fin m) (y : Fin m → α) (u v : α), k.castSucc ≠ k.succ → Function.update (k.castSucc.insertNth u y) k.succ v k.castSucc = Function.update (k.succ.insertNth v y) k.castSucc u k.castSucc` (`Paclib.Fin.update_insertNth_castSucc_succ`)
-- `Antitone ↦ Monotone`
-  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Monotone f → Monotone g → (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → f = g` (`Paclib.Monotone.eq_of_card_filter_eq`)
-  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Antitone f → Antitone g → (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → f = g` (`Paclib.Antitone.eq_of_card_filter_eq`)
-- `Odd ↦ Even`
+- `Monotone ↦ Antitone`
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, Antitone g → Antitone f → (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → f = g` (`Paclib.Antitone.eq_of_card_filter_eq`)
+  - `∀ {n : ℕ} {α : Type u_1} [x2 : PartialOrder α] [x3 : DecidableEq α] {f g : Fin n → α}, (∀ (a : α), {i | f i = a}.card = {i | g i = a}.card) → Monotone f → Monotone g → f = g` (`Paclib.Monotone.eq_of_card_filter_eq`)
+- `Even ↦ Odd`
   - `∀ {ι : Type u_1} [x1 : Finite ι], Nat.card { s // Even s.card } = 2 ^ (Nat.card ι - 1)` (`Paclib.Nat.card_subtype_even_card`)
-  - `∀ {ι : Type u_1} [x1 : Finite ι] [x2 : Nonempty ι], Nat.card { s // Odd s.card } = 2 ^ (Nat.card ι - 1)` (`Paclib.Nat.card_subtype_odd_card`)
-- `Sum.inl ↦ Sum.inr`
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → B.PosDef → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inr ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → B.PosDef → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inl ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+  - `∀ {ι : Type u_1} [x1 : Nonempty ι] [x2 : Finite ι], Nat.card { s // Odd s.card } = 2 ^ (Nat.card ι - 1)` (`Paclib.Nat.card_subtype_odd_card`)
 - `.PosDef ↦ .PosSemidef`
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ] [x10 : AddLeftMono R], B.PosSemidef → A.PosSemidef → (Matrix.fromBlocks A 0 0 B).PosSemidef` (`Paclib.Matrix.PosSemidef.fromBlocks_zero`)
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x8 : Fintype ι] [x9 : Fintype κ], A.PosDef → ∀ [x11 : AddLeftMono R], B.PosDef → (Matrix.fromBlocks A 0 0 B).PosDef` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
-- `.IsHermitian ↦ .PosSemidef`
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] [x6 : DecidableEq ι] {A : ι → Matrix κ κ R}, (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).IsHermitian` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
-  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : Ring R] [x4 : PartialOrder R] [x5 : StarRing R] [x6 : Fintype ι] [x7 : Fintype κ] [x8 : DecidableEq ι] {A : ι → Matrix κ κ R} [x10 : AddLeftMono R], (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).PosSemidef` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
-- `.castSucc ↦ .succ`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Fintype ι] [x5 : Ring R] [x6 : Fintype κ] [x7 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x10 : AddLeftMono R], B.PosDef → A.PosDef → (Matrix.fromBlocks A 0 0 B).PosDef` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Fintype ι] [x5 : Ring R] [x6 : Fintype κ] [x7 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R}, A.PosSemidef → ∀ [x11 : AddLeftMono R], B.PosSemidef → (Matrix.fromBlocks A 0 0 B).PosSemidef` (`Paclib.Matrix.PosSemidef.fromBlocks_zero`)
+- `Sum.inr ↦ Sum.inl`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Fintype ι] [x5 : Ring R] [x6 : Fintype κ] [x7 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x10 : AddLeftMono R], B.PosDef → A.PosDef → (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inr ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Fintype ι] [x5 : Ring R] [x6 : Fintype κ] [x7 : StarRing R] {A : Matrix ι ι R} {B : Matrix κ κ R} [x10 : AddLeftMono R], B.PosDef → A.PosDef → (∀ (v : ι ⊕ κ → R), star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v = star (v ∘ Sum.inl) ⬝ᵥ A.mulVec (v ∘ Sum.inl) + star (v ∘ Sum.inr) ⬝ᵥ B.mulVec (v ∘ Sum.inr)) → ∀ {v : ι ⊕ κ → R}, v ∘ Sum.inl ≠ 0 → 0 < star v ⬝ᵥ (Matrix.fromBlocks A 0 0 B).mulVec v` (`Paclib.Matrix.PosDef.fromBlocks_zero`)
+- `.PosSemidef ↦ .IsHermitian`
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Ring R] [x5 : StarRing R] [x6 : DecidableEq ι] {A : ι → Matrix κ κ R}, (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).IsHermitian` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
+  - `∀ {ι : Type u_1} {κ : Type u_2} {R : Type u_3} [x3 : PartialOrder R] [x4 : Fintype κ] [x5 : Ring R] [x6 : StarRing R] [x7 : Fintype ι] [x8 : DecidableEq ι] {A : ι → Matrix κ κ R} [x10 : AddLeftMono R], (∀ (j : ι), (A j).PosSemidef) → (Matrix.blockDiagonal A).PosSemidef` (`Paclib.Matrix.PosSemidef.blockDiagonal`)
+- `.succ ↦ .castSucc`
   - `∀ {n : ℕ} (k i : Fin n), i ≠ k → k.succ.succAbove i ≠ k.succ` (`Paclib.Fin.swap_castSucc_succ_succAbove`)
   - `∀ {n : ℕ} (k i : Fin n), i ≠ k → k.succ.succAbove i ≠ k.castSucc` (`Paclib.Fin.swap_castSucc_succ_succAbove`)
-- `Relation.ReflGen ↦ Relation.ReflTransGen`
-  - `∀ {α : Type u_1} {r s : α → α → Prop}, Paclib.Relation.Square r (Relation.ReflGen s) (Relation.ReflGen s) (Relation.ReflTransGen r) → Paclib.Relation.Square (Relation.ReflTransGen r) (Relation.ReflGen s) (Relation.ReflGen s) (Relation.ReflTransGen r)` (`Paclib.Relation.Square.reflTransGen_of_reflGen`)
-  - `∀ {α : Type u_1} {r s : α → α → Prop}, Paclib.Relation.Square r (Relation.ReflTransGen s) (Relation.ReflTransGen s) (Relation.ReflTransGen r) → Paclib.Relation.Square (Relation.ReflTransGen r) (Relation.ReflTransGen s) (Relation.ReflTransGen s) (Relation.ReflTransGen r)` (`Paclib.Relation.Square.reflTransGen_of_reflTransGen`)
-- `.BoundedAtFilter ↦ .ZeroAtFilter`
-  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : SeminormedAddCommGroup β], (∀ i ∈ s, l.BoundedAtFilter (f i)) → l.BoundedAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.BoundedAtFilter.sum`)
-  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} {l : Filter α} {s : Finset ι} {f : ι → α → β} [x6 : TopologicalSpace β] [x7 : AddCommMonoid β] [x8 : ContinuousAdd β], (∀ i ∈ s, l.ZeroAtFilter (f i)) → l.ZeroAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.ZeroAtFilter.sum`)
+- `.ZeroAtFilter ↦ .BoundedAtFilter`
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} [x3 : SeminormedAddCommGroup β] {l : Filter α} {s : Finset ι} {f : ι → α → β}, (∀ i ∈ s, l.BoundedAtFilter (f i)) → l.BoundedAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.BoundedAtFilter.sum`)
+  - `∀ {α : Type u_1} {β : Type u_2} {ι : Type u_3} [x3 : AddCommMonoid β] [x4 : TopologicalSpace β] {l : Filter α} {s : Finset ι} {f : ι → α → β} [x8 : ContinuousAdd β], (∀ i ∈ s, l.ZeroAtFilter (f i)) → l.ZeroAtFilter (∑ i ∈ s, f i)` (`Paclib.Filter.ZeroAtFilter.sum`)
 - `IsGreatest ↦ IsLeast`
-  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsGreatest s a` (`Paclib.IsChain.exists_isGreatest`)
-  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α}, s.Nonempty → ∀ [x4 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsLeast s a` (`Paclib.IsChain.exists_isLeast`)
-- `MeasureTheory.Submartingale ↦ MeasureTheory.Supermartingale`
-  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0} [x10 : LE E], MeasureTheory.Submartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Submartingale.adaptedIntegrable`)
-  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : Preorder ι] {m0 : MeasurableSpace Ω} {μ : MeasureTheory.Measure Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0} [x10 : LE E], MeasureTheory.Supermartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Supermartingale.adaptedIntegrable`)
-- `Nonempty ↦ Subsingleton`
-  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Nonempty (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
-  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Subsingleton (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
-- `Infinite ↦ Finite`
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α} [x3 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], s.Nonempty → IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsGreatest s a` (`Paclib.IsChain.exists_isGreatest`)
+  - `∀ {α : Type u_1} [x1 : LE α] {s : Set α} [x3 : Std.Refl fun x1_1 x2 => x1_1 ≤ x2], s.Nonempty → IsChain (fun x1_1 x2 => x1_1 ≤ x2) s → ∀ [x6 : IsTrans α fun x1_1 x2 => x1_1 ≤ x2], s.Finite → ∃ a, IsLeast s a` (`Paclib.IsChain.exists_isLeast`)
+- `MeasureTheory.Supermartingale ↦ MeasureTheory.Submartingale`
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : LE E] [x4 : Preorder ι] {m0 : MeasurableSpace Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {μ : MeasureTheory.Measure Ω} {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, MeasureTheory.Supermartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Supermartingale.adaptedIntegrable`)
+  - `∀ {Ω : Type u_1} {E : Type u_2} {ι : Type u_3} [x3 : LE E] [x4 : Preorder ι] {m0 : MeasurableSpace Ω} [x6 : NormedAddCommGroup E] [x7 : NormedSpace ℝ E] {μ : MeasureTheory.Measure Ω} {f : ι → Ω → E} {ℱ : MeasureTheory.Filtration ι m0}, MeasureTheory.Submartingale f ℱ μ → Paclib.AdaptedIntegrable ℱ f μ` (`Paclib.MeasureTheory.Submartingale.adaptedIntegrable`)
+- `PreconnectedSpace ↦ ConnectedSpace`
+  - `∀ {R : Type u_1} [x1 : CommRing R] [x2 : Nontrivial R], ConnectedSpace (PrimeSpectrum R) ↔ ∀ (e : R), IsIdempotentElem e → e = 0 ∨ e = 1` (`Paclib.PrimeSpectrum.connectedSpace_iff`)
+  - `∀ {R : Type u_1} [x1 : CommRing R], PreconnectedSpace (PrimeSpectrum R) ↔ ∀ (e : R), IsIdempotentElem e → e = 0 ∨ e = 1` (`Paclib.PrimeSpectrum.preconnectedSpace_iff_forall_isIdempotentElem`)
+- `Finite ↦ Infinite`
   - `∀ {α : Type u_1} {β : Type u_2}, (Finite α ↔ Finite β) → ∀ [hα : Finite α], Finite β` (`Paclib.ENat.nonempty_equiv_of_card_eq`)
   - `∀ {α : Type u_1} {β : Type u_2}, (Infinite α ↔ Infinite β) → ∀ [hα : Infinite α], Infinite β` (`Paclib.ENat.nonempty_equiv_of_card_eq`)
+- `Subsingleton ↦ Nonempty`
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Subsingleton (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
+  - `∀ {ι : Type u_1} {X : ι → Type u_2} (s : Finset ι), (∀ (i : { i // i ∉ s }), Subsingleton (X ↑i) ∧ Nonempty (X ↑i)) → ∀ (i : { i // i ∉ s }), Nonempty (X ↑i)` (`Paclib.Nat.card_pi_eq_prod_of_card_eq_one`)
 
 ## Tau Ceti
 

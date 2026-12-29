@@ -47,6 +47,7 @@ See [confluence](https://en.wikipedia.org/wiki/Confluence_(abstract_rewriting)),
 * `Square.comp_left`, `Square.comp_right`: squares can be pasted next to each other. For simulations: they compose.
 * `Square.sup_left`, `Square.sup_right`: unions.
 * `Square.reflTransGen_left`, `Square.reflTransGen_right`: from one step to many, on one side. For simulations: runs are simulated too.
+* `Square.reflTransGen_left_of_reflTransGen`: the same when a step is followed up to a run. Semi-confluence gives confluence.
 * `Square.reflTransGen`: from one step to many, on both sides. The diamond property gives confluence.
 * `Square.reflTransGen_of_reflGen`: strong confluence gives confluence.
 * `Square.of_wellFounded`: Newman's lemma.
@@ -107,6 +108,11 @@ theorem reflTransGen_left {r : α → α → Prop} {s : α → β → Prop} {r' 
   | refl => exact ⟨z, hxz, .refl⟩
   | tail _ hab ih => exact h_exists_and_reflTransGen hab ih
 
+/-- It is enough that `s` follows each step of `r` up to a run. With the runs of a relation as `s`, semi-confluence gives confluence. -/
+theorem reflTransGen_left_of_reflTransGen {r : α → α → Prop} {s : α → β → Prop} {r' : β → β → Prop}
+    (h : Square r s s (ReflTransGen r')) : Square (ReflTransGen r) s s (ReflTransGen r') := by
+  simpa only [reflTransGen_eq_self] using h.reflTransGen_left
+
 /-- If a relation follows each step, then it follows a run. A simulation is such a relation. -/
 theorem reflTransGen_right {r : α → β → Prop} {s : α → α → Prop} {s' : β → β → Prop} (h : Square r s s' r) :
     Square r (ReflTransGen s) (ReflTransGen s') r :=
@@ -118,11 +124,6 @@ variable {r s : α → α → Prop}
 theorem reflTransGen (h : Square r s s r) : Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r) :=
   h.reflTransGen_left.reflTransGen_right
 
-/-- It is enough that a single step of `r` commutes with the runs of `s`. Semi-confluence gives confluence. -/
-theorem reflTransGen_of_reflTransGen (h : Square r (ReflTransGen s) (ReflTransGen s) (ReflTransGen r)) :
-    Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r) := by
-  simpa only [reflTransGen_eq_self] using h.reflTransGen_left
-
 /-- Strong confluence gives confluence, for two relations. -/
 theorem reflTransGen_of_reflGen (h : Square r s (ReflGen s) (ReflTransGen r)) :
     Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r) := by
@@ -131,10 +132,8 @@ theorem reflTransGen_of_reflGen (h : Square r s (ReflGen s) (ReflTransGen r)) :
     cases hxz with
     | refl => exact h_refl x y hxy
     | single hxz => exact h hxy hxz
-  have h_run : Square (ReflTransGen r) (ReflGen s) (ReflGen s) (ReflTransGen r) := by
-    simpa only [reflTransGen_eq_self] using h_reflGen.reflTransGen_left
   show Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r)
-  simpa only [reflTransGen_reflGen] using h_run.reflTransGen_right
+  simpa only [reflTransGen_reflGen] using h_reflGen.reflTransGen_left_of_reflTransGen.reflTransGen_right
 
 /-- Newman's lemma for two relations: if no run of `r` and `s` together goes on for ever, then it is enough that single steps commute up to
 runs. (CSLib: `LocallyCommute.commute_of_terminating_sup`) -/

@@ -26,6 +26,19 @@ theorem Set.InjOn.union_of_disjoint_image {α β : Type*} {f : α → β} {s t :
     disjoint_left.1 h (mem_image_of_mem f hx) (hxy ▸ mem_image_of_mem f hy)⟩
 
 open _root_.Set in
+/-- A function is injective on a union if it is on each set and the images of the sets are disjoint. (For a family of sets, what
+`Set.InjOn.union_of_disjoint_image` says for two) -/
+theorem Set.InjOn.iUnion_of_pairwise_disjoint_image {ι α β : Type*} {f : α → β} {s : ι → Set α} (hs : ∀ i, InjOn f (s i))
+    (h : Pairwise fun i j => Disjoint (f '' s i) (f '' s j)) : InjOn f (⋃ i, s i) := by
+  have h_eq (i j : ι) (x y : α) (hx : x ∈ s i) (hy : y ∈ s j) (hxy : f x = f y) : i = j :=
+    of_not_not fun hij => disjoint_left.1 (h hij) (mem_image_of_mem f hx) (hxy ▸ mem_image_of_mem f hy)
+  show InjOn f (⋃ i, s i)
+  intro x hx y hy hxy
+  obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+  obtain ⟨j, hj⟩ := mem_iUnion.1 hy
+  exact hs i hi (h_eq i j x y hi hj hxy ▸ hj) hxy
+
+open _root_.Set in
 /-- (Tau Ceti: `Set.MapsTo.image_eq_of_involutive`) -/
 theorem Set.MapsTo.image_eq_of_involutive {α : Type*} {f : α → α} {s : Set α} (hf : Function.Involutive f)
     (h : MapsTo f s s) : f '' s = s :=

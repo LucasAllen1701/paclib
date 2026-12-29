@@ -34,7 +34,6 @@ import Paclib.Analysis.SpecialFunctions.Log.Basic
 import Paclib.Analysis.SpecialFunctions.Pow.Real
 import Paclib.Data.Fin.Basic
 import Paclib.Data.Fin.Tuple.Basic
-import Paclib.Data.Finset.Lattice.Basic
 import Paclib.Data.Finsupp.Multiset
 import Paclib.Data.Finsupp.Weight
 import Paclib.Data.Fintype.Card
@@ -150,17 +149,17 @@ example : ∀ {a b : ℕ} {α : Type u_1} (f : Fin a → α) (g : Fin b → α) 
   intros
   exact Fin.update_append_natAdd _ _ _ _
 
-/-! ### `Finset.notMem_union_of_notMem_of_notMem` -/
+/-! ### `Finset.notMem_union`, in Mathlib -/
 
 -- 258
 example : ∀ {R : Type} [x1 : DecidableEq R] {i : R} {left right : Finset R}, i ∉ right → i ∉ left → i ∉ left ∪ right := by
   intros
-  exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
+  exact Finset.notMem_union.2 ⟨‹_›, ‹_›⟩
 
 -- 261
 example : ∀ {α : Type u_1} [x1 : DecidableEq α] {a : α} {s t : Finset α}, a ∉ s → a ∉ t → a ∉ s ∪ t := by
   intros
-  exact Finset.notMem_union_of_notMem_of_notMem ‹_› ‹_›
+  exact Finset.notMem_union.2 ⟨‹_›, ‹_›⟩
 
 /-! ### `Finset.sum_div_const_le_sum_div` -/
 
@@ -209,12 +208,12 @@ example : ∀ {X : Type} (α : X →₀ ℕ), ∀ i ∈ α.support, Finsupp.degr
   intros
   exact Finsupp.degree_sub_single_one_add_one ‹_›
 
-/-! ### `Fintype.card_pos_of_elem` -/
+/-! ### `Fintype.card_pos_iff`, in Mathlib -/
 
 -- 45
 example : ∀ {J : Type u_1} [x1 : Fintype J] (a : J), 0 < Fintype.card J := by
   intros
-  exact Fintype.card_pos_of_elem ‹_›
+  exact Fintype.card_pos_iff.2 ⟨‹_›⟩
 
 /-! ### `Fintype.card_prod_le_sq` -/
 
@@ -235,12 +234,12 @@ example : ∀ {G : Type u_1} [x1 : Group G] [x2 : Fintype G], (0 : ℝ) < ↑(Fi
   intros
   exact Fintype.natCast_card_pos
 
-/-! ### `Fintype.sum_univ_le_card_mul` -/
+/-! ### `Finset.sum_le_card_nsmul`, in Mathlib -/
 
 -- 301
 example : ∀ {g : ℕ} {c : Fin g → Fin g → ℕ} {P : ℕ}, (∀ (a : Fin g), ∑ b ∈ Finset.univ.erase a, c a b ≤ P) → ∑ a, ∑ b ∈ Finset.univ.erase a, c a b ≤ g * P := by
   intros
-  rename_i h; exact (Fintype.sum_univ_le_card_mul h).trans_eq (by rw [Fintype.card_fin])
+  rename_i h; exact (Finset.sum_le_card_nsmul _ _ _ fun a _ => h a).trans_eq (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul])
 
 /-! ### `Function.extend_eq` -/
 
@@ -386,12 +385,12 @@ example : ∀ (B : ℕ) (words : List (List Bool)), (∀ word ∈ words, word.le
   intros
   exact List.length_flatten_of_length_eq ‹_›
 
-/-! ### `List.length_ite_le` -/
+/-! ### `iteInduction`, in Lean -/
 
 -- 250
 example : ∀ (P : Prop) [x1 : Decidable P] (x y : List Bool) (M : ℕ), y.length ≤ M → x.length ≤ M → (if P then x else y).length ≤ M := by
   intros
-  exact List.length_ite_le _ ‹_› ‹_›
+  exact iteInduction (motive := (List.length · ≤ _)) (fun _ => ‹_›) fun _ => ‹_›
 
 /-! ### `List.lookup_cons_prodMk_of_ne` -/
 
@@ -1178,12 +1177,12 @@ example : ∀ {K : ℕ}, OfNat.ofNat 1 ≤ K → Real.pi ^ OfNat.ofNat 2 / OfNat
   intros
   exact Real.sq_pi_div_six_sub_one_div_natCast_le ‹_›
 
-/-! ### `Real.sum_Ioc_zero_one_div_sq_natCast_le` -/
+/-! ### `Real.sum_one_div_natCast_sq_le` -/
 
 -- 294
 example : ∀ {K : ℕ}, ∑ k ∈ Finset.Ioc (OfNat.ofNat 0) K, OfNat.ofNat 1 / k.cast ^ OfNat.ofNat 2 ≤ Real.pi ^ OfNat.ofNat 2 / OfNat.ofNat 6 := by
   intros
-  exact Real.sum_Ioc_zero_one_div_sq_natCast_le _
+  exact Real.sum_one_div_natCast_sq_le _
 
 /-! ### `Real.sum_range_add_one_natCast_choose_le` -/
 

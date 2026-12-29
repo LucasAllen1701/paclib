@@ -91,7 +91,8 @@ such as three rings with homomorphisms between them, and Lean checks that the or
 system of any number of rings. See [docs/bundles.md](docs/bundles.md).
 
 The antiunifier has read all of paclib and part of Tau Ceti, whose repeated steps gave 24 lemmas. Statements that differ in one constant
-are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
+are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md). What all of these tools found when they ran on paclib itself, and what went
+into the library because of it, is in [docs/existing-tools.md](docs/existing-tools.md).
 
 `python3 scripts/patterns/run.py` lists the shapes that come up most in proofs in H-form: how a goal is proved from facts, whatever the
 facts are. See [docs/patterns.md](docs/patterns.md).

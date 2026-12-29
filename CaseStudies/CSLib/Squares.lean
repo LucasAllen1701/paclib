@@ -94,7 +94,8 @@ example (h : DiamondCommute r₁ r₂) : Commute r₁ r₂ := commute_iff.2 (dia
 example (h : Diamond r) : Confluent r := confluent_iff.2 (diamond_iff (r := r).1 h).reflTransGen
 
 /-- `SemiCommute.to_commute` -/
-example (h : SemiCommute r₁ r₂) : Commute r₁ r₂ := commute_iff.2 (semiCommute_iff (r₁ := r₁) (r₂ := r₂).1 h).reflTransGen_of_reflTransGen
+example (h : SemiCommute r₁ r₂) : Commute r₁ r₂ :=
+  commute_iff.2 (semiCommute_iff (r₁ := r₁) (r₂ := r₂).1 h).reflTransGen_left_of_reflTransGen
 
 /-- `StronglyCommute.to_commute` -/
 example (h : StronglyCommute r₁ r₂) : Commute r₁ r₂ := commute_iff.2 (stronglyCommute_iff.1 h).reflTransGen_of_reflGen

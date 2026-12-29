@@ -15,10 +15,10 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Linea
 namespace Paclib
 
 open Module
-variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+variable {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
 
-/-- (crypto-notes: `Submodule.finrank_map_of_injective`) -/
-theorem Submodule.finrank_map_of_injective {f : V →ₗ[K] W} (hf : Function.Injective f) (S : Submodule K V) :
-    finrank K (S.map f) = finrank K S := (S.equivMapOfInjective f hf).finrank_eq.symm
+/-- (crypto-notes: `Submodule.finrank_map_of_injective`, there for vector spaces) -/
+theorem Submodule.finrank_map_of_injective {f : M →ₗ[R] N} (hf : Function.Injective f) (S : Submodule R M) :
+    finrank R (S.map f) = finrank R S := (S.equivMapOfInjective f hf).finrank_eq.symm
 
 end Paclib

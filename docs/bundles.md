@@ -77,6 +77,7 @@ Six of the twelve are about two objects, the scaling and the plan.
 
 The only bundle of three is a prime `p` with two numbers below it (3 theorems, in one file). The most common pairs are `r < p` with `a < p` (6 theorems), and
 `p ∣ n` with `n ≠ 0` (4). This is no surprise: paclib's lemmas come from many places and were chosen to have few hypotheses.
+The run on the larger library of 2026-12-29 is in [existing-tools.md](existing-tools.md). It found no structure either, and `#family` led to two lemmas.
 
 ### Mathlib, two hypotheses
 

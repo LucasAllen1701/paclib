@@ -19,26 +19,27 @@ The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apach
 namespace Paclib
 
 open _root_.Submodule _root_.Module _root_.Function in
-/-- A linear map that is nonzero at some element of the span of `s` is nonzero at some element of
-`s`. (abc-lean: `Submodule.exists_apply_ne_zero_of_mem_span`) -/
-theorem Submodule.exists_apply_ne_zero_of_mem_span {R M N : Type*} [Semiring R] [AddCommMonoid M]
-    [Module R M] [AddCommMonoid N] [Module R N] {s : Set M} {x : M} (hx : x ∈ span R s)
-    (f : M →ₗ[R] N) (ne_zero : f x ≠ 0) :
+/-- A semilinear map that is nonzero at some element of the span of `s` is nonzero at some element of
+`s`. (abc-lean: `Submodule.exists_apply_ne_zero_of_mem_span`, there for linear maps) -/
+theorem Submodule.exists_apply_ne_zero_of_mem_span {R S M N : Type*} [Semiring R] [Semiring S] {σ : R →+* S}
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N] {s : Set M} {x : M} (hx : x ∈ span R s)
+    (f : M →ₛₗ[σ] N) (ne_zero : f x ≠ 0) :
     ∃ y ∈ s, f y ≠ 0 := by
   contrapose! ne_zero
   exact (span_le (p := f.ker)).2 ne_zero hx
 
 open _root_.MultilinearMap _root_.Module _root_.Function in
 /-- If a multilinear map takes the families with `x k ∈ G k` into a submodule, then it does so for
-the families in the spans of the `G k`. (abc-lean: `MultilinearMap.map_mem_of_mem_span`) -/
-theorem MultilinearMap.map_mem_of_mem_span {R κ M N : Type*} [CommSemiring R] [Fintype κ]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] (f : (κ → M) →ₘₗ[R] N)
-    {G : κ → Set M} {W : Submodule R N} (hG : ∀ x, (∀ k, x k ∈ G k) → f x ∈ W) {y : κ → M}
+the families in the spans of the `G k`. The map may be semilinear, and the modules `M k` may differ.
+(abc-lean: `MultilinearMap.map_mem_of_mem_span`, there for linear maps and one module) -/
+theorem MultilinearMap.map_mem_of_mem_span {R S κ N : Type*} {M : κ → Type*} [CommSemiring R] [CommSemiring S] {σ : R →+* S}
+    [Fintype κ] [∀ k, AddCommMonoid (M k)] [∀ k, Module R (M k)] [AddCommMonoid N] [Module S N] (f : MultilinearMap σ M N)
+    {G : ∀ k, Set (M k)} {W : Submodule S N} (hG : ∀ x, (∀ k, x k ∈ G k) → f x ∈ W) {y : ∀ k, M k}
     (hy : ∀ k, y k ∈ Submodule.span R (G k)) :
     f y ∈ W := by
   classical
   have h_of_sum_univ_smul_eq (n : κ → ℕ) (c : (k : κ) → Fin (n k) → R) (g : (k : κ) → Fin (n k) → ↑(G k))
-      (eq : ∀ (k : κ), ∑ i, c k i • (↑(g k i) : M) = y k) : f y ∈ W := by
+      (eq : ∀ (k : κ), ∑ i, c k i • (↑(g k i) : M k) = y k) : f y ∈ W := by
     rw [← funext eq, f.map_sum]
     refine sum_mem fun r _ => ?_
     rw [f.map_smul_univ]
