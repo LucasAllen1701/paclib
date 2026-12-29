@@ -110,8 +110,8 @@ Later on 2026-12-29, after the 52 lemmas on finite groups ([cfsg.md](cfsg.md)). 
 | The antiunifier | 2,820 statements of theorems and steps | 21 repeats and 29 families of near-misses | Nothing. The three new repeats are steps that call one Mathlib lemma each |
 | The bundle search | 1,230 theorems and 1,603 steps | 18 sets of hypotheses in three or more theorems, one of them with three hypotheses | Nothing |
 | `#family` | 86 sets of hypotheses about two or more objects | 11 families | Nothing new |
-| `paclib common` | COMMON | COMMON | COMMON |
-| `paclib review`: is a theorem a case of another one of paclib? | CASE | CASE | CASE |
+| `paclib common` | 40,383 definitions of Mathlib and paclib | 392 groups with one form. 17 of them have a definition of paclib in them, all from the code of its tools | Nothing |
+| `paclib review`: is a theorem a case of another one of paclib? | 1,228 theorems, after the changes | 5 are, the same as before; 8 ran out of time | Nothing |
 | Reading the lemmas on groups | 52 theorems | Finiteness and other hypotheses that are not needed | 6 more general lemmas, seven new ones, and two are out |
 
 **Weaker classes.** The script replaces a class by a weaker one and asks Lean whether the file still compiles, for one class at a time. Some examples:
@@ -131,7 +131,8 @@ Later on 2026-12-29, after the 52 lemmas on finite groups ([cfsg.md](cfsg.md)). 
 A person has to read what it finds:
 
 * **It can change what a statement means.** In `(0 : K) < m / n` for natural numbers `m` and `n`, Lean divides in `ℕ` as soon as `K` has no division. The file compiled, and
-  the lemma was another one. `classes.py check` now proves every old statement from its new form. It is what would have caught this.
+  the lemma was another one. `classes.py check` proves every old statement from its new form, and it would have caught this. It cannot do so for
+  `exists_isConj_of_ncard_le_sum_index`, whose new form has a hypothesis in the place of a type class. That one is proved in `OldStatements.lean`.
 * **It can say nothing new.** An additive monoid with an action of a ring is a group. Changes like this in six files were left out, with a few where the new class is one that
   nobody would look for.
 
