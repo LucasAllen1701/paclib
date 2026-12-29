@@ -96,19 +96,30 @@ def capital (d : Doc) : Doc :=
 
 def sentence (d : Doc) : Doc := capital d ++ text "."
 
-/-- "A and B" or, when that would be unclear, "A, and that B" -/
-def factList (ps : Array Out) : Doc :=
-  if ps.all (·.prec ≥ 7) then listOf (ps.map (·.doc))
-  else if ps.size == 1 then ps[0]!.doc
-  else if ps.size == 2 then ps[0]!.doc ++ text ", and that " ++ ps[1]!.doc
-  else joinWith (text ", that ") (text ", and that ") (ps.map (·.doc))
+/-- "A, B and C". What goes on to the end of a sentence, such as "for every `x ∈ s`, …", comes last, and there each new "for" starts a new fact:
+"A, and for every …, for every …". Inside a sentence, with `inside`, that is "and for every" each time. -/
+def factList (ps : Array Out) (inside : Bool := false) : Doc := Id.run do
+  let ps := together ps
+  let isFor (o : Out) : Bool := startsWith o.doc ["for ", "if "]
+  let simple := ps.filter (·.prec ≥ 7)
+  if simple.size == ps.size then return listOf (ps.map (·.doc))
+  let mut out := joinWith ", " ", " (simple.map (·.doc))
+  let mut wasFor := false
+  for o in ps.filter (fun o => o.prec < 7 && !isFor o) ++ ps.filter (fun o => o.prec < 7 && isFor o) do
+    out := if out.isEmpty then o.doc else out ++ text (if isFor o && wasFor && !inside then ", " else ", and ") ++ o.doc
+    wasFor := isFor o
+  return out
 
 /-- Are these the same type, or both `Type` or both families of types? -/
 def sameKind (a b : Expr) : Bool :=
   let f (e : Expr) := e.replaceLevel fun _ => some .zero
   a == b || (a.getForallBody.isSort && f a == f b)
 
-/-- The variables and hypotheses `xs` as sentences.  -/
+/-- "Let A, let B, and let C." -/
+def letSentence (lets : Array Doc) : Doc :=
+  sentence (joinWith (text ", ") (text ", and ") (lets.map (text "let " ++ ·)))
+
+/-- The variables and hypotheses `xs`: a sentence with all variables, and one with all hypotheses. -/
 def intros (xs : Array Expr) : E (Array Doc) := do
   let mut roles := #[]
   for x in xs do roles := roles.push (← roleOf x)
@@ -131,12 +142,6 @@ def intros (xs : Array Expr) : E (Array Doc) := do
         about := about.insert j ((about.getD j #[]).push xs[i]); folded := folded.insert i
   let mut lets : Array Doc := #[]
   let mut facts : Array Out := #[]
-  let mut out : Array Doc := #[]
-  let flushLets (out lets : Array Doc) : Array Doc :=
-    if lets.size == 2 then out.push (sentence (text "let " ++ lets[0]! ++ text ", and let " ++ lets[1]!))
-    else out ++ lets.map fun l => sentence (text "let " ++ l)
-  let flushFacts (out : Array Doc) (facts : Array Out) : Array Doc :=
-    if facts.isEmpty then out else out.push (sentence (text "suppose that " ++ factList facts))
   let mut i := 0
   while i < xs.size do
     let x := xs[i]!
@@ -145,7 +150,6 @@ def intros (xs : Array Expr) : E (Array Doc) := do
     let t ← inferType x
     match roles[i]! with
     | .obj =>
-      if !facts.isEmpty then out := flushFacts out facts; facts := #[]
       -- the next variables of the same kind
       let next (j : Nat) : Nat := Id.run do
         let mut j := j
@@ -177,8 +181,7 @@ def intros (xs : Array Expr) : E (Array Doc) := do
           names := names.push (← name xs[j]!); more := more ++ d'.facts
           j := next (j + 1)
         lets := lets.push (andMath names ++ text " be " ++ d.text (names.size > 1) base)
-        if !more.isEmpty then
-          out := flushFacts (flushLets out lets) more; lets := #[]
+        facts := facts ++ more
         i := j
       else
         let mut names := #[← name x]
@@ -198,10 +201,50 @@ def intros (xs : Array Expr) : E (Array Doc) := do
         lets := lets.push <| if n.isSet then n.named names else andMath names ++ text " be " ++ (if names.size > 1 then n.plur else n.a)
         i := j
     | _ =>
-      if !lets.isEmpty then out := flushLets out lets; lets := #[]
-      if let some o ← condOrFact t then facts := facts.push (← labelled x o)
+      if let some o ← condOrFact t then facts := facts.push (← numbered t o)
       i := i + 1
-  return flushFacts (flushLets out lets) facts
+  return (if lets.isEmpty then #[] else #[letSentence lets]) ++ (if facts.isEmpty then #[] else #[sentence (text "suppose that " ++ factList facts)])
+
+/-- What is new in a proof: "let `m` be a maximal ideal of `R` such that …", and the facts that are not about a new variable. -/
+def openings (xs : Array Expr) : E (Array Doc × Array Out) := do
+  let mut lets : Array Doc := #[]
+  let mut free : Array Out := #[]
+  let mut i := 0
+  while i < xs.size do
+    let x := xs[i]!
+    if (← roleOf x) != .obj then
+      if let some o ← condOrFact (← inferType x) then free := free.push (← numbered (← inferType x) o)
+      i := i + 1
+      continue
+    let t ← inferType x
+    let j ← sameType xs t (i + 1)
+    let k ← notObj xs j
+    let names ← (xs.extract i j).mapM fun y => return cleanName (← y.fvarId!.getUserName)
+    let mut facts : Array Out := #[]
+    for y in xs.extract j k do
+      if let some o ← condOrFact (← inferType y) then facts := facts.push (← numbered (← inferType y) o)
+    let n ← noun t
+    let such (verb : String) (fs : Array Out) : Doc := if fs.isEmpty then #[] else
+      if fs.all (·.doc.isMath) then text " with " ++ factList fs else text s!"{verb} such that " ++ factList fs
+    -- `x ∈ s` in place of the name
+    let mut head := math (", ".intercalate names.toList)
+    let mut isSet := n.isSet
+    if let some o := facts[0]? then
+      if let #[(.math, s)] := o.doc then
+        if names.size == 1 && s.startsWith (names[0]! ++ " ∈ ") then
+          head := math s; isSet := true; facts := facts.extract 1 facts.size
+        else if n.isSet && names.size == 1 && relations.any (fun r => s.startsWith (names[0]! ++ " " ++ r)) then
+          head := math s; facts := facts.extract 1 facts.size
+        else if n.isSet then head := n.named names
+      else if n.isSet then head := n.named names
+    else if n.isSet then head := n.named names
+    if isSet then lets := lets.push (text "let " ++ head ++ such " be" facts)
+    else if names.size == 1 then
+      let (n, others) := n.absorb names[0]! facts
+      lets := lets.push (text "let " ++ head ++ text " be " ++ n.a ++ such "" others)
+    else lets := lets.push (text "let " ++ andMath names ++ text " be " ++ n.plur ++ such "" facts)
+    i := k
+  return (lets, free)
 
 /-- The statement of a theorem. -/
 def theoremText (type : Expr) : E (Array Doc) := do

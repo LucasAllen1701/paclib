@@ -9,10 +9,10 @@ lake build Lemmas paclib
 python3 scripts/graph/run.py --out /tmp/paclib-graph.html
 ```
 
-This takes a few seconds. To have the English too, which takes about four minutes more:
+This takes a few seconds. To have the English too, which takes about two minutes more (`--jobs 9`):
 
 ```sh
-python3 scripts/english/run.py --json /tmp/english.jsonl
+python3 scripts/english/run.py --jobs 9 --json /tmp/english.jsonl
 python3 scripts/graph/run.py --english /tmp/english.jsonl --out /tmp/paclib-graph.html
 ```
 

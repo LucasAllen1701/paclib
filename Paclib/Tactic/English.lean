@@ -59,11 +59,14 @@ def runProofs (phrases : Phrases) (path : System.FilePath) (module : Name) (opts
     let some ci := ctx.env.find? thm | return
     let mut row := [("name", toJson (privateToUserName thm)), ("module", toJson module), ("line", toJson (Census.lineOf fm a))]
     let r ← try
-        -- the first time only shows which hypotheses need a name
-        let (_, ps) ← ((proof val).run { pat := ctx, eng := { phrases } }).run {}
-        let eng := { phrases, used := ps.labels }
-        let (t, s) ← inEnv ctx.env (((statement ci).run eng).run {})
-        let (bs, ps) ← ((proof val).run { pat := ctx, eng }).run { eng := s }
+        let eng : Ctx := { phrases, inProof := true }
+        -- the first time shows which steps the tactics find themselves, and the second time which long facts need a number
+        let (_, ps) ← ((proof val).run { pat := ctx, eng }).run {}
+        let found := ps.found
+        let (_, ps) ← ((proof val).run { pat := ctx, eng, found }).run {}
+        let eng := { eng with used := ps.long }
+        let (t, s) ← inEnv ctx.env (((statement ci).run { eng with inProof := false }).run {})
+        let (bs, ps) ← ((proof val).run { pat := ctx, eng, found }).run { eng := s }
         -- what each lemma in the proof says
         let uses ← ps.uses.filterMapM fun n => do
           let some c := ctx.env.find? n | return none

@@ -108,22 +108,21 @@ def source(module, line):
 
 
 def strangers(r):
-    """The hypotheses that a proof calls by a name that the text never gave them."""
+    """The numbers of facts that a proof refers to and that no fact has."""
     texts = [" ".join(r["text"]["paras"])]
 
     def walk(bs):
         for b in bs:
-            texts.extend(b[k] for k in ("claim", "p") if k in b)
+            texts.extend(b[k] for k in ("claim", "p", "lead") if k in b)
+            texts.extend(l[2] for l in b.get("chain", []))
             walk(b.get("proof", []))
             for i in b.get("list", []):
                 walk(i)
     walk(r.get("proof", []))
-    name = r"\$([^\W\d]\w*['₀-₉]*)\$"
-    given = {m for t in texts for m in re.findall(r"\(" + name + r"\)", t)}
-    # a list of reasons: after "from" or "By", up to the end of the list
-    called = {m for t in texts for s in re.findall(r"(?:follows from|\bBy) (.*?)(?:, by |, we |, it is |, there |\. |\.$)", t) for m in re.findall(r"(?:^|, | and )" + name + r"(?=$|, | and )", s)}
-    said = " ".join(texts)
-    return sorted(m for m in called - given if not re.search(rf"[Ll]et [^.]*\${m}\$[^.]* be (a statement|statements)", said))
+    # "by (1) and theorem `a`", "follows from induction and (1)"
+    called = {n for t in texts for s in re.findall(r"\b(?:[Bb]y|from) (?:induction(?:, | and ))?((?:\(\d+\)(?:, | and )?)+)", t) for n in re.findall(r"\d+", s)}
+    every = [n for t in texts for n in re.findall(r"\((\d+)\)", re.sub(r"\b(?:[Bb]y|from) (?:induction(?:, | and ))?(?:\(\d+\)(?:, | and )?)+|\$[^$]*\$", "", t))]
+    return sorted(called - set(every)) + sorted({n for n in every if every.count(n) > 1})
 
 
 def summary(rows):
@@ -134,15 +133,14 @@ def summary(rows):
         for n, k in r.get("missing", []):
             miss[n] += k
         lean.update(r.get("inLean", []))
-    steps = lambda bs: sum(1 + steps(b["proof"]) if "step" in b else sum(map(steps, b.get("list", []))) for b in bs)
     ps = [r for r in rows if "proof" in r]
-    out = [f"{len(rows)} declarations, {len(ps)} of them with a proof in English, with {sum(steps(r['proof']) for r in ps)} steps"]
+    out = [f"{len(rows)} declarations, {len(ps)} of them with a proof in English"]
     out += [f"  no English for {r['name']}: {r['error']}" for r in rows if "error" in r]
     for what, c in (("definitions without a phrase", miss), ("tactics that stay in Lean", lean)):
         if c:
             out.append(f"  {what}: " + ", ".join(f"{n} ({k})" for n, k in c.most_common(12)) + (f" and {len(c) - 12} more" if len(c) > 12 else ""))
     if ns := [f"{r['name']} ({', '.join(s)})" for r in ps if (s := strangers(r))]:
-        out.append(f"  hypotheses that a proof uses by a name that the text does not give: {'; '.join(ns)}")
+        out.append(f"  numbers of facts that are missing or there twice: {'; '.join(ns)}")
     if n := sum(r.get("failed", 0) for r in rows):
         out.append(f"  places in proofs that the tool could not read: {n}")
     return "\n".join(out)

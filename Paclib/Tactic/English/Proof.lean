@@ -1,663 +1,76 @@
-import Paclib.Tactic.Patterns
-import Paclib.Tactic.English.Statement
+import Paclib.Tactic.English.Place
 
 /-!
 # `paclib english`: proofs
 
-Goes through the text of a proof, and asks Lean what each part of it proves. Every `have` becomes a numbered step with its own proof, and the
-rest is the proof of the goal.
+Goes through the text of a proof, and asks Lean what each part of it proves. The style is the project owner's (docs/english.md): a sentence has
+the reason first, "Since F, by theorem T, we have C", and the text does not mention tactics, steps or the names of hypotheses.
 
-* A term made of lemmas and facts is one sentence: `(h.trans h').le` with a step `h` and a lemma `h'` is "This follows from step 1 and `h'`".
-  Steps are called by their number, hypotheses are written out if they are short, and lemmas keep their names. What only puts facts
-  together, such as `Iff.mp` or `le_trans`, is left out (`glue`).
+* A term made of lemmas and facts is one sentence. The facts are said again, or by their number if they are long. Lemmas keep their names. What only
+  puts facts together, such as `Iff.mp` or `le_trans`, is left out (`glue`), and so is a rule such as "a larger base gives a larger power"
+  (`isRule`), where the facts that it got are said instead.
 * A part of a term that needs more than that is said on its own: what it proves, and then why.
 * A tactic is described by what it did: the new facts, the new goal, or that there is nothing left. So a tactic that this file does not
-  know still gives the right goals. How it did that is one word from `methods`, or the tactic in Lean.
+  know still gives the right goals.
+* A `have` that only one case uses is said in that case, and one that a case only applies is the proof of the case.
 -/
 
 namespace Paclib.English
 
 open Lean Meta Elab Paclib.Census
 
-/-- A piece of a proof in English. -/
-inductive Block
-  | para (d : Doc)
-  /-- a numbered step: what it says, and its proof -/
-  | step (n : String) (claim : Doc) (proof : Array Block)
-  /-- cases, or parts to prove -/
-  | list (items : Array (Array Block))
-deriving Inhabited
+/-! ### Proofs -/
 
-partial def Block.toJson : Block → Json
-  | .para d => Json.mkObj [("p", Lean.toJson d.render)]
-  | .step n c bs => Json.mkObj [("step", Json.str n), ("claim", Lean.toJson c.render), ("proof", Json.arr (bs.map Block.toJson))]
-  | .list is => Json.mkObj [("list", Json.arr (is.map fun bs => Json.arr (bs.map Block.toJson)))]
+/-- Say in the text that the variables of a step are the same as others. -/
+def identify (p : Place) (fixed : Array (LocalDecl × FVarId)) : P Unit := do
+  for (d, v) in fixed do
+    let n? ← at? p (do if (← roleOf (.fvar v)) == .obj then return some (← any (.fvar v)).doc else return none)
+    if let some (some #[(_, n)]) := n? then modify fun s => { s with names := s.names.insert d.fvarId n }
+    modify fun s => { s with known := s.known.insert d.fvarId v }
 
-structure PCtx where
-  pat : Patterns.Ctx
-  eng : Ctx
-
-structure PSt where
-  pat : Patterns.St := {}
-  eng : St := {}
-  /-- the number of each step that can be used here -/
-  steps : Array (String × String) := #[]
-  /-- the number of the step that this is in, and how many steps there are in it so far -/
-  outer : String := ""
-  count : Nat := 0
-  /-- the proofs for the `?_` that are still to come -/
-  holes : Array (List Syntax) := #[]
-  /-- the hypotheses that the reader knows, inside a part that becomes one sentence -/
-  scope : Option LocalContext := none
-  /-- inside a tactic that runs for many goals -/
-  many : Bool := false
-  /-- the hypotheses that were called by their names -/
-  labels : Std.HashSet String := {}
-  /-- the lemmas in the text -/
-  uses : Array Name := #[]
-  /-- the tactics that stay in Lean -/
-  inLean : Array String := #[]
-  /-- how often something had no English at all -/
-  failed : Nat := 0
-
-abbrev P := ReaderT PCtx (StateRefT PSt IO)
-
-/-- Run a function of `Patterns`. -/
-def pat {α : Type} (x : Patterns.M α) : P α := do
-  let (a, s) ← (x.run (← read).pat).run (← get).pat
-  modify fun t => { t with pat := s }
-  return a
-
-/-- Go back to the steps of now after `x`. -/
-def kept {α : Type} (x : P α) : P α := do
-  let s ← get
-  let a ← x
-  modify fun t => { t with steps := s.steps, scope := s.scope }
-  return a
-
-/-! ### What Lean knows -/
-
-/-- A place in a proof: what is known there. -/
-structure Place where
-  c : ContextInfo
-  lctx : LocalContext
-  /-- what is to be shown there -/
-  goal : Option Expr := none
-
-/-- A goal at a place. -/
-structure Goal extends Place where
-  id : MVarId
-  type : Expr
-
-
-/-- Write something in English at a place. -/
-def at? {α : Type} (p : Place) (x : E α) : P (Option α) := do
-  let eng := (← read).eng
-  let s := (← get).eng
-  try
-    let (a, s') ← p.c.runMetaM p.lctx do
-      withLCtx p.lctx (← localInstancesOf p.lctx) do
-        withLCtx (← apart p.lctx) (← getLocalInstances) do
-          (x.run eng).run s
-    modify fun t => { t with eng := s' }
-    return some a
-  catch _ =>
-    modify fun t => { t with failed := t.failed + 1 }
-    return none
-
-/-- With the values of its holes. -/
-def instantiateGoal (m : MetavarContext) (t : Expr) : Expr := (instantiateMVarsCore m t).1
-
-def goalAt (c : ContextInfo) (m : MetavarContext) (g : MVarId) : Option Goal := do
-  let d ← m.findDecl? g
-  return { c := { c with mctx := m }, lctx := d.lctx, id := g, type := d.type, goal := instantiateGoal m d.type }
-
-/-- The goals before and after a tactic. After it, only those that are new. -/
-def effect (it : Syntax) : P (Option (Goal × Array Goal)) := do
-  let some r := rangeOf it | return none
-  let some (c, ti) := (← read).pat.tacs.get? r | return none
-  let some g := ti.goalsBefore.head? | return none
-  let some g0 := goalAt c ti.mctxBefore g | return none
-  let old := ti.goalsBefore.tail
-  let new := (ti.goalsAfter.filter (!old.contains ·)).filterMap (goalAt c ti.mctxAfter ·)
-  return some (g0, new.toArray)
-
-def items (by_ : Syntax) : List Syntax := (mainSeq by_).toList
-
-/-- The place of a term, or of the first tactic of a block. -/
-def placeOf (e : Syntax) : P (Option Place) := do
-  let e := noParens e
-  if e.getKind == ``Lean.Parser.Term.byTactic then
-    for it in items e do
-      if let some (g, _) ← effect it then return some g.toPlace
-    return none
-  let some r := rangeOf e | return none
-  let some (c, ti) := (((← read).pat.terms.get? r).getD #[])[0]? | return none
-  return some { c, lctx := ti.lctx }
-
-/-- What the proof `e` proves, and where. -/
-def factOf (e : Syntax) : P (Option (Place × Expr)) := do
-  let e := noParens e
-  if e.getKind == ``Lean.Parser.Term.byTactic then
-    for it in items e do
-      if let some (g, _) ← effect it then return some (g.toPlace, g.type)
-    return none
-  if e.getKind == ``Lean.Parser.Term.syntheticHole then
-    for it in ((← get).holes[0]?).getD [] do
-      if let some (g, _) ← effect it then return some (g.toPlace, g.type)
-  let some r := rangeOf e | return none
-  for (c, ti) in ((← read).pat.terms.get? r).getD #[] do
-    let p : Place := { c, lctx := ti.lctx }
-    let t? ← try c.runMetaM ti.lctx (do
-        let x ← instantiateMVars ti.expr
-        if !(← Meta.isProof x) then return none
-        if let some t := ti.expectedType? then
-          let t ← instantiateMVars t
-          if !t.hasExprMVar then return some t
-        return some (← inferType x))
-      catch _ => pure none
-    if let some t := t? then return some (p, t)
-  return none
-
-def claimOf (e : Syntax) : P (Option Doc) := do
-  let some (p, t) ← factOf e | return none
-  return (← at? p (do prop (← Core.betaReduce (← instantiateMVars t)))).map (·.doc)
-
-/-! ### What a sentence is based on -/
-
-inductive RefKind | fact | lemma | method
-deriving BEq, Inhabited
-
-structure Ref where
-  kind : RefKind
-  doc : Doc
-deriving Inhabited
-
-def addRefs (a b : Array Ref) : Array Ref := b.foldl (fun a r => if a.any (·.doc.render == r.doc.render) then a else a.push r) a
-
-def method (s : String) : Ref := { kind := .method, doc := text s }
-
-/-- Lemmas that only put facts together. -/
-def glue (n : Name) : Bool :=
-  let s := toString n
-  ["And", "Or", "Iff", "Eq", "HEq", "Ne", "Exists", "Not", "False", "True", "Classical", "Decidable", "Subtype", "PUnit", "Trans"].contains (toString n.getRoot) ||
-  ["LE.le.", "LT.lt.", "GE.ge.", "GT.gt."].any (fun t => s.startsWith t) ||
-  ["rfl", "le_rfl", "le_refl", "lt_irrefl", "id", "trivial", "absurd", "congrArg", "congrFun", "congr", "congrArg₂", "congr_arg", "congr_fun", "funext", "funext_iff", "propext", "mt", "not_not",
-    "le_trans", "lt_trans", "lt_of_lt_of_le", "lt_of_le_of_lt", "le_of_lt", "le_of_eq", "ne_of_gt", "ne_of_lt", "le_antisymm", "eq_comm", "ne_comm",
-    "iff_of_true", "iff_of_false", "by_contra", "by_contradiction", "of_not_not", "false_or_by_contra", "of_eq_true", "forall_congr'", "exists_congr", "inferInstance",
-    "Function.comp_apply", "Fact.out", "And.imp", "Set.mem_setOf_eq", "imp_self", "eq_self_iff_true", "true_and", "and_true", "if_pos", "if_neg", "dif_pos", "dif_neg", "apply"].contains s
-
-def isStepName (n : String) : P (Option String) := return ((← get).steps.reverse.find? (·.1 == n)).map (·.2)
-
-/-- How a fact with a name is called: by the number of the step, as what it says, or by its label. -/
-partial def nameRef (p : Place) (x : FVarId) : P (Option Ref) := do
-  let some d := p.lctx.find? x | return none
-  -- a proof by recursion uses the theorem itself
-  if d.isAuxDecl then return some { kind := .fact, doc := text "this result for smaller cases" }
-  let n := d.userName
-  let t := d.type
-  let s := cleanName n
-  if let some sc := (← get).scope then
-    if !sc.contains x then
-      -- a fact that a tactic has changed is still the one that the reader knows, but a new one with the same name is not
-      let some old := sc.findFromUserName? n | return none
-      if p.lctx.contains old.fvarId then return none
-      return ← nameRef { p with lctx := sc } old.fvarId
-  if let some k ← isStepName s then return some { kind := .fact, doc := text s!"step {k}" }
-  let some o ← at? p (do condOrFact t) | return none
-  let some o := o | return none
-  if isLong o.doc && !n.hasMacroScopes && n != `a then
-    modify fun t => { t with labels := t.labels.insert s }
-    -- a short fact without a name can become long, when a variable is replaced by its value
-    if (← get).eng.given.contains s then return some { kind := .fact, doc := math s }
-  return some { kind := .fact, doc := if o.doc.isMath then o.doc else text "the fact that " ++ o.doc }
-
-/-- What the name at the place `r` refers to: a hypothesis, or a lemma. Nothing for an object. -/
-def refAt (r : Nat × Nat) : P (Option (Array Ref)) := do
-  for (c, ti) in ((← read).pat.terms.get? r).getD #[] do
-    let h ← try c.runMetaM ti.lctx (do
-        let e := (← instantiateMVars ti.expr).consumeMData
-        let f := match e.getAppFn with
-          | .lam .. => e.eta.getAppFn
-          | f => f
-        match f with
-        | .const n _ => return some (none, n)
-        | .fvar x => return some (some (x, ← Meta.isProof f), .anonymous)
-        | _ => return none)
-      catch _ => pure none
-    match h with
-    | some (some (x, isProof), _) => 
-      if !isProof then return some #[]
-      return some (← nameRef { c, lctx := ti.lctx } x).toArray
-    | some (none, n) =>
-      let n ← Patterns.unalias (← read).pat.env n
-      if glue n || (← read).pat.env.isProjectionFn n || isStructureCtor (← read).pat.env n then return some #[]
-      if !(← pat (Patterns.provesSomething n)) then return some #[]
-      modify fun s => if s.uses.contains n then s else { s with uses := s.uses.push n }
-      return some #[{ kind := .lemma, doc := lean (shortName n) }]
-    | none => continue
-  return none
-where
-  isStructureCtor (env : Environment) (n : Name) : Bool := (env.find? n) matches some (.ctorInfo _)
-
-/-- One word for how a tactic works. -/
-def methods : List (String × String) := [
-  ("simp", "simplification"), ("simpa", "simplification"), ("simp_all", "simplification"), ("dsimp", "simplification"), ("simp?", "simplification"), ("simp_rw", "rewriting"), ("norm_num1", "a calculation"),
-  ("rw", "rewriting"), ("rwa", "rewriting"), ("erw", "rewriting"), ("nth_rw", "rewriting"), ("nth_rewrite", "rewriting"), ("rewrite", "rewriting"), ("grw", "replacing parts by larger or smaller ones"), ("subst", "substitution"), ("subst_vars", "substitution"),
-  ("omega", "linear arithmetic"), ("lia", "linear arithmetic"), ("linarith", "linear arithmetic"), ("nlinarith", "arithmetic with products"), ("polyrith", "algebra"), ("bound", "arithmetic"),
-  ("linear_combination", "algebra"), ("ring", "algebra"), ("ring_nf", "algebra"), ("ring1", "algebra"), ("abel", "algebra"), ("abel_nf", "algebra"), ("group", "algebra"), ("noncomm_ring", "algebra"), ("module", "algebra"), ("match_scalars", "algebra"),
-  ("norm_num", "a calculation"), ("decide", "checking each case"), ("interval_cases", "checking each value"), ("fin_cases", "checking each value"), ("native_decide", "checking each case"),
-  ("positivity", "the signs of the parts"), ("gcongr", "comparing the two sides part by part"), ("congr", "comparing the two sides part by part"), ("congr!", "comparing the two sides part by part"), ("field_simp", "clearing denominators"),
-  ("grind", "an automatic search"), ("aesop", "an automatic search"), ("tauto", "logic"), ("itauto", "logic"), ("push_neg", "logic"), ("push", "logic"), ("contradiction", "a contradiction between these facts"), ("nofun", "logic"), ("nomatch", "logic"),
-  ("fun_prop", "the rules for functions of this kind"), ("continuity", "the rules for continuous functions"), ("measurability", "the rules for measurable sets"), ("finiteness", "the rules for finite numbers"),
-  ("push_cast", "changing between kinds of numbers"), ("norm_cast", "changing between kinds of numbers"), ("exact_mod_cast", "changing between kinds of numbers"), ("mod_cast", "changing between kinds of numbers"), ("zify", "changing between kinds of numbers"), ("qify", "changing between kinds of numbers"), ("rify", "changing between kinds of numbers"), ("lift", "changing between kinds of numbers"), ("apply_mod_cast", "changing between kinds of numbers"),
-  ("unfold", "the definition"), ("delta", "the definition"), ("change", "the definitions"), ("show", "the definitions"), ("eta_reduce", "the definitions"), ("beta_reduce", "the definitions"),
-  ("ext", "comparing elements"), ("ext1", "comparing elements"), ("funext", "comparing values"), ("infer_instance", "the general rules for these objects"), ("split", "looking at each case"), ("split_ifs", "looking at each case"), ("reduce_mod_char", "a calculation"), ("conv", "rewriting"), ("conv_lhs", "rewriting"), ("conv_rhs", "rewriting"), ("compute_degree", "a calculation"), ("compute_degree!", "a calculation"), ("monicity", "a calculation")]
-
-/-- Tactics that say nothing to a reader. -/
-def silent : List String := ["classical", "skip", "clear", "rename_i", "rename", "open", "set_option", "revert", "generalizing", "assumption_mod_cast", "clear_value", "letI", "haveI", "swap", "rotate_left", "rotate_right", "pick_goal", "stop", "done", "borelize"]
-
-def isLit (s : Syntax) (t : String) : Bool := s.isAtom && s.getAtomVal.trimAscii.toString == t
-
-/-- The entries of the lists `[a, ← b, -c]` of a tactic. -/
-partial def entries (it : Syntax) : Array Syntax := Id.run do
-  let k := it.getKind
-  if k == ``Lean.Parser.Tactic.location then return #[]
-  if k == ``Lean.Parser.Tactic.simpErase || k == ``Lean.Parser.Tactic.simpStar then return #[]
-  if k == ``Lean.Parser.Tactic.tacticSeq then return #[]
-  if k == ``Lean.Parser.Tactic.simpLemma || k == ``Lean.Parser.Tactic.rwRule then return #[it.getArgs.back!]
-  let args := it.getArgs
-  if args.size ≥ 3 && isLit args[0]! "[" && firstAtom args.back! == "]" then
-    let es := args[1]!.getSepArgs
-    return es.flatMap fun e =>
-      let es := entries e
-      if es.isEmpty && ![``Lean.Parser.Tactic.simpErase, ``Lean.Parser.Tactic.simpStar].contains e.getKind then #[e] else es
-  return args.flatMap entries
-
-/-- The term after `using`. -/
-partial def usingTerm? (it : Syntax) : Option Syntax := Id.run do
-  let args := it.getArgs
-  for h : i in [0:args.size] do
-    if isLit args[i] "using" then return args[i + 1]?
-    if args[i].getKind == ``Lean.Parser.Tactic.tacticSeq then continue
-    if let some t := usingTerm? args[i] then return some t
-  return none
-
-def isSplit (w : String) : Bool := ["constructor", "by_cases", "cases", "rcases", "obtain", "intro", "intros", "rintro", "ext", "funext", "split_ifs", "split", "induction", "cases'", "ext1", "fin_cases", "interval_cases"].contains w
-
-def closers : List String := ["exact", "refine", "apply", "rfl", "assumption", "trivial", "exact_mod_cast", "apply_mod_cast", "refine'"]
-
-/-- The tactics that look for facts themselves. -/
-def finders : List String := ["omega", "lia", "linarith", "nlinarith", "positivity", "grind", "tauto", "aesop", "itauto", "assumption", "bound", "order"]
-
-/-- The facts that such a tactic took: those in the proof that it made. -/
-def taken (it : Syntax) : P (Array Ref) := do
-  if (← get).many || !finders.contains (firstAtom it) then return #[]
-  let some r := rangeOf it | return #[]
-  let some (c, ti) := (← read).pat.tacs.get? r | return #[]
-  let some g := ti.goalsBefore.head? | return #[]
-  let some g0 := goalAt c ti.mctxBefore g | return #[]
-  let after : ContextInfo := { c with mctx := ti.mctxAfter }
-  let fs ← try after.runMetaM g0.lctx (do
-      let used := (collectFVars {} (← instantiateMVars (.mvar g))).fvarSet
-      g0.lctx.foldlM (init := #[]) fun fs d => do
-        if !d.isImplementationDetail && used.contains d.fvarId && (← isProp d.type) && (← isClass? d.type).isNone then return fs.push d.fvarId
-        return fs)
-    catch _ => pure #[]
-  return (← fs.filterMapM (nameRef g0.toPlace)).foldl (fun a r => addRefs a #[r]) #[]
-
-/-- `x` is about a tactic that runs for many goals, and what it took is only known for one. -/
-def forMany {α : Type} (x : P α) : P α := do
-  let old := (← get).many
-  modify fun s => { s with many := true }
-  let a ← x
-  modify fun s => { s with many := old }
-  return a
-
-mutual
-
-/-- What the proof `e` is made of: facts, lemmas and methods, and the parts that need a proof of their own. -/
-partial def gather (e : Syntax) : P (Array Ref × Array Syntax) := do
-  let e := noParens e
-  let k := e.getKind
-  let all (es : Array Syntax) : P (Array Ref × Array Syntax) := do
-    let mut rs := #[]
-    for a in es do
-      if !(← pat (Patterns.isFact a)) then continue
-      let (r, h) ← gather a
-      if !h.isEmpty then return (#[], #[e])
-      rs := addRefs rs r
-    return (rs, #[])
-  if k == ``Lean.Parser.Term.byTactic then
-    let its := (items e).filter fun it => firstAtom it != "classical"
-    if its.length ≤ 3 then if let some rs ← flat its then return (rs, #[])
-    return (#[], #[e])
-  if k == ``Lean.Parser.Term.syntheticHole then return (#[], #[e])
-  if k == ``Lean.Parser.Term.hole || k == `«term‹_›» then return (#[], #[])
-  if k == ``Lean.Parser.Term.fun then
-    if e[1].getKind == ``Lean.Parser.Term.basicFun then return ← all #[e[1][3]]
-    return ← all ((findNodes (·.getKind == ``Lean.Parser.Term.matchAlt) e[1]).map (·[3]))
-  if k == ``Lean.Parser.Term.anonymousCtor then return ← all e[1].getSepArgs
-  if k == ``Lean.Parser.Term.structInst then
-    return ← all ((findNodes (·.getKind == ``Lean.Parser.Term.structInstFieldDef) e).map (·.getArgs.back!))
-  if k == ``Lean.Parser.Term.subst then
-    return ← all (e.getArgs.flatMap fun a => if a.getKind == nullKind then a.getArgs.filter (!·.isAtom) else if a.isAtom then #[] else #[a])
-  if k == ``Lean.Parser.Term.show then
-    let inner := e.getArgs.back!
-    if firstAtom inner == "by" then
-      let some b := (findNodes (fun s => s.getKind == ``Lean.Parser.Term.byTactic' || s.getKind == ``Lean.Parser.Term.byTactic) inner)[0]? | return (#[], #[e])
-      if let some rs ← flat (items b) then return (rs, #[])
-      return (#[], #[e])
-    return ← gather inner[1]
-  if k == ``Lean.calc then
-    return ← all ((calcParts e).map (·.2))
-  if k == ``termDepIfThenElse || k == ``termIfThenElse || k == ``Lean.Parser.Term.match || k == ``Lean.Parser.Term.have || k == ``Lean.Parser.Term.let ||
-      k == ``Lean.Parser.Term.suffices then
-    return (#[], #[e])
-  if k == ``Lean.Parser.Term.app then
-    let (r, h) ← gather e[0]
-    let mut rs := r
-    let mut hs := h
-    for a in e[1].getArgs do
-      let (r, h) ← argOf a
-      rs := addRefs rs r; hs := hs ++ h
-    return (rs, hs)
-  if k == `«term_<|_» || k == `«term_$__» then
-    let (r, h) ← gather e[0]
-    let (r', h') ← argOf e[2]
-    return (addRefs r r', h ++ h')
-  if k == `«term_|>_» then
-    let (r, h) ← argOf e[0]
-    let (r', h') ← gather e[2]
-    return (addRefs r' r, h ++ h')
-  if k == ``Lean.Parser.Term.proj || k == ``Lean.Parser.Term.pipeProj then
-    -- Lean does not record what `h.1` is in `h.1.2`, so there its first part decides
-    let known := !(((← read).pat.terms.get? ((rangeOf (noParens e[0])).getD (0, 0))).isNone)
-    let (r, h) ← if !known || (← pat (Patterns.isFact e[0])) then gather e[0] else pure (#[], #[])
-    let mut rs := #[]
-    for q in ← pat (Patterns.pieces e[2]) do rs := addRefs rs ((← refAt q).getD #[])
-    let mut out := (addRefs rs r, h)
-    if k == ``Lean.Parser.Term.pipeProj then
-      for a in e[3].getArgs do
-        let (r, h) ← argOf a
-        out := (addRefs out.1 r, out.2 ++ h)
-    return out
-  if k == ``Lean.Parser.Term.explicit then return ← gather e[1]
-  if k == ``Lean.Parser.Term.explicitUniv then return ← gather e[0]
-  if k == ``Lean.Parser.Term.dotIdent then
-    let some r := rangeOf e | return (#[], #[])
-    return ((← refAt r).getD #[], #[])
-  if e.isIdent then
-    let ps ← pat (Patterns.pieces e)
-    for i in [0:ps.size] do
-      let some rs ← refAt (ps[0]!.1, ps[i]!.2) | continue
-      if i + 1 == ps.size then return (rs, #[])
-      let mut out := rs
-      let mut lemmas := #[]
-      for j in [i + 1:ps.size] do lemmas := addRefs lemmas ((← refAt ps[j]!).getD #[])
-      return (addRefs lemmas out, #[])
-    return (#[], #[])
-  -- any other term: the proofs in it
-  let mut rs := #[]
-  let mut hs := #[]
-  for a in e.getArgs do
-    if a.isAtom || (rangeOf a).isNone then continue
-    if ← pat (Patterns.isFact a) then
-      let (r, h) ← gather a
-      rs := addRefs rs r; hs := hs ++ h
-  return (rs, hs)
-
-partial def argOf (a : Syntax) : P (Array Ref × Array Syntax) := do
-  let a := if a.getKind == ``Lean.Parser.Term.namedArgument then a[3] else a
-  if (noParens a).getKind == ``Lean.Parser.Term.syntheticHole then return (#[], #[noParens a])
-  if ← pat (Patterns.isFact a) then gather a else return (#[], #[])
-
-/-- The parts `a = b` and their proofs of a `calc`. -/
-partial def calcParts (e : Syntax) : Array (Syntax × Syntax) :=
-  let sq := (findNodes (fun s => s.getKind == ``Lean.calcSteps) e)[0]?.getD .missing
-  (#[sq[0]] ++ sq[1].getArgs).filterMap fun s =>
-    if s.getKind == ``Lean.calcFirstStep then (if s[1].getNumArgs ≥ 2 then some (s[0], s[1][1]) else none) else some (s[0], s[2])
-
-/-- What a tactic uses, apart from the goal: its lists, the term after `using`, and the facts that it found. -/
-partial def usesOf (it : Syntax) : P (Array Ref × Array Syntax) := do
-  let mut rs := #[]
-  let mut hs := #[]
-  for e in entries it do
-    if ← pat (Patterns.isFact e) then
-      let (r, h) ← gather e
-      rs := addRefs rs r
-      hs := hs ++ h
-    else if let some n ← pat (Patterns.spine' e) then
-      if glue n then continue
-      let env := (← read).pat.env
-      if (env.find? n).isNone || n.isInternal then continue
-      -- a definition, which is unfolded
-      let isLemma := env.find? n matches some (.thmInfo _)
-      if isLemma then modify fun s => if s.uses.contains n then s else { s with uses := s.uses.push n }
-      rs := addRefs rs #[{ kind := .lemma, doc := if isLemma then lean (shortName n) else text "the definition of " ++ lean (shortName n) }]
-  return (addRefs rs (← taken it), hs)
-
-/-- A short block of tactics as one reason. Nothing if it is more than that. -/
-partial def flat (its : List Syntax) : P (Option (Array Ref)) := do
-  let mut rs := #[]
-  for it in its do
-    let some r ← flatTac it | return none
-    rs := addRefs rs r
-  return some rs
-
-partial def flatTac (it : Syntax) : P (Option (Array Ref)) := do
-  let k := it.getKind
+partial def conj (e : Expr) : Array Expr :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``And 2 then conj (e.getArg! 0) ++ conj (e.getArg! 1) else #[e]
+/-- What `obtain` and the like take apart. -/
+def sourceOf (it : Syntax) : Option Syntax := do
   let w := firstAtom it
-  if k == ``Lean.Parser.Tactic.paren then return ← flat (Patterns.itemsOf it[1]).toList
-  if k == ``Lean.Parser.Tactic.«tactic_<;>_» then
-    let some a ← flatTac it[0] | return none
-    let some b ← forMany (flatTac it[2]) | return none
-    return some (addRefs a b)
-  if Patterns.isBullet it then return none
-  if w == "all_goals" || w == "any_goals" || w == "try" || w == "repeat" then
-    let some sq := (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) it)[0]? | return none
-    return ← forMany (flat (Patterns.itemsOf sq).toList)
-  if closers.contains w && it.getNumArgs ≥ 2 && w != "rfl" then
-    let e := it[1]
-    let (r, h) ← gather e
-    if !h.isEmpty then return none
-    -- `apply` and `refine` may leave goals
-    if let some (_, new) ← effect it then if !new.isEmpty then return none
-    return some (if w == "exact_mod_cast" || w == "apply_mod_cast" then r.push (method "changing between kinds of numbers") else r)
-  if w == "assumption" then return some (← taken it)
-  if ["rfl", "trivial", "exact?", "eq_refl"].contains w || silent.contains w then return some #[]
-  if isSplit w then
-    if w == "intro" || w == "intros" then return some #[]
-    if w == "ext" || w == "funext" || w == "ext1" then return some #[method (if w == "funext" then "comparing values" else "comparing elements")]
-    if ["by_cases", "split_ifs", "split", "constructor", "fin_cases", "interval_cases"].contains w then return some (if w == "constructor" then #[] else #[method "looking at each case"])
-    return none
-  let some (_, m) := methods.find? (·.1 == w) | return none
-  let (r, h) ← usesOf it
-  if !h.isEmpty then return none
-  let mut rs := r
-  if let some u := usingTerm? it then
-    let (r, h) ← gather u
-    if !h.isEmpty then return none
-    rs := addRefs r rs
-  if w == "linear_combination" then rs := addRefs rs (← gather it.getArgs.back!).1
-  return some (addRefs rs #[method m])
+  let e ← if w == "obtain" then afterAssign? it else if w == "choose" then usingTerm? it else some it[1]
+  let e := ((findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.elimTarget || s.getKind == ``Lean.Parser.Tactic.rcasesPatLo) e)[0]?.map fun t => t.getArgs.back!).getD e
+  return if e.getKind == nullKind then e[0] else e
 
-end
+/-- Does the proof only take the step apart, to get what exists by it? -/
+def isSource (it : Syntax) (x : String) (rest : List Syntax) : P Bool := do
+  let mut n := 0
+  for r in rest do n := n + (← usedIn x r).size
+  if n != 1 then return false
+  let some u := rest.find? fun r => !(namedIn x r).isEmpty | return false
+  if !["obtain", "rcases", "choose"].contains (firstAtom u) then return false
+  let some e := sourceOf u | return false
+  let some { binders := ds, .. } ← stepOf? it | return false
+  let some (_, #[_]) ← effect u | return false
+  return ds.isEmpty && e.isIdent && cleanName e.getId.eraseMacroScopes == x
 
-/-! ### Sentences -/
+/-- What comes later, with the steps that are said where the proof applies them. -/
+def withInline (rest : List Syntax) : P (List Syntax) := do
+  let inline := (← get).inline
+  let step? (it : Syntax) : Option Syntax := do
+    if firstAtom it != "exact" then none
+    let e := noParens it[1]
+    let hd := if e.getKind == ``Lean.Parser.Term.app then e[0] else e
+    if !hd.isIdent then none
+    return (← inline.reverse.find? (·.1 == cleanName hd.getId.eraseMacroScopes)).2
+  return rest.flatMap fun it => match step? it with | some u => [u, it] | none => [it]
 
-/-- Lemmas and facts, and the methods. "The fact that `p` or `q`" comes last, because what follows would read as a part of it. -/
-def sortRefs (rs : Array Ref) : Array Doc × Array Doc :=
-  let isWords (r : Ref) : Bool := match (r.doc[0]? : Option (Kind × String)) with
-    | some (.text, s) => s.startsWith "the fact that "
-    | _ => false
-  let facts := rs.filter (·.kind != .method)
-  ((facts.filter (!isWords ·) ++ facts.filter isWords).map (·.doc), (rs.filter (·.kind == .method)).map (·.doc))
-
-/-- "from `a`, step 1 and `x ∈ s`, by simplification" -/
-def reason (rs : Array Ref) : Doc :=
-  let (from_, by_) := sortRefs rs
-  if from_.isEmpty && by_.isEmpty then text "from the definitions"
-  else (if from_.isEmpty then #[] else text "from " ++ listOf from_) ++
-    (if by_.isEmpty then #[] else text (if from_.isEmpty then "by " else ", by ") ++ listOf by_)
-
-def follows (rs : Array Ref) : Doc := text "This follows " ++ reason rs ++ text "."
-
-/-- "By `a`, step 1 and simplification, " -/
-def byRefs (rs : Array Ref) : Doc :=
-  if rs.isEmpty then #[] else
-  let (a, b) := sortRefs rs
-  text "By " ++ listOf (a ++ b) ++ text ", "
-
-def sentences (ds : Array Doc) : Doc := joinWith (text " ") (text " ") (ds.filter (!·.isEmpty))
-
-/-- Put a sentence in front, in the same paragraph if there is one. -/
-def before (d : Doc) (bs : Array Block) : Array Block :=
-  if d.isEmpty then bs else
-  match bs[0]? with
-  | some (Block.para e) => #[Block.para (d ++ text " " ++ e)] ++ bs.extract 1 bs.size
-  | _ => #[Block.para d] ++ bs
-
-/-- The variables and facts that are new in `b`, where `goal` is to be shown. -/
-def newDecls (a b : LocalContext) (goal : Option Expr := none) : Array LocalDecl := Id.run do
-  let mut out := #[]
-  for d in b do
-    if d.isImplementationDetail || a.contains d.fvarId then continue
-    out := out.push d
-  -- names that a proof cannot use, unless there is nothing else
-  let named := out.filter fun d => !d.userName.hasMacroScopes
-  if named.isEmpty then return out
-  -- and the variables that the others or the goal are about
-  let mut keep : Std.HashSet FVarId := {}
-  if let some g := goal then for f in (collectFVars {} g).fvarIds do keep := keep.insert f
-  for d in out.reverse do
-    if !d.userName.hasMacroScopes || keep.contains d.fvarId then
-      keep := keep.insert d.fvarId
-      for f in (collectFVars {} d.type).fvarIds do keep := keep.insert f
-  return out.filter (keep.contains ·.fvarId)
-
-/-- The names in a text, and the parts of names with dots. -/
-def namesIn (s : String) : Std.HashSet String :=
-  (s.splitToList fun c => !(isIdentChar c)).foldl (init := {}) fun t w => if w == "" then t else t.insert w
-
-/-- The names that a tactic gives to what is new. -/
-def givenNames (it : Syntax) : P (Std.HashSet String) := do
-  let t := Patterns.squeeze (← pat (Patterns.textOf it))
-  let w := firstAtom it
-  if w == "obtain" || w == "have" || w == "replace" then return namesIn ((t.splitOn ":=").headD "")
-  if w == "choose" then return namesIn ((t.splitOn " using ").headD "")
-  if ["rintro", "intro", "intros", "by_cases", "by_contra", "by_contra!", "ext", "funext"].contains w then return namesIn t
-  return namesIn ((t.splitOn " with ").drop 1 |>.getLastD "")
-
-/-- The new facts and variables at `b`. A substitution makes everything again. That is only said for the tactics that really change a fact, with
-`changed`, and for the names in `newNames`. -/
-def fresh (a b : Place) (changed : Bool := false) (newNames : Std.HashSet String := {}) : P (Array LocalDecl) := do
-  let ds := newDecls a.lctx b.lctx b.goal
-  let mut out := #[]
-  for d in ds do
-    if let some d' := a.lctx.findFromUserName? d.userName then
-      if !changed && !b.lctx.contains d'.fvarId && !newNames.contains (cleanName d.userName) then continue
-      let new ← at? b (do return (← any (← instantiateMVars d.type)).doc.render)
-      let old ← at? a (do return (← any (← instantiateMVars d'.type)).doc.render)
-      if new == old then continue
-    out := out.push d
-  return out
-
-def goalDoc (g : Goal) : P Doc := do
-  let o ← at? g.toPlace (do prop (← Core.betaReduce (← instantiateMVars g.type)))
-  return (o.map (·.doc)).getD (lean "the goal")
-
-def sameGoal (a b : Goal) : P Bool := do
-  if a.type == b.type then return true
-  return (← goalDoc a).render == (← goalDoc b).render
-
-/-- What the variables of `g0` that are gone in `g` were replaced by: "`l = l₁ ++ l₂`". Lean keeps no record of that, so it is found by comparing
-the goals and the facts with the same names. -/
-def values (g0 g : Goal) : P (Array Doc) := do
-  let gone := g0.lctx.foldl (init := #[]) fun ds d => if d.isImplementationDetail || g.lctx.contains d.fvarId then ds else ds.push d
-  let names ← gone.filterMapM fun d => do
-    let n? ← at? g0.toPlace (do if (← roleOf d.toExpr) == .obj then return some (← any d.toExpr).doc else return none)
-    return n?.join.map (d.fvarId, ·)
-  if names.isEmpty then return #[]
-  let r ← at? g.toPlace do
-    let mut olds : Array Expr := #[]
-    let mut holes : Array Expr := #[]
-    for d in gone do
-      let m ← mkFreshExprMVar ((← instantiateMVars d.type).replaceFVars olds holes)
-      olds := olds.push d.toExpr
-      holes := holes.push m
-    let same (a b : Expr) : MetaM Unit := do
-      discard <| withReducible (isDefEq ((← instantiateMVars a).replaceFVars olds holes) (← instantiateMVars b))
-    same g0.type g.type
-    for d in gone do
-      if let some d' := g.lctx.findFromUserName? d.userName then
-        if ← isProof d'.toExpr then same d.type d'.type
-    let mut out := #[]
-    for (x, name) in names do
-      let some i := olds.idxOf? (.fvar x) | continue
-      let v ← instantiateMVars holes[i]!
-      if v.hasExprMVar then continue
-      let o ← any v
-      -- the same variable, made again
-      if v.isFVar && o.doc.render == name.render then continue
-      -- a new variable can have the name of the old one
-      let taken := g.lctx.any fun d => math (cleanName d.userName) == name
-      out := out.push ((if taken then text "the old " else #[]) ++ name ++ (if o.doc.isMath && !taken then math " = " else text " is ") ++ o.doc)
-    return out
-  return r.getD #[]
-
-def here (vs : Array Doc) : Doc := if vs.isEmpty then #[] else sentence (text "here " ++ listOf vs)
-
-/-- "Let `x ∈ s`. Suppose that …" -/
-def suppose (p : Place) (ds : Array LocalDecl) : P Doc := do
-  let lets := ds.filter (·.isLet)
-  let ds := ds.filter (!·.isLet)
-  let a ← at? p (do intros (ds.map (·.toExpr)))
-  let mut out := (a.getD #[])
-  for d in lets do
-    if let some v ← at? p (do any d.value) then
-      out := out.push (sentence (text "write " ++ math (cleanName d.userName) ++ text " for " ++ v.doc))
-  return sentences out
-
-/-- "`x ∈ s` such that …", or only the facts. -/
-def found (p : Place) (ds : Array LocalDecl) : P (Option (Bool × Doc)) := do
-  at? p do
-    let xs := ds.map (·.toExpr)
-    let objs ← xs.filterM fun x => return (← roleOf x) == .obj
-    if objs.isEmpty then
-      let fs ← xs.filterMapM fun x => do (← condOrFact (← inferType x)).mapM (labelled x)
-      return (false, factList fs)
-    return (true, ← quantified "" "" xs)
-
-def enough (d : Doc) (lead : Doc := #[]) : Doc := capital (lead ++ text "it is enough to show that " ++ d) ++ text "."
-
-/-- The number of a new step. -/
-def newStep : P String := do
-  modify fun s => { s with count := s.count + 1 }
-  let s ← get
-  return s.outer ++ toString s.count
-
-/-- What is done inside step `n`. -/
-def inStep {α : Type} (n : String) (x : P α) : P α := do
-  let s ← get
-  set { s with outer := n ++ ".", count := 0 }
-  let a ← kept x
-  modify fun t => { t with outer := s.outer, count := s.count }
-  return a
-
-/-- The names that the reader knows at a place. -/
-def withScope {α : Type} (p : Option Place) (x : P α) : P α := do
-  let old := (← get).scope
-  if let some p := p then
-    modify fun s => { s with scope := some p.lctx }
-  let a ← x
-  modify fun s => { s with scope := old }
-  return a
-
-def isPattern (it : Syntax) : Bool := !(findNodes (fun s => [`Lean.Parser.Term.havePatDecl, `Lean.Parser.Term.letPatDecl].contains s.getKind) it).isEmpty
-
-/-- Nodes of a kind, without looking inside them for more. -/
-partial def topNodes (p : Syntax → Bool) (stx : Syntax) : Array Syntax := if p stx then #[stx] else stx.getArgs.flatMap (topNodes p)
+/-- Is the step one direction `x` of `exact ⟨x, y⟩`? -/
+def isDirection (it : Syntax) (x : String) (rest : List Syntax) : P Bool := do
+  let some e := rest.getLast? | return false
+  if firstAtom e != "exact" then return false
+  let some (a, b) ← directions e[1] | return false
+  if !(a.isIdent && cleanName a.getId == x) && !(b.isIdent && cleanName b.getId == x) then return false
+  let mut n := 0
+  for r in rest do n := n + (← usedIn x r).size
+  let some { binders := ds, .. } ← stepOf? it | return false
+  return n == 1 && !ds.isEmpty
 
 mutual
 
@@ -667,10 +80,17 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
   let k := e.getKind
   if k == ``Lean.Parser.Term.byTactic then return ← tactics (items e)
   let p ← placeOf e
-  let (rs, hs) ← withScope p (gather e)
+  if k == ``Lean.calc then return ← chain e
   let isPair := k == ``Lean.Parser.Term.anonymousCtor
   let objs ← if isPair then e[1].getSepArgs.filterM fun a => return !(← pat (Patterns.isFact a)) else pure #[]
-  if hs.isEmpty && objs.isEmpty then return #[.para (follows rs)]
+  -- "Take `x`" comes first, so the last fact is not the last one any more
+  if !objs.isEmpty then moveOn
+  let (rs, hs) ← reasons p (gather e)
+  if let some (a, b) ← directions e then
+    let isFun (e : Syntax) : Bool := (noParens e).getKind == ``Lean.Parser.Term.fun
+    let isStep (e : Syntax) : P Bool := return (← get).moved.any (·.1 == startOf (underFuns e)) || (e.isIdent && (← get).inline.any (·.1 == cleanName e.getId))
+    if !hs.isEmpty || (← isStep a) || (← isStep b) || ((isFun a || isFun b) && rs.any (·.kind == .lemma)) then return ← bothWays p a b
+  if hs.isEmpty && objs.isEmpty then return #[← why rs]
   if hs == #[e] || !objs.isEmpty then
     if k == ``Lean.Parser.Term.syntheticHole then
       let some its := (← get).holes[0]? | return #[]
@@ -679,7 +99,10 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
     if k == ``Lean.Parser.Term.fun then
       if e[1].getKind == ``Lean.Parser.Term.basicFun then
         let body := e[1][3]
-        return before (← opening p (← placeOf body)) (← proofTerm body)
+        let o ← opening p (← placeOf body)
+        let c ← claimOf body
+        moveOn
+        return caseOf o c (← proofTerm body) (again := false)
       return ← alternatives p (findNodes (·.getKind == ``Lean.Parser.Term.matchAlt) e[1])
     if isPair then
       let facts ← e[1].getSepArgs.filterM fun a => pat (Patterns.isFact a)
@@ -688,13 +111,15 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
         let ds ← objs.filterMapM fun a => do
           if (noParens a).getKind == ``Lean.Parser.Term.hole then return none
           objDoc a
-        if !ds.isEmpty then lead := text "We use " ++ listOf ds ++ text "."
+        if !ds.isEmpty then lead := text "Take " ++ listOf ds ++ text "."
       if hs.isEmpty then
-        return #[.para (sentences #[lead, if rs.isEmpty then text "This has the required properties by definition." else text "This has the required properties, which follows " ++ reason rs ++ text "."])]
+        let that := text (if lead.isEmpty then "the required properties hold" else "this has the required properties")
+        moveOn
+        return #[.para (sentences #[lead, sentence (causes rs ++ that)])]
+      moveOn
       return before lead (← parts facts)
     if k == ``Lean.Parser.Term.structInst then
       return ← parts ((findNodes (·.getKind == ``Lean.Parser.Term.structInstFieldDef) e).map (·.getArgs.back!))
-    if k == ``Lean.calc then return ← chain e
     if k == ``Lean.Parser.Term.have || k == ``Lean.Parser.Term.let || k == ``Lean.Parser.Term.suffices then
       let body := e.getArgs.back!
       let some a := p | return ← proofTerm body
@@ -703,8 +128,8 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
       return first ++ (← proofTerm body)
     if k == ``termDepIfThenElse || k == ``termIfThenElse then
       let args := e.getArgs
-      let case (a : Syntax) : P (Array Block) := do return before (← opening p (← placeOf a)) (← proofTerm a)
-      return #[.para (text "There are two cases."), .list #[← case args[args.size - 3]!, ← case args[args.size - 1]!]]
+      let case (a : Syntax) : P (Array Block) := part do return caseOf (← opening p (← placeOf a)) (← claimOf a) (← proofTerm a) (again := false)
+      return #[.list #[← case args[args.size - 3]!, ← case args[args.size - 1]!]]
     if k == ``Lean.Parser.Term.match then
       return ← alternatives p (topNodes (·.getKind == ``Lean.Parser.Term.matchAlt) e)
     if k == ``Lean.Parser.Term.show then
@@ -715,27 +140,57 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
   -- lemmas with parts that need a proof
   if hs.size == 1 then
     let h := hs[0]!
-    if let some b ← underFun h then
-      return if rs.isEmpty then b else before (capital (byRefs rs ++ text "it is enough to show the following.")) b
     let c ← claimOf h
+    if let some b ← underFun h (again := false) then
+      return match c with
+        | some c => #[.enough rs c] ++ b
+        | none => b
+    moveOn
     let b ← proofTerm h
-    return before (match c with | some c => enough c (byRefs rs) | none => byRefs rs) b
-  let lead := (if rs.isEmpty then text "It" else byRefs rs ++ text "it") ++ text " is enough to show these facts:"
-  return #[.para lead] ++ (← parts hs false)
+    return match c with
+      | some c => enoughThen rs c b
+      | none => b
+  let lead := causes rs ++ text "it is enough to show these facts:"
+  return #[.para (capital lead)] ++ (← parts hs)
+
+/-- The two directions of an equivalence. -/
+partial def bothWays (p : Option Place) (a b : Syntax) : P (Array Block) := do
+  let one (e : Syntax) (first : Doc) (suffix : String) : P (Array Block) := part do
+    let e := noParens e
+    let body := underFuns e
+    let moved ← takeMoved (startOf body)
+    moveOn
+    -- a step without anything before it
+    if body.isIdent && e.isIdent then
+      if let some (_, u) := (← get).inline.reverse.find? (·.1 == cleanName e.getId) then
+        if let some s ← stepOf? u then
+          return caseOf (← opened s.place s.binders) (← at? s.place (clause s.goal)) (← tactics (moved.toList ++ s.proof)) first (suffix := suffix)
+    let o ← opening p (← placeOf body)
+    let its := moved.toList ++ [exactNode body]
+    let c ← claimOf body
+    if body.getKind == ``Lean.Parser.Term.fun then return caseOf {} (← claimOf e) (← proofTerm e) first (suffix := suffix)
+    return caseOf o c (← tactics its) first (again := o.lets.isEmpty) suffix
+  return #[.list #[← one a #[] "", ← one b (text "for the other direction, ") ", as required"]]
+
+/-- The steps that were moved to the place `k`. -/
+partial def takeMoved (k : Nat) : P (Array Syntax) := do
+  let ms := (← get).moved.filter (·.1 == k)
+  modify fun s => { s with moved := s.moved.filter (·.1 != k) }
+  return ms.map (·.2)
 
 /-- Each fact and its proof, as a list. -/
-partial def parts (es : Array Syntax) (lead : Bool := true) : P (Array Block) := do
+partial def parts (es : Array Syntax) : P (Array Block) := do
   if es.size == 1 then return ← item es[0]!
-  return (if lead then #[Block.para (text "We show each part.")] else #[]) ++ #[.list (← es.mapM item)]
+  return #[.list (← es.mapM (part <| item ·))]
 
 partial def item (e : Syntax) : P (Array Block) := do
+  moveOn
   if let some b ← underFun e then return b
   let c ← claimOf e
-  let b ← proofTerm e
-  return before (match c with | some c => sentence c | none => #[]) b
+  return caseOf {} c (← proofTerm e)
 
 /-- "Let `x ∈ s`. We show that …", for a function with a longer proof. -/
-partial def underFun (e : Syntax) : P (Option (Array Block)) := do
+partial def underFun (e : Syntax) (again : Bool := true) : P (Option (Array Block)) := do
   let e := noParens e
   if e.getKind != ``Lean.Parser.Term.fun || e[1].getKind != ``Lean.Parser.Term.basicFun then return none
   let p ← placeOf e
@@ -745,8 +200,9 @@ partial def underFun (e : Syntax) : P (Option (Array Block)) := do
   let some c ← claimOf body | return none
   let q ← if (noParens body).getKind == ``Lean.Parser.Term.syntheticHole then holePlace else placeOf body
   let o ← opening p q
-  if o.isEmpty then return none
-  return some (before (o ++ text " We show that " ++ c ++ text ".") (← proofTerm body))
+  if o.lets.isEmpty && o.facts.isEmpty then return none
+  moveOn
+  return some (caseOf o c (← proofTerm body) (again := again))
 where holePlace : P (Option Place) := do
   for it in ((← get).holes[0]?).getD [] do
     if let some (g, _) ← effect it then return some g.toPlace
@@ -759,51 +215,62 @@ partial def objDoc (a : Syntax) : P (Option Doc) := do
   return (← at? { c, lctx := ti.lctx } (do any (← instantiateMVars ti.expr))).map (·.doc)
 
 /-- What is new at `b`. -/
-partial def opening (a b : Option Place) : P Doc := do
-  let (some a, some b) := (a, b) | return #[]
-  suppose b (← fresh a b)
+partial def opening (a b : Option Place) : P Opening := do
+  let (some a, some b) := (a, b) | return {}
+  opened b (← fresh a b)
 
 partial def alternatives (p : Option Place) (alts : Array Syntax) : P (Array Block) := do
-  let is ← alts.mapM fun a => do
+  let is ← alts.mapM fun a => part do
     let rhs := a.getArgs.back!
     let isSeq := rhs.getKind == ``Lean.Parser.Tactic.tacticSeq
     let body := if isSeq then (Patterns.itemsOf rhs).toList else []
-    let q ← if isSeq then (do for it in body do if let some (g, _) ← effect it then return some g.toPlace
-                              return none) else placeOf rhs
+    let mut g? := none
+    if isSeq then for it in body do
+      if let some (g, _) ← effect it then g? := some g; break
+    let q ← if isSeq then pure (g?.map (·.toPlace)) else placeOf rhs
+    let o ← opening p q
+    let c ← match g? with
+      | some g => some <$> goalClause g
+      | none => claimOf rhs
+    moveOn
     let b ← if isSeq then tactics body else proofTerm rhs
-    let head := text "The case " ++ lean (← pat (Patterns.textOf a[1])) ++ text "."
-    return before (sentences #[head, ← opening p q]) b
-  if is.size == 1 then
-    let rhs := alts[0]!.getArgs.back!
-    if rhs.getKind != ``Lean.Parser.Tactic.tacticSeq then return before (← opening p (← placeOf rhs)) (← proofTerm rhs)
-  return #[.para (text "We look at each case."), .list is]
+    if alts.size == 1 then return caseOf o c b (again := false)
+    -- "if `x = y`, then …" says which case it is
+    let name ← pat (Patterns.textOf a[1])
+    return caseOf o c b (if o.lets.isEmpty && o.facts.isEmpty then text "in the case " ++ lean name ++ text ", " else #[])
+  if let #[i] := is then return i
+  return #[.list is]
 
 /-- `calc` -/
 partial def chain (e : Syntax) : P (Array Block) := do
+  let mut lhs := #[]
   let mut lines := #[]
+  let mut more := #[]
   for (t, q) in calcParts e do
     let some (p, x) ← factOf q | continue
     let isFirst := lines.isEmpty
     let d ← at? p do
       let x := (← instantiateMVars x).consumeMData
-      let o ← prop x
-      if isFirst then return o.doc
       let (args, _) ← splitArgs x
-      if args.size < 2 then return o.doc
-      let op := match t.getArgs[1]? with
-        | some a => if a.isAtom then a.getAtomVal.trimAscii.toString else "="
-        | none => "="
-      return math (op ++ " ") ++ (← any args.back!).doc
-    let some d := d | continue
-    let (rs, hs) ← withScope (← placeOf q) (gather q)
-    let said := (← claimOf q).map fun c => rs.map (·.doc.render) == #[c.render]
-    if said == some true then lines := lines.push #[Block.para (d ++ text ", as we know.")]
-    else if hs.isEmpty then lines := lines.push #[Block.para (d ++ text ", which follows " ++ reason rs ++ text ".")]
-    else lines := lines.push (before (d ++ text ".") (← proofTerm q))
-  return #[.para (text "We go from one side to the other:"), .list lines]
+      if args.size < 2 then return ((#[] : Doc), (← prop x).doc, ← clause x)
+      return ((← any args[args.size - 2]!).doc, (← any args.back!).doc, ← clause x)
+    let some (l, r, c) := d | continue
+    let op := match t.getArgs[1]? with
+      | some a => if a.isAtom then a.getAtomVal.trimAscii.toString else "="
+      | none => "="
+    if isFirst then lhs := l
+    let (rs, hs) ← reasons (← placeOf q) (gather q)
+    let isIt := rs.any (·.id == c.key)
+    lines := lines.push { op, rhs := r, refs := if !hs.isEmpty then #[] else if isIt then #[method "assumption"] else rs }
+    if !hs.isEmpty then more := more.push (c, q)
+  moveOn
+  let mut out := #[Block.calc lhs lines]
+  for (c, q) in more do
+    out := out ++ showing (text (if more.size == 1 && lines.size > 1 then "here is why " else "we show that ") ++ c.whole) (← part (proofTerm q))
+  return out
 
-/-- A `have`: from the place `a` to the place `b`. -/
-partial def haveStep (it : Syntax) (a b : Place) : P (Array Block) := do
+/-- A `have`: from the place `a` to the place `b`. `later` is what comes after it. -/
+partial def haveStep (it : Syntax) (a b : Place) (later : List Syntax := []) : P (Array Block) := do
   let ds ← fresh a b
   let p? := afterAssign? it
   -- a condition that is there already in another form
@@ -815,33 +282,122 @@ partial def haveStep (it : Syntax) (a b : Place) : P (Array Block) := do
     | some q => return_ (!(← pat (Patterns.isFact q)))
     | none => pure false
   if ds.isEmpty then return #[]
-  if isObj && ds.any (·.isLet) then return #[.para (← suppose b ds)]
+  if isObj && ds.any (·.isLet) then moveOn; return #[.para (← suppose b ds)]
   if isPattern it || ds.size > 1 then
     let some q := p? | return #[.para (← suppose b ds)]
     return ← obtained q b ds
   let d := ds.back!
-  let some c ← at? b (do condOrFact d.type) | return #[]
-  let some c := c | return #[]
-  let n ← newStep
-  let proof ← match p? with
-    | some q => inStep n (proofTerm q)
+  let last := (← get).last
+  let given := (← get).eng.given
+  let cur ← contextOf later
+  let fixed ← match cur with
+    | some cur => fixedIn it later cur.lctx
     | none => pure #[]
-  modify fun s => { s with steps := s.steps.push (cleanName d.userName, n) }
-  return #[.step n (sentence c.doc) proof]
+  let mut c? : Option Clause := none
+  -- what the text says here, where its conditions can get numbers. Later sentences have it without those
+  let mut said? : Option Clause := none
+  let step ← stepOf? it
+  let binders := match step with | some s => s.binders | none => #[]
+  -- a variable with the name of another one that is there has a different name in the proof
+  let clash := binders.any fun d => (a.lctx.findFromUserName? d.userName).isSome
+  let isOwn := clash || (step.map (·.isRenamed)).getD false
+  if let (true, some s) := (!fixed.isEmpty || isOwn, step) then
+    if let some cur := cur then identify cur fixed
+    if !binders.isEmpty then
+        let left := (binders.filter fun d => !fixed.any (·.1.fvarId == d.fvarId)).map (·.toExpr)
+        let r ← at? s.place do
+          let t ← mkForallFVars left (← Core.betaReduce (← instantiateMVars s.goal))
+          return (← clause t, ← clause t (numbers := true))
+        c? := r.map (·.1)
+        said? := r.map (·.2)
+  if c?.isNone then
+    let r := (← at? b (do if ← skipped d.type then return none else return some (← clause d.type, ← clause d.type (numbers := true)))).join
+    c? := r.map (·.1)
+    said? := r.map (·.2)
+  let some c := c? | return #[]
+  -- its own number
+  let mut said := said?.getD c
+  let mut mine : Option Nat := none
+  if (← read).eng.used.contains c.key && !given.contains c.key then
+    let k := (← get).eng.count + 1
+    mine := some k
+    let tag (d : Doc) : Doc := d ++ text s!" ({k})"
+    said := { said with whole := tag said.whole, body := { said.body with doc := tag said.body.doc } }
+    modify fun s => { s with eng := { s.eng with count := k } }
+  let bs ← match step, p? with
+    | some s, _ => part (tactics s.proof)
+    | none, some q => part (proofTerm q)
+    | none, none => pure #[]
+  let known := (← get).known
+  let filter (rs : Array Ref) : Array Ref := withinPlace known (fun x => a.lctx.contains x || (cur.map (·.lctx.contains x)).getD false) rs
+  let mut out := #[]
+  let mut isLast := true
+  match bs with
+  | #[] => out := #[.para (sentence said.claim)]
+  | #[.why rs _] =>
+    -- the same fact in another form, such as `0 < n` for another kind of number
+    if mine.isNone && rs.any (·.id == c.key) then isLast := last == c.key
+    else out := #[.para (sentence (because last (filter rs) said.claim))]
+  | _ =>
+    let isChain := match bs with
+      | #[.calc ..] => mine.isNone && (!c.pre.isEmpty || c.whole.render == c.body.doc.render && !startsWith c.whole ["if "])
+      | _ => false
+    if let (true, #[.calc lhs ls]) := (isChain, bs) then
+      out := #[putChain (if c.pre.isEmpty then #[] else c.pre ++ text ", ") lhs (ls.map fun l => { l with refs := filter l.refs })]
+    else
+      isLast := bs.size > 1 && (bs.back? matches some (.why ..))
+      -- its variables are known at the end of its proof
+      let inner := (← match step with | some s => at? s.place (do clause (← Core.betaReduce (← instantiateMVars s.goal))) | none => pure none).getD c
+      out := showing (text "we show that " ++ said.whole) (conclude inner bs)
+      let isDeep := out.any fun b => b matches .list _ || b matches .claim ..
+      if out.size > 1 && isDeep then
+        out := match out[0]? with
+          | some (Block.para d) => #[.claim d (out.extract 1 out.size)]
+          | _ => #[.claim (sentence (text "we show that " ++ said.whole)) out]
+  modify fun s => { s with
+    steps := s.steps.push (cleanName d.userName, if fixed.isEmpty && !isOwn then none else some (c, fixed.map (·.2))), count := s.count + 1, last := if isLast then c.key else ""
+    eng := { s.eng with given := match mine with | some k => given.insert c.key k | none => given } }
+  return out
 where return_ (b : Bool) : P Bool := pure b
 
 /-- The parts of what `q` proves. -/
-partial def obtained (q : Syntax) (b : Place) (ds : Array LocalDecl) : P (Array Block) := do
+partial def obtained (q : Syntax) (b : Place) (ds : Array LocalDecl) (vs : Array Doc := #[]) : P (Array Block) := do
+  let last := (← get).last
+  let (rs, hs) ← reasons (← placeOf q) (gather q)
+  let eng := (← get).eng
   let some (objs, f) ← found b ds | return #[]
-  let say (lead : Doc) : Doc := capital (lead ++ text (if objs then "we get " else "") ++ f) ++ text "."
-  let (rs, hs) ← withScope (← placeOf q) (gather q)
+  let isNumbered := (← get).eng.count != eng.count
+  let f := if vs.isEmpty then f else f ++ text (if ["such that", "with"].any fun w => (f.render.splitOn s!" {w} ").length > 1 then " and " else " such that ") ++ listOf vs
   -- taking apart a fact that says the same
-  if let #[r] := rs then if hs.isEmpty && !objs && (r.doc.render == f.render || r.doc.render == "the fact that " ++ f.render) then return #[]
-  if hs.isEmpty then return #[.para (say (byRefs rs))]
-  let n ← newStep
-  let c ← claimOf q
-  let proof ← inStep n (proofTerm q)
-  return #[.step n (sentence (c.getD (text "a fact"))) proof, .para (say (text s!"by step {n}, "))]
+  if let #[r] := rs then if hs.isEmpty && !objs && r.clause.whole.render == f.render then return #[]
+  let mut out := #[]
+  let mut rs := rs
+  if !hs.isEmpty then
+    let c := (← claimOf q).getD { key := "", whole := text "this holds", body := { doc := text "this holds" } }
+    moveOn
+    let bs := showing (text "we show that " ++ c.whole) (conclude c (← part (proofTerm q)))
+    let isDeep := bs.any fun b => b matches .list _ || b matches .claim ..
+    out := if bs.size == 1 || !isDeep then bs else match bs[0]? with
+      | some (Block.para d) => #[.claim d (bs.extract 1 bs.size)]
+      | _ => bs
+    rs := #[]
+    modify fun s => { s with count := s.count + 1 }
+  moveOn
+  if !objs then return out.push (.para (sentence (because last rs (if rs.isEmpty then text "therefore, we have " ++ f else having f))))
+  -- a variable from a fact that is there says no more than the fact
+  if let #[r] := rs then
+    if r.kind != .lemma then
+      -- the last sentence said that it exists, with the same names
+      if r.id == last && !isNumbered && r.clause.whole.render == f.render then return out
+      modify fun s => { s with eng }
+      let o ← opened b ds
+      let isStep := (← get).steps.any fun (x, _) => (findNodes (·.isIdent) q).any fun i => cleanName i.getId.getRoot == x
+      if r.id == last || !isStep then
+        let lead : Doc := if r.id == last then #[] else text "by assumption, "
+        return out.push (.para (if lead.isEmpty then o.doc else sentence (lead ++ f)))
+      return out.push (.para (sentence (text "as we have shown, " ++ f)))
+  if !hs.isEmpty then return out.push (.para (← suppose b ds))
+  return out.push (.para (sentence (because last rs f)))
 
 partial def inLean (it : Syntax) : P (Array Block) := do
   let t := Patterns.squeeze (← pat (Patterns.textOf it))
@@ -849,60 +405,98 @@ partial def inLean (it : Syntax) : P (Array Block) := do
   return #[.para (text "This is " ++ lean (if t.length > 120 then (t.take 110).toString ++ " …" else t) ++ text " in Lean.")]
 
 /-- The goals `new`, each with the tactics that prove it. -/
-partial def goals (g0 : Goal) (new : Array Goal) (rest : List Syntax) (lead : Doc) (word : String := "cases") (newNames : Std.HashSet String := {}) : P (Array Block) := do
+partial def goals (g0 : Goal) (new : Array Goal) (rest : List Syntax) (rs : Array Ref) (word : String := "cases") (newNames : Std.HashSet String := {}) : P (Array Block) := do
   let arms := rest.takeWhile Patterns.isBullet
   let after := rest.drop arms.length
-  let mut bodies := (arms.map fun it => match (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) it)[0]? with
-    | some sq => (Patterns.itemsOf sq).toList
-    | none => []).toArray
+  let mut bodies := (arms.map bodyOf).toArray
   let mut tail := []
   if bodies.size < new.size && !after.isEmpty then bodies := bodies.push after else tail := after
+  let isIff := new.size == 2 && isIffGoal (instantiateGoal g0.c.mctx g0.type)
   let mut out := #[]
+  let mut clear := true
   for h : i in [0:new.size] do
-    let g := new[i]
+    let mut g := new[i]
+    let mut body := bodies[i]?.getD []
+    let mut names := newNames
+    if isIff then
+      if let it :: its := body then
+        if ["intro", "intros", "rintro"].contains (firstAtom it) then
+          if let some (_, #[g']) ← effect it then
+            let k := startOf it
+            let k' := (its.head?.map startOf).getD 0
+            modify fun s => { s with moved := s.moved.map fun (j, m) => (if j == k then k' else j, m) }
+            for n in (← givenNames it) do names := names.insert n
+            g := g'; body := its
     let same ← sameGoal g0 g
-    let mut intro_ ← suppose g.toPlace (← fresh g0.toPlace g.toPlace (newNames := newNames))
-    intro_ := sentences #[intro_, here (← values g0 g)]
-    if !same then
-      let d ← goalDoc g
-      intro_ := sentences #[intro_, if intro_.isEmpty then sentence d else text "We show that " ++ d ++ text "."]
-    let b ← kept (tactics (bodies[i]?.getD []))
-    out := out.push (before intro_ b)
+    let vs ← values g0 g
+    let o ← opened g.toPlace (← fresh g0.toPlace g.toPlace (newNames := names)) vs
+    if !o.lets.isEmpty || o.facts.isEmpty then clear := false
+    let c ← goalClause g
+    moveOn
+    let (first, suffix) := if isIff && i == 1 then (text "for the other direction, ", ", as required") else (#[], "")
+    out := out.push (caseOf o (some c) (← part (tactics body)) first (again := !same && !(isIff && !o.lets.isEmpty)) suffix)
   let n := match new.size with | 2 => "two" | 3 => "three" | 4 => "four" | k => toString k
-  let lead := if lead.isEmpty then text s!"There are {n} {word}." else capital (lead ++ text s!"there are {n} {word}.")
-  return #[.para lead, .list out] ++ (← tactics tail)
+  let isPlain := isIff || (clear && rs.all (fun r => r.kind == .lemma || r.kind == .method)) || (causes rs).isEmpty
+  return (if isPlain then #[] else #[.para (sentence (causes rs ++ text s!"there are {n} {word}"))]) ++ #[.list out] ++ (← tactics tail)
 
 /-- One new goal, or none. -/
 partial def goOn (g0 : Goal) (new : Array Goal) (rest : List Syntax) (rs : Array Ref) (changed : Bool := false) (word : String := "goals") (newNames : Std.HashSet String := {}) : P (Array Block) := do
   match new.size with
-  | 0 => return #[.para (follows rs)] ++ (← tactics rest)
+  | 0 => return #[← why rs] ++ (← tactics rest)
   | 1 =>
     let some g := new[0]? | return #[]
+    let last := (← get).last
+    let vs ← values g0 g
     let ds ← fresh g0.toPlace g.toPlace changed newNames
     let same ← sameGoal g0 g
-    let vs ← values g0 g
-    let mut out : Doc := #[]
     if !ds.isEmpty then
       if same then
         let some (objs, f) ← found g.toPlace ds | return ← tactics rest
-        out := sentences #[capital (byRefs rs ++ text (if objs then "we get " else "") ++ f) ++ text ".", here vs]
-      else
-        out := sentences #[← suppose g.toPlace ds, here vs, enough (← goalDoc g) (byRefs rs)]
-    else if !vs.isEmpty then
-      let c ← goalDoc g
-      out := sentences #[capital (byRefs rs ++ listOf vs) ++ text ".", if same then #[] else enough c]
-    else if !same then
-      -- a tactic that comes next and only changes the goal again is said together with this one
-      out := enough (← goalDoc g) (byRefs rs)
-    return before out (← tactics rest)
-  | _ =>
-    let rs := rs.filter (·.doc.render != "looking at each case")
-    goals g0 new rest (byRefs rs) (if ← new.allM (sameGoal g0 ·) then "cases" else word) newNames
+        moveOn
+        return before (sentences #[sentence (because last rs (if objs then f else having f)), if vs.isEmpty then #[] else sentence (text "here " ++ listOf vs)]) (← tactics rest)
+      let c ← goalClause g
+      if !vs.isEmpty && rs.any (·.kind != .method) then
+        if let some (true, f) ← found g.toPlace ds then
+          moveOn
+          return #[.para (sentence (because last rs (f ++ text " such that " ++ listOf vs)))] ++ enoughThen #[] c (← tactics rest)
+      let o ← opened g.toPlace ds vs
+      moveOn
+      return before o.doc (enoughThen rs c (← tactics rest))
+    if !vs.isEmpty then
+      let c ← goalClause g
+      moveOn
+      let b ← tactics rest
+      return before (sentence (because last rs (having (listOf vs)))) (if same then b else enoughThen #[] c b)
+    if same then return ← tactics rest
+    let c ← goalClause g
+    moveOn
+    return enoughThen rs c (← tactics rest)
+  | _ => goals g0 new rest (rs.filter (·.doc.render != "looking at each case")) (if ← new.allM (sameGoal g0 ·) then "cases" else word) newNames
 
 partial def tactics (its : List Syntax) : P (Array Block) := do
   let it :: rest := its | return #[]
+  let moved ← takeMoved (startOf it)
+  if !moved.isEmpty then return ← tactics (moved.toList ++ its)
   let k := it.getKind
   let w := firstAtom it
+  if w == "exact" && k != ``Lean.Parser.Tactic.«tactic_<;>_» then
+    let e := noParens it[1]
+    let hd := if e.getKind == ``Lean.Parser.Term.app then e[0] else e
+    if hd.isIdent then
+      if let some (_, u) := (← get).inline.reverse.find? (·.1 == cleanName hd.getId.eraseMacroScopes) then
+        if let (some s, some p) := (← stepOf? u, ← placeOf e) then
+          identify p (← fixedIn u [it] p.lctx)
+          if e.isIdent && !s.binders.isEmpty then
+            -- the goal is all of the step
+            -- a condition that is there already, such as that a type is nonempty
+            let keys (p : Place) (ds : Array LocalDecl) : P (Array (LocalDecl × String)) := ds.filterMapM fun d => do
+              let k? ← at? p (do if (← roleOf d.toExpr) == .obj then return none else return some (← keyOf d.type))
+              return k?.join.map (d, ·)
+            let old ← keys p ((p.lctx.foldl (init := #[]) fun ds d => ds.push d).filter fun d => !s.before.contains d.fvarId && !d.isImplementationDetail)
+            let known := ((← keys s.place s.binders).filter fun (_, k) => old.any (·.2 == k)).map (·.1.fvarId)
+            return caseOf (← opened s.place (s.binders.filter (!known.contains ·.fvarId))) (← at? s.place (clause s.goal)) (← kept (tactics s.proof)) (again := false) ++ (← tactics rest)
+          return (← kept (tactics s.proof)) ++ (← tactics rest)
+    return (← proofTerm it[1]) ++ (← tactics rest)
   if k == ``Lean.Parser.Tactic.paren then return ← tactics ((Patterns.itemsOf it[1]).toList ++ rest)
   if Patterns.isBullet it || w == "all_goals" || w == "any_goals" || w == "on_goal" then
     let some sq := (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) it)[0]? | return ← tactics rest
@@ -914,99 +508,167 @@ partial def tactics (its : List Syntax) : P (Array Block) := do
     -- `open … in tac`
     let inner := if w == "open" || w == "set_option" then (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) it)[0]? else none
     return ← tactics ((inner.map fun sq => (Patterns.itemsOf sq).toList).getD [] ++ rest)
-  if w == "show" && k != ``Lean.Parser.Tactic.exact then
+  if w == "show" then
     let some g := g? | return ← tactics rest
-    let c ← goalDoc g
-    return before (if (← get).count > 0 then text "It remains to show that " ++ c ++ text "." else text "We show that " ++ c ++ text ".") (← tactics rest)
+    let c ← goalClause g
+    let isNew := !(← sameGoal g0 g)
+    let count := (← get).count
+    if count == 0 && !isNew then return ← tactics rest
+    let last := (← get).last
+    moveOn
+    let bs ← tactics rest
+    if count == 0 then return showing (text "we show that " ++ c.whole) (conclude c bs)
+    if let #[.why rs _] := bs then
+      -- the parts of the goal are what was shown
+      let ps := (← at? g.toPlace do ((conj (← instantiateMVars g.type)).mapM fun e => return (← clause e).key)).getD #[]
+      if rs.all (·.kind != .lemma) && !ps.isEmpty && ps.all fun p => rs.any fun r => r.clause.key == p then
+        return if last == c.key then #[] else #[.para (sentence (text "therefore, " ++ c.claim))]
+    return showing (text "it remains to show that " ++ c.whole) (conclude c bs) ", but this "
   if w == "have" || w == "let" || w == "set" || w == "have'" then
     let some g := new.back? | return ← tactics rest
     if new.size > 1 then return ← goals g0 new rest #[] "goals"
     if w == "set" then return before (← suppose g.toPlace ((← fresh g0.toPlace g.toPlace).filter (·.isLet))) (← tactics rest)
-    return (← haveStep it g0.toPlace g.toPlace) ++ (← tactics rest)
+    if let some x := haveName it then
+      if (← isLastStep it rest) || (← isDirection it x rest) || (← isSource it x rest) then
+        modify fun s => { s with inline := s.inline.push (x, it) }
+        return ← tactics rest
+      if let some k ← homeOf it rest then
+        modify fun s => { s with moved := s.moved.push (k, it) }
+        return ← tactics rest
+    return (← haveStep it g0.toPlace g.toPlace (← withInline rest)) ++ (← tactics rest)
   if w == "suffices" then
     let some g := g? | return ← tactics rest
     let from_ := (findNodes (fun s => s.getKind == ``Lean.Parser.Term.fromTerm || s.getKind == ``Lean.Parser.Term.byTactic' || s.getKind == ``Lean.Parser.Term.byTactic) it)[0]?
+    moveOn
     let b ← match from_ with
       | some f => kept (if firstAtom f == "by" then tactics (items f) else proofTerm f[1])
       | none => pure #[]
-    return #[.para (enough (← goalDoc g) ++ text " Here is why this is enough.")] ++ b ++ before (text "Now we show it.") (← tactics rest)
+    let c ← goalClause g
+    return before (sentence (text "it is enough to show that " ++ c.whole)) (finish b) ++ before (if isLong c.whole then text "Now we show it." else sentence (text "now we show that " ++ c.whole)) (← tactics rest)
   if w == "calc" then
     let c ← chain it
     let some g := g? | return c ++ (← tactics rest)
-    return c ++ before (enough (← goalDoc g)) (← tactics rest)
+    return c ++ enoughThen #[] (← goalClause g) (← tactics rest)
+  tacticsTaking g0 new it rest
+
+/-- A tactic that takes a fact or a variable apart, and what comes after it. -/
+partial def tacticsTaking (g0 : Goal) (new : Array Goal) (it : Syntax) (rest : List Syntax) : P (Array Block) := do
+  let k := it.getKind
+  let w := firstAtom it
+  let g? := new[0]?
+  if k == ``Lean.Parser.Tactic.«tactic_<;>_» && isSplit w then return ← tacticsOther g0 new it rest
   if w == "obtain" || w == "rcases" || w == "cases'" || w == "choose" then
-    let e? := if w == "obtain" then afterAssign? it else if w == "choose" then usingTerm? it else some it[1]
-    let e? := e?.map fun e => ((findNodes (fun s => s.getKind == ``Lean.Parser.Tactic.elimTarget || s.getKind == ``Lean.Parser.Tactic.rcasesPatLo) e)[0]?.map
-      fun t => t.getArgs.back!).getD e
-    let e? := e?.map fun e => if e.getKind == nullKind then e[0] else e
+    let inline := (← get).inline
+    let e? := (sourceOf it).map fun e =>
+      if !e.isIdent then e else ((inline.reverse.find? (·.1 == cleanName e.getId.eraseMacroScopes)).bind (afterAssign? ·.2)).getD e
     let isFact ← match e? with | some e => pat (Patterns.isFact e) | none => pure false
     let newNames ← givenNames it
     if let #[g] := new then
       let ds ← fresh g0.toPlace g.toPlace (newNames := newNames)
       let same ← sameGoal g0 g
       if let (some e, true, true) := (e?, isFact, !ds.isEmpty) then
-        let bs ← obtained e g.toPlace ds
-        let c ← goalDoc g
-        return bs ++ before (sentences #[here (← values g0 g), if same then #[] else enough c]) (← tactics rest)
+        let vs ← values g0 g
+        let c ← goalClause g
+        -- "there is `y` such that `x = f(y)`"
+        let old := (← get).eng
+        let isPlain ← match ← found g.toPlace ds with
+          | some (true, f) => pure !(["for every ", "for all ", "if "].any fun w => (f.render.splitOn w).length > 1)
+          | _ => pure false
+        modify fun s => { s with eng := old }
+        let bs ← obtained e g.toPlace ds (if isPlain then vs else #[])
+        let vs := if isPlain then #[] else vs
+        let b ← tactics rest
+        return bs ++ before (if vs.isEmpty then #[] else sentence (text "here " ++ listOf vs)) (if same then b else enoughThen #[] c b)
     if let (some e, true) := (e?, isFact) then
-      let (rs, hs) ← withScope (some g0.toPlace) (gather e)
+      let (rs, hs) ← reasons (some g0.toPlace) (gather e)
       if hs.isEmpty then return ← goOn g0 new rest rs (word := "cases") (newNames := newNames)
-      let n ← newStep
-      let c ← claimOf e
-      let b ← inStep n (proofTerm e)
-      return #[.step n (sentence (c.getD (text "a fact"))) b] ++ (← goOn g0 new rest #[{ kind := .fact, doc := text s!"step {n}" }] (word := "cases") (newNames := newNames))
+      let c := (← claimOf e).getD { key := "", whole := text "this holds", body := { doc := text "this holds" } }
+      let b := showing (text "we show that " ++ c.whole) (conclude c (← part (proofTerm e)))
+      return b ++ (← goOn g0 new rest #[{ kind := .fact, clause := c }] (word := "cases") (newNames := newNames))
     return ← goOn g0 new rest #[] (word := "cases") (newNames := newNames)
   if w == "induction" || w == "cases" || w == "match" then
     let target ← match (findNodes (·.getKind == ``Lean.Parser.Tactic.elimTarget) it)[0]? with
-      | some t => objDoc t.getArgs.back!
+      | some t => do
+        let e := t.getArgs.back!
+        if ← pat (Patterns.isFact e) then pure ((← claimOf e).map fun c => text "the proof that " ++ c.whole) else objDoc e
       | none => pure none
-    let lead := if w == "induction" then (match target with | some t => text "We use induction on " ++ t ++ text "." | none => text "We use induction.") else text "We look at each case."
+    let lead := if w == "induction" then (match target with | some t => text "We use induction on " ++ t ++ text "." | none => text "We use induction.") else #[]
     if w == "match" then
       return before lead (← alternatives (some g0.toPlace) (topNodes (·.getKind == ``Lean.Parser.Term.matchAlt) it)) ++ (← tactics rest)
     let alts := topNodes (·.getKind == ``Lean.Parser.Tactic.inductionAlt) it
     if alts.isEmpty then
       if new.size == 1 then return ← goOn g0 new rest #[]
       return ← goals g0 new rest #[]
-    let is ← alts.mapM fun a => do
-      let body := match (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) a)[0]? with
-        | some sq => (Patterns.itemsOf sq).toList
-        | none => []
-      let name := ((Patterns.squeeze (← pat (Patterns.textOf a[0]))).splitOn " ").getD 1 "_"
-      let mut head := text "The case " ++ lean (name.replace "@" "") ++ text "."
+    let is ← alts.mapM fun a => part do
+      let body := bodyOf a
+      let name := (((Patterns.squeeze (← pat (Patterns.textOf a[0]))).splitOn " ").getD 1 "_").replace "@" ""
+      let isTwo := w == "induction" && alts.size == 2
+      let first := if isTwo && ["zero", "nil", "empty", "base", "refl"].contains name then text "for the base case, "
+        else if isTwo && ["succ", "cons", "insert", "tail"].contains name then text "for the induction step, "
+        else if alts.size == 1 then #[] else text "in the case " ++ lean name ++ text ", "
+      moveOn
       for t in body do
         if let some (g, _) ← effect t then
-          head := sentences #[head, ← suppose g.toPlace (← fresh g0.toPlace g.toPlace)]
-          if !(← sameGoal g0 g) then head := sentences #[head, text "We show that " ++ (← goalDoc g) ++ text "."]
-          break
-      return before head (← kept (tactics body))
-    return #[.para lead, .list is] ++ (← tactics rest)
-  if w == "intro" || w == "intros" || (w == "rintro" && new.size == 1) then
+          let o ← opened g.toPlace (← fresh g0.toPlace g.toPlace (isCase := true))
+          let same ← sameGoal g0 g
+          let c ← goalClause g
+          return caseOf o (some c) (← tactics body) first (again := !same)
+      return before (if first.isEmpty then #[] else sentence first) (← tactics body)
+    if let #[i] := is then return before lead i ++ (← tactics rest)
+    return (if lead.isEmpty then #[] else #[.para lead]) ++ #[.list is] ++ (← tactics rest)
+  tacticsOpening g0 new it rest
+
+/-- A tactic that starts a part of a proof. -/
+partial def tacticsOpening (g0 : Goal) (new : Array Goal) (it : Syntax) (rest : List Syntax) : P (Array Block) := do
+  let k := it.getKind
+  let w := firstAtom it
+  let g? := new[0]?
+  if w == "intro" || w == "intros" || (w == "rintro" && new.size == 1) || ((w == "ext" || w == "funext" || w == "ext1") && new.size == 1) then
     let some g := g? | return ← tactics rest
-    let s ← suppose g.toPlace (← fresh g0.toPlace g.toPlace (newNames := ← givenNames it))
-    if s.isEmpty then return before (enough (← goalDoc g)) (← tactics rest)
-    return before s (← tactics rest)
-  if (w == "ext" || w == "funext" || w == "ext1") && new.size == 1 then
-    let some g := g? | return ← tactics rest
-    let lead := text (if w == "funext" then "We compare the values." else "We compare the elements.")
-    return before (sentences #[lead, ← suppose g.toPlace (← fresh g0.toPlace g.toPlace), text "We show that " ++ (← goalDoc g) ++ text "."]) (← tactics rest)
+    let vs ← values g0 g
+    let o ← opened g.toPlace (← fresh g0.toPlace g.toPlace (newNames := ← givenNames it)) vs
+    let c ← goalClause g
+    let isExt := w == "ext" || w == "funext" || w == "ext1"
+    let same ← sameGoal g0 g
+    moveOn
+    return caseOf o (some c) (← tactics rest) (again := !same && (isExt || (o.lets.isEmpty && o.facts.isEmpty)))
   if w == "by_contra" || w == "by_contra!" then
     let some g := g? | return ← tactics rest
     let ds ← fresh g0.toPlace g.toPlace
     let some (_, f) ← found g.toPlace ds | return ← tactics rest
-    return before (text "Suppose, to get a contradiction, that " ++ f ++ text ".") (← tactics rest)
+    let c ← goalClause g
+    moveOn
+    let bs ← tactics rest
+    let lead := text "Suppose, to get a contradiction, that " ++ f ++ text "."
+    if let #[.why rs _] := bs then
+      let keys := (← opened g.toPlace ds).keys
+      return #[.para (lead ++ text " " ++ sentence (text "then " ++ because "" (rs.filter fun r => !keys.contains r.id) c.whole))]
+    return before lead (conclude c bs)
   if w == "contrapose" || w == "contrapose!" then
     let some g := g? | return ← tactics rest
-    return before (sentences #[text "We show the contrapositive.", ← suppose g.toPlace (← fresh g0.toPlace g.toPlace), enough (← goalDoc g)]) (← tactics rest)
-  if w == "exfalso" then return before (text "It is enough to get a contradiction.") (← tactics rest)
-  if w == "exact" then return (← proofTerm it[1]) ++ (← tactics rest)
+    let o ← opened g.toPlace (← fresh g0.toPlace g.toPlace)
+    let c ← goalClause g
+    moveOn
+    return before (sentences #[text "We show the contrapositive.", o.doc]) (enoughThen #[] c (← tactics rest))
+  if w == "exfalso" then
+    moveOn
+    return before (text "It is enough to get a contradiction.") (← tactics rest)
   if w == "left" || w == "right" then
     let some g := g? | return ← tactics rest
-    return before (enough (← goalDoc g)) (← tactics rest)
+    return enoughThen #[] (← goalClause g) (← tactics rest)
   if w == "use" || w == "exists" || w == "existsi" then
     let ds ← (it[1].getSepArgs ++ it.getArgs.flatMap (·.getSepArgs)).filterMapM objDoc
-    let lead := match ds[0]? with | some d => text "We use " ++ d ++ text "." | none => #[]
+    let lead := match ds[0]? with | some d => text "Take " ++ d ++ text "." | none => #[]
+    moveOn
     if new.isEmpty then return #[.para (sentences #[lead, text "This has the required properties by definition."])] ++ (← tactics rest)
     return before lead (← goOn g0 new rest #[])
+  tacticsUsing g0 new it rest
+
+/-- A tactic that uses lemmas. -/
+partial def tacticsUsing (g0 : Goal) (new : Array Goal) (it : Syntax) (rest : List Syntax) : P (Array Block) := do
+  let k := it.getKind
+  let w := firstAtom it
+  let g? := new[0]?
   if w == "refine" || w == "refine'" || w == "apply" || w == "convert" || w == "filter_upwards" || w == "convert_to" then
     let e := if w == "convert" then (it.getArgs.find? fun a => !a.isAtom && (rangeOf a).isSome && a.getKind != ``Lean.Parser.Tactic.optConfig).getD it[1] else it[1]
     if w == "refine" || w == "refine'" || w == "apply" then
@@ -1014,9 +676,7 @@ partial def tactics (its : List Syntax) : P (Array Block) := do
       if k == new.size && k > 0 then
         let arms := rest.takeWhile Patterns.isBullet
         let after := rest.drop arms.length
-        let bodies := arms.map (fun it => match (findNodes (·.getKind == ``Lean.Parser.Tactic.tacticSeq) it)[0]? with
-          | some sq => (Patterns.itemsOf sq).toList
-          | none => []) ++ (if after.isEmpty then [] else [after])
+        let bodies := arms.map bodyOf ++ (if after.isEmpty then [] else [after])
         if bodies.length == k then
           let old := (← get).holes
           modify fun s => { s with holes := bodies.toArray }
@@ -1024,49 +684,69 @@ partial def tactics (its : List Syntax) : P (Array Block) := do
           modify fun s => { s with holes := old }
           return b
       if new.isEmpty && k == 0 then return (← proofTerm e) ++ (← tactics rest)
-    let (rs, hs) ← withScope (some g0.toPlace) (if w == "filter_upwards" then usesOf it else gather e)
-    let bs ← goOn g0 new rest rs
+    let (rs, hs) ← reasons (some g0.toPlace) (if w == "filter_upwards" then usesOf it else gather e)
     let hs := hs.filter fun h => (noParens h).getKind != ``Lean.Parser.Term.syntheticHole
-    if hs.isEmpty then return bs
-    return #[.para (text "We use these facts.")] ++ (← parts hs false) ++ bs
+    if hs.isEmpty then return ← goOn g0 new rest rs
+    let first ← parts hs
+    return first ++ (← goOn g0 new rest rs)
   if w == "constructor" then
     return ← goals g0 new rest #[] "parts"
   if w == "simpa" || w == "simp" then
     if let some u := usingTerm? it then
       let (_, hs) ← withScope (some g0.toPlace) (gather u)
       if !hs.isEmpty then
-        let rs := addRefs (← withScope (some g0.toPlace) (usesOf it)).1 #[method "simplification"]
+        let rs := addRefs (← reasons (some g0.toPlace) (usesOf it)).1 #[method "simplification"]
         let c ← claimOf u
-        return before (match c with | some c => enough c (byRefs rs) | none => byRefs rs) (← proofTerm u) ++ (← tactics rest)
+        moveOn
+        let b ← proofTerm u
+        return (match c with | some c => enoughThen rs c b | none => b) ++ (← tactics rest)
   -- `rw [a]; rw [b]` is one rewriting
   if let some rs ← withScope (some g0.toPlace) (flatTac it) then
-    return ← goOn g0 new rest rs (changed := !(findNodes (·.getKind == ``Lean.Parser.Tactic.location) it).isEmpty)
+    return ← goOn g0 new rest (← within (some g0.toPlace) rs) (changed := !(findNodes (·.getKind == ``Lean.Parser.Tactic.location) it).isEmpty)
+  tacticsOther g0 new it rest
+
+/-- Any other tactic. -/
+partial def tacticsOther (g0 : Goal) (new : Array Goal) (it : Syntax) (rest : List Syntax) : P (Array Block) := do
+  let k := it.getKind
+  let w := firstAtom it
+  let g? := new[0]?
   if k == ``Lean.Parser.Tactic.«tactic_<;>_» then
+    if let some (_, parts) ← effect it[0] then
+      if parts.size > 1 && new.isEmpty then
+        -- the same reason for each case
+        if let some rs ← withScope (some g0.toPlace) (forMany (flatTac it[2])) then
+          let rs := rs.filter (·.kind != .method)
+          let is ← parts.mapM fun g => do
+            let vs ← values g0 g
+            let o ← opened g.toPlace (← fresh g0.toPlace g.toPlace) vs
+            return caseOf o (some (← goalClause g)) #[.why rs ""]
+          return #[.list is] ++ (← tactics rest)
     let a ← tactics [it[0]]
     let b ← tactics [it[2]]
     return a ++ before (text "In each case:") b ++ (← tactics rest)
   if ["specialize", "replace", "injection", "injections", "symm", "symm_saturate", "trans", "transitivity", "by_cases", "ext", "funext", "ext1", "split_ifs", "split", "rintro", "swap", "generalize", "apply_fun", "nontriviality", "wlog", "peel", "fin_cases", "interval_cases", "lift", "refine_lift", "induction'", "induction_on"].contains w then
-    if w == "specialize" then return ← goOn g0 new rest (← withScope (some g0.toPlace) (gather it[1])).1 (changed := true)
+    if w == "specialize" then return ← goOn g0 new rest (← reasons (some g0.toPlace) (gather it[1])).1 (changed := true)
     if w == "replace" then if let some g := g? then return (← haveStep it g0.toPlace g.toPlace) ++ (← tactics rest)
-    return ← goOn g0 new rest (← withScope (some g0.toPlace) (usesOf it)).1
+    return ← goOn g0 new rest (← reasons (some g0.toPlace) (usesOf it)).1
   -- its lemmas have parts that need a proof
   if let some (_, m) := methods.find? (·.1 == w) then
-    let (rs, hs) ← withScope (some g0.toPlace) (usesOf it)
+    let (rs, hs) ← reasons (some g0.toPlace) (usesOf it)
     if !hs.isEmpty && (usingTerm? it).isNone then
-      return #[.para (text "We use this.")] ++ (← parts hs false) ++ (← goOn g0 new rest (addRefs rs #[method m]))
+      let first ← parts hs
+      return first ++ (← goOn g0 new rest (addRefs rs #[method m]))
   -- a tactic without a word for it
   let t := Patterns.squeeze (← pat (Patterns.textOf it))
   modify fun s => { s with inLean := s.inLean.push w }
-  goOn g0 new rest #[{ kind := .method, doc := text "the tactic " ++ lean (if t.length > 120 then (t.take 110).toString ++ " …" else t) }]
+  goOn g0 new rest #[{ kind := .defn, doc := lean (if t.length > 120 then (t.take 110).toString ++ " …" else t) }]
 
 end
 
 /-- The proof of a theorem. `val` is what follows its statement. -/
 def proof (val : Syntax) : P (Array Block) := do
   if val.getKind == ``Lean.Parser.Command.declValEqns then
-    return ← alternatives none (topNodes (·.getKind == ``Lean.Parser.Term.matchAlt) val)
+    return finish (← alternatives none (topNodes (·.getKind == ``Lean.Parser.Term.matchAlt) val))
   if val.getKind == ``Lean.Parser.Command.whereStructInst then
-    return ← parts ((findNodes (·.getKind == ``Lean.Parser.Term.structInstFieldDef) val).map (·.getArgs.back!))
-  proofTerm val[1]
+    return finish (← parts ((findNodes (·.getKind == ``Lean.Parser.Term.structInstFieldDef) val).map (·.getArgs.back!)))
+  return finish (← proofTerm val[1])
 
 end Paclib.English

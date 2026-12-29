@@ -69,6 +69,13 @@ aside details{margin:6px 0}aside summary{min-height:32px;padding:4px 0;font-weig
 .english,.lemma{max-width:68ch;overflow-wrap:anywhere}
 .english ul{margin:6px 0;padding-left:20px}
 .why{margin-left:2px;padding-left:12px;border-left:2px solid var(--line)}
+.part{margin:10px 0}
+/* a calculation: the relations below each other, and the notes at the right side */
+.chain{overflow-x:auto;margin:6px 0}
+.chain table{border-collapse:collapse;width:100%}
+.chain td{padding:2px 4px;vertical-align:baseline;white-space:nowrap;text-align:left}
+.chain td:first-child:not([colspan]){text-align:right}
+.chain td:nth-child(4){width:99%;padding-left:28px;text-align:right}
 .lemma{margin:10px 0}
 sub,sup{font-size:.75em;line-height:0}
 #key svg{flex:none}
