@@ -32,9 +32,10 @@ Row 7 is counted at tag `v4.37.0`. The definitions of rows 8, 11 and 12 are thos
 ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and row 15 on 2026-12-30. They have the last numbers so that the others keep theirs. Rows 13 to 15 do not wait for the rows
 above it.
 
-The first five rows and rows 13 and 14 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
+The first five rows and rows 13 to 15 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
 [cslib-formal-conjectures.md](cslib-formal-conjectures.md) those of rows 2 and 3, and [tau-ceti-abc-lean.md](tau-ceti-abc-lean.md) those of
-rows 4 and 5, [stacks.md](stacks.md) those of row 13, and [cfsg.md](cfsg.md) those of row 14.
+rows 4 and 5, [stacks.md](stacks.md) those of row 13, [cfsg.md](cfsg.md) those of row 14, and
+[gln.md](gln.md) those of row 15.
 
 The first two fit the question of the two models of computation (A5 §8):
 
@@ -119,6 +120,7 @@ Neither cache has been tried.
   * For paclib this matters less, since every lemma that goes in is proved again here. `ForMathlib/` (767 files, 9,402 theorems) has the general lemmas: 194 files on number theory, 47 on linear algebra, 47 on
     analysis, 37 on number fields and 33 on valuations. They import only Mathlib and each other. The other folders are parts of the long proof.
   * It has the same Lean and Mathlib as crypto-notes, so the tools built for that one read it too. Don't build all of it on the test machine.
+  * 2,971 of the names in `ForMathlib` are also in abc-lean, which gln does not mention. A lemma from those folders has to be looked up in abc-lean first ([gln.md](gln.md), §2).
 
 ### Alpöge's Riemann hypothesis and the other results
 
