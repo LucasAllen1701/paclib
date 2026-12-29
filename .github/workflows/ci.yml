@@ -84,6 +84,10 @@ jobs:
         run: |
           lake build CaseStudies
           python3 scripts/hform/run.py --check --jobs 3 CaseStudies/CSLib CaseStudies/LeastCard
+      - name: The tool writes the five theorems for systems of rings, and finds weaker classes (docs/bundles.md §8)
+        run: |
+          lake build Paclib.Tactic.Gen.System Paclib.Tactic.Gen.Classes
+          lake env lean scripts/gen/SystemExamples.lean
 
   review:
     # What this pull request adds: the exact? rule, axioms, and what the library already has (SPEC §9.6). The report is on the

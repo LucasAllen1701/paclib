@@ -88,7 +88,7 @@ which passes the bar, the second one narrowly (**PASS**, after a first version t
 `python3 scripts/bundles/run.py` lists the sets of hypotheses that come up most in a library, in its theorems and in the steps of
 their proofs. They are candidates for structures. `run.py families` reads those for two, three or four objects as families of any size,
 such as three rings with homomorphisms between them, and Lean checks that the original is a case. Theorems about three rings are then stated for a
-system of any number of rings. See [docs/bundles.md](docs/bundles.md).
+system of any number of rings, and `generalize_decl NEW := THM over RingSystem` writes them. See [docs/bundles.md](docs/bundles.md).
 
 The antiunifier has read all of paclib and part of Tau Ceti, whose repeated steps gave 24 lemmas. Statements that differ in one constant
 are only listed. See [docs/antiunifier-runs.md](docs/antiunifier-runs.md). What all of these tools found when they ran on paclib itself, and what went

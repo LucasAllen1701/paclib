@@ -8,7 +8,11 @@ statement means. In `(0 : K) < m / n` for natural numbers `m` and `n`, Lean divi
 
 `check` is for afterwards. It proves each statement that differs from the one at another commit from its new form, which finds the second kind.
 
+`find` works on the proofs and not on the text (`Paclib/Tactic/Gen/Classes.lean`). It looks at each theorem by itself, while `try` can weaken a `variable`
+line only when all theorems of the file allow it, and it cannot change what a statement means. It does not see definitions.
+
 Usage, from the root of paclib, with the library built:
+  python3 scripts/gen/classes.py find OUT [--jobs N] [--parts N] [--only K ...]   a line for each type variable in OUT/K.jsonl, and a list of what is weaker
   python3 scripts/gen/classes.py try OUT [--jobs N] FILES...      changed copies in OUT, a line for each file in OUT/log.jsonl
   python3 scripts/gen/classes.py check [--base REF] [--jobs N]    exit code 1 if an old statement does not follow
 
@@ -145,6 +149,30 @@ def old_statements(file, base, folder):
     return path, names
 
 
+def find(out, jobs, parts, only):
+    """Run scripts/gen/Classes.lean on every theorem of the library, in parts, and list what holds with weaker classes."""
+    out.mkdir(parents=True, exist_ok=True)
+    root = pathlib.Path("Paclib")
+    modules = sorted(str(f)[:-5].replace("/", ".") for f in root.rglob("*.lean") if not str(f).startswith("Paclib/Tactic"))
+    text = pathlib.Path("scripts/gen/Classes.lean").read_text()
+    file = out / "Classes.lean"
+    file.write_text("".join(f"import {m}\n" for m in modules) + text)
+
+    def run(k):
+        r = subprocess.run(["lake", "env", "lean", str(file)], capture_output=True, text=True, env={**os.environ, "PART": f"{k}/{parts}"})
+        (out / f"{k}.jsonl").write_text(r.stdout)
+        return r.returncode
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        codes = list(ex.map(run, only or range(parts)))
+    rows = [json.loads(l) for k in range(parts) if (out / f"{k}.jsonl").exists() for l in open(out / f"{k}.jsonl") if l.startswith("{")]
+    good = [r for r in rows if r.get("free") and not r["empty"]]
+    print(f"{len(rows)} type variables in {len({r['theorem'] for r in rows})} theorems. {len(good)} can have weaker classes, "
+          f"in {len({r['theorem'] for r in good})} theorems. {sum('error' in r for r in rows)} failed.")
+    for r in sorted(good, key=lambda r: r["theorem"]):
+        print(f"{r['theorem']}: {', '.join(r['before'])} -> {', '.join(r['after']) or 'nothing'}")
+    return max(codes, default=0)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -152,10 +180,17 @@ def main():
     t.add_argument("out", type=pathlib.Path)
     t.add_argument("files", nargs="+")
     t.add_argument("--jobs", type=int, default=2)
+    f = s.add_parser("find")
+    f.add_argument("out", type=pathlib.Path)
+    f.add_argument("--jobs", type=int, default=2)
+    f.add_argument("--parts", type=int, default=6)
+    f.add_argument("--only", type=int, nargs="*")
     c = s.add_parser("check")
     c.add_argument("--base", default="origin/main")
     c.add_argument("--jobs", type=int, default=2)
     a = p.parse_args()
+    if a.cmd == "find":
+        sys.exit(find(a.out, a.jobs, a.parts, a.only))
     if a.cmd == "try":
         (a.out / "trial").mkdir(parents=True, exist_ok=True)
         log = a.out / "log.jsonl"

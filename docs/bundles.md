@@ -5,7 +5,7 @@ This page is about the first step (2026-12-28): a search that lists the bundles 
 whether the bundles look like real mathematical objects. The project owner's answer is yes, and keep them (2026-12-28), with the remark that the real
 test is whether mathematicians see them that way too. Two structures have been written by hand since (§5), and a tool now sees when a bundle for
 two, three or four objects is a case of a family of any size (§6). For the largest family, systems of rings, §7 tests whether theorems about three
-rings can be stated for any number of them.
+rings can be stated for any number of them, and §8 has the tool that writes them.
 
 **In short.** By Claude's reading, half of them do when there are at least three hypotheses: 10 of the top 20 in Mathlib. Pairs are mostly two
 facts that happen to meet, such as `a ∈ s` and `b ∈ s`. paclib itself has almost no bundles yet.
@@ -422,5 +422,85 @@ Only the homomorphism from each ring to the next has to be surjective, or keep t
 | `#family` | Finds the system for six, with the right laws and order. For `ker_comp_of_ker_eq_bot` it says "no family", because one triple says nothing twice |
 | `#generalize` | Cannot do it. Tried on two of the seven. It turns one constant into one variable, and here three types have to become one function of an index. On `RingHomCompTriple` and `RingHomSurjective` its results were refused by its own rules, and on `RingHomIsometric` it stopped with a kernel error |
 
-So the family of the hypotheses is found, but the general theorem and the way back were written by hand. The step that is missing is a tool that takes a theorem and the answer of
-`#family`, and writes both.
+So the family of the hypotheses is found, but the general theorem and the way back were written by hand. Since 2026-12-30 a tool writes both (§8).
+
+## 8. The tool that writes the theorems for systems
+
+2026-12-30. The project owner called the ring systems "a case study in generalization" and wanted a tool that writes the general theorems. The test for it was
+set beforehand: it has to write the five theorems of §7 by itself.
+
+**In short.** It does, and it also works on every theorem of Mathlib that has a `RingHomCompTriple`.
+
+```lean
+import Paclib.Algebra.Ring.CompTypeclasses
+import Paclib.Tactic.Gen.System
+
+#generalize LinearMap.range_comp over RingSystem
+-- theorem range_comp {I : Type*} [Preorder I] {R : I → Type*} [∀ i, Semiring (R i)] {S : RingSystem R} {i j k : I}
+--     {hij : i ≤ j} {hjk : j ≤ k} [RingHomSurjective (S.map hij)] [RingHomSurjective (S.map hjk)] {M M₂ M₃ : Type*}
+--     [AddCommMonoid M] [AddCommMonoid M₂] [AddCommMonoid M₃] [Module (R i) M] [Module (R j) M₂] [Module (R k) M₃]
+--     (f : M →ₛₗ[S.map hij] M₂) (g : M₂ →ₛₗ[S.map hjk] M₃) :
+--     have : RingHomSurjective (S.map (hij.trans hjk)) := .comp (σ₁₂ := S.map hij) (σ₂₃ := S.map hjk);
+--       (g ∘ₛₗ f).range = Submodule.map g f.range := SetLike.coe_injective (Set.range_comp g f)
+
+generalize_decl range_comp := LinearMap.range_comp over RingSystem
+-- adds `range_comp`, and `range_comp.original`, which is Mathlib's theorem proved from it
+```
+
+### How it works
+
+1. **The order.** Ring `i` is below ring `j` if the hypotheses give a homomorphism from `i` to `j`.
+2. **The general theorem.** `R₁` becomes `R i`, and `σ₁₂` becomes `S.map hij`. Every `RingHomCompTriple` and `RingHomInvPair` goes, because the laws of the
+   system say the same. A hypothesis on a composed homomorphism goes if it follows from those on its parts, as for the third surjectivity of `range_comp`. The proof
+   is the proof of the original with the same replacements, so the general theorem does not rest on the original. What the proof does not use is left out.
+3. **The way back.** The rings of the original are made into a system on an index type with two to six elements. That needs a proof that all the
+   homomorphisms fit together, which the tool finds with the prover of `#family`. It writes this system by itself for any arrangement, so the theorems
+   `row3_iff` and the like of §7 are not needed.
+4. **The text.** The statement is printed in up to 14 ways, with more or fewer types spelled out, until Lean accepts one and it says the same as the general
+   theorem. For the proof the tool takes the text of the original proof from Mathlib's source and tries it on the general statement. If that fails, the proof is a call of the original.
+
+The kernel checks the general theorem and the way back.
+
+### The five theorems
+
+`scripts/gen/SystemExamples.lean`, which CI runs, has the five statements that were written by hand and proves each in one line from the theorem that the tool wrote.
+For all five the text comes out too, each with the original's own proof. Two are a little stronger than the ones by hand: `trans_symm` asked for a homomorphism between
+*every* two rings of the system, and the tool asks only for those between the three rings of the theorem. `toLinearMap_symm_comp_eq` asks for one homomorphism fewer.
+
+A theorem written as text is a little weaker than what `generalize_decl` adds. For inverse maps it has the instances `[Fact (i ≤ j)] [Fact (j ≤ i)]`, since Lean looks for
+`RingHomInvPair` while it reads the statement.
+
+### All of Mathlib
+
+`scripts/gen/systems.py` runs the tool on every theorem of Mathlib that has a `RingHomCompTriple`, which says that one homomorphism is the composition of two others.
+
+| | Theorems |
+|---|---|
+| Read | 207 (168 about three rings, 32 about four, 7 about five or six) |
+| Have a general form, checked by the kernel | 207 |
+| The original follows from it | 198 |
+| Written as text that Lean accepts | 192 |
+| of these, with the original's own proof | 152 |
+
+* **The nine where the original does not follow** have rings of different kinds, for example a commutative semiring and two semirings that need not be commutative. A system has one class for all of its rings, and the tool takes
+  the one that the theorem needs most of.
+* **The 15 without text** can still be added with `generalize_decl`. Lean cannot read their statements back from any of the ways to print them, mostly because a function such as `comp` stands
+  there with only some of its arguments.
+
+What the general theorems lose, and what the tool refuses:
+
+* All rings of a system are in one universe. Mathlib's theorems allow one for each ring.
+* A hypothesis on a composed homomorphism goes only if Mathlib has an instance for compositions. It has one for `RingHomSurjective`, but none for `RingHomIsometric`, so
+  `Continuous.clm_comp_const` and its like keep their third hypothesis.
+* Two different homomorphisms between the same two rings, or one from a ring to itself, are refused, since a preorder has only one arrow between two elements. Three
+  homomorphisms of which nobody says that they fit together are refused too.
+
+None of these theorems is in paclib. They restate theorems of Mathlib, and the five of §7 were the case study. The tool is for the day when paclib has theorems of its own on systems.
+
+### Running it
+
+```sh
+python3 scripts/gen/systems.py OUT --jobs 5            # OUT/theorems.lean has the texts; about a minute
+python3 scripts/gen/systems.py OUT --jobs 5 --pairs    # also theorems about a pair of inverse homomorphisms
+lake env lean scripts/gen/SystemExamples.lean
+```

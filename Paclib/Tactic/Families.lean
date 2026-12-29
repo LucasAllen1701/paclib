@@ -471,6 +471,28 @@ partial def byCases (ix : Name) (k : Nat) (type : Array Expr → MetaM Expr) (le
         mkLambdaFVars #[i] (← cases ix motive leaves i)
   go #[]
 
+/-- A relation as a function to `Bool` on the index type. -/
+def tableOf (ix : Name) (r : Rel) : MetaM Expr :=
+  byCases ix 2 (fun _ => pure (mkConst ``Bool)) fun t => pure (toExpr (r.has t[0]! t[1]!))
+
+/-- `goal` from `h : false = true`. -/
+def absurdB (h goal : Expr) : MetaM Expr := mkAppOptM ``Bool.noConfusion #[goal, mkConst ``Bool.false, mkConst ``Bool.true, h]
+
+/-- A reflexive and transitive relation as a preorder on the index type. -/
+def preorderOf (ix : Name) (r : Rel) : MetaM Expr := do
+  let table ← tableOf ix r
+  let tab (i j : Expr) : Expr := mkApp2 table i j
+  let isT (b : Expr) : MetaM Expr := mkEq b (mkConst ``Bool.true)
+  let rfl' ← mkEqRefl (mkConst ``Bool.true)
+  let hr ← byCases ix 1 (fun is => isT (tab is[0]! is[0]!)) fun _ => pure rfl'
+  let ht ← byCases ix 3 (fun is => do mkArrow (← isT (tab is[0]! is[1]!)) (← mkArrow (← isT (tab is[1]! is[2]!)) (← isT (tab is[0]! is[2]!)))) fun t => do
+    let b (i j : Nat) := toExpr (r.has i j)
+    let T ← isT (b t[0]! t[2]!)
+    withLocalDeclsDND #[(`h, ← isT (b t[0]! t[1]!)), (`h', ← isT (b t[1]! t[2]!))] fun hs => do
+      let p ← if r.has t[0]! t[2]! then pure rfl' else if r.has t[0]! t[1]! then absurdB hs[1]! T else absurdB hs[0]! T
+      mkLambdaFVars hs p
+  mkAppM ``tablePreorder #[table, hr, ht]
+
 /-- The index type and what is on it: `I`, and a preorder or a relation. -/
 structure Index where
   type : Expr
@@ -679,25 +701,14 @@ def build (xs : Array Expr) (c : Setting) (rs : Array Read) : MetaM (Option Resu
     | return none
   -- the case with `n` members
   let I := mkConst ix
-  let table ← byCases ix 2 (fun _ => pure (mkConst ``Bool)) fun t => pure (toExpr (c.rel.has t[0]! t[1]!))
+  let table ← tableOf ix c.rel
   let isT (b : Expr) : MetaM Expr := mkEq b (mkConst ``Bool.true)
   let rfl' ← mkEqRefl (mkConst ``Bool.true)
-  let absurdB (h goal : Expr) : MetaM Expr := mkAppOptM ``Bool.noConfusion #[goal, mkConst ``Bool.false, mkConst ``Bool.true, h]
   let tab (i j : Expr) : Expr := mkApp2 table i j
-  let tr := mkConst ``Bool.true
   let ex : Option Expr ← if c.kind == .rel then
       withLocalDeclsD #[(`i, fun _ => pure I), (`j, fun _ => pure I)] fun is => do return some (← mkLambdaFVars is (← isT (tab is[0]! is[1]!)))
-    else if hasRel then do
-      let hr ← byCases ix 1 (fun is => isT (tab is[0]! is[0]!)) fun _ => pure rfl'
-      let ht ← byCases ix 3 (fun is => do mkArrow (← isT (tab is[0]! is[1]!)) (← mkArrow (← isT (tab is[1]! is[2]!)) (← isT (tab is[0]! is[2]!)))) fun t => do
-        let b (i j : Nat) := toExpr (c.rel.has i j)
-        let T ← isT (b t[0]! t[2]!)
-        withLocalDeclsDND #[(`h, ← isT (b t[0]! t[1]!)), (`h', ← isT (b t[1]! t[2]!))] fun hs => do
-          let p ← if c.rel.has t[0]! t[2]! then pure rfl' else if c.rel.has t[0]! t[1]! then absurdB hs[1]! T else absurdB hs[0]! T
-          mkLambdaFVars hs p
-      pure (some (← mkAppM ``tablePreorder #[table, hr, ht]))
+    else if hasRel then some <$> preorderOf ix c.rel
     else pure none
-  let _ := tr
   let Ic : Index := ⟨I, ex⟩
   -- a condition that holds, and one that does not
   let condTrue (cd : Cond) (i j : Nat) : MetaM Expr := do

@@ -3,7 +3,7 @@
 The owner asked on 2026-12-26 for a list of repositories for paclib to work through, starting from definitions and
 basic lemmas and leaving the main results for later. This is the list, with the order we suggest. Everything was
 counted on 2026-12-26 from the commits below (fermats-last-theorem and
-ten-proofs on 2026-12-27, Stacks and CFSG on 2026-12-29). Nothing was built for this page, and no proof was checked.
+ten-proofs on 2026-12-27, Stacks and CFSG on 2026-12-29, gln on 2026-12-30). Nothing was built for this page, and no proof was checked.
 
 ## 1. The suggested order
 
@@ -26,9 +26,10 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 | 12 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
 | 13 | Stacks, `StacksCore` | Commutative algebra, topology and category theory, reviewed by people and written to Mathlib's standards | 37k | 538 | 4.37.0 | not built; lemmas are adapted one by one |
 | 14 | CFSG, folders `GroupTheory`, `LinearAlgebra`, `Combinatorics` and `GroupActions` | Finite groups; start with the files that need little else | 346k | 1,813 | 4.37.0 | small pieces in the cloud; a full build takes about a day |
+| 15 | gln, `ForMathlib` | Number theory, valuations and linear algebra in a folder that is named after Mathlib and imports nothing else of the repository. Read the note in §2 first | 105k | 1,355 | 4.34.1 | not built; lemmas are adapted one by one |
 
 Row 7 is counted at tag `v4.37.0`. The definitions of rows 8, 11 and 12 are those of the whole repository. Row 10 is counted in
-ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and have the last numbers so that the others keep theirs. Rows 13 and 14 do not wait for the rows
+ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and row 15 on 2026-12-30. They have the last numbers so that the others keep theirs. Rows 13 to 15 do not wait for the rows
 above it.
 
 The first five rows and rows 13 and 14 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
@@ -67,6 +68,7 @@ Neither cache has been tried.
 | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `d3dbc6f` | Apache 2.0 | 2,841 | 302k | 13,608 | 5,711 | 4.36.0, `fc4f59e5` |
 | [AxiomMath/Stacks](https://github.com/AxiomMath/Stacks) | `d759079` | Apache 2.0 | 64,216 | 18.5M | 536,516 | 194,929 | 4.37.0, `b19a33db` |
 | [AxiomMath/CFSG](https://github.com/AxiomMath/CFSG) | `a41915e` | Apache 2.0 | 228,491 | 42.7M | 1,707,751 | 444,988 | 4.37.0, `b19a33db` |
+| [constantterm/gln](https://github.com/constantterm/gln) | `9924a35` | Apache 2.0 | 129,497 | 18.2M | 1,199,529 | 344,951 | 4.34.1, `d13f23b7` |
 | the 43 `formal-papers-PERIOD` repositories | 2026-12-26 | Apache 2.0 | 215,132 | 190.3M | 8,485,371 | 1,851,091 | 4.36.0, `fc4f59e5` |
 | Alpöge's Riemann hypothesis release, [copy](https://github.com/tamnd/riemann-lean) | `54f24d4` | **none** | 175,187 | 17.4M | 818,755 | 234,471 | 4.33.1, `0df444a3` |
 
@@ -110,6 +112,13 @@ Neither cache has been tried.
     folders `Algebra` and `Foundations`. Start with those.
   * `CFSG/ThirdParty/` (1.3M lines) has code from Qiuzhen-CFSG, BrauerInduction, odd-order, Tau Ceti and Mathlib, all Apache 2.0. A lemma taken from there must
     keep that credit, and its Tau Ceti part is not a separate source.
+* **gln** (added on 2026-12-30): the Langlands correspondence for `GL_n` over number fields. The README also lists Ramanujan, Selberg, the grand Riemann hypothesis and Fontaine–Mazur for
+  abelian varieties. These would be some of the greatest theorems of our time, the author is anonymous, and we have checked none of the proofs.
+  * All 516 `sorry` are in `Challenge.lean`, which only states the results. In the rest a search finds no `sorry`, no `axiom` and no `native_decide`. That says little until Lean has built it and
+    `#print axioms` has been run, and whether the statements mean what their names say is a question of its own.
+  * For paclib this matters less, since every lemma that goes in is proved again here. `ForMathlib/` (767 files, 9,402 theorems) has the general lemmas: 194 files on number theory, 47 on linear algebra, 47 on
+    analysis, 37 on number fields and 33 on valuations. They import only Mathlib and each other. The other folders are parts of the long proof.
+  * It has the same Lean and Mathlib as crypto-notes, so the tools built for that one read it too. Don't build all of it on the test machine.
 
 ### Alpöge's Riemann hypothesis and the other results
 
