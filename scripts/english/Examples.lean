@@ -93,6 +93,10 @@ theorem finds (a b c d : Nat) (hab : a ≤ b) (hcd : c ≤ d) : a < b + 2 ∧ c 
   show a < b + 2 ∧ c ≤ d
   exact ⟨h_lt', hcd⟩
 
+/-- The proof does not write `h`, but the English needs a name for it. -/
+theorem not_written (p : Nat → Prop) (h : ∀ n, 5 < n → p n ∧ p (n + 1)) : ∀ n, 5 < n → p n ∧ p (n + 1) := by
+  assumption
+
 /-- `rfl` replaces `l'` everywhere. The English has to say by what. -/
 theorem replaced (l l' : List Nat) (h : ∃ t, l ++ t = l') : l.length ≤ l'.length := by
   obtain ⟨t, rfl⟩ := h

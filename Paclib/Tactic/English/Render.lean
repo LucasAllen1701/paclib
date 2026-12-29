@@ -26,6 +26,8 @@ structure Ctx where
 structure St where
   /-- the definitions without a phrase, and how often they came up -/
   missing : Std.HashMap Name Nat := {}
+  /-- the hypotheses that the text has given a name -/
+  given : Std.HashSet String := {}
 
 abbrev E := ReaderT Ctx (StateRefT St MetaM)
 
@@ -279,6 +281,7 @@ def labelled (x : Expr) (o : Out) : E Out := do
   let n ← x.fvarId!.getUserName
   -- `a` is the name that Lean gives to a hypothesis without one
   if isLong o.doc && !n.hasMacroScopes && n != `a && (← read).used.contains (cleanName n) then
+    modify fun s => { s with given := s.given.insert (cleanName n) }
     return { o with doc := o.doc ++ text " (" ++ math (cleanName n) ++ text ")" }
   return o
 

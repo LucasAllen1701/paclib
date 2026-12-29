@@ -51,6 +51,8 @@ structure PSt where
   scope : Option LocalContext := none
   /-- inside a tactic that runs for many goals -/
   many : Bool := false
+  /-- the hypotheses that were called by their names -/
+  labels : Std.HashSet String := {}
   /-- the lemmas in the text -/
   uses : Array Name := #[]
   /-- the tactics that stay in Lean -/
@@ -190,6 +192,8 @@ def isStepName (n : String) : P (Option String) := return ((← get).steps.rever
 /-- How a fact with a name is called: by the number of the step, as what it says, or by its label. -/
 partial def nameRef (p : Place) (x : FVarId) : P (Option Ref) := do
   let some d := p.lctx.find? x | return none
+  -- a proof by recursion uses the theorem itself
+  if d.isAuxDecl then return some { kind := .fact, doc := text "this result for smaller cases" }
   let n := d.userName
   let t := d.type
   let s := cleanName n
@@ -202,7 +206,10 @@ partial def nameRef (p : Place) (x : FVarId) : P (Option Ref) := do
   if let some k ← isStepName s then return some { kind := .fact, doc := text s!"step {k}" }
   let some o ← at? p (do condOrFact t) | return none
   let some o := o | return none
-  if isLong o.doc && !n.hasMacroScopes then return some { kind := .fact, doc := math s }
+  if isLong o.doc && !n.hasMacroScopes && n != `a then
+    modify fun t => { t with labels := t.labels.insert s }
+    -- a short fact without a name can become long, when a variable is replaced by its value
+    if (← get).eng.given.contains s then return some { kind := .fact, doc := math s }
   return some { kind := .fact, doc := if o.doc.isMath then o.doc else text "the fact that " ++ o.doc }
 
 /-- What the name at the place `r` refers to: a hypothesis, or a lemma. Nothing for an object. -/

@@ -32,7 +32,7 @@ theorem Finset.card_filter_not_le_card_filter {α : Type*} {s : Finset α} {f : 
   exact card_le_card_of_injOn f (by simpa using h_mapsTo) (by simpa using h_injOn)
 ```
 
-Let <i>α</i> be a set. Let <i>s</i> be a finite subset of <i>α</i>. Let <i>f</i> be a function from <i>α</i> to <i>α</i>. Let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and that for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)). Then \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| is at most \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
+Let <i>α</i> be a set. Let <i>s</i> be a finite subset of <i>α</i>. Let <i>f</i> be a function from <i>α</i> to <i>α</i>. Let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i> (<i>hf</i>), that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and that for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)) (<i>hp</i>). Then \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| is at most \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
 
 **Proof.**
 
@@ -173,7 +173,8 @@ Lean what is known and what is left to show before and after each one.
 **A new phrase.** `run.py` ends with the definitions that have none. Add a line for each to `phrases.txt`, and run `python3 scripts/english/run.py --check-phrases`,
 which looks for names and arguments that Lean does not know.
 
-**Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both.
+**Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
+lists the proofs that call a hypothesis by a name that the text did not give, and paclib has none (2026-12-29).
 
 ## 5. Limits
 

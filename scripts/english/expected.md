@@ -213,6 +213,14 @@ Let <i>a</i>, <i>b</i>, <i>c</i> and <i>d</i> be natural numbers. Suppose that <
 
 It remains to show that <i>a</i> &lt; <i>b</i> + 2 and <i>c</i> ≤ <i>d</i>. This follows from step 2 and <i>c</i> ≤ <i>d</i>.
 
+## not_written
+
+Let <i>p</i> be a property of natural numbers. Suppose that for every natural number <i>n</i> with 5 &lt; <i>n</i>, <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1) (<i>h</i>). Let <i>n</i> be a natural number. Suppose that 5 &lt; <i>n</i>. Then <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1).
+
+**Proof.**
+
+This follows from <i>h</i>.
+
 ## replaced
 
 Let <i>l</i> and <i>l'</i> be lists of natural numbers. Suppose that there is a list <i>t</i> of natural numbers such that <i>l</i> ++ <i>t</i> = <i>l'</i> (<i>h</i>). Then \|<i>l</i>\| ≤ \|<i>l'</i>\|.

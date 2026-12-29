@@ -55,11 +55,13 @@ def inEnv {α : Type} (env : Environment) (x : MetaM α) : IO α := do
 def runProofs (phrases : Phrases) (path : System.FilePath) (module : Name) (opts : Options) (out : System.FilePath) : IO Unit := do
   let h ← IO.FS.Handle.mk out .write
   let (thms, errs) ← Patterns.forTheorems path module opts fun ctx fm thm val => do
-    let some (a, b) := rangeOf val | return
-    let eng : Ctx := { phrases, used := namesIn (Census.slice ctx.src a b) }
+    let some (a, _) := rangeOf val | return
     let some ci := ctx.env.find? thm | return
     let mut row := [("name", toJson (privateToUserName thm)), ("module", toJson module), ("line", toJson (Census.lineOf fm a))]
     let r ← try
+        -- the first time only shows which hypotheses need a name
+        let (_, ps) ← ((proof val).run { pat := ctx, eng := { phrases } }).run {}
+        let eng := { phrases, used := ps.labels }
         let (t, s) ← inEnv ctx.env (((statement ci).run eng).run {})
         let (bs, ps) ← ((proof val).run { pat := ctx, eng }).run { eng := s }
         -- what each lemma in the proof says

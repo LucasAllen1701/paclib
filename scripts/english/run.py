@@ -107,6 +107,25 @@ def source(module, line):
     return "\n".join(ls[a:b])
 
 
+def strangers(r):
+    """The hypotheses that a proof calls by a name that the text never gave them."""
+    texts = [" ".join(r["text"]["paras"])]
+
+    def walk(bs):
+        for b in bs:
+            texts.extend(b[k] for k in ("claim", "p") if k in b)
+            walk(b.get("proof", []))
+            for i in b.get("list", []):
+                walk(i)
+    walk(r.get("proof", []))
+    name = r"\$([^\W\d]\w*['₀-₉]*)\$"
+    given = {m for t in texts for m in re.findall(r"\(" + name + r"\)", t)}
+    # a list of reasons: after "from" or "By", up to the end of the list
+    called = {m for t in texts for s in re.findall(r"(?:follows from|\bBy) (.*?)(?:, by |, we |, it is |, there |\. |\.$)", t) for m in re.findall(r"(?:^|, | and )" + name + r"(?=$|, | and )", s)}
+    said = " ".join(texts)
+    return sorted(m for m in called - given if not re.search(rf"[Ll]et [^.]*\${m}\$[^.]* be (a statement|statements)", said))
+
+
 def summary(rows):
     """How much of it is in English."""
     miss = collections.Counter()
@@ -122,6 +141,8 @@ def summary(rows):
     for what, c in (("definitions without a phrase", miss), ("tactics that stay in Lean", lean)):
         if c:
             out.append(f"  {what}: " + ", ".join(f"{n} ({k})" for n, k in c.most_common(12)) + (f" and {len(c) - 12} more" if len(c) > 12 else ""))
+    if ns := [f"{r['name']} ({', '.join(s)})" for r in ps if (s := strangers(r))]:
+        out.append(f"  hypotheses that a proof uses by a name that the text does not give: {'; '.join(ns)}")
     if n := sum(r.get("failed", 0) for r in rows):
         out.append(f"  places in proofs that the tool could not read: {n}")
     return "\n".join(out)
