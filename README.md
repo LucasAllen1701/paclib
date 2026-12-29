@@ -72,8 +72,8 @@ library), in general form, and 14 are out as cases of one Mathlib theorem. A lem
 paclib now works through a list of AI-written Lean repositories, definitions and basic lemmas first
 ([docs/corpora.md](docs/corpora.md)). So far it has lemmas and general definitions from
 [formal-math and openai/math](docs/A5-library.md), [crypto-notes](docs/crypto-notes.md),
-[CSLib and formal-conjectures](docs/cslib-formal-conjectures.md), [Tau Ceti and abc-lean](docs/tau-ceti-abc-lean.md), and
-[the Stacks project](docs/stacks.md).
+[CSLib and formal-conjectures](docs/cslib-formal-conjectures.md), [Tau Ceti and abc-lean](docs/tau-ceti-abc-lean.md),
+[the Stacks project](docs/stacks.md), and [the classification of finite simple groups](docs/cfsg.md).
 
 `python3 scripts/hform/run.py PATH...` puts the proofs of Lean files or folders into H-form, checks the result, and lists the
 proofs it could not finish (SPEC §6.5). Every proof in `Paclib/` is in H-form, and CI checks it.
