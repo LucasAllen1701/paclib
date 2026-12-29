@@ -21,9 +21,9 @@ namespace Paclib
 
 open _root_.Module _root_.Module.End _root_.Polynomial in
 /-- If a linear map `T` intertwines two endomorphisms, it intertwines their polynomials.
-(abc-lean: `Module.End.apply_aeval`) -/
-theorem Module.End.map_aeval {R V W : Type*} [CommRing R] [AddCommGroup V] [Module R V]
-    [AddCommGroup W] [Module R W] {f : End R V} {g : End R W} {T : V →ₗ[R] W}
+(abc-lean: `Module.End.apply_aeval`, there for modules over a ring) -/
+theorem Module.End.map_aeval {R V W : Type*} [CommSemiring R] [AddCommMonoid V] [Module R V]
+    [AddCommMonoid W] [Module R W] {f : End R V} {g : End R W} {T : V →ₗ[R] W}
     (eq : ∀ v, T (f v) = g (T v)) (p : R[X]) (v : V) :
     T (aeval f p v) = aeval g p (T v) :=
   (LinearMap.ofAEval f ((AEval'.of g).toLinearMap ∘ₗ T)

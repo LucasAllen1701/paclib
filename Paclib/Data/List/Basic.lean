@@ -70,10 +70,4 @@ theorem List.decide_drop_length_sub_ne_nil {α : Type*} {l : List α} {j : ℕ} 
     decide (l.drop (l.length - j) ≠ []) = decide (0 < j) := by
   simp only [ne_eq, List.drop_eq_nil_iff, decide_eq_decide]; omega
 
-/-- (A5: found 2 times in OpenAI SAT) -/
-theorem List.length_ite_le {α : Type*} (p : Prop) [Decidable p] {l l' : List α} {n : ℕ} (h : l.length ≤ n)
-    (h' : l'.length ≤ n) :
-    (if p then l else l').length ≤ n := by
-  split_ifs <;> assumption
-
 end Paclib

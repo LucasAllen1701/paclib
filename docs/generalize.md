@@ -168,6 +168,9 @@ them during development. The clearest gain is with the real numbers: 21 of the l
 `neg_nonneg_of_neg` holds in any group with an order that respects addition. Since then these lemmas have been put in general form
 ([exact-rule.md](exact-rule.md)).
 
+On 2026-12-29 the tool ran on all 1,174 theorems that paclib had by then. 16 lemmas are more general since. See
+[existing-tools.md](existing-tools.md), which also lists what the tool misses.
+
 ## The second bar: with the rules
 
 The project owner's rules (2026-12-27, SPEC §9.4) are now in the tool. This bar was written on 2026-12-27 and
@@ -242,6 +245,7 @@ changed tool keeps the same 13 groups as before.
 - Two general definitions of the same originals get in each other's way. Name one, or undo the first before trying a second.
 - The rules are simple tests. A person still has to read what goes into the library.
 - It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
+- It does not weaken the classes of a type that is a variable already: a lemma about commutative rings stays one, even if its proof works in a semiring.
 - `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.
 - Names of hypotheses come from the lemmas they replace (`h_mem_Icc`).
 

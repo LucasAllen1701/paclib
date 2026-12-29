@@ -51,28 +51,28 @@ theorem exists_finset_isAtom_sup_eq {L : Type*} [Lattice L] [BoundedOrder L] [Is
   | ind x ih => exact h_of_forall_lt x ih
 
 /-- When finitely many atoms have supremum `⊤`, every element has a complement that is a supremum of some of them.
-(Tau Ceti: `exists_isCompl_finset_sup_of_isAtom`) -/
-theorem exists_isCompl_finset_sup_of_isAtom {α : Type*} [Lattice α] [BoundedOrder α] [IsModularLattice α] {ι : Type*} [Fintype ι] {N : ι → α}
-    (hN : ∀ i, IsAtom (N i)) (htop : Finset.univ.sup N = ⊤) (x : α) :
-    ∃ s : Finset ι, IsCompl x (s.sup N) := by
+(Tau Ceti: `exists_isCompl_finset_sup_of_isAtom`, there for a family over a finite type) -/
+theorem exists_isCompl_finset_sup_of_isAtom {α : Type*} [Lattice α] [BoundedOrder α] [IsModularLattice α] {ι : Type*} {s : Finset ι} {N : ι → α}
+    (hN : ∀ i ∈ s, IsAtom (N i)) (htop : s.sup N = ⊤) (x : α) :
+    ∃ t ⊆ s, IsCompl x (t.sup N) := by
   classical
-  have h_disjoint_insert {s : Finset ι} {j : ι} (hs : Disjoint x (s.sup N)) (hj : ¬N j ≤ x ⊔ s.sup N) :
-      Disjoint x ((insert j s).sup N) := by
+  have h_disjoint_insert {t : Finset ι} {j : ι} (hj : j ∈ s) (ht : Disjoint x (t.sup N)) (hjt : ¬N j ≤ x ⊔ t.sup N) :
+      Disjoint x ((insert j t).sup N) := by
     rw [Finset.sup_insert, sup_comm]
-    exact hs.disjoint_sup_right_of_disjoint_sup_left ((hN j).not_le_iff_disjoint.1 hj).symm
-  have h_card_lt {s : Finset ι} {j : ι} (hj : ¬N j ≤ x ⊔ s.sup N) : s.card < (insert j s).card :=
+    exact ht.disjoint_sup_right_of_disjoint_sup_left ((hN j hj).not_le_iff_disjoint.1 hjt).symm
+  have h_card_lt {t : Finset ι} {j : ι} (hj : ¬N j ≤ x ⊔ t.sup N) : t.card < (insert j t).card :=
     Finset.card_lt_card (Finset.ssubset_insert fun h => hj (le_sup_of_le_right (Finset.le_sup h)))
-  have h_le {s : Finset ι} (hs : Disjoint x (s.sup N)) (hmax : ∀ t : Finset ι, Disjoint x (t.sup N) → t.card ≤ s.card) (j : ι) :
-      N j ≤ x ⊔ s.sup N := by
-    by_contra hj
-    exact (h_card_lt hj).not_ge (hmax _ (h_disjoint_insert hs hj))
-  have h_isCompl {s : Finset ι} (hs : Disjoint x (s.sup N)) (hmax : ∀ t : Finset ι, Disjoint x (t.sup N) → t.card ≤ s.card) :
-      IsCompl x (s.sup N) :=
-    ⟨hs, codisjoint_iff.2 (top_le_iff.1 (htop.ge.trans (Finset.sup_le fun j _ => h_le hs hmax j)))⟩
-  have h_exists_max : ∃ s : Finset ι, Disjoint x (s.sup N) ∧ ∀ t : Finset ι, Disjoint x (t.sup N) → t.card ≤ s.card := by
-    simpa using (Finset.univ.filter fun t : Finset ι => Disjoint x (t.sup N)).exists_max_image Finset.card ⟨∅, by simp⟩
-  show ∃ s : Finset ι, IsCompl x (s.sup N)
-  obtain ⟨s, hs, hmax⟩ := h_exists_max
-  exact ⟨s, h_isCompl hs hmax⟩
+  have h_le {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card)
+      (j : ι) (hj : j ∈ s) : N j ≤ x ⊔ t.sup N := by
+    by_contra hjt
+    exact (h_card_lt hjt).not_ge (hmax _ (Finset.insert_subset hj hts) (h_disjoint_insert hj ht hjt))
+  have h_isCompl {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card) :
+      IsCompl x (t.sup N) :=
+    ⟨ht, codisjoint_iff.2 (top_le_iff.1 (htop.ge.trans (Finset.sup_le (h_le hts ht hmax))))⟩
+  have h_exists_max : ∃ t ⊆ s, Disjoint x (t.sup N) ∧ ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card := by
+    simpa [and_assoc] using (s.powerset.filter fun t : Finset ι => Disjoint x (t.sup N)).exists_max_image Finset.card ⟨∅, by simp⟩
+  show ∃ t ⊆ s, IsCompl x (t.sup N)
+  obtain ⟨t, hts, ht, hmax⟩ := h_exists_max
+  exact ⟨t, hts, h_isCompl hts ht hmax⟩
 
 end Paclib

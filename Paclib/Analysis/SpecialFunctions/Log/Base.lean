@@ -30,9 +30,6 @@ theorem Real.logb_one_div (b x : ℝ) : logb b (1 / x) = -logb b x := by simp
 /-- (crypto-notes: `Real.logb_mul_log`) -/
 theorem Real.logb_mul_log {b x : ℝ} (hb : 1 < b) : logb b x * log b = log x := div_mul_cancel₀ _ (log_pos hb).ne'
 
-/-- (crypto-notes: `Real.logb_two_le_logb_two`) -/
-theorem Real.logb_two_mono {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : logb 2 x ≤ logb 2 y := logb_le_logb_of_le one_lt_two hx h
-
 /-- (A5: found 2 times in Anthropic ETH) -/
 theorem Real.logb_self_pow {b : ℝ} (hb : 1 < b) (n : ℕ) : Real.logb b (b ^ n) = n := by
   rw [Real.logb_pow, Real.logb_self_eq_one hb, mul_one]

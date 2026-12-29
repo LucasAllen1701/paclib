@@ -19,23 +19,17 @@ The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apach
 namespace Paclib
 
 open _root_.Set in
+/-- A set is well-founded if the part of it below each of its elements is. (The general form of `Set.IsPWO.of_finite_inter_Iic` below) -/
+theorem Set.isWF_iff_forall_inter_Iic {α : Type*} [Preorder α] {s : Set α} : s.IsWF ↔ ∀ a ∈ s, (s ∩ Iic a).IsWF := by
+  have h_isWF (hs : ∀ a ∈ s, (s ∩ Iic a).IsWF) : s.IsWF :=
+    isWF_iff_no_descending_seq.2 fun f hf h =>
+      isWF_iff_no_descending_seq.1 (hs (f 0) (h 0)) f hf fun n => ⟨h n, hf.antitone n.zero_le⟩
+  show s.IsWF ↔ ∀ a ∈ s, (s ∩ Iic a).IsWF
+  exact ⟨fun hs a _ => hs.mono inter_subset_left, h_isWF⟩
+
+open _root_.Set in
 /-- (Tau Ceti: `Set.IsPWO.of_finite_inter_Iic`) -/
-theorem Set.IsPWO.of_finite_inter_Iic {α : Type*} [LinearOrder α] {s : Set α} (hs : ∀ a ∈ s, (s ∩ Iic a).Finite) : s.IsPWO := by
-  have h_lt_zero (f : ℕ → α) (h : ¬∃ n, 0 < n ∧ f 0 ≤ f n) : ∀ (n : ℕ), 0 < n → f n < f 0 := by
-    simpa using h
-  have h_mem_Iic_zero_of_lt_zero_of_pos (f : ℕ → α) (h : ∀ (n : ℕ), 0 < n → f n < f 0) (n : ℕ) (hn : 0 < n) : f n ∈ Iic (f 0) := (h n hn).le
-  have hmem (f : ℕ → α) (hf : ∀ (n : ℕ), f n ∈ s) (h : ∀ (n : ℕ), 0 < n → f n < f 0) (n : ℕ) : f n ∈ s ∩ Iic (f 0) := by
-    refine ⟨hf n, ?_⟩
-    rcases n.eq_zero_or_pos with rfl | hn
-    · exact le_rfl
-    · exact h_mem_Iic_zero_of_lt_zero_of_pos f h n hn
-  show s.IsPWO
-  rw [IsPWO, partiallyWellOrderedOn_iff_exists_lt]
-  intro f hf
-  by_cases h : ∃ n, 0 < n ∧ f 0 ≤ f n
-  · obtain ⟨n, hn, h⟩ := h
-    exact ⟨0, n, hn, h⟩
-  obtain ⟨m, n, hmn, hfmn⟩ := (hs (f 0) (hf 0)).exists_lt_map_eq_of_forall_mem (hmem f hf (h_lt_zero f h))
-  exact ⟨m, n, hmn, hfmn.le⟩
+theorem Set.IsPWO.of_finite_inter_Iic {α : Type*} [LinearOrder α] {s : Set α} (hs : ∀ a ∈ s, (s ∩ Iic a).Finite) : s.IsPWO :=
+  (Set.isWF_iff_forall_inter_Iic.2 fun a ha => (hs a ha).isWF).isPWO
 
 end Paclib

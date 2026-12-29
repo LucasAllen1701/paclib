@@ -13,6 +13,8 @@ This page has the first run of both. The second is on [Tau Ceti](tau-ceti-abc-le
 * The antiunifier missed equal statements for three reasons, which are fixed: a variable explicit in one and implicit in the other, type classes in
   another order, and instances that Lean found another way (§4).
 * The near-misses are in [a list of their own](antiunifier-near-misses.md) (§5).
+* A second run on paclib, on 2026-12-29 with 349 files, found no new repeats and one general lemma among the near-misses
+  ([existing-tools.md](existing-tools.md)). The list of near-misses is from that run.
 
 ## 1. paclib
 
@@ -121,15 +123,15 @@ of this kind.
 `scripts/au/sources/near.py` lists statements that differ in one constant, relation, operation, type or name. Nothing is generalized from them
 (SPEC §7.1). The whole list is in [antiunifier-near-misses.md](antiunifier-near-misses.md).
 
-| What differs | paclib | Tau Ceti |
+| What differs | paclib (2026-12-29) | Tau Ceti |
 |---|---|---|
 | A number | 1 | 4 |
 | A relation, such as `≤` and `<` | 6 | 30 |
-| An operation | 3 | 11 |
+| An operation | 7 | 11 |
 | A type, such as `ℕ` and `ℤ` | 1 | 5 |
-| Another name | 13 | 84 |
+| Another name | 14 | 84 |
 | Nothing in the text (§4) | 0 | 21 |
-| **Families** | **24** | **155** |
+| **Families** | **29** | **155** |
 
 What we saw when reading them:
 

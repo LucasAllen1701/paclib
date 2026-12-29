@@ -100,6 +100,11 @@ followed from the others are gone.
 | `tsum_one_div_three_pow` | `tsum_geometric_of_lt_one` |
 | `summable_one` | `summable_geometric_of_lt_one` |
 
+## Later passes
+
+On 2026-12-29 the tools ran on all of paclib again. Six lemmas from the VP ≠ VNP, ETH and crypto-notes projects turned out to be cases of one theorem, and
+are out ([existing-tools.md](existing-tools.md), §3).
+
 ## The lemmas removed, with their Mathlib proofs
 
 The proof is what `exact?` printed, after `intros`. `h`, `h_1`, … are the hypotheses in order.

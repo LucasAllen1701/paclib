@@ -19,6 +19,7 @@ Chains in Mathlib's own terms would need a homomorphism and an instance of `Ring
 ## Main results
 
 * `RingSystem.chain_comp_chain`: the chain from `m` to `n`, then the one from `n` to `k`, is the one from `m` to `k`.
+* `RingSystem.chain_induction`: a property that compositions keep holds for a chain if it holds for each map in it.
 * `RingSystem.chain_injective`, `RingSystem.chain_surjective`: the chain is injective, or surjective, if each map in it is.
 -/
 
@@ -61,32 +62,28 @@ theorem chain_comp_chain (hmn : m ≤ n) (hnk : n ≤ k) : (S.chain f hnk).comp 
   | base => exact h_self
   | succ k hnk ih => exact h_succ k hnk ih
 
-/-- A chain is injective if each map in it is. -/
-theorem chain_injective (hmn : m ≤ n) (hf : ∀ l, m ≤ l → l < n → Injective (f l)) : Injective (S.chain f hmn) := by
-  have h_self : Injective (S.chain f (Nat.le_refl m)) := by
-    intro x y h
-    simpa using h
-  have h_succ (n : ℕ) (hmn : m ≤ n) (ih : (∀ l, m ≤ l → l < n → Injective (f l)) → Injective (S.chain f hmn))
-      (hf : ∀ l, m ≤ l → l < n + 1 → Injective (f l)) : Injective (S.chain f (Nat.le_succ_of_le hmn)) := by
+/-- If the identity maps have a property, and compositions keep it, then a chain has it if each map in it does. -/
+theorem chain_induction {P : ∀ ⦃m n⦄, (M m → M n) → Prop} (h_id : ∀ n, P (id : M n → M n))
+    (h_comp : ∀ ⦃l m n⦄ (g : M m → M n) (g' : M l → M m), P g → P g' → P (g ∘ g')) (hmn : m ≤ n)
+    (hf : ∀ l, m ≤ l → l < n → P (f l)) : P (S.chain f hmn) := by
+  have h_self : P (S.chain f (Nat.le_refl m)) := by
+    convert h_id m using 1
+    exact funext (S.chain_self f)
+  have h_succ (n : ℕ) (hmn : m ≤ n) (ih : (∀ l, m ≤ l → l < n → P (f l)) → P (S.chain f hmn))
+      (hf : ∀ l, m ≤ l → l < n + 1 → P (f l)) : P (S.chain f (Nat.le_succ_of_le hmn)) := by
     rw [S.chain_succ f hmn]
-    exact (hf n hmn n.lt_succ_self).comp (ih fun l hl hln ↦ hf l hl (hln.trans n.lt_succ_self))
-  show Injective (S.chain f hmn)
+    exact h_comp (f n) (S.chain f hmn) (hf n hmn n.lt_succ_self) (ih fun l hl hln ↦ hf l hl (hln.trans n.lt_succ_self))
+  show P (S.chain f hmn)
   induction n, hmn using Nat.le_induction with
   | base => exact h_self
   | succ n hmn ih => exact h_succ n hmn ih hf
 
+/-- A chain is injective if each map in it is. -/
+theorem chain_injective (hmn : m ≤ n) (hf : ∀ l, m ≤ l → l < n → Injective (f l)) : Injective (S.chain f hmn) :=
+  S.chain_induction f (P := fun _ _ g ↦ Injective g) (fun _ ↦ injective_id) (fun _ _ _ _ _ ↦ .comp) hmn hf
+
 /-- A chain is surjective if each map in it is. -/
-theorem chain_surjective (hmn : m ≤ n) (hf : ∀ l, m ≤ l → l < n → Surjective (f l)) : Surjective (S.chain f hmn) := by
-  have h_self : Surjective (S.chain f (Nat.le_refl m)) := by
-    intro x
-    exact ⟨x, S.chain_self f x⟩
-  have h_succ (n : ℕ) (hmn : m ≤ n) (ih : (∀ l, m ≤ l → l < n → Surjective (f l)) → Surjective (S.chain f hmn))
-      (hf : ∀ l, m ≤ l → l < n + 1 → Surjective (f l)) : Surjective (S.chain f (Nat.le_succ_of_le hmn)) := by
-    rw [S.chain_succ f hmn]
-    exact (hf n hmn n.lt_succ_self).comp (ih fun l hl hln ↦ hf l hl (hln.trans n.lt_succ_self))
-  show Surjective (S.chain f hmn)
-  induction n, hmn using Nat.le_induction with
-  | base => exact h_self
-  | succ n hmn ih => exact h_succ n hmn ih hf
+theorem chain_surjective (hmn : m ≤ n) (hf : ∀ l, m ≤ l → l < n → Surjective (f l)) : Surjective (S.chain f hmn) :=
+  S.chain_induction f (P := fun _ _ g ↦ Surjective g) (fun _ ↦ surjective_id) (fun _ _ _ _ _ ↦ .comp) hmn hf
 
 end Paclib.RingSystem

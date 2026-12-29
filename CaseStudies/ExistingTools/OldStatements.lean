@@ -1,0 +1,143 @@
+/-
+Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
+
+The statements are those of lemmas that paclib adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b),
+https://github.com/lsernau/abc-lean (commit 6b1a33c), https://github.com/anthropics/formal-math (commit 6bb031d) and
+https://github.com/openai/math (commit 25d68c0), all Apache 2.0, and https://github.com/anthropics/crypto-notes (commit a9d52cd), MIT or CC0.
+-/
+import Mathlib
+import Paclib.Algebra.BigOperators.Finsupp.Basic
+import Paclib.Analysis.Convex.Function
+import Paclib.Data.Fintype.Card
+import Paclib.LinearAlgebra.Dimension.Finrank
+import Paclib.LinearAlgebra.Matrix.NonsingularInverse
+import Paclib.LinearAlgebra.Matrix.Polynomial
+import Paclib.LinearAlgebra.Span.Basic
+import Paclib.Logic.Relation.Square
+import Paclib.NumberTheory.ZetaValues
+import Paclib.Order.Atoms.Finite
+
+/-!
+# The statements that paclib had before 2026-12-29, from the general forms that replaced them
+
+On 2026-12-29 the generalizer, the antiunifier, the bundle search and `#family` ran on all of paclib (`docs/existing-tools.md`). Each old
+statement follows from its new form, or from one theorem of Mathlib or Lean.
+-/
+
+namespace Paclib
+
+open Filter _root_.Relation
+
+/-! ## Any finite set instead of all of a finite type -/
+
+/-- `Finset.card_filter_le_card_filter_of_le` -/
+example {α ι : Type*} [Fintype α] [Preorder ι] {u w : α → ι} (huw : u ≤ w) {p : ι → Prop} [DecidablePred p] (hp : Antitone p) :
+    (Finset.univ.filter fun l => p (w l)).card ≤ (Finset.univ.filter fun l => p (u l)).card :=
+  Finset.card_filter_le_card_filter_of_le _ huw hp
+
+/-- `Finset.card_filter_lt_lt_card_filter_lt` -/
+example {I : Type*} [Preorder I] [Fintype I] [DecidableRel ((· < ·) : I → I → Prop)] {i j : I} (h : i < j) :
+    (Finset.univ.filter (· < i)).card < (Finset.univ.filter (· < j)).card :=
+  Finset.card_filter_lt_lt_card_filter_lt (Finset.mem_univ i) h
+
+/-- `Finsupp.sum_single_one_apply` -/
+example {α ι : Type*} [Fintype ι] [DecidableEq α] (f : ι → α) (a : α) :
+    (∑ t, Finsupp.single (f t) 1 : α →₀ ℕ) a = (Finset.univ.filter fun t => f t = a).card :=
+  Finsupp.sum_single_one_apply _ f a
+
+/-- `Real.sum_Ioc_zero_one_div_sq_natCast_le` -/
+example (n : ℕ) : ∑ k ∈ Finset.Ioc 0 n, (1 : ℝ) / k ^ 2 ≤ Real.pi ^ 2 / 6 := Real.sum_one_div_natCast_sq_le _
+
+/-- `exists_isCompl_finset_sup_of_isAtom` -/
+example {α : Type*} [Lattice α] [BoundedOrder α] [IsModularLattice α] {ι : Type*} [Fintype ι] {N : ι → α} (hN : ∀ i, IsAtom (N i))
+    (htop : Finset.univ.sup N = ⊤) (x : α) : ∃ s : Finset ι, IsCompl x (s.sup N) :=
+  (exists_isCompl_finset_sup_of_isAtom (fun i _ => hN i) htop x).imp fun _ => And.right
+
+/-! ## Semilinear maps instead of linear maps -/
+
+/-- `Submodule.exists_apply_ne_zero_of_mem_span` -/
+example {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] {s : Set M} {x : M}
+    (hx : x ∈ Submodule.span R s) (f : M →ₗ[R] N) (ne_zero : f x ≠ 0) : ∃ y ∈ s, f y ≠ 0 :=
+  Submodule.exists_apply_ne_zero_of_mem_span hx f ne_zero
+
+/-- `MultilinearMap.map_mem_of_mem_span` -/
+example {R κ M N : Type*} [CommSemiring R] [Fintype κ] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    (f : MultilinearMap (.id R) (fun _ : κ => M) N) {G : κ → Set M} {W : Submodule R N} (hG : ∀ x, (∀ k, x k ∈ G k) → f x ∈ W)
+    {y : κ → M} (hy : ∀ k, y k ∈ Submodule.span R (G k)) : f y ∈ W :=
+  MultilinearMap.map_mem_of_mem_span f hG hy
+
+/-! ## Any ordered field instead of `ℝ`, and points arbitrarily far out instead of all points far out -/
+
+/-- `ConvexOn.le_of_eventually_le_on_ray` -/
+example {E : Type*} [AddCommGroup E] [Module ℝ E] {f : E → ℝ} {S : Set E} (hf : ConvexOn ℝ S f) {x y : E} (hx : x ∈ S) {M : ℝ}
+    (far : ∀ᶠ t : ℝ in atTop, x + t • (y - x) ∈ S ∧ f (x + t • (y - x)) ≤ M) : f y ≤ f x :=
+  ConvexOn.le_of_frequently_le_on_ray hf hx far.frequently
+
+/-- `ConvexOn.eq_of_forall_le` -/
+example {E : Type*} [AddCommGroup E] [Module ℝ E] {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) {M : ℝ} (le : ∀ x, f x ≤ M) (x y : E) :
+    f x = f y :=
+  ConvexOn.eq_of_forall_le hf le x y
+
+/-- `ConvexOn.monotoneOn_of_eventually_le` -/
+example {m : ℝ → ℝ} {a C : ℝ} (hm : ConvexOn ℝ (Set.Iic a) m) (le : ∀ᶠ x in atBot, m x ≤ C) : MonotoneOn m (Set.Iic a) :=
+  ConvexOn.monotoneOn_of_frequently_le hm le.frequently
+
+/-- `ConvexOn.apply_add_eq_of_le_on_line` -/
+example {E : Type*} [AddCommGroup E] [Module ℝ E] {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) {v : E} {c : ℝ}
+    (line : ∀ t : ℝ, f (t • v) ≤ t * c) (x : E) : f (x + v) = f x + c :=
+  ConvexOn.apply_add_eq_of_le_on_line hf line x
+
+/-! ## Weaker classes -/
+
+/-- `Matrix.mul_apply_mem` -/
+example {A : Type*} [CommRing A] {σ κ μ ν : Type*} [SetLike σ A] [SubsemiringClass σ A] {T : σ} [Fintype μ] {M : Matrix κ μ A}
+    {N : Matrix μ ν A} (hM : ∀ i k, M i k ∈ T) (hN : ∀ k j, N k j ∈ T) (i : κ) (j : ν) : (M * N) i j ∈ T :=
+  Matrix.mul_apply_mem hM hN i j
+
+/-- `Matrix.mul_apply_eq_zero` -/
+example {A : Type*} [CommRing A] {κ μ ν : Type*} [Fintype μ] {M : Matrix κ μ A} {N : Matrix μ ν A} {i : κ} {j : ν}
+    (h : ∀ k, M i k = 0 ∨ N k j = 0) : (M * N) i j = 0 :=
+  Matrix.mul_apply_eq_zero h
+
+/-- `Module.End.map_aeval` -/
+example {R V W : Type*} [CommRing R] [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W] {f : Module.End R V}
+    {g : Module.End R W} {T : V →ₗ[R] W} (eq : ∀ v, T (f v) = g (T v)) (p : Polynomial R) (v : V) :
+    T (Polynomial.aeval f p v) = Polynomial.aeval g p (T v) :=
+  Module.End.map_aeval eq p v
+
+/-- `Submodule.finrank_map_of_injective` -/
+example {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {f : V →ₗ[K] W} (hf : Function.Injective f)
+    (S : Submodule K V) : Module.finrank K (S.map f) = Module.finrank K S :=
+  Submodule.finrank_map_of_injective hf S
+
+/-! ## From the near-misses of the antiunifier -/
+
+/-- `Relation.Square.reflTransGen_of_reflTransGen` -/
+example {α : Type*} {r s : α → α → Prop} (h : Relation.Square r (ReflTransGen s) (ReflTransGen s) (ReflTransGen r)) :
+    Relation.Square (ReflTransGen r) (ReflTransGen s) (ReflTransGen s) (ReflTransGen r) :=
+  h.reflTransGen_left_of_reflTransGen
+
+/-! ## Cases of one theorem of Mathlib or Lean, which are out -/
+
+/-- `Real.logb_two_mono` -/
+example {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : Real.logb 2 x ≤ Real.logb 2 y := Real.logb_le_logb_of_le one_lt_two hx h
+
+/-- `Dioph.diophFn_const` -/
+example {α : Type} (c : ℕ) : Dioph.DiophFn fun _ : α → ℕ => c := Dioph.const_dioph c
+
+/-- `Finset.notMem_union_of_notMem_of_notMem` -/
+example {α : Type*} [DecidableEq α] {a : α} {s t : Finset α} (hs : a ∉ s) (ht : a ∉ t) : a ∉ s ∪ t := Finset.notMem_union.2 ⟨hs, ht⟩
+
+/-- `Fintype.card_pos_of_elem` -/
+example {α : Type*} [Fintype α] (a : α) : 0 < Fintype.card α := Fintype.card_pos_iff.2 ⟨a⟩
+
+/-- `Fintype.sum_univ_le_card_mul` -/
+example {ι : Type*} [Fintype ι] {f : ι → ℕ} {c : ℕ} (h : ∀ i, f i ≤ c) : ∑ i, f i ≤ Fintype.card ι * c :=
+  Finset.sum_le_card_nsmul _ _ _ fun i _ => h i
+
+/-- `List.length_ite_le` -/
+example {α : Type*} (p : Prop) [Decidable p] {l l' : List α} {n : ℕ} (h : l.length ≤ n) (h' : l'.length ≤ n) :
+    (if p then l else l').length ≤ n :=
+  iteInduction (motive := (List.length · ≤ n)) (fun _ => h) fun _ => h'
+
+end Paclib

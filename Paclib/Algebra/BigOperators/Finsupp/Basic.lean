@@ -20,9 +20,9 @@ namespace Paclib
 
 open _root_.Finsupp in
 /-- The value at `a` of the sum of `single (f t) 1` is the size of the fibre of `f` over `a`.
-(Tau Ceti: `Finsupp.sum_single_one_apply`) -/
-theorem Finsupp.sum_single_one_apply {α ι : Type*} [Fintype ι] [DecidableEq α] (f : ι → α) (a : α) :
-    (∑ t, single (f t) 1 : α →₀ ℕ) a = (Finset.univ.filter fun t => f t = a).card := by
+(Tau Ceti: `Finsupp.sum_single_one_apply`, there for a sum over a finite type) -/
+theorem Finsupp.sum_single_one_apply {α ι : Type*} [DecidableEq α] (s : Finset ι) (f : ι → α) (a : α) :
+    (∑ t ∈ s, single (f t) 1 : α →₀ ℕ) a = (s.filter fun t => f t = a).card := by
   simp [finsetSum_apply, single_apply]
 
 open _root_.Finsupp in
