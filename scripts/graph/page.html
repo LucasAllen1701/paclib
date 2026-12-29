@@ -65,6 +65,12 @@ aside .meta{color:var(--soft)}
 aside code{font:.9em "Source Code Pro",ui-monospace,monospace}
 aside pre{margin:10px 0;padding:10px 12px;background:var(--field);border-radius:6px;font:14px/1.5 "Source Code Pro",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 a{color:var(--above)}
+aside details{margin:6px 0}aside summary{min-height:32px;padding:4px 0;font-weight:600;cursor:pointer}
+.english,.lemma{max-width:68ch;overflow-wrap:anywhere}
+.english ul{margin:6px 0;padding-left:20px}
+.why{margin-left:2px;padding-left:12px;border-left:2px solid var(--line)}
+.lemma{margin:10px 0}
+sub,sup{font-size:.75em;line-height:0}
 #key svg{flex:none}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
 @media(max-width:760px){body{grid-template:auto minmax(0,1fr) 38%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#key{display:none}h1{font-size:20px}}
@@ -231,6 +237,15 @@ const names = (ids, note) => el('ul', {className: 'names'}, ...ids.map(id => ite
 function prose(s) {  // a docstring: paragraphs, with `code` and **bold**
   return s.trim().split(/\n\s*\n/).map(p => el('p', {}, ...p.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map(t => /^`.+`$/s.test(t) ? el('code', {}, t.slice(1, -1)) : /^\*\*.+\*\*$/s.test(t) ? el('b', {}, t.slice(2, -2)) : t)));
 }
+// The English is HTML that scripts/english/text.py made, with everything from paclib escaped
+const html = (cls, s) => el('div', {className: cls, innerHTML: s});
+function english(n) {
+  if (!n.english) return [];
+  const lemmas = n.lemmas.map(m => el('div', {className: 'lemma'}, el('code', {}, ...broken(m)), html('', G.lemmas[m])));
+  return [el('h3', {}, 'In English'), html('english', n.english),
+    ...(n.proof ? [el('details', {}, el('summary', {}, 'Proof'), html('english', n.proof), ...(lemmas.length ? [el('details', {}, el('summary', {}, `What the ${lemmas.length === 1 ? 'lemma says' : `${lemmas.length} lemmas say`}`), ...lemmas)] : []))] : []),
+    el('h3', {}, 'In Lean')];
+}
 function about() {
   const box = $('about');
   box.scrollTop = 0;
@@ -250,6 +265,7 @@ function about() {
     el('h2', {}, ...broken(n.name)),
     el('p', {className: 'meta'}, `${KIND[n.kind] ?? n.kind[0].toUpperCase() + n.kind.slice(1)}, ${n.layer ? 'layer ' + n.layer : 'bottom layer'}, `, el('a', {href: `${G.source}${n.file}#L${n.line}`, target: '_blank', rel: 'noopener'}, n.file.replace(/^Paclib\//, ''))),
     ...prose(n.doc),
+    ...english(n),
     el('pre', {}, n.lean),
     ...(n.uses.length ? [el('h3', {}, 'Uses directly'), names(high, where), count('It rests on', below, 'below')] : [el('p', {}, 'It uses nothing else of paclib.')]),
     ...(n.users.length ? [el('h3', {}, 'Used directly by'), names(up, where), count('It supports', above, 'above')] : [el('p', {}, 'Nothing in paclib uses it yet.')]),
@@ -288,7 +304,7 @@ function tab(graph) {
 $('show-graph').onclick = () => tab(true); $('show-list').onclick = () => tab(false);
 
 // The search
-const text = N.map(n => (n.name + ' ' + n.lean).toLowerCase());
+const text = N.map(n => (n.name + ' ' + n.lean + ' ' + (n.english ? html('', n.english).textContent : '')).toLowerCase());
 function find() {
   const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean), hits = $('hits');
   hits.hidden = !words.length;

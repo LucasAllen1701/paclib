@@ -59,9 +59,9 @@ where
     | some ci => let (t, vs) := partsOf env ci; go (((vs.push t).flatMap (·.getUsedConstants)).toList ++ todo) seen out
     | none => go todo seen out
 
-/-- Write the declarations of the modules `mods`, one JSON object per line, in the order of the files. -/
-def runGraph (mods : Array Name) (out : System.FilePath) : IO Unit := Review.withModules mods fun env => do
-  let mut found : Array (Name × Nat × Nat × Name × String × ConstantInfo) := #[]
+/-- The declarations of the modules `mods` that a person wrote: module, first and last line, name, kind. -/
+def written (env : Environment) (mods : Array Name) : MetaM (Array (Name × Nat × Nat × Name × String × ConstantInfo)) := do
+  let mut found := #[]
   for m in mods do
     let some i := env.getModuleIdx? m | throwError "{m} is not in the build"
     for n in env.header.moduleData[i.toNat]!.constNames do
@@ -69,6 +69,11 @@ def runGraph (mods : Array Name) (out : System.FilePath) : IO Unit := Review.wit
       let some kind := Review.kindOf env n ci | continue
       let some r := declRangeExt.find? env n | continue
       found := found.push (m, r.range.pos.line, r.range.endPos.line, n, kind, ci)
+  return found
+
+/-- Write the declarations of the modules `mods`, one JSON object per line. -/
+def runGraph (mods : Array Name) (out : System.FilePath) : IO Unit := Review.withModules mods fun env => do
+  let found ← written env mods
   let nodes : Std.HashSet Name := found.foldl (fun s (_, _, _, n, _, _) => s.insert n) {}
   let h ← IO.FS.Handle.mk out .write
   for (m, line, last, n, kind, ci) in found do

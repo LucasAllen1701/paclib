@@ -851,6 +851,27 @@ unsafe def graphMain (args : List String) : IO UInt32 := do
   Graph.runGraph (mods.map modName).toArray out
   return 0
 
+/-- Statements and proofs in English, for `scripts/english/run.py` (`Paclib.English`). -/
+unsafe def englishMain (args : List String) : IO UInt32 := do
+  if let "--phrases" :: phrases :: "--check" :: mods := args then
+    let ps ← IO.ofExcept ((English.Phrases.parse (← IO.FS.readFile phrases)).mapError IO.userError)
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    let bad ← English.checkPhrases ps (mods.map modName).toArray
+    for b in bad do IO.println b
+    return if bad.isEmpty then 0 else 1
+  let "--phrases" :: phrases :: "--out" :: out :: mods := args
+    | IO.eprintln "usage: lake exe paclib english --phrases FILE --out FILE MODULE...\n       lake exe paclib english --phrases FILE --out FILE --proofs MODULE [-Dopt=v ...]\n       lake exe paclib english --phrases FILE --check MODULE..."; return 1
+  let ps ← IO.ofExcept ((English.Phrases.parse (← IO.FS.readFile phrases)).mapError IO.userError)
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  if let "--proofs" :: m :: opts := mods then
+    let mod := modName m
+    let some path ← findSource mod | IO.eprintln s!"cannot find the source of {mod}"; return 1
+    English.runProofs ps path mod (opts.foldl parseOpt {}) out
+  else English.runStatements ps (mods.map modName).toArray out
+  return 0
+
 /-- Which theorems follow from one theorem of Mathlib, or of the library (`Paclib.Review`). -/
 unsafe def reviewMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -901,6 +922,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "stmts" :: rest => stmtsMain rest
   | "decls" :: rest => declsMain rest
   | "graph" :: rest => graphMain rest
+  | "english" :: rest => englishMain rest
   | "review" :: rest => reviewMain rest
   | "au-cross" :: rest => auCrossMain rest
   | "runs" :: rest => runsMain rest

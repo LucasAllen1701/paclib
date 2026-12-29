@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Put `Examples.lean` in English, and compare it with what has to come out. Then check the HTML and the Markdown.
+
+Needs `lake build paclib`. It takes a few seconds and does not need Mathlib. `--write` writes what comes out into `expected.md`: read the
+difference before you commit it.
+"""
+import os, pathlib, shutil, subprocess, sys, tempfile
+
+import run, text
+
+HERE = pathlib.Path(__file__).resolve().parent
+EXPECTED = HERE / "expected.md"
+MODULE = "EnglishExamples"
+
+
+def check_text():
+    same = {
+        "Let $f(x_{1}) ≤ 2$": ("Let <i>f</i>(<i>x</i><sub>1</sub>) ≤ 2", "Let <i>f</i>(<i>x</i><sub>1</sub>) ≤ 2"),
+        # words inside a formula, below the line
+        "$∑_{i ∈ $the set of `foo`$} i$": ("∑<sub><i>i</i> ∈ the set of <code>foo</code></sub> <i>i</i>", "∑<sub><i>i</i> ∈ the set of `foo`</sub> <i>i</i>"),
+        # brackets that belong to the formula
+        "${x | x mod 2 = 0}^{c}$": ("{<i>x</i> | <i>x</i> mod 2 = 0}<sup><i>c</i></sup>", "{<i>x</i> \\| <i>x</i> mod 2 = 0}<sup><i>c</i></sup>"),
+        "$a < b$ & `a < b`": ("<i>a</i> &lt; <i>b</i> &amp; <code>a &lt; b</code>", "<i>a</i> &lt; <i>b</i> &amp; `a < b`"),
+        "$x''$ in $ℝ$": ("<i>x''</i> in ℝ", "<i>x''</i> in ℝ"),
+    }
+    for s, (h, m) in same.items():
+        assert text.markup(s) == h, (s, text.markup(s), h)
+        assert text.markdown(s) == m, (s, text.markdown(s), m)
+    bs = [{"step": "1", "claim": "A.", "proof": [{"p": "B."}, {"list": [[{"p": "C."}], [{"p": "D."}]]}]}, {"p": "E."}]
+    assert text.blocks_html(bs) == ("<div class=step><p><b>Step 1.</b> A.</p><div class=why><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div></div>"
+                                    "<p>E.</p>"), text.blocks_html(bs)
+    assert text.blocks_md(bs) == ["- **Step 1.** A. *Why:* B.", "", "  - C.", "", "  - D.", "", "E.", ""], text.blocks_md(bs)
+
+
+def examples():
+    with tempfile.TemporaryDirectory() as d:
+        shutil.copy(HERE / "Examples.lean", f"{d}/{MODULE}.lean")
+        env = {**os.environ, "LEAN_PATH": d, "PACLIB_SOURCE_ROOT": d}
+        subprocess.run(["lake", "env", "lean", "-o", f"{d}/{MODULE}.olean", str(HERE / "Examples.lean")], cwd=run.ROOT, check=True)
+        rows, err = run.english([MODULE], f"{d}/s.jsonl", env)
+        assert not err, err
+        found, bad = run.proofs([MODULE], env, 1)
+        assert not bad, bad
+    return [{**r, **found.get(r["name"], {})} for r in rows]
+
+
+def main():
+    check_text()
+    rows = examples()
+    got = "\n".join(l for r in rows for l in run.markdown(r, "")).replace(MODULE + ".", "")
+    if sys.argv[1:] == ["--write"]:
+        EXPECTED.write_text(got)
+    want = EXPECTED.read_text()
+    if got != want:
+        import difflib
+        sys.exit("\n".join(difflib.unified_diff(want.split("\n"), got.split("\n"), "expected", "now", lineterm="")))
+    assert not any(r.get("failed") or "error" in r for r in rows), rows
+    # only what has no phrase on purpose stays in Lean
+    missing = {n for r in rows for n, _ in r["missing"]}
+    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")}, missing
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

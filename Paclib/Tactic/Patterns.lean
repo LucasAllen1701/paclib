@@ -665,8 +665,9 @@ def rowsOf (fm : FileMap) (thm : Name) (val : Syntax) : M (Array Row) := do
 
 /-! ### Driver -/
 
-/-- The trees of the proofs of one file, one JSON object for each. -/
-def run (path : System.FilePath) (module : Name) (opts : Options) (out : System.FilePath) : IO Unit := do
+/-- Check a file again, and do `k` with every theorem in it that has a proof: with its name and its proof. The answer is how many theorems and
+how many errors there are. -/
+def forTheorems (path : System.FilePath) (module : Name) (opts : Options) (k : Ctx → FileMap → Name → Syntax → IO Unit) : IO (Nat × Nat) := do
   let src ← IO.FS.readFile path
   let fm := FileMap.ofString src
   let opts := opts.set `Elab.async false
@@ -678,7 +679,6 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (out : System.
     throw (IO.userError s!"failed to import the header of {path}")
   let cmdState := { Command.mkState env messages opts with infoState := { enabled := true } }
   let mut st : Frontend.State := { commandState := cmdState, parserState, cmdPos := parserState.pos }
-  let h ← IO.FS.Handle.mk out .write
   let mut errs := 0
   let mut thms := 0
   repeat
@@ -709,12 +709,19 @@ def run (path : System.FilePath) (module : Name) (opts : Options) (out : System.
           | .ofTacticInfo ti =>
             if let some r := rangeOf ti.stx then unless tacs.contains r do tacs := tacs.insert r (c, ti)
           | _ => pure ()
-        let (rows, _) ← ((rowsOf fm thm val).run { src, env := after, terms, tacs }).run {}
-        for r in rows do
-          h.putStrLn (Json.mkObj [("decl", toJson (toString r.decl)), ("module", toJson (toString module)), ("kind", toJson r.kind),
-            ("step", toJson r.step), ("line", toJson r.line), ("text", toJson r.text), ("tree", r.tree.toJson)]).compress
+        k { src, env := after, terms, tacs } fm thm val
     st := { st with commands := #[], commandState := { st.commandState with infoState := { enabled := true }, messages := {} } }
     if done then break
+  return (thms, errs)
+
+/-- The trees of the proofs of one file, one JSON object for each. -/
+def run (path : System.FilePath) (module : Name) (opts : Options) (out : System.FilePath) : IO Unit := do
+  let h ← IO.FS.Handle.mk out .write
+  let (thms, errs) ← forTheorems path module opts fun ctx fm thm val => do
+    let (rows, _) ← ((rowsOf fm thm val).run ctx).run {}
+    for r in rows do
+      h.putStrLn (Json.mkObj [("decl", toJson (toString r.decl)), ("module", toJson (toString module)), ("kind", toJson r.kind),
+        ("step", toJson r.step), ("line", toJson r.line), ("text", toJson r.text), ("tree", r.tree.toJson)]).compress
   h.putStrLn (Json.mkObj [("module", toJson (toString module)), ("theorems", toJson thms), ("errors", toJson errs)]).compress
 
 end Paclib.Patterns

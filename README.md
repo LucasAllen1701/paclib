@@ -100,6 +100,9 @@ facts are. See [docs/patterns.md](docs/patterns.md).
 `python3 scripts/graph/run.py --out FILE.html` draws which result of paclib uses which, with the basic definitions and lemmas in the bottom layer. See
 [docs/graph.md](docs/graph.md).
 
+`python3 scripts/english/run.py --out FILE.md PATH...` puts statements and proofs in English. It uses a list of phrases and no language model, so the
+same Lean always gives the same English. See [docs/english.md](docs/english.md).
+
 `python3 scripts/review/run.py` checks what a branch adds to the library: no new lemma that `exact?` proves from Mathlib or that
 paclib already has, no `sorry`, and no extra axioms. It also lists the few things that a person should look at, for the top of the
 pull request. CI runs it on every pull request (SPEC §9.6).

@@ -111,6 +111,7 @@ original Lean file
 | **Families** | `#family`, `scripts/bundles/run.py families` (`Paclib/Tactic/Families.lean`) | Works: reads a bundle for two, three or four objects as a family of any size, and Lean checks that the bundle is a case of it ([bundles](docs/bundles.md) §6) |
 | **Constructions finder** | — | Planned: write the definitions and links, and the structures for bundles (§9.2) |
 | **Graph** | `scripts/graph/run.py` (`Paclib/Tactic/Graph.lean`) | Works: draws which result of paclib uses which, in layers, as a page to read ([graph](docs/graph.md)) |
+| **Translator into English** | `scripts/english/run.py` (`Paclib/Tactic/English/`) | Works: puts every statement and proof of paclib in English, from a list of phrases and without a language model ([english](docs/english.md)) |
 | **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
 | **Statement inventor** | — | An idea for later (§11) |
 
