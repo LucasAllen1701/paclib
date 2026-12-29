@@ -99,13 +99,20 @@ theorem IsPGroup.closure_of_map_of_ker_le_center {p : ℕ} [Fact p.Prime] {S : S
   show IsPGroup p (Subgroup.closure S)
   exact IsPGroup.closure_iff_of_isNilpotent.2 hS
 
-/-- A nontrivial normal subgroup of a finite `p`-group contains a central element of order `p`. (CFSG:
+/-- A finite nontrivial normal subgroup of a `p`-group contains a central element of order `p`. (CFSG:
 `GroupTheory.WielandtProduct.exists_orderOf_eq_commute_of_isPGroup`, for the whole group, and `exists_mem_commute_of_le_of_isPGroup`, for
 an element other than 1) -/
-theorem IsPGroup.exists_mem_orderOf_eq_mem_center [Finite G] {p : ℕ} [Fact p.Prime] (hG : IsPGroup p G) {K : Subgroup G} [K.Normal]
+theorem IsPGroup.exists_mem_orderOf_eq_mem_center {p : ℕ} [Fact p.Prime] (hG : IsPGroup p G) {K : Subgroup G} [Finite K] [K.Normal]
     (hK : K ≠ ⊥) : ∃ z ∈ K, orderOf z = p ∧ z ∈ Subgroup.center G := by
-  have h_isNilpotent : Group.IsNilpotent G := hG.isNilpotent
-  have h_ne_bot : K ⊓ Subgroup.center G ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hK
+  have h_dvd_card : p ∣ Nat.card K := (hG.to_subgroup K).card_eq_or_dvd.resolve_left (mt _root_.Subgroup.card_eq_one.1 hK)
+  have h_mem_center (z : K) (hz : z ∈ MulAction.fixedPoints (ConjAct G) K) : (z : G) ∈ Subgroup.center G :=
+    _root_.Subgroup.mem_center_iff.2 fun g => mul_inv_eq_iff_eq_mul.1 (congrArg Subtype.val (hz (ConjAct.toConjAct g)))
+  have h_exists : ∃ z : K, z ∈ MulAction.fixedPoints (ConjAct G) K ∧ 1 ≠ z :=
+    (hG.of_equiv ConjAct.toConjAct).exists_fixed_point_of_prime_dvd_card_of_fixed_point K h_dvd_card fun g => smul_one g
+  have h_ne_bot : K ⊓ Subgroup.center G ≠ ⊥ := by
+    obtain ⟨z, hz, h_ne⟩ := h_exists
+    exact fun h => h_ne (Subtype.ext (_root_.Subgroup.mem_bot.1 (h ▸ ⟨z.2, h_mem_center z hz⟩)).symm)
+  have h_finite : Finite (K ⊓ Subgroup.center G : Subgroup G) := .of_injective _ (Subgroup.inclusion_injective inf_le_left)
   have h_dvd : p ∣ Nat.card (K ⊓ Subgroup.center G : Subgroup G) :=
     (hG.to_subgroup _).card_eq_or_dvd.resolve_left (mt _root_.Subgroup.card_eq_one.1 h_ne_bot)
   show ∃ z ∈ K, orderOf z = p ∧ z ∈ Subgroup.center G

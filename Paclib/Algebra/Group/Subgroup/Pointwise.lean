@@ -75,6 +75,16 @@ theorem Subgroup.le_normalizer_of_conj_smul_le {A B : Subgroup G} (h : ∀ b ∈
     B ≤ Subgroup.normalizer (A : Set G) :=
   _root_.Subgroup.le_normalizer_iff.2 fun b hb a ha => h b hb (_root_.Subgroup.smul_mem_pointwise_smul a _ A ha)
 
+open scoped _root_.Pointwise in
+/-- `B` normalizes what the conjugates of `A` by the elements of `B` generate. -/
+theorem Subgroup.le_normalizer_iSup_conj_smul (A B : Subgroup G) :
+    B ≤ Subgroup.normalizer ((⨆ b : B, MulAut.conj (b : G) • A : Subgroup G) : Set G) := by
+  have h_smul_le (b : G) (hb : b ∈ B) : MulAut.conj b • ⨆ c : B, MulAut.conj (c : G) • A ≤ ⨆ c : B, MulAut.conj (c : G) • A := by
+    refine _root_.Subgroup.pointwise_smul_subset_iff.2 (iSup_le fun c => _root_.Subgroup.pointwise_smul_subset_iff.1 ?_)
+    simpa [smul_smul] using le_iSup (fun c : B => MulAut.conj (c : G) • A) (⟨b, hb⟩ * c)
+  show B ≤ Subgroup.normalizer ((⨆ b : B, MulAut.conj (b : G) • A : Subgroup G) : Set G)
+  exact Subgroup.le_normalizer_of_conj_smul_le h_smul_le
+
 end
 
 end Paclib

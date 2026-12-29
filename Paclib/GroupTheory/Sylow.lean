@@ -46,16 +46,30 @@ theorem Sylow.isPGroup_closure_iff {p : ℕ} (P : Sylow p G) [(P : Subgroup G).N
   rw [h_iff, _root_.Subgroup.closure_le]
   exact forall₂_congr fun s _ => Sylow.mem_iff_exists_pow_eq_one P
 
+open scoped _root_.Pointwise in
+/-- Each `p`-subgroup has a conjugate in `U`, if the index of `U` is not divisible by `p`. -/
+theorem IsPGroup.exists_conj_smul_le {p : ℕ} [Fact p.Prime] {Q U : Subgroup G} (hQ : IsPGroup p Q) (hU : ¬ p ∣ U.index) :
+    ∃ g : G, MulAut.conj g • Q ≤ U := by
+  have h_nonempty : (MulAction.fixedPoints Q (G ⧸ U)).Nonempty := hQ.nonempty_fixed_point_of_prime_not_dvd_card _ hU
+  have h_mem (g : G) (hg : (g : G ⧸ U) ∈ MulAction.fixedPoints Q (G ⧸ U)) (q : G) (hq : q ∈ Q) : g⁻¹ * q * g ∈ U := by
+    simpa [mul_assoc] using U.inv_mem (QuotientGroup.eq.1 (hg ⟨q, hq⟩))
+  have h_le (g : G) (hg : (g : G ⧸ U) ∈ MulAction.fixedPoints Q (G ⧸ U)) : MulAut.conj g⁻¹ • Q ≤ U := by
+    rintro _ ⟨q, hq, rfl⟩
+    simpa using h_mem g hg q hq
+  show ∃ g : G, MulAut.conj g • Q ≤ U
+  obtain ⟨⟨g⟩, hg⟩ := h_nonempty
+  exact ⟨g⁻¹, h_le g hg⟩
+
+open scoped _root_.Pointwise in
 /-- A subgroup whose index is not divisible by `p` contains a Sylow subgroup. (CFSG:
-`GroupTheory.exists_isPGroup_not_dvd_index_map_le`, for the preimage of a subgroup) -/
-theorem Sylow.exists_le_of_not_dvd_index [Finite G] {p : ℕ} [Fact p.Prime] {U : Subgroup G} (hU : ¬ p ∣ U.index) :
+`GroupTheory.exists_isPGroup_not_dvd_index_map_le`, for the preimage of a subgroup in a finite group) -/
+theorem Sylow.exists_le_of_not_dvd_index {p : ℕ} [Fact p.Prime] {U : Subgroup G} (hU : ¬ p ∣ U.index) :
     ∃ P : Sylow p G, (P : Subgroup G) ≤ U := by
-  have h_index (Q : Sylow p U) : ¬ p ∣ ((Q : Subgroup U).map U.subtype).index := by
-    rw [_root_.Subgroup.index_map_subtype]
-    exact (Fact.out : p.Prime).not_dvd_mul Q.not_dvd_index hU
-  let Q : Sylow p U := default
+  let P : Sylow p G := default
+  have h_exists : ∃ g : G, MulAut.conj g • (P : Subgroup G) ≤ U := IsPGroup.exists_conj_smul_le P.isPGroup hU
   show ∃ P : Sylow p G, (P : Subgroup G) ≤ U
-  exact ⟨(Q.isPGroup.map U.subtype).toSylow (h_index Q), _root_.Subgroup.map_subtype_le _⟩
+  obtain ⟨g, hg⟩ := h_exists
+  exact ⟨g • P, hg⟩
 
 /-- If the kernel is a `p`-group and meets one Sylow subgroup trivially, then the map is injective. (CFSG:
 `injective_of_isPGroup_ker_of_sylow`) -/

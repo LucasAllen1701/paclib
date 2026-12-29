@@ -47,16 +47,22 @@ theorem Commute.of_commute_commutatorElement {x l : G} (h : Commute x ⁅x, l⁆
   show Commute x l
   exact commutatorElement_eq_one_iff_commute.1 (orderOf_eq_one_iff.1 h_orderOf)
 
+/-- Two commuting elements with the same `r`-th power are equal, if `r` is prime to the order of their quotient. -/
+theorem Commute.eq_of_pow_eq_pow_of_coprime {u v : G} (h : Commute u v) {r : ℕ} (hr : r.Coprime (orderOf (u⁻¹ * v)))
+    (huv : u ^ r = v ^ r) : u = v := by
+  have h_pow : (u⁻¹ * v) ^ r = 1 := by rw [h.inv_left.mul_pow, inv_pow, huv, inv_mul_cancel]
+  have h_orderOf : orderOf (u⁻¹ * v) = 1 := hr.symm.eq_one_of_dvd (orderOf_dvd_of_pow_eq_one h_pow)
+  show u = v
+  exact inv_mul_eq_one.1 (orderOf_eq_one_iff.1 h_orderOf)
+
 /-- Two elements with the same `r`-th power that differ by an element of a central subgroup of order prime to `r` are equal. (CFSG:
 `GroupTheory.eq_of_mk_eq_of_pow_eq_one_of_coprime`, for elements with `u ^ r = v ^ r = 1`) -/
 theorem eq_of_pow_eq_pow_of_inv_mul_mem {Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) {r : ℕ} (hr : r.Coprime (Nat.card Z))
     {u v : G} (huv : u ^ r = v ^ r) (h : u⁻¹ * v ∈ Z) : u = v := by
-  have h_commute : Commute u (u⁻¹ * v) := (_root_.Subgroup.mem_center_iff.1 (hZ h) u)
-  have h_mul_pow : v ^ r = v ^ r * (u⁻¹ * v) ^ r := by simpa [huv] using h_commute.mul_pow r
-  have h_pow : (u⁻¹ * v) ^ r = 1 := left_eq_mul.1 h_mul_pow
-  have h_pow_card : (u⁻¹ * v) ^ Nat.card Z = 1 := orderOf_dvd_iff_pow_eq_one.1 (_root_.Subgroup.orderOf_dvd_natCard Z h)
+  have h_commute : Commute u v := by
+    simpa using (Commute.refl u).mul_right (_root_.Subgroup.mem_center_iff.1 (hZ h) u : Commute u (u⁻¹ * v))
   show u = v
-  exact inv_mul_eq_one.1 (by simpa [hr.gcd_eq_one] using pow_gcd_eq_one.2 ⟨h_pow, h_pow_card⟩)
+  exact Commute.eq_of_pow_eq_pow_of_coprime h_commute (hr.coprime_dvd_right (_root_.Subgroup.orderOf_dvd_natCard Z h)) huv
 
 end
 

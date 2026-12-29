@@ -21,7 +21,7 @@ namespace Paclib
 variable {G : Type*} [Group G]
 
 /-- What centralizes a supremum of subgroups is what centralizes each of them. (CFSG: `centralizer_sup_eq`, for two subgroups) -/
-theorem Subgroup.centralizer_iSup {ι : Sort*} (H : ι → Subgroup G) :
+theorem Subgroup.centralizer_coe_iSup {ι : Sort*} (H : ι → Subgroup G) :
     Subgroup.centralizer ((⨆ i, H i : Subgroup G) : Set G) = ⨅ i, Subgroup.centralizer (H i : Set G) := by
   have h_le_iff (X : Subgroup G) : X ≤ Subgroup.centralizer ((⨆ i, H i : Subgroup G) : Set G) ↔
       X ≤ ⨅ i, Subgroup.centralizer (H i : Set G) := by
@@ -31,9 +31,9 @@ theorem Subgroup.centralizer_iSup {ι : Sort*} (H : ι → Subgroup G) :
   exact eq_of_forall_le_iff h_le_iff
 
 /-- (CFSG: `centralizer_sup_eq`) -/
-theorem Subgroup.centralizer_sup (H K : Subgroup G) :
+theorem Subgroup.centralizer_coe_sup (H K : Subgroup G) :
     Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) = Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  rw [sup_eq_iSup, Subgroup.centralizer_iSup, iInf_bool_eq]
+  rw [sup_eq_iSup, Subgroup.centralizer_coe_iSup, iInf_bool_eq]
   rfl
 
 open scoped _root_.Pointwise in
