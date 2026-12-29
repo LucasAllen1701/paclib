@@ -175,6 +175,8 @@ HMul.hMul a b := ${a:70} · {b:71}$ @70
 HDiv.hDiv a b := ${a:70} / {b:71}$ @70
 HMod.hMod a b := ${a:70} mod {b:71}$ @70
 HPow.hPow a n := ${a:76}^{{n}}$ @75
+HSMul.hSMul (MulAut.conj g) x := ${g:71} · {x:71} · {g:1000}^{−1}$ @70
+HSMul.hSMul a x (α := (MulAut _)) := ${a:1000}({x})$
 HSMul.hSMul a x := ${a:74} · {x:73}$ @70
 HVAdd.hVAdd a x := ${a:65} + {x:66}$ @65
 Neg.neg a := $−{a:75}$ @70
@@ -193,6 +195,7 @@ Min.min a b (α := (Submodule _ _)) := ${a:70} ∩ {b:71}$ @70
 Max.max a b (α := (Ideal _)) := ${a:65} + {b:66}$ @65
 Min.min a b (α := (Ideal _)) := ${a:70} ∩ {b:71}$ @70
 Max.max a b (α := (AddSubgroup _)) := ${a:65} + {b:66}$ @65
+Min.min a b (α := (Subgroup _)) := ${a:70} ∩ {b:71}$ @70
 Min.min a b (α := (AddSubgroup _)) := ${a:70} ∩ {b:71}$ @70
 Max.max a b (α := A) [LinearOrder A] := $max({a}, {b})$
 Min.min a b (α := A) [LinearOrder A] := $min({a}, {b})$
@@ -475,6 +478,8 @@ Finset.Nonempty s := {s} is nonempty
   not: {s} is empty
 Set.Subsingleton s := {s} has at most one element
 Set.Nontrivial s := {s} has at least two elements
+Disjoint a b (α := (Subgroup _)) := ${a:70} ∩ {b:71} = \{1\}$
+  words: {a} and {b} have only $1$ in common
 Disjoint a b := {a} and {b} are disjoint
 IsCompl a b := {a} and {b} are complements of each other
 Set.Pairwise s (x y ↦ p) := for all different ${x}, {y} ∈ {s}$, {p} @2
@@ -972,6 +977,25 @@ Subgroup.center G := the centre of {G}
 Subgroup.Normal H := {H} is a normal subgroup
 Subgroup.IsComplement s t := every element of the group is a product of one element of {s} and one of {t}, in exactly one way
 Subgroup.closure s := the subgroup that {s} generates
+Subgroup.normalizer S := the normalizer of {S}
+Subgroup.centralizer S := the centralizer of {S}
+Subgroup.IsSubnormal H (G := G) := {H} is a subnormal subgroup of {G}
+Subgroup.map f H := ${f:1000}({H})$
+Subgroup.comap f H := ${f:1000}^{−1}({H})$
+QuotientGroup.mk' N x := the class of {x} modulo {N}
+QuotientGroup.mk' N := the quotient map modulo {N}
+Bracket.bracket a b := $[{a}, {b}]$
+IsConj a b := {a} and {b} are conjugate
+conjugatesOf a := the conjugacy class of {a}
+IsPGroup p G := {G} is a {p}-group[s]
+Sylow p G := Sylow {p}-subgroup[s] of {G}
+Sylow.toSubgroup P := {P}
+Group.IsPerfect G := {G} is perfect
+Group.IsSolvable G := {G} is solvable
+Group.IsNilpotent G := {G} is nilpotent
+MulAut G := automorphism[s] of {G}
+MulAut.conj g x := ${g:71} · {x:71} · {g:1000}^{−1}$ @70
+MulAut.conj g := conjugation by {g}
 Subring R := subring[s] of {R}
 Subfield K := subfield[s] of {K}
 Subfield.closure s := the subfield that {s} generates
@@ -984,6 +1008,10 @@ SMulCommClass M N α := the actions of {M} and {N} on {α} commute
 IsScalarTower M N α := the actions of {M}, {N} and {α} fit together, that is, $(x · y) · z = x · (y · z)$
 MulAction.stabilizer G a := the stabilizer of {a} in {G}
 MulAction.orbit G a := the orbit of {a} under {G}
+MulAction.IsPretransitive G α := {G} acts transitively on {α}
+MulAction.IsPreprimitive G α := the action of {G} on {α} is primitive
+MulAction.IsQuasiPreprimitive G α := the action of {G} on {α} is quasiprimitive
+FaithfulSMul G α := {G} acts faithfully on {α}
 MulAction.fixedPoints G α := the set of points of {α} that {G} fixes
 FreeMonoid α := word[s] in {α}
 FreeMonoid.ofList l := the word {l}

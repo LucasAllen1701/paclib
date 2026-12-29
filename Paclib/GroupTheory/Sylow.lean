@@ -48,7 +48,7 @@ theorem Sylow.isPGroup_closure_iff {p : ℕ} (P : Sylow p G) [(P : Subgroup G).N
 
 open scoped _root_.Pointwise in
 /-- Each `p`-subgroup has a conjugate in `U`, if the index of `U` is not divisible by `p`. -/
-theorem IsPGroup.exists_conj_smul_le {p : ℕ} [Fact p.Prime] {Q U : Subgroup G} (hQ : IsPGroup p Q) (hU : ¬ p ∣ U.index) :
+theorem IsPGroup.exists_conj_smul_le_of_not_dvd_index {p : ℕ} [Fact p.Prime] {Q U : Subgroup G} (hQ : IsPGroup p Q) (hU : ¬ p ∣ U.index) :
     ∃ g : G, MulAut.conj g • Q ≤ U := by
   have h_nonempty : (MulAction.fixedPoints Q (G ⧸ U)).Nonempty := hQ.nonempty_fixed_point_of_prime_not_dvd_card _ hU
   have h_mem (g : G) (hg : (g : G ⧸ U) ∈ MulAction.fixedPoints Q (G ⧸ U)) (q : G) (hq : q ∈ Q) : g⁻¹ * q * g ∈ U := by
@@ -66,7 +66,7 @@ open scoped _root_.Pointwise in
 theorem Sylow.exists_le_of_not_dvd_index {p : ℕ} [Fact p.Prime] {U : Subgroup G} (hU : ¬ p ∣ U.index) :
     ∃ P : Sylow p G, (P : Subgroup G) ≤ U := by
   let P : Sylow p G := default
-  have h_exists : ∃ g : G, MulAut.conj g • (P : Subgroup G) ≤ U := IsPGroup.exists_conj_smul_le P.isPGroup hU
+  have h_exists : ∃ g : G, MulAut.conj g • (P : Subgroup G) ≤ U := IsPGroup.exists_conj_smul_le_of_not_dvd_index P.isPGroup hU
   show ∃ P : Sylow p G, (P : Subgroup G) ≤ U
   obtain ⟨g, hg⟩ := h_exists
   exact ⟨g • P, hg⟩
