@@ -25,7 +25,7 @@ The repository has 42.7 million lines, so only six folders were fetched: `GroupT
 CFSG is on Lean 4.37.0 and paclib on 4.36.0, so the lemmas were adapted and proved again in paclib. **CFSG itself was not built.** That its proofs are complete
 is what its README says; for the 52 lemmas it does not matter, because paclib has its own proofs.
 
-The largest piece is a theorem of Wielandt: two subnormal subgroups of a finite group generate a subnormal subgroup (`Subgroup.IsSubnormal.sup`), and so does any number of them.
+The largest piece is a theorem of Wielandt: two subnormal subgroups of a finite group generate a subnormal subgroup (`Subgroup.IsSubnormal.sup`), and so does any number of them. It now holds for every group without an infinite ascending chain of subnormal subgroups.
 Other results are a form of Nakayama's lemma for nilpotent groups, the three subgroups lemma modulo a normal subgroup, Dedekind's modular law for a subgroup
 that normalizes another, and that a nontrivial normal subgroup of a primitive group is transitive.
 
@@ -42,12 +42,20 @@ that normalizes another, and that a nontrivial normal subgroup of a primitive gr
 | `Subgroup.comap_le_iff_le_map`, `Subgroup.comap_iSup_of_injective` | the inclusion of a subgroup | any homomorphism, with a condition on the kernel or the range |
 | `Sylow.mem_iff_exists_pow_eq_one` | one direction, finite groups | both directions, any group |
 | `IsPGroup.closure_of_map_of_ker_le_center` | the quotient by the center | any homomorphism with a central kernel |
-| `Subgroup.isSubnormal_iSup_of_forall_le`, `Subgroup.isSubnormal_sup_of_forall_ne_top` | finite groups | groups without an infinite ascending chain of subgroups |
+| `Subgroup.IsSubnormal.sup`, `Subgroup.isSubnormal_iSup` | finite groups | groups without an infinite ascending chain of subnormal subgroups |
+| `Sylow.exists_le_of_not_dvd_index` | finite groups | any group |
+| `IsPGroup.exists_mem_orderOf_eq_mem_center` | finite `p`-groups | any `p`-group, with a finite normal subgroup |
+| `exists_isConj_of_ncard_le_sum_index` | finite groups | any group, with a finite set |
+| `MulAction.isPretransitive_of_normal` | primitive actions | quasiprimitive actions |
 | `eq_of_pow_eq_pow_of_inv_mul_mem` | `u ^ r = 1` and `v ^ r = 1` | `u ^ r = v ^ r` |
+
+**Later the same day** the tools ran on paclib with these lemmas ([existing-tools.md](existing-tools.md), §6). The last five rows of the table above are from then. The
+new proof of Wielandt's theorem does not follow CFSG's: it goes up a chain from one of the subgroups to the whole group, and it needs neither an induction over groups nor
+two of the helper lemmas, which are out. `centralizer_sup` and `centralizer_iSup` have the names that Mathlib uses for subalgebras, with `coe`.
 
 **Proofs.** All 52 are in H-form. They were written that way by hand, so this batch says nothing about the H-form tool.
 
-**Names.** This was the first batch for the naming tool of 2026-12-29. It was overruled for 31 of the 52 ([naming.md](naming.md)). The pull request lists them.
+**Names.** This was the first batch for the naming tool of 2026-12-29. It was overruled for 31 of the 52, two of them wrongly ([naming.md](naming.md)). The pull request lists them.
 
 ## 3. What is not in paclib
 

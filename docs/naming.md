@@ -98,10 +98,13 @@ So the CFSG batch does not show the gain that the comparison below measured for 
 | Without its hypothesis the name reads as something false (`isSubnormal_sup`, `comap_iSup`) | 14 |
 | It says too little (`exists_isConj`, `sup_stabilizer`) | 9 |
 | It reads the commutator `⁅H, K⁆` as `lie`, which is Mathlib's word for the bracket of a Lie algebra | 4 |
-| It reads something Lean inserted, such as a coercion (`centralizer_coe_sup`) | 3 |
+| It reads a coercion that Lean inserted (`mul_coe_stabilizer`, and twice `centralizer_coe_…`, see below) | 3 |
 | Its words are in another order than Mathlib's (`modEq_card_one`) | 1 |
 
-The third and fourth are general causes that the tool can be taught. The first is still the main one.
+The third is a general cause that the tool can be taught. The first is still the main one.
+
+**Two of the 31 were wrong.** Mathlib has `Subalgebra.centralizer_coe_sup` and `Subalgebra.centralizer_coe_iSup`, so the tool's names for the same statements about
+subgroups are Mathlib's. The lemmas have those names now, and 29 of the 52 (56%) really had to be overruled. A coercion between `centralizer` and `⊔` is therefore not a fault of the tool.
 
 ### The changes of 2026-12-29
 
