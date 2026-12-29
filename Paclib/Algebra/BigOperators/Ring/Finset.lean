@@ -9,7 +9,10 @@ which is dual licensed, MIT or CC0.
 
 Adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b), Apache 2.0:
 Copyright (c) 2026 The Tau Ceti contributors.
+
+Adapted from https://github.com/constantterm/gln (commit 9924a35), Apache 2.0.
 -/
+import Paclib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Finset.Interval
 import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -30,6 +33,11 @@ They are at the place of `Mathlib.Algebra.BigOperators.Ring.Finset`.
 
 The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apache 2.0 licence, as paclib is.
 `docs/tau-ceti-abc-lean.md` says how they were chosen.
+
+## From gln
+
+The lemmas marked "gln" are adapted from the folder `ForMathlib` of constantterm's gln, which is under the Apache 2.0 licence, as paclib is.
+`docs/gln.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -56,5 +64,20 @@ theorem Finset.sum_Icc_const_pow_card_sub_card {α R : Type*} [DecidableEq α] [
     sum_congr rfl fun u hu => by rw [card_union_of_disjoint (h_disjoint hu), Nat.add_sub_cancel_left],
     ← card_sdiff_of_subset h]
   simpa using (sum_pow_mul_eq_add_pow c 1 (t \ s))
+
+/-- If `s ^ n` commutes with `t`, then `s` commutes with the sum of `s ^ i * t * s ^ (n - i)` over `i < n`. For `s ^ n = 1` this is the
+average of the conjugates of `t` by the powers of `s`, up to the factor `n`. (gln: `HerbrandQuotient.sum_pow_mul_mul_pow_comm`, for
+`s ^ n = 1` in a ring) -/
+theorem Commute.sum_range_pow_mul_mul_pow {R : Type*} [Semiring R] {s t : R} {n : ℕ} (h : Commute (s ^ n) t) :
+    Commute s (∑ i ∈ Finset.range n, s ^ i * t * s ^ (n - i)) := by
+  have h_left (i : ℕ) (_ : i ∈ Finset.range n) : s * (s ^ i * t * s ^ (n - i)) = s ^ (i + 1) * t * s ^ (n + 1 - (i + 1)) := by
+    rw [Nat.add_sub_add_right, pow_succ', mul_assoc, mul_assoc, mul_assoc]
+  have h_right (i : ℕ) (hi : i ∈ Finset.range n) : s ^ i * t * s ^ (n - i) * s = s ^ i * t * s ^ (n + 1 - i) := by
+    rw [Nat.sub_add_comm (Finset.mem_range.1 hi).le, pow_succ, mul_assoc]
+  have h_eq : s ^ n * t * s ^ (n + 1 - n) = s ^ 0 * t * s ^ (n + 1 - 0) := by
+    rw [h.eq, mul_assoc, ← pow_add, Nat.add_sub_cancel' n.le_succ, pow_zero, one_mul, Nat.sub_zero]
+  show Commute s (∑ i ∈ Finset.range n, s ^ i * t * s ^ (n - i))
+  rw [commute_iff_eq, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl h_right, Finset.sum_congr rfl h_left]
+  exact Finset.sum_range_add_one_of_eq (f := fun i => s ^ i * t * s ^ (n + 1 - i)) h_eq
 
 end Paclib
