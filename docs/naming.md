@@ -86,9 +86,22 @@ This is the number to bring down: new lemmas for which the first suggestion that
 | #55, Tau Ceti and abc-lean | 378 | 232 | 61% | first version |
 | #56, Tau Ceti: `Fin`, `Nat`, `Finsupp` | 205 | 139 | 68% | first version |
 | **#67, Stacks, first batch** | **53** | **28** | **53%** | 2026-12-28; **the starting point for the changes of 2026-12-29** |
+| CFSG, first batch | 52 | 31 | 60% | 2026-12-29; the first batch that this version had not seen |
 
 Small batches are left out: 13 of 24 in #61, 3 of 3 in #63, 7 of 9 in #68. So is #53, with 75, whose report does not say how many lemmas were new.
 The share also depends on the mathematics: long statements with `∃` are harder than equations.
+
+So the CFSG batch does not show the gain that the comparison below measured for the lemmas of #67. The reasons for its 31 names:
+
+| Reason | Names |
+|---|---|
+| Without its hypothesis the name reads as something false (`isSubnormal_sup`, `comap_iSup`) | 14 |
+| It says too little (`exists_isConj`, `sup_stabilizer`) | 9 |
+| It reads the commutator `⁅H, K⁆` as `lie`, which is Mathlib's word for the bracket of a Lie algebra | 4 |
+| It reads something Lean inserted, such as a coercion (`centralizer_coe_sup`) | 3 |
+| Its words are in another order than Mathlib's (`modEq_card_one`) | 1 |
+
+The third and fourth are general causes that the tool can be taught. The first is still the main one.
 
 ### The changes of 2026-12-29
 

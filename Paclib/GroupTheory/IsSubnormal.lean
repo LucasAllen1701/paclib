@@ -5,6 +5,7 @@ Adapted from https://github.com/AxiomMath/CFSG (commit a41915e), Apache 2.0.
 -/
 import Mathlib.GroupTheory.IsSubnormal
 import Mathlib.Algebra.Group.Subgroup.Finite
+import Mathlib.Order.CompactlyGenerated.Basic
 import Paclib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic
 
@@ -48,40 +49,37 @@ theorem Subgroup.isSubnormal_of_sup_eq_top {B H K : Subgroup G} [K.Normal] (hBH 
   show B.IsSubnormal
   exact .trans le_sup_left h_normal.isSubnormal h_sup
 
-/-- If two subnormal subgroups of `K` always generate a subnormal one, then so do any number of subnormal subgroups that lie in `K`.
-(CFSG: `GroupTheory.isSubnormal_iSup_of_pair`, for `K = ⊤`) -/
-theorem Subgroup.isSubnormal_iSup_of_forall_le [Finite G] {K : Subgroup G} (hK : K.IsSubnormal)
-    (h : ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal) {ι : Sort*} {A : ι → Subgroup G}
-    (hAK : ∀ i, A i ≤ K) (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal := by
-  classical
-  have h_map_iSup : (⨆ i, (A i).subgroupOf K).map K.subtype = ⨆ i, A i := by
-    simp only [_root_.Subgroup.map_iSup, _root_.Subgroup.map_subgroupOf_eq_of_le (hAK _)]
-  have h_sup (s : Finset (Subgroup K)) (hs : ∀ B ∈ s, B.IsSubnormal) : (s.sup id).IsSubnormal :=
-    Finset.sup_induction .bot (fun A hA B hB => h A B hA hB) hs
-  have h_finite : (Set.range fun i => (A i).subgroupOf K).Finite := Set.toFinite _
-  have h_mem : ∀ B ∈ h_finite.toFinset, B.IsSubnormal := by
-    simp only [Set.Finite.mem_toFinset, Set.forall_mem_range]
-    exact fun i => (hA i).subgroupOf
-  have h_eq : h_finite.toFinset.sup id = ⨆ i, (A i).subgroupOf K := by
-    rw [Finset.sup_id_eq_sSup, Set.Finite.coe_toFinset, sSup_range]
-  show (⨆ i, A i).IsSubnormal
-  rw [← h_map_iSup, ← h_eq]
-  exact .trans' (h_sup _ h_mem) hK
-
-/-- The same for two subgroups. -/
-theorem Subgroup.isSubnormal_sup_of_le [Finite G] {K : Subgroup G} (hK : K.IsSubnormal)
+/-- If two subnormal subgroups of `K` always generate a subnormal one, and `K` is subnormal, then the same goes for subnormal subgroups
+that lie in `K`. (CFSG: a step of `GroupTheory.isSubnormal_sup_of_card`) -/
+theorem Subgroup.isSubnormal_sup_of_le {K : Subgroup G} (hK : K.IsSubnormal)
     (h : ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal) {A B : Subgroup G}
     (hAK : A ≤ K) (hBK : B ≤ K) (hA : A.IsSubnormal) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
-  have h_le (i : Bool) : cond i A B ≤ K := by cases i <;> assumption
-  have h_isSubnormal (i : Bool) : (cond i A B).IsSubnormal := by cases i <;> assumption
+  have h_map_sup : (A.subgroupOf K ⊔ B.subgroupOf K).map K.subtype = A ⊔ B := by
+    rw [_root_.Subgroup.map_sup, _root_.Subgroup.map_subgroupOf_eq_of_le hAK, _root_.Subgroup.map_subgroupOf_eq_of_le hBK]
   show (A ⊔ B).IsSubnormal
-  rw [sup_eq_iSup]
-  exact Subgroup.isSubnormal_iSup_of_forall_le hK h h_le h_isSubnormal
+  exact h_map_sup ▸ .trans' (h _ _ hA.subgroupOf hB.subgroupOf) hK
+
+/-- The same for any number of subgroups, if there is no infinite ascending chain of subgroups. (CFSG:
+`GroupTheory.isSubnormal_iSup_of_pair`, for `K = ⊤` and a finite family) -/
+theorem Subgroup.isSubnormal_iSup_of_forall_le [WellFoundedGT (Subgroup G)] {K : Subgroup G} (hK : K.IsSubnormal)
+    (h : ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal) {ι : Sort*} {A : ι → Subgroup G}
+    (hAK : ∀ i, A i ≤ K) (hA : ∀ i, (A i).IsSubnormal) : (⨆ i, A i).IsSubnormal := by
+  have h_sup (X : Subgroup G) (hX : X ≤ K ∧ X.IsSubnormal) (Y : Subgroup G) (hY : Y ≤ K ∧ Y.IsSubnormal) :
+      X ⊔ Y ≤ K ∧ (X ⊔ Y).IsSubnormal :=
+    ⟨sup_le hX.1 hY.1, Subgroup.isSubnormal_sup_of_le hK h hX.1 hY.1 hX.2 hY.2⟩
+  have h_range : ∀ X ∈ Set.range A, X ≤ K ∧ X.IsSubnormal := Set.forall_mem_range.2 fun i => ⟨hAK i, hA i⟩
+  have h_finset (t : Finset (Subgroup G)) (ht : (t : Set (Subgroup G)) ⊆ Set.range A) : (t.sup id).IsSubnormal :=
+    (Finset.sup_induction (p := fun X => X ≤ K ∧ X.IsSubnormal) ⟨bot_le, .bot⟩ h_sup fun X hX => h_range X (ht hX)).2
+  have h_exists : ∃ t : Finset (Subgroup G), (t : Set (Subgroup G)) ⊆ Set.range A ∧ ⨆ i, A i = t.sup id :=
+    WellFoundedGT.isSupFiniteCompact (Set.range A)
+  show (⨆ i, A i).IsSubnormal
+  obtain ⟨t, ht, h_eq⟩ := h_exists
+  exact h_eq ▸ h_finset t ht
 
 open scoped _root_.Pointwise in
-/-- The induction step of `Paclib.Subgroup.IsSubnormal.sup`: if the theorem holds in every proper subgroup, then it holds in the group.
-(CFSG: `GroupTheory.isSubnormal_sup_of_card`) -/
-theorem Subgroup.isSubnormal_sup_of_forall_ne_top [Finite G]
+/-- If two subnormal subgroups generate a subnormal one in every proper subgroup, then also in the whole group, if it has no infinite
+ascending chain of subgroups. (CFSG: the induction step of `GroupTheory.isSubnormal_sup_of_card`, for a finite group) -/
+theorem Subgroup.isSubnormal_sup_of_forall_ne_top [WellFoundedGT (Subgroup G)]
     (h : ∀ K : Subgroup G, K ≠ ⊤ → ∀ A B : Subgroup K, A.IsSubnormal → B.IsSubnormal → (A ⊔ B).IsSubnormal)
     {A B : Subgroup G} (hA : A.IsSubnormal) (hB : B.IsSubnormal) : (A ⊔ B).IsSubnormal := by
   -- If `B` and a larger `X` normalize `A`, then either `X ⊔ B = ⊤` and `A` is normal, or the proper subgroup `X ⊔ B` will do.

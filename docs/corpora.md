@@ -28,12 +28,12 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 | 14 | CFSG, folders `GroupTheory`, `LinearAlgebra`, `Combinatorics` and `GroupActions` | Finite groups; start with the files that need little else | 346k | 1,813 | 4.37.0 | small pieces in the cloud; a full build takes about a day |
 
 Row 7 is counted at tag `v4.37.0`. The definitions of rows 8, 11 and 12 are those of the whole repository. Row 10 is counted in
-ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and have the last numbers so that the others keep theirs. Row 13 does not wait for the rows
+ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and have the last numbers so that the others keep theirs. Rows 13 and 14 do not wait for the rows
 above it.
 
-The first five rows and row 13 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
+The first five rows and rows 13 and 14 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
 [cslib-formal-conjectures.md](cslib-formal-conjectures.md) those of rows 2 and 3, and [tau-ceti-abc-lean.md](tau-ceti-abc-lean.md) those of
-rows 4 and 5, and [stacks.md](stacks.md) those of row 13.
+rows 4 and 5, [stacks.md](stacks.md) those of row 13, and [cfsg.md](cfsg.md) those of row 14.
 
 The first two fit the question of the two models of computation (A5 §8):
 
