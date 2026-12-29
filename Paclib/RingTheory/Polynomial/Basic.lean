@@ -29,4 +29,10 @@ theorem Polynomial.eval_coe_degreeLTEquiv_symm [Semiring R] {n : ℕ} (c : Fin n
     ((degreeLTEquiv R n).symm c : R[X]).eval x = ∑ i : Fin n, c i * x ^ (i : ℕ) := by
   simp [degreeLTEquiv, eval_finsetSum]
 
+/-- Let `S` be a submonoid with `S + I ⊆ S`. A monic polynomial whose other coefficients are in `I` sends `S` to itself. -/
+theorem Polynomial.Monic.eval_mem [CommRing R] {p : R[X]} (hp : p.Monic) {S : Submonoid R} {I : Ideal R}
+    (hS : ∀ s ∈ S, ∀ i ∈ I, s + i ∈ S) (hI : ∀ k < p.natDegree, p.coeff k ∈ I) {t : R} (ht : t ∈ S) : p.eval t ∈ S := by
+  rw [eval_eq_sum_range, Finset.sum_range_succ, hp.coeff_natDegree, one_mul, add_comm]
+  exact hS _ (pow_mem ht _) _ (sum_mem fun k hk => I.mul_mem_right _ (hI k (Finset.mem_range.1 hk)))
+
 end Paclib

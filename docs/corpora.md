@@ -3,7 +3,7 @@
 The owner asked on 2026-12-26 for a list of repositories for paclib to work through, starting from definitions and
 basic lemmas and leaving the main results for later. This is the list, with the order we suggest. Everything was
 counted on 2026-12-26 from the commits below (fermats-last-theorem and
-ten-proofs on 2026-12-27). Nothing was built for this page, and no proof was checked.
+ten-proofs on 2026-12-27, Stacks and CFSG on 2026-12-29). Nothing was built for this page, and no proof was checked.
 
 ## 1. The suggested order
 
@@ -24,13 +24,16 @@ paclib's Lean and Mathlib (4.36.0, `fc4f59e5`), and whether we can build it.
 | 10 | ten-proofs, in the version that lean-pool keeps | Ten results of OpenAI; the definitions are mixed in with the proofs | 550k | 9,423 | 4.32.0 (4.35.0-rc3 in lean-pool) | cloud, one result at a time |
 | 11 | openai/math, family by family | Two families done (A5); very large, so take the definitions of one subject at a time | 41.5M | 1,684,645 | 4.34.1 | cloud for one family, test machine for more |
 | 12 | PaperLib (main repository of formal-papers) | Broad and made for reuse, but its own README calls it less curated than Tau Ceti | 39M | 302,287 | 4.37.0 | test machine |
+| 13 | Stacks, `StacksCore` | Commutative algebra, topology and category theory, reviewed by people and written to Mathlib's standards | 37k | 538 | 4.37.0 | not built; lemmas are adapted one by one |
+| 14 | CFSG, folders `GroupTheory`, `LinearAlgebra`, `Combinatorics` and `GroupActions` | Finite groups; start with the files that need little else | 346k | 1,813 | 4.37.0 | small pieces in the cloud; a full build takes about a day |
 
 Row 7 is counted at tag `v4.37.0`. The definitions of rows 8, 11 and 12 are those of the whole repository. Row 10 is counted in
-ten-proofs itself.
+ten-proofs itself. Rows 13 and 14 were added on 2026-12-29 and have the last numbers so that the others keep theirs. Row 13 does not wait for the rows
+above it.
 
-The first five rows have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
+The first five rows and row 13 have been started: [crypto-notes.md](crypto-notes.md) has the results of the first batch of row 1,
 [cslib-formal-conjectures.md](cslib-formal-conjectures.md) those of rows 2 and 3, and [tau-ceti-abc-lean.md](tau-ceti-abc-lean.md) those of
-rows 4 and 5.
+rows 4 and 5, and [stacks.md](stacks.md) those of row 13.
 
 The first two fit the question of the two models of computation (A5 §8):
 
@@ -62,6 +65,8 @@ Neither cache has been tried.
 | [anthropics/fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem) | `6e837e7` | Apache 2.0 | 60,478 | 13.5M | 611,659 | 102,936 | 4.33.1, `db584cd6` |
 | [openai/ten-proofs](https://github.com/openai/ten-proofs) | `94bc0fe` | Apache 2.0 | 23 | 550k | 18,261 | 9,423 | 4.32.0, `81a5d257` |
 | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `d3dbc6f` | Apache 2.0 | 2,841 | 302k | 13,608 | 5,711 | 4.36.0, `fc4f59e5` |
+| [AxiomMath/Stacks](https://github.com/AxiomMath/Stacks) | `d759079` | Apache 2.0 | 64,216 | 18.5M | 536,516 | 194,929 | 4.37.0, `b19a33db` |
+| [AxiomMath/CFSG](https://github.com/AxiomMath/CFSG) | `a41915e` | Apache 2.0 | 228,491 | 42.7M | 1,707,751 | 444,988 | 4.37.0, `b19a33db` |
 | the 43 `formal-papers-PERIOD` repositories | 2026-12-26 | Apache 2.0 | 215,132 | 190.3M | 8,485,371 | 1,851,091 | 4.36.0, `fc4f59e5` |
 | Alpöge's Riemann hypothesis release, [copy](https://github.com/tamnd/riemann-lean) | `54f24d4` | **none** | 175,187 | 17.4M | 818,755 | 234,471 | 4.33.1, `0df444a3` |
 
@@ -95,6 +100,16 @@ Neither cache has been tried.
   not in the order above. PaperLib states about 180 deep theorems as axioms ("megatheorems") at this commit, and tags about
   1,200 more results that depend on them. A lemma taken from PaperLib must be checked with `#print axioms`.
   Its tag `v4.36.0` is on paclib's version but twice the size (81M lines), because unused modules were removed on 2026-12-08.
+
+* **Stacks** (added on 2026-12-29): a formalization of the Stacks project. `StacksCore/` (441 files, 1,870 theorems) was reviewed by people. `StacksFrontier/` is all
+  the rest: AI agents wrote it, and it has not been through that review, so read a statement from it with more care. The README says that there is no `sorry`, and we found none.
+  The text of the Stacks project is under the GNU Free Documentation License, so do not copy it into docstrings.
+* **CFSG** (added on 2026-12-29): the classification of finite simple groups, on top of Mathlib and Tau Ceti. Its README says that the proof has no `sorry` and uses only the three
+  standard axioms. The one `sorry` we found is in `Comparator/Challenge.lean`, which only states the theorem.
+  * Most of it is one long proof. The folders of row 14 are 1,901 files, and 459 of them (54k lines) need only Mathlib, each other, and the small
+    folders `Algebra` and `Foundations`. Start with those.
+  * `CFSG/ThirdParty/` (1.3M lines) has code from Qiuzhen-CFSG, BrauerInduction, odd-order, Tau Ceti and Mathlib, all Apache 2.0. A lemma taken from there must
+    keep that credit, and its Tau Ceti part is not a separate source.
 
 ### Alpöge's Riemann hypothesis and the other results
 

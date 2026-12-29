@@ -3,9 +3,12 @@ Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 Adapted from https://github.com/lsernau/abc-lean (commit 6b1a33c), Apache 2.0:
 Copyright 2026 Anthropic, PBC.
+
+Also adapted from https://github.com/AxiomMath/Stacks (commit d759079), Apache 2.0.
 -/
 import Mathlib.RingTheory.Ideal.Operations
 import Paclib.Algebra.Algebra.Operations
+import Paclib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Tactic
 
@@ -16,6 +19,11 @@ import Mathlib.Tactic
 
 The lemmas marked "abc-lean" are adapted from abc-lean, which is under the Apache 2.0 licence, as paclib is.
 `docs/tau-ceti-abc-lean.md` says how they were chosen.
+
+## From Stacks
+
+The lemmas marked "Stacks" are adapted from the `StacksCore` part of AxiomMath's formalization of the Stacks project, which is under the
+Apache 2.0 licence too. `docs/stacks.md` says how they were chosen.
 -/
 
 namespace Paclib
@@ -66,5 +74,82 @@ theorem TensorProduct.ker_mk_one {R S M : Type*} [CommRing R] [CommRing S] [Alge
   show (mk R S M 1).ker = RingHom.ker (algebraMap R S) • ⊤
   rw [factors, LinearEquiv.ker_comp, LinearMap.ker_tensorProductMk]
   rfl
+
+/-- Two elements are coprime exactly when together they generate the whole ring. (Stacks: `coprime_iff_span_pair_eq_top`, tag 09GX) -/
+theorem Ideal.isCoprime_iff_span_pair_eq_top {R : Type*} [CommSemiring R] {x y : R} :
+    IsCoprime x y ↔ Ideal.span ({x, y} : Set R) = ⊤ := by
+  rw [Ideal.span_insert, ← Ideal.isCoprime_iff_sup_eq, Ideal.isCoprime_span_singleton_iff]
+
+/-! ### Prime avoidance for a coset -/
+
+open scoped _root_.Pointwise in
+/-- If the coset `x + I` does not lie in `p`, it has an element outside `p`. (Stacks: `Ideal.exists_add_mem_notMem_of_not_le`) -/
+theorem Ideal.exists_add_notMem {R : Type*} [CommRing R] {I p : Ideal R} {x : R} (h : ¬(x ∈ p ∧ I ≤ p)) : ∃ y ∈ I, x + y ∉ p := by
+  have h_not_subset : ¬x +ᵥ (I : Set R) ⊆ p := mt vadd_coe_subset_coe_iff.1 h
+  show ∃ y ∈ I, x + y ∉ p
+  simpa [Set.not_subset, Set.mem_vadd_set] using h_not_subset
+
+/-- Let `q` be a prime ideal that contains none of the ideals `p i`. If the coset `x + I` does not lie in `q` and has an element outside every
+`p i`, it has one that is outside `q` too. (Stacks: `Ideal.exists_add_mem_notMem_of_inf_not_le`) -/
+theorem Ideal.IsPrime.exists_add_notMem {R ι : Type*} [CommRing R] {I q : Ideal R} (hq : q.IsPrime) {t : Finset ι} {p : ι → Ideal R} {x : R}
+    (hx : ¬(x ∈ q ∧ I ≤ q)) (ht : ∀ i ∈ t, ¬p i ≤ q) (h : ∃ y ∈ I, ∀ i ∈ t, x + y ∉ p i) :
+    ∃ y ∈ I, x + y ∉ q ∧ ∀ i ∈ t, x + y ∉ p i := by
+  have h_inf_not_le : ¬t.inf p ≤ q := by
+    rw [hq.inf_le']
+    exact fun ⟨i, hi, hle⟩ => ht i hi hle
+  have h_not_le (y : R) (hyI : y ∈ I) (hyq : x + y ∈ q) : ¬I ⊓ t.inf p ≤ q := by
+    rw [hq.inf_le]
+    exact not_or.2 ⟨fun hI => hx ⟨(q.add_mem_iff_left (hI hyI)).1 hyq, hI⟩, h_inf_not_le⟩
+  have h_notMem (y z : R) (hyq : x + y ∈ q) (hzq : z ∉ q) : x + (y + z) ∉ q := by
+    rwa [← add_assoc, q.add_mem_iff_right hyq]
+  have h_forall_notMem (y z : R) (hy : ∀ i ∈ t, x + y ∉ p i) (hz : z ∈ t.inf p) (i : ι) (hi : i ∈ t) : x + (y + z) ∉ p i := by
+    rw [← add_assoc, (p i).add_mem_iff_left (Submodule.mem_finsetInf.1 hz i hi)]
+    exact hy i hi
+  have h_of_mem (y : R) (hyI : y ∈ I) (hy : ∀ i ∈ t, x + y ∉ p i) (hyq : x + y ∈ q) :
+      ∃ y ∈ I, x + y ∉ q ∧ ∀ i ∈ t, x + y ∉ p i := by
+    obtain ⟨z, hz, hzq⟩ := IsConcreteLE.not_le_iff_exists.1 (h_not_le y hyI hyq)
+    exact ⟨y + z, I.add_mem hyI hz.1, h_notMem y z hyq hzq, h_forall_notMem y z hy hz.2⟩
+  have h_of_notMem (y : R) (hyI : y ∈ I) (hy : ∀ i ∈ t, x + y ∉ p i) (hyq : x + y ∉ q) :
+      ∃ y ∈ I, x + y ∉ q ∧ ∀ i ∈ t, x + y ∉ p i := ⟨y, hyI, hyq, hy⟩
+  show ∃ y ∈ I, x + y ∉ q ∧ ∀ i ∈ t, x + y ∉ p i
+  obtain ⟨y, hyI, hy⟩ := h
+  exact (em (x + y ∈ q)).elim (h_of_mem y hyI hy) (h_of_notMem y hyI hy)
+
+/-- Prime avoidance for a coset: if `x + I` lies in none of the ideals `p i`, all of them prime except possibly `p a`, then one element of `x + I`
+is outside all of them. (Stacks: `Ideal.exists_add_mem_notMem`, tag 0EHL) -/
+theorem Ideal.exists_forall_add_notMem {R ι : Type*} [CommRing R] (a : ι) {s : Finset ι} {p : ι → Ideal R}
+    (hp : ∀ i ∈ s, i ≠ a → (p i).IsPrime) {I : Ideal R} {x : R} (h : ∀ i ∈ s, ¬(x ∈ p i ∧ I ≤ p i)) :
+    ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i := by
+  classical
+  have h_of_mem (s : Finset ι) (h : ∀ i ∈ s, ¬(x ∈ p i ∧ I ≤ p i)) (hs : ∀ i ∈ s, i = a) (ha : a ∈ s) :
+      ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i := by
+    obtain ⟨y, hyI, hy⟩ := Ideal.exists_add_notMem (h a ha)
+    exact ⟨y, hyI, fun i hi => (hs i hi).symm ▸ hy⟩
+  have h_of_notMem (s : Finset ι) (hs : ∀ i ∈ s, i = a) (ha : a ∉ s) : ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i :=
+    ⟨0, I.zero_mem, fun i hi => absurd (hs i hi ▸ hi) ha⟩
+  have h_of_forall_eq (s : Finset ι) (h : ∀ i ∈ s, ¬(x ∈ p i ∧ I ≤ p i)) (hs : ∀ i ∈ s, i = a) :
+      ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i :=
+    (em (a ∈ s)).elim (h_of_mem s h hs) (h_of_notMem s hs)
+  have h_ssubset (s : Finset ι) (k : ι) (hk : k ∈ s) : s.filter (fun i => ¬p i ≤ p k) ⊂ s :=
+    Finset.filter_ssubset.2 ⟨k, hk, not_not.2 le_rfl⟩
+  have h_notMem (s : Finset ι) (k : ι) (y : R) (hyk : x + y ∉ p k) (hy : ∀ i ∈ s.filter (fun i => ¬p i ≤ p k), x + y ∉ p i)
+      (i : ι) (hi : i ∈ s) : x + y ∉ p i := fun hmem => hy i (Finset.mem_filter.2 ⟨hi, fun hle => hyk (hle hmem)⟩) hmem
+  have h_of_ne (s : Finset ι) (hp : ∀ i ∈ s, i ≠ a → (p i).IsPrime) (h : ∀ i ∈ s, ¬(x ∈ p i ∧ I ≤ p i))
+      (ih : ∀ t ⊂ s, (∀ i ∈ t, i ≠ a → (p i).IsPrime) → (∀ i ∈ t, ¬(x ∈ p i ∧ I ≤ p i)) → ∃ y ∈ I, ∀ i ∈ t, x + y ∉ p i)
+      (k : ι) (hk : k ∈ s) (hka : k ≠ a) : ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i := by
+    obtain ⟨y, hyI, hyk, hy⟩ := Ideal.IsPrime.exists_add_notMem (hp k hk hka) (h k hk)
+      (fun i hi => (Finset.mem_filter.1 hi).2)
+      (ih _ (h_ssubset s k hk) (fun i hi => hp i (Finset.mem_of_mem_filter i hi)) fun i hi => h i (Finset.mem_of_mem_filter i hi))
+    exact ⟨y, hyI, h_notMem s k y hyk hy⟩
+  have h_step (s : Finset ι)
+      (ih : ∀ t ⊂ s, (∀ i ∈ t, i ≠ a → (p i).IsPrime) → (∀ i ∈ t, ¬(x ∈ p i ∧ I ≤ p i)) → ∃ y ∈ I, ∀ i ∈ t, x + y ∉ p i)
+      (hp : ∀ i ∈ s, i ≠ a → (p i).IsPrime) (h : ∀ i ∈ s, ¬(x ∈ p i ∧ I ≤ p i)) : ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i := by
+    by_cases! hs : ∀ i ∈ s, i = a
+    · exact h_of_forall_eq s h hs
+    · obtain ⟨k, hk, hka⟩ := hs
+      exact h_of_ne s hp h ih k hk hka
+  show ∃ y ∈ I, ∀ i ∈ s, x + y ∉ p i
+  induction s using Finset.strongInduction with
+  | H s ih => exact h_step s ih hp h
 
 end Paclib
