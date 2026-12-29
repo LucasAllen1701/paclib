@@ -30,7 +30,7 @@ open _root_.Asymptotics _root_.SignType in
 /-- Asymptotically equivalent functions eventually have the same sign. (abc-lean:
 `Asymptotics.IsEquivalent.eventually_sign_eq`) -/
 theorem Asymptotics.IsEquivalent.eventually_sign_eq {ι K : Type*} [NormedField K] [LinearOrder K]
-    [IsStrictOrderedRing K] [OrderTopology K] {l : Filter ι} {u v : ι → K} (near : u ~[l] v) :
+    [IsOrderedRing K] [OrderTopology K] {l : Filter ι} {u v : ι → K} (near : u ~[l] v) :
     ∀ᶠ i in l, sign (u i) = sign (v i) := by
   have h_eventually_sign_eq_sign (φ : ι → K) (φ_pos : ∀ᶠ (x : ι) in l, 0 < φ x) (eq : u =ᶠ[l] φ * v) : ∀ᶠ i in l, sign (u i) = sign (v i) := by
     filter_upwards [φ_pos, eq] with i φ_pos eq
@@ -43,7 +43,7 @@ open _root_.Filter _root_.SignType _root_.Polynomial in
 /-- For large positive `t`, a polynomial has at `t` the sign of its leading coefficient.
 (abc-lean: `Polynomial.eventually_sign_eval_atTop`) -/
 theorem Polynomial.eventually_sign_eval_atTop {K : Type*} [NormedField K] [LinearOrder K]
-    [IsStrictOrderedRing K] [OrderTopology K] (r : K[X]) :
+    [IsOrderedRing K] [OrderTopology K] (r : K[X]) :
     ∀ᶠ t in atTop, sign (r.eval t) = sign r.leadingCoeff := by
   filter_upwards [Paclib.Asymptotics.IsEquivalent.eventually_sign_eq r.isEquivalent_atTop_lead, eventually_gt_atTop 0]
     with t same pos

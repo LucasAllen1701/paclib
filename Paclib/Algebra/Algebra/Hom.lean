@@ -21,8 +21,8 @@ namespace Paclib
 open _root_.AlgHom _root_.IntermediateField _root_.Set in
 /-- A homomorphism of algebras with values in the image of an injective one factors through it.
 (abc-lean: `AlgHom.exists_comp_eq_of_forall_mem_range`) -/
-theorem AlgHom.exists_comp_eq_of_forall_mem_range {R A B C : Type*} [CommRing R] [Ring A] [Ring B]
-    [Ring C] [Algebra R A] [Algebra R B] [Algebra R C] {j : B →ₐ[R] C}
+theorem AlgHom.exists_comp_eq_of_forall_mem_range {R A B C : Type*} [CommSemiring R] [Semiring A] [Semiring B]
+    [Semiring C] [Algebra R A] [Algebra R B] [Algebra R C] {j : B →ₐ[R] C}
     (injective : Function.Injective j) (f : A →ₐ[R] C) (mem : ∀ a, f a ∈ j.range) :
     ∃ g : A →ₐ[R] B, ∀ a, j (g a) = f a :=
   let e := AlgEquiv.ofInjective j injective

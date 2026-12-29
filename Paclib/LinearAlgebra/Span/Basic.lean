@@ -32,7 +32,7 @@ open _root_.MultilinearMap _root_.Module _root_.Function in
 /-- If a multilinear map takes the families with `x k ∈ G k` into a submodule, then it does so for
 the families in the spans of the `G k`. The map may be semilinear, and the modules `M k` may differ.
 (abc-lean: `MultilinearMap.map_mem_of_mem_span`, there for linear maps and one module) -/
-theorem MultilinearMap.map_mem_of_mem_span {R S κ N : Type*} {M : κ → Type*} [CommSemiring R] [CommSemiring S] {σ : R →+* S}
+theorem MultilinearMap.map_mem_of_mem_span {R S κ N : Type*} {M : κ → Type*} [Semiring R] [CommSemiring S] {σ : R →+* S}
     [Fintype κ] [∀ k, AddCommMonoid (M k)] [∀ k, Module R (M k)] [AddCommMonoid N] [Module S N] (f : MultilinearMap σ M N)
     {G : ∀ k, Set (M k)} {W : Submodule S N} (hG : ∀ x, (∀ k, x k ∈ G k) → f x ∈ W) {y : ∀ k, M k}
     (hy : ∀ k, y k ∈ Submodule.span R (G k)) :
@@ -60,7 +60,7 @@ open _root_.Set in
 /-- A ring homomorphism that maps the scalars and `s` into a subring maps `R[s]` into it.
 (abc-lean: `RingHom.apply_mem_of_mem_adjoin`) -/
 theorem RingHom.mem_of_mem_adjoin {R A B σ : Type*} [CommSemiring R] [Semiring A]
-    [Algebra R A] [Semiring B] {s : Set A} {a : A} [SetLike σ B] [SubsemiringClass σ B]
+    [Algebra R A] [NonAssocSemiring B] {s : Set A} {a : A} [SetLike σ B] [SubsemiringClass σ B]
     (φ : A →+* B) {S : σ} (ha : a ∈ Algebra.adjoin R s)
     (scalars : ∀ c : R, φ (algebraMap R A c) ∈ S) (generators : ∀ x ∈ s, φ x ∈ S) :
     φ a ∈ S :=

@@ -17,7 +17,7 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.Linea
 namespace Paclib
 
 open Module
-variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+variable {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
 
 /-- Rank and nullity, for a linear map restricted to a subspace. (crypto-notes and abc-lean:
 `Submodule.finrank_map_add_finrank_inf_ker`. The proof is abc-lean's, which holds over any division ring.) -/

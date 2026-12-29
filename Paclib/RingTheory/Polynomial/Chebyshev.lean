@@ -15,8 +15,6 @@ does not prove (`docs/crypto-notes.md`). They are at the place of `Mathlib.RingT
 namespace Paclib
 
 open _root_.Polynomial Finset
-variable {R : Type*}
-variable [CommRing R] [IsDomain R]
 
 /-- (crypto-notes: `Polynomial.Chebyshev.natDegree_T_le`) -/
 theorem Polynomial.Chebyshev.natDegree_T_natCast_le (R : Type*) [CommRing R] (n : ℕ) : (Chebyshev.T R n).natDegree ≤ n :=

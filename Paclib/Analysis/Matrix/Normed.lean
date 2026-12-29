@@ -22,7 +22,7 @@ open _root_.Matrix in
 /-- The dot product of two real vectors with `n` entries of absolute value at most `a` and `b`
 respectively has absolute value at most `n a b`. (abc-lean: `Matrix.abs_dotProduct_le_card_mul`)
 -/
-theorem Matrix.abs_dotProduct_le_card_mul {ι R : Type*} [Fintype ι] [Ring R] [LinearOrder R] [IsStrictOrderedRing R] {a b : R}
+theorem Matrix.abs_dotProduct_le_card_mul {ι R : Type*} [Fintype ι] [Ring R] [LinearOrder R] [IsOrderedRing R] {a b : R}
     {u v : ι → R} (hu : ∀ i, |u i| ≤ a) (hv : ∀ i, |v i| ≤ b) :
     |u ⬝ᵥ v| ≤ Fintype.card ι * (a * b) := by
   have h_abs_mul_le (i : ι) : |u i * v i| ≤ a * b :=

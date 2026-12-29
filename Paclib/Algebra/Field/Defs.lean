@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.Field.Defs`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem one_div_pow_add_one {K : Type*} [Field K] (b : K) (n : ℕ) : 1 / b ^ (n + 1) = 1 / b * (1 / b) ^ n := by
+theorem one_div_pow_add_one {K : Type*} [DivisionSemiring K] (b : K) (n : ℕ) : 1 / b ^ (n + 1) = 1 / b * (1 / b) ^ n := by
   rw [← one_div_pow, pow_succ']
 
 end Paclib

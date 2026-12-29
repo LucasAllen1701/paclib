@@ -21,7 +21,7 @@ namespace Paclib
 open _root_.Polynomial _root_.TrivSqZeroExt _root_.DualNumber in
 /-- Taylor's formula in the dual numbers: `p(a + ε c) = p(a) + p'(a) ε c` for a dual number `a`.
 (abc-lean: `Polynomial.eval_add_inr`) -/
-theorem Polynomial.eval_add_inr {A : Type*} [CommRing A] (p : A[ε][X]) (a : A[ε]) (c : A) :
+theorem Polynomial.eval_add_inr {A : Type*} [CommSemiring A] (p : A[ε][X]) (a : A[ε]) (c : A) :
     p.eval (a + inr c) = p.eval a + p.derivative.eval a * inr c :=
   eval_add_of_sq_eq_zero p a _ (by rw [sq, inr_mul_inr])
 

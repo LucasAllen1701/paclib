@@ -50,7 +50,7 @@ open _root_.LinearIndependent _root_.Module in
 and let `V ⊆ F` have finite dimension over `k`. A space `W` of finite dimension over `k` that
 contains all `c • b i` with `c ∈ V` has dimension at least `n · dim V`. (abc-lean:
 `LinearIndependent.card_mul_finrank_le`) -/
-theorem LinearIndependent.card_mul_finrank_le {k F M ι : Type*} [Field k] [Field F] [Algebra k F]
+theorem LinearIndependent.card_mul_finrank_le {k F M ι : Type*} [Field k] [Ring F] [Algebra k F]
     [AddCommGroup M] [Module k M] [Module F M] [IsScalarTower k F M] [Fintype ι]
     {V : Submodule k F} [FiniteDimensional k V] {W : Submodule k M} {b : ι → M}
     (hb : LinearIndependent F b) [FiniteDimensional k W] (mem : ∀ c ∈ V, ∀ i, c • b i ∈ W) :

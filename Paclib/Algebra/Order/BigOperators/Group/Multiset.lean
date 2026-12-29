@@ -32,7 +32,7 @@ theorem Multiset.sum_sub_add {M : Type*} [AddCommMonoid M] [DecidableEq M] {s t 
   congrArg Multiset.sum (tsub_add_cancel_of_le h)
 
 /-- (A5: found 3 times in Anthropic ETH) -/
-theorem Multiset.sum_erase_le {M : Type*} [AddCommMonoid M] [PartialOrder M] [CanonicallyOrderedAdd M]
+theorem Multiset.sum_erase_le {M : Type*} [AddCommMonoid M] [Preorder M] [CanonicallyOrderedAdd M]
     [DecidableEq M] (s : Multiset M) (a : M) : (s.erase a).sum ≤ s.sum := by
   have h_of_mem (h : a ∈ s) : (s.erase a).sum ≤ s.sum := le_add_self.trans_eq (Multiset.sum_erase h)
   have h_of_notMem (h : a ∉ s) : (s.erase a).sum ≤ s.sum := (congrArg Multiset.sum (Multiset.erase_of_notMem h)).le

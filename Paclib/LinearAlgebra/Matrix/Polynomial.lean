@@ -65,7 +65,7 @@ open _root_.Matrix _root_.Polynomial in
 /-- If `A X = X B`, then `p(A) X = X p(B)` for every polynomial `p`. (abc-lean:
 `Matrix.aeval_intertwine`) -/
 theorem Matrix.aeval_intertwine {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [DecidableEq κ] {R S : Type*} [CommSemiring R] [CommSemiring S] {A : Matrix ι ι S}
+    [DecidableEq κ] {R S : Type*} [CommSemiring R] [Semiring S] {A : Matrix ι ι S}
     {B : Matrix κ κ S} {X : Matrix ι κ S} [Algebra R S] (intertwines : A * X = X * B)
     (p : Polynomial R) :
     aeval A p * X = X * aeval B p := by

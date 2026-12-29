@@ -26,7 +26,7 @@ The lemmas marked "Tau Ceti" are adapted from Tau Ceti, which is under the Apach
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem Nat.cast_choose_mul_factorial_mul_factorial {R : Type*} [Semiring R] {i j n : ℕ} (h : i + j = n) :
+theorem Nat.cast_choose_mul_factorial_mul_factorial {R : Type*} [NonAssocSemiring R] {i j n : ℕ} (h : i + j = n) :
     (n.choose i : R) * i.factorial * j.factorial = n.factorial := by
   subst h
   rw [Nat.choose_symm_add]

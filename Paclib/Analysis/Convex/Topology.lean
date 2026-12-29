@@ -24,7 +24,7 @@ namespace Paclib
 
 /-- In finite dimension the convex hull of a compact set is compact. (abc-lean:
 `IsCompact.convexHull`) -/
-theorem IsCompact.convexHull {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem IsCompact.convexHull {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {K : Set E} (hK : IsCompact K) :
     IsCompact (_root_.convexHull ℝ K) := by
   let ι := Fin (Module.finrank ℝ E + 1)

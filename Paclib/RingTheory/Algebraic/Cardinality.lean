@@ -20,7 +20,7 @@ namespace Paclib
 
 open _root_.Subfield _root_.Cardinal in
 /-- A countable set generates a countable subfield. (abc-lean: `Subfield.countable_closure`) -/
-theorem Subfield.countable_closure {L : Type*} [Field L] {s : Set L} (hs : s.Countable) :
+theorem Subfield.countable_closure {L : Type*} [DivisionRing L] {s : Set L} (hs : s.Countable) :
     Countable (closure s) :=
   mk_le_aleph0_iff.1 ((cardinalMk_closure_le_max s).trans (max_le hs.le_aleph0 le_rfl))
 

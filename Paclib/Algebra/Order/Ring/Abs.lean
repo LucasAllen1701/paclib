@@ -18,7 +18,7 @@ They are at the place of `Mathlib.Algebra.Order.Ring.Abs`.
 namespace Paclib
 
 /-- (A5: found 2 times in Anthropic ETH) -/
-theorem abs_ite_one_zero_le {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] (p : Prop) [Decidable p] :
+theorem abs_ite_one_zero_le {R : Type*} [Ring R] [LinearOrder R] [IsOrderedRing R] (p : Prop) [Decidable p] :
     |if p then (1 : R) else 0| ≤ 1 := by
   split_ifs <;> simp
 

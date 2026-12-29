@@ -20,7 +20,7 @@ namespace Paclib
 
 open _root_.Polynomial in
 /-- (formal-conjectures: `signVariations_add_one_le_card_support`, there over `ℤ`) -/
-theorem Polynomial.signVariations_add_one_le_card_support {R : Type*} [Ring R] [LinearOrder R]
+theorem Polynomial.signVariations_add_one_le_card_support {R : Type*} [Semiring R] [LinearOrder R]
     {p : Polynomial R} (hp : p ≠ 0) : p.signVariations + 1 ≤ p.support.card := by
   have h_eq_zero {q : Polynomial R} (h : q.eraseLead = 0) : q.signVariations = 0 := by
     rw [← eraseLead_add_monomial_natDegree_leadingCoeff q, h, zero_add, signVariations_monomial]

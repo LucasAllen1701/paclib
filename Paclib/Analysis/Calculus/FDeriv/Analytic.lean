@@ -63,8 +63,8 @@ open _root_.ContinuousLinearMap _root_.Set _root_.Function in
 open scoped _root_.ENNReal in
 /-- The real determinant of a complex linear map is the square of the modulus of the complex one.
 (abc-lean: `ContinuousLinearMap.det_restrictScalars_real`) -/
-theorem ContinuousLinearMap.det_restrictScalars_real {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] [FiniteDimensional ℂ E] (L : E →L[ℂ] E) :
+theorem ContinuousLinearMap.det_restrictScalars_real {E : Type*} [SeminormedAddCommGroup E]
+    [NormedSpace ℂ E] (L : E →L[ℂ] E) :
     (L.restrictScalars ℝ).det = ‖L.det‖ ^ 2 :=
   calc (L.restrictScalars ℝ).det = Algebra.norm ℝ L.det := LinearMap.det_restrictScalars
     _ = ‖L.det‖ ^ 2 := by rw [Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq]

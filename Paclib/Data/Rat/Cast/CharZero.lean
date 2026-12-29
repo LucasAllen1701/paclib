@@ -19,7 +19,7 @@ The lemmas marked "formal-conjectures" are adapted from formal-conjectures, whic
 namespace Paclib
 
 /-- (formal-conjectures: `Erdos327.unit_fraction_iff`, there over `ℚ`) -/
-theorem Nat.exists_one_div_add_one_div_eq_iff {K : Type*} [Field K] [CharZero K] {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
+theorem Nat.exists_one_div_add_one_div_eq_iff {K : Type*} [Semifield K] [CharZero K] {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     (∃ k : ℕ, (1 : K) / a + 1 / b = 1 / k) ↔ a + b ∣ a * b := by
   have ha' : (a : K) ≠ 0 := Nat.cast_ne_zero.2 ha
   have hb' : (b : K) ≠ 0 := Nat.cast_ne_zero.2 hb

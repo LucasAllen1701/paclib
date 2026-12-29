@@ -21,7 +21,7 @@ namespace Paclib
 
 /-- If adding an element of `I` to one of `S` stays in `S`, then `I` lands in the Jacobson radical of the localization at `S`.
 (Stacks: `Ideal.map_le_ringJacobson_of_add_mem`) -/
-theorem Ideal.map_algebraMap_le_jacobson {A : Type*} [CommRing A] {S : Submonoid A} {I : Ideal A} (B : Type*) [CommRing B]
+theorem Ideal.map_algebraMap_le_jacobson {A : Type*} [CommSemiring A] {S : Submonoid A} {I : Ideal A} (B : Type*) [CommRing B]
     [Algebra A B] [IsLocalization S B] (h : ∀ s ∈ S, ∀ i ∈ I, s + i ∈ S) : I.map (algebraMap A B) ≤ Ring.jacobson B := by
   have h_isUnit_algebraMap (t : S) (i : I) : IsUnit (algebraMap A B (t + i)) :=
     IsLocalization.map_units B (⟨t + i, h t t.2 i i.2⟩ : S)

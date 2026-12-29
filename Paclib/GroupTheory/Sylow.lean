@@ -17,7 +17,7 @@ Apache 2.0 licence, as paclib is. `docs/cfsg.md` says how they were chosen.
 
 namespace Paclib
 
-variable {G N : Type*} [Group G] [Group N]
+variable {G N : Type*} [Group G] [MulOneClass N]
 
 /-- A normal Sylow subgroup contains every `p`-subgroup. -/
 theorem Sylow.le_of_isPGroup {p : ℕ} (P : Sylow p G) [(P : Subgroup G).Normal] {Q : Subgroup G} (hQ : IsPGroup p Q) : Q ≤ P := by

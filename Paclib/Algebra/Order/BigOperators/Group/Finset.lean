@@ -65,7 +65,7 @@ theorem Finset.sum_mul_le_sum_mul_mul {ι : Type*} {s : Finset ι} {a b c : ι �
   exact Finset.sum_le_sum fun i hi => (Nat.mul_le_mul_left _ (h i hi)).trans_eq (mul_assoc _ _ _).symm
 
 /-- (A5: found 2 times in Anthropic VP ≠ VNP) -/
-theorem Finset.sum_sq_nonneg {ι R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] (s : Finset ι) (f : ι → R) :
+theorem Finset.sum_sq_nonneg {ι R : Type*} [Ring R] [LinearOrder R] [IsOrderedRing R] (s : Finset ι) (f : ι → R) :
     0 ≤ ∑ i ∈ s, f i ^ 2 :=
   Finset.sum_nonneg fun i _ => sq_nonneg (f i)
 

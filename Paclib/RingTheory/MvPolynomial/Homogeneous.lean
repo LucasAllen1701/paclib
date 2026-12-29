@@ -23,7 +23,7 @@ open _root_.MvPolynomial _root_.MvPolynomial.IsHomogeneous in
 /-- Dividing the arguments of a form of degree `d` by `t` divides its value by `t ^ d`. (abc-lean:
 `MvPolynomial.IsHomogeneous.aeval_div`) -/
 theorem MvPolynomial.IsHomogeneous.aeval_div {σ R : Type*} [CommSemiring R] {d : ℕ}
-    {P : MvPolynomial σ R} {K : Type*} [Field K] [Algebra R K] (hP : P.IsHomogeneous d)
+    {P : MvPolynomial σ R} {K : Type*} [Semifield K] [Algebra R K] (hP : P.IsHomogeneous d)
     (x : σ → K) (t : K) :
     MvPolynomial.aeval (fun i => x i / t) P = MvPolynomial.aeval x P / t ^ d := by
   have h_prod_div_pow (m) (hm : m ∈ P.support) : m.prod (fun i k => (x i / t) ^ k) = m.prod (fun i k => x i ^ k) / t ^ d := by

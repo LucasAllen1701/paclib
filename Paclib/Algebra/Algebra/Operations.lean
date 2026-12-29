@@ -34,7 +34,7 @@ theorem Submodule.span_range_pow {R A : Type*} [CommSemiring R] [CommSemiring A]
 open _root_.Submodule in
 /-- Multiplication by a nonzero element of a domain preserves the dimension of a submodule.
 (abc-lean: `Submodule.finrank_span_singleton_mul`) -/
-theorem Submodule.finrank_span_singleton_mul {R A : Type*} [CommSemiring R] [CommSemiring A]
+theorem Submodule.finrank_span_singleton_mul {R A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] [IsDomain A] {a : A} (ha : a ≠ 0) (P : Submodule R A) :
     Module.finrank R ((R ∙ a) * P : Submodule R A) = Module.finrank R P := by
   rw [span_singleton_mul]

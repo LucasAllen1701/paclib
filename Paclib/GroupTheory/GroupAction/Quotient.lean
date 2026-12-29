@@ -40,7 +40,7 @@ theorem MulAction.finite_orbit_of_stabilizer_le {G X Y : Type*} [Group G] [MulAc
 open _root_.MulAction in
 /-- A finite family whose members have finite orbits has a finite orbit. (abc-lean:
 `MulAction.finite_orbit_pi`) -/
-theorem MulAction.finite_orbit_pi {G X : Type*} [Group G] [MulAction G X] {ι : Type*} [Finite ι]
+theorem MulAction.finite_orbit_pi {G X : Type*} [Monoid G] [MulAction G X] {ι : Type*} [Finite ι]
     {x : ι → X} (finite : ∀ i, (orbit G (x i)).Finite) :
     (orbit G x).Finite :=
   Set.Finite.range_of_forall_mem (Set.Finite.pi' finite) fun g i => mem_orbit (x i) g
