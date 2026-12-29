@@ -32,7 +32,8 @@ theorem Nat.two_mul_sum_Icc_one_id (n : ℕ) : 2 * ∑ i ∈ Finset.Icc 1 n, i =
   exact Nat.rec rfl h_two_mul_sum_Icc_one_add_one_id n
 
 /-- If `f n = f 0`, then a shift by one does not change the product of `f` over the first `n` numbers. -/
-@[to_additive sum_range_add_one_of_eq /-- If `f n = f 0`, then a shift by one does not change the sum of `f` over the first `n` numbers. -/]
+@[to_additive sum_range_add_one_of_eq /-- If `f n = f 0`, then a shift by one does not change the sum of `f` over
+the first `n` numbers. -/]
 theorem Finset.prod_range_add_one_of_eq {M : Type*} [CommMonoid M] {f : ℕ → M} {n : ℕ} (h : f n = f 0) :
     ∏ i ∈ Finset.range n, f (i + 1) = ∏ i ∈ Finset.range n, f i := by
   have h_succ (m : ℕ) (hm : f (m + 1) = f 0) : ∏ i ∈ Finset.range (m + 1), f (i + 1) = ∏ i ∈ Finset.range (m + 1), f i := by
