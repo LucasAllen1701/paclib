@@ -21,14 +21,16 @@ Mathlib states the hypotheses of semilinear maps one pair or triple of homomorph
 | `RingHomInvPair σ₁₂ σ₂₁` | `1 ≤ 2 ≤ 1` |
 | three rings with maps both ways | three elements, each `≤` the others |
 
-`CaseStudies/Bundles/Rings.lean` proves this. A system stands beside the two classes and does not replace them: Lean has to find the
-third homomorphism of a triple from the other two, and it does that with the classes.
+`CaseStudies/Bundles/Rings.lean` proves this. The homomorphisms of a system are instances of both classes, so Mathlib's theorems about
+semilinear maps apply to a system as they are. For `RingHomInvPair`, Lean has to know both `i ≤ j` and `j ≤ i`, as `Fact`s.
+`CaseStudies/Bundles/Semilinear.lean` has theorems of Mathlib for systems, and gets the originals back from them.
 
 The laws are Mathlib's `DirectedSystem`, which is about functions. A system is also a functor from `I` to the category of semirings.
 
 ## Main definitions
 
 * `RingSystem R`: a system on the rings `R i`.
+* `RingSystem.instRingHomCompTriple`, `RingSystem.instRingHomInvPair`: the links to Mathlib's classes.
 * `RingSystem.comap`: a system on `I` gives one on every `J` with a monotone map to `I`.
 * `RingSystem.ofRingEquiv`: rings that are all identified with one ring form a system in which every pair has a map.
 -/
@@ -66,6 +68,15 @@ theorem ringHomCompTriple (hij : i ≤ j) (hjk : j ≤ k) (hik : i ≤ k) : Ring
 theorem ringHomInvPair (hij : i ≤ j) (hji : j ≤ i) : RingHomInvPair (S.map hij) (S.map hji) :=
   ⟨(S.map_comp_map hij hji).trans (S.map_self i), (S.map_comp_map hji hij).trans (S.map_self j)⟩
 
+/-- Lean finds the third homomorphism of a triple. The priority is low, so that for `i ≤ j ≤ i` it finds the identity first. -/
+instance (priority := low) instRingHomCompTriple (hij : i ≤ j) (hjk : j ≤ k) :
+    RingHomCompTriple (S.map hij) (S.map hjk) (S.map (hij.trans hjk)) :=
+  S.ringHomCompTriple _ _ _
+
+/-- Lean finds the inverse of a homomorphism when it knows that `i ≤ j` and `j ≤ i`. -/
+instance instRingHomInvPair [hij : Fact (i ≤ j)] [hji : Fact (j ≤ i)] : RingHomInvPair (S.map hij.out) (S.map hji.out) :=
+  S.ringHomInvPair _ _
+
 /-! ## Constructions -/
 
 /-- Two indices with `i ≤ j` and `j ≤ i` have isomorphic rings. -/
@@ -89,6 +100,19 @@ def ofRingEquiv {A : Type*} [Semiring A] (e : ∀ i, A ≃+* R i) : RingSystem R
 theorem eq_ofRingEquiv (h : ∀ i j : I, i ≤ j) (o : I) : S = ofRingEquiv fun i ↦ S.ringEquiv (h o i) (h i o) := by
   ext i j hij x
   exact (RingHom.congr_fun (S.map_comp_map (h i o) (h o j)) x).symm
+
+/-! ## Systems on the natural numbers
+
+A property of ring homomorphisms that composition keeps holds for the whole system when it holds from each ring to the next. -/
+
+variable {A : ℕ → Type*} [∀ n, Semiring (A n)] (T : RingSystem A) {m n : ℕ}
+
+instance ringHomSurjective_map [h : ∀ n : ℕ, RingHomSurjective (T.map n.le_succ)] (hmn : m ≤ n) : RingHomSurjective (T.map hmn) := by
+  have h_self : RingHomSurjective (T.map (le_refl m)) := T.map_self m ▸ RingHomSurjective.ids
+  have h_succ (n : ℕ) (hmn : m ≤ n) (ih : RingHomSurjective (T.map hmn)) : RingHomSurjective (T.map (hmn.trans n.le_succ)) :=
+    RingHomSurjective.comp (σ₁₂ := T.map hmn) (σ₂₃ := T.map n.le_succ)
+  show RingHomSurjective (T.map hmn)
+  exact Nat.le_induction h_self h_succ n hmn
 
 end RingSystem
 
