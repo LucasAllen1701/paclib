@@ -126,7 +126,7 @@ Later on 2026-12-29, after the 52 lemmas on finite groups ([cfsg.md](cfsg.md)). 
 | `LinearIndependent.card_mul_finrank_le` | an extension of fields | a field and any algebra over it that is a ring |
 | `MulAction.finite_orbit_pi` | actions of groups | of monoids |
 | `ContinuousLinearMap.det_restrictScalars_real` | finite dimension | any dimension |
-| `Nat.cast_le_mul_cast_div_add_one` and ten more on `Nat.cast` | linear orders | partial orders |
+| `Nat.cast_le_mul_cast_div_add_one` and nine more on `Nat.cast` | linear orders | partial orders |
 
 A person has to read what it finds:
 
@@ -145,6 +145,6 @@ the last two hold for any function in the place of the sum or the integral, so t
 
 **Does Mathlib have the 11 lemmas on which `exact?` ran out of time?** No. `exact?` has one budget for all of its candidates, and a few on suprema use it up. With ten times the budget the first two
 still ran out, after 18 minutes each. Giving each candidate its own small budget took a minute or two for each lemma, with 6,500 to 7,300 candidates.
-For ten of the lemmas at most 25 candidates used up their own budget, and for `Subgroup.iSup_conj_smul_sup` it was 487, nearly all of them rules of logic and equality such as `Iff.rfl`.
+For ten of the lemmas at most 25 candidates used up their own budget, and for `Subgroup.iSup_conj_smul_sup`, with a smaller budget to finish at all, it was 487, nearly all of them rules of logic and equality such as `Iff.rfl`.
 We read their names, and none of them states the lemma. Nor did the search find anything for the nine other lemmas of this run on which `exact?` ran out of time. As a test, the same search finds `Subgroup.relIndex_sup_right`
 and `Subgroup.inf_normalizer_le_normalizer_sup` when it looks for their statements. This would be a good change to `paclib review`.
