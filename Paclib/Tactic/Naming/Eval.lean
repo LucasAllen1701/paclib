@@ -52,6 +52,7 @@ def dump (root : Name) (k m : Nat) (space : Bool) (out : System.FilePath) : Meta
     h.putStrLn <| Json.compress <| Json.mkObj [("name", toJson c.toString), ("mod", toJson mod.toString),
       ("space", toJson here.isSome), ("house", toJson house), ("lemma", toJson (lemma_.map (·.toString))),
       ("shape", Json.arr #[toJson s.rel, toJson s.l, toJson s.r, toJson s.hyps, toJson s.dot, toJson s.law]),
+      ("cls", toJson s.cls), ("sides", toJson #[s.lw, s.rw]), ("hyps", Json.arr (s.hw.map fun (k, ws) => Json.arr #[toJson k, toJson ws])),
       ("cands", toJson (cs.map fun x => #[x.form, (x.ns.map (·.toString)).getD "", x.base]))]
     written := written + 1
   return written

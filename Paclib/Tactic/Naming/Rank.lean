@@ -23,10 +23,10 @@ def weights : Std.HashMap String Float := Id.run do
     for k in ks.splitOn "|" do m := m.insert k (Float.ofInt v / 10)
   return m
 
-/-- A form in four parts: its marker (`~`, `n:`, `c:`, `s:`), what it hangs from (`.`, `P.`, `L.` or `-`), its core and its hypotheses. -/
+/-- A form in four parts: its marker (`~`, `n:`, `c:`, `s:`, `r:`), what it hangs from (`.`, `P.`, `L.` or `-`), its core and its hypotheses. -/
 def splitForm (form : String) : String × String × String × String :=
   let rec marker (fuel : Nat) (m f : String) : String × String :=
-    match fuel, ["s:", "c:", "n:", "~"].find? (f.startsWith ·) with
+    match fuel, ["s:", "c:", "n:", "r:", "~"].find? (f.startsWith ·) with
     | k + 1, some p => marker k (m ++ p) (f.drop p.length).toString
     | _, _ => (m, f)
   let (m, f) := marker 5 "" form
@@ -64,6 +64,26 @@ def nameMarks (s : Shape) (space : Option Name) (ns : Option Name) (base : Strin
   if (ws.toList.zip ws.toList.tail).any fun (a, b) => a == b then out := out.push "dup"
   if let some j := ws.idxOf? "of" then
     if j > 0 && closedWords.contains ws[j - 1]! then out := out.push s!"bo {ws[j - 1]!}"
+  -- what the name leaves out: words of the two sides, and hypotheses
+  let own := match ns with
+    | some (.str _ s) => #[decap s]
+    | _ => #[]
+  let j := (ws.idxOf? "of").getD ws.size
+  let said := ws.extract 0 j ++ own
+  let given := ws.extract (j + 1) ws.size ++ own
+  let left (side : Array String) : Nat := Id.run do
+    let mut seen : Array String := #[]
+    for w in side do if !said.contains w && !seen.contains w then seen := seen.push w
+    return min seen.size 3
+  out := out ++ #[s!"xl {left s.lw} {s.rel}", s!"xr {left s.rw} {s.rel} {s.l}", s!"x {left s.lw} {left s.rw}"]
+  let mut missing := 0
+  for (kind, hw) in s.hw do
+    if hw.any given.contains then out := out.push s!"hi {kind}"
+    else
+      out := out.push s!"ho {kind}"
+      missing := missing + 1
+  out := out.push s!"hn {min missing 3} {s.rel}"
+  if s.cls != "" && given.contains s.cls then out := out.push s!"hc {s.cls}"
   let some space := space | return out
   let same := ns.any space.isSuffixOf && space != .anonymous
   out := out.push <| if ns.isSome then (if same then "h same" else "h diff") else if space == .anonymous then "h root" else "h none"
@@ -73,7 +93,7 @@ def nameMarks (s : Shape) (space : Option Name) (ns : Option Name) (base : Strin
   return out
 
 /-- The marks that paclib weighs in its own way. -/
-def houseMarks : List String := ["c", "cl", "o2", "w", "L", "l", "k", "m", "n", "bo", "i"]
+def houseMarks : List String := ["c", "cl", "o2", "w", "L", "l", "k", "m", "n", "bo", "i", "xl", "xr", "x", "hi", "ho", "hn", "hc"]
 
 /-- The names a statement could have, best first, each once. A name that has several forms counts with all of them. With `house`, paclib's
 own weights are added. -/

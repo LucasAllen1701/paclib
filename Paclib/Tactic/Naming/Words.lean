@@ -27,8 +27,8 @@ def decap (s : String) : String :=
 /-- Words Mathlib uses that neither `recommended_spelling` nor the constant's own name gives. -/
 def spellings : Std.HashMap Name String := .ofList [
   (``Nat.cast, "natCast"), (``Int.cast, "intCast"), (`Rat.cast, "ratCast"),
-  (`NNRat.cast, "nnratCast"), (``Subtype.val, "coe"), (`Set.Elem, "coe"), (``Prod.mk, "prodMk"),
-  (``Exists, "exists"), (`NNNorm.nnNorm, "nnnorm"), (`ENorm.eNorm, "enorm"), (`SProd.sprod, "prod"),
+  (`NNRat.cast, "nnratCast"), (``Subtype.val, "coe"), (``Fin.val, "val"), (`Units.val, "val"), (`AddUnits.val, "val"), (`Set.Elem, "coe"), (``Prod.mk, "prodMk"),
+  (``Exists, "exists"), (`MeasureTheory.Measure.real, "measureReal"), (`SProd.sprod, "prod"),
   (`Bracket.bracket, "lie"), (`Quiver.Hom, "hom"), (`ZMod, "zmod"), (`intervalIntegral, "integral"),
   (`Set.ofPred, "setOf"), (`starRingEnd, "conj"), (`Prod.map, "prodMap"), (`Sum.elim, "sumElim"),
   (`Matrix.vecCons, "cons"), (`Option.elim, "optionElim"), (`Nat.card, "natCard"), (`AEMeasurable, "aemeasurable"), (`MDifferentiable, "mdifferentiable"),
@@ -299,8 +299,9 @@ partial def words (ctx : Ctx) (e : Expr) : Array String := Id.run do
         let w := words ctx b
         if w.isEmpty && !ctx.short then #["const"] else w
   | .letE _ _ _ b _ => words ctx b
-  | .forallE _ t b _ =>
-    if isType ctx b then #[if b.hasLooseBVar 0 then "pi" else "fun"] ++ words ctx t ++ words ctx b
+  | .forallE _ t b bi =>
+    if bi.isInstImplicit then words ctx b
+    else if isType ctx b then #[if b.hasLooseBVar 0 then "pi" else "fun"] ++ words ctx t ++ words ctx b
     else if b.hasLooseBVar 0 then
       -- `∀ x ∈ s, p` and `∀ x y, p` are read `forall p`
       let b := match b with
@@ -351,7 +352,7 @@ partial def constWords (ctx : Ctx) (c : Name) (a : Array Expr) : Array String :=
   else if (c == `MeasureTheory.integral || c == `MeasureTheory.lintegral) && a.any (·.isAppOf `MeasureTheory.Measure.restrict) then
     let m := (a.find? (·.isAppOf `MeasureTheory.Measure.restrict)).get!.getAppArgs
     #[if c == `MeasureTheory.integral then "setIntegral" else "setLIntegral"] ++ words ctx m.back! ++ words ctx a.back!
-  else if isParentProj ctx c || (ctx.short && castConsts.contains c && a.back?.any fun e => !(words ctx e).isEmpty) then (a.back?.map (words ctx)).getD #[]
+  else if isParentProj ctx c || (ctx.short && castConsts.contains c && a.size == (explicitMask ctx c).size && a.back?.any fun e => !(words ctx e).isEmpty) then (a.back?.map (words ctx)).getD #[]
   else if c == ``Exists && a.size == 2 then
     let bw := match a[1]! with
       | .lam _ _ b _ =>
@@ -391,7 +392,8 @@ partial def relWords (ctx : Ctx) (c : Name) (w : String) (x y : Expr) : Array St
   let xw := words ctx x
   let yw := words ctx y
   let zero (e : Expr) := numeral? e == some 0
-  if c == ``Membership.mem then #[w] ++ yw ++ xw
+  -- `t • m ∈ K` for a variable `K` is `smul_mem`, `x ∈ s ∪ t` is `mem_union`
+  if c == ``Membership.mem then if yw.isEmpty then xw.push w else #[w] ++ yw ++ xw
   else if w == "lt" && zero x then yw.push "pos"
   else if w == "lt" && zero y then xw.push "neg"
   else if w == "gt" && zero y then xw.push "pos"

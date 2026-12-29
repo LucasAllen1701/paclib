@@ -36,6 +36,13 @@ structure Shape where
   dot : Nat
   /-- the first law with its own name that applies (`comm`, `cancel_right`, …), or `-` -/
   law : String
+  /-- the words of the left side, or of the whole conclusion if it is no relation, and the words of the right side -/
+  lw : Array String := #[]
+  rw : Array String := #[]
+  /-- for each hypothesis what kind it is (`isUnit`, `ne_zero`, `∀ le`), and its words -/
+  hw : Array (String × Array String) := #[]
+  /-- the last type class that is a statement, such as `finite` for `[Finite α]`, or nothing -/
+  cls : String := ""
   deriving Inhabited, Repr
 
 def join (ws : Array String) : String :=
@@ -70,6 +77,86 @@ partial def hypHead (ctx : Ctx) (h : Expr) : Array String :=
     else match h.getAppFn with
       | .const c _ => if c == ``Not || c == ``Exists then words ctx h else #[constWord ctx c h.getAppArgs]
       | _ => words ctx h
+
+/-- What kind of hypothesis this is: its predicate (`isUnit`), or its relation with a right side of one word (`ne_zero`, `pos`, `mem`). `∀` in
+front says that it holds for all of something. -/
+partial def hypKind (ctx : Ctx) (h : Expr) : String :=
+  match h with
+  | .forallE _ _ b _ => let w := hypKind ctx b; if w.startsWith "∀" then w else "∀ " ++ w
+  | .mdata _ e => hypKind ctx e
+  | _ =>
+    if let some (c, w, x, _) := binop? ctx h then
+      let r := (words ctx h).drop (words ctx x).size
+      if c != ``Membership.mem && r.size ≤ 2 && !r.isEmpty then join r else w
+    else match h.getAppFn with
+      | .const c _ => constWord ctx c h.getAppArgs
+      | _ => "other"
+
+/-- Is this `∃` or `∃!`? Its word and the statement under it. -/
+def exists? (e : Expr) : Option (String × Expr) :=
+  match e.consumeMData with
+  | .app (.app (.const c _) _) (.lam _ _ b _) =>
+    if c == ``Exists then some ("exists", b) else if c == `ExistsUnique then some ("existsUnique", b) else none
+  | _ => none
+
+/-- What stands under all the `∃` in front. -/
+partial def underExists (e : Expr) : Expr :=
+  match exists? e with
+  | some (_, b) => underExists b
+  | none => e.consumeMData
+
+/-- The parts of `p ∧ q ∧ r`. -/
+partial def conjuncts (e : Expr) : Array Expr :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``And 2 then conjuncts (e.getArg! 0) ++ conjuncts (e.getArg! 1) else #[e]
+
+/-- Is this the `x ∈ s` of `∃ x ∈ s, …`? -/
+def isBound (e : Expr) : Bool := e.isAppOfArity ``Membership.mem 5 && (e.getArg! 4).isBVar
+
+/-- Shorter ways to read a statement with a quantifier in front. `∃ x ∈ s, p x ∧ ∀ y, q x y` can be read without `mem`, with only its first or its
+last part, and without the `forall`. `∀ x, p x → q x` can be read with only `p` or only `q`. -/
+partial def quantified (ctx : Ctx) (e : Expr) : Array (String × Array String) := Id.run do
+  let e := e.consumeMData
+  if let some (w, _) := exists? e then
+    let parts := conjuncts (underExists e)
+    let mem := if parts.any isBound then #["mem"] else #[]
+    let ps := parts.filter (!isBound ·)
+    if ps.isEmpty then return #[]
+    -- two parts that read the same are read once
+    let once (ws : Array (Array String)) := ws.foldl (init := #[]) fun a w => if w.isEmpty || a.contains w then a else a.push w
+    let full := once (ps.map (words ctx))
+    let bare := once (ps.map (bareWords ctx))
+    let both (ws : Array (Array String)) := ws.foldl (init := #[]) fun a b => if a.isEmpty then b else a.push "and" ++ b
+    let mut out := #[]
+    for (t, ws) in [("", full), ("bare_", bare)] do
+      if ws.isEmpty then continue
+      for (t', m) in [("", #[]), ("mem_", mem)] do
+        if t' != "" && mem.isEmpty then continue
+        out := out ++ #[(s!"ex_{t'}{t}all", #[w] ++ m ++ ws.flatten)]
+        if ws.size > 1 then
+          out := out ++ #[(s!"ex_{t'}{t}and", #[w] ++ m ++ both ws), (s!"ex_{t'}{t}first", #[w] ++ m ++ ws[0]!),
+            (s!"ex_{t'}{t}last", #[w] ++ m ++ ws.back!)]
+        if t' != "" then out := out.push (s!"ex_{t'}{t}mem_and", #[w] ++ (m.push "and") ++ both ws)
+    return out
+  if e.isForall then
+    let (ps, c) := parts e
+    let mut out := #[("fa_bare", bareWords ctx e), ("fa_last", #["forall"] ++ words ctx c)]
+    if let some p := ps[0]? then out := out.push ("fa_first", #["forall"] ++ words ctx p)
+    return out
+  return #[]
+where
+  /-- The words without `∀`, `∃` and what bounds them. -/
+  bareWords (ctx : Ctx) (e : Expr) : Array String := Id.run do
+    let (_, c) := parts e
+    let ps := (conjuncts (underExists c)).filter (!isBound ·)
+    return ps.flatMap (words ctx)
+  /-- The hypotheses and the conclusion of `∀ x, p x → q x`. -/
+  parts : Expr → Array Expr × Expr
+    | .forallE _ t b bi =>
+      let (ps, c) := parts b
+      (if b.hasLooseBVar 0 || bi.isInstImplicit || isBound t then ps else #[t] ++ ps, c)
+    | .mdata _ e => parts e
+    | e => (#[], e)
 
 /-- Split a list of words at `w`. -/
 def splitAt (w : String) (ws : Array String) : Array (Array String) :=
@@ -240,8 +327,8 @@ def predicate? (h : Expr) : Option Name :=
     then none else some c
   | _ => none
 
-/-- The names in one reading (`ctx.short`). -/
-def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand := Id.run do
+/-- The names in one reading (`ctx.short`). `cls` is the last type class that is a statement, if there is one. -/
+def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) (cls : Option Expr := none) : Shape × Array Cand := Id.run do
   let concl := concl.consumeMData
   let mut bases : Array (String × Array String) := #[]
   let mut shape : Shape := { rel := "other", l := 0, r := 0, hyps := min 3 hyps.size, dot := 0, law := "-" }
@@ -251,7 +338,7 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
   if let some (c, w, x, y) := binop? ctx concl then
     let xw := words ctx x
     let yw := words ctx y
-    shape := { shape with rel := w, l := min 3 xw.size, r := min 3 yw.size }
+    shape := { shape with rel := w, l := min 3 xw.size, r := min 3 yw.size, lw := xw, rw := yw }
     if c == ``Eq || c == ``Iff || c == ``HEq then
       let app := (funLike? x).any fun (_, f, xs) => !xs.isEmpty && !(words ctx f).isEmpty
       if app then shape := { shape with rel := w ++ "_apply" }
@@ -283,6 +370,12 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
         if let some (_, w', a, _) := binop? ctx x then
           bases := bases.push ("lhs_lhs_rel", words ctx a |>.push w')
           bases := bases.push ("lhs_lhs_rel_iff", words ctx a |>.push w' |>.push w)
+          -- `mkQ_mem_span_iff`, the element first
+          if let some (``Membership.mem, m, a, b) := binop? ctx x then
+            let (a, b) := (words ctx a, words ctx b)
+            if !a.isEmpty && !b.isEmpty then
+              bases := bases ++ #[("lhs_elem", a.push m ++ b), ("lhs_elem_rel", a.push m ++ b.push w), ("elem_rel", a.push m |>.push w)]
+        for (f, ws) in quantified ctx y do bases := bases.push ("lhs_rel_" ++ f, xw.push w ++ ws)
     else
       bases := bases ++ #[("full", full), ("lhs_rel", xw.push w), ("rel_rhs", #[w] ++ yw)]
       if xw.size > 1 then bases := bases.push ("head_rel", #[xw[0]!, w])
@@ -305,6 +398,7 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
     if parts.size > 1 then
       bases := bases ++ #[("ex_first", #["exists"] ++ parts[0]!), ("ex_last", #["exists"] ++ parts.back!),
         ("ex_no_and", #["exists"] ++ parts.flatten), ("ex_two", #["exists"] ++ (parts.take 2).flatten)]
+    bases := bases ++ quantified ctx concl
   else if let some p := cPred then
     if concl.getAppArgs.any fun e => e matches .lam .. then
       if full.size > 1 then named := named.push ("fun", "fun_" ++ join (full.erase (constWord ctx p concl.getAppArgs)))
@@ -329,7 +423,9 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
     bases := bases.push ("full", full)
     if concl.getAppFn.isFVar then
       named := #[("induction_on", "induction_on"), ("induction", "induction"), ("rec", "rec"), ("cases", "cases")]
-  shape := { shape with law := (named[0]?.map (·.1)).getD "-" }
+  if (binop? ctx concl).isNone then shape := { shape with lw := full }
+  shape := { shape with law := (named[0]?.map (·.1)).getD "-", hw := hyps.map fun h => (hypKind ctx h, hypWords ctx h) }
+  if let some c := cls then shape := { shape with cls := hypKind ctx c }
   let plain := bases.map fun (f, ws) => (f, join ws)
   let all := named ++ plain
   let hw := hyps.map (hypWords ctx)
@@ -343,7 +439,8 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
   let ofs := if hh == hw then ofs else ofs ++
     if hyps.size == 1 then #[("_ofh", hh)]
     else #[("_ofh", hh), ("_ofh_first", hh.take 1), ("_ofh_last", hh.drop (hh.size - 1))]
-  let ofs := if hyps.size < 3 then ofs else ofs.push ("_of_mid", hw.extract 1 2)
+  let ofs := if hyps.size < 3 then ofs else ofs ++ #[("_of_mid", hw.extract 1 2), ("_of_init", hw.take 2), ("_of_tail", hw.drop (hw.size - 2))]
+  let ofs := if shape.cls == "" || !hyps.isEmpty then ofs else ofs.push ("_of_cls", #[#[shape.cls]])
   let withHyps (ofs : Array (String × Array (Array String))) (f b : String) : Array (String × String) :=
     ofs.filterMap fun (o, hs) =>
       let hs := (hs.map join).filter (· != "")
@@ -416,16 +513,27 @@ def formsIn (ctx : Ctx) (hyps : Array Expr) (concl : Expr) : Shape × Array Cand
 /-- All the names, in no particular order, and the statement's shape. The statement is given by its
 hypotheses and its conclusion. The names that only the short reading gives have `~` before their form. In the namespace of a kind of
 number, that kind's cast is read `cast`: `Nat.cast_add`; the names with `natCast` then have `n:` before their form. `c:` marks `card` for `Nat.card`,
-which also is `natCard`, and `s:` marks `succ` for `+ 1`. -/
-def forms (ctx : Ctx) (hyps : Array Expr) (concl : Expr) (space : Option Name := none) : Shape × Array Cand := Id.run do
-  let (shape, long) := formsIn { ctx with short := false } hyps concl
-  let (_, short) := formsIn { ctx with short := true } hyps concl
+which also is `natCard`, and `s:` marks `succ` for `+ 1`. `r:` marks a name without the word that its namespace already says:
+`PrimeSpectrum.connectedSpace_iff`, not `PrimeSpectrum.connectedSpace_primeSpectrum_iff`. -/
+def forms (ctx : Ctx) (hyps : Array Expr) (concl : Expr) (space : Option Name := none) (cls : Option Expr := none) :
+    Shape × Array Cand := Id.run do
+  let (shape, long) := formsIn { ctx with short := false } hyps concl cls
+  let (_, short) := formsIn { ctx with short := true } hyps concl cls
   let seen : Std.HashSet (Option Name × String) := .ofArray (long.map fun c => (c.ns, c.base))
   let out := long ++ (short.filter fun c => !seen.contains (c.ns, c.base)).map fun c => { c with form := "~" ++ c.form }
   let plain (w : String) : String := match w, space with
     | "natCast", some ``Nat | "intCast", some ``Int | "ratCast", some `Rat => "cast"
     | "natCard", some ``Nat => "card"
     | _, _ => w
+  let own := match space with
+    | some (.str _ s) => decap s
+    | _ => ""
+  let out := out ++ out.filterMap fun c =>
+    let ws := c.base.splitOn "_"
+    if c.ns.isSome || own == "" || !ws.contains own then none
+    else
+      let ws := ws.erase own
+      if ws.length < 2 then none else some { c with form := "r:" ++ c.form, base := "_".intercalate ws }
   return (shape, out.flatMap fun c =>
     let ws := c.base.splitOn "_"
     let out := if ws.any fun w => plain w != w then
@@ -461,13 +569,16 @@ def formsOf (ctx : Ctx) (type : Expr) (space : Option Name := none) : MetaM (Sha
   forallTelescope type fun xs concl => do
     let mut hyps := #[]
     let mut types := ctx.types
+    let mut cls := none
     for x in xs do
       let d ← x.fvarId!.getDecl
       if ← forallTelescope d.type fun _ t => return t.isSort && !t.isProp then types := types.insert x.fvarId!
-      if d.binderInfo.isInstImplicit then continue
       let t ← instantiateMVars d.type
+      if d.binderInfo.isInstImplicit then
+        if ← isProp t then cls := some t
+        continue
       if ← isProp t then hyps := hyps.push t
-    let (shape, out) := forms { ctx with types } hyps concl space
+    let (shape, out) := forms { ctx with types } hyps concl space cls
     let isDef (c : Cand) := (c.form.splitOn "lhs_def").length > 1
     if shape.l > 2 || !out.any isDef then return (shape, out.filter (!isDef ·))
     return (shape, if ← isDefinition concl then out else out.filter (!isDef ·))

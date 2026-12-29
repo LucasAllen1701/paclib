@@ -52,7 +52,7 @@ HOUSE = 3  # how much one of paclib's names counts, against one of Mathlib's
 CLOSED = set("""add sub mul div mod pow sq smul nsmul zsmul zpow rpow neg inv eq ne iff le lt ge gt dvd mem notMem subset ssubset
   union inter sup inf max min and or not exists forall zero one two coe map comp true false
   of const apply def congr self left right pos nonneg card sum prod univ fun id pi setOf""".split())
-HOUSE_MARKS = {"c", "cl", "o2", "w", "L", "l", "k", "m", "n", "bo", "i"}  # `houseMarks` in Rank.lean
+HOUSE_MARKS = {"c", "cl", "o2", "w", "L", "l", "k", "m", "n", "bo", "i", "xl", "xr", "x", "hi", "ho", "hn", "hc"}  # `houseMarks` in Rank.lean
 
 
 def kept_aside(mod):
@@ -89,7 +89,7 @@ def decap(s):
 
 
 def split_form(form):
-    m = re.fullmatch(r"((?:s:|c:|n:|~)*)(P\.|L\.|\.)?(.*?)(_of.*)?", form)
+    m = re.fullmatch(r"((?:s:|c:|n:|r:|~)*)(P\.|L\.|\.)?(.*?)(_of.*)?", form)
     return m[1], m[2] or "-", m[3], m[4] or ""
 
 
@@ -104,7 +104,7 @@ def form_marks(form, shape):
             f"m {m} {rel}", f"m2 {m} {core}", f"n {ns} {d} {rel}"]
 
 
-def name_marks(shape, space, ns, base):
+def name_marks(shape, sides, hyps, cls, space, ns, base):
     rel, h = shape[0], shape[3]
     ws = base.split("_")
     n = min(len(ws), 10)
@@ -118,6 +118,16 @@ def name_marks(shape, space, ns, base):
         out.append("dup")
     if "of" in ws[1:] and ws[0] != "of" and ws[ws.index("of") - 1] in CLOSED:
         out.append(f"bo {ws[ws.index('of') - 1]}")
+    own = {decap(ns.rpartition(".")[2])} if ns else set()
+    j = ws.index("of") if "of" in ws else len(ws)
+    said, given = own.union(ws[:j]), own.union(ws[j + 1:])
+    xl, xr = (min(len(set(side) - said), 3) for side in sides)
+    out += [f"xl {xl} {rel}", f"xr {xr} {rel} {shape[1]}", f"x {xl} {xr}"]
+    into = [not given.isdisjoint(hw) for _, hw in hyps]
+    out += [f"{'hi' if a else 'ho'} {kind}" for a, (kind, _) in zip(into, hyps)]
+    out.append(f"hn {min(into.count(False), 3)} {rel}")
+    if cls and cls in given:
+        out.append(f"hc {cls}")
     if space is None:
         return out
     same = space != "" and ("." + ns).endswith("." + space)
@@ -139,7 +149,7 @@ def marks(r):
     names = {}
     for form, ns, base in r["cands"]:
         if (ns, base) not in names:
-            names[ns, base] = name_marks(shape, space, ns, base)
+            names[ns, base] = name_marks(shape, r["sides"], r["hyps"], r["cls"], space, ns, base)
         ms = form_marks(form, shape) + names[ns, base]
         yield ms + ["$" + m for m in ms if m.split(" ")[0] in HOUSE_MARKS] if r["house"] else ms
 
@@ -164,26 +174,24 @@ def goal(r):
     return [top >= 0.6 and x > top - 1e-9 for x in like]
 
 
-def learn(files):
+def fit(rows):
     """Weights under which the names that people chose are most likely: the likelihood of a name is the sum, over its forms, of the
     exponential of the sum of its weights, divided by the same for all candidates."""
     import numpy as np
     import scipy.optimize
     import scipy.sparse as sp
-    ids, rows, ends, first, good, count = {}, [], [0], [0], [], []
-    for r in load(files):
-        if not r["house"] and kept_aside(r["mod"]):
-            continue
+    ids, at, ends, first, good, count = {}, [], [0], [0], [], []
+    for r in rows:
         g = goal(r)
         if not any(g):
             continue
         for ms in marks(r):
-            rows += [ids.setdefault(m, len(ids)) for m in ms]
-            ends.append(len(rows))
+            at += [ids.setdefault(m, len(ids)) for m in ms]
+            ends.append(len(at))
         good += g
         first.append(len(good))
         count.append(HOUSE if r["house"] else 1)
-    x = sp.csr_matrix((np.ones(len(rows)), rows, ends), shape=(len(good), len(ids)))
+    x = sp.csr_matrix((np.ones(len(at)), at, ends), shape=(len(good), len(ids)))
     names, house = np.array(list(ids)), np.array([m[0] == "$" for m in ids])
     keep = np.asarray(x.sum(0)).ravel() >= np.where(house, MIN_HOUSE, MIN)
     x, names, house = x[:, keep], names[keep], house[keep]
@@ -204,12 +212,16 @@ def learn(files):
                 xt @ (np.repeat(count, size) * (p - np.where(good, q, 0))) + spread * w)
 
     w = scipy.optimize.minimize(loss, np.zeros(len(names)), jac=True, method="L-BFGS-B", options={"maxiter": 150}).x
+    return len(count), {str(m): round(10 * v) / 10 for m, v in zip(names, w) if round(10 * v)}
+
+
+def learn(files):
+    n, table = fit(r for r in load(files) if r["house"] or not kept_aside(r["mod"]))
     by = collections.defaultdict(list)
-    for m, v in zip(names, w):
-        if round(10 * v):
-            by[round(10 * v)].append(m.replace("\\", "\\\\").replace('"', '\\"'))
+    for m, v in table.items():
+        by[round(10 * v)].append(m.replace("\\", "\\\\").replace('"', '\\"'))
     TABLE.write_text(HEAD + "\n".join(f"{v}\t{'|'.join(sorted(by[v]))}" for v in sorted(by)) + '\n"\n\nend Paclib.Naming\n')
-    print(f"{len(count)} theorems, {sum(map(len, by.values()))} weights, {TABLE.stat().st_size // 1024} KB")
+    print(f"{n} theorems, {len(table)} weights, {TABLE.stat().st_size // 1024} KB")
 
 
 # --- measuring ---
@@ -220,13 +232,18 @@ def read_table():
     return {m: int(v) / 10 for v, _, ms in (line.partition("\t") for line in text.split("\n")) for m in ms.split("|")}
 
 
+def scores(r, table):
+    score = collections.defaultdict(float)
+    for (_, ns, b), ms in zip(r["cands"], marks(r)):
+        score[ns, b] += math.exp(sum(table.get(m, 0) for m in ms))
+    return score
+
+
 def check(files):
     table = read_table()
     n = bad = 0
     for r in load(files):
-        score = collections.defaultdict(float)
-        for (_, ns, b), ms in zip(r["cands"], marks(r)):
-            score[ns, b] += math.exp(sum(table.get(m, 0) for m in ms))
+        score = scores(r, table)
         order = list(dict.fromkeys((ns, b) for _, ns, b in r["cands"]))
         n += 1
         bad += any(score[a] < score[b] * (1 - 1e-6) for a, b in zip(order, order[1:]))
