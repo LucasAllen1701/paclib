@@ -30,9 +30,9 @@ inductive Two | one | two
 @[inherit_doc Two] inductive Four | one | two | three | four
 
 /-- The rings as a family. -/
-def two (R₁ R₂ : Type u) : Two → Type u | .one => R₁ | .two => R₂
-@[inherit_doc two] def three (R₁ R₂ R₃ : Type u) : Three → Type u | .one => R₁ | .two => R₂ | .three => R₃
-@[inherit_doc two] def four (R₁ R₂ R₃ R₄ : Type u) : Four → Type u | .one => R₁ | .two => R₂ | .three => R₃ | .four => R₄
+abbrev two (R₁ R₂ : Type u) : Two → Type u | .one => R₁ | .two => R₂
+@[inherit_doc two] abbrev three (R₁ R₂ R₃ : Type u) : Three → Type u | .one => R₁ | .two => R₂ | .three => R₃
+@[inherit_doc two] abbrev four (R₁ R₂ R₃ R₄ : Type u) : Four → Type u | .one => R₁ | .two => R₂ | .three => R₃ | .four => R₄
 
 variable {R₁ R₂ R₃ R₄ : Type u} [i₁ : Semiring R₁] [i₂ : Semiring R₂] [i₃ : Semiring R₃] [i₄ : Semiring R₄]
 
@@ -73,19 +73,21 @@ theorem ringHomInvPair_iff :
 /-- The preorder `1 ≤ 2 ≤ 3`. -/
 abbrev ringHomCompTripleOrder : Preorder Three := Preorder.lift (fun | .one => 0 | .two => 1 | .three => 2 : Three → ℕ)
 
-theorem ringHomCompTriple_iff :
+/-- For rings that are a family already. `R` may be a family of fields, or of any other rings. -/
+theorem ringHomCompTriple_iff_family {R : Three → Type*} [∀ i, Semiring (R i)]
+    {σ₁₂ : R .one →+* R .two} {σ₂₃ : R .two →+* R .three} {σ₁₃ : R .one →+* R .three} :
     RingHomCompTriple σ₁₂ σ₂₃ σ₁₃ ↔
       let := ringHomCompTripleOrder
-      ∃ S : RingSystem (three R₁ R₂ R₃),
+      ∃ S : RingSystem R,
         S.map (i := .one) (j := .two) (by decide) = σ₁₂ ∧ S.map (i := .one) (j := .three) (by decide) = σ₁₃ ∧
         S.map (i := .two) (j := .three) (by decide) = σ₂₃ := by
   let := ringHomCompTripleOrder
   constructor
   · intro h1
-    let map : ∀ i j : Three, i ≤ j → three R₁ R₂ R₃ i →+* three R₁ R₂ R₃ j
-      | .one, .one, _ => RingHom.id R₁ | .one, .two, _ => σ₁₂ | .one, .three, _ => σ₁₃
-      | .two, .one, h => absurd h (by decide) | .two, .two, _ => RingHom.id R₂ | .two, .three, _ => σ₂₃
-      | .three, .one, h => absurd h (by decide) | .three, .two, h => absurd h (by decide) | .three, .three, _ => RingHom.id R₃
+    let map : ∀ i j : Three, i ≤ j → R i →+* R j
+      | .one, .one, _ => RingHom.id (R .one) | .one, .two, _ => σ₁₂ | .one, .three, _ => σ₁₃
+      | .two, .one, h => absurd h (by decide) | .two, .two, _ => RingHom.id (R .two) | .two, .three, _ => σ₂₃
+      | .three, .one, h => absurd h (by decide) | .three, .two, h => absurd h (by decide) | .three, .three, _ => RingHom.id (R .three)
     have hcomp : ∀ i j k (hij : i ≤ j) (hjk : j ≤ k), (map j k hjk).comp (map i j hij) = map i k (hij.trans hjk) := by
       intro i j k hij hjk
       cases i <;> cases j <;> cases k <;>
@@ -95,6 +97,15 @@ theorem ringHomCompTriple_iff :
     exact ⟨⟨map, fun i ↦ by cases i <;> rfl, hcomp⟩, rfl, rfl, rfl⟩
   · rintro ⟨S, rfl, rfl, rfl⟩
     exact S.ringHomCompTriple _ _ _
+
+/-- For three rings. -/
+theorem ringHomCompTriple_iff :
+    RingHomCompTriple σ₁₂ σ₂₃ σ₁₃ ↔
+      let := ringHomCompTripleOrder
+      ∃ S : RingSystem (three R₁ R₂ R₃),
+        S.map (i := .one) (j := .two) (by decide) = σ₁₂ ∧ S.map (i := .one) (j := .three) (by decide) = σ₁₃ ∧
+        S.map (i := .two) (j := .three) (by decide) = σ₂₃ :=
+  ringHomCompTriple_iff_family (R := three R₁ R₂ R₃)
 
 /-! ## Three rings with maps both ways -/
 

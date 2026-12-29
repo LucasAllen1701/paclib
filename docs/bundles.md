@@ -4,7 +4,8 @@ SPEC §9.2 calls a set of variables and hypotheses that several statements share
 This page is about the first step (2026-12-28): a search that lists the bundles that come up most. It writes no structures. The question was
 whether the bundles look like real mathematical objects. The project owner's answer is yes, and keep them (2026-12-28), with the remark that the real
 test is whether mathematicians see them that way too. Two structures have been written by hand since (§5), and a tool now sees when a bundle for
-two, three or four objects is a case of a family of any size (§6).
+two, three or four objects is a case of a family of any size (§6). For the largest family, systems of rings, §7 tests whether theorems about three
+rings can be stated for any number of them.
 
 **In short.** By Claude's reading, half of them do when there are at least three hypotheses: 10 of the top 20 in Mathlib. Pairs are mostly two
 facts that happen to meet, such as `a ∈ s` and `b ∈ s`. paclib itself has almost no bundles yet.
@@ -108,7 +109,7 @@ Three pairs that are not classes are objects by our reading, and Mathlib has no 
   treats it as an object. A bundle in many files is an idea that nobody has named.
 - **Often recurring is not enough.** The ring homomorphism classes (rows 3, 8, 15 and 17) recur the most, and Mathlib writes them out on purpose so that
   type inference can find them. The project owner saw what they have in common: one family of rings with homomorphisms between them. It is a structure now
-  (§6), and it stands beside Mathlib's classes.
+  (§6). Theorems can be stated with it in place of Mathlib's classes (§7).
 - **The best places to look are other people's projects**, not paclib. The clearest candidates are the Sinkhorn scaling and the enumeration in stages, both in Tau Ceti.
 
 ## 3. How it works
@@ -251,7 +252,8 @@ structure RingSystem {I : Type*} [Preorder I] (R : I → Type*) [∀ i, Semiring
   (`Paclib.RingSystem.eq_ofRingEquiv`). The preorder is what allows homomorphisms that go one way only.
 - **It is close to something that Mathlib has.** The two laws are those of `DirectedSystem`, which is about functions, and the file has the link. A system is also a
   functor from `I` to semirings.
-- **It does not replace the classes.** Lean finds the third homomorphism of a triple from the other two through `RingHomCompTriple`.
+- **It works together with the classes.** The maps of a system are instances of `RingHomCompTriple` and `RingHomInvPair`, so Mathlib's theorems apply
+  to a system as they are (§7).
 - **Universes.** A family is one function, so its rings are in one universe. Mathlib lets each ring have its own.
 
 ### The tool
@@ -320,3 +322,104 @@ lake env lean scripts/bundles/FamilyExamples.lean                               
 ```
 
 In a Lean file, `import Paclib.Tactic.Families` and write `#family` with the name of a theorem.
+
+## 7. Theorems for systems of rings, in place of three rings
+
+The project owner asked (2026-12-28) whether the explicit three rings can be generalized away: state each theorem for a `RingSystem`, and keep as hypotheses
+only what its proof uses.
+
+**In short.** Yes. The general theorem says everything that the original says, and the original comes back in two lines. What the general theorem cannot do
+is find the system by itself when it is used on particular rings. Mathlib's version does that, and paclib can use it, so paclib needs no three-ring
+theorems of its own. What is new is in longer chains of rings.
+
+### An example
+
+Two invertible semilinear maps, `M₁ → M₂ → M₃`. The inverse of the composition is the composition of the inverses. Mathlib's hypotheses about the
+homomorphisms between the three rings are
+
+```lean
+{σ₁₂ : R₁ →+* R₂} {σ₂₁ : R₂ →+* R₁} {σ₂₃ : R₂ →+* R₃} {σ₃₂ : R₃ →+* R₂} {σ₁₃ : R₁ →+* R₃} {σ₃₁ : R₃ →+* R₁}
+[RingHomInvPair σ₁₂ σ₂₁] [RingHomInvPair σ₂₁ σ₁₂] [RingHomInvPair σ₂₃ σ₃₂] [RingHomInvPair σ₃₂ σ₂₃]
+[RingHomInvPair σ₁₃ σ₃₁] [RingHomInvPair σ₃₁ σ₁₃] [RingHomCompTriple σ₁₂ σ₂₃ σ₁₃] [RingHomCompTriple σ₃₂ σ₂₁ σ₃₁]
+```
+
+For a system `S` in which every ring has a map to every other, they are
+
+```lean
+{S : RingSystem R} [∀ i j : I, Fact (i ≤ j)]
+
+theorem trans_symm (e : M₁ ≃ₛₗ[S.map hij] M₂) (e' : M₂ ≃ₛₗ[S.map hjk] M₃) :
+    (e.trans e').symm = e'.symm.trans e.symm
+```
+
+The proof of the original from this one:
+
+```lean
+  obtain ⟨S, rfl, rfl, rfl, rfl, rfl, rfl⟩ := row3_iff.1 ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩   -- the three rings are a system
+  exact trans_symm e e'
+```
+
+### Five theorems, both ways
+
+`CaseStudies/Bundles/Semilinear.lean` states five theorems of Mathlib for a system, and proves the originals from them.
+
+| Theorem of Mathlib | Hypotheses on the homomorphisms | For a system | Lines to get it back |
+|---|---|---|---|
+| `LinearMap.ker_comp_of_ker_eq_bot` | 1 | none | 2 |
+| `LinearMap.range_comp` | 4 | 2: two maps are surjective | 2 |
+| `ContinuousLinearMap.opNorm_comp_le` | 3 | 2: two maps keep the norm | 2 |
+| `LinearEquiv.toLinearMap_symm_comp_eq` | 4 | `i ≤ j` and `j ≤ i` | 2 |
+| `LinearEquiv.trans_symm` | 8 | every pair has a map | 2 |
+
+For `range_comp`, Mathlib also assumes that the third map is surjective. In a system that follows, so it is not a hypothesis.
+
+**What the two lines rest on:**
+
+- **One theorem for each arrangement of the rings**, such as `row3_iff`, which says that the hypotheses are a system. It takes 20 to 50 lines, once. Mathlib has 232 theorems
+  with a `RingHomCompTriple`, and their rings are arranged in 13 ways (`scripts/bundles/Arrangements.lean`). The four in `Rings.lean` are the arrangements of 195 of
+  them (84%). A theorem that lists its hypotheses in another way than the row of the table may still need a variant.
+- **A line or two for each arrangement and each kind of ring** that says which order is meant, and that three normed fields are a family of normed fields.
+
+### What the general version cannot do
+
+- **Lean does not see a system in particular rings.** Take two conjugate-linear maps between complex vector spaces. All three rings are `ℂ`, and the homomorphisms are
+  conjugation, conjugation and the identity. Mathlib's theorem applies: Lean looks for the three homomorphisms one by one and finds them. For the general one it would have to
+  invent an index type, a family and an order for which the first map is conjugation, and there are many. `exact` and `rw` both fail (the last example in the file). With the original
+  proved once in two lines, or taken from Mathlib, there is no problem.
+- **One universe.** The rings of a family are in one universe. The original for rings in three universes can still be proved, by lifting the rings to a common
+  one. A trial for `ker_comp_of_ker_eq_bot`, not kept in the repository, took about 25 lines in place of 2.
+- **One kind of ring.** 14 of the 232 theorems have some rings that are commutative and others that need not be, such as `LinearEquiv.arrowCongr_apply`. A family makes all of them the same
+  kind, so the general form would lose a little.
+
+### What follows for paclib
+
+- **State theorems for a `RingSystem`.** paclib has no theorem about three explicit rings, and needs none.
+- **Do not restate Mathlib's three-ring theorems in the library.** With `RingSystem.instRingHomCompTriple` and `RingSystem.instRingHomInvPair` they apply to a system with nothing
+  extra to write, so the general forms are cases of them, and the rule of SPEC §9.1 keeps those out. The five above are a case study.
+- **For three rings, the two versions say the same.** Each follows from the other. The general one is shorter to state. Its strength is in results about more rings.
+
+### Chains of any length
+
+Mathlib composes two semilinear maps. For a longer chain it needs a new homomorphism and new instances for each ring. With a system on `ℕ`, one definition covers
+all lengths: `RingSystem.chain S f` is the composition `M m → M (m + 1) → ⋯ → M n`.
+
+| In paclib | Mathlib's theorem for two maps |
+|---|---|
+| `chain_comp_chain`: two chains in a row are one chain | `LinearMap.comp_assoc` |
+| `chain_injective`, `chain_surjective`: if each map is | `Function.Injective.comp`, `Function.Surjective.comp` |
+| `ker_chain_mono`: the kernels grow along the chain | `LinearMap.ker_le_ker_comp` |
+| `ker_chain_eq_of_ker_eq_bot`: after `n` they do not change if the later kernels are trivial | `LinearMap.ker_comp_of_ker_eq_bot` |
+| `range_chain`: the range is the image of the range of the first part | `LinearMap.range_comp` |
+| `norm_chain_le_prod_Ico_norm_mul_norm`: a chain stretches a vector at most by the product of the norms | `ContinuousLinearMap.opNorm_comp_le` |
+
+Only the homomorphism from each ring to the next has to be surjective, or keep the norm.
+
+### What the tools did
+
+| Tool | On seven theorems of Mathlib about three or four rings |
+|---|---|
+| `#family` | Finds the system for six, with the right laws and order. For `ker_comp_of_ker_eq_bot` it says "no family", because one triple says nothing twice |
+| `#generalize` | Cannot do it. Tried on two of the seven. It turns one constant into one variable, and here three types have to become one function of an index. On `RingHomCompTriple` and `RingHomSurjective` its results were refused by its own rules, and on `RingHomIsometric` it stopped with a kernel error |
+
+So the family of the hypotheses is found, but the general theorem and the way back were written by hand. The step that is missing is a tool that takes a theorem and the answer of
+`#family`, and writes both.

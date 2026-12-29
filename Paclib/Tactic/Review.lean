@@ -104,10 +104,13 @@ inductive Outcome
   | timeout
 
 /-- `intros; exact?`, with only the theorems that `allowed` picks. A proof counts once the kernel accepts it. Follows
-`Lean.Meta.LibrarySearch.librarySearch`, which has no way to choose the theorems. -/
-def search (allowed : Name → Bool) (ci : ConstantInfo) (heartbeats : Nat) : MetaM Outcome :=
+`Lean.Meta.LibrarySearch.librarySearch`, which has no way to choose the theorems. Lean finds instances by itself, so the theorems that
+`hidden` picks are switched off as instances. Otherwise a theorem that is an instance could be used in its own proof. -/
+def search (allowed hidden : Name → Bool) (ci : ConstantInfo) (heartbeats : Nat) : MetaM Outcome :=
   withTheReader Core.Context (fun c => { c with maxHeartbeats := heartbeats * 1000 }) do
   let r ← AU.budgeted <| withoutModifyingState do
+    let off := (instanceExtension.getState (← getEnv)).instanceNames.foldl (fun l n _ => if hidden n then n :: l else l) []
+    modifyEnv (instanceExtension.modifyState · fun s => off.foldl (·.eraseCore ·) s)
     let goal ← mkFreshExprSyntheticOpaqueMVar ci.type
     let (_, g) ← goal.mvarId!.intros
     g.withContext do
@@ -153,7 +156,8 @@ def runSearch (roots : Array Name) (library : Array Name) (todo : Array (String 
       | "new" => fun c => c != n && news.contains c
       | _ => fun c => c != n && lemma_ c
     let t ← IO.monoMsNow
-    let r ← search allowed ci heartbeats
+    let hidden : Name → Bool := if scope == "mathlib" then lemma_ else (· == n)
+    let r ← search allowed hidden ci heartbeats
     let (what, proof, thm) := match r with
       | .proved p b => ("proved", p, toString b)
       | .no => ("no", "", "")
