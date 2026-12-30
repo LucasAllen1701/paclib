@@ -87,6 +87,7 @@ This is the number to bring down: new lemmas for which the first suggestion that
 | #56, Tau Ceti: `Fin`, `Nat`, `Finsupp` | 205 | 139 | 68% | first version |
 | **#67, Stacks, first batch** | **53** | **28** | **53%** | 2026-12-28; **the starting point for the changes of 2026-12-29** |
 | CFSG, first batch | 52 | 31 | 60% | 2026-12-29; the first batch that this version had not seen |
+| gln, first batch | 39 | 27 | 69% | 2026-12-29 |
 
 Small batches are left out: 13 of 24 in #61, 3 of 3 in #63, 7 of 9 in #68. So is #53, with 75, whose report does not say how many lemmas were new.
 The share also depends on the mathematics: long statements with `∃` are harder than equations.
@@ -105,6 +106,19 @@ The third is a general cause that the tool can be taught. The first is still the
 
 **Two of the 31 were wrong.** Mathlib has `Subalgebra.centralizer_coe_sup` and `Subalgebra.centralizer_coe_iSup`, so the tool's names for the same statements about
 subgroups are Mathlib's. The lemmas have those names now, and 29 of the 52 (56%) really had to be overruled. A coercion between `centralizer` and `⊔` is therefore not a fault of the tool.
+
+**The 27 names of the gln batch** are on indices of subgroups and on commutative diagrams of groups:
+
+| Reason | Names |
+|---|---|
+| Without its hypothesis the name reads as something false (`map_ker`, `comap_range`, `Subgroup.fg`) | 9 |
+| Two or three lemmas of the batch get the same name (`range_le_ker`, `relIndex_range_ker_dvd`) | 7 |
+| It describes another statement (`relIndex_congr` for an equation between products of indices, `le_symm`) | 5 |
+| It says too little (`index_range`, `Commute.sum`) | 4 |
+| Mathlib uses other words (`natCard` where the lemmas next to it say `card`), or a word is missing | 2 |
+
+The third is new. `relIndex_congr` came first for four theorems on short exact sequences, which have up to ten hypotheses. A name for such a theorem has to come from what the hypotheses say together (`of_exact`), and the
+tool reads them one by one.
 
 ### The changes of 2026-12-29
 
