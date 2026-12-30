@@ -161,6 +161,8 @@ the theorem has, one step at a time, for as long as the proof still works.
 -- Field became Semifield.
 ```
 
+**Run again on 2026-12-30.** Of 807 type variables in 553 theorems, none can have weaker classes. On 9, in 7 theorems, the tool ran out of its time limit, so nothing is known about those.
+
 **What remains in paclib.** `classes.py find` read 707 type variables with a class of algebra, order or norm, in 513 theorems. Three lemmas can have weaker assumptions:
 
 | Lemma | Now | Enough |

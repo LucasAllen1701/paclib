@@ -1,17 +1,21 @@
 /-!
 # paclib
 
-Patterns, Abstractions, Constructions. See `SPEC.md`, `docs/M0.md` and `docs/M1a.md`.
+Patterns, Abstractions, Constructions. Start with `README.md`. `SPEC.md` has the goals and rules, and `docs/README.md` lists the pages about each tool.
 
-The tools live in `Paclib/Tactic/` (one file or folder per tool, as Mathlib keeps its tactics in
-`Mathlib/Tactic/`; `Paclib.Tactic` imports them all). The mathematics lives beside them, in folders
-named by subject. Retired code is outside the library, in `deprecated/`.
+The tools are in `Paclib/Tactic/`, one file or folder per tool, as Mathlib keeps its tactics in `Mathlib/Tactic/`. `Paclib.Tactic` imports them,
+except `Paclib.Tactic.Gen.Classes` and `Paclib.Tactic.Gen.System`. The mathematics is beside them, in folders named by subject. Retired code is outside the library, in `deprecated/`.
 
-* `Paclib.Tactic.IR`: the stripped proof IR (SPEC §5.2).
-* `Paclib.Tactic.IR.FromExpr`: `Expr` → IR.
-* `Paclib.Tactic.IR.ToSyntax`: IR → Lean syntax, optionally with notation restored (M1a).
-* `Paclib.Tactic.IR.RoundTrip`: re-elaboration and kernel check.
-* `Paclib.Tactic.IR.NormalForm`: the `have`/`show` normal form (SPEC §5.3, M1a).
+* `Paclib.Tactic.HForm`, `Paclib.Tactic.StepNames`: proofs into H-form, and names for their steps (docs/h-formalizer.md).
+* `Paclib.Tactic.AU`: the antiunifier (docs/antiunifier.md).
+* `Paclib.Tactic.Gen`: the generalization tools (docs/generalize.md).
+* `Paclib.Tactic.Bundles`, `Paclib.Tactic.Families`: hypotheses that go together (docs/bundles.md).
+* `Paclib.Tactic.Patterns`: shapes that recur in proofs (docs/patterns.md).
 * `Paclib.Tactic.Naming`: Mathlib-style names for statements (docs/naming.md).
-* `Paclib.Tactic.Extract`: per-file extraction with tactic leaves from the info tree.
+* `Paclib.Tactic.Review`: what a pull request adds (SPEC §9.6).
+* `Paclib.Tactic.Graph`: which result uses which (docs/graph.md).
+* `Paclib.Tactic.English`: statements and proofs in English (docs/english.md).
+
+`Paclib.Tactic.IR`, `Extract`, `Compress`, `TacticScripts` and `Generalize` belong to the first milestones (docs/M0.md to docs/M4a.md). Section numbers
+of the SPEC in those files are of the old one, `docs/SPEC-v0.7.md`.
 -/
