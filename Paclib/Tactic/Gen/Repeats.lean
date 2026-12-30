@@ -310,6 +310,20 @@ partial def fillHyps (ms : List Expr) (hs : Array Expr) : MetaM Bool := do
       s.restore
     return false
 
+/-- The proofs inside the proof of a step, those that use none of its bound variables. -/
+def proofsInside (e : Entry) : MetaM (Array Expr) := do
+  let base ← getLCtx
+  let found ← IO.mkRef (#[] : Array (Expr × Expr))
+  discard <| Meta.transform e.value (pre := fun x => do
+    if (← found.get).size ≥ 40 then return .done x
+    unless x.isApp || x.isLambda do return .continue
+    if x == e.value || !(collectFVars {} x).fvarIds.all base.contains then return .continue
+    unless ← isProof x do return .continue
+    let t ← instantiateMVars (← inferType x)
+    unless t == e.type || (← found.get).any (·.2 == t) do found.modify (·.push (x, t))
+    return .continue)
+  return (← found.get).map (·.1)
+
 /-- Entry `j` as a case of the lemma. -/
 def Proof.placeAt (p : Proof) (l : StepLemma) (j : Nat) : MetaM Place := do
   let e := p.entries[j]!
@@ -324,7 +338,9 @@ def Proof.placeAt (p : Proof) (l : StepLemma) (j : Nat) : MetaM Place := do
     -- what its own proof uses comes first
     let own ← ProofAU.closureFVars #[e.type, e.value] #[]
     let hyps ← (own ++ (e.scope.filter (!own.contains ·))).filterM fun x => do isProp (← inferType x)
-    unless ← fillHyps props.toList hyps do throwError "a hypothesis is missing"
+    -- a hypothesis can also be there only inside its proof, such as `h.symm`
+    let inner ← proofsInside e
+    unless ← fillHyps props.toList (hyps ++ inner) do throwError "a hypothesis is missing"
     for m in ms, bi in bis do
       if (← instantiateMVars m).getAppFn.isMVar then
         unless bi.isInstImplicit || (← isClass? (← inferType m)).isSome do throwError "something is not determined"
@@ -374,7 +390,7 @@ structure Report where
   /-- how many steps with a name -/
   steps : Nat := 0
   facts : Array RepeatedFact := #[]
-  /-- facts that are one call each -/
+  /-- facts that a lemma would save little for -/
   calls : Array RepeatedFact := #[]
   constructions : Array RepeatedConstruction := #[]
   /-- the renaming that the repeats agree on, and the pairs of entries that it takes to each other -/
@@ -407,8 +423,21 @@ def Proof.usesOf (p : Proof) (l : StepLemma) (q : Place) : Array Nat :=
   if q.entry == l.entry then #[] else
   p.typeUses[q.entry]! ++ q.args.flatMap fun a => (collectFVars {} a).fvarIds.filterMap (p.index[·]?)
 
+/-- How long a call of the lemma is: its name, and what one has to give it. -/
+def StepLemma.callLength (l : StepLemma) : Nat := Id.run do
+  let mut t := l.type
+  let mut n := 1
+  for _ in l.binders do
+    let .forallE _ _ b bi := t | break
+    if bi.isExplicit then n := n + 1
+    t := b
+  return n
+
+/-- A lemma is listed as one if its calls save this many words of the source. -/
+def leastSaved : Int := 8
+
 /-- The facts that are proved more than once: those that save the most first, and a step is in one of them only. -/
-def Proof.facts (p : Proof) (among : Array Nat) (heartbeats : Nat) : MetaM (Array RepeatedFact × Array RepeatedFact) := do
+def Proof.facts (p : Proof) (among : Array Nat) (words : Std.HashMap Nat Nat) (heartbeats : Nat) : MetaM (Array RepeatedFact × Array RepeatedFact) := do
   let steps := among.filter (p.entries[·]!.isProp)
   let mut cands : Array RepeatedFact := #[]
   for i in steps do
@@ -441,16 +470,20 @@ def Proof.facts (p : Proof) (among : Array Nat) (heartbeats : Nat) : MetaM (Arra
       let gone := (now.toArray.filter fun j => p.entries[j]!.isProp && !after.contains j && !ps.any (·.entry == j)).qsort (· < ·)
       let saves : Int := (ps.size + gone.size : Nat) - ((1 + c.lem.inside.size : Nat) : Int)
       if saves ≤ 0 then continue
+      -- the words that the calls save, where the source is known; two of the steps have to be long enough
+      unless words.isEmpty do
+        let each := (ps.map fun q => ((words.getD q.entry 0 : Nat) : Int) - (c.lem.callLength : Nat)).qsort (· > ·)
+        if each[1]! < 3 || each.foldl (· + ·) 0 + gone.foldl (fun n j => n + (words.getD j 0 : Nat)) 0 < leastSaved then continue
       if best.all fun b => saves > b.saves || saves == b.saves && c.lem.inside.size < b.lem.inside.size then
         best := some { c with places := ps, gone, saves }
     let some b := best | break
     calls := b.places.foldl (fun m q => m.insert q.entry (p.typeUses[q.entry]! ++ p.usesOf b.lem q)) calls
     out := out.push b
     left := left.filter fun c => c.lem.entry != b.lem.entry
-  -- the facts that are one call each, the largest groups first
+  -- the facts that a lemma is not worth it for, the largest groups first
   let mut done : Std.HashSet Nat := out.foldl (fun s f => f.places.foldl (·.insert ·.entry) s) {}
   let mut small := #[]
-  for c in (cands.filter (·.shallow)).qsort fun a b => a.places.size > b.places.size || a.places.size == b.places.size && a.lem.entry < b.lem.entry do
+  for c in cands.qsort fun a b => a.places.size > b.places.size || a.places.size == b.places.size && a.lem.entry < b.lem.entry do
     let ps := c.places.filter (!done.contains ·.entry)
     unless ps.size ≥ 2 && ps.any (·.entry == c.lem.entry) do continue
     small := small.push { c with places := ps }
@@ -565,7 +598,7 @@ def Proof.constructions (p : Proof) (among : Array Nat) (heartbeats : Nat) : Met
       let v := p.fill (!·.isProp) e.value
       withProofsOut (asked := true) v fun v _ => do
         let xs ← ProofAU.closureFVars #[v, e.type] #[]
-        let value ← mkLambdaFVars xs v
+        let value ← zetaReduce (← mkLambdaFVars xs v)
         let n := `Paclib.Repeats ++ Name.mkSimple s!"let_{i}"
         let type ← zetaReduce (← mkForallFVars xs e.type)
         let ls := (collectLevelParams (collectLevelParams {} type) value).params.toList
@@ -578,8 +611,9 @@ def Proof.constructions (p : Proof) (among : Array Nat) (heartbeats : Nat) : Met
     let ns := names.filterMap fun (i, n) => if is.contains i then some n else none
     let r ← Gen.attemptWith heartbeats do
       let c ← collapse (← Gen.commonDef ns)
-      -- a construction that is there already, applied to variables, is no news
-      if (← contentOf c.value.getLambdaBody).size < 2 then throwError "one definition"
+      -- a construction that is there already, applied to variables or to one more, is no news
+      let head := c.value.getLambdaBody.getAppFn
+      if head.isBVar || head.constName?.any env.isConstructor || (← contentOf c.value.getLambdaBody).size < 3 then throwError "one definition"
       if (← Gen.Common.share c ns) < 50 then throwError "little in common"
       discard <| c.add `Paclib.Repeats.General ns
       return (c, ← c.numVars)
@@ -644,25 +678,28 @@ def Proof.turn (p : Proof) (fs : Array RepeatedFact) : MetaM (Array (Expr × Exp
       if pairs.size > best.2.size || pairs.size == best.2.size && m.size > best.1.size then best := (m, pairs)
     return best
 
-/-- The entries that somebody wrote. Tactics such as `wlog` and `<;>` make copies of a step, and others make steps of their own. If the source
-says how often it has each name, no more entries of that name count. -/
-def Proof.written (p : Proof) (source : Option (Std.HashMap String Nat)) : Array Nat := Id.run do
-  let mut left := source.getD {}
+/-- The entries that somebody wrote, with the number of words that the source has for each. Tactics such as `wlog` and `<;>` make copies of a step,
+and others make steps of their own. If there is a source, no more entries of a name count than it has. -/
+def Proof.written (p : Proof) (source : Option (Std.HashMap String (Array Nat))) : Array Nat × Std.HashMap Nat Nat := Id.run do
+  let mut used : Std.HashMap String Nat := {}
   let mut out := #[]
+  let mut words := {}
   for (e, i) in p.entries.zipIdx do
     if e.name.hasMacroScopes || e.name.isInternal then continue
-    if source.isSome then
-      let n := left.getD (toString e.name) 0
-      if n == 0 then continue
-      left := left.insert (toString e.name) (n - 1)
+    if let some src := source then
+      let name := toString e.name
+      let k := used.getD name 0
+      let some w := (src.getD name #[])[k]? | continue
+      used := used.insert name (k + 1)
+      words := words.insert i w
     out := out.push i
-  return out
+  return (out, words)
 
-/-- What one proof repeats. `source` says how often the source gives each name to a `have` or a `let`. -/
-def repeatsOf (n : Name) (source : Option (Std.HashMap String Nat) := none) (heartbeats : Nat := 100000) : MetaM (Report × Proof) :=
+/-- What one proof repeats. `source` is what the source gives a name (`writtenNames`). -/
+def repeatsOf (n : Name) (source : Option (Std.HashMap String (Array Nat)) := none) (heartbeats : Nat := 100000) : MetaM (Report × Proof) :=
     readProof n fun p => do
-  let named := p.written source
-  let (facts, calls) ← p.facts named heartbeats
+  let (named, words) := p.written source
+  let (facts, calls) ← p.facts named words heartbeats
   let constructions ← p.constructions named heartbeats
   let (turn, pairs) ← p.turn (facts ++ calls)
   -- a pair alone says little about a long proof

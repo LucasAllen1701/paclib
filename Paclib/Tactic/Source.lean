@@ -36,15 +36,44 @@ def sourceWords (s : String) : Array String := Id.run do
       unless c.isWhitespace do out := out.push c.toString
   return if word.isEmpty then out else out.push word
 
-/-- How often each name is given to a `have` or a `let` in a piece of source. -/
-def writtenNames (s : String) : Std.HashMap String Nat := Id.run do
-  let ws := sourceWords s
-  let mut out : Std.HashMap String Nat := {}
-  for w in ws, i in [0:ws.size] do
-    unless ["have", "haveI", "let", "letI", "set", "suffices", "replace"].contains w do continue
-    let next := ws.getD (i + 1) ""
-    let name := if (next.toList.head?.map isIdFirst).getD false && next != "_" then next else "this"
-    out := out.insert name (out.getD name 0 + 1)
+/-- How many names, numbers and keywords a piece of source has. -/
+def wordCount (s : String) : Nat :=
+  ((sourceWords s).filter fun w => (w.toList.head?.map fun c => isIdFirst c || c.isDigit).getD false).size
+
+/-- For each name that a piece of source gives to a `have` or a `let`, in order, how many words what stands for it has: the proof or the value,
+which ends where the source is no longer indented. -/
+def writtenNames (lines : Array String) : Std.HashMap String (Array Nat) := Id.run do
+  let mut out : Std.HashMap String (Array Nat) := {}
+  for l in lines, i in [0:lines.size] do
+    -- the words of a line, each with its column and the rest of the line
+    let mut col := 0
+    let mut before := ' '
+    let mut rest := l.toList
+    while !rest.isEmpty do
+      let word := rest.takeWhile isIdRest
+      if word.isEmpty then
+        before := rest.head!
+        rest := rest.tail
+        col := col + 1
+        continue
+      let after := rest.drop word.length
+      if before.isWhitespace || before == '(' then
+        if ["have", "haveI", "let", "letI", "set", "suffices", "replace"].contains (String.ofList word) then
+          let mut text := String.ofList after
+          for m in lines.extract (i + 1) lines.size do
+            let indent := (m.toList.takeWhile (· == ' ')).length
+            if indent < m.length && indent ≤ col then break
+            text := text ++ "\n" ++ m
+          let next := (sourceWords text).getD 0 ""
+          let name := if (next.toList.head?.map isIdFirst).getD false && next != "_" then next else "this"
+          let value := match text.splitOn ":=" with
+            | [t] => t
+            | _ :: ts => ":=".intercalate ts
+            | [] => ""
+          out := out.insert name ((out.getD name #[]).push (wordCount value))
+      before := word.getLast!
+      col := col + word.length
+      rest := after
   return out
 
 end Paclib

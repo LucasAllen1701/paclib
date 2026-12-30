@@ -53,7 +53,7 @@ def Shown.text (s : Shown) (r : Report) : String := Id.run do
     out := out ++ s!"\n\nOne lemma for {list ns}:\n  {t.replace "\n" "\n  "}"
     unless gone.isEmpty do out := out ++ s!"\nWith it, nothing needs {list gone}."
   unless s.calls.isEmpty do
-    out := out ++ "\n\nThe same fact each time, but only one call of a lemma: " ++ "; ".intercalate (s.calls.map list).toList
+    out := out ++ "\n\nThe same fact each time, but a lemma would save little: " ++ "; ".intercalate (s.calls.map list).toList
   for (ns, v, near) in s.constructions do
     out := out ++ s!"\n\nOne construction for {list ns}:\n  {v.replace "\n" "\n  "}"
     unless near.isEmpty do out := out ++ s!"\nThe library builds these in the same way: {list near}"
@@ -62,10 +62,10 @@ def Shown.text (s : Shown) (r : Report) : String := Id.run do
     unless s.alone.isEmpty do out := out ++ s!"\nHypotheses without a partner: {list s.alone}"
   return out
 
-/-- How often the source gives each name to a `have` or a `let` in the lines of `n`; `lines` is the file. -/
-def writtenIn (env : Environment) (lines : Array String) (n : Name) : Option (Std.HashMap String Nat) := do
+/-- What the source gives a name in the lines of `n`; `lines` is the file. -/
+def writtenIn (env : Environment) (lines : Array String) (n : Name) : Option (Std.HashMap String (Array Nat)) := do
   let r ← declRangeExt.find? env n
-  return writtenNames ("\n".intercalate (lines.extract (r.range.pos.line - 1) r.range.endPos.line).toList)
+  return writtenNames (lines.extract (r.range.pos.line - 1) r.range.endPos.line)
 
 /-- Show what the proof of a theorem repeats. -/
 elab "#repeats " d:ident : command => liftTermElabM do

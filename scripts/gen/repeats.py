@@ -3,8 +3,9 @@
 
 usage: repeats.py run OUT.jsonl [--jobs N] [--seconds N] MODULE…   or @FILE with one module on each line
        repeats.py show FILE.jsonl… [--kind facts|calls|constructions|halves] [--sample N]
-       repeats.py proofs N            N theorems with at least 8 `have`s and `let`s from the modules that `files 120` draws, to be read by hand
-       repeats.py files [N]           N modules of Mathlib (40) with at least 20 lines that begin with `have` or `let`, drawn with a fixed seed
+       repeats.py files N ROUND       N modules of Mathlib with at least 20 lines that begin with `have` or `let`, drawn with a fixed seed; those of
+                                      earlier rounds are left out
+       repeats.py proofs N ROUND      N theorems with at least 8 `have`s and `let`s from the modules that `files 120 ROUND` draws, to be read by hand
 """
 import collections, glob, json, os, random, re, subprocess, sys, tempfile
 
@@ -52,7 +53,7 @@ def lines(r, kind):
             yield f"lemma for {', '.join(x['steps'])}, saves {x['saves']}" + (f", nothing needs {', '.join(x['gone'])}" if x["gone"] else "") + f"\n    {indent(x['lemma'])}"
     if kind in (None, "calls"):
         for x in r["calls"]:
-            yield f"one call each: {', '.join(x)}"
+            yield f"a lemma would save little: {', '.join(x)}"
     if kind in (None, "constructions"):
         for x in r["constructions"]:
             yield f"construction for {', '.join(x['lets'])}; near {', '.join(x['near'])}\n    {indent(x['value'])}"
@@ -69,27 +70,28 @@ def show(files, kind, sample):
         print(f"{i}. {r['theorem']} ({r['module']}, {r['steps']} steps)\n  {x}\n")
 
 
-def files(n):
+def files(n, which=1):
+    before = set(m for r in range(1, which) for m in files(120, r))
     out = []
     for p in sorted(glob.glob(os.path.join(MATHLIB, "Mathlib", "**", "*.lean"), recursive=True)):
         m = os.path.relpath(p, MATHLIB)[:-5].replace("/", ".")
-        if m.split(".")[1] in ("Tactic", "Lean", "Util", "Testing", "Deprecated", "Std") or m in development():
+        if m.split(".")[1] in ("Tactic", "Lean", "Util", "Testing", "Deprecated", "Std") or m in development() | before:
             continue
         if len(re.findall(r"^\s+(?:· |<;> )?(?:have|let) ", open(p, encoding="utf-8").read(), re.M)) >= 20:
             out.append(m)
-    return sorted(random.Random(SEED).sample(out, n))
+    return sorted(random.Random(SEED + which - 1).sample(out, n))
 
 
-def proofs(n):
+def proofs(n, which=1):
     out = []
-    for m in files(120):
+    for m in files(120, which):
         ls = open(os.path.join(MATHLIB, *m.split(".")) + ".lean", encoding="utf-8").read().split("\n")
         starts = [i for i, l in enumerate(ls) if re.match(r"(?:@\[.*\] *)?(?:protected |private |nonrec |noncomputable )*(?:theorem|lemma) ", l)]
         for i in starts:
             j = next((j for j in range(i + 1, len(ls)) if re.match(r"\S", ls[j]) and not re.match(r"[·)⟩]", ls[j])), len(ls))
             if sum(bool(re.match(r"\s+(?:· |<;> )*(?:have|let) ", l)) for l in ls[i:j]) >= 8:
                 out.append(f"{m}:{i + 1}-{j}")
-    return sorted(random.Random(SEED).sample(out, n))
+    return sorted(random.Random(SEED + which - 1).sample(out, n))
 
 
 def development():
@@ -108,9 +110,9 @@ def option(args, name, default):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["files"]:
-        print("\n".join(files(int(a[1]) if len(a) > 1 else 40)))
+        print("\n".join(files(int(a[1]), int(a[2]) if len(a) > 2 else 1)))
     elif a[:1] == ["proofs"]:
-        print("\n".join(proofs(int(a[1]))))
+        print("\n".join(proofs(int(a[1]), int(a[2]) if len(a) > 2 else 1)))
     elif a[:1] == ["show"]:
         kind, sample = option(a, "--kind", None), int(option(a, "--sample", 0))
         show(a[1:], kind, sample)
