@@ -62,6 +62,9 @@ structure AUContext where
   unfoldFirst : Bool := false
   /-- try one variable for two different functions, such as the rules `Infers Φ` of two proof systems -/
   whole : Bool := false
+  /-- For theorems (`Paclib.Tactic.Gen.Join`): go down as far as the two agree, whatever number of variables that takes, and give two
+  different numerals one variable, not one for the literal in them. -/
+  descend : Bool := false
   baseLCtx : LocalContext
   baseInsts : LocalInstances
 
@@ -115,6 +118,8 @@ def prefixLength (e : Expr) : MetaM Nat := do
   let mut k := 0
   while k < args.size do
     let .forallE _ d b bi := ty | break
+    -- the third type of `HAdd.hAdd` is an `outParam`
+    let d := d.cleanupAnnotations
     let isType := d.isSort || (d.isForall && d.getForallBody.isSort)
     unless bi.isInstImplicit || isType || (← isClass? d).isSome do break
     ty := b.instantiate1 args[k]!
@@ -165,6 +170,14 @@ partial def auCore (a b : Expr) : AUM Expr := do
   | _, .lam n t s bi =>
     let .forallE _ t' _ _ ← whnf (← inferType a) | failAU "a function and something else"
     auBinder n bi t' t (fun x y => ((mkApp a x).headBeta, s.instantiate1 y)) fun z e => mkLambdaFVars #[z] e
+  | .letE n t v s nd, .letE _ t' v' s' _ =>
+    -- a `have` in a proof
+    let T ← au t t'
+    let V ← au v v'
+    unless ← rigidDefEq (← inferType V) T do failAU "types"
+    withLetDecl n t v (nondep := nd) fun x => withLetDecl n t' v' (nondep := nd) fun y => withLetDecl n T V (nondep := nd) fun z => do
+      let r ← withReader (fun c => { c with locals := c.locals.push (x, y, z) }) (au (s.instantiate1 x) (s'.instantiate1 y))
+      mkLetFVars #[z] r (usedLetOnly := false) (generalizeNondepLet := false)
   | .lit _, .lit _ => if a == b then return a else mkHole a b
   | .proj s i e, .proj s' i' e' =>
     if s == s' && i == i' then return .proj s i (← au e e') else mkHole a b
@@ -198,28 +211,32 @@ where
     return (← isProjPath a) && (← isProjPath b)
 
 partial def auApp (a b : Expr) : AUM Expr := do
+  if (← read).descend && a.isAppOfArity ``OfNat.ofNat 3 && b.isAppOfArity ``OfNat.ofNat 3 &&
+      a.appFn!.appArg! != b.appFn!.appArg! then return ← mkHole a b
   let f := a.getAppFn
   let g := b.getAppFn
   let as := a.getAppArgs
   let bs := b.getAppArgs
   let sameConst := match f, g with | .const c _, .const d _ => c == d | _, _ => false
+  let same : AUM (Option Expr) := do
+    -- a `have` that elaborated to `(fun h => b) v`
+    if f.isLambda && g.isLambda && as.size == bs.size then return some (← auArgs (← au f g) as bs)
+    unless sameConst && as.size == bs.size do return none
+    return some (← auArgs (← mkConstWithFreshMVarLevels f.constName!) as bs)
+  let heads : AUM (Option Expr) := do
+    let k ← prefixLength a
+    let l ← prefixLength b
+    unless as.size - k == bs.size - l && as.size > k do return none
+    let as' := as.extract k as.size
+    let bs' := bs.extract l bs.size
+    return some (← auArgs (← auHead (mkAppN f (as.extract 0 k)) (mkAppN g (bs.extract 0 l)) false) as' bs')
   let ways : List (AUM (Option Expr)) :=
-    let same := do
-      unless sameConst && as.size == bs.size do return none
-      return some (← auArgs (← mkConstWithFreshMVarLevels f.constName!) as bs)
     let unfolded := do
       if sameConst then return none
       let ctx ← read
       if let some a' ← unf ctx.unfoldL a f then return some (← au a' b)
       if let some b' ← unf ctx.unfoldR b g then return some (← au a b')
       return none
-    let heads := do
-      let k ← prefixLength a
-      let l ← prefixLength b
-      unless as.size - k == bs.size - l && as.size > k do return none
-      let as' := as.extract k as.size
-      let bs' := bs.extract l bs.size
-      return some (← auArgs (← auHead (mkAppN f (as.extract 0 k)) (mkAppN g (bs.extract 0 l)) false) as' bs')
     -- a relation with its arguments the other way around
     let swapped := do
       let k ← prefixLength a
@@ -239,6 +256,14 @@ partial def auApp (a b : Expr) : AUM Expr := do
   let ways := if (← read).whole then ways ++ [do
     unless !as.isEmpty && !bs.isEmpty && (← whnfR (← inferType a)).isForall do return none
     return some (← mkHole a b)] else ways
+  if (← read).descend then
+    let s0 ← get
+    for w in ([same, heads] : List _) do
+      try
+        if let some e ← w then return e
+      catch ex => if ex.isRuntime then throw ex
+      modify fun t => { s0 with failed := t.failed }
+    return ← mkHole a b
   -- the first way that makes no function of bound variables; otherwise the one with the fewest variables
   let s0 ← get
   let mut best : Option (Expr × AUState × Nat) := none
@@ -324,6 +349,11 @@ partial def mkHole (a b : Expr) : AUM Expr := do
   let t' ← instantiateMVars (← inferType right)
   if (← isProp t) != (← isProp t') then failAU "a proof and something else"
   let T ← withReader (fun c => { c with locals := #[] }) (au t t')
+  -- two proofs of one thing are one hypothesis
+  if ← isProp t then
+    let T' ← instantiateMVars T
+    for h in (← get).holes do
+      if (← instantiateMVars h.type) == T' then return mkAppN h.mvar news
   let ctx ← read
   let m ← mkFreshExprMVarAt ctx.baseLCtx ctx.baseInsts T .syntheticOpaque
   let r := mkAppN m news

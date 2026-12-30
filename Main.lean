@@ -716,6 +716,46 @@ unsafe def genMain (args : List String) : IO UInt32 := do
   Gen.runBatch (roots ++ mods) mods outF limit heartbeats
   return 0
 
+/-- Look for lemmas that cover several statements of built modules, or of one source file (docs/join.md). -/
+unsafe def joinMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut mods : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut source := false
+  let mut opts : Options := {}
+  let mut cfg : Gen.JoinConfig := {}
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--source" :: tl => source := true; rest := tl
+    | "--no-steps" :: tl => cfg := { cfg with steps := false }; rest := tl
+    | "--within" :: tl => cfg := { cfg with within := true }; rest := tl
+    | "--differ" :: k :: tl => cfg := { cfg with maxDiffer := k.toNat?.getD cfg.maxDiffer }; rest := tl
+    | "--seconds" :: k :: tl => cfg := { cfg with seconds := k.toNat?.getD cfg.seconds }; rest := tl
+    | "--heartbeats" :: k :: tl => cfg := { cfg with heartbeats := k.toNat?.getD cfg.heartbeats }; rest := tl
+    | "--twins" :: f :: tl =>
+      for l in ← IO.FS.lines f do
+        if let [a, b] := l.splitOn " " then cfg := { cfg with twins := cfg.twins.insert (modName a) (modName b) }
+      rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE --source [-Dopt=v]... MODULE"; return 1
+  if source then
+    let some path ← findSource mods[0]! | IO.eprintln s!"cannot find the source of {mods[0]!}"; return 1
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    Gen.runJoinSource path mods[0]! outF opts cfg
+  else
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    Gen.runJoin roots mods outF cfg
+  return 0
+
 /-- Search a built library for definitions that are cases of one (docs/generalize.md). -/
 unsafe def commonMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -915,6 +955,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest
   | "gen" :: rest => genMain rest
+  | "join" :: rest => joinMain rest
   | "common" :: rest => commonMain rest
   | "bundles" :: rest => bundlesMain rest
   | "families" :: rest => familiesMain rest
