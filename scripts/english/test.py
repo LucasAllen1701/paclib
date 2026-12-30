@@ -42,6 +42,30 @@ def check_text():
     assert ls[1].index("=") == ls[0].index("≤") and ls[1].endswith("= ⌊n/k⌋."), ls
 
 
+def check_names():
+    """A name of Lean has its full name with it in HTML, and only there."""
+    s = "By \x60\x02Nat.add_comm\x04Nat.add_comm\x03\x60, $(\x02map\x04List.map\x03 f)^{2}$"
+    assert text.markup(s) == ('By <code data-name="Nat.add_comm">Nat.add_comm</code>, (<code data-name="List.map">map</code> <i>f</i>)<sup>2</sup>'), text.markup(s)
+    assert text.markdown(s) == "By `Nat.add_comm`, (`map` <i>f</i>)<sup>2</sup>", text.markdown(s)
+    assert text.plain(s) == "By Nat.add_comm, (map f)^2", text.plain(s)
+
+
+def check_display():
+    """Long formulas have their own line, and short ones stay in the sentence."""
+    long = "$(a + b) · (c + d) = a · c + a · d + b · c + b · d$"
+    assert text.displayed(f"Then {long}. We have $a = b$.") == [(False, "Then"), (True, long + "."), (False, "We have $a = b$.")]
+    # a number for the formula, and what goes on after it
+    assert text.displayed(f"Since for all $x ∈ M$, we have {long} (1), by theorem `t`") == [
+        (False, "Since for all $x ∈ M$, we have"), (True, long + " (1),"), (False, "by theorem `t`")]
+    # the claim was there before, so it has to be longer
+    assert text.displayed(f"It remains to show that $(a + b) · (c + d) = e · f$.") == [(False, "It remains to show that $(a + b) · (c + d) = e · f$.")]
+    # not in the middle of a part of a sentence, and not without a relation
+    for s in (f"Since {long} and $a < b$, we stop.", "We have $f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)$."):
+        assert text.displayed(s) == [(False, s)], s
+    assert text.para_html(f"Then {long}.").startswith("<p>Then</p><div class=eq>(<i>a</i>")
+    assert text.para_md(f"Then {long}.")[2].startswith("> (<i>a</i>")
+
+
 def examples():
     with tempfile.TemporaryDirectory() as d:
         shutil.copy(HERE / "Examples.lean", f"{d}/{MODULE}.lean")
@@ -56,6 +80,8 @@ def examples():
 
 def main():
     check_text()
+    check_names()
+    check_display()
     rows = examples()
     got = "\n".join(l for r in rows for l in run.markdown(r, "")).replace(MODULE + ".", "")
     if sys.argv[1:] == ["--write"]:

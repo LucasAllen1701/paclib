@@ -96,19 +96,16 @@ def capital (d : Doc) : Doc :=
 
 def sentence (d : Doc) : Doc := capital d ++ text "."
 
-/-- "A, B and C". What goes on to the end of a sentence, such as "for every `x ∈ s`, …", comes last, and there each new "for" starts a new fact:
-"A, and for every …, for every …". Inside a sentence, with `inside`, that is "and for every" each time. -/
+/-- "A, B and C". What goes on to the end of a sentence, such as "for every `x ∈ s`, …", comes last:
+"A, for every …, and for every …". Inside a sentence, with `inside`, that is "and for every" each time. -/
 def factList (ps : Array Out) (inside : Bool := false) : Doc := Id.run do
   let ps := together ps
   let isFor (o : Out) : Bool := startsWith o.doc ["for ", "if "]
   let simple := ps.filter (·.prec ≥ 7)
   if simple.size == ps.size then return listOf (ps.map (·.doc))
-  let mut out := joinWith ", " ", " (simple.map (·.doc))
-  let mut wasFor := false
-  for o in ps.filter (fun o => o.prec < 7 && !isFor o) ++ ps.filter (fun o => o.prec < 7 && isFor o) do
-    out := if out.isEmpty then o.doc else out ++ text (if isFor o && wasFor && !inside then ", " else ", and ") ++ o.doc
-    wasFor := isFor o
-  return out
+  let others := ps.filter (fun o => o.prec < 7 && !isFor o) ++ ps.filter (fun o => o.prec < 7 && isFor o)
+  if !inside then return joinWith ", " ", and " ((simple ++ others).map (·.doc))
+  return joinWith ", and " ", and " ((if simple.isEmpty then #[] else #[joinWith ", " ", " (simple.map (·.doc))]) ++ others.map (·.doc))
 
 /-- Are these the same type, or both `Type` or both families of types? -/
 def sameKind (a b : Expr) : Bool :=
@@ -205,6 +202,25 @@ def intros (xs : Array Expr) : E (Array Doc) := do
       i := i + 1
   return (if lets.isEmpty then #[] else #[letSentence lets]) ++ (if facts.isEmpty then #[] else #[sentence (text "suppose that " ++ factList facts)])
 
+/-- What the names of Lean in the formulas of `texts` stand for: "`finRotate` n is the rotation of `{0, …, n − 1}` by one place". Each is said once, for the
+shortest formula with it, and `done` has those that the reader knows. With `write`, it is "write `finRotate` n for the rotation". -/
+def explain (names : Array Named) (done : NameSet) (texts : Array Doc) (write : Bool := false) : Doc × NameSet := Id.run do
+  let mut done := done
+  let mut texts := texts
+  let mut out : Array Doc := #[]
+  let mut i := 0
+  while i < texts.size do
+    let has (n : Named) : Bool := texts[i]!.any fun (k, s) => k == .math && (s.splitOn n.short).length > 1
+    -- a definition without a phrase has nothing that explains it, and "`degree` is the degree" says nothing
+    for n in names.filter fun n => has n && !n.long.isMath && (plain n.long.render).toLower != "the " ++ (plain (math n.short).render).toLower do
+      if done.contains n.name then continue
+      done := done.insert n.name
+      let best := (names.filter fun m => m.name == n.name && has m).foldl (fun a b => if b.short.length < a.short.length then b else a) n
+      out := out.push (if write then (if out.isEmpty then text "write " else #[]) ++ math best.short ++ text " for " ++ best.long else math best.short ++ text " is " ++ best.long)
+      texts := texts.push best.long
+    i := i + 1
+  return (joinWith (text ", ") (text ", and ") out, done)
+
 /-- What is new in a proof: "let `m` be a maximal ideal of `R` such that …", and the facts that are not about a new variable. -/
 def openings (xs : Array Expr) : E (Array Doc × Array Out) := do
   let mut lets : Array Doc := #[]
@@ -225,7 +241,7 @@ def openings (xs : Array Expr) : E (Array Doc × Array Out) := do
       if let some o ← condOrFact (← inferType y) then facts := facts.push (← numbered (← inferType y) o)
     let n ← noun t
     let such (verb : String) (fs : Array Out) : Doc := if fs.isEmpty then #[] else
-      if fs.all (·.doc.isMath) then text " with " ++ factList fs else text s!"{verb} such that " ++ factList fs
+      if fs.all fun o => o.doc.isMath && width o.doc < 30 then text " with " ++ factList fs else text s!"{verb} such that " ++ factList fs
     -- `x ∈ s` in place of the name
     let mut head := math (", ".intercalate names.toList)
     let mut isSet := n.isSet
@@ -263,7 +279,7 @@ def nameFor (e : Expr) : E (Out × Bool) := do
   | some o => return (o, true)
   | none =>
     let (args, _) ← splitArgs e
-    return (← applied { doc := lean (shortName (e.getAppFn.constName?.getD `it)) } args, false)
+    return (← leanApp (e.getAppFn.constName?.getD `it) args, false)
 
 def tooLong (d : Doc) : Bool := d.length > 700
 
@@ -381,8 +397,20 @@ def inductiveText (v : InductiveVal) : E Text := do
       return { paras := start.push (text "The statement that " ++ (← prop e').doc ++ text " is defined by these rules, and holds only if they give it:"), items }
     return { paras := start.push (capital (← noun e').a ++ text " is one of these:"), items }
 
-/-- What a declaration says. -/
-def statement (ci : ConstantInfo) : E Text := do
+/-- The definitions that formulas have called by their names in Lean so far. -/
+def namesOf (s : St) : NameSet := s.names.foldl (fun t n => t.insert n.name) {}
+
+/-- `x`, with the same names of Lean in all formulas. -/
+partial def withNames {α : Type} (x : E α) : E α := do
+  let old ← get
+  let named := (← read).named
+  let a ← x
+  let new := namesOf (← get)
+  if new.all (named.contains ·) then return a
+  set old
+  withReader ({ · with named := new.foldl (·.insert ·) named }) (withNames x)
+
+def statement' (ci : ConstantInfo) : E Text := do
   let n := ci.name
   match ci with
   | .inductInfo v => inductiveText v
@@ -390,5 +418,26 @@ def statement (ci : ConstantInfo) : E Text := do
     if isInstanceCore (← getEnv) n || (← isProp v.type) then return { paras := ← theoremText ci.type }
     definitionText n ci.type v.value
   | _ => return { paras := ← theoremText ci.type }
+
+/-- Put what the names of Lean stand for after the last sentence of `d`: "…, where `finRotate` n is the rotation of `{0, …, n − 1}` by one place." -/
+def withWhere (d e : Doc) : Doc :=
+  if e.isEmpty then d else
+  match (d.back? : Option (Kind × String)) with
+  | some (.text, s) => if s.endsWith "." then d.pop ++ text ((s.dropEnd 1).toString ++ ", where ") ++ e ++ text "." else d ++ text " Here " ++ e ++ text "."
+  | _ => d ++ text " Here " ++ e ++ text "."
+
+/-- What a declaration says. The first sentence with a name of Lean in a formula says what that stands for. The answer also has the names that it explains. -/
+def statement (ci : ConstantInfo) : E (Text × NameSet) := do
+  let t ← withNames (statement' ci)
+  let mut done := {}
+  let mut paras := #[]
+  for p in t.paras do
+    let (e, d) := explain (← get).names done #[p]
+    done := d
+    paras := paras.push (withWhere p e)
+  let (e, d) := explain (← get).names done t.items
+  -- the last paragraph ends with a colon if there are items
+  if !e.isEmpty then paras := paras.pop ++ #[sentence (text "in what follows, " ++ e)] ++ paras.back?.toArray
+  return ({ t with paras }, d)
 
 end Paclib.English

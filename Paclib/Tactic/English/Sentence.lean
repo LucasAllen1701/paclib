@@ -34,6 +34,8 @@ structure Ref where
   vars : Array FVarId := #[]
   /-- a fact that another fact here was made from -/
   side : Bool := false
+  /-- the facts that `by_` needs -/
+  since : Array Doc := #[]
 deriving Inhabited
 
 def Ref.id (r : Ref) : String := if r.kind == .fact then r.clause.key else r.doc.render
@@ -70,6 +72,9 @@ partial def Block.toJson : Block → Json
 
 def addRefs (a b : Array Ref) : Array Ref := b.foldl (fun a r => if a.any (·.id == r.id) then a else a.push r) a
 
+/-- The hypothesis of an induction. -/
+def hypothesis : Ref := { kind := .place, doc := text "the induction hypothesis" }
+
 def method (s : String) : Ref := { kind := .method, doc := text s }
 
 /-! ### Sentences -/
@@ -82,15 +87,19 @@ def theorems (ds : Array Doc) : Doc := text (if ds.size == 1 then "theorem " els
 /-- What a sentence is based on, apart from the facts that it says: "(1), theorem `a` and the definition of `b`". -/
 def bases (rs : Array Ref) : Array Doc :=
   let of (k : RefKind) := (rs.filter (·.kind == k)).map (·.doc)
-  of .place ++ (if (of .lemma).isEmpty then #[] else #[theorems (of .lemma)]) ++ (of .defn).map (text "the definition of " ++ ·)
+  -- the numbers in their order
+  let number (d : Doc) : Nat := (((d.render.drop 1).dropEnd 1).toString.toNat?).getD 0
+  (of .place).insertionSort (number · < number ·) ++ (if (of .lemma).isEmpty then #[] else #[theorems (of .lemma)]) ++ (of .defn).map (text "the definition of " ++ ·)
 
 /-- The facts, as the project owner writes them: "`a < b`, and for all `x ∈ s`, we have `p(x)` or `q(x)`, and `r(x)`". Facts for the same variables go together,
-and what has an "or" in it comes first there. -/
-def factsOf (rs : Array Ref) (withLemmas : Bool := true) : Option Doc := Id.run do
-  let facts := rs.filter (·.kind == .fact)
+and what has an "or" in it comes first there. The lemmas for a fact are in brackets, but not `atEnd`. -/
+def factsOf (rs : Array Ref) (withLemmas : Bool := true) (atEnd : Bool := false) : Option Doc := Id.run do
+  let facts := rs.filter fun r => r.kind == .fact && !r.clause.isTrivial
   if facts.isEmpty then return none
   let body (r : Ref) : Out :=
-    if withLemmas && !r.by_.isEmpty then { r.clause.body with doc := r.clause.body.doc ++ text " (" ++ theorems r.by_ ++ text ")" } else r.clause.body
+    if withLemmas && !r.by_.isEmpty then { r.clause.body with doc := r.clause.body.doc ++ (
+        if !r.since.isEmpty then text " (by " ++ theorems r.by_ ++ text ", since " ++ listOf r.since ++ text ")"
+        else if atEnd then text " by " ++ theorems r.by_ else text " (" ++ theorems r.by_ ++ text ")") } else r.clause.body
   let mut out : Array Out := #[]
   let mut done : Array String := #[]
   for r in facts do
@@ -125,12 +134,13 @@ def because (last : String) (rs : Array Ref) (c : Doc) (key : String := "") : Do
   if key != "" && rs.any (·.id == key) then c ++ text ", as we have shown" else
   let so := last != "" && rs.any (·.id == last)
   let rs := if so then rs.filter (·.id != last) else rs
+  if so && (causes rs).isEmpty then text "it follows that " ++ (if startsWith c ["we have "] then #[(.text, (match (c[0]? : Option (Kind × String)) with | some (_, s) => (s.drop 8).toString | none => ""))] ++ c.extract 1 c.size else c) else
   (if so then text "therefore, " else #[]) ++ causes rs ++ c
 
 /-- "follows from theorem T, since F" -/
 def follows (rs : Array Ref) : Doc := Id.run do
   let bs := bases rs
-  let facts := factsOf rs
+  let facts := factsOf rs (atEnd := true)
   if !bs.isEmpty then return text "follows from " ++ listOf bs ++ (match facts with | some d => text ", since " ++ d | none => #[])
   let some d := facts | return text ("follows " ++ howOf rs)
   if rs.all (fun r => r.kind != .fact || (r.clause.pre.isEmpty && r.clause.body.doc.isMath && r.clause.body.prec ≥ 7)) then return text "follows from " ++ d
@@ -156,11 +166,14 @@ def lineWidth : Nat := 76
 def noteOf (rs : Array Ref) : Doc :=
   if rs.any (·.doc.render == "assumption") then text "(by assumption)" else
   let rs := rs.filter (!·.side)
-  match bases rs, factsOf rs false with
-  | #[], none => #[]
-  | bs, none => text "(by " ++ listOf bs ++ text ")"
-  | #[], some d => text "(since " ++ d ++ text ")"
-  | bs, some d => text "(by " ++ listOf bs ++ text ", since " ++ d ++ text ")"
+  -- only the names, since a note has to be short
+  let of (k : RefKind) := (rs.filter (·.kind == k)).map (·.doc)
+  let bs := joinWith (text ", ") (text ", ") (of .place ++ of .lemma ++ (of .defn).map (text "the definition of " ++ ·))
+  match bs.isEmpty, factsOf rs false with
+  | true, none => #[]
+  | false, none => text "(by " ++ bs ++ text ")"
+  | true, some d => text "(since " ++ d ++ text ")"
+  | false, some d => text "(by " ++ bs ++ text ", since " ++ d ++ text ")"
 
 /-- A calculation with the relations below each other. The notes are on the right if all of them fit. If not, the reasons come before it. -/
 def putChain (pre lhs : Doc) (lines : Array Line) : Block := Id.run do
@@ -215,6 +228,10 @@ def endWith (suffix : String) (bs : Array Block) : Array Block :=
   | some (Block.para d) => match (d.back? : Option (Kind × String)) with
     | some (.text, s) => if suffix != "" && s.endsWith "." then bs.pop.push (.para (d.pop ++ text ((s.dropEnd 1).toString ++ suffix ++ "."))) else bs
     | _ => bs
+  | some (Block.chain lead lhs tall ls) =>
+    if suffix == "" then bs else
+    let ls := ls.mapIdx fun i (op, r, n) => (op, if i + 1 == ls.size then r.pop ++ (match (r.back? : Option (Kind × String)) with | some (k, s) => #[(k, (s.dropEnd 1).toString)] ++ text "," | none => #[]) else r, n)
+    bs.pop ++ #[.chain lead lhs tall ls, .para (text ((suffix.dropWhile fun c => c == ',' || c == ' ').toString ++ "."))]
   | _ => bs
 
 /-- The end of a longer proof of `c` says it again: "Therefore, by theorem T, we have C". -/
@@ -226,6 +243,7 @@ def conclude (c : Clause) (bs : Array Block) (suffix : String := "") : Array Blo
     let isEnough := bs.size > 1 && bs[bs.size - 2]! matches .enough ..
     if isEnough then (if suffix == "" then bs else endWith suffix (finish bs)) else
     if bs.size > 1 || suffix != "" then finish bs.pop ++ #[.para (capital (because last rs c.claim (if last == c.key then "" else c.key)) ++ text (suffix ++ "."))] else bs
+  | some (Block.calc ..) => if suffix == "" then bs else endWith suffix (finish bs)
   | _ => bs
 
 /-- `it is enough to show c`, and then `bs`. Two such sentences in a row are one, and so is a calculation that ends the proof. -/
@@ -234,6 +252,68 @@ def enoughThen (rs : Array Ref) (c : Clause) (bs : Array Block) : Array Block :=
   | some (Block.enough rs' c') => #[.enough (addRefs rs rs') c'] ++ bs.extract 1 bs.size
   | some (Block.why rs' last) => if rs'.all (·.kind == .method) then #[.why (addRefs rs rs') last] ++ bs.extract 1 bs.size else #[.enough rs c] ++ bs
   | _ => #[.enough rs c] ++ conclude c bs
+
+/-- The sentences of a paragraph. -/
+def sentencesOf (d : Doc) : Array Doc := Id.run do
+  let mut out := #[]
+  let mut cur : Doc := #[]
+  for (k, s) in d.tidy do
+    if k != .text then cur := cur.push (k, s); continue
+    let ps := (s.splitOn ". ").toArray
+    for h : i in [0:ps.size] do
+      if i + 1 < ps.size then
+        out := out.push (cur ++ text (ps[i] ++ "."))
+        cur := #[]
+      else cur := cur ++ text ps[i]
+  return if cur.isEmpty then out else out.push cur
+
+/-- Say what the names of Lean in the formulas stand for, in the paragraph where they come up. -/
+partial def explained (names : Array Named) (done : NameSet) (bs : Array Block) : Array Block × NameSet := Id.run do
+  let mut done := done
+  let mut out := #[]
+  -- after the sentence, unless something follows it
+  let isOpen (d : Doc) : Bool := match (d.back? : Option (Kind × String)) with | some (_, s) => s.endsWith ":" | none => true
+  let put (d e : Doc) : Doc := if e.isEmpty then d else d ++ text " Here " ++ e ++ text "."
+  -- before the last sentence
+  -- "It follows that …" goes on with the paragraph before it
+  let bs := bs.foldl (init := #[]) fun out b => match out.back?, b with
+    | some (Block.para d), .para e => if startsWith e ["It follows that "] then out.pop.push (.para (d ++ text " " ++ e)) else out.push b
+    | _, _ => out.push b
+  let first (d e : Doc) : Doc := if e.isEmpty then d else Id.run do
+    for k in [0:d.size] do
+      let i := d.size - 1 - k
+      if let (.text, s) := d[i]! then
+        let ps := s.splitOn ". "
+        if ps.length > 1 then
+          return d.extract 0 i ++ text (". ".intercalate ps.dropLast ++ ". ") ++ sentence e ++ text (" " ++ ps.getLast!) ++ d.extract (i + 1) d.size
+    return sentence e ++ text " " ++ d
+  for b in bs do
+    match b with
+    | .para d =>
+      let mut ds := #[]
+      for d in sentencesOf d do
+        let (e, t) := explain names done #[d] (write := isOpen d)
+        done := t
+        ds := ds.push (if isOpen d then first d e else put d e)
+      out := out.push (.para (joinWith (text " ") (text " ") ds))
+    | .claim d p =>
+      let (e, t) := explain names done #[d]
+      let (p, t) := explained names t p
+      done := t
+      out := out.push (.claim (put d e) p)
+    | .chain lead lhs tall ls =>
+      let (e, t) := explain names done (#[lead, lhs] ++ ls.flatMap fun (_, a, b) => #[a, b]) (write := true)
+      done := t
+      out := out.push (.chain (first lead e) lhs tall ls)
+    | .list is =>
+      let mut is' := #[]
+      for i in is do
+        let (i, t) := explained names done i
+        done := t
+        is' := is'.push i
+      out := out.push (.list is')
+    | b => out := out.push b
+  return (out, done)
 
 /-- What a case starts with. -/
 structure Opening where
@@ -253,9 +333,10 @@ def Opening.doc (o : Opening) (first : Doc := #[]) : Doc :=
 /-- A case or a part, with what it starts with, what it shows, and the proof of that. `first` is for the first sentence, such as "for the other direction, ".
 `again` is whether to say `c`. -/
 def caseOf (o : Opening) (c : Option Clause) (bs : Array Block) (first : Doc := #[]) (again : Bool := true) (suffix : String := "") : Array Block := Id.run do
-  let drop (rs : Array Ref) : Array Ref := rs.filter fun r => !(r.kind == .fact && o.keys.contains r.id)
+  -- the case has just said it
+  let drop (rs : Array Ref) : Array Ref := rs.filter fun r => !((r.kind == .fact || r.id == hypothesis.id) && o.keys.contains r.clause.key)
   let bs := if o.keys.isEmpty then bs else bs.map fun
-    | .calc l ls => .calc l (ls.map fun l => { l with refs := drop l.refs })
+    | .calc l ls => .calc l (ls.map fun l => { l with refs := l.refs.filter fun r => !(r.kind == .fact && o.keys.contains r.id) })
     | b => b
   let end_ := text (suffix ++ ".")
   if o.lets.isEmpty && o.facts.isEmpty then
@@ -270,10 +351,11 @@ def caseOf (o : Opening) (c : Option Clause) (bs : Array Block) (first : Doc := 
       let rs := drop rs
       if let some c := c then if again || width c.whole ≤ 50 then return #[.para (capital (if_ ++ because "" rs c.claim c.key) ++ end_)]
       return #[.para (capital (if_ ++ text "the claim " ++ follows rs) ++ end_)]
-    | #[.calc lhs ls] => return #[putChain if_ lhs ls]
+    | #[.calc lhs ls] => return endWith suffix #[putChain if_ lhs ls]
     | #[.para _] => if let some c := c then if again then return before (sentence (if_ ++ c.whole)) bs
     | _ => pure ()
   let head := o.doc first
+  if let #[.calc lhs ls] := bs then return before head (endWith suffix #[putChain (text "then ") lhs ls])
   match c, bs with
   | some c, #[.why rs _] => return #[.para (head ++ text " " ++ capital (text "then " ++ because "" (drop rs) (if (causes (drop rs)).isEmpty then c.whole else c.claim)) ++ end_)]
   | some c, _ => return if again then before head (showing (text "we show that " ++ c.whole) (conclude c bs suffix)) else before head (conclude c bs suffix)

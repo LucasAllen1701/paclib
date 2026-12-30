@@ -27,6 +27,10 @@ structure PSt where
   count : Nat := 0
   /-- the last fact in the text -/
   last : String := ""
+  /-- the induction hypotheses, by what they say -/
+  hypotheses : Array String := #[]
+  /-- the short steps that are said in the last sentence, with their lemmas and what those need -/
+  asides : Array (String × Array Doc × Array Doc) := #[]
   /-- the steps that are said later, with the place of the case that they are for -/
   moved : Array (Nat × Syntax) := #[]
   /-- the steps that are said where the proof applies them -/
@@ -63,7 +67,7 @@ def pat {α : Type} (x : Patterns.M α) : P α := do
 def kept {α : Type} (x : P α) : P α := do
   let s ← get
   let a ← x
-  modify fun t => { t with steps := s.steps, scope := s.scope, inline := s.inline, eng := { t.eng with given := s.eng.given } }
+  modify fun t => { t with steps := s.steps, scope := s.scope, inline := s.inline, asides := s.asides, hypotheses := s.hypotheses, eng := { t.eng with given := s.eng.given } }
   return a
 
 /-- A part of a proof with its own steps. -/
@@ -238,6 +242,7 @@ def ruleAt (e : Syntax) : P (Option Name) := do
 
 /-- The fact with what it says, or its number. -/
 def refTo (c : Clause) (vars : Array FVarId) : P Ref := do
+  if (← get).hypotheses.contains c.key then return { hypothesis with clause := c, vars }
   if c.key != (← get).last && (isLong c.whole || (width c.whole > 60 && (!c.pre.isEmpty || startsWith c.whole ["if "]))) then
     if let some k := (← get).eng.given.get? c.key then return { kind := .place, doc := text s!"({k})", clause := c, vars }
     modify fun t => { t with long := t.long.insert c.key }
@@ -260,7 +265,30 @@ partial def nameRef (p : Place) (x : FVarId) : P (Option Ref) := do
   if let some (_, some (c, _)) := (← get).steps.reverse.find? (·.1 == s) then return some (← refTo c #[x])
   let some o ← at? p (do if ← skipped t then return none else some <$> clause t) | return none
   let some c := o | return none
-  return some (← refTo c #[x])
+  let r ← refTo c #[x]
+  if let some (_, by_, since) := (← get).asides.reverse.find? (·.1 == s) then return some { r with by_, since }
+  return some r
+
+/-- The conditions on the objects that a lemma needs, such as that `M` is finitely generated, if they are hypotheses of the theorem. -/
+def conditions (e : Syntax) : P (Array Ref) := do
+  let some r := rangeOf (noParens e) | return #[]
+  for (c, ti) in ((← read).pat.terms.get? r).getD #[] do
+    let xs ← try c.runMetaM ti.lctx (do
+        let e := (← instantiateMVars ti.expr).consumeMData
+        let some n := e.getAppFn.constName? | return #[]
+        let mut ty := (← getConstInfo n).type
+        let mut out := #[]
+        for a in e.getAppArgs do
+          let .forallE _ _ b bi := ty | break
+          if bi.isInstImplicit && (← isProof a) then
+            for x in (collectFVars {} a).fvarIds do
+              let t ← x.getType
+              if (← isClass? t).isSome && (← isProp t) && !out.contains x then out := out.push x
+          ty := b
+        return out)
+      catch _ => pure #[]
+    if !xs.isEmpty then return ← xs.filterMapM (nameRef { c, lctx := ti.lctx })
+  return #[]
 
 /-- What the name at the place `r` refers to: a hypothesis, or a lemma. Nothing for an object. -/
 def refAt (r : Nat × Nat) : P (Option (Array Ref)) := do
@@ -286,7 +314,7 @@ def refAt (r : Nat × Nat) : P (Option (Array Ref)) := do
       if !(← pat (Patterns.provesSomething n)) then return some #[]
       if basic n then return some #[method "algebra"]
       modify fun s => if s.uses.contains n then s else { s with uses := s.uses.push n }
-      return some #[{ kind := .lemma, doc := lean (shortName n) }]
+      return some #[{ kind := .lemma, doc := leanName n }]
     | none => continue
   return none
 where
@@ -381,7 +409,7 @@ partial def gather (e : Syntax) : P (Array Ref × Array Syntax) := do
   let (rs, hs) ← gather' e
   -- the name of a rule is left out if there are facts
   let some n ← ruleAt e | return (rs, hs)
-  let isIt (r : Ref) : Bool := r.kind == .lemma && r.doc.render == (lean (shortName n)).render
+  let isIt (r : Ref) : Bool := r.kind == .lemma && r.doc.render == (leanName n).render
   let others := rs.filter (!isIt ·)
   if hs.isEmpty && !others.any (fun r => r.kind == .fact || r.kind == .place) then return (rs, hs)
   return (others, hs)
@@ -543,7 +571,7 @@ partial def usesOf (it : Syntax) : P (Array Ref × Array Syntax) := do
       if isLemma then modify fun s => if s.uses.contains n then s else { s with uses := s.uses.push n }
       -- the text has the meaning of a definition with a phrase
       if !isLemma && (← read).eng.phrases.single.contains n then continue
-      rs := addRefs rs #[{ kind := if isLemma then .lemma else .defn, doc := lean (shortName n) }]
+      rs := addRefs rs #[{ kind := if isLemma then .lemma else .defn, doc := leanName n }]
   return (addRefs rs (← taken it), hs)
 
 /-- A short block of tactics as one reason. Nothing if it is more than that. -/

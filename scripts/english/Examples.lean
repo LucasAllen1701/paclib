@@ -160,4 +160,35 @@ theorem same_name_again (n : Nat) (h : 0 < n) : ∃ m, n = m + 1 := by
 theorem each_case (n : Nat) (h : n = 1 ∨ n = 2) : 0 < n := by
   rcases h with rfl | rfl <;> decide
 
+/-- A formula with words in it has the Lean name in their place, and the text says once what that is. A sequence of rewrites is a calculation. -/
+theorem rewrites (l l' : List Nat) : (l ++ l').reverse.length = l'.length + l.length := by
+  rw [List.length_reverse, List.length_append, Nat.add_comm]
+
+/-- What changes the right side comes at the end, and `rwa` ends with a hypothesis. -/
+theorem rewrites_right (l : List Nat) (n : Nat) (h : l.length = n + n) : l.reverse.length = 2 * n := by
+  rw [List.length_reverse, Nat.two_mul]
+  exact h
+
+/-- The induction hypothesis is a reason by its name, and the last case ends with "as required". -/
+theorem induction_chain (ls : List (List Nat)) : ls.flatten.length = (ls.map List.length).sum := by
+  induction ls with
+  | nil => rfl
+  | cons l ls ih => rw [List.flatten_cons, List.length_append, ih, List.map_cons, List.sum_cons]
+
+/-- `List.reverse_eq_iff` changes the claim and not one of its sides, so this is not a calculation. -/
+theorem rewrites_claim (l l' : List Nat) (h : l = l'.reverse) : l.reverse = l' := by
+  rw [List.reverse_eq_iff, h]
+
+/-- What `Subsingleton.elim` needs to know about `α` is a hypothesis. -/
+theorem condition [Subsingleton α] (f : β → α) (x y : β) : f x = f y := Subsingleton.elim (f x) (f y)
+
+/-- `h_side` has nothing to do with the steps around it, so it is said where it is used, and `h_mul` follows from the step before it. -/
+theorem order_of_steps (f : Nat → Nat) (n : Nat) (hf : ∀ x, f x = x * x + 2 * x + 1 + n * n * n) (hn : n = 0) : (∃ y, ∀ x, x = y → f x = 1) ∧ 0 < n + 1 := by
+  have h_zero : f 0 = 0 * 0 + 2 * 0 + 1 + n * n * n := hf 0
+  have h_side : 0 < n + 1 := Nat.succ_pos n
+  have h_all (x : Nat) (hx : x = 0) : f x = 1 := by
+    simp [hx, h_zero, hn]
+  show (∃ y, ∀ x, x = y → f x = 1) ∧ 0 < n + 1
+  exact And.intro (Exists.intro 0 h_all) h_side
+
 end EnglishExamples

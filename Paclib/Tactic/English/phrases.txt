@@ -3,6 +3,27 @@
 
 # ---- Logic, equality and order
 
+# Lean uses 0 for an infinite index, order or number of elements
+Eq (Subgroup.relIndex H K) 0 := ${H:70} ∩ {K:71}$ has infinite index in {K}
+  not: ${H:70} ∩ {K:71}$ has finite index in {K}
+Ne (Subgroup.relIndex H K) 0 := ${H:70} ∩ {K:71}$ has finite index in {K}
+LT.lt 0 (Subgroup.relIndex H K) := ${H:70} ∩ {K:71}$ has finite index in {K}
+Eq (Subgroup.index H) 0 := {H} has infinite index
+  not: {H} has finite index
+Ne (Subgroup.index H) 0 := {H} has finite index
+LT.lt 0 (Subgroup.index H) := {H} has finite index
+Eq (Nat.card α) 0 := {α} is empty or infinite
+  not: {α} is finite and nonempty
+Ne (Nat.card α) 0 := {α} is finite and nonempty
+LT.lt 0 (Nat.card α) := {α} is finite and nonempty
+Eq (Set.ncard s) 0 := {s} is empty or infinite
+  not: {s} is finite and nonempty
+Ne (Set.ncard s) 0 := {s} is finite and nonempty
+LT.lt 0 (Set.ncard s) := {s} is finite and nonempty
+Eq (orderOf a) 0 := {a} has infinite order
+  not: {a} has finite order
+Ne (orderOf a) 0 := {a} has finite order
+LT.lt 0 (orderOf a) := {a} has finite order
 Eq a b := ${a:51} = {b:51}$
   not: ${a:51} ≠ {b:51}$
   words: {a} equals {b}
@@ -998,7 +1019,7 @@ Subgroup.FG H := {H} is finitely generated
 AddSubgroup.FG H := {H} is finitely generated
 Group.FG G := {G} is finitely generated
 IsCyclic G := {G} is cyclic
-Subgroup.prod H K := ${H:36} × {K:35}$ @35
+Subgroup.prod H K := ${H:71} × {K:71}$ @35
 Subgroup.prodEquiv H K := the isomorphism from ${H:36} × {K:35}$ as a subgroup to the product of the groups {H} and {K}
 Subgroup.toAddSubgroup H := {H} in additive notation
 AddSubgroup.toIntSubmodule H := {H}
@@ -1333,9 +1354,9 @@ PowerSeries.subst a f := ${f:1000}({a})$
 Matrix m n R := ${m:36} × {n:36}$ matri[x|ces] over {R}
 Matrix.of f := the matrix with entries {f}
 Matrix.mulVec A v i := entry {i} of ${A:70} · {v:71}$
-Matrix.mulVec A v := ${A:70} · {v:71}$ @70
+Matrix.mulVec A v := ${A:70} · {v:91}$ @70
 Matrix.vecMul v A i := entry {i} of ${v:70} · {A:71}$
-Matrix.vecMul v A := ${v:70} · {A:71}$ @70
+Matrix.vecMul v A := ${v:91} · {A:71}$ @70
 Matrix.mulVecLin A v := ${A:70} · {v:71}$ @70
 Matrix.mulVecLin A := the linear map of {A}
 Matrix.toLin' A := the linear map of {A}

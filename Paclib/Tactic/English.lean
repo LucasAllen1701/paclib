@@ -23,7 +23,7 @@ def runStatements (phrases : Phrases) (mods : Array Name) (out : System.FilePath
   let found := (← Graph.written env mods).qsort fun a b => place a.1 < place b.1 || (place a.1 == place b.1 && a.2.1 < b.2.1)
   for (m, line, _, n, kind, ci) in found do
     let r ← try
-        let (t, s) ← ((statement ci).run { phrases }).run {}
+        let ((t, _), s) ← ((statement ci).run { phrases }).run {}
         pure [("text", t.toJson), ("missing", missJson s)]
       catch e => pure [("error", Json.str (← e.toMessageData.toString))]
     h.putStrLn (Json.mkObj ([("name", toJson n), ("module", toJson m), ("line", toJson line), ("kind", toJson kind)] ++ r)).compress
@@ -63,16 +63,30 @@ def runProofs (phrases : Phrases) (path : System.FilePath) (module : Name) (opts
         -- the first time shows which steps the tactics find themselves, and the second time which long facts need a number
         let (_, ps) ← ((proof val).run { pat := ctx, eng }).run {}
         let found := ps.found
-        let (_, ps) ← ((proof val).run { pat := ctx, eng, found }).run {}
-        let eng := { eng with used := ps.long }
-        let (t, s) ← inEnv ctx.env (((statement ci).run { eng with inProof := false }).run {})
+        let ((_, _), s) ← inEnv ctx.env (((statement ci).run { phrases }).run {})
+        -- a name of Lean in one formula is in all of them, and that can need more names
+        let mut eng := { eng with named := (namesOf ps.eng).foldl (·.insert ·) (namesOf s) }
+        let mut long := {}
+        for _ in [0:4] do
+          let (_, ps) ← ((proof val).run { pat := ctx, eng, found }).run {}
+          long := ps.long
+          let new := namesOf ps.eng
+          if new.all (eng.named.contains ·) then break
+          eng := { eng with named := new.foldl (·.insert ·) eng.named }
+        eng := { eng with used := long }
+        let ((t, done), s) ← inEnv ctx.env (((statement ci).run { eng with inProof := false, named := {} }).run {})
         let (bs, ps) ← ((proof val).run { pat := ctx, eng, found }).run { eng := s }
+        let (bs, _) := explained ps.eng.names done bs
         -- what each lemma in the proof says
         let uses ← ps.uses.filterMapM fun n => do
           let some c := ctx.env.find? n | return none
-          let t? ← try some <$> inEnv ctx.env (((statement c).run { phrases }).run' {}) catch _ => pure none
+          let t? ← try some <$> inEnv ctx.env (do return (← ((statement c).run { phrases }).run' {}).1) catch _ => pure none
           return some (Json.mkObj ([("name", toJson (shortName n))] ++ (match t? with | some t => [("text", t.toJson)] | none => [])))
-        pure [("text", t.toJson), ("proof", Json.arr (bs.map Block.toJson)), ("uses", Json.arr uses), ("missing", missJson ps.eng), ("inLean", toJson ps.inLean), ("failed", toJson ps.failed)]
+        -- what the names in formulas stand for
+        let names := (namesOf ps.eng).toList.filterMap fun n => do
+          let m ← ps.eng.names.foldl (fun m? k => if k.name == n && m?.all (fun (m : Named) => k.short.length < m.short.length) then some k else m?) none
+          return Json.mkObj [("name", toJson (shortName n)), ("formula", toJson (math m.short).render), ("text", toJson m.long.render)]
+        pure [("text", t.toJson), ("proof", Json.arr (bs.map Block.toJson)), ("uses", Json.arr uses), ("names", Json.arr names.toArray), ("missing", missJson ps.eng), ("inLean", toJson ps.inLean), ("failed", toJson ps.failed)]
       catch e => pure [("error", Json.str (toString e))]
     row := row ++ r
     h.putStrLn (Json.mkObj row).compress

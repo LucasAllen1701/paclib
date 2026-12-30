@@ -318,6 +318,30 @@ partial def fixedIn (it : Syntax) (later : List Syntax) (cur : LocalContext) : P
   if first then return #[]
   return (ds.zip vals).filterMap fun (d, v) => v.map (d, ·)
 
+/-- The steps at the start of `its` in the order of the text: after a step comes one that uses it, if there is one that needs nothing else that is not
+said yet. -/
+def inOrder (its : List Syntax) : P (List Syntax) := do
+  let isStep (it : Syntax) : Bool := (haveName it).isSome
+  let run := (its.takeWhile isStep).toArray
+  let names := run.filterMap haveName
+  if run.size < 3 || names.toList.eraseDups.length != names.size then return its
+  -- an instance can be used without its name
+  for it in run do
+    if let some x := haveName it then if ← its.anyM fun i => return !(← usedIn x i).isEmpty && startOf i != startOf it then continue
+    if let some (g0, new) ← effect it then
+      if let some g := new.back? then
+        for d in newDecls g0.lctx g.lctx do
+          if (← at? g.toPlace (do return (← isClass? d.type).isSome)).getD true then return its
+  let uses ← run.mapM fun it => names.mapM fun x => return !(← usedIn x it).isEmpty
+  let mut out := #[0]
+  while out.size < run.size do
+    let left := (Array.range run.size).filter (!out.contains ·)
+    let isReady (i : Nat) : Bool := left.all fun j => j == i || !uses[i]![j]!
+    let last := out.back!
+    let some i := left.find? (fun i => isReady i && uses[i]![last]!) <|> left[0]? | break
+    out := out.push i
+  return (out.map (run[·]!)).toList ++ its.drop run.size
+
 /-- What is known at the first of `its` that was not moved there. -/
 def contextOf (its : List Syntax) : P (Option Place) := do
   for it in its do

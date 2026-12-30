@@ -1,13 +1,13 @@
 ## twice
 
-Let <i>n</i> be a natural number. We define `twice`(<i>n</i>), a natural number, to be <i>n</i> + <i>n</i>.
+Let <i>n</i> be a natural number. We define `twice` <i>n</i>, a natural number, to be <i>n</i> + <i>n</i>.
 
 ## tri
 
-Let <i>a</i> be a natural number. We define `tri`(<i>a</i>), a natural number, by:
+Let <i>a</i> be a natural number. We define `tri` <i>a</i>, a natural number, by:
 
-- `tri`(0) = 0
-- `tri`(<i>n</i> + 1) = `tri`(<i>n</i>) + (<i>n</i> + 1)
+- `tri` 0 = 0
+- `tri` (<i>n</i> + 1) = `tri` <i>n</i> + (<i>n</i> + 1)
 
 ## Box
 
@@ -73,7 +73,7 @@ This holds since <i>f</i> and <i>g</i> are injective.
 
 ## unknown
 
-Let <i>n</i> be a natural number. Then `twice`(<i>n</i>) = 2 · <i>n</i>.
+Let <i>n</i> be a natural number. Then `twice` <i>n</i> = 2 · <i>n</i>.
 
 **Proof.**
 
@@ -98,7 +98,7 @@ Therefore, we have <i>a</i> ≤ <i>c</i> and 0 ≤ <i>a</i>.
 
 ## cases_or
 
-Let <i>p</i>, <i>q</i> and <i>r</i> be statements. Suppose that <i>p</i> or <i>q</i>, and if <i>p</i>, then <i>r</i>, if <i>q</i>, then <i>r</i>. Then <i>r</i>.
+Let <i>p</i>, <i>q</i> and <i>r</i> be statements. Suppose that <i>p</i> or <i>q</i>, if <i>p</i>, then <i>r</i>, and if <i>q</i>, then <i>r</i>. Then <i>r</i>.
 
 **Proof.**
 
@@ -128,33 +128,33 @@ We use induction on <i>n</i>.
 
 For the base case, we have 0 + 0 = 0.
 
-For the induction step, let <i>k</i> be a natural number with 0 + <i>k</i> = <i>k</i>. Then 0 + (<i>k</i> + 1) = <i>k</i> + 1.
+For the induction step, let <i>k</i> be a natural number with 0 + <i>k</i> = <i>k</i>. Then 0 + (<i>k</i> + 1) = <i>k</i> + 1, as required.
 
 ## Tree
 
 An element of `Tree` is one of these:
 
 - `leaf`
-- `node`, with elements <i>a</i> and <i>a'</i> of `Tree`
+- `node`, with <i>a</i>, <i>a'</i> ∈ `Tree`
 
 ## Tree.size
 
-Let <i>a</i> be an element of `Tree`. We define `Tree.size`(<i>a</i>), a natural number, by:
+Let <i>a</i> ∈ `Tree`. We define `size` <i>a</i>, a natural number, by:
 
-- `Tree.size`(`Tree.leaf`) = 1
-- `Tree.size`(`Tree.node`(<i>a</i>, <i>b</i>)) = `Tree.size`(<i>a</i>) + `Tree.size`(<i>b</i>)
+- `size` `leaf` = 1
+- `size` (`node` <i>a</i> <i>b</i>) = `size` <i>a</i> + `size` <i>b</i>
 
 ## same_names
 
-Let <i>t</i> be an element of `Tree`. Then 0 &lt; `Tree.size`(<i>t</i>).
+Let <i>t</i> ∈ `Tree`. Then 0 &lt; `size` <i>t</i>.
 
 **Proof.**
 
 We use induction on <i>t</i>.
 
-In the case `leaf`, we have 0 &lt; `Tree.size`(`Tree.leaf`).
+In the case `leaf`, we have 0 &lt; `size` `leaf`.
 
-In the case `node`, let <i>a</i> and <i>a'</i> be elements of `Tree` such that 0 &lt; `Tree.size`(<i>a</i>). Then by theorem `Nat.add_pos_left`, we have 0 &lt; `Tree.size`(`Tree.node`(<i>a</i>, <i>a'</i>)).
+In the case `node`, let <i>a</i>, <i>a'</i> ∈ `Tree` with 0 &lt; `size` <i>a</i>. Then by theorem `Nat.add_pos_left`, we have 0 &lt; `size` (`node` <i>a</i> <i>a'</i>), as required.
 
 **What the lemmas say.**
 
@@ -223,7 +223,12 @@ Let <i>l</i> and <i>l'</i> be lists of natural numbers. Suppose that there is a 
 
 By assumption, there is a list <i>t</i> of natural numbers such that <i>l'</i> = <i>l</i> ++ <i>t</i>.
 
-By theorem `List.length_append`, it is enough to show that \|<i>l</i>\| ≤ \|<i>l</i>\| + \|<i>t</i>\|, which follows from theorem `Nat.le_add_right`.
+It is enough to show that \|<i>l</i>\| ≤ \|<i>l</i> ++ <i>t</i>\|. We have
+
+```text
+|l| ≤ |l| + |t|                                        (by Nat.le_add_right)
+    = |l ++ t|.                                      (by List.length_append)
+```
 
 **What the lemmas say.**
 
@@ -308,13 +313,23 @@ a · c + 1 ≤ b · c + 1                                          (since a ≤ 
 
 ## numbers
 
-Let <i>f</i> and <i>g</i> be functions from ℕ to ℕ, and let <i>a</i> be a natural number. Suppose that for all natural numbers <i>firstNumber</i> and <i>secondNumber</i> with <i>firstNumber</i> &lt; <i>secondNumber</i>, <i>f</i>(<i>firstNumber</i>) + <i>g</i>(<i>firstNumber</i>) &lt; <i>f</i>(<i>secondNumber</i>) + <i>g</i>(<i>secondNumber</i>) (1). Then <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2).
+Let <i>f</i> and <i>g</i> be functions from ℕ to ℕ, and let <i>a</i> be a natural number. Suppose that for all natural numbers <i>firstNumber</i> and <i>secondNumber</i> with <i>firstNumber</i> &lt; <i>secondNumber</i>,
+
+> <i>f</i>(<i>firstNumber</i>) + <i>g</i>(<i>firstNumber</i>) &lt; <i>f</i>(<i>secondNumber</i>) + <i>g</i>(<i>secondNumber</i>) (1).
+
+Then
+
+> <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2).
 
 **Proof.**
 
-By (1) and theorem `Nat.lt_succ_self`, we have <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1).
+By (1) and theorem `Nat.lt_succ_self`, we have
 
-By (1) and theorem `Nat.lt_succ_self`, we have <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2).
+> <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1).
+
+By (1) and theorem `Nat.lt_succ_self`, we have
+
+> <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2).
 
 It remains to show that <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2), but this follows from theorem `Nat.lt_trans`, since <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1) and <i>f</i>(<i>a</i> + 1) + <i>g</i>(<i>a</i> + 1) &lt; <i>f</i>(<i>a</i> + 2) + <i>g</i>(<i>a</i> + 2).
 
@@ -354,3 +369,132 @@ Let <i>n</i> be a natural number. Suppose that <i>n</i> = 1 or <i>n</i> = 2. The
 If <i>n</i> = 1, then we have 0 &lt; 1.
 
 If <i>n</i> = 2, then we have 0 &lt; 2.
+
+## rewrites
+
+Let <i>l</i> and <i>l'</i> be lists of natural numbers. Then
+
+> \|`reverse` (<i>l</i> ++ <i>l'</i>)\| = \|<i>l'</i>\| + \|<i>l</i>\|,
+
+where `reverse` (<i>l</i> ++ <i>l'</i>) is the reverse of <i>l</i> ++ <i>l'</i>.
+
+**Proof.**
+
+We have
+
+```text
+|reverse (l ++ l')| = |l ++ l'|                     (by List.length_reverse)
+                    = |l| + |l'|                     (by List.length_append)
+                    = |l'| + |l|.
+```
+
+**What the lemmas say.**
+
+- `List.length_reverse`: Let <i>α</i> be a set, and let <i>as</i> be a list of elements of <i>α</i>. Then \|`reverse` <i>as</i>\| = \|<i>as</i>\|, where `reverse` <i>as</i> is the reverse of <i>as</i>.
+- `List.length_append`: Let <i>α</i> be a set, and let <i>as</i> and <i>bs</i> be lists of elements of <i>α</i>. Then \|<i>as</i> ++ <i>bs</i>\| = \|<i>as</i>\| + \|<i>bs</i>\|.
+
+## rewrites_right
+
+Let <i>l</i> be a list of natural numbers, and let <i>n</i> be a natural number. Suppose that \|<i>l</i>\| = <i>n</i> + <i>n</i>. Then \|`reverse` <i>l</i>\| = 2 · <i>n</i>, where `reverse` <i>l</i> is the reverse of <i>l</i>.
+
+**Proof.**
+
+We have
+
+```text
+|reverse l| = |l|                                   (by List.length_reverse)
+            = n + n                                      (since |l| = n + n)
+            = 2 · n.
+```
+
+**What the lemmas say.**
+
+- `List.length_reverse`: Let <i>α</i> be a set, and let <i>as</i> be a list of elements of <i>α</i>. Then \|`reverse` <i>as</i>\| = \|<i>as</i>\|, where `reverse` <i>as</i> is the reverse of <i>as</i>.
+
+## induction_chain
+
+Let <i>ls</i> be a list of lists of natural numbers. Then
+
+> \|`flatten` <i>ls</i>\| = `sum` (`map` (<i>x</i> ↦ \|<i>x</i>\|) <i>ls</i>),
+
+where `flatten` <i>ls</i> is the lists in <i>ls</i> joined together, `map` (<i>x</i> ↦ \|<i>x</i>\|) <i>ls</i> is the list of all \|<i>a</i>\| for <i>a</i> in <i>ls</i>, and `sum` (`map` (<i>x</i> ↦ \|<i>x</i>\|) <i>ls</i>) is the sum of `map` (<i>x</i> ↦ \|<i>x</i>\|) <i>ls</i>.
+
+**Proof.**
+
+We use induction on <i>ls</i>.
+
+For the base case, we have
+
+> \|`flatten` `nil`\| = `sum` (`map` (<i>x</i> ↦ \|<i>x</i>\|) `nil`).
+
+Here `nil` is the empty list.
+
+For the induction step, let <i>l</i> be a list of natural numbers, and let <i>ls</i> be a list of lists of natural numbers such that
+
+> \|`flatten` <i>ls</i>\| = `sum` (`map` (<i>x</i> ↦ \|<i>x</i>\|) <i>ls</i>).
+
+Then we have
+
+```text
+|flatten (l :: ls)|
+  = |l ++ flatten ls|                                 (by List.flatten_cons)
+  = |l| + |flatten ls|                               (by List.length_append)
+  = |l| + sum (map (x ↦ |x|) ls)               (by the induction hypothesis)
+  = sum (|l| :: map (x ↦ |x|) ls)                         (by List.sum_cons)
+  = sum (map (x ↦ |x|) (l :: ls)),                        (by List.map_cons)
+```
+
+as required.
+
+**What the lemmas say.**
+
+- `List.flatten_cons`: Let <i>α</i> be a set, let <i>l</i> be a list of elements of <i>α</i>, and let <i>L</i> be a list of lists of elements of <i>α</i>. Then `flatten` (<i>l</i> :: <i>L</i>) = <i>l</i> ++ `flatten` <i>L</i>, where `flatten` <i>L</i> is the lists in <i>L</i> joined together.
+- `List.length_append`: Let <i>α</i> be a set, and let <i>as</i> and <i>bs</i> be lists of elements of <i>α</i>. Then \|<i>as</i> ++ <i>bs</i>\| = \|<i>as</i>\| + \|<i>bs</i>\|.
+- `List.map_cons`: Let <i>α</i> and <i>β</i> be sets, let <i>f</i> be a function from <i>α</i> to <i>β</i>, let <i>a</i> ∈ <i>α</i>, and let <i>l</i> be a list of elements of <i>α</i>. Then `map` <i>f</i> (<i>a</i> :: <i>l</i>) = <i>f</i>(<i>a</i>) :: `map` <i>f</i> <i>l</i>, where `map` <i>f</i> <i>l</i> is the list of all <i>f</i>(<i>a</i>) for <i>a</i> in <i>l</i>.
+- `List.sum_cons`: Let <i>α</i> be a set that has an addition and has a zero, let <i>a</i> ∈ <i>α</i>, and let <i>l</i> be a list of elements of <i>α</i>. Then `sum` (<i>a</i> :: <i>l</i>) = <i>a</i> + `sum` <i>l</i>, where `sum` <i>l</i> is the sum of <i>l</i>.
+
+## rewrites_claim
+
+Let <i>l</i> and <i>l'</i> be lists of natural numbers. Suppose that <i>l</i> equals the reverse of <i>l'</i>. Then the reverse of <i>l</i> equals <i>l'</i>.
+
+**Proof.**
+
+This follows from theorem `List.reverse_eq_iff`, since <i>l</i> equals the reverse of <i>l'</i>.
+
+**What the lemmas say.**
+
+- `List.reverse_eq_iff`: Let <i>α</i> be a set, and let <i>as</i> and <i>bs</i> be lists of elements of <i>α</i>. Then the reverse of <i>as</i> equals <i>bs</i> if and only if <i>as</i> equals the reverse of <i>bs</i>.
+
+## condition
+
+Let <i>α</i> be a set that has at most one element, let <i>β</i> be a set, let <i>f</i> be a function from <i>β</i> to <i>α</i>, and let <i>x</i>, <i>y</i> ∈ <i>β</i>. Then <i>f</i>(<i>x</i>) = <i>f</i>(<i>y</i>).
+
+**Proof.**
+
+This follows from theorem `Subsingleton.elim`, since <i>α</i> has at most one element.
+
+**What the lemmas say.**
+
+- `Subsingleton.elim`: Let <i>α</i> be a set that has at most one element, and let <i>a</i>, <i>b</i> ∈ <i>α</i>. Then <i>a</i> = <i>b</i>.
+
+## order_of_steps
+
+Let <i>f</i> be a function from ℕ to ℕ, and let <i>n</i> be a natural number. Suppose that <i>n</i> = 0, and for every natural number <i>x</i>,
+
+> <i>f</i>(<i>x</i>) = <i>x</i> · <i>x</i> + 2 · <i>x</i> + 1 + <i>n</i> · <i>n</i> · <i>n</i> (1).
+
+Then (there is a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1.
+
+**Proof.**
+
+By (1), we have
+
+> <i>f</i>(0) = 0 · 0 + 2 · 0 + 1 + <i>n</i> · <i>n</i> · <i>n</i>.
+
+Therefore, since <i>n</i> = 0, for every natural number <i>x</i> with <i>x</i> = 0, we have <i>f</i>(<i>x</i>) = 1.
+
+It remains to show that (there is a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1, but this holds since 0 &lt; <i>n</i> + 1 by theorem `Nat.succ_pos`, and for every natural number <i>x</i> with <i>x</i> = 0, we have <i>f</i>(<i>x</i>) = 1.
+
+**What the lemmas say.**
+
+- `Nat.succ_pos`: Let <i>n</i> be a natural number. Then 0 &lt; <i>n</i> + 1.

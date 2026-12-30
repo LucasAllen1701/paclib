@@ -24,6 +24,17 @@ structure Ctx where
   used : Std.HashSet String := {}
   /-- in a proof, and not in a statement -/
   inProof : Bool := false
+  /-- the definitions that a formula of this declaration calls by their name in Lean. Then it does that everywhere -/
+  named : NameSet := {}
+  /-- also between words, for what such a name stands for -/
+  brief : Bool := false
+
+/-- An object that a formula calls by its name in Lean, because its phrase has words: `finRotate` n for "the rotation of `{0, …, n − 1}` by one place". -/
+structure Named where
+  name : Name
+  short : String
+  long : Doc
+deriving Inhabited
 
 structure St where
   /-- the definitions without a phrase, and how often they came up -/
@@ -32,6 +43,8 @@ structure St where
   given : Std.HashMap String Nat := {}
   /-- how many numbers there are -/
   count : Nat := 0
+  /-- what the names in formulas stand for -/
+  names : Array Named := #[]
 
 abbrev E := ReaderT Ctx (StateRefT St MetaM)
 
@@ -47,6 +60,30 @@ def Out.words (d : Doc) : Out := { doc := d, prec := 1 }
 /-- `(…)` if `o` binds less tightly than `p`. -/
 def Out.at (o : Out) (p : Nat) : Doc :=
   if o.prec < p then (if o.doc.isMath then math "(" ++ o.doc ++ math ")" else text "(" ++ o.doc ++ text ")") else o.doc
+
+/-- A name of Lean is between these two characters, first as the text has it, and then in full, with the third one between them. A page can use that to show what the
+name stands for, or to write something else. -/
+def nameStart : Char := '\x02'
+def nameEnd : Char := '\x03'
+def nameFull : Char := '\x04'
+
+def shortName (n : Name) : String :=
+  let s := ((privateToUserName? n).getD n).toString (escape := false)
+  if s.startsWith "Paclib." then (s.drop 7).toString else s
+
+def marked (s : String) (n : Name) : String := (((("".push nameStart) ++ s).push nameFull) ++ shortName n).push nameEnd
+
+/-- The name of a lemma or a definition in a text. -/
+def leanName (n : Name) : Doc := lean (marked (shortName n) n)
+
+/-- The definition `n` in a formula, by the last part of its name. -/
+def mathName (n : Name) : Doc :=
+  let s := match (privateToUserName? n).getD n with
+    | .str _ s => s
+    | n => n.toString (escape := false)
+  math (marked s n)
+
+def Doc.hasName (d : Doc) : Bool := d.any fun (k, s) => k == .math && s.contains nameStart
 
 /-- A formula in plain text, as in a block of code: `x^(n + 1)`. `scripts/english/text.py` does the same. -/
 def plain (s : String) : String := Id.run do
@@ -73,7 +110,9 @@ def plain (s : String) : String := Id.run do
           out := before ++ (if out.length == 1 || out.all Char.isAlphanum || (out.startsWith "⌊" && out.endsWith "⌋" && (out.splitOn "⌊").length == 2) then out else "(" ++ out ++ ")")
           i := i + 1
           continue
-    if c != '$' && c != '`' then out := out.push c
+    if c == nameFull then
+      while i < cs.size && cs[i]! != nameEnd do i := i + 1
+    if c != '$' && c != '`' && c != nameStart && c != nameFull then out := out.push c
     i := i + 1
   return out
 
@@ -155,10 +194,6 @@ def cleanName (n : Name) : String :=
   let s := n.eraseMacroScopes.toString (escape := false)
   let s := s.replace "✝" "" |>.replace "inst" "i"
   if s == "" || s == "[anonymous]" then "x" else s
-
-def shortName (n : Name) : String :=
-  let s := ((privateToUserName? n).getD n).toString (escape := false)
-  if s.startsWith "Paclib." then (s.drop 7).toString else s
 
 def miss (n : Name) : E Unit := modify fun s => { s with missing := s.missing.insert n (s.missing.getD n 0 + 1) }
 
@@ -291,6 +326,12 @@ structure Clause where
   whole : Doc := #[]
 deriving Inhabited
 
+/-- "`a = a`", for a fact about another form of the same formula. -/
+def Clause.isTrivial (c : Clause) : Bool :=
+  c.pre.isEmpty && c.body.doc.isMath && match (String.join (c.body.doc.toList.map (·.2))).splitOn " = " with
+    | [a, b] => a == b
+    | _ => false
+
 def startsWith (d : Doc) (ws : List String) : Bool := match (d[0]? : Option (Kind × String)) with
   | some (.text, s) => ws.any fun w => s.startsWith w
   | _ => false
@@ -387,7 +428,7 @@ mutual
 /-- What identifies a fact: its text, with the same names for bound variables everywhere. -/
 partial def keyOf (e : Expr) : E String := do
   let old ← get
-  let k ← withReader ({ · with used := {}, inProof := true }) do return (← prop (← anonymous (← instantiateMVars e))).doc.render
+  let k ← withReader ({ · with used := {}, inProof := true, named := {} }) do return (← prop (← anonymous (← instantiateMVars e))).doc.render
   set old
   return k
 
@@ -413,20 +454,110 @@ partial def fill (p : Phrase) (bs : Bindings) (plural : Bool := false) (isClaim 
       let base := argName n
       let some (_, e) := bs.find? (·.1 == base) | throwError "phrases: there is no argument {n}"
       let o ← if base == n then any e else if n.endsWith "*" then return_ (Out.words (← noun e).plur) else minusOne e
+      let o ← if k == .math || (← read).brief || (← isNamed e) then symbolic e o else pure o
       -- words in the middle of words: "the function (the list of `f` followed by `g`), changed to …"
       d := d ++ (if k == .math then o.at prec else if !isClaim && o.prec == 1 && i + 1 < p.pieces.size then o.at 2 else o.doc)
   return { doc := d, prec := if p.isMath || p.prec != 1000 then p.prec else 1 }
 where return_ (o : Out) : E Out := pure o
+
+/-- The definition `c` with its arguments, as Lean writes it: `finRotate` n. -/
+partial def leanApp (c : Name) (args : Array Expr) : E Out := do
+  let args ← args.filterM fun a => return !(← isProof a)
+  if args.isEmpty then return { doc := mathName c }
+  let ds ← args.mapM fun a => do
+    let d := (← symbolic a (← any a)).at 1000
+    -- `f(t)` gets brackets here
+    let s := plain d.render
+    let isAtom := ["(", "[", "{", "|", "⌊"].any (s.startsWith ·) || !s.contains '('
+    return if !d.isMath || isAtom then d else math "(" ++ d ++ math ")"
+  return { doc := mathName c ++ math " " ++ joinWith (math " ") (math " ") ds, prec := 75 }
+
+/-- The text for `Fin.val i` is that for `i`. -/
+partial def behind (e : Expr) : E (Option Expr) :=
+  lookup e fun en bs rest => do
+    let some p := en.main | return none
+    let #[.slot _ n _] := p.pieces | return none
+    return if rest.isEmpty then (bs.find? (·.1 == n)).map (·.2) else none
+
+/-- Is there a formula in the text that has the definition of `e` by its name? -/
+partial def isNamed (e : Expr) : E Bool := do
+  if (← read).named.isEmpty then return false
+  let e := stripFun (← instantiateMVars e).consumeMData.headBeta
+  if let some e := ← behind e then return ← isNamed e
+  return (e.getAppFn.constName?.map (← read).named.contains).getD false
+
+/-- `x ↦ b`, and `(x, y) ↦ b` in place of `x ↦ y ↦ b`. -/
+partial def arrow (x : Doc) (b : Out) (more : Bool := true) : E Out := do
+  let long : Out := { doc := x ++ math " ↦ " ++ b.at 10, prec := 10 }
+  -- `x ↦ f(x)` is `f`
+  if let (#[(.math, x)], #[(.math, s)]) := (x, b.doc) then
+    if s.endsWith s!"({x})" then
+      let f := (s.dropEnd (x.length + 2)).toString
+      if f != "" && f != x && f.all (fun c => isIdentChar c || c == '.' || c == nameStart || c == nameFull || c == nameEnd) then return { doc := math f }
+  if !more || b.prec != 10 then return long
+  let some (.math, s) := (b.doc[0]? : Option (Kind × String)) | return long
+  let v :: rest := s.splitOn " ↦ " | return long
+  if rest.isEmpty then return long
+  let v := if v.startsWith "(" && v.endsWith ")" then ((v.drop 1).dropEnd 1).toString else v
+  -- a variable that another one hides is not used
+  let x := if (v.splitOn ", ").contains (String.join (x.toList.map (·.2))) then math "_" else x
+  return { doc := math "(" ++ x ++ math s!", {v}) ↦ {" ↦ ".intercalate rest}" ++ b.doc.extract 1 b.doc.size, prec := 10 }
+
+/-- What a formula has for `e`, whose text is `o`. If that has words, it is the definition in Lean: `finRotate` n. -/
+partial def symbolic (e : Expr) (o : Out) : E Out := do
+  if o.prec > 1 || o.doc.isMath then return o
+  let e := stripFun (← instantiateMVars e).consumeMData.headBeta
+  let some c := e.getAppFn.constName? | return o
+  if isAux c then return o
+  let some ci := (← getEnv).find? c | return o
+  if let some e := ← behind e then return ← symbolic e o
+  -- the arguments of the definition, and those of the function that it gives
+  let mut ty := ci.type
+  let mut own := #[]
+  let mut more := #[]
+  let mut k := 0
+  -- an implicit argument that the others do not show, such as the numbers in `S.chain f (h : m ≤ n)`
+  let explicit ← (← splitArgs e).1.filterM fun a => try return !(← isProof a) catch _ => pure true
+  let shown ← explicit.mapM fun a => try inferType a catch _ => pure a
+  let isHidden (a : Expr) : E Bool := try
+      let t ← inferType a
+      if t.isProp || t.isSort || (← whnfR t).getForallBody.isSort || (← isClass? t).isSome || (← isProof a) then return false
+      return !shown.any fun t => (t.find? (· == a)).isSome
+    catch _ => pure false
+  for a in e.getAppArgs do
+    match ty with
+    | .forallE _ _ b bi =>
+      if bi.isExplicit || (bi.isImplicit && (← isHidden a)) then own := own.push a
+      ty := b
+      k := k + 1
+    | _ => more := more.push a
+  -- what has the phrase can be a value of it, such as `Sym2.lift ⟨f, _⟩`
+  for i in [0:more.size + 1] do
+    let isSaid ← lookup (mkAppN e.getAppFn (e.getAppArgs.extract 0 (k + i))) fun en _ rest => return if rest.isEmpty && en.main.isSome then some () else none
+    if isSaid.isSome then
+      own := own ++ more.extract 0 i
+      more := more.extract i more.size
+      k := k + i
+      break
+  let short ← leanApp c own
+  if !short.doc.isMath then return o
+  -- after `stripFun` there may be no type
+  let whole := mkAppN e.getAppFn (e.getAppArgs.extract 0 k)
+  let long ← withReader ({ · with brief := true }) (try any whole catch _ => term whole)
+  let str := String.join (short.doc.toList.map (·.2))
+  modify fun s => if s.names.any fun n => n.name == c && n.short == str then s else { s with names := s.names.push { name := c, short := str, long := long.doc } }
+  if more.isEmpty then return short
+  applied short more
 
 /-- `e − 1`, worked out when `e` is a number or ends in one: `n + 2` gives `n + 1`. -/
 partial def minusOne (e : Expr) : E Out := do
   if let some n := natLit? e then return { doc := math (toString (n - 1)) }
   if e.isAppOf ``HAdd.hAdd && e.getAppNumArgs == 6 then
     if let some n := natLit? (e.getArg! 5) then
-      let a ← any (e.getArg! 4)
+      let a ← symbolic (e.getArg! 4) (← any (e.getArg! 4))
       if n == 1 then return a
       if n > 1 then return { doc := a.at 65 ++ math s!" + {n - 1}", prec := 65 }
-  return { doc := (← any e).at 65 ++ math " − 1", prec := 65 }
+  return { doc := (← symbolic e (← any e)).at 65 ++ math " − 1", prec := 65 }
 
 /-- Try the entries for the definition at the head of `e`. -/
 partial def lookup {α : Type} (e : Expr) (k : Entry → Bindings → Array Expr → E (Option α)) : E (Option α) := do
@@ -448,13 +579,24 @@ partial def any (e : Expr) : E Out := do
 partial def applied (f : Out) (args : Array Expr) : E Out := do
   let args ← args.filterM fun a => return !(← isProof a)
   if args.isEmpty then return f
-  let ds ← args.mapM fun a => return (← any a).doc
+  let ds ← args.mapM fun a => return (← symbolic a (← any a)).doc
   return { doc := f.at 1000 ++ math "(" ++ joinWith (math ", ") (math ", ") ds ++ math ")" }
 
 partial def term (e : Expr) : E Out := do
   let e₀ := (← instantiateMVars e).consumeMData.headBeta
   let e := stripFun e₀
   if let some n := natLit? e then return { doc := math (toString n) }
+  -- `(g ∘ f)(x)` is `g(f(x))`
+  if e.isAppOf ``Function.comp && e.getAppNumArgs ≥ 6 then
+    let as := e.getAppArgs
+    return ← term (mkAppN (mkApp as[3]! (mkApp as[4]! as[5]!)) (as.extract 6 as.size)).headBeta
+  -- `Fin n` adds and multiplies modulo `n`
+  if e.isAppOfArity ``Fin.val 2 then
+    let i := e.appArg!.consumeMData
+    for op in [``HAdd.hAdd, ``HMul.hMul] do
+      if i.isAppOfArity op 6 then
+        let n := e.getArg! 0
+        return ← term (← mkAppM ``HMod.hMod #[← mkAppM op #[← mkAppM ``Fin.val #[i.getArg! 4], ← mkAppM ``Fin.val #[i.getArg! 5]], n])
   match e with
   | .fvar f => return { doc := math (cleanName (← f.getUserName)) }
   | .mvar _ => return { doc := math "?" }
@@ -477,16 +619,7 @@ partial def term (e : Expr) : E Out := do
           return some (Out.words (text "the relation between " ++ (← any x).doc ++ text " and " ++ (← any y).doc ++ text " that " ++ (← prop c).doc))
         if let some o := two then return o
       if ← isProof x then return ← any b
-      if b.isLambda then
-        -- `(x, y) ↦ …`
-        let o ← any b
-        if let some (.math, s) := (o.doc[0]? : Option (Kind × String)) then
-          if o.prec == 10 then
-            if let v :: rest := s.splitOn " ↦ " then
-              if !rest.isEmpty then
-                let v := if v.startsWith "(" && v.endsWith ")" then ((v.drop 1).dropEnd 1).toString else v
-                return { o with doc := math "(" ++ (← any x).doc ++ math s!", {v}) ↦ {" ↦ ".intercalate rest}" ++ o.doc.extract 1 o.doc.size }
-      return { doc := (← any x).doc ++ math " ↦ " ++ (← any b).at 10, prec := 10 }
+      arrow (← any x).doc (← symbolic b (← any b)) b.isLambda
   | .proj s i x =>
     let some info := getStructureInfo? (← getEnv) s | return { doc := ← leanText e }
     let some f := info.fieldNames[i]? | return { doc := ← leanText e }
@@ -497,7 +630,10 @@ partial def term (e : Expr) : E Out := do
       let r ← lookup e fun en bs rest => do
         let some p := en.main | return none
         let o ← fill p bs
-        return some (← applied o rest)
+        if rest.isEmpty then return some o
+        let o ← symbolic (mkAppN e.getAppFn (e.getAppArgs.extract 0 (e.getAppNumArgs - rest.size))) o
+        -- `f^k(x)`
+        applied (if c == ``HPow.hPow && o.doc.isMath then { o with prec := 1000 } else o) rest
       if let some o := r then return o
       if ← isProof e₀ then return Out.words (text "a proof")
       if isAux c then return { doc := ← leanText e }
@@ -508,10 +644,10 @@ partial def term (e : Expr) : E Out := do
           if (← whnfR (← inferType b)) matches .forallE _ _ (.sort .zero) _ then
             return ← openFun b `y fun y c => do
               return Out.words (text "the relation between " ++ (← any x).doc ++ text " and " ++ (← any y).doc ++ text " that " ++ (← prop c).doc)
-          return { doc := (← any x).doc ++ math " ↦ " ++ (← any b).at 10, prec := 10 }
+          arrow (← any x).doc (← symbolic b (← any b))
       miss c
       let (args, _) ← splitArgs e
-      applied { doc := lean (shortName c) } args
+      leanApp c args
     | .lam .. => term e.headBeta
     | f => applied (← any f) e.getAppArgs
   | _ => return { doc := ← leanText e }
@@ -524,7 +660,7 @@ partial def symbol (e : Expr) : E Out := do
   | .sort l => return Out.words (text (if l.isZero then "the set of truth values" else "the class of sets"))
   | .forallE _ a b _ =>
     if !b.hasLooseBVars && !(← isProp a) then
-      return { doc := (← symbol a).at 26 ++ math " → " ++ (← symbol b).at 25, prec := 25 }
+      return { doc := (← symbolic a (← symbol a)).at 26 ++ math " → " ++ (← symbolic b (← symbol b)).at 25, prec := 25 }
     return Out.words (text "the set of " ++ (← noun e).plur)
   | .lam .. => term e
   | _ =>
@@ -537,7 +673,7 @@ partial def symbol (e : Expr) : E Out := do
     if isAux c then return { doc := ← leanText e }
     miss c
     let (args, _) ← splitArgs e
-    applied { doc := lean (shortName c) } args
+    leanApp c args
 where
   term' (e : Expr) : E Out := do
     match e with
@@ -674,22 +810,32 @@ partial def skipped (t : Expr) : E Bool := do
     let some es := (← read).phrases.single.get? c | return false
     return es.any (·.main.isNone)
 
-/-- Does an argument of the formula `p` consist of words, like "the degree of `f`"? Words inside brackets are part of a formula. -/
-partial def isWordy (p : Phrase) (bs : Bindings) : E Bool :=
-  p.pieces.anyM fun
-    | .slot _ n _ => do
-      let some (_, e) := bs.find? (·.1 == argName n) | return false
-      return (← any e).prec ≤ 1
-    | _ => return false
+/-- Does an argument of the formula `p` consist of words, like "the degree of `f`"? Then the statement is a sentence, and not a formula. But if the other side
+is a formula that has a name of Lean in it, or a formula has the name of this one, then this one is called by its name too. -/
+partial def isWordy (p : Phrase) (bs : Bindings) : E Bool := do
+  let mut words := false
+  let mut names := false
+  let mut all := true
+  for q in p.pieces do
+    let .slot _ n _ := q | continue
+    let some (_, e) := bs.find? (·.1 == argName n) | continue
+    let o ← any e
+    if o.doc.hasName then names := true
+    if o.prec ≤ 1 && !o.doc.isMath then
+      words := true
+      let old ← get
+      if !(← symbolic e o).doc.isMath then all := false
+      set old
+      if ← isNamed e then names := true
+  return words && !(names && all)
 
 /-- A phrase for a proposition. -/
 partial def claim (en : Entry) (bs : Bindings) (rest : Array Expr) : E (Option Out) := do
   let some p := en.main | return none
-  let o ← applied (← fill p bs (isClaim := true)) rest
-  let o := { o with prec := if p.prec == 1000 || p.isMath then 10 else p.prec }
   if let some w := en.words then
     if p.isMath && (← isWordy p bs) then return some { ← fill w bs (isClaim := true) with prec := 10 }
-  return some o
+  let o ← applied (← fill p bs (isClaim := true)) rest
+  return some { o with prec := if p.prec == 1000 || p.isMath then 10 else p.prec }
 
 partial def prop (e : Expr) : E Out := do
   let e := (← instantiateMVars e).consumeMData.headBeta
@@ -743,8 +889,8 @@ where
     miss c
     let (args, _) ← splitArgs e
     let args ← args.filterM fun a => return !(← isProof a)
-    if args.isEmpty then return { doc := lean (shortName c) ++ text " holds", prec := 10 }
-    return { doc := lean (shortName c) ++ text " holds for " ++ listOf (← args.mapM fun a => return (← any a).doc), prec := 10 }
+    if args.isEmpty then return { doc := leanName c ++ text " holds", prec := 10 }
+    return { doc := leanName c ++ text " holds for " ++ listOf (← args.mapM fun a => return (← any a).doc), prec := 10 }
   iff (a b : Expr) : E Out := do
     let x ← prop a
     let y ← prop b
