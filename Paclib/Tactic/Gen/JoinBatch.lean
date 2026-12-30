@@ -72,6 +72,12 @@ structure JoinConfig where
   /-- stop after this many seconds -/
   seconds : Nat := 1000000
 
+/-- Does the statement of a step assume something of its own shape, as the step of an induction or one branch of a distinction of cases does? -/
+def assumesItsKind (t : Expr) (shape : String) : MetaM Bool := forallTelescope t fun xs _ => xs.anyM fun x => do
+  let d ← inferType x
+  unless ← isProp d do return false
+  forallTelescope d fun _ b => return (← joinShape b) == shape
+
 /-- The statements of the theorems `decls`, with the steps of their proofs. -/
 def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : MetaM (Array Item') := do
   let mut out := #[]
@@ -104,6 +110,7 @@ def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : 
           let s ← Core.betaReduce (← zetaReduce s)
           let v ← zetaReduce v
           let sh ← forallTelescope s fun _ body => joinShape body
+          if ← assumesItsKind s sh then throwError "a step of an induction or of cases"
           return (s, v, sh, ← AU.canonKey s)
         let some (s, v, sh, key) := r | continue
         let ls := (collectLevelParams (collectLevelParams {} s) v).params.toList
@@ -113,6 +120,27 @@ def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : 
       return more
     out := out ++ more
   return out
+
+/-- Can the hypotheses of `t` not all hold? Looked at quickly. -/
+def isVacuous (t : Expr) : MetaM Bool := do
+  let f ← forallTelescope t fun xs _ => do
+    let hs ← xs.filterM fun x => do isProp (← inferType x)
+    if hs.isEmpty then return mkConst ``True
+    mkForallFVars xs (mkConst ``False)
+  if f.isConstOf ``True then return false
+  for s in ["intros; omega", "intros; simp_all; done"] do
+    if (← byTactic f s 5000).isSome then return true
+  return false
+
+/-- Does a pair differ only as `to_additive` would have it: each part and its additive form, `1` and `0`? -/
+def isAdditivePair (twins : Std.HashMap Name Name) (ps : Array Part) : Bool :=
+  let head (e : Expr) : Name :=
+    let e := e.getLambdaBody.eta
+    if e.isAppOfArity ``OfNat.ofNat 3 then (if e.appFn!.appArg! == mkRawNatLit 1 then `one else if e.appFn!.appArg! == mkRawNatLit 0 then `zero else .anonymous)
+    else e.getAppFn.constName?.getD .anonymous
+  !ps.isEmpty && ps.all fun p =>
+    let (a, b) := (head p.left, head p.right)
+    twins[a]? == some b || twins[b]? == some a || (a == `one && b == `zero) || (a == `zero && b == `one)
 
 /-- Is there a comma or a bracket in the shape: is it more than one relation between two variables? -/
 def shapeSize (s : String) : Nat := s.foldl (fun n c => if c == '•' then n + 1 else n) 0
@@ -171,19 +199,23 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         let all := cs[x]!.size + cs[y]!.size - common
         if 3 * common ≥ all then pairs := pairs.push (100 * common / max 1 all, reps[x]!, reps[y]!)
     pairs := (pairs.qsort fun a b => a.1 > b.1 || a.1 == b.1 && (a.2.1 < b.2.1 || a.2.1 == b.2.1 && a.2.2 < b.2.2)).extract 0 cfg.maxPairs
-    let mut groupOf : Std.HashMap Nat Nat := {}
-    let mut groups := 0
+    -- the lemmas that were found, each with the statements that it covers
+    let mut found : Array (Joined × List (String × Json)) := #[]
+    let mut stopped := false
     for (_, i, k) in pairs do
       if (← IO.monoMsNow) - t0 > cfg.seconds * 1000 then
-        emit (Json.mkObj [("outcome", "stopped")])
-        return
-      if let (some g, some h) := (groupOf[i]?, groupOf[k]?) then if g == h then continue
+        stopped := true
+        break
       let a := items[i]!
       let b := items[k]!
+      -- a lemma that covers both is there already
+      if found.any fun (j, _) => [a, b].all fun x => j.cases.any (·.1.name == x.fact.name) then continue
       compared := compared + 1
       let .ok al ← attemptWith 20000 (align a.type b.type) | continue
       unless al.differ.size ≤ cfg.maxDiffer && al.kept ≥ 2 && 2 * al.kept ≥ al.total do continue
-      -- the same parts with other names of variables only
+      if isAdditivePair cfg.twins al.differ then continue
+      -- a branch that cannot occur is a case of anything
+      if !a.step.isEmpty && (← isVacuous a.type) || !b.step.isEmpty && (← isVacuous b.type) then continue
       near := near + 1
       let t1 ← IO.monoMsNow
       let add (it : Item') : MetaM Unit := do
@@ -193,7 +225,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
       let shown := Json.arr (al.shown.map fun (x, y) => Json.arr #[toJson x, toJson y])
       let pairInfo : List (String × Json) := [("differ", shown), ("pair", toJson [a.fact.label, b.fact.label])]
       match ok with
-      | .error e => 
+      | .error e =>
         let more : List (String × Json) := [("outcome", "none"), ("why", toJson [["the step", e]])]
         emit (Json.mkObj (pairInfo ++ more))
       | .ok _ =>
@@ -207,21 +239,28 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         | some j =>
           let mut j := j
           if j.weak.isNone then
-            groups := groups + 1
-            groupOf := (groupOf.insert i groups).insert k groups
             -- others of the shape
             let mut tried := 0
             for c in reps do
-              if groupOf.contains c || tried ≥ 30 then continue
+              if c == i || c == k || tried ≥ 30 then continue
               let it := items[c]!
               if j.cases.any fun (f, _) => twin byName[f.name]!.decl it.decl then continue
               tried := tried + 1
               if let .ok _ ← attemptWith 200000 (add it) then
-                if let some j' ← j.extend it.fact then
-                  j := j'
-                  groupOf := groupOf.insert c groups
-          let outcome := if j.weak.isSome then "weak" else if j.way == "case" then "case" else "joined"
-          emit (Json.mkObj (pairInfo ++ (← joinJson j byName outcome) ++ [("why", whyJ), ("ms", toJson ((← IO.monoMsNow) - t1))]))
+                if let some j' ← j.extend it.fact then j := j'
+          let info : List (String × Json) := pairInfo ++ [("why", whyJ), ("ms", toJson ((← IO.monoMsNow) - t1))]
+          if j.weak.isSome then emit (Json.mkObj (info ++ (← joinJson j byName "weak")))
+          else found := found.push (j, info)
+    -- first the lemma that covers the most; one that covers nothing further is left out
+    let mut covered : Std.HashSet Name := {}
+    let ranked ← found.mapM fun (j, info) => return (← j.cost, j, info)
+    for (_, j, info) in ranked.qsort fun a b => a.2.1.cases.size > b.2.1.cases.size || a.2.1.cases.size == b.2.1.cases.size && a.1 < b.1 do
+      if j.cases.all fun (f, _) => covered.contains f.name then continue
+      covered := j.cases.foldl (fun s (f, _) => s.insert f.name) covered
+      emit (Json.mkObj (info ++ (← joinJson j byName (if j.way == "case" then "case" else "joined"))))
+    if stopped then
+      emit (Json.mkObj [("outcome", "stopped")])
+      return
     setEnv base
   emit (Json.mkObj [("outcome", "summary"), ("statements", toJson items.size), ("compared", toJson compared), ("near", toJson near),
     ("ms", toJson ((← IO.monoMsNow) - t0))])

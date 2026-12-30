@@ -66,6 +66,8 @@ structure Alignment where
   differ : Array Part
   /-- `differ`, for reading -/
   shown : Array (String × String)
+  /-- the conclusions differ in nothing: all of `differ` is in the hypotheses -/
+  sameConclusion : Bool
   /-- the common form of the conclusions keeps this many constants -/
   kept : Nat
   /-- … and this many are in the first conclusion -/
@@ -122,14 +124,18 @@ def AUState.contentCost (s : AUState) : Nat :=
 /-- Compare the statements `s` and `t`. An exception if they have no common form. -/
 def align (s t : Expr) : MetaM Alignment :=
   forallTelescope s fun xs a => forallTelescope t fun ys b => do
-    let act : AUM (Expr × Array Expr) := do
+    let act : AUM (Expr × Array Expr × Nat) := do
       let e ← au a b
       -- hypotheses that both have: each of the first with the one of the second that needs the fewest new variables
       let mut hyps := #[]
-      let mut free ← ys.filterM fun y => do isProp (← inferType y)
+      let hyp (x : Expr) : MetaM Bool := do
+        let t ← inferType x
+        return (← isProp t) && (← isClass? t).isNone
+      let inConclusion := (← get).holes.size
+      let mut free ← ys.filterM fun y => (hyp y : MetaM Bool)
       for x in xs do
+        unless ← hyp x do continue
         let tx ← inferType x
-        unless ← isProp tx do continue
         let s0 ← get
         let mut best : Option (Expr × AUState × Expr) := none
         for y in free do
@@ -148,29 +154,31 @@ def align (s t : Expr) : MetaM Alignment :=
           free := free.erase y
           hyps := hyps.push h
         | none => set { s0 with failed := (← get).failed }
-      return (e, hyps)
+      return (e, hyps, inConclusion)
     let ctx : AUContext := {
       unfoldL := fun _ => false, unfoldR := fun _ => false, descend := true, deep := true
       baseLCtx := ← getLCtx, baseInsts := ← getLocalInstances }
-    let ((e, hyps), st) ← (act.run ctx).run {}
+    let ((e, hyps, inConclusion), st) ← (act.run ctx).run {}
     let e ← instantiateMVars e
     let hyps ← hyps.mapM (instantiateMVars ·)
     let isInst (h : Hole) : MetaM Bool := return (← isClass? (← inferType h.left)).isSome || (← isClass? (← inferType h.right)).isSome
     let mut parts := #[]
     let mut differ := #[]
     let mut shown := #[]
-    for h in st.holes do
+    let mut sameConclusion := true
+    for (h, i) in st.holes.zipIdx do
       if (← isInst h) || (← isProof h.left) then continue
       let p : Part := { left := ← mkLambdaFVars xs h.left, right := ← mkLambdaFVars ys h.right, name := h.name.eraseMacroScopes }
       parts := parts.push p
       unless xs.contains h.left || ys.contains h.right do
         differ := differ.push p
+        if i < inConclusion then sameConclusion := false
         shown := shown.push (toString (← ppExpr h.left), toString (← ppExpr h.right))
     -- the common form as a closed statement; each variable comes after those that its type mentions
     let body := hyps.foldr (fun h r => mkForall `h .default h r) e
     let (form, order) ← withHoles st #[body] fun order news es => return (← mkForallFVars news es[0]!, order)
     let ce ← countConsts e
-    return { parts, differ, shown, form, kept := ce, total := ← countConsts a
+    return { parts, differ, shown, sameConclusion, form, kept := ce, total := ← countConsts a
              formLeft := ← order.mapM fun h => mkLambdaFVars xs h.left
              formRight := ← order.mapM fun h => mkLambdaFVars ys h.right }
 
@@ -503,11 +511,14 @@ structure Joined where
   shown : Array (String × String) := #[]
 deriving Inhabited
 
-/-- Fewer new hypotheses are better, then fewer new variables; a lemma that the rules do not keep comes last. -/
-def Joined.cost (j : Joined) : Nat :=
+/-- How many hypotheses a statement has. -/
+def countHyps (t : Expr) : MetaM Nat := forallTelescope t fun xs _ => return (← xs.filterM fun x => do isProp (← inferType x)).size
+
+/-- Fewer new hypotheses are better, then fewer new variables, then fewer hypotheses at all; a lemma that the rules do not keep comes last. -/
+def Joined.cost (j : Joined) : MetaM Nat := do
   let hyps := (j.result.new.filter (·.kind.isProof)).size
   let data := (j.result.new.filter fun b => !b.kind.isProof && b.kind != .inst).size
-  (if j.weak.isSome then 10000 else 0) + 100 * hyps + 10 * data + (if j.way == "call" then 1 else 0)
+  return (if j.weak.isSome then 10000 else 0) + 100 * hyps + 20 * data + 2 * (← countHyps j.result.type) + (if j.way == "call" then 1 else 0)
 
 /-- Add the common lemma and a theorem for each case to the environment. The kernel checks them. -/
 def Joined.add (j : Joined) (caseName : Nat → Name) : MetaM Unit := withOptions (Elab.async.set · false) do
@@ -528,6 +539,11 @@ def isPlainProperty (new : Array Expr) (t : Expr) : MetaM Bool := do
     some_ := true
   return some_
 
+/-- Is `t` left over from how a proof was written, and nothing that a person would assume: an equation of propositions, or an equation of two variables? -/
+def isLeftover (t : Expr) : MetaM Bool := forallTelescope t fun _ b => do
+  let some (_, x, y) := b.eq? | return false
+  return (x.isFVar && y.isFVar) || (← isProp x)
+
 /-- Why the rules for general lemmas of SPEC §9.4 do not keep a common lemma, if they do not. They speak of one original. Here each hypothesis has
 been proved for two different constants, so one that is a plain property of the new variables stays, even if it was a step of the proof. -/
 def judge (r : Result) : MetaM (Option String) := do
@@ -540,6 +556,10 @@ def judge (r : Result) : MetaM (Option String) := do
     named.anyM fun (x, b) => do
       return b.kind == .step && !(← isPlainProperty data (← inferType x))
   if bad then return some "a new hypothesis is a step of the proof"
+  let left ← forallTelescope r.type fun xs _ => xs.anyM fun x => do
+    let n ← x.fvarId!.getUserName
+    return r.new.any (fun b => b.name == n && b.kind.isProof) && (← isLeftover (← inferType x))
+  if left then return some "a new hypothesis is left over from the proof"
   if (← r.nearest) ≥ nearLimit then return some "a new hypothesis is nearly the theorem"
   return none
 
@@ -566,21 +586,30 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
   let toolsA : Tools := { lemmas := ← lemmasOf a.name, banned }
   let toolsB : Tools := { lemmas := ← lemmasOf b.name, banned }
   let mut best : Option Joined := none
+  let mut bestCost := 0
   let mut why := #[]
   let ways : Array (String × MetaM Joined) :=
     let back := al.swap
     let gen := #[("generalize the first", do finishCandidate (← viaGeneralize a.name name al) a b al toolsB),
       ("generalize the second", do finishCandidate (← viaGeneralize b.name name back) b a back toolsA)]
+    -- if only the hypotheses differ, one may just need more than the other
+    let asIs (al : Alignment) : Alignment := { al with differ := #[] }
+    let one := if al.differ.isEmpty || !al.sameConclusion then #[] else
+      #[("the first covers the second", do finishCandidate (← viaGeneralize a.name name (asIs al)) a b al toolsB),
+        ("the second covers the first", do finishCandidate (← viaGeneralize b.name name (asIs back)) b a back toolsA)]
     let more := #[("proofs", do finishCandidate (← viaProofs a.name b.name name) a b al toolsB),
       ("call", do finishCandidate (← viaCall a.name b.name name al) a b al { toolsB with lemmas := toolsA.lemmas ++ toolsB.lemmas })]
-    gen ++ more
+    one ++ gen ++ more
   for (w, act) in ways do
     -- nothing is better than a lemma without new hypotheses
     if best.any fun j => j.weak.isNone && !j.result.new.any (·.kind.isProof) then break
     match ← attemptWith heartbeats act with
     | .ok j =>
       if let some r := j.weak then why := why.push (w, s!"not kept: {r}")
-      if best.all (j.cost < ·.cost) then best := some j
+      let c ← j.cost
+      if best.isNone || c < bestCost then
+        best := some j
+        bestCost := c
     | .error e => why := why.push (w, e)
     setEnv env
   return (best, why)
