@@ -1,6 +1,7 @@
 import Paclib.Tactic.Gen.Join
 import Paclib.Tactic.Gen.Batch
 import Paclib.Tactic.Gen.Search
+import Paclib.Tactic.Review
 
 /-!
 # `paclib join`: look for lemmas that cover several statements of a library
@@ -14,7 +15,7 @@ For each near-miss, `joinFacts` looks for a common lemma, and other statements o
 
 * `joined`: the kernel accepts the common lemma and each statement as a case of it, and the rules of SPEC §9.4 keep it;
 * `case`: one of the two statements is a case of the other as it stands, so no new lemma is needed;
-* `shallow`: there is one, but its proof is one call of a lemma that exists, so it would add nothing;
+* `shallow`: there is one, but one call proves it (`call`: a tactic, or a lemma that exists), so it would add nothing;
 * `weak`: the kernel accepts it, but a rule of SPEC §9.4 does not keep it;
 * `none`: no common lemma was found, with the reason for each way that was tried.
 -/
@@ -85,6 +86,8 @@ def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : 
   for (n, m) in decls do
     let some ci := env.find? n | continue
     let some v := ci.value? (allowOpaque := true) | continue
+    -- an unfinished proof proves anything, and a deprecated theorem is on its way out
+    if v.getUsedConstants.contains ``sorryAx || Linter.isDeprecated env n then continue
     let r ← bounded 100000 do
       let s ← forallTelescope ci.type fun xs body => do return (← AU.canonical xs body).2.2.2
       let sh ← forallTelescope ci.type fun _ body => joinShape body
@@ -164,6 +167,31 @@ def joinJson (j : Joined) (items : Std.HashMap Name Item') (outcome : String) : 
       let it := items[f.name]!
       return Json.mkObj [("label", toJson f.label), ("module", toJson (toString it.module)), ("statement", toJson (toString (← ppExpr it.type)))]))]
 
+/-- One call that proves the statement of `r`, if there is one: a tactic without lemmas, or one theorem of the environment (the exact? rule of
+SPEC §9.1). `own` are the statements that `r` is to cover. -/
+def oneCall (r : Result) (own : Array Name) : MetaM (Option String) := do
+  let .thmDecl v ← r.decl | return none
+  for s in ["intros; simp", "intros; omega", "intros; grind"] do
+    if let some p ← withLCtx {} {} (byTactic v.type s 20000) then
+      unless p.getUsedConstants.any own.contains do return some s
+  match ← Review.search (fun c => !own.contains c && !(`Paclib.Join).isPrefixOf c) (fun _ => false) (.thmInfo v) 150000 with
+  | .proved _ n => return some s!"exact {n}"
+  | _ => return none
+
+/-- The declarations among `decls` that the proof of `n` rests on. -/
+partial def restsOn (env : Environment) (decls : Std.HashSet Name) (n : Name) : Std.HashSet Name := Id.run do
+  let mut seen : Std.HashSet Name := {}
+  let mut todo := #[n]
+  while h : todo.size > 0 do
+    let m := todo[todo.size - 1]
+    todo := todo.pop
+    let some v := (env.find? m).bind (·.value? (allowOpaque := true)) | continue
+    for c in v.getUsedConstants do
+      if (decls.contains c || c.isInternal) && !seen.contains c then
+        seen := seen.insert c
+        todo := todo.push c
+  return seen
+
 /-- Is this error the kernel's? -/
 def fromKernel (e : String) : Bool := e.startsWith "(kernel)"
 
@@ -180,6 +208,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
   let mut near := 0
   let mut rejected := 0
   let base ← getEnv
+  let decls : Std.HashSet Name := items.foldl (·.insert ·.decl) {}
   -- the buckets in a fixed order
   for ((_, ids), at_) in (buckets.toArray.qsort fun a b => a.1 < b.1).zipIdx do
     unless at_ % cfg.shard.2 == cfg.shard.1 do continue
@@ -237,6 +266,12 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         let (best, why) ← joinFacts a.fact b.fact al `Paclib.Join.common cfg.heartbeats
         rejected := rejected + (why.filter fun (_, e) => fromKernel e).size
         let whyJ := toJson (why.map fun (w, e) => [w, (e.take 600).toString])
+        -- a statement that the lemma in question rests on is no case of it
+        let source? := best.bind fun j => if j.way == "case" then byName[j.result.source]? else none
+        let below := (source?.map fun it => restsOn base decls it.decl).getD {}
+        let circular (it : Item') : Bool := source?.any fun s => s.fact.name != it.fact.name && (below.contains it.decl || s.decl == it.decl && s.step.isEmpty)
+        let (best, why) := if best.isSome && [a, b].any circular then (none, why.push ("the one covers the other", "its proof rests on it")) else (best, why)
+        let whyJ := toJson (why.map fun (w, e) => [w, (e.take 600).toString])
         match best with
         | none =>
           let sts : List (String × Json) := [("statements", toJson [toString (← ppExpr a.type), toString (← ppExpr b.type)]), ("outcome", "none"), ("why", whyJ),
@@ -250,6 +285,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
             for c in reps do
               if c == i || c == k || tried ≥ 30 then continue
               let it := items[c]!
+              if circular it then continue
               if j.cases.any fun (f, _) => twin byName[f.name]!.decl it.decl then continue
               tried := tried + 1
               if let .ok _ ← attemptWith 200000 (add it) then
@@ -259,11 +295,15 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
           let info : List (String × Json) := pairInfo ++ [("why", whyJ), ("ms", toJson ((← IO.monoMsNow) - t1))]
           -- a step that is one call of a lemma needs no lemma of its own
           let shallow ← if j.way != "case" then isShallow j.result.value else
-            match items.find? (·.fact.name == j.result.source) with
+            match source? with
             | some it => pure !it.step.isEmpty <&&> isShallow it.value
             | none => pure false
+          let mut call : Option String := if shallow then some "one lemma" else none
+          if call.isNone && j.weak.isNone && !source?.any (·.step.isEmpty) then
+            call ← oneCall j.result (j.cases.map (·.1.name))
+          let info := info ++ [("call", toJson (call.getD ""))]
           if j.weak.isSome then emit (Json.mkObj (info ++ (← joinJson j byName "weak")))
-          else found := found.push (j, shallow, info)
+          else found := found.push (j, call.isSome, info)
     -- first the lemma that covers the most; one that covers nothing further is left out
     let mut covered : Std.HashSet Name := {}
     let ranked ← found.mapM fun (j, shallow, info) => return (← j.cost, j, shallow, info)

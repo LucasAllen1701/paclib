@@ -4,7 +4,67 @@
 operation, a relation, a numeral or a type were only listed, as [near-misses](antiunifier-near-misses.md). `paclib join` looks for one lemma that
 covers such a group.
 
-## 3. The bar
+## 1. Using it
+
+```lean
+import Paclib.Tactic.Gen
+
+theorem mul_two_nonneg (n : ℕ) : 0 ≤ (n : ℤ) * 2 := by positivity
+theorem mul_three_nonneg (n : ℕ) : 0 ≤ (n : ℤ) * 3 := by positivity
+
+generalize_decl mul_pos_nonneg := mul_two_nonneg, mul_three_nonneg
+-- (n2 : ℤ) (h : 0 < n2) (n : ℕ) : 0 ≤ ↑n * n2
+```
+
+`#generalize a, b` shows the lemma, and `generalize_decl name := a, b, …` adds it. If one of the theorems covers the others already, the command says
+so. More examples, which CI runs, are in `scripts/gen/JoinExamples.lean`.
+
+On whole files, `paclib join` compares all theorems and all steps of their proofs:
+
+```
+lake build paclib
+python3 scripts/gen/join.py OUT Mathlib.Topology.Order.Basic …       # built modules, or files of the corpora
+```
+
+It writes one JSON line for each near-miss that it looked at, with the outcome:
+
+| Outcome | What it means |
+|---|---|
+| `joined` | There is a lemma that covers the statements, and the rules keep it |
+| `case` | One of the statements covers the other as it stands, so no new lemma is needed |
+| `shallow` | There is a common lemma, but its proof is one call of a lemma that exists |
+| `weak` | There is one, but a rule of SPEC §9.4 does not keep it, usually because it assumes what it says |
+| `none` | None was found, with the reason for each way that was tried |
+
+The tool only reports. Nothing is written into a file.
+
+## 2. How it works
+
+**Which statements are compared.** Those whose conclusions have the same shape, whatever the constants in them are. Two are a near-miss if they
+differ in at most two parts and at least half of the constants stay. Left out are pairs that `to_additive` could make from each other, branches of a
+distinction of cases that cannot occur, and steps that assume a statement of their own shape, such as the step of an induction.
+
+**Where the common lemma comes from.** That a general statement is true in two cases does not make it true, so the lemma has to come with a proof.
+The tool tries these ways and takes the lemma with the fewest new hypotheses:
+
+1. If only the hypotheses differ: does one statement cover the other as it is?
+2. Take the proof of the first and turn the parts that differ into variables, with what the proof uses about them as hypotheses. This is the
+   [generalizer](generalize.md).
+3. The same with the proof of the second.
+4. Compare the two proofs step by step. Where they use different lemmas, the common lemma gets a hypothesis.
+5. State what the statements have in common, and try to prove it with one call of a tactic.
+
+**Both statements have to come back.** Each hypothesis of the common lemma is proved for the parts of the other statement: by its own hypotheses,
+by the lemmas that its proof uses, by the lemma with the corresponding name (`Set.mem_Ioo` for `Set.mem_Icc`), or by one call of a tactic. Lean's
+kernel checks the common lemma and both statements as cases of it. Then the other statements of the same shape are tried, so that a family gets one
+lemma and not one for each pair.
+
+**The rules.** Those of SPEC §9.4 for general lemmas: no hypothesis may be a step of the proof or nearly the theorem. They were written for one
+original. Here each hypothesis has been proved for two different constants, so we let one that is a step of the proof stay if it is a short fact about
+the new variables only, such as `0 < n` or `∀ i k, layer (beam i k) = i`. This reading is ours. If it should be stricter, it is one condition in `judge`
+(`Paclib/Tactic/Gen/Join.lean`).
+
+## 3. The first bar
 
 Written on 2026-12-30, before the tool ran on any of the files below. It was developed on paclib, on six files of Mathlib and on files of the C1
 sample (`scripts/c1/files.txt`).
@@ -35,3 +95,48 @@ One run, with the settings that `scripts/gen/join.py` has, and 90 seconds of joi
 * A gold merge is *found* if a lemma that the tool keeps (`joined` or `case`) covers steps or theorems of at least two of its places and says what
   the gold lemma says, or more.
 * Claude marks them, and the marks are published with the statements. A mark that could go either way counts as a failure.
+
+## 4. The first result: FAIL
+
+The version of commit fdb3b6c, run on 2026-12-30. It compared 2,726 pairs, of which 1,030 are near-misses.
+
+| | Measure | Bar | Result |
+|---|---|---|---|
+| 1 | Rejected by the kernel | at most 1% | 1 of about 1,950: pass |
+| 2 | General lemmas kept | 20, from 10 files | 78, from 21 files: pass |
+| 3 | Worth stating, of 30 | 15 | **3: fail** |
+| 4 | Useful cases, of 20 | 15 | 15: pass |
+| 5 | Gold merges found | 5 of 23 | **0: fail** |
+
+The 30 lemmas with their marks are in [join-marks-1.md](join-marks-1.md). What went wrong:
+
+* **8 of the 30 come from theorems without a proof.** Some files are a textbook with exercises, where the proof is `sorry`. Anything follows from
+  that, so the tool "generalized" `A ∩ B = B ∩ A` to any relation. We should have seen this before the run.
+* **Most of the others are trivial steps.** In H-form a proof has many small steps, and two of them that differ in a constant often need no more
+  than one call of a lemma of Mathlib.
+* **The gold merges are mostly not of this kind.** 14 of the 23 state a piece that the proofs share, which is not itself a step of both. The tool
+  only compares statements that are there. In others the statements differ inside a hypothesis or a proof, and it does not find the way back
+  to both. Two come near: `chainLeft … ≠ 0` and "a point on the line is collinear with it" are found in a more special form.
+
+What changed after it:
+
+* Theorems whose proof uses `sorry`, and deprecated ones, are left out.
+* A lemma is `shallow` if one call proves it: `simp`, `omega` or `grind` without lemmas, or one lemma that exists, by the exact? rule of SPEC §9.1.
+* A new hypothesis may not say what a new variable is (`c = x`), or be much longer than the theorem. A lemma may not have a variable twice that
+  the statements have once.
+* A statement that the proof of the other one rests on is no longer a case of it.
+
+## 5. The second bar
+
+Written on 2026-12-30, before the second version ran on any of these files. The files of the first run count as read, so there are new ones:
+40 more modules of Mathlib (`join_sample.py files 2`), and 40 files from Mathlib's Archive and Counterexamples and from compfiles that no experiment of
+paclib has used (`join_sample.py outside`), as they are, not in H-form. One run, 90 seconds of joining for each file.
+
+| | Measure | Bar |
+|---|---|---|
+| 1 | Rejected by the kernel | at most 1% |
+| 2 | General lemmas kept | at least 15, from at least 10 files |
+| 3 | Worth stating, of 30 at random, or of all if there are fewer | at least half |
+| 4 | Useful cases, of 20 at random | at least 15 |
+
+They are read as in §3. Finding the gold merges is not part of it: the first run showed that most of them are another problem.

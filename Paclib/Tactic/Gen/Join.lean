@@ -205,7 +205,8 @@ def byTactic (t : Expr) (s : String) (heartbeats : Nat := 20000) : MetaM (Option
   let .ok stx := Parser.runParserCategory (← getEnv) `tactic s!"({s})" | return none
   let env ← getEnv
   let msgs ← Core.getMessageLog
-  let r ← attemptWith heartbeats do
+  -- without information for an editor: linters read it and would speak about the call
+  let r ← attemptWith heartbeats <| Elab.withEnableInfoTree false do
     let mv ← mkFreshExprSyntheticOpaqueMVar t
     let gs ← (Term.withoutErrToSorry do Tactic.run mv.mvarId! (Tactic.evalTactic stx)).run'
     let e ← instantiateMVars mv
@@ -213,7 +214,6 @@ def byTactic (t : Expr) (s : String) (heartbeats : Nat := 20000) : MetaM (Option
     if !gs.isEmpty || e.hasSyntheticSorry || e.hasSorry || e.hasExprMVar then throwError "not proved"
     return e
   setEnv env
-  -- what a linter says about the call is of no use to anyone
   Core.setMessageLog msgs
   return r.toOption
 
@@ -237,7 +237,8 @@ def twinNames (env : Environment) (n : Name) (swaps : Array (Name × Name)) : Ar
         if m != n && env.contains m && !out.contains m then out := out.push m
   return out
 
-/-- Close `g` with the constant `c`: applied as it is, or turned around. What it needs has to be a hypothesis. -/
+/-- Close `g` with the constant `c`: applied as it is, or turned around. What it needs has to be a hypothesis, or true by
+`simp`. -/
 def closeWith (g : MVarId) (c : Name) : MetaM Bool := do
   let s ← saveState
   let (_, g) ← g.intros
@@ -255,7 +256,12 @@ def closeWith (g : MVarId) (c : Name) : MetaM Bool := do
           unless ← h.isAssigned do
             h.withContext do
               if (← isClass? (← h.getType)).isSome then h.assign (← synthInstance (← h.getType))
-              else unless ← h.assumptionCore do throwError "open"
+              else unless ← h.assumptionCore do
+                -- a side condition without unknowns, such as `1 ≠ 0`
+                let t ← instantiateMVars (← h.getType)
+                if t.hasExprMVar || !(← isProp t) then throwError "open"
+                let some p ← byTactic t "first | trivial | simp; done" 300 | throwError "open"
+                h.assign p
         return true
       catch ex =>
         s.restore
@@ -548,10 +554,37 @@ def isPlainProperty (new : Array Expr) (t : Expr) : MetaM Bool := do
     some_ := true
   return some_
 
+/-- Does the hypothesis `t` say what one of the new variables `new` is, as `c = x` does? Then putting it in gives the original back. -/
+def isDefining (new : Array Expr) (t : Expr) : MetaM Bool := forallTelescope t fun _ b => do
+  let some (_, x, y) := b.eq? | return false
+  let is (x y : Expr) : Bool :=
+    let f := x.getAppFn
+    new.contains f && x.getAppArgs.all (·.isFVar) && !y.containsFVar f.fvarId!
+  return is x y || is y x
+
 /-- Is `t` left over from how a proof was written, and nothing that a person would assume: an equation of propositions, or an equation of two variables? -/
 def isLeftover (t : Expr) : MetaM Bool := forallTelescope t fun _ b => do
   let some (_, x, y) := b.eq? | return false
   return (x.isFVar && y.isFVar) || (← isProp x)
+
+/-- Does the common lemma say more than once what each statement says once: has it more variables than the longer of the two statements, beyond one for
+each part that differs? That happens when the two proofs use one variable in two ways. -/
+def hasDoubles (r : Result) (types : Array Expr) (parts : Nat) : MetaM Bool := do
+  let count (t : Expr) : MetaM Nat := forallTelescope t fun xs _ => return (← xs.filterM fun x => do
+    let d ← inferType x
+    return !d.isSort && !(← isProp d) && (← isClass? d).isNone).size
+  let most ← types.foldlM (fun n t => return max n (← count t)) 0
+  return (← count r.type) > most + parts
+
+/-- Is a new hypothesis much longer than what the lemma says? Lengths as printed, since that is what a person reads. -/
+def hasLongHyp (r : Result) : MetaM Bool := forallTelescope r.type fun xs b => do
+  let len (e : Expr) : MetaM Nat := return (toString (← ppExpr e)).length
+  let b ← len b
+  xs.anyM fun x => do
+    let n ← x.fvarId!.getUserName
+    unless r.new.any fun h => h.name == n && h.kind.isProof do return false
+    let l ← len (← inferType x)
+    return l > 180 && l > 3 * b
 
 /-- Why the rules for general lemmas of SPEC §9.4 do not keep a common lemma, if they do not. They speak of one original. Here each hypothesis has
 been proved for two different constants, so one that is a plain property of the new variables stays, even if it was a step of the proof. -/
@@ -569,14 +602,25 @@ def judge (r : Result) : MetaM (Option String) := do
     let n ← x.fvarId!.getUserName
     return r.new.any (fun b => b.name == n && b.kind.isProof) && (← isLeftover (← inferType x))
   if left then return some "a new hypothesis is left over from the proof"
+  let defining ← forallTelescope r.type fun xs _ => do
+    let named (p : Kind → Bool) : MetaM (Array Expr) := xs.filterM fun x => do
+      let n ← x.fvarId!.getUserName
+      return r.new.any fun b => b.name == n && p b.kind
+    let data ← named fun k => !k.isProof && k != .inst
+    (← named (·.isProof)).anyM fun h => do isDefining data (← inferType h)
+  if defining then return some "a new hypothesis says what a new variable is"
   if (← r.nearest) ≥ nearLimit then return some "a new hypothesis is nearly the theorem"
+  if ← hasLongHyp r then return some "a new hypothesis is much longer than the theorem"
   return none
 
-/-- Is the proof one call of a lemma, applied to variables and hypotheses only? Then the lemma says nothing that this one does not say. -/
+/-- Is the proof one call of a lemma, applied to variables and hypotheses only, or does it use one lemma at most? Then the lemma says nothing that
+this one does not say. -/
 def isShallow (value : Expr) : MetaM Bool := lambdaTelescope value fun xs b => do
+  let env ← getEnv
+  let used := (AU.lemmasDeep env value).filter fun c => !AU.plumbingLemma c && !AU.internalLemma c && !(`Paclib.Join).isPrefixOf c
+  if used.size ≤ 1 then return true
   let b := b.consumeMData.headBeta
   let .const n _ := b.getAppFn | return false
-  let env ← getEnv
   unless (env.find? n).any (·.isTheorem) && !isPlumbing n && !isAuxTheorem env n do return false
   for a in b.getAppArgs do
     if ← isProof a then
@@ -591,7 +635,13 @@ def finishCandidate (c : Candidate) (a b : Fact) (al : Alignment) (tools : Tools
     withOptions (Elab.async.set · false) do addDecl (← c.result.decl)
     let own ← cover { c with other := c.args.map fun e => if e.isConstOf `_hyp then none else some e } a.name #[] tools
     let theirs ← cover c b.name al.parts tools
-    let j : Joined := { way := c.way, result := c.result, cases := #[(a, own), (b, theirs)], weak := ← judge c.result, shown := al.shown }
+    let weak ← match ← judge c.result with
+      | some w => pure (some w)
+      | none =>
+        if ← hasDoubles c.result #[(← getConstInfo a.name).type, (← getConstInfo b.name).type] al.differ.size then
+          pure (some "it has a variable twice that the statements have once")
+        else pure none
+    let j : Joined := { way := c.way, result := c.result, cases := #[(a, own), (b, theirs)], weak, shown := al.shown }
     setEnv env
     j.add fun i => c.result.name ++ Name.mkSimple s!"case_{i}"
     return j
