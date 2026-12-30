@@ -90,6 +90,9 @@ where
     | .app f a => .app (go f) (go a)
     | .mdata _ b => go b
     | .proj s i b => .proj s i (go b)
+    -- Lean sorts `max u v` by the names, so it is sorted again with the new ones
+    | .sort u => .sort u.normalize
+    | .const n us => .const n (us.map Level.normalize)
     | e => e
 
 /-- A key for a closed statement, the same in every process for statements that are the same up
