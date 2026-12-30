@@ -89,7 +89,7 @@ This is the number to bring down: new lemmas for which the first suggestion that
 | CFSG, first batch | 52 | 31 | 60% | 2026-12-29; the first batch that this version had not seen |
 | gln, first batch | 39 | 27 | 69% | 2026-12-29 |
 
-Small batches are left out: 13 of 24 in #61, 3 of 3 in #63, 7 of 9 in #68. So is #53, with 75, whose report does not say how many lemmas were new.
+Small batches are left out: 13 of 24 in #61, 3 of 3 in #63, 7 of 9 in #68, 6 of 8 in the third run of the existing tools. So is #53, with 75, whose report does not say how many lemmas were new.
 The share also depends on the mathematics: long statements with `∃` are harder than equations.
 
 So the CFSG batch does not show the gain that the comparison below measured for the lemmas of #67. The reasons for its 31 names:

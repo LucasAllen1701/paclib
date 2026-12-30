@@ -153,11 +153,11 @@ Take <i>t</i>. Since <i>t</i> ⊆ <i>s</i> and <i>x</i> and max<sub><i>i</i> ∈
 
 | | |
 |---|---|
-| Definitions and results with a statement in English | 1,249 of 1,249 |
-| Theorems with a proof in English | 1,210 of 1,210 |
+| Definitions and results with a statement in English | 1,291 of 1,291 |
+| Theorems with a proof in English | 1,249 of 1,249 |
 | Calculations with the relations below each other | 24 |
-| Definitions with a phrase | about 1,425, most of them from Mathlib |
-| Definitions that come up in paclib and have no phrase | 63 |
+| Definitions with a phrase | about 1,470, most of them from Mathlib |
+| Definitions that come up in paclib and have no phrase | 65 |
 | Places in proofs that stay in Lean | 2 (`choose!` and `by_cases!`) |
 
 That the tool wrote something does not mean that it reads well. Claude read about 60 proofs next to their Lean for this version and corrected what was wrong. Nobody has

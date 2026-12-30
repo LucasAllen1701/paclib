@@ -2,8 +2,9 @@
 Copyright (c) 2026 paclib contributors. Released under Apache 2.0 license.
 
 The statements are those of lemmas that paclib adapted from https://github.com/TauCetiProject/TauCeti (v4.36.0, commit d91980b),
-https://github.com/lsernau/abc-lean (commit 6b1a33c), https://github.com/anthropics/formal-math (commit 6bb031d) and
-https://github.com/openai/math (commit 25d68c0), all Apache 2.0, and https://github.com/anthropics/crypto-notes (commit a9d52cd), MIT or CC0.
+https://github.com/lsernau/abc-lean (commit 6b1a33c), https://github.com/anthropics/formal-math (commit 6bb031d),
+https://github.com/openai/math (commit 25d68c0) and https://github.com/constantterm/gln (commit 9924a35), all Apache 2.0, and
+https://github.com/anthropics/crypto-notes (commit a9d52cd), MIT or CC0.
 -/
 import Mathlib
 import Paclib.Algebra.BigOperators.Finsupp.Basic
@@ -11,6 +12,7 @@ import Paclib.Analysis.Convex.Function
 import Paclib.Data.Fintype.Card
 import Paclib.GroupTheory.ClassEquation
 import Paclib.GroupTheory.GroupAction.Primitive
+import Paclib.GroupTheory.GroupExtension.Basic
 import Paclib.GroupTheory.IsSubnormal
 import Paclib.GroupTheory.Nilpotent
 import Paclib.GroupTheory.Sylow
@@ -197,5 +199,64 @@ example {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] {f : ι → M} {a 
 example {α : Type*} [MeasurableSpace α] {μ : MeasureTheory.Measure α} {f g : α → ℝ} (h : ∀ a, f a = g a) :
     ∫ a, f a ∂μ = ∫ a, g a ∂μ :=
   congrArg _ (funext h)
+
+/-! ## The third run: a short exact sequence is one argument, `GroupExtension`, and no longer six hypotheses -/
+
+section
+variable {L L' M M' N N' : Type*} [CommGroup L] [CommGroup L'] [CommGroup M] [CommGroup M'] [Group N] [Group N']
+  {a : L →* L'} {a' : L' →* L} {b : M →* M'} {b' : M' →* M} {c : N →* N'} {c' : N' →* N}
+  {f : L →* M} {f' : L' →* M'} {g : M →* N} {g' : M' →* N'}
+
+/-- `MonoidHom.relIndex_range_ker_mul_of_exact`, now `GroupExtension.relIndex_range_ker_mul` -/
+example (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g) (hg' : Function.Surjective g')
+    (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f')
+    (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (h : b'.range ≤ b.ker) (h' : b.range ≤ b'.ker) :
+    b'.range.relIndex b.ker * (a.range.relIndex a'.ker * c.range.relIndex c'.ker) =
+      b.range.relIndex b'.ker * (a'.range.relIndex a.ker * c'.range.relIndex c.ker) :=
+  GroupExtension.relIndex_range_ker_mul ⟨f, g, hf, hfg, hg⟩ ⟨f', g', hf', hfg', hg'⟩ hab hab' hbc hbc' h h'
+
+/-- `MonoidHom.relIndex_range_ker_dvd_mul_left`, now `GroupExtension.relIndex_range_ker_dvd_mul_left` -/
+example (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g) (hg' : Function.Surjective g')
+    (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f')
+    (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (h : b'.range ≤ b.ker) (h' : b.range ≤ b'.ker) :
+    c'.range.relIndex c.ker ∣ b'.range.relIndex b.ker * a.range.relIndex a'.ker :=
+  GroupExtension.relIndex_range_ker_dvd_mul_left ⟨f, g, hf, hfg, hg⟩ ⟨f', g', hf', hfg', hg'⟩ hab hab' hbc hbc' h h'
+
+/-- `MonoidHom.relIndex_range_ker_dvd_mul_right`, now `GroupExtension.relIndex_range_ker_dvd_mul_right` -/
+example (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g) (hg' : Function.Surjective g')
+    (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f')
+    (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (h : b'.range ≤ b.ker) (h' : b.range ≤ b'.ker) :
+    a'.range.relIndex a.ker ∣ b'.range.relIndex b.ker * c.range.relIndex c'.ker :=
+  GroupExtension.relIndex_range_ker_dvd_mul_right ⟨f, g, hf, hfg, hg⟩ ⟨f', g', hf', hfg', hg'⟩ hab hab' hbc hbc' h h'
+
+/-- `MonoidHom.relIndex_range_ker_mul_of_finite_left`, now `GroupExtension.relIndex_range_ker_mul_of_finite_left` -/
+example [Finite L] (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g)
+    (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f)
+    (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (ha : a'.range ≤ a.ker)
+    (ha' : a.range ≤ a'.ker) (hb : b'.range ≤ b.ker) (hb' : b.range ≤ b'.ker) :
+    b'.range.relIndex b.ker * c.range.relIndex c'.ker * Nat.card L' =
+      b.range.relIndex b'.ker * c'.range.relIndex c.ker * Nat.card L :=
+  GroupExtension.relIndex_range_ker_mul_of_finite_left ⟨f, g, hf, hfg, hg⟩ ⟨f', g', hf', hfg', hg'⟩ hab hab' hbc hbc' ha ha' hb hb'
+
+/-- `MonoidHom.relIndex_range_ker_mul_of_finite_right`, now `GroupExtension.relIndex_range_ker_mul_of_finite_right` -/
+example [Finite N] (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g)
+    (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f)
+    (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (hb : b'.range ≤ b.ker)
+    (hb' : b.range ≤ b'.ker) (hc : c'.range ≤ c.ker) (hc' : c.range ≤ c'.ker) :
+    b'.range.relIndex b.ker * a.range.relIndex a'.ker * Nat.card N' =
+      b.range.relIndex b'.ker * a'.range.relIndex a.ker * Nat.card N :=
+  GroupExtension.relIndex_range_ker_mul_of_finite_right ⟨f, g, hf, hfg, hg⟩ ⟨f', g', hf', hfg', hg'⟩ hab hab' hbc hbc' hb hb' hc hc'
+
+/-- `Subgroup.relIndex_range_sup_comap`, now `Subgroup.relIndex_sup_comap` for any subgroup of the kernel -/
+example {K : Subgroup M} {K' : Subgroup M'} (h : b'.range ≤ b.ker) (hd : K.map b ≤ K') :
+    (b'.range ⊔ K).relIndex (K'.comap b) = (b'.range ⊔ K ⊓ b.ker).relIndex b.ker * (K.map b).relIndex (b.range ⊓ K') := by
+  rw [Subgroup.relIndex_sup_comap h hd, ← sup_inf_assoc_of_le K h, _root_.Subgroup.inf_relIndex_right]
+
+/-- `Subgroup.relIndex_map_inf_ker`, now `Subgroup.relIndex_inf_eq_relIndex_inf_mul` for any three subgroups -/
+example {M M' : Type*} [Group M] [Group M'] {d : M →* M'} {e : M' →* M} {K : Subgroup M} {K' : Subgroup M'} (h : e.range ≤ d.ker) :
+    (K'.map e).relIndex (K ⊓ d.ker) = (K'.map e).relIndex (e.range ⊓ K) * e.range.relIndex (K ⊓ d.ker) :=
+  Subgroup.relIndex_inf_eq_relIndex_inf_mul (_root_.Subgroup.map_le_range _ _) h
+
+end
 
 end Paclib

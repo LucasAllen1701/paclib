@@ -18,20 +18,22 @@ python3 scripts/graph/run.py --english /tmp/english.jsonl --out /tmp/paclib-grap
 
 The page is one file that opens in any browser. The graph is not in the repository, because every pull request with mathematics changes it.
 
-## 1. What it shows (2026-12-29)
+## 1. What it shows (2026-12-30)
 
 | Layer | Definitions and results | For example |
 |---|---|---|
-| 6 | 4 | `RingSystem.chain_injective` |
-| 5 | 6 | `RingSystem.chain_induction`, `Matrix.le_rank_iff_exists_submatrix_det_ne_zero` |
-| 4 | 9 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `Subgroup.isSubnormal_iSup` |
-| 3 | 31 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
-| 2 | 79 | `Relation.Square.reflTransGen_right` |
-| 1 | 242 | `Relation.Square.reflTransGen_left` |
-| 0 | 878 | `RingSystem`, `Relation.Square` |
+| 8 | 1 | `MonoidHom.relIndex_range_ker_mul_relIndex_range` |
+| 7 | 1 | `MonoidHom.relIndex_range_ker_mul_of_finite_ker` |
+| 6 | 6 | `RingSystem.chain_injective`, `GroupExtension.relIndex_range_ker_mul_of_finite_left` |
+| 5 | 7 | `RingSystem.chain_induction`, `GroupExtension.relIndex_range_ker_mul` |
+| 4 | 12 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `Subgroup.isSubnormal_iSup` |
+| 3 | 36 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
+| 2 | 81 | `Relation.Square.reflTransGen_right` |
+| 1 | 250 | `Relation.Square.reflTransGen_left` |
+| 0 | 897 | `RingSystem`, `Relation.Square` |
 
-There are 1,249 definitions and results, with 536 links. **686 of them (55%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
-them yet. The day before it was 673 of 1,128 (60%). The other 563 are in 152 separate parts, and 95 of those parts are pairs. So paclib is not yet the web that
+There are 1,291 definitions and results, with 580 links. **693 of them (54%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
+them yet. On 2026-12-28 it was 673 of 1,128 (60%). The other 598 are in 156 separate parts, and 98 of those parts are pairs. So paclib is not yet the web that
 SPEC §2 has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
 
 `RingSystem` is used most, by 24 others, then `IsDerivation` (20), `Relation.Square` (13) and `AdaptedIntegrable` (12). All four are general definitions.

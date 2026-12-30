@@ -70,10 +70,10 @@ theorem IntermediateField.map_mem_of_adjoin_eq_top {k K : Type*} [Field k] [Fiel
     (top.ge mem_top)
 
 open _root_.IntermediateField _root_.Set in
-/-- Two homomorphisms of fields over `k` that agree on generators of `K = k(s)` are equal.
+/-- Let `K = k(s)`. Two `k`-algebra homomorphisms from `K` that agree on `s` are equal.
 (abc-lean: `IntermediateField.algHom_ext_of_adjoin_eq_top`) -/
 theorem IntermediateField.algHom_ext_of_adjoin_eq_top {k K : Type*} [Field k] [Field K]
-    [Algebra k K] {L : Type*} [Ring L] [Algebra k L] {s : Set K} (top : adjoin k s = ⊤)
+    [Algebra k K] {L : Type*} [Semiring L] [Algebra k L] {s : Set K} (top : adjoin k s = ⊤)
     {f g : K →ₐ[k] L} (agree : ∀ a ∈ s, f a = g a) :
     f = g :=
   AlgHom.ext <| map_mem_of_adjoin_eq_top top (.id K) (S := f.toRingHom.eqLocusField g) (by simp)

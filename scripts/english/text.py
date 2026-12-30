@@ -2,7 +2,7 @@
 import html, re
 
 # words in formulas that are not the names of variables
-UPRIGHT = set("""mod min max gcd lcm log exp sin cos cot sup inf det tr rank adj diag sign dist deg none true false not and or xor if then else such that is the of
+UPRIGHT = set("""mod min max gcd lcm log exp sin cos cot sup inf det tr rank ker im adj diag sign dist deg none true false not and or xor if then else such that is the of
 Re Im Spec inl inr""".split())
 
 

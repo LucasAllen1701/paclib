@@ -79,6 +79,9 @@ The only bundle of three is a prime `p` with two numbers below it (3 theorems, i
 `p ∣ n` with `n ≠ 0` (4). This is no surprise: paclib's lemmas come from many places and were chosen to have few hypotheses.
 The run on the larger library of 2026-12-29 is in [existing-tools.md](existing-tools.md). It found no structure either, and `#family` led to two lemmas.
 
+On 2026-12-30, with the lemmas on Herbrand quotients, the first large bundle came up: two short exact sequences of groups with homomorphisms between them in both directions, twelve hypotheses in five theorems. Mathlib has a structure for
+one short exact sequence, `GroupExtension`, and the theorems use it now ([existing-tools.md](existing-tools.md) §8).
+
 ### Mathlib, two hypotheses
 
 | | Theorems | Files | Steps | Variables and hypotheses | Has a name |

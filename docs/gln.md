@@ -2,13 +2,13 @@
 
 Row 15 of [corpora.md](corpora.md) §1 is the folder `ForMathlib` of [constantterm/gln](https://github.com/constantterm/gln), commit `9924a35`.
 This page says what paclib took from it, how it was chosen, and what is left. There is one small batch so far, of 2026-12-30: indices of subgroups,
-finitely generated groups and Herbrand quotients. No definition was taken.
+finitely generated groups and Herbrand quotients. No definition was taken from gln.
 
 | | First batch |
 |---|---|
 | Lemmas adapted from gln | 28 |
-| Helper lemmas of paclib's own | 10, and the additive form of one of them |
-| **In paclib** | **39**, in 7 files, 3 of them new |
+| Helper lemmas of paclib's own | 11, and the additive form of one of them |
+| **In paclib** | **40**, in 8 files, 4 of them new |
 
 ## 1. How far to trust it
 
@@ -36,10 +36,13 @@ there is no `NOTICE` file. The comparison does not show which of the two had a l
 The lemmas come from six files of `ForMathlib/GroupTheory`: `RelIndex`, `PowerIndex`, `CharacterExtension`, and `Basic`, `Lattice` and `Permutation` of `HerbrandQuotient`. They
 are general, need no definition, and most of them lead to one theorem.
 
-**The main result** is that the Herbrand quotient is multiplicative in short exact sequences (`MonoidHom.relIndex_range_ker_mul_of_exact`). Two homomorphisms `d : M →* M'`
+**The main result** is that the Herbrand quotient is multiplicative in short exact sequences (`GroupExtension.relIndex_range_ker_mul`). Two homomorphisms `d : M →* M'`
 and `e : M' →* M` with `d ∘ e = 1` and `e ∘ d = 1` have two homology groups, `ker d / range e` and `ker e / range d`, and the Herbrand quotient is the quotient of their orders. Class
 field theory uses it for the action of a cyclic group. Mathlib 4.36.0 does not have it. paclib states it as an equation between products of indices, so it needs no definition and no condition that the
 orders are finite.
+
+The two sequences are Mathlib's structure `GroupExtension`. At first the theorem had their six properties as hypotheses, and so had four others, which makes ten to twelve hypotheses for each. The bundle search
+found this in the third run of the tools ([existing-tools.md](existing-tools.md) §8), and since then each sequence is one argument.
 
 Other results are that finite groups have Herbrand quotient 1, that a homomorphism with a finite kernel and a range of finite index does not change it, that a group with
 a finitely generated subgroup of finite index is finitely generated, and that a homomorphism from a normal subgroup to a commutative group with `n`-th roots extends to the whole group, if the quotient is cyclic of order `n` and conjugation does not change the homomorphism.
@@ -48,9 +51,9 @@ a finitely generated subgroup of finite index is finitely generated, and that a 
 
 | Lemma | There | Here |
 |---|---|---|
-| `MonoidHom.relIndex_range_ker_mul_of_exact` | a cyclic group acts on three commutative groups | two homomorphisms between possibly different groups, and the last two groups need not be commutative |
+| `GroupExtension.relIndex_range_ker_mul` | a cyclic group acts on three commutative groups | two homomorphisms between possibly different groups, which need not be commutative |
 | `MonoidHom.relIndex_range_ker_mul_card` | finite commutative groups, `M = M'` | two groups of any kind |
-| `MonoidHom.relIndex_range_ker_mul_relIndex_range` | finitely generated groups with a cyclic action | any commutative groups, if the orders for the first are finite |
+| `MonoidHom.relIndex_range_ker_mul_relIndex_range` | finitely generated commutative groups with a cyclic action | any groups, if the orders for the first are finite and the range is normal |
 | `Subgroup.relIndex_eq_relIndex_inf_ker_mul` | the index of a subgroup of a commutative group | the relative index of two subgroups of any group |
 | `MonoidHom.index_range_of_exact`, `Subgroup.relIndex_map_eq_index_range` | the `n`-th power in a commutative group | any homomorphism |
 | `Subgroup.fg_of_fg_map_of_fg_inf_ker` | a whole commutative group | a subgroup of any group |
@@ -59,12 +62,12 @@ a finitely generated subgroup of finite index is finitely generated, and that a 
 | `MonoidHom.exists_domRestrict_eq_of_isCyclic` | homomorphisms to `ℂˣ`, finite quotient | homomorphisms to any commutative group with the roots that are needed; the quotient may be infinite |
 | `Commute.sum_range_pow_mul_mul_pow` | `s ^ n = 1` in a ring | `s ^ n` commutes with `t`, in a semiring |
 
-`scripts/gen/classes.py` then looked for weaker type classes in all seven files. It found that the last two groups `N` and `N'` of the main result need not be commutative, and neither does `M'` in
-`Subgroup.relIndex_map_mul_relIndex_comap`.
+`scripts/gen/classes.py` then looked for weaker type classes in all seven files. It found that the last two groups `N` and `N'` of the main result need not be commutative. That said nothing new, although an earlier version of this page counted it as a gain:
+they were quotients of commutative groups. In the third run of the tools a hint from the generalizer led to a proof for all groups ([existing-tools.md](existing-tools.md) §8).
 
 **Proofs.** All are in H-form. They were written that way by hand, so this batch says nothing about the H-form tool.
 
-**Names.** The naming tool was overruled for 27 of the 39 names ([naming.md](naming.md)). The pull request lists them with the reasons.
+**Names.** The naming tool was overruled for 27 of the first 39 names ([naming.md](naming.md)). The pull request lists them with the reasons.
 
 ## 4. What is not in paclib
 
