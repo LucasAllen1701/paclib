@@ -20,14 +20,18 @@ open Lean Meta
 
 structure Ctx where
   phrases : Phrases
-  /-- the names that a proof uses. A long hypothesis with one of these names gets the name in brackets -/
+  /-- the long facts that a proof refers to, by what they say. Each gets a number, like an equation -/
   used : Std.HashSet String := {}
+  /-- in a proof, and not in a statement -/
+  inProof : Bool := false
 
 structure St where
   /-- the definitions without a phrase, and how often they came up -/
   missing : Std.HashMap Name Nat := {}
-  /-- the hypotheses that the text has given a name -/
-  given : Std.HashSet String := {}
+  /-- the numbers of the facts that have one, by what they say -/
+  given : Std.HashMap String Nat := {}
+  /-- how many numbers there are -/
+  count : Nat := 0
 
 abbrev E := ReaderT Ctx (StateRefT St MetaM)
 
@@ -43,6 +47,38 @@ def Out.words (d : Doc) : Out := { doc := d, prec := 1 }
 /-- `(…)` if `o` binds less tightly than `p`. -/
 def Out.at (o : Out) (p : Nat) : Doc :=
   if o.prec < p then (if o.doc.isMath then math "(" ++ o.doc ++ math ")" else text "(" ++ o.doc ++ text ")") else o.doc
+
+/-- A formula in plain text, as in a block of code: `x^(n + 1)`. `scripts/english/text.py` does the same. -/
+def plain (s : String) : String := Id.run do
+  let mut out := ""
+  let mut stack : List (Bool × String) := []
+  let cs := s.toList.toArray
+  let mut i := 0
+  while i < cs.size do
+    let c := cs[i]!
+    if (c == '^' || c == '_') && cs[i + 1]? == some '{' then
+      stack := (true, out.push c) :: stack
+      out := ""
+      i := i + 2
+      continue
+    if c == '{' then stack := (false, "") :: stack
+    if c == '}' then
+      if let (isPower, before) :: rest := stack then
+        stack := rest
+        if isPower then
+          if out == "−1" then
+            out := (before.dropEnd 1).toString ++ "⁻¹"
+            i := i + 1
+            continue
+          out := before ++ (if out.length == 1 || out.all Char.isAlphanum || (out.startsWith "⌊" && out.endsWith "⌋" && (out.splitOn "⌊").length == 2) then out else "(" ++ out ++ ")")
+          i := i + 1
+          continue
+    if c != '$' && c != '`' then out := out.push c
+    i := i + 1
+  return out
+
+/-- How long a text is on the page. -/
+def width (d : Doc) : Nat := (plain d.render).length
 
 def joinWith (sep last : Doc) (ds : Array Doc) : Doc :=
   if h : ds.size = 0 then #[] else Id.run do
@@ -101,6 +137,19 @@ def Noun.named (n : Noun) (names : Array String) : Doc :=
 
 /-- Whether `named` needs "a" or "every" in front of a noun. -/
 def Noun.isSet (n : Noun) : Bool := (n.elem.map Doc.isMath).getD false
+
+/-- Take facts such as "`m` is maximal" into the noun: "maximal ideal". The answer also has the facts that are left. -/
+def Noun.absorb (n : Noun) (name : String) (facts : Array Out) : Noun × Array Out := Id.run do
+  if n.elem.isSome then return (n, facts)
+  let mut words := #[]
+  let mut left := #[]
+  for o in facts do
+    if let #[(.math, x), (.text, s)] := o.doc then
+      if x == name && s.startsWith " is " && !((s.drop 4).toString.contains ' ') && !(s.drop 4).toString.startsWith "not" then
+        words := words.push (s.drop 4).toString
+        continue
+    left := left.push o
+  return ({ n with before := text (String.join (words.toList.map (· ++ " "))) ++ n.before }, left)
 
 def cleanName (n : Name) : String :=
   let s := n.eraseMacroScopes.toString (escape := false)
@@ -233,10 +282,43 @@ def matchPattern {α : Type} (p : Pattern) (e : Expr) (bs : Bindings) (k : Bindi
 /-- The relations that can stand right after a bound variable: "for every `x ≤ a`". -/
 def relations : List String := ["∈ ", "≤ ", "< ", "≥ ", "> ", "⊆ ", "≠ ", "⊂ ", "∉ "]
 
+/-- A proposition as a part of a sentence: "for all `x ∈ s`", and what holds for them. -/
+structure Clause where
+  /-- what it says as a whole. Two facts with the same key are the same -/
+  key : String
+  pre : Doc := #[]
+  body : Out
+  whole : Doc := #[]
+deriving Inhabited
+
+def startsWith (d : Doc) (ws : List String) : Bool := match (d[0]? : Option (Kind × String)) with
+  | some (.text, s) => ws.any fun w => s.startsWith w
+  | _ => false
+
+/-- "we have `x = y`" -/
+def having (d : Doc) : Doc := if startsWith d ["there is ", "there are ", "if ", "for ", "exactly ", "it is "] then d else text "we have " ++ d
+
+def Clause.claim (c : Clause) : Doc := if c.pre.isEmpty then having c.body.doc else c.pre ++ text ", " ++ having c.body.doc
+
 def isAux (n : Name) : Bool :=
   n.isInternalDetail || (match n with
     | .str _ s => ["rec", "casesOn", "recOn", "brecOn", "below", "ndrec", "mpr_prop", "noConfusion"].contains s || s.startsWith "match_"
     | _ => false)
+
+/-- "`a` is prime" and "`b` is prime" as "`a` and `b` are prime". -/
+def together (ps : Array Out) : Array Out := Id.run do
+  let mut out : Array (Out × Array Doc × String) := #[]
+  for o in ps do
+    if let #[(.math, x), (.text, s)] := o.doc then
+      if s.startsWith " is " && !s.startsWith " is a" && !(x.toList.contains ' ') then
+        if let some (o', xs, s') := out.back? then
+          if s' == s then
+            out := out.pop.push (o', xs.push (math x), s)
+            continue
+        out := out.push (o, #[math x], s)
+        continue
+    out := out.push (o, #[], "")
+  return out.map fun (o, xs, s) => if xs.size > 1 then { o with doc := listOf xs ++ text (" are " ++ (s.drop 4).toString) } else o
 
 /-- The kinds of variables: conditions on a type class, facts, and objects. -/
 inductive Role | cond | fact | obj
@@ -250,17 +332,34 @@ def roleOf (x : Expr) : MetaM Role := do
 
 /-- Two objects with the same name get different names: `cases` can make `a` and `a`, and we write `a` and `a'`. -/
 def apart (lctx : LocalContext) : MetaM LocalContext := do
-  let mut seen : Std.HashMap String Nat := {}
+  let mut seen : Std.HashSet String := {}
+  let mut all : Std.HashSet String := {}
   let mut out := lctx
+  for d in lctx do if !d.isImplementationDetail && (← roleOf d.toExpr) == .obj then all := all.insert (cleanName d.userName)
   for d in lctx do
-    if d.isImplementationDetail then continue
-    let s := cleanName d.userName
-    if let some k := seen.get? s then
-      if (← roleOf d.toExpr) != .obj then continue
-      out := out.setUserName d.fvarId (.mkSimple (s ++ "".pushn '\'' k))
-      seen := seen.insert s (k + 1)
-    else if (← roleOf d.toExpr) == .obj then seen := seen.insert s 1
+    if d.isImplementationDetail || (← roleOf d.toExpr) != .obj then continue
+    let mut s := cleanName d.userName
+    if seen.contains s then
+      while all.contains s do s := s ++ "'"
+      out := out.setUserName d.fvarId (.mkSimple s)
+    seen := seen.insert s
+    all := all.insert s
   return out
+
+/-- The variables `xs` of `e` get other names than the ones that `e` is about, and than each other. Variables that `e` does not mention do not count, so a
+fact reads the same everywhere. -/
+def distinct (e : Expr) (xs : Array Expr) : MetaM LocalContext := do
+  let mut lctx ← getLCtx
+  let mut seen : Std.HashSet String := {}
+  for x in (collectFVars {} e).fvarIds do if (← roleOf (.fvar x)) == .obj then seen := seen.insert (cleanName (← x.getUserName))
+  for x in xs do
+    if (← roleOf x) != .obj then continue
+    let mut n := cleanName (← x.fvarId!.getUserName)
+    if seen.contains n then
+      while seen.contains n do n := n ++ "'"
+      lctx := lctx.setUserName x.fvarId! (.mkSimple n)
+    seen := seen.insert n
+  return lctx
 
 /-- The variables from `j` on that have the type `t`. In a `do` block a `←` in a condition runs before the rest of the condition, so this is a
 function. -/
@@ -274,19 +373,32 @@ partial def notObj (xs : Array Expr) (j : Nat) : MetaM Nat := do
     if (← roleOf xs[j]) != .obj then return ← notObj xs (j + 1)
   return j
 
-/-- A long hypothesis has a label, and a proof uses the label. Others are written again. -/
-def isLong (d : Doc) : Bool := d.length > (if d.isMath then 60 else 25)
+/-- A long fact gets a number, and a proof refers to it by that. Others are written again. -/
+def isLong (d : Doc) : Bool := width d > 100
 
-/-- The fact `o`, which is what `x` says, with its name if a proof needs that. -/
-def labelled (x : Expr) (o : Out) : E Out := do
-  let n ← x.fvarId!.getUserName
-  -- `a` is the name that Lean gives to a hypothesis without one
-  if isLong o.doc && !n.hasMacroScopes && n != `a && (← read).used.contains (cleanName n) then
-    modify fun s => { s with given := s.given.insert (cleanName n) }
-    return { o with doc := o.doc ++ text " (" ++ math (cleanName n) ++ text ")" }
-  return o
+/-- With the same name for all bound variables. -/
+def anonymous (e : Expr) : MetaM Expr := Core.transform e (pre := fun e => match e with
+  | .lam _ t b i => return .continue (some (.lam `x t b i))
+  | .forallE _ t b i => return .continue (some (.forallE `x t b i))
+  | _ => return .continue)
 
 mutual
+
+/-- What identifies a fact: its text, with the same names for bound variables everywhere. -/
+partial def keyOf (e : Expr) : E String := do
+  let old ← get
+  let k ← withReader ({ · with used := {}, inProof := true }) do return (← prop (← anonymous (← instantiateMVars e))).doc.render
+  set old
+  return k
+
+/-- The fact `o`, which is `e`, with a number if a proof refers to it by that. -/
+partial def numbered (e : Expr) (o : Out) : E Out := do
+  if (← read).used.isEmpty then return o
+  let key ← keyOf e
+  if !(← read).used.contains key || (← get).given.contains key then return o
+  let k := (← get).count + 1
+  modify fun s => { s with given := s.given.insert key k, count := k }
+  return { o with doc := o.doc ++ text s!" ({k})" }
 
 /-- Write the phrase `p` with the arguments `bs`. -/
 partial def fill (p : Phrase) (bs : Bindings) (plural : Bool := false) (isClaim : Bool := false) : E Out := do
@@ -507,7 +619,7 @@ partial def quantified (each all : String) (xs : Array Expr) : E Doc := do
       let k ← notObj xs j
       let mut facts : Array Out := #[]
       for y in xs.extract j k do
-        if let some o ← condOrFact (← inferType y) then facts := facts.push (← labelled y o)
+        if let some o ← condOrFact (← inferType y) then facts := facts.push (← numbered (← inferType y) o)
       let n ← noun t
       let mut d : Doc := #[]
       -- `x ∈ s` in place of the name
@@ -520,20 +632,25 @@ partial def quantified (each all : String) (xs : Array Expr) : E Doc := do
       | some s =>
         facts := facts.extract 1 facts.size
         let isMem := s.startsWith (names[0]! ++ " ∈ ")
-        if n.isSet || isMem then d := text each ++ math s
+        if n.isSet || isMem then d := text (if each == "" || !(← read).inProof then each else all) ++ math s
         else d := text (if each == "" then article n.sing else each) ++ { n with elem := none }.named #[s]
       | none =>
-        if n.isSet then d := text (if names.size == 1 then each else all) ++ n.named names
+        if n.isSet then d := text (if names.size == 1 && !(← read).inProof then each else all) ++ n.named names
+        else if (← read).inProof && names.size == 1 then
+          -- "every maximal ideal `m`"
+          let (n, more) := n.absorb names[0]! facts
+          facts := more
+          d := text (if each == "" then article n.sing else each) ++ n.named names
         else d := text (if names.size == 1 then (if each == "" then article n.sing else each) else all) ++ n.named names
       if !facts.isEmpty then
-        d := d ++ text (if facts.all (·.doc.isMath) then " with " else " such that ") ++ listOf (facts.map (·.at 7))
+        -- nothing comes after "there is `x` such that"
+        let isEnd := each == "" && k == xs.size
+        facts := together facts
+        d := d ++ text (if facts.all (·.doc.isMath) then " with " else " such that ") ++ listOf (facts.mapIdx fun i o => o.at (if isEnd && i + 1 == facts.size then 2 else 7))
       groups := groups.push d
       sep := sep.push !facts.isEmpty
       i := k
-    | _ =>
-      if let some o ← condOrFact (← inferType x) then
-        groups := groups.push (text "whenever " ++ (← labelled x o).doc); sep := sep.push true
-      i := i + 1
+    | _ => i := i + 1
   -- a group with conditions needs a comma after it
   let mut out : Doc := #[]
   for g in [0:groups.size] do
@@ -557,13 +674,21 @@ partial def skipped (t : Expr) : E Bool := do
     let some es := (← read).phrases.single.get? c | return false
     return es.any (·.main.isNone)
 
+/-- Does an argument of the formula `p` consist of words, like "the degree of `f`"? Words inside brackets are part of a formula. -/
+partial def isWordy (p : Phrase) (bs : Bindings) : E Bool :=
+  p.pieces.anyM fun
+    | .slot _ n _ => do
+      let some (_, e) := bs.find? (·.1 == argName n) | return false
+      return (← any e).prec ≤ 1
+    | _ => return false
+
 /-- A phrase for a proposition. -/
 partial def claim (en : Entry) (bs : Bindings) (rest : Array Expr) : E (Option Out) := do
   let some p := en.main | return none
   let o ← applied (← fill p bs (isClaim := true)) rest
   let o := { o with prec := if p.prec == 1000 || p.isMath then 10 else p.prec }
-  if p.isMath && !o.doc.isMath then
-    if let some w := en.words then return some { ← fill w bs (isClaim := true) with prec := 10 }
+  if let some w := en.words then
+    if p.isMath && (← isWordy p bs) then return some { ← fill w bs (isClaim := true) with prec := 10 }
   return some o
 
 partial def prop (e : Expr) : E Out := do
@@ -670,21 +795,52 @@ where
   conj (e : Expr) : Array Expr :=
     if e.isAppOfArity ``And 2 then conj (e.getArg! 0) ++ conj (e.getArg! 1).consumeMData else #[e]
 
+/-- The facts that come before the first variable of a "for every": "if …, then ". -/
+partial def condsFor (xs : Array Expr) : E Doc := do
+  let mut ps := #[]
+  for x in xs do
+    match ← roleOf x with
+    | .obj => break
+    | .fact => if let some o ← condOrFact (← inferType x) then ps := ps.push (← numbered (← inferType x) o)
+    | _ => pure ()
+  return if ps.isEmpty then #[] else text "if " ++ listOf (ps.map fun p => p.at (if ps.size == 1 then 3 else 7)) ++ text ", then "
+
 /-- "for every `x`, …" and "if …, then …" -/
 partial def forallProp (e : Expr) : E Out := do
   forallTelescope e fun xs b => do
     -- names that mean something else already are not reused
+    withLCtx (← distinct e xs) (← getLocalInstances) do
     let mut objs := false
     for x in xs do if (← roleOf x) == .obj then objs := true
     let b' ← prop b
-    if objs then
-      return { doc := text "for " ++ (← quantified "every " "all " xs) ++ text ", " ++ b'.doc, prec := 2 }
-    let ps ← xs.filterMapM fun x => do (← condOrFact (← inferType x)).mapM (labelled x)
+    if objs then return { doc := (← condsFor xs) ++ text "for " ++ (← quantified "every " "all " xs) ++ text ", " ++ b'.doc, prec := 2 }
+    let ps ← xs.filterMapM fun x => do (← condOrFact (← inferType x)).mapM (numbered (← inferType x))
     if ps.isEmpty then return b'
     if b.isFalse then
       if xs.size == 1 then return ← neg (← inferType xs[0]!)
     let ds := ps.map fun p => p.at (if ps.size == 1 then 3 else 7)
     return { doc := text "if " ++ listOf ds ++ text ", then " ++ b'.doc, prec := 2 }
+
+/-- A proposition as a clause in a proof. With `numbers`, its conditions can get numbers, because the text says it. -/
+partial def clause (e : Expr) (numbers : Bool := false) : E Clause := do
+  let bare {α : Type} (x : E α) : E α := withReader ({ · with used := {} }) x
+  let e := (← instantiateMVars e).consumeMData.headBeta
+  let key ← keyOf e
+  let old ← get
+  let get? {α : Type} (x : E α) : E α := if numbers then x else bare x
+  let whole ← get? (prop e)
+  let new ← get
+  -- the text has one of the two forms, so the numbers are the same in both
+  set { new with given := old.given, count := old.count }
+  let c? ← if !e.isForall then pure none else forallTelescope e fun xs b => do
+    let some x := xs[0]? | return none
+    if (← roleOf x) == .fact then return none
+    if !(← xs.anyM fun x => return (← roleOf x) == .obj) then return none
+    withLCtx (← distinct e xs) (← getLocalInstances) do
+    let pre ← get? (quantified "every " "all " xs)
+    return some { key, whole := whole.doc, pre := text "for " ++ pre, body := ← get? (prop b) : Clause }
+  set new
+  return c?.getD { key, whole := whole.doc, body := whole }
 
 /-- The negation of a proposition. -/
 partial def neg (e : Expr) : E Out := do
@@ -703,7 +859,7 @@ partial def neg (e : Expr) : E Out := do
     if !rest.isEmpty then return none
     if let some w := en.words then
       -- a formula with words in it cannot use the crossed-out sign
-      if let some p := en.main then if p.isMath && !(← fill p bs).doc.isMath then
+      if let some p := en.main then if p.isMath && (← isWordy p bs) then
         let some w := negated w | return none
         return some (← fill w bs)
     let some p := en.neg <|> en.main.bind negated | return none

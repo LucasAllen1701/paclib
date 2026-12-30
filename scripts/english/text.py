@@ -53,49 +53,96 @@ def markdown(s):
 
 
 def plain(s):
-    """Without any marks, for searching."""
-    return s.replace("$", "").replace("`", "")
+    """Without any marks, as in a block of code: `x^(n + 1)`. `plain` in `Paclib/Tactic/English/Render.lean` does the same."""
+    out, stack, i = "", [], 0
+    while i < len(s):
+        c = s[i]
+        if c in "^_" and s[i + 1:i + 2] == "{":
+            stack.append((True, out + c))
+            out, i = "", i + 2
+            continue
+        if c == "{":
+            stack.append((False, ""))
+        if c == "}" and stack:
+            power, start = stack.pop()
+            if power:
+                if out == "−1":
+                    out, i = start[:-1] + "⁻¹", i + 1
+                    continue
+                one = len(out) == 1 or re.fullmatch(r"[A-Za-z0-9]*", out) or (out.startswith("⌊") and out.endswith("⌋") and out.count("⌊") == 1)
+                out, i = start + (out if one else f"({out})"), i + 1
+                continue
+        if c not in "$`":
+            out += c
+        i += 1
+    return out
 
 
 # ---- proofs
 
-def blocks_html(bs):
+# The characters of a line, as in `Paclib/Tactic/English/Sentence.lean`. Lean only gives notes that fit.
+WIDTH = 76
+
+
+def chain_text(b):
+    """The lines of a calculation, with the relations below each other and the notes at the end of the line."""
+    lhs = plain(b["lhs"])
+    start = 2 if b["tall"] else len(lhs) + 1
+    ops = max(len(op) for op, _, _ in b["chain"])
+    out = [lhs] if b["tall"] else []
+    for k, (op, rhs, note) in enumerate(b["chain"]):
+        l = (lhs + " " if k == 0 and not b["tall"] else " " * start) + op.ljust(ops) + " " + plain(rhs)
+        out.append(l + (plain(note).rjust(WIDTH - len(l)) if note else ""))
+    return out
+
+
+def chain_html(b):
+    rows = [f"<tr><td colspan=4>{markup(b['lhs'])}</td></tr>"] if b["tall"] else []
+    for k, (op, rhs, note) in enumerate(b["chain"]):
+        rows.append(f"<tr><td>{markup(b['lhs']) if k == 0 and not b['tall'] else ''}</td><td>{html.escape(op)}</td><td>{markup(rhs)}</td><td>{markup(note)}</td></tr>")
+    return f"<p>{markup(b['lead'])}</p><div class=chain><table>{''.join(rows)}</table></div>"
+
+
+def blocks_html(bs, top=True):
     out = []
-    for b in bs:
+    for k, b in enumerate(bs):
         if "p" in b:
             out.append(f"<p>{markup(b['p'])}</p>")
-        elif "step" in b:
-            out.append(f"<div class=step><p><b>Step {b['step']}.</b> {markup(b['claim'])}</p>{why(b['proof'], blocks_html)}</div>")
+        elif "claim" in b:
+            out.append(f"<div class=part><p>{markup(b['claim'])}</p><div class=why>{blocks_html(b['proof'], False)}</div></div>")
+        elif "chain" in b:
+            out.append(chain_html(b))
+        elif top and k + 1 == len(bs) and not (k and bs[k - 1].get("p", "").endswith(":")):
+            # the cases at the end of a proof are paragraphs
+            out += [blocks_html(i, False) for i in b["list"]]
         else:
-            out.append("<ul>" + "".join(f"<li>{blocks_html(i)}</li>" for i in b["list"]) + "</ul>")
+            out.append("<ul>" + "".join(f"<li>{blocks_html(i, False)}</li>" for i in b["list"]) + "</ul>")
     return "".join(out)
 
 
-def why(proof, write):
-    return f"<div class=why>{write(proof)}</div>" if proof else ""
-
-
-def blocks_md(bs, pad=""):
-    """Markdown lines. What belongs to a step or a case is indented below it."""
+def blocks_md(bs, pad="", top=True):
+    """Markdown lines. What belongs to a part or a case is indented below it."""
     out = []
-    for b in bs:
+    for k, b in enumerate(bs):
         if "p" in b:
             out += [pad + markdown(b["p"]), ""]
-        elif "step" in b:
-            ps = b["proof"]
-            head = f"{pad}- **Step {b['step']}.** {markdown(b['claim'])}"
-            if ps and "p" in ps[0]:
-                head += " *Why:* " + markdown(ps[0]["p"])
-                ps = ps[1:]
-            out += [head, ""] + blocks_md(ps, pad + "  ")
-        else:
+        elif "claim" in b:
+            out += items_md([[{"p": b["claim"]}, *b["proof"]]], pad)
+        elif "chain" in b:
+            out += [pad + markdown(b["lead"]), "", *(pad + l for l in ["```text", *chain_text(b), "```"]), ""]
+        elif top and k + 1 == len(bs) and not (k and bs[k - 1].get("p", "").endswith(":")):
             for i in b["list"]:
-                rest = i
-                head = pad + "- "
-                if i and "p" in i[0]:
-                    head += markdown(i[0]["p"])
-                    rest = i[1:]
-                out += [head, ""] + blocks_md(rest, pad + "  ")
+                out += blocks_md(i, pad, False)
+        else:
+            out += items_md(b["list"], pad)
+    return out
+
+
+def items_md(items, pad):
+    out = []
+    for i in items:
+        ls = blocks_md(i, pad + "  ", False)
+        out += [pad + "- " + ls[0][len(pad) + 2:], *ls[1:]] if ls else []
     return out
 
 

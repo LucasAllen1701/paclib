@@ -3,8 +3,8 @@
 `scripts/english/run.py` turns the statements and proofs of paclib into English (project owner, 2026-12-28). The same Lean always gives the same
 English: Lean reads the file, and a list of phrases says what each definition is called. No language model has a part in it.
 
-The proof of a lemma becomes the English of each `have` with its proof, and then the English of the proof of the goal below the `show`. A definition without a
-phrase stays in Lean. Both rules were settled with the project owner.
+The style is the project owner's. On 2026-12-29 the owner rewrote three proofs by hand, and since 2026-12-30 the tool writes that way (section 3). A definition without a
+phrase stays in Lean.
 
 ```sh
 lake build Lemmas paclib
@@ -13,12 +13,12 @@ python3 scripts/english/run.py --out /tmp/one.md Nat.clog_two                   
 python3 scripts/english/run.py --statements --out /tmp/all.md                       # every statement of paclib, in a few seconds
 ```
 
-With the proofs, all of paclib takes about four minutes on four cores. Below each proof there is a list of what its lemmas say. The [graph](graph.md) can show the
+With the proofs, all of paclib takes about two minutes with `--jobs 9`. Below each proof there is a list of what its lemmas say. The [graph](graph.md) can show the
 English of a result when you pick it.
 
 ## 1. Examples
 
-These are as the tool wrote them.
+These are as the tool wrote them. The first three are the ones that the project owner rewrote by hand.
 
 ### `Finset.card_filter_not_le_card_filter`
 
@@ -32,36 +32,15 @@ theorem Finset.card_filter_not_le_card_filter {α : Type*} {s : Finset α} {f : 
   exact card_le_card_of_injOn f (by simpa using h_mapsTo) (by simpa using h_injOn)
 ```
 
-Let <i>α</i> be a set. Let <i>s</i> be a finite subset of <i>α</i>. Let <i>f</i> be a function from <i>α</i> to <i>α</i>. Let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i> (<i>hf</i>), that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and that for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)) (<i>hp</i>). Then \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| is at most \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
+Let <i>α</i> be a set, let <i>s</i> be a finite subset of <i>α</i>, let <i>f</i> be a function from <i>α</i> to <i>α</i>, and let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)). Then \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
 
 **Proof.**
 
-- **Step 1.** <i>f</i> maps {<i>x</i> \| <i>x</i> ∈ <i>s</i> and not <i>p</i>(<i>x</i>)} into {<i>x</i> \| <i>x</i> ∈ <i>s</i> and <i>p</i>(<i>x</i>)}. *Why:* This follows from the definition of `Set.MapsTo`, <i>hp</i> and the fact that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, by an automatic search.
+Since for all <i>x</i> ∈ <i>s</i>, we have <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)), and <i>f</i>(<i>x</i>) ∈ <i>s</i>, we have <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}.
 
-- **Step 2.** <i>f</i> is injective on {<i>x</i> \| <i>x</i> ∈ <i>s</i> and not <i>p</i>(<i>x</i>)}. *Why:* This follows from the definition of `Set.InjOn` and <i>hf</i>, by an automatic search.
+Since for all <i>x</i> ∈ <i>s</i>, we have <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, we have <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}.
 
-It remains to show that \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| is at most \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|. This follows from `Finset.card_le_card_of_injOn`, step 1 and step 2, by simplification.
-
-### `Finset.card_le_two_mul_card_filter`
-
-```lean
-theorem Finset.card_le_two_mul_card_filter {α : Type*} {s : Finset α} {f : α → α} {p : α → Prop} [DecidablePred p]
-    (hf : ∀ x ∈ s, f (f x) = x) (hfs : ∀ x ∈ s, f x ∈ s) (hp : ∀ x ∈ s, p x ∨ p (f x)) : #s ≤ 2 * #{x ∈ s | p x} := by
-  have h_card_filter_not_le := Finset.card_filter_not_le_card_filter hf hfs hp
-  have h_card_filter_add : #{x ∈ s | p x} + #{x ∈ s | ¬p x} = #s := card_filter_add_card_filter_not p
-  show #s ≤ 2 * #{x ∈ s | p x}
-  omega
-```
-
-Let <i>α</i> be a set. Let <i>s</i> be a finite subset of <i>α</i>. Let <i>f</i> be a function from <i>α</i> to <i>α</i>. Let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i> (<i>hf</i>), that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and that for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)) (<i>hp</i>). Then \|<i>s</i>\| ≤ 2 · \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
-
-**Proof.**
-
-- **Step 1.** \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| is at most \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|. *Why:* This follows from `Finset.card_filter_not_le_card_filter`, <i>hf</i>, <i>hp</i> and the fact that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>.
-
-- **Step 2.** \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\| + \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| equals \|<i>s</i>\|. *Why:* This follows from `Finset.card_filter_add_card_filter_not`.
-
-It remains to show that \|<i>s</i>\| ≤ 2 · \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|. This follows from step 1 and step 2, by linear arithmetic.
+It remains to show that \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|, but this follows from theorem `Finset.card_le_card_of_injOn`, since <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)} and <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}.
 
 ### `Nat.add_one_pow_le_pow_self_mul_two_pow`
 
@@ -86,21 +65,16 @@ Let <i>n</i> and <i>k</i> be natural numbers. Then (<i>n</i> + 1)<sup><i>k</i></
 
 **Proof.**
 
-- **Step 1.** (<i>n</i> + 1)<sup>0</sup> ≤ 0<sup>0</sup> · 2<sup><i>n</i></sup>. *Why:* This follows from `Nat.one_le_two_pow`, by simplification.
+If <i>k</i> = 0, then since 1 ≤ 2<sup><i>n</i></sup> (theorem `Nat.one_le_two_pow`), we have (<i>n</i> + 1)<sup>0</sup> ≤ 0<sup>0</sup> · 2<sup><i>n</i></sup>.
 
-It remains to show that (<i>n</i> + 1)<sup><i>k</i></sup> ≤ <i>k</i><sup><i>k</i></sup> · 2<sup><i>n</i></sup>. By `Nat.eq_zero_or_pos`, there are two cases.
+If <i>k</i> &gt; 0, then we have
 
-- Here <i>k</i> = 0. We show that (<i>n</i> + 1)<sup>0</sup> ≤ 0<sup>0</sup> · 2<sup><i>n</i></sup>. This follows from step 1.
-
-- Suppose that <i>k</i> &gt; 0. We go from one side to the other:
-
-  - (<i>n</i> + 1)<sup><i>k</i></sup> ≤ (<i>k</i> · (<i>n</i> / <i>k</i> + 1))<sup><i>k</i></sup>, which follows from `Nat.pow_le_pow_left`, `Nat.lt_mul_div_succ` and <i>k</i> &gt; 0.
-
-  - ≤ (<i>k</i> · 2<sup><i>n</i> / <i>k</i></sup>)<sup><i>k</i></sup>, which follows from `Nat.lt_two_pow_self`, by comparing the two sides part by part.
-
-  - = <i>k</i><sup><i>k</i></sup> · 2<sup><i>n</i> / <i>k</i> · <i>k</i></sup>, which follows by algebra.
-
-  - ≤ <i>k</i><sup><i>k</i></sup> · 2<sup><i>n</i></sup>, which follows from `Nat.mul_le_mul_left`, `Nat.pow_le_pow_right`, `zero_lt_two` and `Nat.div_mul_le_self`.
+```text
+(n + 1)^k ≤ (k · (⌊n/k⌋ + 1))^k              (since n + 1 ≤ k · (⌊n/k⌋ + 1))
+          ≤ (k · 2^⌊n/k⌋)^k                      (since ⌊n/k⌋ + 1 ≤ 2^⌊n/k⌋)
+          = k^k · 2^(⌊n/k⌋ · k)
+          ≤ k^k · 2^n.                                 (since ⌊n/k⌋ · k ≤ n)
+```
 
 ### `isLocalRing_iff_exists_isMaximal`
 
@@ -124,38 +98,102 @@ Let <i>R</i> be a commutative semiring. Then <i>R</i> is local if and only if th
 
 **Proof.**
 
-- **Step 1.** If <i>R</i> is local, then there is an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. *Why:* We use the maximal ideal of <i>R</i>. This has the required properties, which follows from `IsLocalRing.notMem_maximalIdeal`.
+If <i>R</i> is local, then there is an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Take the maximal ideal of <i>R</i>. By theorem `IsLocalRing.notMem_maximalIdeal`, this has the required properties.
 
-- **Step 2.** For every ideal <i>m</i> of <i>R</i> such that (for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible (<i>h</i>)), and every <i>x</i> ∈ <i>R</i> such that <i>x</i> is in the set of elements of <i>R</i> that are not invertible (<i>hx</i>), <i>x</i> ∈ <i>m</i>. *Why:* This follows from <i>h</i> and <i>hx</i>.
+For the other direction, let <i>m</i> be a maximal ideal of <i>R</i> such that for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Since for all <i>x</i> ∉ <i>m</i>, we have <i>x</i> is invertible, for all <i>x</i> ∈ <i>R</i> such that <i>x</i> is not invertible, we have <i>x</i> ∈ <i>m</i>.
 
-- **Step 3.** For every ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and (for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible (<i>h</i>)), and all <i>a</i>, <i>b</i> ∈ <i>R</i> such that <i>a</i> is in the set of elements of <i>R</i> that are not invertible (<i>ha</i>) and <i>b</i> is in the set of elements of <i>R</i> that are not invertible (<i>hb</i>), <i>a</i> + <i>b</i> is in the set of elements of <i>R</i> that are not invertible. *Why:* This follows from `Ideal.IsMaximal.ne_top`, `Ideal.eq_top_of_isUnit_mem`, `Ideal.add_mem`, step 2, <i>h</i>, <i>ha</i>, <i>hb</i> and the fact that <i>m</i> is maximal.
+Therefore, since <i>m</i> is maximal, by theorems `Ideal.IsMaximal.ne_top`, `Ideal.eq_top_of_isUnit_mem` and `Ideal.add_mem`, for all <i>a</i>, <i>b</i> ∈ <i>R</i> such that <i>a</i> and <i>b</i> are not invertible, we have <i>a</i> + <i>b</i> is not invertible.
 
-- **Step 4.** For every ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and (for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible (<i>h</i>)), <i>R</i> is local. *Why:* This follows from `IsLocalRing.of_nonunits_add`, `Ideal.IsMaximal.nontrivial`, step 3, <i>h</i> and the fact that <i>m</i> is maximal.
+Therefore, since <i>m</i> is maximal, by theorems `IsLocalRing.of_nonunits_add` and `Ideal.IsMaximal.nontrivial`, we have <i>R</i> is local, as required.
 
-It remains to show that <i>R</i> is local if and only if there is an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. This follows from step 1 and step 4.
+### `exists_isCompl_finset_sup_of_isAtom`
 
-## 2. How much of paclib it covers (2026-12-29)
+```lean
+theorem exists_isCompl_finset_sup_of_isAtom {α : Type*} [Lattice α] [BoundedOrder α] [IsModularLattice α] {ι : Type*} {s : Finset ι} {N : ι → α}
+    (hN : ∀ i ∈ s, IsAtom (N i)) (htop : s.sup N = ⊤) (x : α) :
+    ∃ t ⊆ s, IsCompl x (t.sup N) := by
+  classical
+  have h_disjoint_insert {t : Finset ι} {j : ι} (hj : j ∈ s) (ht : Disjoint x (t.sup N)) (hjt : ¬N j ≤ x ⊔ t.sup N) :
+      Disjoint x ((insert j t).sup N) := by
+    rw [Finset.sup_insert, sup_comm]
+    exact ht.disjoint_sup_right_of_disjoint_sup_left ((hN j hj).not_le_iff_disjoint.1 hjt).symm
+  have h_card_lt {t : Finset ι} {j : ι} (hj : ¬N j ≤ x ⊔ t.sup N) : t.card < (insert j t).card :=
+    Finset.card_lt_card (Finset.ssubset_insert fun h => hj (le_sup_of_le_right (Finset.le_sup h)))
+  have h_le {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card)
+      (j : ι) (hj : j ∈ s) : N j ≤ x ⊔ t.sup N := by
+    by_contra hjt
+    exact (h_card_lt hjt).not_ge (hmax _ (Finset.insert_subset hj hts) (h_disjoint_insert hj ht hjt))
+  have h_isCompl {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card) :
+      IsCompl x (t.sup N) :=
+    ⟨ht, codisjoint_iff.2 (top_le_iff.1 (htop.ge.trans (Finset.sup_le (h_le hts ht hmax))))⟩
+  have h_exists_max : ∃ t ⊆ s, Disjoint x (t.sup N) ∧ ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card := by
+    simpa [and_assoc] using (s.powerset.filter fun t : Finset ι => Disjoint x (t.sup N)).exists_max_image Finset.card ⟨∅, by simp⟩
+  show ∃ t ⊆ s, IsCompl x (t.sup N)
+  obtain ⟨t, hts, ht, hmax⟩ := h_exists_max
+  exact ⟨t, hts, h_isCompl hts ht hmax⟩
+```
+
+Let <i>α</i> be a modular lattice that has a least and a greatest element, let <i>ι</i> be a set, let <i>s</i> be a finite subset of <i>ι</i>, let <i>N</i> be a function from <i>ι</i> to <i>α</i>, and let <i>x</i> ∈ <i>α</i>. Suppose that max<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) = ⊤, and for every <i>i</i> ∈ <i>s</i>, <i>N</i>(<i>i</i>) is an atom. Then there is a finite subset <i>t</i> ⊆ <i>s</i> of <i>ι</i> such that <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other.
+
+**Proof.**
+
+By theorem `Finset.exists_max_image`, there is a finite subset <i>t</i> ⊆ <i>s</i> of <i>ι</i> such that <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint and for every finite subset <i>u</i> ⊆ <i>s</i> of <i>ι</i> such that <i>x</i> and max<sub><i>i</i> ∈ <i>u</i></sub> <i>N</i>(<i>i</i>) are disjoint, \|<i>u</i>\| ≤ \|<i>t</i>\| (1).
+
+We show that for all <i>j</i> ∈ <i>s</i> with <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), <i>x</i> and max<sub><i>i</i> ∈ {<i>j</i>} ∪ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint (2). By theorems `Finset.sup_insert` and `sup_comm`, it is enough to show that <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) ⊔ <i>N</i>(<i>j</i>) are disjoint, which follows from theorems `Disjoint.disjoint_sup_right_of_disjoint_sup_left`, `Disjoint.symm` and `IsAtom.not_le_iff_disjoint`, since <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint, <i>j</i> ∈ <i>s</i>, <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), and for all <i>i</i> ∈ <i>s</i>, we have <i>N</i>(<i>i</i>) is an atom.
+
+By theorems `Finset.ssubset_insert`, `le_sup_of_le_right` and `Finset.le_sup`, for all <i>j</i> ∈ <i>ι</i> with <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), we have \|<i>t</i>\| &lt; \|{<i>j</i>} ∪ <i>t</i>\| (3).
+
+We show that for all <i>j</i> ∈ <i>s</i>, <i>N</i>(<i>j</i>) ≤ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>). Suppose, to get a contradiction, that <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>). Then since <i>j</i> ∈ <i>s</i> and <i>t</i> ⊆ <i>s</i>, by (3), (1), (2) and theorems `not_le_of_gt` and `Finset.insert_subset`, there is a contradiction.
+
+Since <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint, max<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) = ⊤, and for all <i>j</i> ∈ <i>s</i>, we have <i>N</i>(<i>j</i>) ≤ <i>x</i> ⊔ max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), by theorems `codisjoint_iff`, `top_le_iff`, `ge_of_eq` and `Finset.sup_le`, we have <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other.
+
+Take <i>t</i>. Since <i>t</i> ⊆ <i>s</i> and <i>x</i> and max<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other, this has the required properties.
+
+## 2. How much of paclib it covers (2026-12-30)
 
 | | |
 |---|---|
-| Definitions and results with a statement in English | 1,194 of 1,194 |
-| Theorems with a proof in English | 1,155 of 1,155 |
-| Numbered steps in them | 1,439 |
-| Definitions with a phrase | about 1,390, most of them from Mathlib |
-| Definitions that come up in paclib and have no phrase | 51 |
+| Definitions and results with a statement in English | 1,249 of 1,249 |
+| Theorems with a proof in English | 1,210 of 1,210 |
+| Calculations with the relations below each other | 24 |
+| Definitions with a phrase | about 1,425, most of them from Mathlib |
+| Definitions that come up in paclib and have no phrase | 63 |
 | Places in proofs that stay in Lean | 2 (`choose!` and `by_cases!`) |
 
-That the tool wrote something does not mean that it reads well. Claude read about 40 proofs next to their Lean while making it and corrected what was wrong. Nobody has
+That the tool wrote something does not mean that it reads well. Claude read about 60 proofs next to their Lean for this version and corrected what was wrong. Nobody has
 read all of them.
 
-## 3. How to read it
+## 3. The style
 
-- **"This follows from `foo`, step 1 and x &lt; y, by simplification."** These are the lemmas, steps and facts that the proof names, and how Lean finished. It does not say how they fit
-  together. For tactics that look for facts themselves, such as `omega` and `grind`, these are the facts that the finished proof uses.
-- **(*h*)** after a long hypothesis is its name. The proof uses the name, and says short facts again in full.
-- **"Here *n* = 0."** Lean has replaced *n* by 0 from there on.
-- **Conditions** that say nothing about the mathematics, such as `DecidableEq α`, are left out. So are lemmas that only put facts together, such as `And.left` and `le_trans`.
+From the project owner's three rewrites:
+
+- **Statements.** One sentence has all variables, "Let … , and let …", and one has all hypotheses, "Suppose that …". Hypotheses have no names. Equations and inequalities stay
+  symbols, unless one side is made of words.
+- **The reason comes first**: "Since *a* < *b*, by theorem `foo`, we have *a* ≤ *c*." If the last sentence said the reason, it is "Therefore, we have …".
+- **No steps and no tactics.** The text does not say "step 2", "by simplification" or "by an automatic search".
+- **Facts are said again.** Only a long one gets a number, where it first comes up, and is "(1)" after that.
+- **A step is said where it is used.** If only one case uses it, it is in that case. If a proof ends with `exact h_step a b`, the proof of `h_step` is the end of the proof, and
+  its variables have the names that they have there. The variables of a step that always stand for the same thing are not introduced again.
+- **Cases** start with "If *k* = 0, then …". The second direction of an "if and only if" starts with "For the other direction" and ends with "as required".
+- **Calculations** have their relations below each other. The notes, "(since *a* ≤ *b*)" and "(by theorem `foo`)", are at the right side of the page. If one of them would come close to
+  the formulas, all of them go into the sentence above the calculation. A line has 76 characters for this.
+- **Division** of natural numbers is ⌊*n*/*k*⌋.
+- **A rule of monotonicity** such as `Nat.pow_le_pow_left` is not named. The fact that it is used for is said: "since *n* + 1 ≤ *k* · (⌊*n*/*k*⌋ + 1)".
+- **What is left out**: conditions that say nothing about the mathematics, such as `DecidableEq α`, and lemmas that only put facts together, such as `And.left` and `le_trans`.
 - **A type is called a set**, as in most mathematics. "Let *α* be a set" is `α : Type*`.
+
+For tactics that look for facts themselves, such as `omega` and `grind`, the facts in the text are those that the finished proof uses.
+
+### What needs judgement
+
+The tool cannot do these, and they are for a later skill that writes proofs. That skill can start from the text of the tool, which has every step.
+
+- Leave out a step that is obvious to the reader, or join several into one. In `isLocalRing_iff_exists_isMaximal` the owner left out that every *x* that is not invertible is in *m*.
+- Prove a general fact for the elements at hand: "if *a* and *b* are not invertible, then they lie in *m*", in place of "for all *a* and *b* …".
+- Say the main idea first, and which steps are the important ones.
+- Choose which facts are worth saying, and which theorems are worth their name.
+- Say what an object is for when it is introduced, and choose better names for variables.
+- Put a long formula with words in it another way, or give it a name.
 
 ## 4. How it works
 
@@ -164,22 +202,28 @@ read all of them.
 | `Paclib/Tactic/English/phrases.txt` | What each definition is called: `Finset.card s := $\|{s}\|$`. `Phrases.lean` next to it explains the format |
 | `Paclib/Tactic/English/Render.lean` | Objects, types and propositions |
 | `Paclib/Tactic/English/Statement.lean` | Statements of theorems, definitions, structures and inductive types |
-| `Paclib/Tactic/English/Proof.lean` | Proofs |
+| `Paclib/Tactic/English/Sentence.lean` | The sentences of a proof: "Since …, by theorem …, we have …", cases and calculations |
+| `Paclib/Tactic/English/Reason.lean` | What a term or a tactic is based on |
+| `Paclib/Tactic/English/Place.lean` | What is new at a place of a proof, and which case a step belongs to |
+| `Paclib/Tactic/English/Proof.lean` | Goes through a proof and puts it together |
 | `scripts/english/run.py`, `scripts/english/text.py` | What to translate, and the result as Markdown or HTML |
 
 It does not read the text of a statement but the expression that Lean made from it, so it knows the type of everything. For a proof it follows the tactics, and looks up in
-Lean what is known and what is left to show before and after each one.
+Lean what is known and what is left to show before and after each one. It goes through each proof three times: first to see which steps the tactics found themselves, then to see
+which long facts come up again and need a number, and then to write it.
 
 **A new phrase.** `run.py` ends with the definitions that have none. Add a line for each to `phrases.txt`, and run `python3 scripts/english/run.py --check-phrases`,
 which looks for names and arguments that Lean does not know.
 
 **Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
-lists the proofs that call a hypothesis by a name that the text did not give, and paclib has none (2026-12-29).
+lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2026-12-30).
 
 ## 5. Limits
 
 - **A phrase can be wrong**, and nothing checks that but a reader. The Lean statement is the one that counts.
-- A long formula with words in it is hard to read: "(the function that equals *f* at each *x* with *x* &lt; *i*, and is 0 elsewhere)(*j*)".
-- "By simplification" and "by an automatic search" do not say what the tactic did.
-- A calculation (`calc`) is written line by line where it is a tactic or the whole proof of a step. Where it is part of a longer term, only what it uses is listed.
+- A long formula with words in it is hard to read: "(the function that equals *f* at each *x* with *x* < *i*, and is 0 elsewhere)(*j*)".
+- "The claim follows directly" is all that it says where a tactic such as `simp` finished without a lemma or a fact.
+- ⌊*a*/*b*⌋ for integers is only right for *b* > 0. For a negative *b*, Lean rounds so that the remainder is not negative.
+- A calculation is written line by line where it is a tactic or the whole proof of a step. Where it is part of a longer term, only what it uses is said.
+- `t <;> s` with a longer `s` is written as "In each case", and the text does not say which part is for which case (`iSupIndep.sumElim`).
 - The tool knows H-form best. Proofs in another style work, but some tactics that paclib does not use have no words yet, and stay in Lean.

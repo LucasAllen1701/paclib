@@ -113,4 +113,51 @@ theorem same_label (a b : Nat) (h : a < b ∧ b < 7) : a < 7 := by
   obtain ⟨h', h⟩ := h
   exact Nat.lt_trans h' h
 
+/-- The two directions are steps, and each is said where it belongs. The first one has a new variable. -/
+theorem directions (P : Nat → Prop) : (∀ n, 5 < n → P n) ↔ ∀ n, P (n + 6) := by
+  have h_mp (h : ∀ n, 5 < n → P n) (n : Nat) : P (n + 6) := h (n + 6) (by omega)
+  have h_mpr (h : ∀ n, P (n + 6)) (n : Nat) (hn : 5 < n) : P n := by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
+    exact h k
+  show (∀ n, 5 < n → P n) ↔ ∀ n, P (n + 6)
+  exact ⟨h_mp, h_mpr⟩
+
+/-- A step that only one case uses is said there. -/
+theorem in_a_case (a b : Nat) (h : a < b ∨ b < a) : a ≠ b := by
+  have h_of_lt (h : a < b) : a ≠ b := Nat.ne_of_lt h
+  have h_of_gt (h : b < a) : a ≠ b := fun hab => Nat.lt_irrefl a (hab ▸ h)
+  show a ≠ b
+  rcases h with h | h
+  · exact h_of_lt h
+  · exact h_of_gt h
+
+/-- The notes of a calculation are at its right. -/
+theorem notes (a b c d : Nat) (hab : a ≤ b) (hcd : c ≤ d) : a * c + 1 ≤ b * d + 1 :=
+  calc a * c + 1 ≤ b * c + 1 := Nat.succ_le_succ (Nat.mul_le_mul_right c hab)
+    _ ≤ b * d + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left b hcd)
+
+/-- A long fact gets a number, and its bound variables can have other names later. -/
+theorem numbers (f g : Nat → Nat) (h : ∀ firstNumber secondNumber : Nat, firstNumber < secondNumber → f firstNumber + g firstNumber < f secondNumber + g secondNumber)
+    (a : Nat) : f a + g a < f (a + 2) + g (a + 2) := by
+  have h_first : f a + g a < f (a + 1) + g (a + 1) := h a (a + 1) (Nat.lt_succ_self a)
+  have h_second : f (a + 1) + g (a + 1) < f (a + 2) + g (a + 2) := h (a + 1) (a + 2) (Nat.lt_succ_self (a + 1))
+  show f a + g a < f (a + 2) + g (a + 2)
+  exact Nat.lt_trans h_first h_second
+
+/-- Inside the binder `n` there is another `n`. -/
+theorem shadowed (P : Nat → Nat → Prop) (h : ∀ n, n = 0 → ∀ m, P n m) : ∀ n, n = 0 → ∀ m, P n m := by
+  have h_all : ∀ k, k = 0 → ∀ n, P k n := fun n hn m => h n hn m
+  show ∀ n, n = 0 → ∀ m, P n m
+  exact h_all
+
+/-- `cases` gives the new variable the name of the old one. -/
+theorem same_name_again (n : Nat) (h : 0 < n) : ∃ m, n = m + 1 := by
+  rcases n with _ | n
+  · exact absurd h (Nat.lt_irrefl 0)
+  · exact ⟨n, rfl⟩
+
+/-- The same reason for each case. -/
+theorem each_case (n : Nat) (h : n = 1 ∨ n = 2) : 0 < n := by
+  rcases h with rfl | rfl <;> decide
+
 end EnglishExamples

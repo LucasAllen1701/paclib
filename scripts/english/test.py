@@ -26,10 +26,20 @@ def check_text():
     for s, (h, m) in same.items():
         assert text.markup(s) == h, (s, text.markup(s), h)
         assert text.markdown(s) == m, (s, text.markdown(s), m)
-    bs = [{"step": "1", "claim": "A.", "proof": [{"p": "B."}, {"list": [[{"p": "C."}], [{"p": "D."}]]}]}, {"p": "E."}]
-    assert text.blocks_html(bs) == ("<div class=step><p><b>Step 1.</b> A.</p><div class=why><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div></div>"
-                                    "<p>E.</p>"), text.blocks_html(bs)
-    assert text.blocks_md(bs) == ["- **Step 1.** A. *Why:* B.", "", "  - C.", "", "  - D.", "", "E.", ""], text.blocks_md(bs)
+    # a part with its own list, and cases at the end, which are paragraphs
+    bs = [{"claim": "A.", "proof": [{"p": "B."}, {"list": [[{"p": "C."}], [{"p": "D."}]]}]}, {"p": "E."}, {"list": [[{"p": "F."}], [{"p": "G."}]]}]
+    assert text.blocks_html(bs) == ("<div class=part><p>A.</p><div class=why><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div></div>"
+                                    "<p>E.</p><p>F.</p><p>G.</p>"), text.blocks_html(bs)
+    assert text.blocks_md(bs) == ["- A.", "", "  B.", "", "  - C.", "", "  - D.", "", "E.", "", "F.", "", "G.", ""], text.blocks_md(bs)
+    # after a colon they are a list
+    bs = [{"p": "Both:"}, {"list": [[{"p": "F."}], [{"p": "G."}]]}]
+    assert text.blocks_md(bs) == ["Both:", "", "- F.", "", "- G.", ""], text.blocks_md(bs)
+    # the relations of a calculation are below each other, and its notes end at the right side of the page
+    c = {"chain": [["≤", "$(b + 1)^{2}$", "(since $a ≤ b$)"], ["=", "$⌊n/k⌋$.", ""]], "lead": "We have", "lhs": "$a^{2}$", "tall": False}
+    ls = text.chain_text(c)
+    assert ls[0].startswith("a^2 ≤ (b + 1)^2 ") and ls[0].endswith("(since a ≤ b)") and len(ls[0]) == text.WIDTH, ls
+    assert text.chain_html(c).startswith("<p>We have</p><div class=chain><table><tr><td><i>a</i><sup>2</sup></td><td>≤</td>"), text.chain_html(c)
+    assert ls[1].index("=") == ls[0].index("≤") and ls[1].endswith("= ⌊n/k⌋."), ls
 
 
 def examples():
