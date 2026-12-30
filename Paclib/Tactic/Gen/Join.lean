@@ -636,8 +636,8 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
   return (best, why)
 
 /-- Is `c` a case of the common lemma too? Its parts must differ from those of the first case only where the lemma has a variable. -/
-def Joined.extend (j : Joined) (c : Fact) (heartbeats : Nat := 100000) : MetaM (Option Joined) := do
-  let some (a, _) := j.cases[0]? | return none
+def Joined.extend (j : Joined) (c : Fact) (heartbeats : Nat := 100000) : MetaM (Except String Joined) := do
+  let some (a, _) := j.cases[0]? | return .error "no case"
   let env ← getEnv
   let r ← attemptWith heartbeats do
     let al ← align (← getConstInfo a.name).type (← getConstInfo c.name).type
@@ -651,6 +651,6 @@ def Joined.extend (j : Joined) (c : Fact) (heartbeats : Nat := 100000) : MetaM (
     j'.add fun i => j.result.name ++ Name.mkSimple s!"case_{i}"
     return j'
   setEnv env
-  return r.toOption
+  return r
 
 end Paclib.Gen

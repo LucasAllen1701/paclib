@@ -164,6 +164,9 @@ def joinJson (j : Joined) (items : Std.HashMap Name Item') (outcome : String) : 
       let it := items[f.name]!
       return Json.mkObj [("label", toJson f.label), ("module", toJson (toString it.module)), ("statement", toJson (toString (← ppExpr it.type)))]))]
 
+/-- Is this error the kernel's? -/
+def fromKernel (e : String) : Bool := e.startsWith "(kernel)"
+
 /-- Look for common lemmas among `items` and write one line for each near-miss. -/
 def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit) : MetaM Unit := do
   let t0 ← IO.monoMsNow
@@ -175,6 +178,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
     if shapeSize it.shape ≥ 4 then buckets := buckets.insert k ((buckets.getD k #[]).push i)
   let mut compared := 0
   let mut near := 0
+  let mut rejected := 0
   let base ← getEnv
   -- the buckets in a fixed order
   for ((_, ids), at_) in (buckets.toArray.qsort fun a b => a.1 < b.1).zipIdx do
@@ -231,6 +235,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         emit (Json.mkObj (pairInfo ++ more))
       | .ok _ =>
         let (best, why) ← joinFacts a.fact b.fact al `Paclib.Join.common cfg.heartbeats
+        rejected := rejected + (why.filter fun (_, e) => fromKernel e).size
         let whyJ := toJson (why.map fun (w, e) => [w, (e.take 600).toString])
         match best with
         | none =>
@@ -248,7 +253,9 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
               if j.cases.any fun (f, _) => twin byName[f.name]!.decl it.decl then continue
               tried := tried + 1
               if let .ok _ ← attemptWith 200000 (add it) then
-                if let some j' ← j.extend it.fact then j := j'
+                match ← j.extend it.fact with
+                | .ok j' => j := j'
+                | .error e => if fromKernel e then rejected := rejected + 1
           let info : List (String × Json) := pairInfo ++ [("why", whyJ), ("ms", toJson ((← IO.monoMsNow) - t1))]
           -- a step that is one call of a lemma needs no lemma of its own
           let shallow ← if j.way != "case" then isShallow j.result.value else
@@ -265,10 +272,10 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
       covered := j.cases.foldl (fun s (f, _) => s.insert f.name) covered
       emit (Json.mkObj (info ++ (← joinJson j byName (if shallow then "shallow" else if j.way == "case" then "case" else "joined"))))
     if stopped then
-      emit (Json.mkObj [("outcome", "stopped")])
+      emit (Json.mkObj [("outcome", "stopped"), ("compared", toJson compared), ("near", toJson near), ("rejected", toJson rejected)])
       return
     setEnv base
-  emit (Json.mkObj [("outcome", "summary"), ("statements", toJson items.size), ("compared", toJson compared), ("near", toJson near),
+  emit (Json.mkObj [("outcome", "summary"), ("statements", toJson items.size), ("compared", toJson compared), ("near", toJson near), ("rejected", toJson rejected),
     ("ms", toJson ((← IO.monoMsNow) - t0))])
 
 /-- Run on built modules. -/

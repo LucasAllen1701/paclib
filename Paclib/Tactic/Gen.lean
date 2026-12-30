@@ -168,7 +168,7 @@ def runJoinCmd (ds : Array Ident) (ns : Array Name) (keep : Bool) (new? : Option
     | throwError "no lemma was found that covers {ns[0]!} and {ns[1]!}{MessageData.joinSep (why.toList.map fun (w, e) => m!"\n\n{w}: {e}") ""}"
   let mut j := j
   for f in facts.extract 2 facts.size, d in ds.extract 2 ds.size do
-    let some j' ← j.extend f | throwErrorAt d "the lemma that covers the others does not cover {f.name}:\n{← j.result.show}"
+    let .ok j' ← j.extend f | throwErrorAt d "the lemma that covers the others does not cover {f.name}:\n{← j.result.show}"
     j := j'
   let r := j.result
   if j.way == "case" then
