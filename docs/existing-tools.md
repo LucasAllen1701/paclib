@@ -161,7 +161,7 @@ the theorem has, one step at a time, for as long as the proof still works.
 -- Field became Semifield.
 ```
 
-**What remains in paclib.** `classes.py find` read 707 type variables with a class of algebra, order or norm, in 513 theorems. Three lemmas can be weaker:
+**What remains in paclib.** `classes.py find` read 707 type variables with a class of algebra, order or norm, in 513 theorems. Three lemmas can have weaker assumptions:
 
 | Lemma | Now | Enough |
 |---|---|---|
@@ -169,7 +169,7 @@ the theorem has, one step at a time, for as long as the proof still works.
 | `Matrix.rank_le_card_of_eq_zero` | fields | semifields |
 | `summable_div_pow` | normed fields | normed division rings |
 
-They are left for the next run of the tools on paclib. For 16 more type variables the classes can be weaker only with a new hypothesis, which `find` does not list. Seven type variables, in five
+They were changed in the next run (§8). For 16 more type variables the classes can be weaker only with a new hypothesis, which `find` does not list. Seven type variables, in five
 theorems, ran out of time.
 
 **How much does it miss?** We ran it on the 58 files as they were before §6, where the answers are known. Of the 78 theorems whose statement §6 changed it finds 58. The other 20:
@@ -177,8 +177,41 @@ theorems, ran out of time.
 | Why | Theorems |
 |---|---|
 | The proof goes through a lemma for the stronger class. For weaker classes the same text makes Lean find another way, but `find` sees only the first | 13 |
-| The proof uses another lemma of paclib that has to be weakened first | 6 |
+| The proof uses another lemma of paclib that needs weaker assumptions first | 6 |
 | Out of time | 1 |
 
 It also finds two that §6 changed in a `variable` line. So the gap is much smaller than it was, and not closed: `find` reads the one proof that is there, and `try` lets Lean look for the proof again.
 `find` is quick enough to run after every batch of new lemmas, and `try` finds more on the new files alone.
+
+## 8. The third run
+
+Later on 2026-12-30, after the 39 lemmas from gln ([gln.md](gln.md)). The tools had 363 modules with 1,273 theorems to read.
+
+**Result.** 14 lemmas have weaker assumptions, 5 of them also have a shorter statement, and there is one new lemma and two new definitions. No lemma is out.
+
+| Tool | What it read | What it found | What came of it |
+|---|---|---|---|
+| `classes.py find` | 808 type variables in 552 theorems | Before the run, the three lemmas of §7. In the run, 8 type variables in 4 theorems, all from gln | The three of §7, and `MonoidHom.map_ker_of_comp_eq` |
+| The generalizer | 8,700 attempts on 1,270 theorems | 3,167 general statements, of which 24 need no new hypothesis and no new data | The theorems on Herbrand quotients hold for all groups |
+| The bundle search | 1,267 theorems and 1,707 steps | 26 sets of hypotheses in three or more theorems, one of them with twelve hypotheses | Five theorems take short exact sequences as arguments |
+| `#family` | 107 sets of hypotheses about two or more objects | 14 families | Nothing new |
+| The antiunifier | 2,961 statements of theorems and steps | 21 repeats and 29 families of near-misses | Nothing new |
+| `paclib common` | 40,435 definitions of Mathlib and paclib | 393 groups with one form. 18 of them have a definition of paclib in them, all from the code of its tools | Nothing |
+| `paclib review`: is a theorem a case of another one of paclib? | 1,268 theorems, after the changes | 5 are, the same as before; 10 ran out of time | Nothing |
+
+The review check then reported that `Subgroup.relIndex_map_mul_relIndex_comap` no longer used one of its hypotheses, so that one is gone too.
+
+**Herbrand quotients for all groups.** The main theorem of the gln batch, `GroupExtension.relIndex_range_ker_mul`, was about commutative groups. For two of its steps the generalizer wrote a version with any
+subgroup in the place of `e.range` or `d.ker`. So the steps are facts about three subgroups, and stated like that they do not need commutative groups. What is left is one place where a subgroup has to be normal, and there it is the
+kernel of a homomorphism. The theorem and seven others now hold for all groups, or for all groups with a normal range. The tool did not see this by itself: it pointed at the steps, and the new proof was written by hand.
+
+**Short exact sequences.** Five theorems shared the same twelve hypotheses: that two sequences of groups are short exact (three each), that the homomorphisms between them commute with the sequences (four), and that two
+compositions are trivial (two). Mathlib's structure `GroupExtension` is one short exact sequence, so the first six are now two arguments. `MonoidHom.toGroupExtension` and `Subgroup.toGroupExtension` make the sequence of
+a homomorphism and that of a normal subgroup. This is the first structure that paclib uses because of the bundle search.
+
+The old statements are proved from the new ones in `CaseStudies/ExistingTools/OldStatements.lean`, or by `classes.py check` where only a type class changed.
+
+**Where the tools fall short**
+
+* **The bundle search did not find `GroupExtension`.** It looks for a structure that has the whole set of hypotheses, and this one has a quarter of them, twice. It should also look for structures that cover a part.
+* **A weaker type class can say nothing new.** `find` reported that the outer groups in the short exact sequences need not be commutative. They are subgroups and quotients of commutative groups, so they are commutative anyway.

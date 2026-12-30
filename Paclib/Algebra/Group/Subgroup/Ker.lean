@@ -56,7 +56,8 @@ variable {G G' H H' : Type*} [Group G] [Group G'] [Group H] [Group H'] {a : G �
 
 /-- In a commutative square whose lower side is injective, the upper side maps the kernel of the left side onto the part of the kernel
 of the right side that is in its range. (gln: `HerbrandQuotient.map_range_and_map_ker_of_injective`) -/
-theorem MonoidHom.map_ker_of_comp_eq (hf' : Function.Injective f') (h : f'.comp a = b.comp f) : a.ker.map f = f.range ⊓ b.ker := by
+theorem MonoidHom.map_ker_of_comp_eq {H' : Type*} [MulOneClass H'] {b : H →* H'} {f' : G' →* H'} (hf' : Function.Injective f')
+    (h : f'.comp a = b.comp f) : a.ker.map f = f.range ⊓ b.ker := by
   have h_ker : a.ker = b.ker.comap f := by
     rw [MonoidHom.comap_ker, ← h, MonoidHom.ker_comp_of_injective _ _ hf']
   show a.ker.map f = f.range ⊓ b.ker

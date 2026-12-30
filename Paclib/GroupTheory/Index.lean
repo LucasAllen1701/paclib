@@ -158,6 +158,14 @@ theorem Subgroup.relIndex_eq_relIndex_inf_ker_mul (f : G →* H) {K L : Subgroup
   rw [h_relIndex_map, ← Subgroup.relIndex_sup_of_le_normalizer' h_normalizer,
     _root_.Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left (sup_le h inf_le_left)]
 
+/-- The index of `H` in `L`, computed on a normal subgroup `K` and modulo `K`. -/
+theorem Subgroup.relIndex_inf_mul_relIndex_sup {H K L : Subgroup G} [K.Normal] (h : H ≤ L) :
+    H.relIndex (K ⊓ L) * (H ⊔ K).relIndex L = H.relIndex L := by
+  have h_map : (H.map (QuotientGroup.mk' K)).relIndex (L.map (QuotientGroup.mk' K)) = (H ⊔ K).relIndex L := by
+    rw [← _root_.Subgroup.relIndex_comap, _root_.Subgroup.comap_map_eq, QuotientGroup.ker_mk']
+  show H.relIndex (K ⊓ L) * (H ⊔ K).relIndex L = H.relIndex L
+  rw [Subgroup.relIndex_eq_relIndex_inf_ker_mul (QuotientGroup.mk' K) h, h_map, QuotientGroup.ker_mk', inf_comm]
+
 /-- If `K` lies between `H` and `L`, and its index in `L` is finite and not smaller than that of `H`, then `K = H`. (gln:
 `GroupIndex.le_of_relIndex_le_relIndex`) -/
 theorem Subgroup.le_of_relIndex_le_relIndex {H K L : Subgroup G} (hHK : H ≤ K) (hKL : K ≤ L) (h0 : H.relIndex L ≠ 0)
@@ -210,46 +218,38 @@ theorem MonoidHom.index_range_of_exact {L L' M M' N N' : Type*} [Group L] [Group
 end
 
 section Herbrand
+variable {G : Type*} [Group G]
 
-section
-variable {M M' : Type*} [CommGroup M] [Group M'] {d : M →* M'} {e : M' →* M}
-
-/-- (gln: a step of `HerbrandQuotient.relIndex_map_mul_relIndex_comap`) -/
-theorem Subgroup.relIndex_range_sup_comap {K : Subgroup M} {K' : Subgroup M'} (h : e.range ≤ d.ker) (hd : K.map d ≤ K') :
-    (e.range ⊔ K).relIndex (K'.comap d) = (e.range ⊔ K ⊓ d.ker).relIndex d.ker * (K.map d).relIndex (d.range ⊓ K') := by
+/-- A step of `Subgroup.relIndex_map_mul_relIndex_comap`: the index of `H ⊔ K` in a preimage, computed on the kernel and on the range.
+(gln: a step of `HerbrandQuotient.relIndex_map_mul_relIndex_comap`) -/
+theorem Subgroup.relIndex_sup_comap {M M' : Type*} [Group M] [Group M'] {d : M →* M'} {H K : Subgroup M} {K' : Subgroup M'}
+    (hH : H ≤ d.ker) (hd : K.map d ≤ K') :
+    (H ⊔ K).relIndex (K'.comap d) = (H ⊔ K).relIndex d.ker * (K.map d).relIndex (d.range ⊓ K') := by
   have h_ker_le : d.ker ≤ K'.comap d := _root_.Subgroup.ker_le_comap d K'
-  have h_sup : K ⊔ d.ker = e.range ⊔ K ⊔ d.ker := by rw [sup_right_comm, sup_eq_right.2 h, sup_comm]
-  have h_map : (K.map d).relIndex (d.range ⊓ K') = (e.range ⊔ K ⊔ d.ker).relIndex (K'.comap d) := by
-    rw [← _root_.Subgroup.map_comap_eq, _root_.Subgroup.relIndex_map_map, sup_eq_left.2 h_ker_le, h_sup]
-  have h_ker : (e.range ⊔ K ⊓ d.ker).relIndex d.ker = (e.range ⊔ K).relIndex (e.range ⊔ K ⊔ d.ker) := by
-    rw [← sup_inf_assoc_of_le K h, _root_.Subgroup.inf_relIndex_right, sup_comm _ d.ker, _root_.Subgroup.relIndex_sup_right]
-  have h_le : e.range ⊔ K ⊔ d.ker ≤ K'.comap d :=
-    sup_le (sup_le (h.trans h_ker_le) (_root_.Subgroup.map_le_iff_le_comap.1 hd)) h_ker_le
-  show (e.range ⊔ K).relIndex (K'.comap d) = (e.range ⊔ K ⊓ d.ker).relIndex d.ker * (K.map d).relIndex (d.range ⊓ K')
-  rw [h_map, h_ker, _root_.Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left h_le]
+  have h_le : H ⊔ K ≤ K'.comap d := sup_le (hH.trans h_ker_le) (_root_.Subgroup.map_le_iff_le_comap.1 hd)
+  have h_map : (H ⊔ K).map d = K.map d := by
+    rw [_root_.Subgroup.map_sup, (_root_.Subgroup.map_eq_bot_iff H).2 hH, bot_sup_eq]
+  show (H ⊔ K).relIndex (K'.comap d) = (H ⊔ K).relIndex d.ker * (K.map d).relIndex (d.range ⊓ K')
+  rw [Subgroup.relIndex_eq_relIndex_inf_ker_mul d h_le, inf_eq_right.2 h_ker_le, h_map, _root_.Subgroup.map_comap_eq]
 
-/-- (gln: a step of `HerbrandQuotient.relIndex_map_mul_relIndex_comap`) -/
-theorem Subgroup.relIndex_map_inf_ker {M M' : Type*} [Group M] [Group M'] {d : M →* M'} {e : M' →* M}
-    {K : Subgroup M} {K' : Subgroup M'} (h : e.range ≤ d.ker) (he : K'.map e ≤ K) :
-    (K'.map e).relIndex (K ⊓ d.ker) = (K'.map e).relIndex (e.range ⊓ K) * e.range.relIndex (K ⊓ d.ker) := by
-  have h_inf : e.range ⊓ (K ⊓ d.ker) = e.range ⊓ K := by rw [← inf_assoc, inf_eq_left.2 (inf_le_left.trans h)]
-  have h_le : K'.map e ≤ e.range ⊓ K := le_inf (_root_.Subgroup.map_le_range _ _) he
-  show (K'.map e).relIndex (K ⊓ d.ker) = (K'.map e).relIndex (e.range ⊓ K) * e.range.relIndex (K ⊓ d.ker)
-  rw [← _root_.Subgroup.inf_relIndex_right e.range, h_inf,
-    _root_.Subgroup.relIndex_mul_relIndex _ _ _ h_le (le_inf inf_le_right (inf_le_left.trans h))]
+/-- A step of `Subgroup.relIndex_map_mul_relIndex_comap`. Mathlib's `Subgroup.relIndex_inf_mul_relIndex` with `A ≤ B ≤ L`. -/
+theorem Subgroup.relIndex_inf_eq_relIndex_inf_mul {A B K L : Subgroup G} (hAB : A ≤ B) (hBL : B ≤ L) :
+    A.relIndex (K ⊓ L) = A.relIndex (B ⊓ K) * B.relIndex (K ⊓ L) := by
+  have h_inf : B ⊓ (K ⊓ L) = B ⊓ K := by rw [← inf_assoc, inf_eq_left.2 (inf_le_left.trans hBL)]
+  show A.relIndex (K ⊓ L) = A.relIndex (B ⊓ K) * B.relIndex (K ⊓ L)
+  rw [← h_inf, _root_.Subgroup.relIndex_inf_mul_relIndex, inf_eq_left.2 hAB]
 
 /-- The first factor is the order of `d.ker` modulo `e.range` for the subgroups `K` and `K'`, and the second is that for the quotients by
-them. (gln: `HerbrandQuotient.relIndex_map_mul_relIndex_comap`, for `M = M'` and `K = K'`) -/
-theorem Subgroup.relIndex_map_mul_relIndex_comap {K : Subgroup M} {K' : Subgroup M'} (h : e.range ≤ d.ker) (hd : K.map d ≤ K')
-    (he : K'.map e ≤ K) :
+them. Only `K` has to be normal. (gln: `HerbrandQuotient.relIndex_map_mul_relIndex_comap`, for a commutative group `M = M'` and `K = K'`) -/
+theorem Subgroup.relIndex_map_mul_relIndex_comap {M M' : Type*} [Group M] [Group M'] {d : M →* M'} {e : M' →* M}
+    {K : Subgroup M} [K.Normal] {K' : Subgroup M'} (h : e.range ≤ d.ker) (hd : K.map d ≤ K') :
     (K'.map e).relIndex (K ⊓ d.ker) * (e.range ⊔ K).relIndex (K'.comap d) =
       e.range.relIndex d.ker * ((K'.map e).relIndex (e.range ⊓ K) * (K.map d).relIndex (d.range ⊓ K')) := by
-  have h_ker : e.range.relIndex d.ker = e.range.relIndex (K ⊓ d.ker) * (e.range ⊔ K ⊓ d.ker).relIndex d.ker := by
-    rw [← _root_.Subgroup.relIndex_sup_left (K := e.range) (H := K ⊓ d.ker),
-      _root_.Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left (sup_le h inf_le_right)]
+  have h_inner : (K'.map e).relIndex (K ⊓ d.ker) = (K'.map e).relIndex (e.range ⊓ K) * e.range.relIndex (K ⊓ d.ker) :=
+    Subgroup.relIndex_inf_eq_relIndex_inf_mul (_root_.Subgroup.map_le_range _ _) h
   show (K'.map e).relIndex (K ⊓ d.ker) * (e.range ⊔ K).relIndex (K'.comap d) =
     e.range.relIndex d.ker * ((K'.map e).relIndex (e.range ⊓ K) * (K.map d).relIndex (d.range ⊓ K'))
-  rw [Subgroup.relIndex_range_sup_comap h hd, Subgroup.relIndex_map_inf_ker h he, h_ker]
+  rw [Subgroup.relIndex_sup_comap h hd, h_inner, ← Subgroup.relIndex_inf_mul_relIndex_sup (K := K) h]
   ring
 
 /-- The Herbrand quotient of two finite groups `M` and `M'` is the quotient of their orders. For `M = M'` it is `1`. (gln:
@@ -264,13 +264,6 @@ theorem MonoidHom.relIndex_range_ker_mul_card {M M' : Type*} [Group M] [Group M'
   show e.range.relIndex d.ker * Nat.card M' = d.range.relIndex e.ker * Nat.card M
   rw [← _root_.Subgroup.card_ker_mul_card_range d, ← _root_.Subgroup.card_ker_mul_card_range e, ← h_card, ← h_card']
   ring
-
-end
-
-section
-variable {L L' M M' N N' : Type*} [CommGroup L] [CommGroup L'] [CommGroup M] [CommGroup M'] [Group N] [Group N']
-  {a : L →* L'} {a' : L' →* L} {b : M →* M'} {b' : M' →* M} {c : N →* N'} {c' : N' →* N}
-  {f : L →* M} {f' : L' →* M'} {g : M →* N} {g' : M' →* N'}
 
 /-- The order of `a.ker` modulo `a'.range`, computed in a larger group. (gln: a step of `HerbrandQuotient.cardH_mul_of_exact`) -/
 theorem MonoidHom.relIndex_range_ker_of_injective {L L' M M' : Type*} [Group L] [Group L'] [Group M] [Group M']
@@ -289,27 +282,6 @@ theorem MonoidHom.relIndex_range_ker_of_surjective {M M' N N' : Type*} [Group M]
     c'.range.relIndex c.ker = (b'.range ⊔ g.ker).relIndex (g'.ker.comap b) := by
   rw [← _root_.Subgroup.map_comap_eq_self_of_surjective hg c.ker, ← _root_.Subgroup.relIndex_comap,
     MonoidHom.comap_range_of_comp_eq hg' h', MonoidHom.comap_ker, MonoidHom.comap_ker, h]
-
-/-- **The Herbrand quotient is multiplicative in short exact sequences.** The equation also holds if some of the indices are infinite.
-(gln: `HerbrandQuotient.cardH_mul_of_exact`, for the action of a cyclic group) -/
-theorem MonoidHom.relIndex_range_ker_mul_of_exact (hf : Function.Injective f) (hf' : Function.Injective f')
-    (hg : Function.Surjective g) (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker)
-    (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g')
-    (h : b'.range ≤ b.ker) (h' : b.range ≤ b'.ker) :
-    b'.range.relIndex b.ker * (a.range.relIndex a'.ker * c.range.relIndex c'.ker) =
-      b.range.relIndex b'.ker * (a'.range.relIndex a.ker * c'.range.relIndex c.ker) := by
-  have h_map : f.range.map b ≤ f'.range := by
-    rw [← MonoidHom.range_comp, ← hab, MonoidHom.range_comp]
-    exact _root_.Subgroup.map_le_range _ _
-  have h_map' : f'.range.map b' ≤ f.range := by
-    rw [← MonoidHom.range_comp, ← hab', MonoidHom.range_comp]
-    exact _root_.Subgroup.map_le_range _ _
-  show b'.range.relIndex b.ker * (a.range.relIndex a'.ker * c.range.relIndex c'.ker) =
-    b.range.relIndex b'.ker * (a'.range.relIndex a.ker * c'.range.relIndex c.ker)
-  rw [MonoidHom.relIndex_range_ker_of_injective hf hf' hab hab', MonoidHom.relIndex_range_ker_of_injective hf' hf hab' hab,
-    MonoidHom.relIndex_range_ker_of_surjective hg hg' hbc hbc', MonoidHom.relIndex_range_ker_of_surjective hg' hg hbc' hbc, ← hfg, ← hfg',
-    Subgroup.relIndex_map_mul_relIndex_comap h h_map h_map', Subgroup.relIndex_map_mul_relIndex_comap h' h_map' h_map]
-  ring
 
 /-- In a short exact sequence, the order of `b.ker` modulo `b'.range` divides the product of the orders for the two outer groups. -/
 theorem MonoidHom.relIndex_range_ker_dvd_mul {L L' M M' N N' : Type*} [Group L] [Group L'] [Group M] [Group M'] [Group N] [Group N']
@@ -332,140 +304,6 @@ theorem MonoidHom.relIndex_range_ker_dvd_mul {L L' M M' N N' : Type*} [Group L] 
   show b'.range.relIndex b.ker ∣ a'.range.relIndex a.ker * c'.range.relIndex c.ker
   rw [Subgroup.relIndex_eq_relIndex_inf_ker_mul g h, h_range, ← hfg, inf_comm]
   exact mul_dvd_mul h_dvd h_dvd'
-
-/-- In a short exact sequence, the order of `c.ker` modulo `c'.range` divides the product of the orders for the other two groups, where
-the one for the subgroups is that of the other homology group. -/
-theorem MonoidHom.relIndex_range_ker_dvd_mul_left (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g)
-    (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f)
-    (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (h : b'.range ≤ b.ker)
-    (h' : b.range ≤ b'.ker) : c'.range.relIndex c.ker ∣ b'.range.relIndex b.ker * a.range.relIndex a'.ker := by
-  have h_map : f.range.map b ≤ f'.range := by
-    rw [← MonoidHom.range_comp, ← hab, MonoidHom.range_comp]
-    exact _root_.Subgroup.map_le_range _ _
-  show c'.range.relIndex c.ker ∣ b'.range.relIndex b.ker * a.range.relIndex a'.ker
-  rw [MonoidHom.relIndex_range_ker_of_surjective hg hg' hbc hbc', MonoidHom.relIndex_range_ker_of_injective hf' hf hab' hab,
-    ← hfg, ← hfg', Subgroup.relIndex_range_sup_comap h h_map, Subgroup.relIndex_map_inf_ker h' h_map]
-  exact mul_dvd_mul (_root_.Subgroup.relIndex_dvd_of_le_left _ le_sup_left) (dvd_mul_right _ _)
-
-/-- In a short exact sequence, the order of `a.ker` modulo `a'.range` divides the product of the orders for the other two groups, where
-the one for the quotients is that of the other homology group. -/
-theorem MonoidHom.relIndex_range_ker_dvd_mul_right (hf : Function.Injective f) (hf' : Function.Injective f') (hg : Function.Surjective g)
-    (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker) (hab : f'.comp a = b.comp f)
-    (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g') (h : b'.range ≤ b.ker)
-    (h' : b.range ≤ b'.ker) : a'.range.relIndex a.ker ∣ b'.range.relIndex b.ker * c.range.relIndex c'.ker := by
-  have h_map : f'.range.map b' ≤ f.range := by
-    rw [← MonoidHom.range_comp, ← hab', MonoidHom.range_comp]
-    exact _root_.Subgroup.map_le_range _ _
-  have h_dvd : b'.range.relIndex (f.range ⊓ b.ker) ∣ b'.range.relIndex b.ker := by
-    rw [← _root_.Subgroup.relIndex_sup_left (K := b'.range) (H := f.range ⊓ b.ker)]
-    exact Dvd.intro _ (_root_.Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left (sup_le h inf_le_right))
-  show a'.range.relIndex a.ker ∣ b'.range.relIndex b.ker * c.range.relIndex c'.ker
-  rw [MonoidHom.relIndex_range_ker_of_surjective hg' hg hbc' hbc, MonoidHom.relIndex_range_ker_of_injective hf hf' hab hab',
-    ← hfg, ← hfg', Subgroup.relIndex_range_sup_comap h' h_map, Subgroup.relIndex_map_inf_ker h h_map, mul_comm]
-  exact mul_dvd_mul h_dvd (dvd_mul_left _ _)
-
-/-- Dividing by finite subgroups `L` and `L'` changes the Herbrand quotient by the quotient of their orders. -/
-theorem MonoidHom.relIndex_range_ker_mul_of_finite_left [Finite L] (hf : Function.Injective f) (hf' : Function.Injective f')
-    (hg : Function.Surjective g) (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker)
-    (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g')
-    (ha : a'.range ≤ a.ker) (ha' : a.range ≤ a'.ker) (hb : b'.range ≤ b.ker) (hb' : b.range ≤ b'.ker) :
-    b'.range.relIndex b.ker * c.range.relIndex c'.ker * Nat.card L' = b.range.relIndex b'.ker * c'.range.relIndex c.ker * Nat.card L := by
-  have h_exact := MonoidHom.relIndex_range_ker_mul_of_exact hf hf' hg hg' hfg hfg' hab hab' hbc hbc' hb hb'
-  have h_card : a'.range.relIndex a.ker * Nat.card L' = a.range.relIndex a'.ker * Nat.card L :=
-    MonoidHom.relIndex_range_ker_mul_card ha ha'
-  have h_ne_zero : a'.range.relIndex a.ker ≠ 0 := _root_.Subgroup.index_ne_zero_of_finite
-  show b'.range.relIndex b.ker * c.range.relIndex c'.ker * Nat.card L' = b.range.relIndex b'.ker * c'.range.relIndex c.ker * Nat.card L
-  refine Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h_ne_zero) ?_
-  linear_combination (b'.range.relIndex b.ker * c.range.relIndex c'.ker) * h_card + Nat.card L * h_exact
-
-/-- Subgroups with finite quotients `N` and `N'` have the same Herbrand quotient, up to the quotient of the orders of `N` and `N'`. -/
-theorem MonoidHom.relIndex_range_ker_mul_of_finite_right [Finite N] (hf : Function.Injective f) (hf' : Function.Injective f')
-    (hg : Function.Surjective g) (hg' : Function.Surjective g') (hfg : f.range = g.ker) (hfg' : f'.range = g'.ker)
-    (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f') (hbc : g'.comp b = c.comp g) (hbc' : g.comp b' = c'.comp g')
-    (hb : b'.range ≤ b.ker) (hb' : b.range ≤ b'.ker) (hc : c'.range ≤ c.ker) (hc' : c.range ≤ c'.ker) :
-    b'.range.relIndex b.ker * a.range.relIndex a'.ker * Nat.card N' = b.range.relIndex b'.ker * a'.range.relIndex a.ker * Nat.card N := by
-  have h_exact := MonoidHom.relIndex_range_ker_mul_of_exact hf hf' hg hg' hfg hfg' hab hab' hbc hbc' hb hb'
-  have h_card : c'.range.relIndex c.ker * Nat.card N' = c.range.relIndex c'.ker * Nat.card N :=
-    MonoidHom.relIndex_range_ker_mul_card hc hc'
-  have h_ne_zero : c'.range.relIndex c.ker ≠ 0 := _root_.Subgroup.index_ne_zero_of_finite
-  show b'.range.relIndex b.ker * a.range.relIndex a'.ker * Nat.card N' = b.range.relIndex b'.ker * a'.range.relIndex a.ker * Nat.card N
-  refine Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h_ne_zero) ?_
-  linear_combination (b'.range.relIndex b.ker * a.range.relIndex a'.ker) * h_card + Nat.card N * h_exact
-
-/-- Homomorphisms `f` and `f'` with finite kernels and with ranges of finite index change the Herbrand quotient only by the orders of
-these kernels and the indices of these ranges, if it is defined for the first two groups. -/
-theorem MonoidHom.relIndex_range_ker_mul_of_finite_ker [Finite f.ker] [Finite f'.ker] (hf : f.range.index ≠ 0)
-    (hab : f'.comp a = b.comp f) (hab' : f.comp a' = b'.comp f') (ha : a'.range ≤ a.ker) (ha' : a.range ≤ a'.ker)
-    (hb : b'.range ≤ b.ker) (hb' : b.range ≤ b'.ker) (h : a'.range.relIndex a.ker ≠ 0) (h' : a.range.relIndex a'.ker ≠ 0) :
-    a'.range.relIndex a.ker * b.range.relIndex b'.ker * (Nat.card f'.ker * f.range.index) =
-      a.range.relIndex a'.ker * b'.range.relIndex b.ker * (Nat.card f.ker * f'.range.index) := by
-  have h_finite : Finite (M ⧸ f.range) := Nat.finite_of_card_ne_zero hf
-  have h_ab (x : L) : f' (a x) = b (f x) := DFunLike.congr_fun hab x
-  have h_ab' (x : L') : f (a' x) = b' (f' x) := DFunLike.congr_fun hab' x
-  have h_a (x : L') : a (a' x) = 1 := ha ⟨x, rfl⟩
-  have h_a' (x : L) : a' (a x) = 1 := ha' ⟨x, rfl⟩
-  have h_b (x : M') : b (b' x) = 1 := hb ⟨x, rfl⟩
-  have h_b' (x : M) : b' (b x) = 1 := hb' ⟨x, rfl⟩
-  have h_ker (x : L) (hx : x ∈ f.ker) : a x ∈ f'.ker := by rw [MonoidHom.mem_ker, h_ab, MonoidHom.mem_ker.1 hx, map_one]
-  have h_ker' (x : L') (hx : x ∈ f'.ker) : a' x ∈ f.ker := by rw [MonoidHom.mem_ker, h_ab', MonoidHom.mem_ker.1 hx, map_one]
-  have h_range : f.range ≤ f'.range.comap b := by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨a x, h_ab x⟩
-  have h_range' : f'.range ≤ f.range.comap b' := by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨a' x, h_ab' x⟩
-  let k : f.ker →* f'.ker := (a.comp f.ker.subtype).codRestrict f'.ker fun x => h_ker x x.2
-  let k' : f'.ker →* f.ker := (a'.comp f'.ker.subtype).codRestrict f.ker fun x => h_ker' x x.2
-  let r : f.range →* f'.range := (b.comp f.range.subtype).codRestrict f'.range fun x => h_range x.2
-  let r' : f'.range →* f.range := (b'.comp f'.range.subtype).codRestrict f.range fun x => h_range' x.2
-  let q : M ⧸ f.range →* M' ⧸ f'.range := QuotientGroup.map _ _ b h_range
-  let q' : M' ⧸ f'.range →* M ⧸ f.range := QuotientGroup.map _ _ b' h_range'
-  have h_k : k'.range ≤ k.ker := (MonoidHom.range_le_ker_iff _ _).2 (MonoidHom.ext fun x => Subtype.ext (h_a x))
-  have h_k' : k.range ≤ k'.ker := (MonoidHom.range_le_ker_iff _ _).2 (MonoidHom.ext fun x => Subtype.ext (h_a' x))
-  have h_q : q'.range ≤ q.ker := (MonoidHom.range_le_ker_iff _ _).2 (QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun x =>
-    congrArg (QuotientGroup.mk (s := f'.range)) (h_b x)))
-  have h_q' : q.range ≤ q'.ker := (MonoidHom.range_le_ker_iff _ _).2 (QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun x =>
-    congrArg (QuotientGroup.mk (s := f.range)) (h_b' x)))
-  have h_r : f'.rangeRestrict.comp a = r.comp f.rangeRestrict := MonoidHom.ext fun x => Subtype.ext (h_ab x)
-  have h_r' : f.rangeRestrict.comp a' = r'.comp f'.rangeRestrict := MonoidHom.ext fun x => Subtype.ext (h_ab' x)
-  have h_exact : f.ker.subtype.range = f.rangeRestrict.ker := by rw [_root_.Subgroup.range_subtype, MonoidHom.ker_rangeRestrict]
-  have h_exact' : f'.ker.subtype.range = f'.rangeRestrict.ker := by rw [_root_.Subgroup.range_subtype, MonoidHom.ker_rangeRestrict]
-  have h_left : a'.range.relIndex a.ker * r.range.relIndex r'.ker * Nat.card f'.ker =
-      a.range.relIndex a'.ker * r'.range.relIndex r.ker * Nat.card f.ker :=
-    MonoidHom.relIndex_range_ker_mul_of_finite_left (a := k) (a' := k') f.ker.subtype_injective f'.ker.subtype_injective
-      f.rangeRestrict_surjective f'.rangeRestrict_surjective h_exact h_exact' rfl rfl h_r h_r' h_k h_k' ha ha'
-  have h_right : b'.range.relIndex b.ker * r.range.relIndex r'.ker * f'.range.index =
-      b.range.relIndex b'.ker * r'.range.relIndex r.ker * f.range.index :=
-    MonoidHom.relIndex_range_ker_mul_of_finite_right (c := q) (c' := q') f.range.subtype_injective f'.range.subtype_injective
-      (QuotientGroup.mk'_surjective _) (QuotientGroup.mk'_surjective _) (by simp) (by simp) rfl rfl rfl rfl hb hb' h_q h_q'
-  have h_ne_zero : r'.range.relIndex r.ker ≠ 0 :=
-    ne_zero_of_dvd_ne_zero (mul_ne_zero h _root_.Subgroup.index_ne_zero_of_finite)
-      (MonoidHom.relIndex_range_ker_dvd_mul_left (a := k) (a' := k') f.ker.subtype_injective f'.ker.subtype_injective
-        f.rangeRestrict_surjective f'.rangeRestrict_surjective h_exact h_exact' rfl rfl h_r h_r' ha ha')
-  have h_ne_zero' : r.range.relIndex r'.ker ≠ 0 :=
-    ne_zero_of_dvd_ne_zero (mul_ne_zero h' _root_.Subgroup.index_ne_zero_of_finite)
-      (MonoidHom.relIndex_range_ker_dvd_mul_left (a := k') (a' := k) f'.ker.subtype_injective f.ker.subtype_injective
-        f'.rangeRestrict_surjective f.rangeRestrict_surjective h_exact' h_exact rfl rfl h_r' h_r ha' ha)
-  show a'.range.relIndex a.ker * b.range.relIndex b'.ker * (Nat.card f'.ker * f.range.index) =
-    a.range.relIndex a'.ker * b'.range.relIndex b.ker * (Nat.card f.ker * f'.range.index)
-  refine Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero (mul_ne_zero h_ne_zero h_ne_zero')) ?_
-  linear_combination (b.range.relIndex b'.ker * r'.range.relIndex r.ker * f.range.index) * h_left -
-    (a.range.relIndex a'.ker * r'.range.relIndex r.ker * Nat.card f.ker) * h_right
-
-end
-
-/-- A homomorphism with a finite kernel and a range of finite index does not change the Herbrand quotient of two homomorphisms from a group
-to itself. (gln: `HerbrandQuotient.cardH_mul_of_finite_ker_of_index_ne_zero`, for the action of a cyclic group on finitely generated
-groups) -/
-theorem MonoidHom.relIndex_range_ker_mul_relIndex_range {L M : Type*} [CommGroup L] [CommGroup M]
-    {a a' : L →* L} {b b' : M →* M} {f : L →* M}
-    [Finite f.ker] (hf : f.range.index ≠ 0) (hab : f.comp a = b.comp f) (hab' : f.comp a' = b'.comp f) (ha : a'.range ≤ a.ker)
-    (ha' : a.range ≤ a'.ker) (hb : b'.range ≤ b.ker) (hb' : b.range ≤ b'.ker) (h : a'.range.relIndex a.ker ≠ 0)
-    (h' : a.range.relIndex a'.ker ≠ 0) :
-    a'.range.relIndex a.ker * b.range.relIndex b'.ker = a.range.relIndex a'.ker * b'.range.relIndex b.ker := by
-  have h_pos : 0 < Nat.card f.ker * f.range.index := Nat.mul_pos Nat.card_pos (Nat.pos_of_ne_zero hf)
-  show a'.range.relIndex a.ker * b.range.relIndex b'.ker = a.range.relIndex a'.ker * b'.range.relIndex b.ker
-  exact Nat.eq_of_mul_eq_mul_right h_pos (MonoidHom.relIndex_range_ker_mul_of_finite_ker hf hab hab' ha ha' hb hb' h h')
 
 /-- The Herbrand quotient of a product. (gln: `HerbrandQuotient.cardH_prodMap`, for the action of a cyclic group) -/
 theorem MonoidHom.relIndex_range_prodMap_ker_prodMap {L L' M M' : Type*} [Group L] [Group L'] [Group M] [Group M']

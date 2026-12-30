@@ -38,7 +38,8 @@ theorem Matrix.rank_add_le (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.ra
   (Submodule.finrank_mono (mulVecLin_add A B ▸ LinearMap.range_add_le _ _)).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
 /-- The rank is at most the number of nonzero rows. (crypto-notes: `Matrix.rank_le_card_of_row_eq_zero`) -/
-theorem Matrix.rank_le_card_of_eq_zero {A : Matrix m n K} (s : Finset m) (h : ∀ i ∉ s, A i = 0) : A.rank ≤ s.card :=
+theorem Matrix.rank_le_card_of_eq_zero {R : Type*} [CommSemiring R] [StrongRankCondition R] {A : Matrix m n R} (s : Finset m)
+    (h : ∀ i ∉ s, A i = 0) : A.rank ≤ s.card :=
   A.rank_le_card_of_support_subset s (Function.support_subset_iff'.2 h)
 
 /-- (crypto-notes: `Matrix.rank_le_iff_exists_mul`) -/

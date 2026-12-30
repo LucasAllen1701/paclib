@@ -99,7 +99,11 @@ def source(module, line):
     """The declaration that starts at `line`, up to the next blank line outside of brackets."""
     ls = (ROOT / (module.replace(".", "/") + ".lean")).read_text().split("\n")
     a = line - 1
-    while a > 0 and not re.match(r"(@\[.*\] *)?(private |protected |noncomputable )*(theorem|lemma|def|structure|inductive|class|abbrev|instance)\b", ls[a]):
+    if ls[a].startswith("/--"):  # `line` is that of the docstring for a definition
+        while "-/" not in ls[a]:
+            a += 1
+        a += 1
+    while a > 0 and not re.match(r"@\[|(private |protected |noncomputable )*(theorem|lemma|def|structure|inductive|class|abbrev|instance)\b", ls[a]):
         a -= 1
     b = a
     while b < len(ls) and (ls[b].strip() or b == a):
