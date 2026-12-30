@@ -67,6 +67,8 @@ structure JoinConfig where
   maxPairs : Nat := 400
   /-- pairs that `to_additive` made from each other -/
   twins : Std.HashMap Name Name := {}
+  /-- `(i, n)`: only every `n`-th shape, starting with the `i`-th, so that `n` processes can share the work -/
+  shard : Nat × Nat := (0, 1)
   /-- stop after this many seconds -/
   seconds : Nat := 1000000
 
@@ -146,7 +148,8 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
   let mut near := 0
   let base ← getEnv
   -- the buckets in a fixed order
-  for (_, ids) in buckets.toArray.qsort (fun a b => a.1 < b.1) do
+  for ((_, ids), at_) in (buckets.toArray.qsort fun a b => a.1 < b.1).zipIdx do
+    unless at_ % cfg.shard.2 == cfg.shard.1 do continue
     -- one statement for each key: equal ones are for `paclib same`
     let mut seen : Std.HashSet String := {}
     let mut reps := #[]
@@ -162,6 +165,8 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         let a := items[reps[x]!]!
         let b := items[reps[y]!]!
         if twin a.decl b.decl then continue
+        -- a theorem and a step of its own proof are usually an induction and its first case
+        if a.decl == b.decl && (a.step.isEmpty || b.step.isEmpty) then continue
         let common := cs[x]!.fold (init := 0) fun n c => if cs[y]!.contains c then n + 1 else n
         let all := cs[x]!.size + cs[y]!.size - common
         if 3 * common ≥ all then pairs := pairs.push (100 * common / max 1 all, reps[x]!, reps[y]!)

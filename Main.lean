@@ -732,6 +732,7 @@ unsafe def joinMain (args : List String) : IO UInt32 := do
     | "--source" :: tl => source := true; rest := tl
     | "--no-steps" :: tl => cfg := { cfg with steps := false }; rest := tl
     | "--within" :: tl => cfg := { cfg with within := true }; rest := tl
+    | "--shard" :: i :: n :: tl => cfg := { cfg with shard := (i.toNat?.getD 0, max 1 (n.toNat?.getD 1)) }; rest := tl
     | "--differ" :: k :: tl => cfg := { cfg with maxDiffer := k.toNat?.getD cfg.maxDiffer }; rest := tl
     | "--seconds" :: k :: tl => cfg := { cfg with seconds := k.toNat?.getD cfg.seconds }; rest := tl
     | "--heartbeats" :: k :: tl => cfg := { cfg with heartbeats := k.toNat?.getD cfg.heartbeats }; rest := tl
@@ -744,7 +745,7 @@ unsafe def joinMain (args : List String) : IO UInt32 := do
       rest := tl
     | [] => break
   let some outF := out
-    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE --source [-Dopt=v]... MODULE"; return 1
+    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--shard I N] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE --source [-Dopt=v]... MODULE"; return 1
   if source then
     let some path ← findSource mods[0]! | IO.eprintln s!"cannot find the source of {mods[0]!}"; return 1
     initSearchPath (← findSysroot)

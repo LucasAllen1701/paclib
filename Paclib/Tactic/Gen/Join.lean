@@ -137,8 +137,10 @@ def align (s t : Expr) : MetaM Alignment :=
           try
             let h ← au tx (← inferType y)
             let s ← get
-            if s.contentCost ≤ s0.contentCost + 1 &&
-                best.all (fun (_, s', _) => s.contentCost < s'.contentCost || s.contentCost == s'.contentCost && s.cost < s'.cost) then best := some (h, s, y)
+            -- two hypotheses with nothing in common are not one
+            if !h.getAppFn.isMVar && s.contentCost ≤ s0.contentCost + 1 &&
+                best.all (fun (_, s', _) => s.contentCost < s'.contentCost || s.contentCost == s'.contentCost && s.cost < s'.cost) then
+              best := some (h, s, y)
           catch ex => if ex.isRuntime then throw ex
         match best with
         | some (h, s, y) =>
