@@ -722,6 +722,7 @@ unsafe def joinMain (args : List String) : IO UInt32 := do
   let mut mods : Array Name := #[]
   let mut roots : Array Name := #[]
   let mut source := false
+  let mut file : Option System.FilePath := none
   let mut opts : Options := {}
   let mut cfg : Gen.JoinConfig := {}
   let mut rest := args
@@ -730,6 +731,7 @@ unsafe def joinMain (args : List String) : IO UInt32 := do
     | "--out" :: f :: tl => out := some f; rest := tl
     | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
     | "--source" :: tl => source := true; rest := tl
+    | "--file" :: f :: tl => source := true; file := some f; rest := tl
     | "--no-steps" :: tl => cfg := { cfg with steps := false }; rest := tl
     | "--within" :: tl => cfg := { cfg with within := true }; rest := tl
     | "--shard" :: i :: n :: tl => cfg := { cfg with shard := (i.toNat?.getD 0, max 1 (n.toNat?.getD 1)) }; rest := tl
@@ -745,9 +747,9 @@ unsafe def joinMain (args : List String) : IO UInt32 := do
       rest := tl
     | [] => break
   let some outF := out
-    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--shard I N] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE --source [-Dopt=v]... MODULE"; return 1
+    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--shard I N] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE (--source | --file PATH) [-Dopt=v]... MODULE"; return 1
   if source then
-    let some path ← findSource mods[0]! | IO.eprintln s!"cannot find the source of {mods[0]!}"; return 1
+    let some path ← (match file with | some f => pure (some f) | none => findSource mods[0]!) | IO.eprintln s!"cannot find the source of {mods[0]!}"; return 1
     initSearchPath (← findSysroot)
     enableInitializersExecution
     Gen.runJoinSource path mods[0]! outF opts cfg

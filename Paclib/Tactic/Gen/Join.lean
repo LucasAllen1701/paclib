@@ -204,6 +204,7 @@ partial def inlineNew (env : Environment) (e : Expr) : MetaM Expr := do
 def byTactic (t : Expr) (s : String) (heartbeats : Nat := 20000) : MetaM (Option Expr) := do
   let .ok stx := Parser.runParserCategory (← getEnv) `tactic s!"({s})" | return none
   let env ← getEnv
+  let msgs ← Core.getMessageLog
   let r ← attemptWith heartbeats do
     let mv ← mkFreshExprSyntheticOpaqueMVar t
     let gs ← (Term.withoutErrToSorry do Tactic.run mv.mvarId! (Tactic.evalTactic stx)).run'
@@ -212,11 +213,9 @@ def byTactic (t : Expr) (s : String) (heartbeats : Nat := 20000) : MetaM (Option
     if !gs.isEmpty || e.hasSyntheticSorry || e.hasSorry || e.hasExprMVar then throwError "not proved"
     return e
   setEnv env
+  -- what a linter says about the call is of no use to anyone
+  Core.setMessageLog msgs
   return r.toOption
-
-/-- The words of the last part of a name: `mem_Icc_iff` is `mem`, `Icc`, `iff`. -/
-def nameWords (n : Name) : List String :=
-  match n with | .str _ s => s.splitOn "_" | _ => []
 
 /-- Names like `n` with the words for the first constant replaced by those for the second: `Set.mem_Ioo` from `Set.mem_Icc`, for `Set.Icc` and
 `Set.Ioo`. -/
@@ -365,6 +364,15 @@ def cover (cand : Candidate) (b : Name) (parts : Array Part) (tools : Tools) : M
           if ← isProp ty then
             if ← withReducibleAndInstances (isDefEq d ty) then
               m.mvarId!.assign y
+              break
+    -- a variable that the statement does not mention: any of its type will do
+    for m in ms do
+      if (← isOpen m) && !props.contains m then
+        let d ← instantiateMVars (← inferType m)
+        unless d.hasExprMVar do
+          for y in ys do
+            if ← withReducibleAndInstances (isDefEq (← inferType y) d) then
+              discard <| isDefEq m y
               break
     for m in ms do
       if (← isOpen m) && !props.contains m then throwError "{← m.mvarId!.getTag} is not determined"
@@ -527,10 +535,11 @@ def Joined.add (j : Joined) (caseName : Nat → Name) : MetaM Unit := withOption
     let ci ← getConstInfo f.name
     addDecl <| .thmDecl { name := caseName i, levelParams := ci.levelParams, type := ci.type, value := p }
 
-/-- Is the hypothesis `t` a plain property of the new variables `new`, such as `0 < n`: it is about nothing else than them, and it is short? -/
+/-- Is the hypothesis `t` a plain property of the new variables `new`, such as `0 < n` or `∀ i k, f (g i k) = i`: it is about nothing else than
+them, and it is short? -/
 def isPlainProperty (new : Array Expr) (t : Expr) : MetaM Bool := do
   let fvs := (collectFVars {} t).fvarIds.map mkFVar
-  if t.isForall || ProofAU.esize t 41 > 40 then return false
+  if ProofAU.esize t 61 > 60 then return false
   let mut some_ := false
   for x in fvs do
     let ty ← inferType x
@@ -562,6 +571,18 @@ def judge (r : Result) : MetaM (Option String) := do
   if left then return some "a new hypothesis is left over from the proof"
   if (← r.nearest) ≥ nearLimit then return some "a new hypothesis is nearly the theorem"
   return none
+
+/-- Is the proof one call of a lemma, applied to variables and hypotheses only? Then the lemma says nothing that this one does not say. -/
+def isShallow (value : Expr) : MetaM Bool := lambdaTelescope value fun xs b => do
+  let b := b.consumeMData.headBeta
+  let .const n _ := b.getAppFn | return false
+  let env ← getEnv
+  unless (env.find? n).any (·.isTheorem) && !isPlumbing n && !isAuxTheorem env n do return false
+  for a in b.getAppArgs do
+    if ← isProof a then
+      if (← isClass? (← inferType a)).isSome then continue
+      unless xs.contains a.consumeMData.getLambdaBody.getAppFn do return false
+  return true
 
 /-- Try the candidate on both facts. -/
 def finishCandidate (c : Candidate) (a b : Fact) (al : Alignment) (tools : Tools) : MetaM Joined := do

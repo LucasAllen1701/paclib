@@ -14,6 +14,7 @@ For each near-miss, `joinFacts` looks for a common lemma, and other statements o
 
 * `joined`: the kernel accepts the common lemma and each statement as a case of it, and the rules of SPEC §9.4 keep it;
 * `case`: one of the two statements is a case of the other as it stands, so no new lemma is needed;
+* `shallow`: there is one, but its proof is one call of a lemma that exists, so it would add nothing;
 * `weak`: the kernel accepts it, but a rule of SPEC §9.4 does not keep it;
 * `none`: no common lemma was found, with the reason for each way that was tried.
 -/
@@ -200,7 +201,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         if 3 * common ≥ all then pairs := pairs.push (100 * common / max 1 all, reps[x]!, reps[y]!)
     pairs := (pairs.qsort fun a b => a.1 > b.1 || a.1 == b.1 && (a.2.1 < b.2.1 || a.2.1 == b.2.1 && a.2.2 < b.2.2)).extract 0 cfg.maxPairs
     -- the lemmas that were found, each with the statements that it covers
-    let mut found : Array (Joined × List (String × Json)) := #[]
+    let mut found : Array (Joined × Bool × List (String × Json)) := #[]
     let mut stopped := false
     for (_, i, k) in pairs do
       if (← IO.monoMsNow) - t0 > cfg.seconds * 1000 then
@@ -209,7 +210,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
       let a := items[i]!
       let b := items[k]!
       -- a lemma that covers both is there already
-      if found.any fun (j, _) => [a, b].all fun x => j.cases.any (·.1.name == x.fact.name) then continue
+      if found.any fun (j, _, _) => [a, b].all fun x => j.cases.any (·.1.name == x.fact.name) then continue
       compared := compared + 1
       let .ok al ← attemptWith 20000 (align a.type b.type) | continue
       unless al.differ.size ≤ cfg.maxDiffer && al.kept ≥ 2 && 2 * al.kept ≥ al.total do continue
@@ -249,15 +250,20 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
               if let .ok _ ← attemptWith 200000 (add it) then
                 if let some j' ← j.extend it.fact then j := j'
           let info : List (String × Json) := pairInfo ++ [("why", whyJ), ("ms", toJson ((← IO.monoMsNow) - t1))]
+          -- a step that is one call of a lemma needs no lemma of its own
+          let shallow ← if j.way != "case" then isShallow j.result.value else
+            match items.find? (·.fact.name == j.result.source) with
+            | some it => pure !it.step.isEmpty <&&> isShallow it.value
+            | none => pure false
           if j.weak.isSome then emit (Json.mkObj (info ++ (← joinJson j byName "weak")))
-          else found := found.push (j, info)
+          else found := found.push (j, shallow, info)
     -- first the lemma that covers the most; one that covers nothing further is left out
     let mut covered : Std.HashSet Name := {}
-    let ranked ← found.mapM fun (j, info) => return (← j.cost, j, info)
-    for (_, j, info) in ranked.qsort fun a b => a.2.1.cases.size > b.2.1.cases.size || a.2.1.cases.size == b.2.1.cases.size && a.1 < b.1 do
+    let ranked ← found.mapM fun (j, shallow, info) => return (← j.cost, j, shallow, info)
+    for (_, j, shallow, info) in ranked.qsort fun a b => a.2.1.cases.size > b.2.1.cases.size || a.2.1.cases.size == b.2.1.cases.size && a.1 < b.1 do
       if j.cases.all fun (f, _) => covered.contains f.name then continue
       covered := j.cases.foldl (fun s (f, _) => s.insert f.name) covered
-      emit (Json.mkObj (info ++ (← joinJson j byName (if j.way == "case" then "case" else "joined"))))
+      emit (Json.mkObj (info ++ (← joinJson j byName (if shallow then "shallow" else if j.way == "case" then "case" else "joined"))))
     if stopped then
       emit (Json.mkObj [("outcome", "stopped")])
       return
