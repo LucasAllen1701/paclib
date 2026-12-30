@@ -351,8 +351,12 @@ def cover (cand : Candidate) (b : Name) (parts : Array Part) (tools : Tools) : M
       kinds := kinds.push bi
       t := body.instantiate1 m
     let concl ← Core.betaReduce (← instantiateMVars t)
-    unless ← withReducibleAndInstances (isDefEq concl c) <||> isDefEq concl c do
-      throwError "the conclusion becomes{indentExpr concl}\nand not{indentExpr c}"
+    unless ← withReducibleAndInstances (isDefEq concl c) do
+      unless ← isDefEq concl c do
+        throwError "the conclusion becomes{indentExpr concl}\nand not{indentExpr c}"
+      -- `∅ ×ˢ t = ∅` is a case of `s ×ˢ ∅ = ∅` only because all four sides unfold to `∅`
+      if let some (_, l, r) := c.eq? then
+        if ← isDefEq l r then throwError "it is a case only by unfolding: both sides of{indentExpr c}\nare the same by definition"
     -- instances, then hypotheses that are there, then the ones that have to be proved
     for m in ms, bi in kinds do
       if bi.isInstImplicit then

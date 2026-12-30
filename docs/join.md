@@ -32,7 +32,8 @@ It writes one JSON line for each near-miss that it looked at, with the outcome:
 |---|---|
 | `joined` | There is a lemma that covers the statements, and the rules keep it |
 | `case` | One of the statements covers the other as it stands, so no new lemma is needed |
-| `shallow` | There is a common lemma, but its proof is one call of a lemma that exists |
+| `known` | The same, and the proof of the covered one uses the other already |
+| `shallow` | There is a common lemma, but one call proves it (a tactic without lemmas, or one lemma), or its proof uses at most one |
 | `weak` | There is one, but a rule of SPEC §9.4 does not keep it, usually because it assumes what it says |
 | `none` | None was found, with the reason for each way that was tried |
 
@@ -114,9 +115,8 @@ The 30 lemmas with their marks are in [join-marks-1.md](join-marks-1.md). What w
   that, so the tool "generalized" `A ∩ B = B ∩ A` to any relation. We should have seen this before the run.
 * **Most of the others are trivial steps.** In H-form a proof has many small steps, and two of them that differ in a constant often need no more
   than one call of a lemma of Mathlib.
-* **The gold merges are mostly not of this kind.** 11 of the 23 come only from
-  passages that the proofs share, not from two statements that are alike. The tool
-  only compares statements that are there. In the others the statements differ inside a hypothesis or a proof, and it does not find the way back
+* **The gold merges are mostly not of this kind.** 11 of the 23 come only from passages that the proofs share, not from two
+  statements that are alike. The tool only compares statements that are there. In the others the statements differ inside a hypothesis or a proof, and it does not find the way back
   to both. Two come near: `chainLeft … ≠ 0` and "a point on the line is collinear with it" are found in a more special form.
 
 What changed after it:
@@ -141,3 +141,53 @@ paclib has used (`join_sample.py outside`), as they are, not in H-form. One run,
 | 4 | Useful cases, of 20 at random | at least 15 |
 
 They are read as in §3. Finding the gold merges is not part of it: the first run showed that most of them are another problem.
+
+## 6. The second result: FAIL
+
+The version of commit e4aaac5, run on 2026-12-30. It compared 1,449 pairs, of which 718 are near-misses.
+
+| | Measure | Bar | Result |
+|---|---|---|---|
+| 1 | Rejected by the kernel | at most 1% | none: pass |
+| 2 | General lemmas kept | 15, from 10 files | **8, from 8 files: fail** |
+| 3 | Worth stating, of all 8 | half | 4: pass, just |
+| 4 | Useful cases, of 20 | 15 | 15: pass, just |
+
+All 8 lemmas and the 20 cases are in [join-marks-2.md](join-marks-2.md). The best ones:
+
+* `(∀ x, f (conj x) = conj (f x)) → ∀ x : ℝ, ↑(f ↑x).re = f ↑x`, for seven theorems of Mathlib about `sin`, `cos`, `tan`, `cot`, `sinh`, `cosh` and `tanh`.
+* `x ^ 2 = x + 1 → fibRec.IsSolution fun n => x ^ n`, for the golden ratio and its conjugate.
+* `∑ i, i * X (i + n) = ∑ j, (j - n) * X j` over `ZMod 5`, for two steps of a proof of USAMO 2011 P2 that are copies with 2 and 3.
+
+**Why there are so few.** We read 30 near-misses at random from the 642 that the tool did not keep. In none of them did we see a common lemma worth
+stating. Most are a pair for `≤` and `<`, or for a structure and its dual, where the only common form assumes the theorem. That is a small sample
+and our own reading, but it says that such lemmas are rare in finished files, more than that the tool misses them.
+
+**Two changes after it**, from the cases that were marked "no" or that leave nothing to do. The table is for the version without them.
+
+* A statement whose two sides are the same by definition is a case of another one only if that shows without unfolding definitions.
+* `known` is an outcome of its own. In the sample, 7 of the 15 useful cases are of this kind.
+
+## 7. Limits
+
+* **It does not find most of what people merge by hand.** See the gold merges in §4. Repeated passages inside a proof are the work of `paclib common`.
+* **It only reports.** Writing the lemma into a file and replacing the statements by calls is not part of it. That is the step that was only tried on the
+  files of A1 and C1, for exact repeats. It is the same step for both kinds of repeat, so it should be built once, for both.
+* **A lemma can be more special than needed**, such as `Solvable (3 * m + n)` for `Solvable k`: what the statements share stays as it is.
+* **Long proofs** (more than 20,000 subterms) are not compared step by step.
+* **Names of new variables** come from the constants they replace, so a person should rename them.
+
+## 8. Running it again
+
+The raw output is not in the repository, since it can be made again:
+
+```
+lake build paclib
+scripts/m1d/fetch.sh                                        # compfiles, for the files outside Mathlib
+lake env lean --run scripts/gen/Twins.lean TWINS            # the pairs of `to_additive`
+python3 scripts/gen/join_sample.py files 2 > FILES          # or: files, outside
+python3 scripts/gen/join.py OUT --jobs 4 --seconds 90 --twins TWINS @FILES
+python3 scripts/gen/join_sample.py marks joined 30 OUT/*.jsonl
+```
+
+The 80 files of the second run took about ten minutes on four cores.

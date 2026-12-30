@@ -86,7 +86,7 @@ of §3. **3 of 30 are worth stating.**
   dimH (f '' Set.univ) ≤ dimH Set.univ → ∀ [inst_4 : FiniteDimensional ℝ E], dimH (Set.range f) ≤ ↑(Module.finrank ℝ E)
 ```
 
-**10. No: one call (`Finset.single_le_sum`).** Covers `Imo2014P6.EdgeCtx.lows_nonempty / h1_1`, `Imo2014P6.EdgeCtx.upps_nonempty / h1_1`.
+**10. No: `Finset.single_le_sum` with a step for the absolute value.** Covers `Imo2014P6.EdgeCtx.lows_nonempty / h1_1`, `Imo2014P6.EdgeCtx.upps_nonempty / h1_1`.
 
 ```lean
 ∀ (upps : Finset Imo2014P6.Line → (Imo2014P6.Line → Bool) → Imo2014P6.Line → Finset Imo2014P6.Line)
@@ -136,7 +136,7 @@ of §3. **3 of 30 are worth stating.**
   [inst_3 : NormedAddCommGroup E], dimH (f '' t) ≤ dimH t → dimH t < ↑(Module.finrank ℝ F) → Dense (f '' t)ᶜ
 ```
 
-**16. No: one call (`Filter.Tendsto.const_smul`).** Covers `RealAbsolutelyIntegrable.smul / hsmul_conv`, `ComplexAbsolutelyIntegrable.smul / hsmul_conv`.
+**16. No: in substance `Filter.Tendsto.const_smul`.** Covers `RealAbsolutelyIntegrable.smul / hsmul_conv`, `ComplexAbsolutelyIntegrable.smul / hsmul_conv`.
 
 ```lean
 ∀ (A : Type w) [inst : Semiring A] [inst_1 : PseudoMetricSpace A] [inst_2 : IsSemitopologicalSemiring A] {d : ℕ}

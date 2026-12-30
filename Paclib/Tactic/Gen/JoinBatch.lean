@@ -15,6 +15,7 @@ For each near-miss, `joinFacts` looks for a common lemma, and other statements o
 
 * `joined`: the kernel accepts the common lemma and each statement as a case of it, and the rules of SPEC §9.4 keep it;
 * `case`: one of the two statements is a case of the other as it stands, so no new lemma is needed;
+* `known`: the same, and the proofs of the statements that are covered use the other one already;
 * `shallow`: there is one, but one call proves it (`call`: a tactic, or a lemma that exists), so it would add nothing;
 * `weak`: the kernel accepts it, but a rule of SPEC §9.4 does not keep it;
 * `none`: no common lemma was found, with the reason for each way that was tried.
@@ -265,7 +266,6 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
       | .ok _ =>
         let (best, why) ← joinFacts a.fact b.fact al `Paclib.Join.common cfg.heartbeats
         rejected := rejected + (why.filter fun (_, e) => fromKernel e).size
-        let whyJ := toJson (why.map fun (w, e) => [w, (e.take 600).toString])
         -- a statement that the lemma in question rests on is no case of it
         let source? := best.bind fun j => if j.way == "case" then byName[j.result.source]? else none
         let below := (source?.map fun it => restsOn base decls it.decl).getD {}
@@ -310,7 +310,13 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
     for (_, j, shallow, info) in ranked.qsort fun a b => a.2.1.cases.size > b.2.1.cases.size || a.2.1.cases.size == b.2.1.cases.size && a.1 < b.1 do
       if j.cases.all fun (f, _) => covered.contains f.name then continue
       covered := j.cases.foldl (fun s (f, _) => s.insert f.name) covered
-      emit (Json.mkObj (info ++ (← joinJson j byName (if shallow then "shallow" else if j.way == "case" then "case" else "joined"))))
+      -- do the proofs of the others use the theorem that covers them already?
+      let known := j.way == "case" && match byName[j.result.source]? with
+        | some s => s.step.isEmpty && j.cases.all fun (f, _) => f.name == s.fact.name ||
+            byName[f.name]!.value.getUsedConstants.any fun c => c == s.decl || decls.contains c && (restsOn base decls c).contains s.decl
+        | none => false
+      let outcome := if shallow then "shallow" else if known then "known" else if j.way == "case" then "case" else "joined"
+      emit (Json.mkObj (info ++ (← joinJson j byName outcome)))
     if stopped then
       emit (Json.mkObj [("outcome", "stopped"), ("compared", toJson compared), ("near", toJson near), ("rejected", toJson rejected)])
       return
