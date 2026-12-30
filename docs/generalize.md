@@ -37,6 +37,9 @@ generalize_decl Preserves.comp := Monotone.comp over LE.le
 -- one lemma about Preserves, from a proof about Monotone
 ```
 
+For several theorems, such as one about `≤` and one about `<`, name them all: `generalize_decl name := thm1, thm2` looks for one lemma that covers
+them. [join.md](join.md) is about that, and about searching a library for such theorems.
+
 `#generalize` shows the general form, and `generalize_decl` adds it to the file with its links. A result that breaks a rule
 gives an error that says which one, and `generalize_decl (keep)` adds it anyway. Constants are named after `over`. A target is a constant or a term with holes, such as
 `(· + · : ℕ → ℕ → ℕ)`. `(name := t)` names the variable, and `⇑f` is the function of a bundled map. In both

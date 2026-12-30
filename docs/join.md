@@ -114,8 +114,9 @@ The 30 lemmas with their marks are in [join-marks-1.md](join-marks-1.md). What w
   that, so the tool "generalized" `A ∩ B = B ∩ A` to any relation. We should have seen this before the run.
 * **Most of the others are trivial steps.** In H-form a proof has many small steps, and two of them that differ in a constant often need no more
   than one call of a lemma of Mathlib.
-* **The gold merges are mostly not of this kind.** 14 of the 23 state a piece that the proofs share, which is not itself a step of both. The tool
-  only compares statements that are there. In others the statements differ inside a hypothesis or a proof, and it does not find the way back
+* **The gold merges are mostly not of this kind.** 11 of the 23 come only from
+  passages that the proofs share, not from two statements that are alike. The tool
+  only compares statements that are there. In the others the statements differ inside a hypothesis or a proof, and it does not find the way back
   to both. Two come near: `chainLeft … ≠ 0` and "a point on the line is collinear with it" are found in a more special form.
 
 What changed after it:
