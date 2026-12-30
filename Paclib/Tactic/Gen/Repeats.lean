@@ -341,6 +341,11 @@ def Proof.placeAt (p : Proof) (l : StepLemma) (j : Nat) : MetaM Place := do
     -- a hypothesis can also be there only inside its proof, such as `h.symm`
     let inner ← proofsInside e
     unless ← fillHyps props.toList (hyps ++ inner) do throwError "a hypothesis is missing"
+    -- a variable that only the proof has inside is the same as at the lemma's own step
+    for m in ms, bi in bis, x in l.binders do
+      if bi.isInstImplicit || !(← instantiateMVars m).getAppFn.isMVar then continue
+      if x.isFVar && e.scope.contains x then
+        if ← isDefEq (← inferType m) (← inferType x) then discard <| isDefEq m x
     for m in ms, bi in bis do
       if (← instantiateMVars m).getAppFn.isMVar then
         unless bi.isInstImplicit || (← isClass? (← inferType m)).isSome do throwError "something is not determined"

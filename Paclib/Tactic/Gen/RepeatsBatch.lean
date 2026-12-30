@@ -47,7 +47,7 @@ def Report.any (r : Report) : Bool := !r.facts.isEmpty || !r.calls.isEmpty || !r
 
 def Shown.text (s : Shown) (r : Report) : String := Id.run do
   let list (xs : Array String) := ", ".intercalate xs.toList
-  let mut out := s!"{r.thm}: {r.steps} steps"
+  let mut out := s!"{(privateToUserName? r.thm).getD r.thm}: {r.steps} steps"
   if !r.any then return out ++ "\nNothing in it repeats."
   for (ns, t, gone, _) in s.facts do
     out := out ++ s!"\n\nOne lemma for {list ns}:\n  {t.replace "\n" "\n  "}"
@@ -78,7 +78,7 @@ elab "#repeats " d:ident : command => liftTermElabM do
   logInfo ((← r.shown p).text r)
 
 def Shown.toJson (s : Shown) (r : Report) (module : Name) (ms : Nat) : Json :=
-  Json.mkObj [("theorem", Lean.toJson (toString r.thm)), ("module", Lean.toJson (toString module)), ("steps", Lean.toJson r.steps), ("ms", Lean.toJson ms),
+  Json.mkObj [("theorem", Lean.toJson (toString ((privateToUserName? r.thm).getD r.thm))), ("module", Lean.toJson (toString module)), ("steps", Lean.toJson r.steps), ("ms", Lean.toJson ms),
     ("facts", Json.arr (s.facts.map fun (ns, t, gone, saves) =>
       Json.mkObj [("steps", Lean.toJson ns), ("lemma", Lean.toJson t), ("gone", Lean.toJson gone), ("saves", Lean.toJson saves)])),
     ("calls", Lean.toJson s.calls),
@@ -107,19 +107,19 @@ def runRepeats (roots mods : Array Name) (out : System.FilePath) (seconds : Nat)
     let mut slow := 0
     for n in env.header.moduleData[i.toNat]!.constNames do
       let some ci := env.find? n | continue
-      unless ci.isTheorem && !AU.auxTheorem env n && !isPrivateName n && (declRangeExt.find? env n).isSome do continue
+      unless ci.isTheorem && !AU.auxTheorem env n && (declRangeExt.find? env n).isSome do continue
       if (← IO.monoMsNow) - t0 > seconds * 1000 then
         slow := slow + 1
         continue
       let t ← IO.monoMsNow
       let act : MetaM (Option Json) := do
-        let some (r, p) ← Gen.bounded 1000000 (repeatsOf n (lines.bind (writtenIn env · n))) | return some (Json.mkObj [("theorem", Lean.toJson (toString n)), ("failed", true)])
+        let some (r, p) ← Gen.bounded 1000000 (repeatsOf n (lines.bind (writtenIn env · n))) | return some (Json.mkObj [("theorem", Lean.toJson (toString ((privateToUserName? n).getD n))), ("failed", true)])
         if r.any then return some ((← r.shown p).toJson r m ((← IO.monoMsNow) - t)) else return none
       let tk ← IO.CancelToken.new
       running.set (t, tk)
-      let j? : Option Json ← try pure (← (act.run' {} {}).toIO { ctx with cancelTk? := some tk } { env }).1 catch ex => do
+      let j? : Option Json ← try pure (← (act.run' Elab.Command.mkMetaContext {}).toIO { ctx with cancelTk? := some tk } { env }).1 catch ex => do
         unless ← tk.isSet do throw ex
-        pure (some (Json.mkObj [("theorem", Lean.toJson (toString n)), ("failed", true)]))
+        pure (some (Json.mkObj [("theorem", Lean.toJson (toString ((privateToUserName? n).getD n))), ("failed", true)]))
       running.set none
       read := read + 1
       if let some j := j? then

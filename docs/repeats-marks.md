@@ -1,6 +1,26 @@
 # Marks for the repeats inside proofs
 
-The bar and how to read the marks are in [repeats.md](repeats.md) §4.
+The bar and how to read the marks are in [repeats.md](repeats.md) §4 and §6.
+
+## First run, measures 3 and 4
+
+Real, 6 of the 30 lemmas:
+
+| Proof | Steps |
+|---|---|
+| `Pell.eq_pow_of_pell` | `tm`, `this` |
+| `InnerProductGeometry.angle_eq_angle_add_angle_iff` | `hnneg₁`, `hnneg₂`, `hnneg₃` |
+| `Pell.matiyasevic` | `this`, `this` |
+| `FractionalIdeal.count_mul` | `ha_ne_zero`, `ha'_ne_zero` |
+| `Orientation.oangle_eq_two_zsmul_oangle_sub_of_norm_eq` | `hy`, `hz` |
+| `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg` | `h_right_f`, `h_right_g` |
+
+Two could go either way and count as failures: `hdf'`, `hdg'` in `deriv.lhopital_zero_atTop`, and `A'`, `B'` in
+`intervalIntegral.measure_integral_sub_integral_sub_linear_isLittleO_of_tendsto_ae`.
+
+The other 22 are in the source twice, but a lemma would save little or nothing, mostly because each time is one short call.
+
+Constructions, 0 of 7: each is one call of a definition.
 
 ## Measure 5: what Claude sees in the 12 proofs
 
@@ -55,3 +75,25 @@ Written before the second version ran on them. 20 groups.
 | | | `h_meas_s'`, `h_meas_t'` |
 | | | `h_eq_inter_S`, `h_eq_inter_T` |
 | 12 | `chevalley_mvPolynomial_mvPolynomial` | none |
+
+The second version found 2 of these 20 groups: `ha`, `hb` and `I`, `I` in row 9. After the fixes it finds 6. The other four are in row 11: `hπS_pi`, `hπS_gen`, `h_meas_s'`, `h_eq_inter_S` and their partners.
+
+## Second run, measure 3
+
+| Proof | Steps | Worth it | Why |
+|---|---|---|---|
+| `Real.Hurwitz.IsFarey.isGoodApprox_or` | `H1`, `H1'`, `H1'` | yes | `hqs_pos`, `hA` and `hB` are not needed any more |
+| `PeriodPair.eqOn_deriv_weierstrassPExcept_derivWeierstrassPExcept` | `hl₁`, `hl₁` | yes | the same three lines twice |
+| `VectorField.leibniz_identity_mlieBracketWithin_apply` | `this`, `this`, `this` | yes | the same long step three times |
+| `VectorField.leibniz_identity_mlieBracketWithin_apply` | `J1U`, `J1V`, `J1W` | no | each is one call already, only the statements are long |
+| `multiplicity_eq_zero_of_coprime` | `da`, `db` | yes | `ha` and `hb` are not needed any more |
+| `Real.Lr_le_Lp_mul_Lq_tsum_of_nonneg` | `hf'`, `hg'` | no | each is one short call |
+
+Found only after the fixes:
+
+| Proof | Steps | Worth it | Why |
+|---|---|---|---|
+| `Rat.AbsoluteValue.equiv_real_of_unbounded` | `hfm`, `hfn` | yes | the same rewriting, with side goals proved in two ways |
+| `ProbabilityTheory.Kernel.iIndepFun.indepFun_set` | `hπS_pi`, `hπT_pi` | yes | the same two lines twice |
+| `ProbabilityTheory.Kernel.iIndepFun.indepFun_set` | `h_eq_inter_S`, `h_eq_inter_T` | yes | the same five lines twice |
+| `ProbabilityTheory.Kernel.iIndepFun.indepFun_finset₀` | `this`, `this` | yes | the same three lines twice |
