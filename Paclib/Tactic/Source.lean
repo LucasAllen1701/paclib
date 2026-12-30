@@ -41,7 +41,7 @@ def writtenNames (s : String) : Std.HashMap String Nat := Id.run do
   let ws := sourceWords s
   let mut out : Std.HashMap String Nat := {}
   for w in ws, i in [0:ws.size] do
-    unless ["have", "haveI", "let", "letI", "set", "suffices"].contains w do continue
+    unless ["have", "haveI", "let", "letI", "set", "suffices", "replace"].contains w do continue
     let next := ws.getD (i + 1) ""
     let name := if (next.toList.head?.map isIdFirst).getD false && next != "_" then next else "this"
     out := out.insert name (out.getD name 0 + 1)

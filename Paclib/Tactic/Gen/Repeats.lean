@@ -463,10 +463,11 @@ def Proof.facts (p : Proof) (among : Array Nat) (heartbeats : Nat) : MetaM (Arra
 def arithmetic : List Name := [``HAdd.hAdd, ``HSub.hSub, ``HMul.hMul, ``HDiv.hDiv, ``HPow.hPow, ``HSMul.hSMul, ``Neg.neg, ``Inv.inv, ``OfNat.ofNat,
   ``Nat.cast, ``Int.cast]
 
-/-- The constants of a term that are neither logic, arithmetic, instances, projections nor constructors. -/
+/-- The constants of a term that are neither logic, arithmetic, types, theorems, instances, projections nor constructors. -/
 def contentOf (e : Expr) : MetaM (Array Name) := do
   let env ← getEnv
-  return e.getUsedConstants.filter fun n => !Gen.isLogical n && !Meta.isInstanceCore env n && !isClass env n && !env.isProjectionFn n && !env.isConstructor n && !arithmetic.contains n
+  let isType (n : Name) : Bool := (env.find? n).any fun ci => ci.type.getForallBody.isSort || ci.isTheorem
+  return e.getUsedConstants.filter fun n => !isType n && !Gen.isLogical n && !Meta.isInstanceCore env n && !isClass env n && !env.isProjectionFn n && !env.isConstructor n && !arithmetic.contains n
 
 /-- Definitions of the library that end in the same constant as `v`, those that share the most constants with it first. -/
 def nearDefs (v : Expr) (k : Nat := 3) : MetaM (Array Name) := do
@@ -481,8 +482,9 @@ def nearDefs (v : Expr) (k : Nat := 3) : MetaM (Array Name) := do
     if n.isInternalDetail || isPrivateName n || Meta.isInstanceCore env n || Linter.isDeprecated env n then continue
     let cs ← contentOf d.value
     let both := (cs.filter content.contains).size
-    if both < 2 then continue
-    out := out.push (100 * both / (cs.size + content.size - both), n)
+    let share := 100 * both / (cs.size + content.size - both)
+    if both < 1 || share < 25 then continue
+    out := out.push (share, n)
   return ((out.qsort fun a b => a.1 > b.1 || a.1 == b.1 && a.2.toString < b.2.toString).extract 0 k).map (·.2)
 
 /-- A variable that is a function and that is applied only to the same variables each time, such as `K f` where one original has `f.ker` and

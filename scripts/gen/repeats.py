@@ -3,6 +3,7 @@
 
 usage: repeats.py run OUT.jsonl [--jobs N] [--seconds N] MODULE…   or @FILE with one module on each line
        repeats.py show FILE.jsonl… [--kind facts|calls|constructions|halves] [--sample N]
+       repeats.py proofs N            N theorems with at least 8 `have`s and `let`s from the modules that `files 120` draws, to be read by hand
        repeats.py files [N]           N modules of Mathlib (40) with at least 20 lines that begin with `have` or `let`, drawn with a fixed seed
 """
 import collections, glob, json, os, random, re, subprocess, sys, tempfile
@@ -79,6 +80,18 @@ def files(n):
     return sorted(random.Random(SEED).sample(out, n))
 
 
+def proofs(n):
+    out = []
+    for m in files(120):
+        ls = open(os.path.join(MATHLIB, *m.split(".")) + ".lean", encoding="utf-8").read().split("\n")
+        starts = [i for i, l in enumerate(ls) if re.match(r"(?:@\[.*\] *)?(?:protected |private |nonrec |noncomputable )*(?:theorem|lemma) ", l)]
+        for i in starts:
+            j = next((j for j in range(i + 1, len(ls)) if re.match(r"\S", ls[j]) and not re.match(r"[·)⟩]", ls[j])), len(ls))
+            if sum(bool(re.match(r"\s+(?:· |<;> )*(?:have|let) ", l)) for l in ls[i:j]) >= 8:
+                out.append(f"{m}:{i + 1}-{j}")
+    return sorted(random.Random(SEED).sample(out, n))
+
+
 def development():
     return set(open(os.path.join(HERE, "repeats_development.txt")).read().split())
 
@@ -96,6 +109,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["files"]:
         print("\n".join(files(int(a[1]) if len(a) > 1 else 40)))
+    elif a[:1] == ["proofs"]:
+        print("\n".join(proofs(int(a[1]))))
     elif a[:1] == ["show"]:
         kind, sample = option(a, "--kind", None), int(option(a, "--sample", 0))
         show(a[1:], kind, sample)
