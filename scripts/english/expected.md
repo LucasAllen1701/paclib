@@ -1,3 +1,15 @@
+## Set
+
+Let <i>α</i> be a set. We write the set of subsets of <i>α</i> for <i>α</i> → (the set of truth values).
+
+## setOf
+
+Let <i>α</i> be a set, and let <i>p</i> be a property of elements of <i>α</i>. We define {<i>x</i> \| <i>p</i>(<i>x</i>)}, a subset of <i>α</i>, to be <i>p</i>.
+
+## instMembershipSet
+
+Let <i>α</i> be a set. Then `Membership` holds for <i>α</i> and the set of subsets of <i>α</i>.
+
 ## twice
 
 Let <i>n</i> be a natural number. We define `twice` <i>n</i>, a natural number, to be <i>n</i> + <i>n</i>.
@@ -33,7 +45,7 @@ This holds since for every natural number <i>n</i>, we have <i>f</i>(<i>n</i>) �
 
 ## exists_gt
 
-Let <i>n</i> be a natural number. Then there is a natural number <i>m</i> such that <i>n</i> &lt; <i>m</i>.
+Let <i>n</i> be a natural number. Then there exists a natural number <i>m</i> such that <i>n</i> &lt; <i>m</i>.
 
 **Proof.**
 
@@ -45,7 +57,7 @@ Take <i>n</i> + 1. By theorem `Nat.lt_succ_self`, this has the required properti
 
 ## not_both
 
-Let <i>p</i> and <i>q</i> be statements. Suppose that <i>p</i>, and <i>p</i> and <i>q</i> are not both true. Then not <i>q</i>.
+Let <i>p</i> and <i>q</i> be statements. Suppose that <i>p</i>, and <i>p</i> and <i>q</i> are not both true. Then <i>q</i> is false.
 
 **Proof.**
 
@@ -110,11 +122,11 @@ If <i>q</i>, then since if <i>q</i>, then <i>r</i>, we have <i>r</i>.
 
 ## witness
 
-Suppose that there is a natural number <i>n</i> such that 5 &lt; <i>n</i> and <i>n</i> &lt; 7. Then there is a natural number <i>n</i> &lt; 7.
+Suppose that there exists a natural number <i>n</i> such that 5 &lt; <i>n</i> and <i>n</i> &lt; 7. Then there exists a natural number <i>n</i> &lt; 7.
 
 **Proof.**
 
-By assumption, there is a natural number <i>m</i> with 5 &lt; <i>m</i> and <i>m</i> &lt; 7.
+By assumption, there exists a natural number <i>m</i> such that 5 &lt; <i>m</i> and <i>m</i> &lt; 7.
 
 Take <i>m</i>. Since <i>m</i> &lt; 7, this has the required properties.
 
@@ -179,7 +191,7 @@ Let <i>n</i> be a natural number. Suppose that 0 ≮ <i>n</i>. Then <i>n</i> = 0
 
 **Proof.**
 
-It is enough to show that <i>n</i> = 0. If <i>n</i> ≠ 0, then since 0 ≮ <i>n</i>, by theorem `Nat.eq_zero_of_not_pos`, there is a contradiction.
+It is enough to show that <i>n</i> = 0. Suppose that <i>n</i> ≠ 0. Since 0 ≮ <i>n</i>, by theorem `Nat.eq_zero_of_not_pos`, we have <i>n</i> = 0, a contradiction.
 
 **What the lemmas say.**
 
@@ -209,7 +221,7 @@ Therefore, we have <i>a</i> &lt; <i>b</i> + 2 and <i>c</i> ≤ <i>d</i>.
 
 ## not_written
 
-Let <i>p</i> be a property of natural numbers, and let <i>n</i> be a natural number. Suppose that 5 &lt; <i>n</i>, and for every natural number <i>n</i> with 5 &lt; <i>n</i>, <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1). Then <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1).
+Let <i>p</i> be a property of natural numbers, and let <i>n</i> be a natural number. Suppose that 5 &lt; <i>n</i>, and for every natural number <i>n</i> with 5 &lt; <i>n</i>, we have <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1). Then <i>p</i>(<i>n</i>) and <i>p</i>(<i>n</i> + 1).
 
 **Proof.**
 
@@ -217,11 +229,11 @@ This holds since for every natural number <i>n</i> with 5 &lt; <i>n</i>, we have
 
 ## replaced
 
-Let <i>l</i> and <i>l'</i> be lists of natural numbers. Suppose that there is a list <i>t</i> of natural numbers such that <i>l</i> ++ <i>t</i> = <i>l'</i>. Then \|<i>l</i>\| ≤ \|<i>l'</i>\|.
+Let <i>l</i> and <i>l'</i> be lists of natural numbers. Suppose that there exists a list <i>t</i> of natural numbers such that <i>l</i> ++ <i>t</i> = <i>l'</i>. Then \|<i>l</i>\| ≤ \|<i>l'</i>\|.
 
 **Proof.**
 
-By assumption, there is a list <i>t</i> of natural numbers such that <i>l'</i> = <i>l</i> ++ <i>t</i>.
+By assumption, there exists a list <i>t</i> of natural numbers such that <i>l'</i> = <i>l</i> ++ <i>t</i>.
 
 It is enough to show that \|<i>l</i>\| ≤ \|<i>l</i> ++ <i>t</i>\|. We have
 
@@ -265,13 +277,13 @@ This follows from theorem `Nat.lt_trans`, since <i>a</i> &lt; <i>b</i> and <i>b<
 
 ## directions
 
-Let <i>P</i> be a property of natural numbers. Then (for every natural number <i>n</i> with 5 &lt; <i>n</i>, <i>P</i>(<i>n</i>)) if and only if for every natural number <i>n</i>, <i>P</i>(<i>n</i> + 6).
+Let <i>P</i> be a property of natural numbers. Then for every natural number <i>n</i> with 5 &lt; <i>n</i>, we have <i>P</i>(<i>n</i>), if and only if for every natural number <i>n</i>, <i>P</i>(<i>n</i> + 6).
 
 **Proof.**
 
-Let <i>n</i> be a natural number. Suppose that for every natural number <i>n</i> with 5 &lt; <i>n</i>, <i>P</i>(<i>n</i>). Then <i>P</i>(<i>n</i> + 6).
+Let <i>n</i> be a natural number. Suppose that for every natural number <i>n</i> with 5 &lt; <i>n</i>, we have <i>P</i>(<i>n</i>). Then <i>P</i>(<i>n</i> + 6).
 
-For the other direction, let <i>n</i> be a natural number with 5 &lt; <i>n</i>. Suppose that for every natural number <i>n</i>, <i>P</i>(<i>n</i> + 6). We show that <i>P</i>(<i>n</i>). Since 5 &lt; <i>n</i>, there is a natural number <i>k</i> such that <i>n</i> = <i>k</i> + 6.
+For the other direction, let <i>n</i> be a natural number with 5 &lt; <i>n</i>. Suppose that for every natural number <i>n</i>, <i>P</i>(<i>n</i> + 6). We show that <i>P</i>(<i>n</i>). Since 5 &lt; <i>n</i>, there exists a natural number <i>k</i> such that <i>n</i> = <i>k</i> + 6.
 
 It is enough to show that <i>P</i>(<i>k</i> + 6), which holds since for every natural number <i>n</i>, we have <i>P</i>(<i>n</i> + 6), as required.
 
@@ -313,7 +325,7 @@ a · c + 1 ≤ b · c + 1                                          (since a ≤ 
 
 ## numbers
 
-Let <i>f</i> and <i>g</i> be functions from ℕ to ℕ, and let <i>a</i> be a natural number. Suppose that for all natural numbers <i>firstNumber</i> and <i>secondNumber</i> with <i>firstNumber</i> &lt; <i>secondNumber</i>,
+Let <i>f</i> and <i>g</i> be functions from ℕ to ℕ, and let <i>a</i> be a natural number. Suppose that for all natural numbers <i>firstNumber</i> and <i>secondNumber</i> with <i>firstNumber</i> &lt; <i>secondNumber</i>, we have
 
 > <i>f</i>(<i>firstNumber</i>) + <i>g</i>(<i>firstNumber</i>) &lt; <i>f</i>(<i>secondNumber</i>) + <i>g</i>(<i>secondNumber</i>) (1).
 
@@ -340,7 +352,7 @@ It remains to show that <i>f</i>(<i>a</i>) + <i>g</i>(<i>a</i>) &lt; <i>f</i>(<i
 
 ## shadowed
 
-Let <i>P</i> be a relation on ℕ, let <i>n</i> be a natural number, and let <i>m</i> be a natural number. Suppose that <i>n</i> = 0, and for every natural number <i>n</i> with <i>n</i> = 0, and every natural number <i>m</i>, <i>P</i>(<i>n</i>, <i>m</i>) (1). Then <i>P</i>(<i>n</i>, <i>m</i>).
+Let <i>P</i> be a relation on ℕ, let <i>n</i> be a natural number, and let <i>m</i> be a natural number. Suppose that <i>n</i> = 0, and for every natural number <i>n</i> with <i>n</i> = 0, and every natural number <i>m</i>, we have <i>P</i>(<i>n</i>, <i>m</i>) (1). Then <i>P</i>(<i>n</i>, <i>m</i>).
 
 **Proof.**
 
@@ -348,13 +360,13 @@ Let <i>n</i> be a natural number with <i>n</i> = 0, and let <i>m</i> be a natura
 
 ## same_name_again
 
-Let <i>n</i> be a natural number. Suppose that 0 &lt; <i>n</i>. Then there is a natural number <i>m</i> such that <i>n</i> = <i>m</i> + 1.
+Let <i>n</i> be a natural number. Suppose that 0 &lt; <i>n</i>. Then there exists a natural number <i>m</i> such that <i>n</i> = <i>m</i> + 1.
 
 **Proof.**
 
-If <i>n</i> = 0, then since 0 &lt; 0, by theorem `Nat.lt_irrefl`, there is a natural number <i>m</i> such that 0 = <i>m</i> + 1.
+If <i>n</i> = 0, then since 0 &lt; 0, by theorem `Nat.lt_irrefl`, there exists a natural number <i>m</i> such that 0 = <i>m</i> + 1.
 
-Let <i>n'</i> be a natural number. Suppose that <i>n</i> = <i>n'</i> + 1. We show that there is a natural number <i>m</i> such that <i>n'</i> + 1 = <i>m</i> + 1. Take <i>n'</i>. This has the required properties.
+Let <i>n'</i> be a natural number. Suppose that <i>n</i> = <i>n'</i> + 1. We show that there exists a natural number <i>m</i> such that <i>n'</i> + 1 = <i>m</i> + 1. Take <i>n'</i>. This has the required properties.
 
 **What the lemmas say.**
 
@@ -483,7 +495,7 @@ Let <i>f</i> be a function from ℕ to ℕ, and let <i>n</i> be a natural number
 
 > <i>f</i>(<i>x</i>) = <i>x</i> · <i>x</i> + 2 · <i>x</i> + 1 + <i>n</i> · <i>n</i> · <i>n</i> (1).
 
-Then (there is a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1.
+Then (there exists a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, we have <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1.
 
 **Proof.**
 
@@ -493,8 +505,94 @@ By (1), we have
 
 Therefore, since <i>n</i> = 0, for every natural number <i>x</i> with <i>x</i> = 0, we have <i>f</i>(<i>x</i>) = 1.
 
-It remains to show that (there is a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1, but this holds since 0 &lt; <i>n</i> + 1 by theorem `Nat.succ_pos`, and for every natural number <i>x</i> with <i>x</i> = 0, we have <i>f</i>(<i>x</i>) = 1.
+It remains to show that (there exists a natural number <i>y</i> such that for every natural number <i>x</i> with <i>x</i> = <i>y</i>, we have <i>f</i>(<i>x</i>) = 1) and 0 &lt; <i>n</i> + 1, but this holds since 0 &lt; <i>n</i> + 1 by theorem `Nat.succ_pos`, and for every natural number <i>x</i> with <i>x</i> = 0, we have <i>f</i>(<i>x</i>) = 1.
 
 **What the lemmas say.**
 
 - `Nat.succ_pos`: Let <i>n</i> be a natural number. Then 0 &lt; <i>n</i> + 1.
+
+## exist_two
+
+Let <i>s</i> be a subset of ℕ, and let <i>f</i> be a function from ℕ to ℕ. Suppose that if for every natural number <i>n</i>, <i>f</i>(<i>n</i>) ∈ <i>s</i>, then there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>f</i>(<i>i</i>) = <i>j</i> (1), and for every natural number <i>n</i>, <i>f</i>(<i>n</i>) ∈ <i>s</i>. Then there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>f</i>(<i>i</i>) = <i>j</i>.
+
+**Proof.**
+
+This follows from (1), since for every natural number <i>n</i>, we have <i>f</i>(<i>n</i>) ∈ <i>s</i>.
+
+## base_case
+
+Let <i>f</i> be a function from ℕ to ℕ, and let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i>, and for every natural number <i>n</i>, <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i> + 1). Then <i>f</i>(<i>n</i>) &lt; <i>f</i>(<i>m</i>) + 1.
+
+**Proof.**
+
+- We show that for all natural numbers <i>a</i> and <i>b</i> such that `Nat.le` holds for <i>a</i> and <i>b</i> and 0 &lt; <i>f</i>(<i>a</i>), we have 0 &lt; <i>f</i>(<i>b</i>). We use induction on the proof that `Nat.le` holds for <i>a</i> and <i>b</i>.
+
+  - For the base case, <i>b</i> = <i>a</i>, and we have 0 &lt; <i>f</i>(<i>a</i>) by assumption.
+
+  - For the induction step, let <i>m'</i> be a natural number such that `Nat.le` holds for <i>a</i> and <i>m'</i> and 0 &lt; <i>f</i>(<i>m'</i>). Then since for every natural number <i>n</i>, we have <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i> + 1), by theorem `Nat.lt_of_lt_of_le`, we have 0 &lt; <i>f</i>(<i>m'</i> + 1).
+
+  This proves the claim.
+
+- We show that <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>m</i>). We use induction on the proof that `Nat.le` holds for <i>n</i> and <i>m</i>.
+
+  - For the base case, <i>m</i> = <i>n</i>, and by theorem `Nat.le_refl`, we have <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i>).
+
+  - For the induction step, let <i>m'</i> be a natural number such that `Nat.le` holds for <i>n</i> and <i>m'</i> and <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>m'</i>). Then since for every natural number <i>n</i>, we have <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i> + 1), by theorem `Nat.le_trans`, we have <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>m'</i> + 1).
+
+  This proves the claim.
+
+It remains to show that <i>f</i>(<i>n</i>) &lt; <i>f</i>(<i>m</i>) + 1, but this follows from theorem `Nat.lt_succ_of_le`, since <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>m</i>).
+
+**What the lemmas say.**
+
+- `Nat.lt_of_lt_of_le`: Let <i>n</i>, <i>m</i> and <i>k</i> be natural numbers. Suppose that <i>n</i> &lt; <i>m</i> and <i>m</i> ≤ <i>k</i>. Then <i>n</i> &lt; <i>k</i>.
+- `Nat.le_refl`: Let <i>n</i> be a natural number. Then <i>n</i> ≤ <i>n</i>.
+- `Nat.le_trans`: Let <i>n</i>, <i>m</i> and <i>k</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i> and <i>m</i> ≤ <i>k</i>. Then <i>n</i> ≤ <i>k</i>.
+- `Nat.lt_succ_of_le`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i>. Then <i>n</i> &lt; <i>m</i> + 1.
+
+## contradicts
+
+Let <i>n</i> be a natural number. Suppose that <i>n</i> ≮ 5. Then <i>n</i> ≰ 4.
+
+**Proof.**
+
+Suppose that <i>n</i> ≤ 4. By theorem `Nat.lt_succ_of_le`, we have <i>n</i> &lt; 5, a contradiction.
+
+**What the lemmas say.**
+
+- `Nat.lt_succ_of_le`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i>. Then <i>n</i> &lt; <i>m</i> + 1.
+
+## letter
+
+Let <i>r</i> be a relation on ℕ, and let <i>n</i>, <i>a</i> and <i>b</i> be natural numbers. Suppose that <i>n</i> and <i>a</i> are coprime, <i>n</i> and <i>b</i> are not coprime, and for every subset <i>s</i> of ℕ such that there exists <i>i</i> ∈ <i>s</i> and there exists <i>j</i> ∉ <i>s</i>, there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>r</i>(<i>i</i>, <i>j</i>) (1). Then there exist a natural number <i>x</i> such that <i>n</i> and <i>x</i> are coprime, and a natural number <i>y</i> such that <i>r</i>(<i>x</i>, <i>y</i>).
+
+**Proof.**
+
+Let <i>T</i> be the set of all natural numbers <i>k</i> such that <i>n</i> and <i>k</i> are coprime. Then since <i>a</i> ∈ <i>T</i> and <i>b</i> ∉ <i>T</i>, by (1) for <i>T</i>, there exist <i>x</i> ∈ <i>T</i> and a natural number <i>y</i> such that <i>r</i>(<i>x</i>, <i>y</i>).
+
+Take <i>x</i> and <i>y</i>. Since <i>x</i> ∈ <i>T</i> and <i>r</i>(<i>x</i>, <i>y</i>), this has the required properties.
+
+## condition_stays
+
+Let <i>f</i> be a function from ℕ to ℕ, and let <i>n</i> be a natural number. Suppose that <i>f</i>(<i>n</i>) &lt; <i>f</i>(<i>n</i> + 1). Then <i>f</i>(<i>n</i>) + 1 ≤ <i>f</i>(<i>n</i> + 1) and <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i> + 1).
+
+**Proof.**
+
+By theorem `Nat.succ_le_of_lt`, for all natural numbers <i>A</i> and <i>u</i> with <i>A</i> &lt; <i>u</i>, we have <i>A</i> + 1 ≤ <i>u</i>.
+
+It remains to show that <i>f</i>(<i>n</i>) + 1 ≤ <i>f</i>(<i>n</i> + 1) and <i>f</i>(<i>n</i>) ≤ <i>f</i>(<i>n</i> + 1), but this follows from theorem `Nat.le_of_lt`, since <i>f</i>(<i>n</i>) &lt; <i>f</i>(<i>n</i> + 1), and for all natural numbers <i>A</i> and <i>u</i> with <i>A</i> &lt; <i>u</i>, we have <i>A</i> + 1 ≤ <i>u</i>.
+
+**What the lemmas say.**
+
+- `Nat.succ_le_of_lt`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> &lt; <i>m</i>. Then <i>n</i> + 1 ≤ <i>m</i>.
+- `Nat.le_of_lt`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> &lt; <i>m</i>. Then <i>n</i> ≤ <i>m</i>.
+
+## cases_of_iff
+
+Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> = <i>m</i>. Then <i>n</i> &lt; 5 if and only if <i>m</i> &lt; 5.
+
+**Proof.**
+
+If <i>n</i> &lt; 5, then since <i>n</i> = <i>m</i>, we have that <i>n</i> &lt; 5 if and only if <i>m</i> &lt; 5.
+
+If <i>n</i> ≮ 5, then since <i>n</i> = <i>m</i>, we have that <i>n</i> &lt; 5 if and only if <i>m</i> &lt; 5.

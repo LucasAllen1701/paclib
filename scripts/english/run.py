@@ -124,8 +124,8 @@ def strangers(r):
                 walk(i)
     walk(r.get("proof", []))
     # "by (1) and theorem `a`", "follows from induction and (1)"
-    called = {n for t in texts for s in re.findall(r"\b(?:[Bb]y|from) (?:(?:the )?induction(?: hypothesis)?(?:, | and ))?((?:\(\d+\)(?:, | and )?)+)", t) for n in re.findall(r"\d+", s)}
-    every = [n for t in texts for n in re.findall(r"\((\d+)\)", re.sub(r"\b(?:[Bb]y|from) (?:(?:the )?induction(?: hypothesis)?(?:, | and ))?(?:\(\d+\)(?:, | and )?)+|\$[^$]*\$", "", t))]
+    called = {n for t in texts for s in re.findall(r"\b(?:[Bb]y|from|This proves|contradicts) (?:(?:the )?induction(?: hypothesis)?(?:, | and ))?((?:\(\d+\)(?:, | and )?)+)", t) for n in re.findall(r"\d+", s)}
+    every = [n for t in texts for n in re.findall(r"\((\d+)\)", re.sub(r"\b(?:[Bb]y|from|This proves|contradicts) (?:(?:the )?induction(?: hypothesis)?(?:, | and ))?(?:\(\d+\)(?:, | and )?)+|\$[^$]*\$", "", t))]
     return sorted(called - set(every)) + sorted({n for n in every if every.count(n) > 1})
 
 

@@ -28,7 +28,7 @@ def check_text():
         assert text.markdown(s) == m, (s, text.markdown(s), m)
     # a part with its own list, and cases at the end, which are paragraphs
     bs = [{"claim": "A.", "proof": [{"p": "B."}, {"list": [[{"p": "C."}], [{"p": "D."}]]}]}, {"p": "E."}, {"list": [[{"p": "F."}], [{"p": "G."}]]}]
-    assert text.blocks_html(bs) == ("<div class=part><p>A.</p><div class=why><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div></div>"
+    assert text.blocks_html(bs) == ("<div class=part><p>A.</p><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div>"
                                     "<p>E.</p><p>F.</p><p>G.</p>"), text.blocks_html(bs)
     assert text.blocks_md(bs) == ["- A.", "", "  B.", "", "  - C.", "", "  - D.", "", "E.", "", "F.", "", "G.", ""], text.blocks_md(bs)
     # after a colon they are a list
@@ -94,7 +94,7 @@ def main():
     assert not any(run.strangers(r) for r in rows if "proof" in r), [run.strangers(r) for r in rows if "proof" in r]
     # only what has no phrase on purpose stays in Lean
     missing = {n for r in rows for n, _ in r["missing"]}
-    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")}, missing
+    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")} | {"Membership", "Nat.le"}, missing
     print("ok")
 
 

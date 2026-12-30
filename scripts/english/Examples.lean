@@ -1,5 +1,10 @@
 /-! Small declarations for `scripts/english/test.py`. What each one says in English is in that file. Core Lean only. -/
 
+/-- Sets as in Mathlib. -/
+def Set (α : Type) : Type := α → Prop
+def setOf {α : Type} (p : α → Prop) : Set α := p
+instance {α : Type} : Membership α (Set α) := ⟨fun s x => s x⟩
+
 namespace EnglishExamples
 
 variable {α β : Type} {p q r : Prop}
@@ -190,5 +195,44 @@ theorem order_of_steps (f : Nat → Nat) (n : Nat) (hf : ∀ x, f x = x * x + 2 
     simp [hx, h_zero, hn]
   show (∃ y, ∀ x, x = y → f x = 1) ∧ 0 < n + 1
   exact And.intro (Exists.intro 0 h_all) h_side
+
+/-- Several variables are in one "there exist", and a condition is not in brackets. -/
+theorem exist_two (s : Set Nat) (f : Nat → Nat) (h : (∀ n, f n ∈ s) → ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ f i = j) (hf : ∀ n, f n ∈ s) : ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ f i = j := h hf
+
+/-- The claim in the middle says where it ends. In the base case `m` is `n`, in the other case `k + 1`, and the case is not the end of the proof. -/
+theorem base_case (f : Nat → Nat) (hf : ∀ n, f n ≤ f (n + 1)) (n m : Nat) (h : n ≤ m) : f n < f m + 1 := by
+  have h_le {a b : Nat} (hab : Nat.le a b) (ha : 0 < f a) : 0 < f b := by
+    induction hab with
+    | refl => exact ha
+    | step _ ih => exact Nat.lt_of_lt_of_le ih (hf _)
+  have h_mono {a b : Nat} (hab : Nat.le a b) : f a ≤ f b := by
+    induction hab with
+    | refl => exact Nat.le_refl _
+    | step _ ih => exact Nat.le_trans ih (hf _)
+  show f n < f m + 1
+  exact Nat.lt_succ_of_le (h_mono h)
+
+/-- `h e` says that `e` contradicts `h`. -/
+theorem contradicts (n : Nat) (h : ¬n < 5) : ¬n ≤ 4 := by
+  intro hn
+  exact h (Nat.lt_succ_of_le hn)
+
+/-- A set that a fact is used for has a letter, and `⟨a, ha⟩` says that `a` is in it. -/
+theorem letter (r : Nat → Nat → Prop) (h : ∀ s : Set Nat, (∃ i, i ∈ s) → (∃ j, j ∉ s) → ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ r i j)
+    (n a b : Nat) (ha : Nat.Coprime n a) (hb : ¬Nat.Coprime n b) : ∃ x, Nat.Coprime n x ∧ ∃ y, r x y := by
+  obtain ⟨x, hx, y, _, hr⟩ := h (setOf fun k => Nat.Coprime n k) ⟨a, ha⟩ ⟨b, hb⟩
+  exact ⟨x, hx, y, hr⟩
+
+/-- `A < u` is a condition of the step, although every use of it has the same fact there: `u` and `A` are not the same. -/
+theorem condition_stays (f : Nat → Nat) (n : Nat) (hn : f n < f (n + 1)) : f n + 1 ≤ f (n + 1) ∧ f n ≤ f (n + 1) := by
+  have h_succ_le (A u : Nat) (hA : A < u) : A + 1 ≤ u := Nat.succ_le_of_lt hA
+  show f n + 1 ≤ f (n + 1) ∧ f n ≤ f (n + 1)
+  exact ⟨h_succ_le (f n) (f (n + 1)) hn, Nat.le_of_lt hn⟩
+
+/-- The two cases of a proof of an equivalence are not its two directions. -/
+theorem cases_of_iff (n m : Nat) (h : n = m) : n < 5 ↔ m < 5 := by
+  by_cases hn : n < 5
+  · exact iff_of_true hn (h ▸ hn)
+  · exact iff_of_false hn (h ▸ hn)
 
 end EnglishExamples

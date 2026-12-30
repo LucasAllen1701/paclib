@@ -36,6 +36,8 @@ structure Ref where
   side : Bool := false
   /-- the facts that `by_` needs -/
   since : Array Doc := #[]
+  /-- a hypothesis, and not something that was shown -/
+  given : Bool := false
 deriving Inhabited
 
 def Ref.id (r : Ref) : String := if r.kind == .fact then r.clause.key else r.doc.render
@@ -57,6 +59,8 @@ inductive Block
   | chain (lead lhs : Doc) (tall : Bool) (lines : Array (String × Doc × Doc))
   /-- The reasons for what is to be shown, and what the text said last. The ones from here on are not in the result. -/
   | why (rs : Array Ref) (last : String)
+  /-- the reasons for a fact, and what it contradicts, unless that is clear -/
+  | against (rs : Array Ref) (last : String) (c : Clause) (but : Option Doc)
   /-- what is enough to show -/
   | enough (rs : Array Ref) (c : Clause)
   | calc (lhs : Doc) (lines : Array Line)
@@ -88,7 +92,7 @@ def theorems (ds : Array Doc) : Doc := text (if ds.size == 1 then "theorem " els
 def bases (rs : Array Ref) : Array Doc :=
   let of (k : RefKind) := (rs.filter (·.kind == k)).map (·.doc)
   -- the numbers in their order
-  let number (d : Doc) : Nat := (((d.render.drop 1).dropEnd 1).toString.toNat?).getD 0
+  let number (d : Doc) : Nat := (((d.render.drop 1).takeWhile Char.isDigit).toString.toNat?).getD 0
   (of .place).insertionSort (number · < number ·) ++ (if (of .lemma).isEmpty then #[] else #[theorems (of .lemma)]) ++ (of .defn).map (text "the definition of " ++ ·)
 
 /-- The facts, as the project owner writes them: "`a < b`, and for all `x ∈ s`, we have `p(x)` or `q(x)`, and `r(x)`". Facts for the same variables go together,
@@ -131,10 +135,10 @@ def causes (rs : Array Ref) : Doc :=
 /-- "since F, by theorem T, we have C". What was said just before is "therefore". -/
 def because (last : String) (rs : Array Ref) (c : Doc) (key : String := "") : Doc :=
   -- the claim itself
-  if key != "" && rs.any (·.id == key) then c ++ text ", as we have shown" else
+  if let some r := if key == "" then none else rs.find? (·.id == key) then c ++ text (if r.given then " by assumption" else ", as we have shown") else
   let so := last != "" && rs.any (·.id == last)
   let rs := if so then rs.filter (·.id != last) else rs
-  if so && (causes rs).isEmpty then text "it follows that " ++ (if startsWith c ["we have "] then #[(.text, (match (c[0]? : Option (Kind × String)) with | some (_, s) => (s.drop 8).toString | none => ""))] ++ c.extract 1 c.size else c) else
+  if so && (causes rs).isEmpty then (let d := withoutHaving c; if startsWith d ["this is "] then d else text "it follows that " ++ d) else
   (if so then text "therefore, " else #[]) ++ causes rs ++ c
 
 /-- "follows from theorem T, since F" -/
@@ -215,6 +219,9 @@ partial def finish (bs : Array Block) : Array Block := Id.run do
   for h : i in [0:bs.size] do
     match bs[i] with
     | .why rs _ => out := out.push (.para (text (if i == 0 then "This " else "The claim ") ++ follows rs ++ text "."))
+    | .against rs last c but =>
+      let d := because last rs c.claim
+      out := out.push (.para (sentence ((if i > 0 || !(causes rs).isEmpty || last != "" then #[] else text "then ") ++ d ++ (match but with | some b => text ", which contradicts " ++ b | none => text ", a contradiction"))))
     | .enough rs c => return out ++ showing (causes rs ++ text "it is enough to show that " ++ c.whole) (bs.extract (i + 1) bs.size)
     | .calc lhs lines => out := out.push (putChain #[] lhs lines)
     | b => out := out.push b
@@ -315,6 +322,60 @@ partial def explained (names : Array Named) (done : NameSet) (bs : Array Block) 
     | b => out := out.push b
   return (out, done)
 
+/-- Is the letter `l` in a formula of `d`? -/
+def mentions (l : String) (d : Doc) : Bool :=
+  d.any fun (k, s) => k == .math && ((s.split fun c => !c.isAlphanum && c != '\'').toList.map (·.toString)).contains l
+
+/-- "Let `T` be the set of all `x` that …", before the first sentence with the letter `T`. -/
+partial def introduced (sets : Array (String × Doc)) (bs : Array Block) : Array Block := Id.run do
+  let mut out := bs
+  for (l, long) in sets do
+    let lead := text "Let " ++ math l ++ text " be " ++ long ++ text "."
+    let link (d : Doc) : Doc := match (d[0]? : Option (Kind × String)) with
+      | some (.text, s) =>
+        let s := if s.startsWith "Therefore, since " || s.startsWith "Therefore, by " then "Then " ++ (s.drop 11).toString
+          else if s.startsWith "Since " then "Then since " ++ (s.drop 6).toString else if s.startsWith "By " then "Then by " ++ (s.drop 3).toString else s
+        (#[(Kind.text, s)] : Doc) ++ d.extract 1 d.size
+      | _ => d
+    let inText (d : Doc) : Doc := Id.run do
+      let mut out := #[]
+      let mut isDone := false
+      for s in sentencesOf d do
+        if !isDone && mentions l s then
+          out := out.push lead |>.push (link s)
+          isDone := true
+        else out := out.push s
+      return joinWith (text " ") (text " ") out
+    out := (go l lead inText out).1
+  return out
+where
+  go (l : String) (lead : Doc) (inText : Doc → Doc) (bs : Array Block) : Array Block × Bool := Id.run do
+    let mut out := #[]
+    let mut isDone := false
+    for b in bs do
+      if isDone then out := out.push b; continue
+      match b with
+      | .para d =>
+        isDone := mentions l d
+        out := out.push (.para (if isDone then inText d else d))
+      | .claim d p =>
+        if mentions l d then out := out.push (.claim (inText d) p); isDone := true else
+        let (p, x) := go l lead inText p
+        out := out.push (.claim d p); isDone := x
+      | .chain a b c ls =>
+        isDone := mentions l (a ++ b) || ls.any fun (_, x, y) => mentions l (x ++ y)
+        out := out.push (.chain (if isDone then lead ++ text " " ++ a else a) b c ls)
+      | .list is =>
+        let mut is' := #[]
+        -- each case has its own variables
+        for i in is do
+          let (i, x) := go l lead inText i
+          is' := is'.push i
+          isDone := isDone || x
+        out := out.push (.list is')
+      | b => out := out.push b
+    return (out, isDone)
+
 /-- What a case starts with. -/
 structure Opening where
   /-- "let `x ∈ s`" -/
@@ -337,6 +398,7 @@ def caseOf (o : Opening) (c : Option Clause) (bs : Array Block) (first : Doc := 
   let drop (rs : Array Ref) : Array Ref := rs.filter fun r => !((r.kind == .fact || r.id == hypothesis.id) && o.keys.contains r.clause.key)
   let bs := if o.keys.isEmpty then bs else bs.map fun
     | .calc l ls => .calc l (ls.map fun l => { l with refs := l.refs.filter fun r => !(r.kind == .fact && o.keys.contains r.id) })
+    | .against rs l c b => .against (drop rs) l c b
     | b => b
   let end_ := text (suffix ++ ".")
   if o.lets.isEmpty && o.facts.isEmpty then

@@ -96,17 +96,6 @@ def capital (d : Doc) : Doc :=
 
 def sentence (d : Doc) : Doc := capital d ++ text "."
 
-/-- "A, B and C". What goes on to the end of a sentence, such as "for every `x ∈ s`, …", comes last:
-"A, for every …, and for every …". Inside a sentence, with `inside`, that is "and for every" each time. -/
-def factList (ps : Array Out) (inside : Bool := false) : Doc := Id.run do
-  let ps := together ps
-  let isFor (o : Out) : Bool := startsWith o.doc ["for ", "if "]
-  let simple := ps.filter (·.prec ≥ 7)
-  if simple.size == ps.size then return listOf (ps.map (·.doc))
-  let others := ps.filter (fun o => o.prec < 7 && !isFor o) ++ ps.filter (fun o => o.prec < 7 && isFor o)
-  if !inside then return joinWith ", " ", and " ((simple ++ others).map (·.doc))
-  return joinWith ", and " ", and " ((if simple.isEmpty then #[] else #[joinWith ", " ", " (simple.map (·.doc))]) ++ others.map (·.doc))
-
 /-- Are these the same type, or both `Type` or both families of types? -/
 def sameKind (a b : Expr) : Bool :=
   let f (e : Expr) := e.replaceLevel fun _ => some .zero

@@ -153,7 +153,7 @@ def blocks_html(bs, top=True):
         if "p" in b:
             out.append(para_html(b["p"]))
         elif "claim" in b:
-            out.append(f"<div class=part>{para_html(b['claim'])}<div class=why>{blocks_html(b['proof'], False)}</div></div>")
+            out.append(f"<div class=part>{para_html(b['claim'])}{blocks_html(b['proof'], False)}</div>")
         elif "chain" in b:
             out.append(chain_html(b))
         elif top and k + 1 == len(bs) and not (k and bs[k - 1].get("p", "").endswith(":")):

@@ -3,7 +3,7 @@
 `scripts/english/run.py` turns the statements and proofs of paclib into English (project owner, 2026-12-28). The same Lean always gives the same
 English: Lean reads the file, and a list of phrases says what each definition is called. No language model has a part in it.
 
-The style is the project owner's. On 2026-12-29 and 2026-12-30 the owner rewrote five proofs by hand, and the tool writes that way (section 3). A definition without a
+The style is the project owner's. On 2026-12-29 and 2026-12-30 the owner rewrote six proofs by hand, and the tool writes that way (section 3). A definition without a
 phrase stays in Lean.
 
 ```sh
@@ -32,15 +32,17 @@ theorem Finset.card_filter_not_le_card_filter {α : Type*} {s : Finset α} {f : 
   exact card_le_card_of_injOn f (by simpa using h_mapsTo) (by simpa using h_injOn)
 ```
 
-Let <i>α</i> be a set, let <i>s</i> be a finite subset of <i>α</i>, let <i>f</i> be a function from <i>α</i> to <i>α</i>, and let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)). Then \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
+Let <i>α</i> be a set, let <i>s</i> be a finite subset of <i>α</i>, let <i>f</i> be a function from <i>α</i> to <i>α</i>, and let <i>p</i> be a property of elements of <i>α</i>. Suppose that for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, for every <i>x</i> ∈ <i>s</i>, <i>f</i>(<i>x</i>) ∈ <i>s</i>, and for every <i>x</i> ∈ <i>s</i>, <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)). Then
+
+> \|{<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|.
 
 **Proof.**
 
-Since for all <i>x</i> ∈ <i>s</i>, we have <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)), and <i>f</i>(<i>x</i>) ∈ <i>s</i>, we have <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}.
+Since for all <i>x</i> ∈ <i>s</i>, we have <i>p</i>(<i>x</i>) or <i>p</i>(<i>f</i>(<i>x</i>)), and <i>f</i>(<i>x</i>) ∈ <i>s</i>, we have that <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}.
 
-Since for all <i>x</i> ∈ <i>s</i>, we have <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, we have <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}.
+Since for all <i>x</i> ∈ <i>s</i>, we have <i>f</i>(<i>f</i>(<i>x</i>)) = <i>x</i>, we have that <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)}.
 
-It remains to show that \|{<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|, but this follows from theorem `Finset.card_le_card_of_injOn`, since <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)} and <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| not <i>p</i>(<i>x</i>)}.
+It remains to show that \|{<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)}\| ≤ \|{<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)}\|, but this follows from theorem `Finset.card_le_card_of_injOn`, since <i>f</i> maps {<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)} into {<i>x</i> ∈ <i>s</i> \| <i>p</i>(<i>x</i>)} and <i>f</i> is injective on {<i>x</i> ∈ <i>s</i> \| ¬<i>p</i>(<i>x</i>)}.
 
 ### `Nat.add_one_pow_le_pow_self_mul_two_pow`
 
@@ -94,17 +96,17 @@ theorem isLocalRing_iff_exists_isMaximal {R : Type*} [CommSemiring R] :
   exact ⟨h_exists, fun ⟨m, hm, h⟩ => h_isLocalRing m hm h⟩
 ```
 
-Let <i>R</i> be a commutative semiring. Then <i>R</i> is local if and only if there is an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible.
+Let <i>R</i> be a commutative semiring. Then <i>R</i> is local if and only if there exists an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for every <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible.
 
 **Proof.**
 
-If <i>R</i> is local, then there is an ideal <i>m</i> of <i>R</i> such that <i>m</i> is maximal and for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Take the maximal ideal of <i>R</i>. By theorem `IsLocalRing.notMem_maximalIdeal`, this has the required properties.
+If <i>R</i> is local, then there exists a maximal ideal <i>m</i> of <i>R</i> such that for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Take the maximal ideal of <i>R</i>. By theorem `IsLocalRing.notMem_maximalIdeal`, this has the required properties.
 
-For the other direction, let <i>m</i> be a maximal ideal of <i>R</i> such that for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Since for all <i>x</i> ∉ <i>m</i>, we have <i>x</i> is invertible, for all <i>x</i> ∈ <i>R</i> such that <i>x</i> is not invertible, we have <i>x</i> ∈ <i>m</i>.
+For the other direction, let <i>m</i> be a maximal ideal of <i>R</i> such that for all <i>x</i> ∉ <i>m</i>, <i>x</i> is invertible. Since for all <i>x</i> ∉ <i>m</i>, we have that <i>x</i> is invertible, for all <i>x</i> ∈ <i>R</i> such that <i>x</i> is not invertible, we have <i>x</i> ∈ <i>m</i>.
 
-Therefore, since <i>m</i> is maximal, by theorems `Ideal.IsMaximal.ne_top`, `Ideal.eq_top_of_isUnit_mem` and `Ideal.add_mem`, for all <i>a</i>, <i>b</i> ∈ <i>R</i> such that <i>a</i> and <i>b</i> are not invertible, we have <i>a</i> + <i>b</i> is not invertible.
+Therefore, since <i>m</i> is maximal, by theorems `Ideal.IsMaximal.ne_top`, `Ideal.eq_top_of_isUnit_mem` and `Ideal.add_mem`, for all <i>a</i>, <i>b</i> ∈ <i>R</i> such that <i>a</i> and <i>b</i> are not invertible, we have that <i>a</i> + <i>b</i> is not invertible.
 
-Therefore, since <i>m</i> is maximal, by theorems `IsLocalRing.of_nonunits_add` and `Ideal.IsMaximal.nontrivial`, we have <i>R</i> is local, as required.
+Therefore, since <i>m</i> is maximal, by theorems `IsLocalRing.of_nonunits_add` and `Ideal.IsMaximal.nontrivial`, we have that <i>R</i> is local, as required.
 
 ### `Fin.coe_finRotate_pow`
 
@@ -189,7 +191,47 @@ by theorem `Function.iterate_fixed`, for all <i>x</i> ∈ ker(<i>d</i>), we have
 
 It remains to show that im(<i>N</i>) ∩ ker(<i>d</i>) has finite index in ker(<i>d</i>), but this follows from theorem `Subgroup.relIndex_ne_zero_of_pow_mem`, since ker(<i>d</i>) is finitely generated (by theorem `Subgroup.fg_of_commGroup`, since <i>M</i> is finitely generated), <i>n</i> ≠ 0, and for all <i>x</i> ∈ ker(<i>d</i>), we have <i>x</i><sup><i>n</i></sup> ∈ im(<i>N</i>).
 
-## 2. How much of paclib it covers (2026-12-30)
+### `Relation.forall_reflTransGen_iff`
+
+```lean
+theorem Relation.forall_reflTransGen_iff {α : Type*} (r : α → α → Prop) :
+    (∀ i j, Relation.ReflTransGen r i j) ↔
+      ∀ s : Set α, s.Nonempty → s ≠ Set.univ → ∃ i ∈ s, ∃ j ∉ s, r i j := by
+  have h_mem {s : Set α} (hs : ∀ i ∈ s, ∀ j, r i j → j ∈ s) {x y : α} (h : ReflTransGen r x y) (hx : x ∈ s) : y ∈ s := by
+    induction h with
+    | refl => exact hx
+    | tail _ hbc ih => exact hs _ ih _ hbc
+  have h_mp (h : ∀ i j, ReflTransGen r i j) (s : Set α) (hs : s.Nonempty) (hs' : s ≠ Set.univ) : ∃ i ∈ s, ∃ j ∉ s, r i j := by
+    by_contra! hr
+    exact hs' (Set.eq_univ_of_forall fun y =>
+      h_mem (fun i hi j hij => by_contra fun hj => hr i hi j hj hij) (h hs.some y) hs.some_mem)
+  have h_mpr (h : ∀ s : Set α, s.Nonempty → s ≠ Set.univ → ∃ i ∈ s, ∃ j ∉ s, r i j) (i j : α) : ReflTransGen r i j := by
+    by_contra hij
+    obtain ⟨a, ha, b, hb, hab⟩ := h {k | ReflTransGen r i k} ⟨i, .refl⟩ ((Set.ne_univ_iff_exists_notMem _).2 ⟨j, hij⟩)
+    exact hb (.tail ha hab)
+  show (∀ i j, ReflTransGen r i j) ↔ ∀ s : Set α, s.Nonempty → s ≠ Set.univ → ∃ i ∈ s, ∃ j ∉ s, r i j
+  exact ⟨h_mp, h_mpr⟩
+```
+
+Let <i>α</i> be a set, and let <i>r</i> be a relation on <i>α</i>. Then for all <i>i</i>, <i>j</i> ∈ <i>α</i>, <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>, if and only if for every subset <i>s</i> of <i>α</i> such that <i>s</i> is nonempty and <i>s</i> ≠ <i>α</i>, there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>r</i>(<i>i</i>, <i>j</i>).
+
+**Proof.**
+
+- Let <i>s</i> be a nonempty subset of <i>α</i> with <i>s</i> ≠ <i>α</i>. Suppose that for all <i>i</i>, <i>j</i> ∈ <i>α</i>, <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>. We show that there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>r</i>(<i>i</i>, <i>j</i>). We show that if for all <i>i</i> ∈ <i>s</i> and all <i>j</i> ∈ <i>α</i> with <i>r</i>(<i>i</i>, <i>j</i>), we have <i>j</i> ∈ <i>s</i>, then for all <i>x</i>, <i>y</i> ∈ <i>α</i> such that <i>y</i> can be reached from <i>x</i> by steps of <i>r</i> and <i>x</i> ∈ <i>s</i>, we have <i>y</i> ∈ <i>s</i> (1). We use induction on the proof that <i>y</i> can be reached from <i>x</i> by steps of <i>r</i>.
+
+  - For the base case, <i>y</i> = <i>x</i>, and we have <i>x</i> ∈ <i>s</i> by assumption.
+
+  - For the induction step, let <i>b</i> ∈ <i>α</i> be such that <i>b</i> can be reached from <i>x</i> by steps of <i>r</i>, <i>r</i>(<i>b</i>, <i>y</i>) and <i>b</i> ∈ <i>s</i>. Then since for all <i>i</i> ∈ <i>s</i> and all <i>j</i> ∈ <i>α</i> with <i>r</i>(<i>i</i>, <i>j</i>), we have <i>j</i> ∈ <i>s</i>, we have <i>y</i> ∈ <i>s</i>.
+
+  This proves (1).
+
+Suppose, for a contradiction, that for all <i>i</i> ∈ <i>s</i> and all <i>j</i> ∉ <i>s</i>, <i>r</i>(<i>i</i>, <i>j</i>) does not hold. Therefore, since <i>s</i> is nonempty, and for all <i>i</i>, <i>j</i> ∈ <i>α</i>, we have that <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>, by (1) and theorems `Set.eq_univ_of_forall` and `Set.Nonempty.some_mem`, we have <i>s</i> = <i>α</i>, a contradiction.
+
+For the other direction, let <i>i</i>, <i>j</i> ∈ <i>α</i>. Suppose that for every nonempty subset <i>s</i> of <i>α</i> with <i>s</i> ≠ <i>α</i>, there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>r</i>(<i>i</i>, <i>j</i>) (2). We show that <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>. Suppose, for a contradiction, that <i>j</i> cannot be reached from <i>i</i> by steps of <i>r</i>. Let <i>T</i> be the set of all <i>k</i> ∈ <i>α</i> that can be reached from <i>i</i> by steps of <i>r</i>. Then since <i>i</i> ∈ <i>T</i> and <i>j</i> ∉ <i>T</i>, by (2) for <i>T</i> and theorem `Set.ne_univ_iff_exists_notMem`, there exist <i>a</i> ∈ <i>T</i> and <i>b</i> ∉ <i>T</i> such that <i>r</i>(<i>a</i>, <i>b</i>).
+
+Since <i>a</i> ∈ <i>T</i> and <i>r</i>(<i>a</i>, <i>b</i>), we have <i>b</i> ∈ <i>T</i>, a contradiction.
+
+## 2. How much of paclib it covers (2026-12-31)
 
 | | |
 |---|---|
@@ -198,9 +240,9 @@ It remains to show that im(<i>N</i>) ∩ ker(<i>d</i>) has finite index in ker(<
 | Calculations with the relations below each other | 335 |
 | Definitions with a phrase | about 1,470, most of them from Mathlib |
 | Definitions that come up in paclib and have no phrase | 66 |
-| Places in proofs that stay in Lean | 2 (`choose!` and `by_cases!`) |
+| Places in proofs that stay in Lean | 1 (`choose!`) |
 
-That the tool wrote something does not mean that it reads well. Claude has read about 120 proofs next to their Lean and corrected what was wrong. Nobody has
+That the tool wrote something does not mean that it reads well. Claude has read about 160 proofs next to their Lean and corrected what was wrong. Nobody has
 read all of them.
 
 ## 3. The style
@@ -215,6 +257,14 @@ From the project owner's rewrites:
 - **The reason comes first**: "Since *a* < *b*, by theorem `foo`, we have *a* ≤ *c*." If the last sentence said the reason, it is "Therefore, by theorem `foo`, we have …", and if that is the only
   reason, "It follows that …" in the same paragraph.
 - **No steps and no tactics.** The text does not say "step 2", "by simplification" or "by an automatic search".
+- **"There exists" and "for all".** Several objects are in one sentence, "there exist *i* ∈ *s* and *j* ∉ *s* such that *r*(*i*, *j*)", and a statement without variables is
+  "for all *x* ∈ *s*, we have …". There are no brackets around such a part if a comma or "then" says where it ends.
+- **Contradictions.** "Suppose, for a contradiction, that …". At the end the text has what was shown and is false: "we have *s* = *α*, a contradiction".
+- **A claim in the middle of a proof** says what it assumes: "for all *x*, *y* ∈ *α* such that …, we have *y* ∈ *s*". If its proof has cases, "This proves (1)." says where it ends.
+- **Induction on a proof**, such as that *y* can be reached from *x*. The base case says what is equal there: "For the base case, *y* = *x*, and we have *x* ∈ *s* by assumption". In the
+  induction step the last element is still called *y*.
+- **A set of the form {*x* | …} gets a letter** if a numbered fact is used for it, or if it is in the text more than once and is long or has words in it: "Let *T* be the set of all
+  *k* ∈ *α* that can be reached from *i* by steps of *r*. Then since *i* ∈ *T* and *j* ∉ *T*, by (2) for *T*, …". The letter is one that the proof does not use, also not as a small letter.
 - **Facts are said again.** Only a long one gets a number, where it first comes up, and is "(1)" after that.
 - **A step is said where it is used.** If only one case uses it, it is in that case. If a proof ends with `exact h_step a b`, the proof of `h_step` is the end of the proof, and
   its variables have the names that they have there. A step that uses the one before it follows it directly, even if the Lean has another step between them. A short step that has
@@ -245,6 +295,9 @@ The tool cannot do these, and they are for a later skill that writes proofs. Tha
 - Choose which facts are worth saying, and which theorems are worth their name.
 - Say what an object is for when it is introduced, and choose better names for variables.
 - Give a short symbol to a long name that comes up often, and choose whether a formula that is close to the limit has its own line.
+- Give a short name to a condition: "no step of *r* leaves *s*", in place of "for all *i* ∈ *s* and all *j* ∉ *s*, *r*(*i*, *j*) does not hold". With it, the claim in the middle of
+  `Relation.forall_reflTransGen_iff` becomes "every *y* that can be reached from some *x* ∈ *s* lies in *s*", and the induction is about the number of steps.
+- Choose a letter that says what the set is, such as *R* for what can be reached.
 - Add a step in between that helps the reader: *σ*<sup>0</sup>(*c*) = *c* = (*c* + 0) mod *n*, where the Lean has one step.
 
 ## 4. How it works
@@ -272,13 +325,13 @@ them. The field `names` has the definitions in the formulas of a proof and what 
 which looks for names and arguments that Lean does not know.
 
 **Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
-lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2026-12-30).
+lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2026-12-31).
 
 ## 5. Limits
 
 - **A phrase can be wrong**, and nothing checks that but a reader. The Lean statement is the one that counts.
 - The Lean name in a formula is the last part of the full name, so two definitions can look the same: `Fin.cons` and `Multiset.cons`. The full name is in the HTML.
-- Formulas still have the words "if … then … else", "not" and "or" in them.
+- Formulas still have the words "if … then … else" and "or" in them.
 - "The claim follows directly" is all that it says where a tactic such as `simp` finished without a lemma or a fact.
 - ⌊*a*/*b*⌋ for integers is only right for *b* > 0. For a negative *b*, Lean rounds so that the remainder is not negative.
 - A sequence of rewrites is not a calculation if a rule changes the whole claim (`sub_eq_zero`), needs a proof of its own, or makes a line that is too long, and neither is `simp`.

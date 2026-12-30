@@ -47,6 +47,20 @@ def checkPhrases (phrases : Phrases) (mods : Array Name) : IO (Array String) := 
         if !args.any (·.userName == n) then out := out.push (e.line, s!"line {e.line}: `{p.head}` has no argument `{n}`")
   return (out.qsort fun a b => a.1 < b.1).map (·.2)
 
+/-- Letters for the sets that a proof mentions more than once, or uses a fact for. `s` is the text, and its names are taken. -/
+def lettersFor (old : Std.HashMap String String) (sets : Array NamedSet) (s : String) : Std.HashMap String String := Id.run do
+  let mut out := old
+  let flat := plain (s.replace "\\\"" "\"")
+  let words := (flat.split fun c => !c.isAlphanum && c != '\'').toList.foldl (init := ({} : Std.HashSet String)) fun t w => t.insert w.toString
+  let mut free := ["S", "T", "R", "U", "V", "W", "A", "B", "C", "D", "E"].filter fun l => !words.contains l && !words.contains l.toLower && !old.any fun _ m => m == l
+  for n in sets do
+    if out.contains n.key then continue
+    if !n.isNeeded && n.said.foldl (fun k t => k + (flat.splitOn t).length - 1) 0 < 2 then continue
+    let l :: rest := free | break
+    out := out.insert n.key l
+    free := rest
+  return out
+
 def inEnv {α : Type} (env : Environment) (x : MetaM α) : IO α := do
   let ctx : Core.Context := { fileName := "", fileMap := default, maxHeartbeats := 0, maxRecDepth := 10000 }
   return (← x.run'.toIO ctx { env }).1
@@ -63,19 +77,26 @@ def runProofs (phrases : Phrases) (path : System.FilePath) (module : Name) (opts
         -- the first time shows which steps the tactics find themselves, and the second time which long facts need a number
         let (_, ps) ← ((proof val).run { pat := ctx, eng }).run {}
         let found := ps.found
-        let ((_, _), s) ← inEnv ctx.env (((statement ci).run { phrases }).run {})
+        let ((t0, _), s) ← inEnv ctx.env (((statement ci).run { phrases }).run {})
         -- a name of Lean in one formula is in all of them, and that can need more names
         let mut eng := { eng with named := (namesOf ps.eng).foldl (·.insert ·) (namesOf s) }
         let mut long := {}
+        let mut sets := ps.eng.sets
         for _ in [0:4] do
-          let (_, ps) ← ((proof val).run { pat := ctx, eng, found }).run {}
-          long := ps.long
+          -- the hypotheses of the theorem have numbers too
+          let given : St ← if long.isEmpty then pure {} else pure (← inEnv ctx.env (((statement ci).run { eng with used := long, inProof := false, named := {} }).run {})).2
+          let (bs, ps) ← ((proof val).run { pat := ctx, eng := { eng with used := long }, found }).run { eng := given }
+          let isDone := ps.long.all (long.contains ·)
+          long := ps.long.fold (·.insert ·) long
           let new := namesOf ps.eng
-          if new.all (eng.named.contains ·) then break
-          eng := { eng with named := new.foldl (·.insert ·) eng.named }
+          let letters := lettersFor eng.letters ps.eng.sets (s.names.foldl (fun t n => t ++ n.short) (t0.toJson.compress ++ (Json.arr (bs.map Block.toJson)).compress))
+          if isDone && new.all (eng.named.contains ·) && letters.size == eng.letters.size then break
+          eng := { eng with named := new.foldl (·.insert ·) eng.named, letters }
+          sets := ps.eng.sets.foldl (fun sets n => if sets.any (·.key == n.key) then sets else sets.push n) sets
         eng := { eng with used := long }
         let ((t, done), s) ← inEnv ctx.env (((statement ci).run { eng with inProof := false, named := {} }).run {})
         let (bs, ps) ← ((proof val).run { pat := ctx, eng, found }).run { eng := s }
+        let bs := introduced (sets.filterMap fun n => (eng.letters.get? n.key).map (·, n.long)) bs
         let (bs, _) := explained ps.eng.names done bs
         -- what each lemma in the proof says
         let uses ← ps.uses.filterMapM fun n => do

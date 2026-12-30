@@ -49,8 +49,8 @@ def Doc.push' (d : Doc) (k : Kind) (s : String) : Doc :=
   | some (k', s') => if k == k' then d.pop.push (k, s' ++ s) else d.push (k, s)
   | none => #[(k, s)]
 
-/-- No comma before another comma or a full stop. -/
-def Doc.tidy (d : Doc) : Doc := d.map fun (k, s) => if k == .text then (k, (s.replace ",," ",").replace ",." ".") else (k, s)
+/-- No comma before another comma or a full stop, and "derive a contradiction" in place of "show that there is a contradiction". -/
+def Doc.tidy (d : Doc) : Doc := d.map fun (k, s) => if k == .text then (k, ((s.replace ",," ",").replace ",." ".").replace "show that there is a contradiction" "derive a contradiction") else (k, s)
 
 def Doc.cat (a b : Doc) : Doc := b.foldl (fun d (k, s) => Doc.push' d k s) a
 

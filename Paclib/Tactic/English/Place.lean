@@ -41,7 +41,7 @@ def givenNames (it : Syntax) : P (Std.HashSet String) := do
   let w := firstAtom it
   if w == "obtain" || w == "have" || w == "replace" then return namesIn ((t.splitOn ":=").headD "")
   if w == "choose" then return namesIn ((t.splitOn " using ").headD "")
-  if ["rintro", "intro", "intros", "by_cases", "by_contra", "by_contra!", "ext", "funext"].contains w then return namesIn t
+  if ["rintro", "intro", "intros", "by_cases", "by_cases!", "by_contra", "by_contra!", "ext", "funext"].contains w then return namesIn t
   return namesIn ((t.splitOn " with ").drop 1 |>.getLastD "")
 
 /-- The new facts and variables at `b`. A substitution makes everything again. That is only said for the tactics that really change a fact, with
@@ -136,7 +136,7 @@ def opened (p : Place) (ds : Array LocalDecl) (vs : Array Doc := #[]) : P Openin
 /-- "Let `x ∈ s`. Suppose that …" -/
 def suppose (p : Place) (ds : Array LocalDecl) (vs : Array Doc := #[]) : P Doc := return (← opened p ds vs).doc
 
-/-- "there is `x ∈ s` such that …", or only the facts. -/
+/-- "there exists `x ∈ s` such that …", or only the facts. -/
 def found (p : Place) (ds : Array LocalDecl) : P (Option (Bool × Doc)) := do
   at? p do
     let xs := ds.map (·.toExpr)
@@ -144,8 +144,12 @@ def found (p : Place) (ds : Array LocalDecl) : P (Option (Bool × Doc)) := do
     if objs.isEmpty then
       let fs ← xs.filterMapM fun x => do (← condOrFact (← inferType x)).mapM (numbered (← inferType x))
       return (false, factList fs)
-    let several ← if 1 < objs.size then pure ((← inferType objs[0]!) == (← inferType objs[1]!)) else pure false
-    return (true, text (if several then "there are " else "there is ") ++ (← quantified "" "" xs))
+    return (true, (← existing xs).doc)
+
+/-- The facts `ds` were shown, and are not assumptions. -/
+def showed (p : Place) (ds : Array LocalDecl) : P Unit := do
+  let keys ← at? p (ds.filterMapM fun d => do if (← roleOf d.toExpr) == .fact then return some (← keyOf d.type) else return none)
+  modify fun s => { s with shown := s.shown ++ keys.getD #[] }
 
 /-- The names that the reader knows at a place. -/
 def withScope {α : Type} (p : Option Place) (x : P α) : P α := do
@@ -316,7 +320,13 @@ partial def fixedIn (it : Syntax) (later : List Syntax) (cur : LocalContext) : P
       vals := if first then vs else vals.zipWith (fun a b => if a == b then a else none) vs
       first := false
   if first then return #[]
-  return (ds.zip vals).filterMap fun (d, v) => v.map (d, ·)
+  -- a condition such as `A < u` is about its variables, so it is only the same thing if they are
+  let mut out := #[]
+  for (d, v) in ds.zip vals do
+    let some v := v | continue
+    if (collectFVars {} d.type).fvarIds.any fun x => ds.any (·.fvarId == x) && !out.any fun (d', _) => d'.fvarId == x then continue
+    out := out.push (d, v)
+  return out
 
 /-- The steps at the start of `its` in the order of the text: after a step comes one that uses it, if there is one that needs nothing else that is not
 said yet. -/

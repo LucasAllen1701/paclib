@@ -1491,11 +1491,11 @@ Filter.Eventually (x ↦ p) (Filter.cofinite) := for all but finitely many {x}, 
 Filter.Eventually (x ↦ p) (MeasureTheory.ae μ) := for almost every {x} (for {μ}), {p} @2
 Filter.Eventually (x ↦ p) (residual _) := for all {x} outside a meagre set, {p} @2
 Filter.Eventually (x ↦ p) l := for all {x} far enough along {l}, {p} @2
-Filter.Frequently (x ↦ p) (Filter.atTop) := there are arbitrarily large {x} such that {p} @2
-Filter.Frequently (x ↦ p) (Filter.atBot) := there are arbitrarily small {x} such that {p} @2
-Filter.Frequently (x ↦ p) (nhds a) := there are {x} arbitrarily close to {a} such that {p} @2
-Filter.Frequently (x ↦ p) (Filter.cofinite) := there are infinitely many {x} such that {p} @2
-Filter.Frequently (x ↦ p) l := there are {x} arbitrarily far along {l} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.atTop) := there exist arbitrarily large {x} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.atBot) := there exist arbitrarily small {x} such that {p} @2
+Filter.Frequently (x ↦ p) (nhds a) := there exist {x} arbitrarily close to {a} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.cofinite) := there exist infinitely many {x} such that {p} @2
+Filter.Frequently (x ↦ p) l := there exist {x} arbitrarily far along {l} such that {p} @2
 Filter.EventuallyEq (MeasureTheory.ae μ) f g := ${f:51} = {g:51}$ almost everywhere (for {μ})
 Filter.EventuallyEq l f g := {f} and {g} are equal far enough along {l}
 Filter.EventuallyLE (MeasureTheory.ae μ) f g := ${f:51} ≤ {g:51}$ almost everywhere (for {μ})

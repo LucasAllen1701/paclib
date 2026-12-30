@@ -29,6 +29,8 @@ structure PSt where
   last : String := ""
   /-- the induction hypotheses, by what they say -/
   hypotheses : Array String := #[]
+  /-- the facts that were shown and have no name of a step, by what they say -/
+  shown : Array String := #[]
   /-- the short steps that are said in the last sentence, with their lemmas and what those need -/
   asides : Array (String × Array Doc × Array Doc) := #[]
   /-- the steps that are said later, with the place of the case that they are for -/
@@ -37,6 +39,8 @@ structure PSt where
   inline : Array (String × Syntax) := #[]
   /-- the variables of a step that always stand for the same thing, with its name -/
   names : Std.HashMap FVarId String := {}
+  /-- the variables of a case that replace an old one, and that one -/
+  replaced : Std.HashMap FVarId FVarId := {}
   /-- the facts and variables of a step that the reader knows from before it -/
   known : Std.HashMap FVarId FVarId := {}
   /-- the proofs for the `?_` that are still to come -/
@@ -94,13 +98,14 @@ structure Goal extends Place where
 
 
 /-- Give the variables of a step the names that `PSt.names` has. -/
-def renamed (names : Std.HashMap FVarId String) (lctx : LocalContext) : LocalContext := Id.run do
+def renamed (names : Std.HashMap FVarId String) (replaced : Std.HashMap FVarId FVarId) (lctx : LocalContext) : LocalContext := Id.run do
   let mut out := lctx
   for d in lctx do
     if let some n := names.get? d.fvarId then
       -- the earlier variable that had this name means the same, or is gone
       for d' in out do
         if d'.index < d.index && d'.fvarId != d.fvarId && cleanName d'.userName == n && !names.contains d'.fvarId then out := out.setUserName d'.fvarId (.mkSimple (n ++ "ₒ"))
+      if let some x := replaced.get? d.fvarId then out := out.setUserName x (.mkSimple (n ++ "ₒ"))
       out := out.setUserName d.fvarId (.mkSimple n)
   return out
 
@@ -109,11 +114,12 @@ def at? {α : Type} (p : Place) (x : E α) : P (Option α) := do
   let eng := (← read).eng
   let s := (← get).eng
   let names := (← get).names
+  let replaced := (← get).replaced
   try
     let (a, s') ← p.c.runMetaM p.lctx do
       withLCtx p.lctx (← localInstancesOf p.lctx) do
-        withLCtx (← apart (renamed names p.lctx)) (← getLocalInstances) do
-          (x.run eng).run s
+        withLCtx (← apart (renamed names replaced p.lctx)) (← getLocalInstances) do
+          (x.run { eng with scope := some p.lctx }).run s
     modify fun t => { t with eng := s' }
     return some a
   catch _ =>
@@ -243,7 +249,9 @@ def ruleAt (e : Syntax) : P (Option Name) := do
 /-- The fact with what it says, or its number. -/
 def refTo (c : Clause) (vars : Array FVarId) : P Ref := do
   if (← get).hypotheses.contains c.key then return { hypothesis with clause := c, vars }
-  if c.key != (← get).last && (isLong c.whole || (width c.whole > 60 && (!c.pre.isEmpty || startsWith c.whole ["if "]))) then
+  -- "we have" does not make it a long fact
+  let size := width c.whole - (((c.whole.render.splitOn ", we have ").length - 1) * 8)
+  if c.key != (← get).last && (isLong c.whole || (size > 60 && (!c.pre.isEmpty || startsWith c.whole ["if "]))) then
     if let some k := (← get).eng.given.get? c.key then return { kind := .place, doc := text s!"({k})", clause := c, vars }
     modify fun t => { t with long := t.long.insert c.key }
   return { kind := .fact, clause := c, vars }
@@ -267,7 +275,40 @@ partial def nameRef (p : Place) (x : FVarId) : P (Option Ref) := do
   let some c := o | return none
   let r ← refTo c #[x]
   if let some (_, by_, since) := (← get).asides.reverse.find? (·.1 == s) then return some { r with by_, since }
-  return some r
+  if (← get).steps.any (·.1 == s) || (← get).shown.contains c.key then return some r
+  return some { r with given := true }
+
+/-- The letter of the object `e`, if it is a set that the proof has a letter for. The first time, the set is marked as one that needs a letter. -/
+def letterAt (e : Syntax) : P (Option String) := do
+  let some r := rangeOf (noParens e) | return none
+  let some (c, ti) := (((← read).pat.terms.get? r).getD #[])[0]? | return none
+  let l? ← at? { c, lctx := ti.lctx } do
+    let x := (← instantiateMVars ti.expr).consumeMData
+    if ← Meta.isProof x then return none
+    let l ← letterOf x
+    if l.isNone then if let some (key, true) := ← (if x.isAppOfArity `Set.ofPred 2 || x.isAppOfArity `setOf 2 then do setKey (← anonymous x) else pure none) then
+      modify fun s => { s with sets := s.sets.map fun n => if n.key == key then { n with isNeeded := true } else n }
+    return l
+  return l?.join
+
+/-- What `⟨x, h⟩` says about `x`, if it is that `x` is or is not in a set with a letter. -/
+def pairFact (e : Syntax) : P (Option Ref) := do
+  let #[x, _] := e[1].getSepArgs | return none
+  let some (p, t) ← factOf e | return none
+  let some r := rangeOf (noParens x) | return none
+  let some (_, ti) := (((← read).pat.terms.get? r).getD #[])[0]? | return none
+  let c? ← at? p do
+    let t ← whnfR (← instantiateMVars t)
+    let some t ← if t.isAppOf ``Exists then pure (some t) else unfoldDefinition? t | return none
+    if !t.isAppOfArity ``Exists 2 then return none
+    let f := (mkApp (t.getArg! 1) (← instantiateMVars ti.expr)).headBeta.consumeMData
+    let m := if f.isAppOfArity ``Not 1 then (f.getArg! 0).consumeMData else f
+    if !m.isAppOfArity ``Membership.mem 5 || !(← hasLetter (m.getArg! 3).consumeMData) then return none
+    -- in the words of the set, this is not a fact that the text has said
+    let c ← clause f
+    return some ({ c with key := "in a set: " ++ c.key }, (collectFVars {} f).fvarIds)
+  let some (some (c, vars)) := c? | return none
+  return some { kind := .fact, clause := c, vars }
 
 /-- The conditions on the objects that a lemma needs, such as that `M` is finitely generated, if they are hypotheses of the theorem. -/
 def conditions (e : Syntax) : P (Array Ref) := do
@@ -366,7 +407,7 @@ partial def usingTerm? (it : Syntax) : Option Syntax := Id.run do
     if let some t := usingTerm? args[i] then return some t
   return none
 
-def isSplit (w : String) : Bool := ["constructor", "by_cases", "cases", "rcases", "obtain", "intro", "intros", "rintro", "ext", "funext", "split_ifs", "split", "induction", "cases'", "ext1", "fin_cases", "interval_cases"].contains w
+def isSplit (w : String) : Bool := ["constructor", "by_cases", "by_cases!", "cases", "rcases", "obtain", "intro", "intros", "rintro", "ext", "funext", "split_ifs", "split", "induction", "cases'", "ext1", "fin_cases", "interval_cases"].contains w
 
 def closers : List String := ["exact", "refine", "apply", "rfl", "assumption", "trivial", "exact_mod_cast", "apply_mod_cast", "refine'"]
 
@@ -451,7 +492,10 @@ partial def gather' (e : Syntax) : P (Array Ref × Array Syntax) := do
   if k == ``Lean.Parser.Term.fun then
     if e[1].getKind == ``Lean.Parser.Term.basicFun then return ← all #[e[1][3]]
     return ← all ((findNodes (·.getKind == ``Lean.Parser.Term.matchAlt) e[1]).map (·[3]))
-  if k == ``Lean.Parser.Term.anonymousCtor then return ← all e[1].getSepArgs
+  if k == ``Lean.Parser.Term.anonymousCtor then
+    let r ← all e[1].getSepArgs
+    if r.2.isEmpty && r.1.size ≤ 1 && r.1.all (·.kind == .fact) then if let some f ← pairFact e then return (#[f], #[])
+    return r
   if k == ``Lean.Parser.Term.structInst then
     return ← all ((findNodes (·.getKind == ``Lean.Parser.Term.structInstFieldDef) e).map (·.getArgs.back!))
   if k == ``Lean.Parser.Term.subst then
@@ -489,6 +533,10 @@ partial def gatherApp' (e : Syntax) (isRule : Bool) : P (Array Ref × Array Synt
     let (r, h) ← gather e[0]
     let mut rs := r
     let mut hs := h
+    -- "by (2) for `T`"
+    if let #[{ kind := .place, .. }] := rs then
+      let ls ← e[1].getArgs.filterMapM letterAt
+      if !ls.isEmpty then rs := rs.map fun r => { r with doc := r.doc ++ text " for " ++ listOf (ls.map math) }
     for a in e[1].getArgs do
       let (r, h) ← argOf a isRule
       rs := addRefs rs r; hs := hs ++ h
@@ -609,7 +657,7 @@ partial def flatTac (it : Syntax) (isPart : Bool := false) : P (Option (Array Re
   if isSplit w then
     if w == "intro" || w == "intros" then return some #[]
     if w == "ext" || w == "funext" || w == "ext1" then return some #[method (if w == "funext" then "comparing values" else "comparing elements")]
-    if ["by_cases", "split_ifs", "split", "constructor", "fin_cases", "interval_cases"].contains w then return some (if w == "constructor" then #[] else #[method "looking at each case"])
+    if ["by_cases", "by_cases!", "split_ifs", "split", "constructor", "fin_cases", "interval_cases"].contains w then return some (if w == "constructor" then #[] else #[method "looking at each case"])
     return none
   let some (_, m) := methods.find? (·.1 == w) | return none
   let (r, h) ← usesOf it
