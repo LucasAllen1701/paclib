@@ -2,7 +2,7 @@
 
 > **Patterns - Abstractions - Constructions**
 >
-> Status: draft for review by Lucas, the project owner. This version (2026-12-24, last updated 2026-12-30) describes the project as it is now: what it is for, the rules, and what comes next. How to install paclib and run the tools is in the [README](README.md). It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
+> Status: draft for review by Lucas, the project owner. This version (2026-12-24, last updated 2026-12-30) describes the project as it is now: what it is for, the rules, and what comes next. It is the detailed reference. For an introduction read [ABOUT.md](ABOUT.md), and for how to run the tools [TOOLS.md](TOOLS.md). It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
 >
 > **Old section numbers.** A reference such as "SPEC §8" in the code, or in a write-up dated before 2026-12-24, means v0.7.
 >
@@ -99,7 +99,7 @@ original Lean file
 
 The others read the library, or another project, and report what they find. A person or Claude decides what comes of it.
 
-**Which tools work, how to run each one, and where its page is, is in the [README](README.md#the-tools).** It is kept there and not here, so that there is one list to update. This table says what each tool is for and where its rules and its code are.
+**Which tools work, how to run each one, and where its page is, is in [TOOLS.md](TOOLS.md).** It is kept there and not here, so that there is one list to update. This table says what each tool is for and where its rules and its code are.
 
 | Tool | What it is for | Rules | Code |
 |---|---|---|---|

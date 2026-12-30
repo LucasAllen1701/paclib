@@ -1,9 +1,9 @@
 # The pages in this folder
 
-Start with the [README](../README.md) of the project for what paclib is and how to run each tool, and with [SPEC.md](../SPEC.md) for the goals and the
+Start with [ABOUT.md](../ABOUT.md) for what paclib is, [TOOLS.md](../TOOLS.md) for how to run each tool, and [SPEC.md](../SPEC.md) for the goals and the
 rules. This page says what is in `docs/`.
 
-Most pages are dated records: they say what a tool did on a certain day, and their numbers are from then. The README and the SPEC say how things are now.
+Most pages are dated records: they say what a tool did on a certain day, and their numbers are from then. ABOUT, TOOLS and the SPEC say how things are now.
 
 ## The tools
 

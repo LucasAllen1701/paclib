@@ -1,7 +1,7 @@
 /-!
 # paclib
 
-Patterns, Abstractions, Constructions. Start with `README.md`. `SPEC.md` has the goals and rules, and `docs/README.md` lists the pages about each tool.
+Patterns, Abstractions, Constructions. Start with `ABOUT.md`, and `TOOLS.md` for how to run the tools. `SPEC.md` has the goals and rules, and `docs/README.md` lists the pages about each tool.
 
 The tools are in `Paclib/Tactic/`, one file or folder per tool, as Mathlib keeps its tactics in `Mathlib/Tactic/`. `Paclib.Tactic` imports them,
 except `Paclib.Tactic.Gen.Classes` and `Paclib.Tactic.Gen.System`. The mathematics is beside them, in folders named by subject. Retired code is outside the library, in `deprecated/`.
