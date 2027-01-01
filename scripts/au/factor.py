@@ -159,7 +159,8 @@ def fold(text, first, rest):
                 break
             depth += (c in "([{⟨") - (c in ")]}⟩")
             if c == " " and (i + col <= WIDTH or best is None):
-                k = (i < (WIDTH - col) / 3, depth, -i)
+                # not before a colon, which ends a line
+                k = (i < (WIDTH - col) / 3, depth + (text[i + 1:i + 2] == ":"), -i)
                 if best is None or k < best[0]:
                     best = (k, i)
         if best is None:
@@ -451,6 +452,7 @@ def pass_same(pr, mods, short, jobs, report):
                     k = len(g["uses"])
                     g["uses"] += row["uses"]
                     g["order_of"] += row["order"]
+                    g["call"] = g["call"] or row["call"]
                     g["variants"] += [dict(v, member=v["member"] + k) for v in row["variants"]]
                     g["names"] += row["names"]
         gs = []
@@ -460,6 +462,9 @@ def pass_same(pr, mods, short, jobs, report):
             g = prepare(g)
             if sum(u["size"] > SHORT for u in g["uses"]) < 2 and not short:
                 report.append(dict(start(g), result="left out: all of the proofs are short, or all but one"))
+                continue
+            if g["call"] and not short and not any(u["kind"] == "theorem" for u in g["uses"]):
+                report.append(dict(start(g), result="left out: one call of a lemma proves it"))
                 continue
             # a file has to import the one that has the lemma
             home = next((m for m in mods if any(u["mod"] == m for u in g["uses"])))
@@ -515,7 +520,7 @@ def pass_one(pr, mod, way, report):
     rows, rep = pr.find(mod, way)
     gs, pairs = [], set()
     for g in rows:
-        pair = json.dumps([[u["decl"], u["step"], u["stepOcc"]] for u in g["uses"]][:2])
+        pair = json.dumps(sorted([u["decl"], u["step"], u["stepOcc"]] for u in g["uses"]))
         g["second"] = bool(g.get("second")) and pair in pairs
         pairs.add(pair)
         prepare(g, mod)

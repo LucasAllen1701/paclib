@@ -1,6 +1,7 @@
 import Paclib.Tactic.AU.Same
 import Paclib.Tactic.Gen.JoinBatch
 import Paclib.Tactic.Gen.RepeatsBatch
+import Paclib.Tactic.StepText
 
 /-!
 # `paclib factor`: what is needed to turn a repeat into a lemma
@@ -152,29 +153,31 @@ def binders (type : Expr) (n : Nat) (sc : DeclScope) : MetaM (Option Binders) :=
         let f := xs[i]!.fvarId!
         let later := (List.range xs.size).any fun j => j > i && explicit[j]! && types[j]!.containsFVar f
         explicit := explicit.set! i !(later && (body.containsFVar f || (List.range xs.size).any fun j => j > i && explicit[j]! && !isHyp[j]! && types[j]!.containsFVar f))
-      let star ← hasTypeStar
-      let count (l : Name) : Nat := (types.push body).foldl (init := 0) fun k t =>
-        if (collectLevelParams {} t).params.contains l then k + 1 else k
+      let mut texts := #[]
+      for t in types do
+        let some s ← ppSrc t (asType := true) | return none
+        texts := texts.push s
+      let some c ← ppSrc body (asType := true) (maxLen := 3000) | return none
+      -- `Type*` for a level that is written once
+      let times (ss : Array String) (l : String) : Nat := ss.foldl (fun k s => k + ((StepText.substId s l "\u0000").splitOn "\u0000").length - 1) 0
+      let mut levels := (Array.range ps.size).map fun i => s!"v_{i + 1}"
+      if ← hasTypeStar then
+        for l in levels do
+          if times (texts.push c) l == 1 && texts.contains s!"Type {l}" then texts := texts.map fun s => if s == s!"Type {l}" then "Type*" else s
+      let now := texts.push c
+      levels := levels.filter fun l => times now l > 0
       let mut out : Array (String × String × Array String) := #[]
       for i in [0:xs.size] do
-        let t := types[i]!
-        let s? ← match t with
-          | .sort (.succ (.param l)) => if star && count l == 1 then pure (some "Type*") else ppSrc t (asType := true)
-          | _ => ppSrc t (asType := true)
-        let some s := s? | return none
+        let s := texts[i]!
         let b := if isInst[i]! then "[" else if explicit[i]! then "(" else "{"
         let nm := seen[i]!
         match out.back? with
         | some (b', s', ns) =>
           if b == b' && s == s' && b != "[" then out := out.pop.push (b, s, ns.push nm) else out := out.push (b, s, #[nm])
         | none => out := out.push (b, s, #[nm])
-      let some c ← ppSrc body (asType := true) (maxLen := 3000) | return none
       let text := " ".intercalate (out.map fun (b, s, ns) =>
         if b == "[" then s!"[{s}]" else s!"{b}{" ".intercalate ns.toList} : {s}{if b == "(" then ")" else "}"}").toList
-      -- the levels that are still spelled out
-      let whole := text ++ " " ++ c
-      let levels := ((List.range ps.size).map fun i => s!"v_{i + 1}").filter fun l => (whole.splitOn l).length > 1
-      return some { text := (if text.isEmpty then "" else text ++ " ") ++ ": " ++ c, explicit, levels := levels.toArray }
+      return some { text := (if text.isEmpty then "" else text ++ " ") ++ ": " ++ c, explicit, levels }
 
 /-- One way to write the lemma. -/
 structure Variant where
@@ -256,7 +259,11 @@ def sameProposals (env : Environment) (fr : FileRun) (nctx : Naming.Ctx) (all : 
         let ids := ((Array.range ms.size).filter fun i => ms[i]!.u.kind != "theorem").qsort fun i j => ms[i]!.u.size < ms[j]!.u.size || ms[i]!.u.size == ms[j]!.u.size && i < j
         let vs : Array Variant := (ids.extract 0 3).map fun i => { type := types[i]!.1, arity := types[i]!.2, member := some i }
         let (_, sown) := depsOf env ms[0]!.stmt
-        proposal nctx fr.scopes "same" types[0]!.1 vs uses [("key", Lean.toJson k), ("order", Json.arr orders), ("own", Lean.toJson (sown.map toString))]
+        -- does one call of a lemma prove it?
+        let call ← ids.anyM fun i => do
+          let m := ms[i]!
+          Gen.isShallow (← instantiateMVars (← mkLambdaFVars m.order m.u.e))
+        proposal nctx fr.scopes "same" types[0]!.1 vs uses [("key", Lean.toJson k), ("order", Json.arr orders), ("call", Lean.toJson call), ("own", Lean.toJson (sown.map toString))]
       if let some j := r then emit j
 
 /-- New names for the hypotheses that a general lemma has more than its original: `hn` for one about the variable `n`. -/
