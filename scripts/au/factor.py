@@ -15,7 +15,7 @@ usage: factor.py --out DIR [--project DIR] [--exe PACLIB] [--ways same,near,insi
 The project has to be built, with paclib's version of Lean. Nothing in it changes without --write. DIR gets the new files (work/), a patch for each
 (MODULE.patch), and what was done and what was not (report.md, report.json).
 """
-import argparse, collections, difflib, glob, importlib.util, json, os, re, shutil, subprocess, sys, time, tomllib
+import argparse, collections, difflib, glob, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, time, tomllib
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +50,10 @@ class Project:
         self.out = os.path.abspath(a.out)
         self.work = os.path.join(self.out, "work")
         self.seconds = a.seconds
+        self.ways = a.ways.split(",")
+        self.every = False
+        self.cache = {}
+        self.done = set()       # the places that call a new lemma
         r = subprocess.run(["lake", "env", "env", "-0"], cwd=self.dir, capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"`lake env` fails in {self.dir}:\n{r.stderr[-1500:]}")
@@ -111,17 +115,24 @@ class Project:
         lines = [int(m.group(1)) for m in re.finditer(r"^.*?:(\d+):\d+: error", out, re.M)]
         return (None if r.returncode and not lines else lines), out
 
-    def find(self, mod, way, every=False):
-        """Run `paclib factor` on the copy of a module."""
-        out = os.path.join(self.out, "found", f"{mod}.{way}.jsonl")
+    def find(self, mod, way=None):
+        """The repeats of one kind in the copy of a module, and what is known about the file. All kinds are found at once, and again when the
+        copy has changed."""
+        now = hashlib.sha256(open(self.copy(mod), "rb").read()).hexdigest()
+        if self.cache.get(mod, (None,))[0] != now:
+            self.cache[mod] = (now, self.search(mod))
+        rows = [json.loads(l) for l in self.cache[mod][1]]
+        return [r for r in rows[:-1] if r["way"] == way], rows[-1]
+
+    def search(self, mod):
+        out = os.path.join(self.out, "found", f"{mod}.jsonl")
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        cmd = [self.exe, "factor", "--way", way, "--out", out, "--seconds", str(self.seconds), "--file", self.copy(mod)] + \
-            (["--all"] if every else []) + self.opts + [mod]
+        cmd = [self.exe, "factor", "--ways", ",".join(self.ways), "--out", out, "--seconds", str(self.seconds), "--file", self.copy(mod)] + \
+            (["--all"] if self.every else []) + self.opts + [mod]
         r = subprocess.run(cmd, cwd=self.dir, env=self.env, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(f"paclib factor fails on {mod}:\n{(r.stdout + r.stderr)[-1500:]}")
-        rows = [json.loads(l) for l in open(out, encoding="utf-8")]
-        return rows[:-1], rows[-1]
+        return list(open(out, encoding="utf-8"))
 
     def rebuild(self, mod):
         """Compile the new copy of a module for the files after it. The project's own build stays as it is."""
@@ -277,6 +288,8 @@ def use_edits(rep, f, g, vi, u, name):
 
 def put_in(text, pairs):
     """`text` with the second of each pair for the first, as whole words."""
+    # `Dir.X` may be written `.X`
+    pairs = [*pairs, *([a[a.rindex("."):], b] for a, b in pairs if re.fullmatch(r"[\w.']+\.[A-Za-z_][\w']*", a))]
     for a, b in sorted(pairs, key=lambda p: -len(p[0])):
         text = re.sub(r"(?<![\w.'])" + re.escape(a) + r"(?![\w'])", lambda _: b, text)
     return text
@@ -284,7 +297,8 @@ def put_in(text, pairs):
 
 def own_statement(f, rep, g, v):
     """What the step whose proof is taken says, as the file has it: a person writes it better than Lean prints it."""
-    if v["member"] is None or g["uses"][v["member"]]["mod"] != f.mod or g["uses"][v["member"]]["kind"] == "theorem":
+    # in a general lemma the constants have gone, and the text may write them in many ways
+    if v["put"] or v["member"] is None or g["uses"][v["member"]]["mod"] != f.mod or g["uses"][v["member"]]["kind"] == "theorem":
         return None
     sp = span(rep, f, g["uses"][v["member"]])
     ps = sp and S.proof_start(f, *sp)
@@ -292,7 +306,7 @@ def own_statement(f, rep, g, v):
         return None
     text = " ".join("\n".join(f.lines[sp[0]:ps[0]] + [f.lines[ps[0]][:ps[1]]]).split())
     m = re.match(r"(?:· )?have (?:" + L.IDENT + r" )?: (.*)$", text)
-    return put_in(m.group(1), v["put"]) if m and "--" not in text else None
+    return m.group(1) if m and "--" not in text else None
 
 
 CLOSED = re.compile(r"\bby (?:decide|simp|norm_num|omega|positivity|grind|trivial)(?=[)\s⟩,]|$)")
@@ -412,6 +426,10 @@ def read(pr, mod):
     return f
 
 
+def where(mod, u):
+    return mod, u["decl"], u["step"], u["stepOcc"]
+
+
 def carry_out(pr, mod, rep, groups, taken):
     """Write the lemmas and the calls of `groups` into the copy of `mod`. Returns how many calls were written."""
     f = read(pr, mod)
@@ -430,6 +448,7 @@ def carry_out(pr, mod, rep, groups, taken):
             u = it["m"]
             if (pi, ii) in tags and not p["skip"]:
                 c = it["cands"][p["choice"][id(it)]]
+                pr.done.add(where(mod, u))
                 g["calls"].append(dict(place=f"{mod}: {u['decl']}" + (f" / {u['step']}" if u["step"] else ""), text=c[2].decode(), saved=c[1] - c[0] - len(c[2])))
             else:
                 g["missed"].append(dict(place=f"{mod}: {u['decl']}" + (f" / {u['step']}" if u["step"] else ""),
@@ -450,7 +469,7 @@ def drop_gone(pr, mod, groups):
     names = {(g["uses"][0]["decl"], s) for g in groups if g["calls"] for s in g.get("gone", [])}
     if not names:
         return
-    _, rep = pr.find(mod, "none")
+    _, rep = pr.find(mod)
     f = read(pr, mod)
     edits = []
     for d, s in names:
@@ -463,13 +482,21 @@ def drop_gone(pr, mod, groups):
 
 # ---------------------------------------------------------------- the three ways
 
+def select(g, ids):
+    """Only the places `ids` of a group."""
+    keep = {i: n for n, i in enumerate(ids)}
+    g["uses"] = [g["uses"][i] for i in ids]
+    g["order_of"] = [g["order_of"][i] for i in ids]
+    g["variants"] = [dict(v, member=keep[v["member"]]) for v in g["variants"] if v["member"] in keep]
+
+
 def pass_same(pr, mods, short, jobs, report, across=False):
     """Repeats within the files and across them, or with `across` only those of several files."""
-    several = len(mods) > 1
     with ThreadPoolExecutor(jobs) as ex:
-        found = dict(zip(mods, ex.map(lambda m: pr.find(m, "same", several), mods)))
+        found = dict(zip(mods, ex.map(lambda m: pr.find(m, "same"), mods)))
     base = {m: open(pr.copy(m), "rb").read() for m in mods}
     banned = set()
+    done = set(pr.done)
     for _ in range(4):
         groups = collections.OrderedDict()
         for m in mods:
@@ -489,6 +516,9 @@ def pass_same(pr, mods, short, jobs, report, across=False):
                     g["names"] += row["names"]
         gs = []
         for g in groups.values():
+            old = [i for i, u in enumerate(g["uses"]) if where(u["mod"], u) in done]
+            if old:
+                select(g, [i for i in range(len(g["uses"])) if i not in old])
             if len(g["uses"]) < 2 or g["key"] in banned or across and len({u["mod"] for u in g["uses"]}) < 2:
                 continue
             g = prepare(g)
@@ -502,12 +532,8 @@ def pass_same(pr, mods, short, jobs, report, across=False):
             home = next((m for m in mods if any(u["mod"] == m for u in g["uses"])))
             out = {u["mod"] for u in g["uses"]} - {home} - {m for m in mods if home in pr.imports(m)}
             if out:
-                split = [i for i, u in enumerate(g["uses"]) if u["mod"] not in out]
                 g["elsewhere"] = sorted(out)
-                keep = {i: n for n, i in enumerate(split)}
-                g["uses"] = [g["uses"][i] for i in split]
-                g["order_of"] = [g["order_of"][i] for i in split]
-                g["variants"] = [dict(v, member=keep[v["member"]]) for v in g["variants"] if v["member"] in keep]
+                select(g, [i for i, u in enumerate(g["uses"]) if u["mod"] not in out])
                 if len(g["uses"]) < 2:
                     report.append(dict(start(g), result=f"left out: {home} and {', '.join(g['elsewhere'])} do not import one another"))
                     continue
@@ -569,10 +595,12 @@ def pass_one(pr, mod, way, report):
 
 def check(pr, mod, before):
     """What is wrong with the new file: it does not compile, or something in it is not what it was."""
+    if open(pr.copy(mod), "rb").read() == open(pr.source(mod), "rb").read():
+        return []
     bad, _ = pr.errors(mod, pr.copy(mod))
     if bad or bad is None:
         return ["it does not compile"]
-    _, rep = pr.find(mod, "none")
+    _, rep = pr.find(mod)
     after = rep["content"]
     out = [f"{n} is gone" if n not in after else f"{n} has changed" for n, c in before.items() if after.get(n) != c]
     return out + [f"{n} uses sorry" for n, c in after.items() if n not in before and c[2] == "true"]
@@ -634,11 +662,12 @@ def main():
         os.makedirs(os.path.dirname(pr.copy(m)), exist_ok=True)
         shutil.copyfile(pr.source(m), pr.copy(m))
     report, problems, t0 = [], {}, time.time()
+    pr.every = len(mods) > 1
     unread = {}
 
     def content(m):
         try:
-            return pr.find(m, "none")[1]["content"]
+            return pr.find(m)[1]["content"]
         except RuntimeError as e:
             unread[m] = str(e)
     with ThreadPoolExecutor(a.jobs) as ex:
@@ -648,6 +677,7 @@ def main():
     mods = [m for m in mods if m not in unread]
     if "same" in ways and len(mods) > 1:
         pass_same(pr, mods, a.short, a.jobs, report, across=True)
+        pr.every = False
         print(f"repeats of several files: {time.time() - t0:.0f} s", flush=True)
 
     # a general lemma first: it takes the place of several that are only the same up to renaming

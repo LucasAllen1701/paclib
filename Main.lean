@@ -746,7 +746,7 @@ unsafe def factorMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
   let mut file : Option System.FilePath := none
   let mut mod : Option Name := none
-  let mut way := "same"
+  let mut ways := ["same"]
   let mut all := false
   let mut opts : Options := {}
   let mut cfg : Gen.JoinConfig := {}
@@ -755,7 +755,7 @@ unsafe def factorMain (args : List String) : IO UInt32 := do
     match rest with
     | "--out" :: f :: tl => out := some f; rest := tl
     | "--file" :: f :: tl => file := some f; rest := tl
-    | "--way" :: w :: tl => way := w; rest := tl
+    | "--ways" :: w :: tl => ways := w.splitOn ","; rest := tl
     | "--all" :: tl => all := true; rest := tl
     | "--seconds" :: k :: tl => cfg := { cfg with seconds := k.toNat?.getD cfg.seconds }; rest := tl
     | o :: tl =>
@@ -763,11 +763,11 @@ unsafe def factorMain (args : List String) : IO UInt32 := do
       rest := tl
     | [] => break
   let (some outF, some m) := (out, mod)
-    | IO.eprintln "usage: lake exe paclib factor --out FILE --way (same [--all]|near|inside|none) [--file PATH] [--seconds N] [-Dopt=v]... MODULE"; return 1
+    | IO.eprintln "usage: lake exe paclib factor --out FILE --ways same,near,inside [--all] [--file PATH] [--seconds N] [-Dopt=v]... MODULE"; return 1
   let some path ← (match file with | some f => pure (some f) | none => findSource m) | IO.eprintln s!"cannot find the source of {m}"; return 1
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  Factor.run path m way all outF opts cfg
+  Factor.run path m ways all outF opts cfg
   return 0
 
 /-- Look for parts that repeat inside the proofs of built modules (docs/repeats.md). -/

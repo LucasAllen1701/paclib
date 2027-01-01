@@ -321,10 +321,12 @@ def joinProposal (env : Environment) (fr : FileRun) (nctx : Naming.Ctx) (j : Gen
   let existing := if j.way == "case" then (items[j.result.source]?).filter (·.step.isEmpty) |>.map (toString ·.decl) else none
   let (type, renamed) ← nameHyps j.result arity
   let _ := env
+  let scopeOf (n : Name) : DeclScope := fr.scopes.getD n (.anonymous, [])
   -- what the new variables and hypotheses are in the original, as its proof may write it
   let put ← lambdaTelescope j.result.link fun xs _ => j.result.new.filterMapM fun b => do
     if b.kind == .inst then return none
-    let some s ← ppSrc (b.orig.beta xs) (maxLen := 60) (proofsShown := true) | return none
+    let sc := scopeOf ((items[j.result.source]?).map (·.decl) |>.getD j.result.source)
+    let some s ← withScope sc (ppSrc (b.orig.beta xs) (maxLen := 60) (proofsShown := true)) | return none
     return some (s, toString ((renamed.find? (·.1 == b.name)).map (·.2) |>.getD b.name))
   let member : Array Variant := match source with
     | some i => #[{ type, arity, member := some i, put }]
@@ -371,14 +373,14 @@ def contentJson (env : Environment) : Json :=
     let sorry' := ci.type.hasSorry || ((ci.value? (allowOpaque := true)).any (·.hasSorry))
     (n.toString, toJson #[keyOf ci.type, value, toString sorry']) :: acc
 
-/-- Write the proposals of one kind for a file, one on each line, and a last line with where its declarations are. -/
-def run (path : System.FilePath) (module : Name) (way : String) (all : Bool) (out : System.FilePath) (opts : Options) (cfg : Gen.JoinConfig) : IO Unit := do
+/-- Write the proposals of some kinds (`near`, `same`, `inside`) for a file, one on each line, and a last line with where its declarations are. -/
+def run (path : System.FilePath) (module : Name) (ways : List String) (all : Bool) (out : System.FilePath) (opts : Options) (cfg : Gen.JoinConfig) : IO Unit := do
   let opts := auOpts opts
   let fr ← elabFile path module opts
   let env := fr.env
   let h ← IO.FS.Handle.mk out .write
   let emit (j : Json) : IO Unit := do h.putStrLn j.compress; h.flush
-  let act : MetaM Unit := do
+  let act (way : String) : MetaM Unit := do
     let nctx := Naming.mkCtx env
     match way with
     | "same" => sameProposals env fr nctx all emit
@@ -396,8 +398,9 @@ def run (path : System.FilePath) (module : Name) (way : String) (all : Bool) (ou
           for j in js do emit j
     | _ => pure ()
   let ctx : Core.Context := { fileName := path.toString, fileMap := default, maxHeartbeats := 0, maxRecDepth := 20000, options := opts }
-  let ctx := if way == "same" then { ctx with maxHeartbeats := 400000 * 1000 } else ctx
-  discard <| (act.run' {} {}).toIO ctx { env }
+  for way in ways do
+    let ctx := if way == "same" then { ctx with maxHeartbeats := 400000 * 1000 } else ctx
+    discard <| ((act way).run' {} {}).toIO ctx { env }
   emit (Json.mkObj [("decls", declRanges env fr.thms), ("content", contentJson env)])
 
 end Paclib.Factor
