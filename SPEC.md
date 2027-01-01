@@ -271,7 +271,7 @@ In practice:
 
 **There are no quality filters.** A lemma is not dropped for being easy, short, or a restatement of something simple (§2).
 
-**There is no generalization here.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5). A second tool, `paclib join`, looks for one general lemma that covers such a group ([join](docs/join.md)). It missed its bar twice (§8.1), and it only reports.
+**There is no generalization here.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5). A second tool, `paclib join`, looks for one general lemma that covers such a group ([join](docs/join.md)). It missed its bar twice (§8.3), and it only reports.
 
 **What counts as the same**
 
@@ -350,7 +350,6 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
 | **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **First version: FAIL**, 13 of 30 lemmas worth stating. **With the rules of §9.4: PASS**, 23 of 30 lemmas (bar 15) and 21 of 30 definitions (bar 20), on files not seen before ([generalize](docs/generalize.md)) |
-| **Join** | Can statements that differ in a constant or a type become one general lemma? | **FAIL, twice**, on files not seen before. First version: 3 of 30 lemmas worth stating (bar 15), and none of A2's 23 target lemmas (bar 5). Second version: 8 lemmas from 80 files (bar 15), 4 of them worth stating (bar half) ([join](docs/join.md)) |
 | **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
 | **A5** | Do the tools work on large projects written by AI models, and do two proofs of one theorem share anything? | **They run**, on four large projects. The two VP ≠ VNP proofs share no statement, and the two refutations of ETH five small ones. 341 statements that repeat inside the projects were candidates for paclib ([A5](docs/A5.md)). It had no bar |
 
@@ -380,7 +379,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 ### 8.3 Since 27 December: feeding paclib, and work in rounds
 
-There have been no more milestones with a bar since the generalizer. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
+Only one tool has had a bar since the generalizer: join, in round 4. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
 
 | Round | Tool | Test | Mathematics | Running the tools on paclib |
 |---|---|---|---|---|
@@ -397,6 +396,7 @@ What was settled on the way:
 - **Generalization is part of the work now** (project owner, 2026-12-26). It was parked until the basics were done.
 - **The naming tool is good enough for drafts** (agreed with the project owner, 2026-12-30). The same statement always gets the same name, which is its main point, and the names need not be perfect. What is still worth fixing is a name that misleads, such as one that leaves out a hypothesis without which the statement is false. The tool names new lemmas and never renames old ones by itself.
 - **H-form stays as it is** (project owner, 2026-12-30, §6.3).
+- **Join missed its bar twice** (2026-12-30, [join](docs/join.md)), each time on files not seen before. The first version had 3 of 30 lemmas worth stating (bar 15), and found none of A2's 23 target lemmas (bar 5). The second kept 8 lemmas from 80 files (bar 15), and 4 of them are worth stating (bar half).
 
 ### 8.4 Next
 
