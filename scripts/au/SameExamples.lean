@@ -59,6 +59,12 @@ theorem univ₂ {X : Type u} {E : Setoid X} [MeasurableSpace X] (h : ∀ x, Meas
     (∀ x, MeasurableSet {y | E x y}) ∧ Nonempty (Setoid X) := ⟨h, ⟨E⟩⟩
 #same univ₁ univ₂
 
+-- nor how Lean sorts the universes in `max u v`
+universe v
+theorem max₁ {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H) (x : G) (h : x ∈ f.ker) : f x = 1 := h
+theorem max₂ {G : Type v} {H : Type u} [Group G] [Group H] (f : G →* H) (x : G) (h : x ∈ f.ker) : f x = 1 := h
+#same max₁ max₂
+
 -- a type class that is a hypothesis is sorted with the hypotheses
 theorem prop₁ {R : Type*} [Ring R] [NoZeroDivisors R] {u : R} {m : ℕ} (hu : orderOf u = 2 * m) (hm : m ≠ 0) :
     (∃ a : R, a * a = u) ∨ orderOf u ≠ m := .inr (by omega)

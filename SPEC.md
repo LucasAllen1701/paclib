@@ -108,6 +108,7 @@ The others read the library, or another project, and report what they find. A pe
 | **H-form skill** | Tells Claude how to do the proofs that the H-formalizer can't finish | §6 | [docs/skills/h-form](docs/skills/h-form/SKILL.md) |
 | **Antiunifier** | Finds statements that are the same, and factors them out | §7 | `Paclib/Tactic/AU/`, `scripts/au/` |
 | **Join** | Looks for one general lemma for statements that differ in a constant or a type | §7.1 | `Paclib/Tactic/Gen/Join.lean`, `scripts/gen/join.py` |
+| **Repeats inside one proof** | Finds facts that one proof proves twice, and halves that mirror each other | — | `Paclib/Tactic/Gen/Repeats.lean`, `RepeatsBatch.lean`, `scripts/gen/repeats.py` |
 | **Naming tool** | Suggests Mathlib-style names for a statement | §9.1 | `Paclib/Tactic/Naming.lean`, `Naming/` |
 | **Review check** | Checks what a pull request adds, and lists what a person should look at | §9.6 | `Paclib/Tactic/Review.lean`, `scripts/review/` |
 | **exact? check** | Asks whether Mathlib already proves a lemma | §9.1 | `scripts/exact/` |
@@ -379,7 +380,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 ### 8.3 Since 27 December: feeding paclib, and work in rounds
 
-Only one tool has had a bar since the generalizer: join, in round 4. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
+Only two tools have had a bar since the generalizer: join and the search for repeats inside one proof, both in round 4. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
 
 | Round | Tool | Test | Mathematics | Running the tools on paclib |
 |---|---|---|---|---|
@@ -387,7 +388,7 @@ Only one tool has had a bar since the generalizer: join, in round 4. The library
 | 1 | [graph](docs/graph.md) | theorems for systems of rings, by hand ([bundles](docs/bundles.md) §7) | [Stacks](docs/stacks.md) | 16 lemmas more general, five new, six out ([existing tools](docs/existing-tools.md) §1 to §5) |
 | 2 | [translator into English](docs/english.md) | naming tool, on the names overruled before ([naming](docs/naming.md)) | [CFSG](docs/cfsg.md) | 86 lemmas more general, most with weaker type classes; seven new, four out (§6 there) |
 | 3 | theorems for systems of rings ([bundles](docs/bundles.md) §8), and a search for weaker classes ([existing tools](docs/existing-tools.md) §7) | translator, on three proofs that the owner rewrote | [gln](docs/gln.md) | 14 lemmas with weaker assumptions; short exact sequences as arguments (§8 there) |
-| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type | | | |
+| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type, and [repeats inside one proof](docs/repeats.md) | | | |
 
 What was settled on the way:
 
@@ -397,15 +398,15 @@ What was settled on the way:
 - **The naming tool is good enough for drafts** (agreed with the project owner, 2026-12-30). The same statement always gets the same name, which is its main point, and the names need not be perfect. What is still worth fixing is a name that misleads, such as one that leaves out a hypothesis without which the statement is false. The tool names new lemmas and never renames old ones by itself.
 - **H-form stays as it is** (project owner, 2026-12-30, §6.3).
 - **Join missed its bar twice** (2026-12-30, [join](docs/join.md)), each time on files not seen before. The first version had 3 of 30 lemmas worth stating (bar 15), and found none of A2's 23 target lemmas (bar 5). The second kept 8 lemmas from 80 files (bar 15), and 4 of them are worth stating (bar half).
+- **The search for repeats inside one proof missed its bar twice** (2026-12-30, [repeats](docs/repeats.md)), each time on files not seen before. In the second run it found 6 lemmas in 120 files (bar 8), 4 of them worth it (bar 5), and 2 of 20 repeats that Claude saw by reading (bar 8). It does find what the project owner noticed in `MonoidHom.relIndex_range_ker_mul_of_finite_ker`.
 
 ### 8.4 Next
 
 Not started, with the next one first. The order after that is Claude's to choose, and can change.
 
-1. **Repeats inside one proof.** The tools compare whole statements. They do not see that half of a proof is the other half with two maps swapped, or that four `let`s are one construction. The example to test on is `MonoidHom.relIndex_range_ker_mul_of_finite_ker`, where the project owner noticed both (2026-12-30).
-2. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
-3. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
-4. **Turning repeats into lemmas in any project.** The antiunifier and `paclib join` report. Writing the lemma into a file and replacing the repeats by calls has only been done on the files of old experiments. It is the same step for both tools, so it should be built once.
+1. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
+2. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
+3. **Turning repeats into lemmas in any project.** The antiunifier, `paclib join` and `paclib repeats` report. Writing the lemma into a file and replacing the repeats by calls has only been done on the files of old experiments. It is the same step for all three, so it should be built once.
 
 What the tools that exist are still missing is on their pages. The main points: the generalizer has to be told what to generalize in a lemma, the search for weaker classes finds 58 of 78 known cases, the bundle search does not see structures that cover part of a bundle, and the translator needs more of the owner's corrections.
 
