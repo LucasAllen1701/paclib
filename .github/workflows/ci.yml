@@ -64,6 +64,8 @@ jobs:
         run: |
           lake build Paclib.Tactic.Gen
           lake env lean scripts/gen/Examples.lean
+      - name: Several theorems get one common lemma (docs/join.md)
+        run: lake env lean scripts/gen/JoinExamples.lean
       - name: The antiunifier takes the expected statements for the same (SPEC §7.1)
         run: |
           lake build Paclib.Tactic.AU.Same

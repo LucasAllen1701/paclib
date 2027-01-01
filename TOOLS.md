@@ -7,6 +7,7 @@ This page has every tool of paclib: what it does, with a small example of before
 |---|---|---|
 | [H-formalizer](#h-formalizer) | Puts proofs into H-form | works, finishes 80 to 90% of proofs |
 | [Antiunifier](#antiunifier) | Finds facts that are proved more than once | works for facts that are equal up to names |
+| [Join](#join) | Looks for one lemma for facts that differ in a constant or a type | runs, but finds few lemmas |
 | [Generalizer](#generalizer) | Turns constants into variables, in lemmas and definitions | works, still being developed |
 | [Search for weaker assumptions](#search-for-weaker-assumptions) | Finds assumptions that are stronger than needed | works, still being developed |
 | [Bundle search](#bundle-search) | Finds assumptions that always come together | works, still being developed |
@@ -106,11 +107,45 @@ python3 scripts/au/sources/report.py /tmp/au/cross.json --project paclib --print
 `again` shows the facts that are really proved more than once. Put the files into H-form first, because a proof without steps has nothing to compare.
 
 **Good to know.** It finds repeats in any project that is built with paclib's version of Lean. Turning them into lemmas is still work for you or for Claude: the script that did this by itself only runs on the files of two old experiments. It doesn't see facts that
-differ in more than names, such as one about 2 and one about 3. A second script lists some of those as [near-misses](docs/antiunifier-near-misses.md).
+differ in more than names, such as one about 2 and one about 3. [Join](#join) is for those.
 
 More: [docs/antiunifier.md](docs/antiunifier.md).
 
 ## Tools that generalize
+
+### Join
+
+Looks for one general lemma that covers several facts, when they differ in a number, an operation, a relation or a type.
+
+```lean
+import Paclib.Tactic.Gen
+
+theorem mul_two_nonneg (n : ℕ) : 0 ≤ (n : ℤ) * 2 := by positivity
+theorem mul_three_nonneg (n : ℕ) : 0 ≤ (n : ℤ) * 3 := by positivity
+
+#generalize mul_two_nonneg, mul_three_nonneg
+```
+
+```text
+theorem general
+    (n2 : ℤ)
+    (h_pos_of_isNat : 0 < n2)
+    (n : ℕ) :
+  0 ≤ ↑n * n2
+…
+Each of these is a case of it: [mul_two_nonneg, mul_three_nonneg]
+```
+
+**How to use it.** `#generalize a, b` shows the lemma, and `generalize_decl name := a, b` adds it. To search whole files:
+
+```sh
+python3 scripts/gen/join.py /tmp/join Mathlib.NumberTheory.Real.GoldenRatio
+```
+
+**Good to know.** It missed the bar that we set for it, twice. On 80 files that it had not seen it kept 8 lemmas, and 4 of those are worth stating. The best one covers seven theorems of Mathlib about `sin`, `cos`, `tan` and others. It only
+reports, and does not change a file. It also says when one fact already covers another.
+
+More: [docs/join.md](docs/join.md).
 
 ### Generalizer
 
@@ -341,10 +376,10 @@ More: [docs/english.md](docs/english.md).
 
 In the order that is planned now:
 
-1. **A harder antiunifier**, for facts that differ in more than the names of their variables.
-2. **Repeats inside one proof**, for example when one half is the other half with two maps swapped.
-3. **A tool that proposes constructions**, starting from what the bundle search finds.
-4. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
+1. **Repeats inside one proof**, for example when one half is the other half with two maps swapped.
+2. **A tool that proposes constructions**, starting from what the bundle search finds.
+3. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
+4. **Turning repeats into lemmas** in any project, for what the antiunifier and join find.
 
 A page in the browser that brings Lean, the graph and the English together, and a tool that suggests new statements, are for later. [SPEC §8.4](SPEC.md#84-next) has more on each.
 

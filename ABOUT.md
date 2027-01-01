@@ -226,7 +226,7 @@ To abstract is to leave out what doesn't matter. paclib does this in several way
 **1. Take a fact out of its proof.** A fact inside a proof depends on what is around it. Write down everything that it depends on, and it can stand alone. The H-formalizer does this for every step.
 
 **2. State a fact once.** If two facts are the same except for the names of their variables, make one lemma and use it twice. That is what the antiunifier is for. The word comes from logic. To *unify* two
-expressions is to find something that is a case of both, and to *antiunify* them is to find something that both are a case of. For now paclib's antiunifier only does the easy part, where nothing but names differs. The harder part is next on the list of tools to build.
+expressions is to find something that is a case of both, and to *antiunify* them is to find something that both are a case of. paclib's antiunifier does the easy part, where nothing but names differs. For the harder part there is [join](TOOLS.md#join), which finds few lemmas so far.
 
 **3. Turn a constant into a variable.** From 2 to any `n`, or from the real numbers to any ordered ring. The question is what has to be true of the variable, and the proof knows the answer: whatever it used about the constant becomes
 an assumption about the variable.
@@ -278,9 +278,9 @@ But something else came out of it. The pieces that were worth sharing were not p
 
 What comes next:
 
-- an antiunifier for facts that differ in more than the names of their variables;
 - finding repeats inside one proof, for example when one half is the other half with two maps swapped;
 - a tool that proposes constructions;
+- turning the repeats that the tools find into lemmas, in any project;
 - English that reads more like a person wrote it.
 
 Later there may be a way to browse the Lean, the graph and the English together, and a tool that suggests statements which nobody has written down. [SPEC.md](SPEC.md) has the plan and all the rules in detail.
