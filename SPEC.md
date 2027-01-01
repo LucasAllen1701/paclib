@@ -107,6 +107,7 @@ The others read the library, or another project, and report what they find. A pe
 | **Step namer** | Names `have` steps, as the last stage of the H-formalizer | §6.3 | `Paclib/Tactic/StepNames.lean` |
 | **H-form skill** | Tells Claude how to do the proofs that the H-formalizer can't finish | §6 | [docs/skills/h-form](docs/skills/h-form/SKILL.md) |
 | **Antiunifier** | Finds statements that are the same, and factors them out | §7 | `Paclib/Tactic/AU/`, `scripts/au/` |
+| **Join** | Looks for one general lemma for statements that differ in a constant or a type | §7.1 | `Paclib/Tactic/Gen/Join.lean`, `scripts/gen/join.py` |
 | **Naming tool** | Suggests Mathlib-style names for a statement | §9.1 | `Paclib/Tactic/Naming.lean`, `Naming/` |
 | **Review check** | Checks what a pull request adds, and lists what a person should look at | §9.6 | `Paclib/Tactic/Review.lean`, `scripts/review/` |
 | **exact? check** | Asks whether Mathlib already proves a lemma | §9.1 | `scripts/exact/` |
@@ -270,7 +271,7 @@ In practice:
 
 **There are no quality filters.** A lemma is not dropped for being easy, short, or a restatement of something simple (§2).
 
-**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5). A harder antiunifier for these is the next tool to be built (§8.4).
+**There is no generalization here.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5). A second tool, `paclib join`, looks for one general lemma that covers such a group ([join](docs/join.md)). It missed its bar twice (§8.1), and it only reports.
 
 **What counts as the same**
 
@@ -349,6 +350,7 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A2** | Can it merge repeated arguments? | **FAIL.** 1 of 23 ([A1](docs/A1.md) §11) |
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
 | **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **First version: FAIL**, 13 of 30 lemmas worth stating. **With the rules of §9.4: PASS**, 23 of 30 lemmas (bar 15) and 21 of 30 definitions (bar 20), on files not seen before ([generalize](docs/generalize.md)) |
+| **Join** | Can statements that differ in a constant or a type become one general lemma? | **FAIL, twice**, on files not seen before. First version: 3 of 30 lemmas worth stating (bar 15), and none of A2's 23 target lemmas (bar 5). Second version: 8 lemmas from 80 files (bar 15), 4 of them worth stating (bar half) ([join](docs/join.md)) |
 | **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
 | **A5** | Do the tools work on large projects written by AI models, and do two proofs of one theorem share anything? | **They run**, on four large projects. The two VP ≠ VNP proofs share no statement, and the two refutations of ETH five small ones. 341 statements that repeat inside the projects were candidates for paclib ([A5](docs/A5.md)). It had no bar |
 
@@ -386,6 +388,7 @@ There have been no more milestones with a bar since the generalizer. The library
 | 1 | [graph](docs/graph.md) | theorems for systems of rings, by hand ([bundles](docs/bundles.md) §7) | [Stacks](docs/stacks.md) | 16 lemmas more general, five new, six out ([existing tools](docs/existing-tools.md) §1 to §5) |
 | 2 | [translator into English](docs/english.md) | naming tool, on the names overruled before ([naming](docs/naming.md)) | [CFSG](docs/cfsg.md) | 86 lemmas more general, most with weaker type classes; seven new, four out (§6 there) |
 | 3 | theorems for systems of rings ([bundles](docs/bundles.md) §8), and a search for weaker classes ([existing tools](docs/existing-tools.md) §7) | translator, on three proofs that the owner rewrote | [gln](docs/gln.md) | 14 lemmas with weaker assumptions; short exact sequences as arguments (§8 there) |
+| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type | | | |
 
 What was settled on the way:
 
@@ -399,10 +402,10 @@ What was settled on the way:
 
 Not started, with the next one first. The order after that is Claude's to choose, and can change.
 
-1. **A harder antiunifier**, for statements that differ by more than the names of their variables. A1 and A2 tried this and found 1 of 22 and 1 of 23 target lemmas (§7.2), so it is the hardest tool on the list. Since then there are the generalization tools (§9.4) and a list of near-misses to start from ([near-misses](docs/antiunifier-near-misses.md)).
-2. **Repeats inside one proof.** The tools compare whole statements. They do not see that half of a proof is the other half with two maps swapped, or that four `let`s are one construction. The example to test on is `MonoidHom.relIndex_range_ker_mul_of_finite_ker`, where the project owner noticed both (2026-12-30).
-3. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
-4. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
+1. **Repeats inside one proof.** The tools compare whole statements. They do not see that half of a proof is the other half with two maps swapped, or that four `let`s are one construction. The example to test on is `MonoidHom.relIndex_range_ker_mul_of_finite_ker`, where the project owner noticed both (2026-12-30).
+2. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
+3. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
+4. **Turning repeats into lemmas in any project.** The antiunifier and `paclib join` report. Writing the lemma into a file and replacing the repeats by calls has only been done on the files of old experiments. It is the same step for both tools, so it should be built once.
 
 What the tools that exist are still missing is on their pages. The main points: the generalizer has to be told what to generalize in a lemma, the search for weaker classes finds 58 of 78 known cases, the bundle search does not see structures that cover part of a bundle, and the translator needs more of the owner's corrections.
 
@@ -647,7 +650,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 
 | Risk | What we do about it |
 |---|---|
-| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | The generalization tools (§9.4) are a start on it, and a harder antiunifier is next (§8.4). |
+| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | `paclib join` looks for them ([join](docs/join.md)). It finds few lemmas, and none of A2's 23. |
 | **Clutter.** With no filters, a file could gain many tiny lemmas. | Accepted by design (§2). Look at real output before changing anything. |
 | **Statements that don't print back.** What Lean prints can fail to read back, or be very long. | Prefer the source text, check that each statement reads back, and list the ones that don't. |
 | **Fitting the tools to the files we know.** This happened with A2. | Test on unseen files, and pick new ones when the old have been used. |

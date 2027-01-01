@@ -4,8 +4,8 @@ The antiunifier finds statements that are the same up to renaming variables, in 
 be proved once, as a lemma. What counts as the same is in [SPEC §7](../SPEC.md). In short: the order of the variables counts, and the order of the hypotheses does not, nor which variables are
 implicit, nor how Lean found an instance.
 
-It does not turn constants into variables. `2 ∣ 4` and `3 ∣ 9` do not match, and neither do two lemmas that differ only in `≤` and `<`. A second script lists such near-misses for a person to read. A tool
-that handles them is the next one to be built (SPEC §8.4).
+It does not turn constants into variables. `2 ∣ 4` and `3 ∣ 9` do not match, and neither do two lemmas that differ only in `≤` and `<`. A second script lists such near-misses for a person to read, and
+[`paclib join`](join.md) looks for one general lemma that covers them.
 
 **What works, and what doesn't yet.** Finding the repeats works on any project that paclib's Lean can read. Factoring them out by itself has been done on the files of the experiments
 A3 and A4 only: those scripts read their input from fixed folders. For paclib and Tau Ceti a person or Claude read the list and wrote the lemmas.
