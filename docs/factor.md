@@ -48,7 +48,7 @@ and the steps become `Function.Surjective.map_range g hg hbc` and `Function.Surj
    has changed. A general lemma comes before the exact repeats because it takes the place of several of them.
 3. **The lemma.** If one of the places is a theorem, the later ones call it and nothing new is written. Otherwise the lemma goes before the first place, in the earliest file, and the
    other files have to import that one. Its proof is the shortest one of the places, as the file has it. In a general lemma the new variables and hypotheses are put in for the
-   constants and the facts about them. If this does not compile, the next proof is tried, and at last the proof that the generalizer found, printed by Lean as steps.
+   constants and the facts about them. The name of a local definition (`let` or `set`) is replaced by its value. If this does not compile, the next proof is tried, and at last the proof that the generalizer found, printed by Lean as steps.
 4. **The calls.** Each place gets the call as one would write it, and if Lean does not accept it, the call with all arguments (`@lemma …`), and then `grind`. A hypothesis of a general lemma
    that no variable of the place proves is proved by a tactic such as `norm_num`.
 5. **Compiling.** All changes of a file are compiled together, and the ones with errors are taken back, until the file compiles. A new lemma stays if two places call it.
@@ -56,7 +56,8 @@ and the steps become `Function.Surjective.map_range g hg hbc` and `Function.Surj
    the file is put back as it was, with the files that import it.
 
 **What is left out.** A lemma that saves nothing is not written: if all the proofs but one are short (at most 60 subterms, as in [antiunifier.md](antiunifier.md)), if one call of a lemma proves the
-statement, or if one of the places calls the other already. For near repeats, the rules of [join.md](join.md) §2 hold. Each such repeat is in `report.md`.
+statement, or if one of the places calls the other already. For near repeats, the rules of [join.md](join.md) §2 hold. Each such repeat is in `report.md`. A step that is in the proof term twice and in the text once, as after `wlog`, is no repeat and is not
+mentioned.
 
 **Two general lemmas.** The proof of each of two statements can give a general lemma, and these can differ. `join` used to keep the one with fewer hypotheses. Now, if one of them follows from the
 other, the stronger one is kept, and if neither does, both are. The places call the first one, and the report says that the second one has no calls yet.
@@ -137,7 +138,7 @@ All 54 files, 2027-01-02. The run took 7 minutes.
 So the tool fails one measure in each run, and not the same one. What it was built for works now: nearly every repeat that it finds becomes a lemma, and no file broke in 138. Which lemmas are worth having it can't tell.
 Over both runs that is 16 of 40.
 
-**Why lemmas were not worth having.** Six of the 14 came close: they are a special case of what one would state. Three are one call of a tactic such as `linarith`, or nearly so. Two have a hypothesis that says that something is itself,
+**Why lemmas were not worth having.** Six of the 14 came close, mostly because they say something for one set, point or function that holds for all. Three are one call of a tactic such as `linarith`, and two are nearly in Mathlib. Two have a hypothesis that says that something is itself,
 which comes from `set S := … with hS`. One was the same as another lemma, because `join` did not see that the two general lemmas were one. That is the only thing that was changed after this run.
 
 ## 8. What it can't do
