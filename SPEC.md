@@ -2,7 +2,7 @@
 
 > **Patterns - Abstractions - Constructions**
 >
-> Status: draft for review by Lucas, the project owner. This version (2026-12-24, updated 2026-12-27) describes the project as it is now. It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
+> Status: draft for review by Lucas, the project owner. This version (2026-12-24, last updated 2026-12-30) describes the project as it is now: what it is for, the rules, and what comes next. It is the detailed reference. For an introduction read [ABOUT.md](ABOUT.md), and for how to run the tools [TOOLS.md](TOOLS.md). It replaces v0.7, which is kept in [docs/SPEC-v0.7.md](docs/SPEC-v0.7.md) with every bar, rule and amendment as they were written.
 >
 > **Old section numbers.** A reference such as "SPEC §8" in the code, or in a write-up dated before 2026-12-24, means v0.7.
 >
@@ -17,10 +17,12 @@ paclib is a Lean 4 library, together with the tools that build it **(open)**.
 - **The library** is a web of many small theorems that connect bigger ones (§2).
 - **The tools** find those theorems in existing Lean code. They rewrite each proof as a flat list of small facts followed by the conclusion, and wherever the same fact appears more than once they state it once, as a lemma.
 
-There are two main tools:
+There are two main tools for this:
 
 1. The **H-formalizer** puts a proof into *H-form*: a series of `have` steps, then `show` and a proof of the goal, with no steps inside steps (§6). It works, and is good enough for now.
 2. The **antiunifier** finds statements that are the same up to relabeling variables and factors them out into one lemma (§7). It works within a file and across the files of a project, names each lemma with the naming tool, and puts it where the rule of §9.1 says.
+
+Around them are tools that generalize lemmas and definitions (§9.4), look for bundles of hypotheses and patterns (§9.2, §8.3), name and check what goes into the library (§9.1, §9.6), and present it to people as a graph and in English. §5 lists them all.
 
 Every result is checked by Lean, and the original theorems keep their exact statements.
 
@@ -85,37 +87,43 @@ Other terms:
 
 ## 5. The tools
 
-A file goes through the tools in this order:
+The first two tools rewrite a Lean file, in this order:
 
 ```
 original Lean file
    → H-formalizer     each proof becomes steps, then show and a proof of the goal
    → antiunifier      statements that repeat become one lemma; each place uses it
    → checks           the file compiles and every original statement is unchanged
-   → library          the shared lemmas are collected, named and published (later)
+   → library          the shared lemmas are sorted and go into paclib by pull request (§9.6)
 ```
 
-| Tool | Where | State |
-|---|---|---|
-| **H-formalizer** | `python3 scripts/hform/run.py PATH...` for files and folders (§6.5); the tool itself is `lake exe paclib hform` (`Paclib/Tactic/HForm.lean`) | Works: 85–88% of theorems (§6) |
-| **H-form skill** | [docs/skills/h-form](docs/skills/h-form/SKILL.md) | For proofs the H-formalizer can't finish; used by Claude |
-| **Antiunifier** | `lake exe paclib same` (`Paclib/Tactic/AU/Same.lean`); `scripts/au/same.py` for one file, `scripts/au/a4/cross.py` for several; `scripts/au/sources` for another project | Works within a file and across files (§7). Run on all of paclib and on 444 files of Tau Ceti ([runs](docs/antiunifier-runs.md)) |
-| **Naming tool** | `#suggest_name` (`Paclib/Tactic/Naming.lean`) | Works: Mathlib's own name comes first for 33% of theorems, among the first five for 47% ([naming](docs/naming.md)). The antiunifier uses it |
-| **Step namer** | `lake exe paclib steps` (`Paclib/Tactic/StepNames.lean`); `scripts/hform/run.py` runs it last | Works: names `have` steps with the naming tool, as `h_…` (§6.3) |
-| **Review check** | `python3 scripts/review/run.py` (`Paclib/Tactic/Review.lean`) | Works: checks what a pull request adds, and lists what a person should look at (§9.6). CI runs it |
-| **Checks and scores** | `scripts/e1/score.py`, `scripts/au/bar.py`, CI | Work |
-| **Extractor** | `lake exe paclib extract` (`Paclib/Tactic/Extract.lean`) | Works: reads proof terms from Lean files and prints them back |
-| **Patterns census** | `scripts/patterns/run.py` (`Paclib/Tactic/Patterns.lean`) | Works: lists the shapes that come up most in proofs, and writes nothing ([patterns](docs/patterns.md)) |
-| **Search for shared parts of definitions** | `scripts/d1/Search.lean`, `scripts/d1/report.py` | Works: finds them, but doesn't write the new definitions (§8.2) |
-| **Bundle search** | `scripts/bundles/run.py` (`Paclib/Tactic/Bundles.lean`) | Works: lists the sets of hypotheses that come up most in theorems and steps, and writes nothing ([bundles](docs/bundles.md)) |
-| **Families** | `#family`, `scripts/bundles/run.py families` (`Paclib/Tactic/Families.lean`) | Works: reads a bundle for two, three or four objects as a family of any size, and Lean checks that the bundle is a case of it ([bundles](docs/bundles.md) §6) |
-| **Theorems for systems of rings** | `#generalize THM over RingSystem`, `generalize_decl` (`Paclib/Tactic/Gen/System.lean`); `scripts/gen/systems.py` for all of Mathlib | Works: writes a theorem about two to six rings for a system of any number, with its proof, and gets the original back from it ([bundles](docs/bundles.md) §8) |
-| **Search for weaker classes** | `#generalize THM over R` for a type variable `R` (`Paclib/Tactic/Gen/Classes.lean`); `scripts/gen/classes.py` for the library | Works: finds the lemmas that hold for a semiring and are stated for a commutative ring ([existing tools](docs/existing-tools.md) §6, §7) |
-| **Constructions finder** | — | Planned: write the definitions and links, and the structures for bundles (§9.2) |
-| **Graph** | `scripts/graph/run.py` (`Paclib/Tactic/Graph.lean`) | Works: draws which result of paclib uses which, in layers, as a page to read ([graph](docs/graph.md)) |
-| **Translator into English** | `scripts/english/run.py` (`Paclib/Tactic/English/`) | Works: puts every statement and proof of paclib in English, from a list of phrases and without a language model ([english](docs/english.md)) |
-| **Generalization tools** | `#generalize`, `generalize_decl` (`Paclib/Tactic/Gen.lean`); `lake exe paclib gen` for many theorems; `lake exe paclib common` to find definitions that are cases of one | Second version, with the rules of §9.4. Worth stating: 23 of 30 lemmas and 21 of 30 definitions ([generalize](docs/generalize.md)) |
-| **Statement inventor** | — | An idea for later (§11) |
+The others read the library, or another project, and report what they find. A person or Claude decides what comes of it.
+
+**Which tools work, how to run each one, and where its page is, is in [TOOLS.md](TOOLS.md).** It is kept there and not here, so that there is one list to update. This table says what each tool is for and where its rules and its code are.
+
+| Tool | What it is for | Rules | Code |
+|---|---|---|---|
+| **H-formalizer** | Puts proofs into H-form | §6 | `Paclib/Tactic/HForm.lean`, `scripts/hform/` |
+| **Step namer** | Names `have` steps, as the last stage of the H-formalizer | §6.3 | `Paclib/Tactic/StepNames.lean` |
+| **H-form skill** | Tells Claude how to do the proofs that the H-formalizer can't finish | §6 | [docs/skills/h-form](docs/skills/h-form/SKILL.md) |
+| **Antiunifier** | Finds statements that are the same, and factors them out | §7 | `Paclib/Tactic/AU/`, `scripts/au/` |
+| **Join** | Looks for one general lemma for statements that differ in a constant or a type | §7.1 | `Paclib/Tactic/Gen/Join.lean`, `scripts/gen/join.py` |
+| **Naming tool** | Suggests Mathlib-style names for a statement | §9.1 | `Paclib/Tactic/Naming.lean`, `Naming/` |
+| **Review check** | Checks what a pull request adds, and lists what a person should look at | §9.6 | `Paclib/Tactic/Review.lean`, `scripts/review/` |
+| **exact? check** | Asks whether Mathlib already proves a lemma | §9.1 | `scripts/exact/` |
+| **Generalization tools** | Turn constants into variables, in a lemma or a definition | §9.4 | `Paclib/Tactic/Gen.lean`, `Gen/`, `scripts/gen/` |
+| **Search for weaker assumptions** | Finds type classes that are stronger than a proof needs | §9.4 | `Paclib/Tactic/Gen/Classes.lean`, `scripts/gen/classes.py` |
+| **Theorems for systems of rings** | States a theorem about several rings for a system of any number | §9.4 | `Paclib/Tactic/Gen/System.lean`, `scripts/gen/systems.py` |
+| **Search for shared parts of definitions** | Finds definitions that match exactly in a part | §8.2, §9.2 | `scripts/d1/` |
+| **Bundle search** | Lists the sets of hypotheses that come up most | §9.2 | `Paclib/Tactic/Bundles.lean`, `scripts/bundles/` |
+| **Families** | Reads a bundle about two, three or four objects as a family of any size | §9.2 | `Paclib/Tactic/Families.lean` |
+| **Patterns census** | Lists the shapes that come up most in proofs | §8.3 | `Paclib/Tactic/Patterns.lean`, `scripts/patterns/` |
+| **Graph** | Draws which result uses which, in layers | — | `Paclib/Tactic/Graph.lean`, `scripts/graph/` |
+| **Translator into English** | Puts statements and proofs in English, without a language model | — | `Paclib/Tactic/English/`, `scripts/english/` |
+| **Extractor** | Reads proof terms from Lean files and prints them back (M0) | v0.7 | `Paclib/Tactic/Extract.lean` |
+| **Scores** | Scores the experiments on H-form and the antiunifier | §10 | `scripts/e1/score.py`, `scripts/au/bar.py` |
+
+What is not built yet is in §8.4 and §11.
 
 **Where things live.** The repository copies Mathlib's layout (project owner, 2026-12-25 and 2026-12-27). A lemma is at the path of the Mathlib file it belongs next to (§9.1), so anyone who knows where something is in Mathlib knows where it is in paclib. Folders are not merged or renamed, even when two of them cover one subject: `Algebra/Group` and `GroupTheory` are separate because they are in Mathlib. The tools are in a folder next to the mathematics, and each is treated the way Mathlib treats a tactic.
 
@@ -123,8 +131,10 @@ original Lean file
 Paclib/
   Tactic/        the tools: the H-formalizer (HForm), the antiunifier (AU), …
   Algebra/       mathematics, in folders named by subject as in Mathlib
-  Computability/
-  Probability/
+  GroupTheory/
+  Order/         … and 16 more
+CaseStudies/     what the library and the tools do to other people's Lean, checked by CI
+docs/            a page for each tool, each source and each experiment (docs/README.md lists them)
 deprecated/      retired code, outside the library
   Learned/       results of the old compression pipeline
 ```
@@ -206,7 +216,7 @@ What counts as a step: `have`, `let`, `set`, `intro`, and `rintro` that only nam
   - *What the `exact` applies* is one step, hypothesis or lemma. For an equivalence `(foo x).2 h` counts as applying `foo`. `(foo x).symm` and `(foo x).trans h` build `foo x` first.
   - *Where the new step goes.* If the fact holds for the whole proof, as in the example, it is the step. If it depends on the case (`h_eq_one h0`), the case itself becomes the step: `have h_of_eq_zero (h0 : e 0 = 0) : e = 1 ∨ e = Equiv.swap 0 1 := Or.inl (h_eq_one h0)`, and `exact h_of_eq_zero h0`.
   - The `fun`s at the start of the `exact` are the case's `intro`s.
-  - The rule is about cases and bullets only. The proof of a step, and the last `exact` of a proof without cases, may build facts inside.
+  - The rule is about cases and bullets only. The proof of a step, and the last `exact` of a proof without cases, may build facts inside. (Confirmed by the project owner on 2026-12-30, after thinking about a stricter rule for the last `exact`. If this ever changes, the definition changes first and the tool follows.)
 - **Rewritten hypotheses.** The new step is `h'`, and everything after it uses `h'` in place of `h`. A rewrite that turns a hypothesis into `False` becomes `have s : False`.
 - **Names.** A step is named by the naming tool, with `h_` in front: `have h_pow_pos : 0 < a ^ n := …`. Without the `h_`, a step called `pow_pos` would hide Mathlib's `pow_pos` for the rest of the proof. A step that proves the goal itself in one case is named after the case: `have h_of_not_reachable (hu : ¬G.Reachable w u) : …`. If the tool's name has more than 30 characters, the step stays `h1`. A name only matters inside its proof, so anyone may change it, and the command leaves a name that a person chose alone. (The owner left the choice to Claude, 2026-12-27. The limit of 30 is Claude's too.)
 - **Order.** Steps come in dependency order, and a step may use earlier steps by name.
@@ -227,7 +237,7 @@ The H-formalizer was developed on two batches of files and then run on a third t
 | 2 (development) | 178 | 327 (86%) | 379 |
 | 3 (held out) | 303 | 524 (85%) | 617 |
 
-On 24 further files, picked later for the antiunifier, it reached 610 of 766 (80%) ([docs/A1.md](docs/A1.md) §6).
+On 24 further files, picked later for the antiunifier, it reached 610 of 766 (80%) ([docs/A1.md](docs/A1.md) §6). How it did on later batches is in [docs/h-formalizer.md](docs/h-formalizer.md).
 
 The owner judged 80–90% enough for now. The failures looked at were tooling bugs or the unnamed facts above, and nothing pointed to a problem with the definition. The skill covers the rest, and the tool can be improved later.
 
@@ -235,35 +245,17 @@ These numbers do not ask for the `show` of §6.1, step 5, and they count `obtain
 
 ### 6.5 Running it on files
 
-`python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, and lists what it could not finish, with the reason. At the end it names the steps with the naming tool (§6.3), again only if the file still compiles. By default it names only steps called `h`, `h1`, `this` and the like; `--names all` names every step, and `--names no` none. With `--check` it changes nothing and only lists. The machine that runs it needs `lake build paclib` first, and the modules that the files import.
+`python3 scripts/hform/run.py PATH...` takes files or folders. It rewrites the proofs that are not in H-form, keeps a new proof only if its file still compiles, checks that no statement changed, names the steps, and lists what it could not finish, with the reason. With `--check` it changes nothing and only lists.
 
-First use (2026-12-27): of the 121 tactic proofs in paclib's own mathematics, 59 were not in H-form, 37 of them only for the missing `show`. The command finished 52 in about a minute and a half on the test machine. The other seven were done by hand, and some of its results were shortened by hand, because the statements it writes for new steps can be long.
-
-When `obtain` and `choose` moved below the `show` (2026-12-27), 14 of the 114 tactic proofs had to change. The command can do 12 of them, and they were written by hand to keep the statements of the steps short. On the 121 proofs of the first use it now ends at 115, against 114 before.
-
-The way new steps are written was redone on 2026-12-28, after the owner approved work on the tool. Until then the raw output needed much tidying by hand. The new version was compared with the old one on the proofs that PR 53 had put into H-form by tool and by hand:
-
-| Proofs | Before | After |
-|---|---|---|
-| the 57 of PR 53, which the work was based on | 50 | 56 |
-| 56 in 14 Mathlib files picked at random, some of whose failures were then fixed | 47 | 49 |
-| 45 in 11 more random Mathlib files, not looked at before (new proofs only, before compiling the files) | 32 | 36 |
-
-The text of the proofs that both versions could do was 41% longer than the hand-tidied text before, and is 8% longer now. What still fails: tactics that rewrite a hypothesis and leave side goals, `all_goals` with open ends, statements that Lean prints in a form it can't read back, and proofs by recursion on the theorem itself.
-
-**First use on a new batch** (Tau Ceti and abc-lean, 2026-12-28). Of 350 proofs, 158 were not in H-form after they were adapted. The tool finished 148 of them, and 10 were written by hand. Another 14 of its proofs were then shortened by hand, and steps in 24 got a better name than the tool's. The 10 failed because of a name lost after a case split, a `let` inside a proof, a statement that Lean prints in a form it can't read back, or an induction hypothesis that became too general ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §2).
-
-**Second use** (Tau Ceti's `Fin`, `Nat` and `Finsupp`, 2026-12-28). 115 proofs were not in H-form after they were adapted. The tool finished 103, and 12 were written by hand. Of the 103, 29 stayed as the tool wrote them, 32 got better step names, and 42 were changed by hand to be shorter or easier to read ([docs/tau-ceti-abc-lean.md](docs/tau-ceti-abc-lean.md) §4).
-
-**The rule on facts built inside a case** (§6.3, 2026-12-28) changed 75 of the 629 tactic proofs in the library. The tool finished 74 of them. The other one was written by hand, about 70 steps got a better name by hand, and about 20 statements were shortened.
-
-It judges a theorem by the first `by` block of its proof. A proof that is a term with several such blocks is only partly checked.
+[docs/h-formalizer.md](docs/h-formalizer.md) has an example, the options, how well it did on each batch, and what it can't do. It judges a theorem by the first `by` block of its proof, so a proof that is a term with several such blocks is only partly checked.
 
 ---
 
 ## 7. The antiunifier
 
 ### 7.1 What it does
+
+How to run it is in [docs/antiunifier.md](docs/antiunifier.md).
 
 Set by the project owner on 2026-12-24, and changed on 2026-12-27 to put H-form before length:
 
@@ -279,7 +271,7 @@ In practice:
 
 **There are no quality filters.** A lemma is not dropped for being easy, short, or a restatement of something simple (§2).
 
-**There is no generalization.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5).
+**There is no generalization here.** Statements that differ in a constant do not match, and neither do twin lemmas about, say, left and right. `scripts/au/sources/near.py` lists such pairs for a person to read ([the runs on paclib and Tau Ceti](docs/antiunifier-runs.md) §5). A second tool, `paclib join`, looks for one general lemma that covers such a group ([join](docs/join.md)). It missed its bar twice (§8.3), and it only reports.
 
 **What counts as the same**
 
@@ -315,7 +307,7 @@ The test files are the 28 that A2 had already been run on, so they were not unse
 | Existing theorems now used instead (of them in Lean or Mathlib) | 29 (3) | 11 (1) |
 | Places that now use a shared lemma | 477 | 46 |
 
-The web does reach between files, but thinly: 22 of 268 groups. Half of them are facts of chapter 1.1 that chapter 1.2 proves again, and in 10 of the 18 the later file had re-proved an earlier file's theorem. The library lemmas are staged in `scripts/au/a4/library`, not yet in paclib.
+The web does reach between files, but thinly: 22 of 268 groups. Half of them are facts of chapter 1.1 that chapter 1.2 proves again, and in 10 of the 18 the later file had re-proved an earlier file's theorem. The library lemmas were staged in `scripts/au/a4/library`. 13 of the 53 are in paclib now, in general form, and Mathlib covers the others ([exact-rule](docs/exact-rule.md)).
 
 ### 7.2 What the earlier versions taught us
 
@@ -341,7 +333,7 @@ On the same 28 files, where A2 kept 12 lemmas, A3 made 104.
 
 ## 8. Milestones
 
-### 8.1 Done
+### 8.1 Milestones, up to 27 December
 
 Every milestone from M4a to A2 had a pass/fail bar that was written down before the run. The bars are in v0.7 §8. All dates are in December 2026.
 
@@ -359,14 +351,15 @@ Every milestone from M4a to A2 had a pass/fail bar that was written down before 
 | **A3** | Can it factor out statements that are the same up to relabeling variables? | **Yes, within one file.** 146 of 220 groups on the test files. It had no bar ([A1](docs/A1.md) §12) |
 | **Generalizer** | Can constants in a proof or definition become variables, with what the proof uses as hypotheses? | **First version: FAIL**, 13 of 30 lemmas worth stating. **With the rules of §9.4: PASS**, 23 of 30 lemmas (bar 15) and 21 of 30 definitions (bar 20), on files not seen before ([generalize](docs/generalize.md)) |
 | **A4** | Can it also name its lemmas, match across files, and place each lemma by §9.1? | **Yes.** On 13 measure theory files: 228 of 268 groups factored, 18 of the 22 that span files. It had no bar ([A4](docs/A4.md)) |
+| **A5** | Do the tools work on large projects written by AI models, and do two proofs of one theorem share anything? | **They run**, on four large projects. The two VP ≠ VNP proofs share no statement, and the two refutations of ETH five small ones. 341 statements that repeat inside the projects were candidates for paclib ([A5](docs/A5.md)). It had no bar |
 
 **What we learned.** Across five corpora and about 13,000 theorems, a learned library never saved more than 1.5% ([docs/M1-summary.md](docs/M1-summary.md)). What repeats across files is mostly routine tactic text that `simp` and `grind` already handle. What is worth sharing is a repeated *fact*. In the [Euclid–Euler case study](docs/case-studies/euclid-euler/README.md), copying the repeated text into a macro saved less than 1%, while a clean-up by hand that stated the repeated fact as a lemma shortened the proof by 42%. H-form and the antiunifier come from that observation.
 
 **Dropped.** Wake search (M2) and dreaming (M3) needed a learned library, and there wasn't one. Reorganizing files (M5) was a way to save space, so it is set aside too **(open)**.
 
-### 8.2 Now: shared parts of definitions
+### 8.2 Shared parts of definitions
 
-The antiunifier produces shared lemmas. The next step is to do the same for definitions (§9.2). A small trial (**D1**, 2026-12-25, [docs/D1.md](docs/D1.md)) asked whether definitions have parts that match exactly, up to renaming. **They do.**
+The antiunifier produces shared lemmas. The same can be done for definitions (§9.2). A small trial (**D1**, 2026-12-25, [docs/D1.md](docs/D1.md)) asked whether definitions have parts that match exactly, up to renaming. **They do.**
 
 | In Mathlib | Groups |
 |---|---|
@@ -384,15 +377,39 @@ Two shared parts were carried through by hand. They are paclib's first definitio
 
 Each is linked to Mathlib's originals, and lemmas proved once for it give back several of Mathlib's lemmas, with their statements unchanged. Since 2026-12-27, `generalize_decl` writes the common definition of several, with links, when they differ only in constants (§9.4).
 
-### 8.3 Next
+### 8.3 Since 27 December: feeding paclib, and work in rounds
 
-1. **Patterns census.** Collect the proofs that come after `show`, and see which shapes recur. The search exists since 2026-12-28 ([patterns](docs/patterns.md)): 977 shapes are in at least three theorems of paclib. Patterns are a **catalogue**, not tactics (settled with the project owner, 2026-12-28). A shape that turns out to state a fact becomes a lemma, as three have so far (Claude's addition).
-2. **Constructions.** Find sets of variables and hypotheses that several statements share, and bundle them (§9.2). The search for them exists since 2026-12-28 ([bundles](docs/bundles.md)). The project owner judged that the bundles are real objects and wants to keep them (2026-12-28). Two structures for Tau Ceti have been written by hand since ([bundles](docs/bundles.md) §5), and a third for the homomorphisms between several rings, `RingSystem`, after an idea of the project owner (§6 there). Theorems about several rings are stated for a `RingSystem` and not for three explicit rings, and Mathlib's theorems apply to one as they are (§7 there). Which come next, and whether a tool should propose them, is **(open)**.
-3. **The library.** Collect, name and publish (§9).
+Only one tool has had a bar since the generalizer: join, in round 4. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
 
-The order of the first two is the owner's (2026-12-21). Since then, the trial in §8.2 has started on the part of constructions that is about definitions.
+| Round | Tool | Test | Mathematics | Running the tools on paclib |
+|---|---|---|---|---|
+| Before the rounds | review check, H-formalizer for files, patterns census, bundle search, families | antiunifier on paclib and Tau Ceti ([runs](docs/antiunifier-runs.md)) | crypto-notes, CSLib, formal-conjectures, Tau Ceti, abc-lean, and the A5 statements | — |
+| 1 | [graph](docs/graph.md) | theorems for systems of rings, by hand ([bundles](docs/bundles.md) §7) | [Stacks](docs/stacks.md) | 16 lemmas more general, five new, six out ([existing tools](docs/existing-tools.md) §1 to §5) |
+| 2 | [translator into English](docs/english.md) | naming tool, on the names overruled before ([naming](docs/naming.md)) | [CFSG](docs/cfsg.md) | 86 lemmas more general, most with weaker type classes; seven new, four out (§6 there) |
+| 3 | theorems for systems of rings ([bundles](docs/bundles.md) §8), and a search for weaker classes ([existing tools](docs/existing-tools.md) §7) | translator, on three proofs that the owner rewrote | [gln](docs/gln.md) | 14 lemmas with weaker assumptions; short exact sequences as arguments (§8 there) |
+| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type | | | |
 
-**Generalization comes sooner** (project owner, 2026-12-26). It was parked until the basics were done; the first tools now exist (§9.4). Since 2026-12-27 they keep only results that follow the rules of §9.4, and `paclib common` searches a library for definitions that are cases of one.
+What was settled on the way:
+
+- **Patterns census.** Patterns are a **catalogue**, not tactics (project owner, 2026-12-28, [patterns](docs/patterns.md)). A shape that turns out to state a fact becomes a lemma, as three have so far (Claude's addition).
+- **Bundles are real objects**, and paclib wants to keep them (project owner, 2026-12-28, [bundles](docs/bundles.md)). Three structures have been written by hand: two for Tau Ceti (§5 there), and `RingSystem` for the homomorphisms between several rings, after an idea of the project owner (§6 there). Theorems about several rings are stated for a `RingSystem` and not for three explicit rings, and Mathlib's theorems apply to one as they are (§7 there). `GroupExtension`, a structure of Mathlib, came into use the same way.
+- **Generalization is part of the work now** (project owner, 2026-12-26). It was parked until the basics were done.
+- **The naming tool is good enough for drafts** (agreed with the project owner, 2026-12-30). The same statement always gets the same name, which is its main point, and the names need not be perfect. What is still worth fixing is a name that misleads, such as one that leaves out a hypothesis without which the statement is false. The tool names new lemmas and never renames old ones by itself.
+- **H-form stays as it is** (project owner, 2026-12-30, §6.3).
+- **Join missed its bar twice** (2026-12-30, [join](docs/join.md)), each time on files not seen before. The first version had 3 of 30 lemmas worth stating (bar 15), and found none of A2's 23 target lemmas (bar 5). The second kept 8 lemmas from 80 files (bar 15), and 4 of them are worth stating (bar half).
+
+### 8.4 Next
+
+Not started, with the next one first. The order after that is Claude's to choose, and can change.
+
+1. **Repeats inside one proof.** The tools compare whole statements. They do not see that half of a proof is the other half with two maps swapped, or that four `let`s are one construction. The example to test on is `MonoidHom.relIndex_range_ker_mul_of_finite_ker`, where the project owner noticed both (2026-12-30).
+2. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
+3. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
+4. **Turning repeats into lemmas in any project.** The antiunifier and `paclib join` report. Writing the lemma into a file and replacing the repeats by calls has only been done on the files of old experiments. It is the same step for both tools, so it should be built once.
+
+What the tools that exist are still missing is on their pages. The main points: the generalizer has to be told what to generalize in a lemma, the search for weaker classes finds 58 of 78 known cases, the bundle search does not see structures that cover part of a bundle, and the translator needs more of the owner's corrections.
+
+**Publishing** (§9) comes after the tools. Two more tools are for later: a browser interface and a statement inventor (§11).
 
 ---
 
@@ -508,6 +525,8 @@ The rules of §9.2 apply: the general form is added next to the original, the or
 - **A general lemma has no new hypothesis that is nearly the theorem itself**, and none that is only a step copied from the proof.
 - **A general lemma may cover a single original** if it needs no new hypotheses, such as a fact about `ℝ` that holds in any ordered ring.
 
+**What else can be varied** (since 2026-12-30). A type variable can get weaker classes, `#generalize THM over R`, and theorems about several rings can be stated for a system of rings, `#generalize THM over RingSystem`. [docs/generalize.md](docs/generalize.md) says which command to use for what.
+
 `generalize_decl` refuses a result that breaks a rule and says which one. `(keep)` overrides it, for trying things out. "Nearly the theorem", "a step" and "useful" are judged by the tool with simple tests ([docs/generalize.md](docs/generalize.md)), so a person still reads what goes into the library.
 
 **First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. That one was written by hand. Anthropic's proof also defines a circuit twice, once in the statement and once in the proof, and the tool finds the common definition of those two by itself. It finds none that covers OpenAI's too, because that is written in another way. Details and limits are in [docs/generalize.md](docs/generalize.md).
@@ -526,6 +545,8 @@ The process has two steps (project owner, 2026-12-27):
 
 1. **New mathematics.** Lemmas from the repositories in [docs/corpora.md](docs/corpora.md) are put into H-form and come in by pull request. The most basic definitions and lemmas of all of them come first.
 2. **Improvements.** The abstraction and generalization tools work on paclib itself, and what they find comes in by pull request too.
+
+These are two of the four turns of a round (§8.3). There is one pull request at a time (project owner, 2026-12-28).
 
 **Before a pull request, each lemma is sorted** (proposed as a fixed step). This is what the batches so far have done ([crypto-notes](docs/crypto-notes.md), [A5-library](docs/A5-library.md)):
 
@@ -552,10 +573,9 @@ The process has two steps (project owner, 2026-12-27):
 
 **Proposed, not settled (open)**
 
-- **The antiunifier runs on the source repositories too**, not only on paclib, because a finished lemma does not show what repeats inside the proofs. The first run, on Tau Ceti, is in [docs/antiunifier-runs.md](docs/antiunifier-runs.md).
+- **The antiunifier runs on the source repositories too**, not only on paclib, because a finished lemma does not show what repeats inside the proofs. It has run on part of Tau Ceti, which gave 24 lemmas ([docs/antiunifier-runs.md](docs/antiunifier-runs.md)), and not on the others that paclib takes lemmas from.
 - **What step 2 finds goes through the same sorting and check** as new mathematics.
 - **When an older lemma becomes a case of a new one**, it keeps its statement and gets a short proof from the new one.
-- **Small pull requests.** Step 2 opens at most one a day.
 
 ---
 
@@ -595,18 +615,19 @@ These habits have served well, and they stay:
 | compfiles | Competition problems, `dwrensha/compfiles` (Apache 2.0) |
 | Euclid–Euler | `CaseStudies/EuclidEuler/`, the owner's own proof |
 
-The AI-written repositories to work through next, with sizes, versions, licences and a suggested order, are in
-[docs/corpora.md](docs/corpora.md).
+These are the files that the experiments ran on. The repositories that paclib takes mathematics from, with sizes, versions, licences and a suggested order, are in
+[docs/corpora.md](docs/corpora.md). 10 of the 15 rows of that list have been started.
 
 ---
 
 ## 11. Later ideas
 
 - **Finding what to generalize.** `paclib common` does this for definitions (§9.4). For lemmas, the tools still generalize what they are told to. The definitions trial found a cheap way to find candidates: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([docs/D1.md](docs/D1.md)).
+- **A browser interface** that brings the Lean, the graph and the English together, once the tools are done (project owner, 2026-12-29).
 - **A statement inventor.** A separate tool that proposes statements no file contains. This is where DreamCoder's wake and dreaming phases could come back.
 - **Repeated sub-graphs.** Look for groups of steps, with their dependencies, that appear more than once, and factor out the whole group (project owner, 2026-12-16).
 - **Bennett's abstracted logical depth (BALD).** The owner's measure of how much work a theorem's proof does. Each lemma's depth is computed once and reused, which avoids the exponential blow-up of unfolding everything. It can describe the library, but it should not be used to throw out shallow lemmas (§2). Details are in v0.7 §5.10.
-- **Sharing across projects.** A web that links big theorems should eventually reach across files and projects. A1 looked across files and found nothing worth sharing, in files that are mostly one problem or chapter each. A4 matched across 13 chapter files of one book and found 22 groups that span files (§7.1). Across projects is untried.
+- **Sharing across projects.** A web that links big theorems should eventually reach across files and projects. A1 looked across files and found nothing worth sharing, in files that are mostly one problem or chapter each. A4 matched across 13 chapter files of one book and found 22 groups that span files (§7.1). Across projects, A5 found that two proofs of one theorem share almost no statements, because each has its own definitions ([docs/A5.md](docs/A5.md) §8). So definitions have to be linked first (§9.4).
 - **A linter.** An opt-in report that points at repeated proof text. It would be right about 2 times in 5 at best ([docs/C1.md](docs/C1.md) §9).
 
 ### What remains of DreamCoder
@@ -629,7 +650,7 @@ DreamCoder learns by alternating three phases: solve problems (wake), compress t
 
 | Risk | What we do about it |
 |---|---|
-| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | Accepted for now. The generalization tools (§9.4) are a start on it. |
+| **Repeats that differ in more than names.** Asking for the same statement up to relabeling finds many repeats, but misses those that differ in a constant. Only 1 of A2's 23 target lemmas was found this way. | `paclib join` looks for them ([join](docs/join.md)). It finds few lemmas, and none of A2's 23. |
 | **Clutter.** With no filters, a file could gain many tiny lemmas. | Accepted by design (§2). Look at real output before changing anything. |
 | **Statements that don't print back.** What Lean prints can fail to read back, or be very long. | Prefer the source text, check that each statement reads back, and list the ones that don't. |
 | **Fitting the tools to the files we know.** This happened with A2. | Test on unseen files, and pick new ones when the old have been used. |
@@ -645,12 +666,12 @@ The text above contains a best guess for each of these. They are for the owner t
 1. **What is the product?** §1 says the library is the product and the tools are how it is made. The alternative is a tool that people run on their own projects, with the library as a by-product.
 2. **What about lemmas on one project's own definitions?** paclib's own definitions are settled (§9.1), but this is not. In a sample of 20 generalizations from E1, about 13 were facts about a file's own definitions ([docs/E1.md](docs/E1.md) §4), so leaving them in their files could leave out a lot.
 3. **How do we judge the simple antiunifier?** §10.2 proposes the share of groups that are factored out. The blind "would you keep this lemma?" review is left out, because it judges each lemma's quality.
-4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§8.3). When reorganizing files (M5) comes back, if it does, is still open.
+4. ~~When does generalization come back?~~ **Settled** on 2026-12-26: now (§9.4). When reorganizing files (M5) comes back, if it does, is still open.
 5. ~~Where do lemmas shared across files go?~~ **Settled** on 2026-12-25 (§9.1).
 6. **Facts used without being named** (§6.3): is the rule in use since 2026-12-20 the right one?
 7. ~~H-form or the shortest proof?~~ **Settled** on 2026-12-27: H-form (§9.1).
 8. ~~Does `choose` follow the rule for `obtain`?~~ **Settled** on 2026-12-27: yes, it goes below the `show` (§6.3).
-9. **How mathematics comes in** (§9.6): the sorting step and the four proposals at its end.
+9. **How mathematics comes in** (§9.6): the sorting step and the three proposals at its end.
 
 ---
 

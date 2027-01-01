@@ -3,9 +3,9 @@
 
 usage: run.py [--out FILE.html] [--json FILE.json] [--raw FILE.jsonl] [--english FILE.jsonl]
 
-The bottom layer has the declarations that use nothing else of paclib. Every other one is one layer above the highest that it uses. The result is
-one HTML file, which opens in any browser and needs nothing else. `--json` writes the graph itself. `--raw` keeps what Lean wrote.
-`--english` adds each statement and proof in English, from what `scripts/english/run.py --json` wrote.
+The bottom layer has the declarations that use nothing else of paclib. Every other one is one layer above the highest that it uses. Those that
+are not linked to any other are drawn too, in an area at the side. The result is one HTML file, which opens in any browser and needs nothing
+else. `--json` writes the graph itself. `--raw` keeps what Lean wrote. `--english` adds each statement and proof in English, from what `scripts/english/run.py --json` wrote.
 
 Build first: `lake build Lemmas paclib`.
 
@@ -55,11 +55,22 @@ def english(rows):
     return said, lemmas
 
 
+def subject(module):
+    """The folder of paclib that a module is in, in words: `Paclib.LinearAlgebra.Dual` is in `Linear Algebra`."""
+    return re.sub(r"([a-z])([A-Z])", r"\1 \2", module.split(".")[1] if "." in module else module)
+
+
 def graph(rows, text=source, english=({}, {})):
     """The graph as the page wants it. A node refers to others by their place in the list."""
     uses = {d["name"]: d["statement"] + d["rest"] for d in rows}
     layer = layers.layers(uses)
     at, bands = layers.place(uses, layer)
+    alone = collections.defaultdict(list)
+    for d in rows:
+        if d["name"] not in at:
+            alone[subject(d["module"])].append(d["name"])
+    side, area, heads = layers.place_alone(alone, max((x + layers.GAP for x, _ in at.values()), default=0), bands[-1][0] if bands else 0)
+    at.update(side)
     number = {d["name"]: i for i, d in enumerate(rows)}
     said, lemmas = english
     nodes = []
@@ -67,10 +78,10 @@ def graph(rows, text=source, english=({}, {})):
         n = d["name"]
         nodes.append({"name": re.sub(r"^(_private\..*?\.0\.)?(Paclib\.)?", "", n), "kind": d["kind"], "layer": layer[n],
                       "file": d["module"].replace(".", "/") + ".lean", "line": d["line"], "doc": d["doc"] or "", "lean": text(d),
-                      "statement": [number[m] for m in d["statement"]], "rest": [number[m] for m in d["rest"]], "at": at.get(n)})
+                      "statement": [number[m] for m in d["statement"]], "rest": [number[m] for m in d["rest"]], "at": at[n]})
         if n in said:
             nodes[-1]["english"], nodes[-1]["proof"], nodes[-1]["lemmas"] = said[n]
-    return {"source": SOURCE, "bands": bands, "nodes": nodes, "lemmas": lemmas}
+    return {"source": SOURCE, "bands": bands, "alone": {"area": area, "heads": heads}, "nodes": nodes, "lemmas": lemmas}
 
 
 def page(g):
@@ -82,8 +93,9 @@ def page(g):
 def summary(g):
     ns = g["nodes"]
     count = collections.Counter(n["layer"] for n in ns)
-    alone = sum(n["at"] is None for n in ns)
-    out = [f"{len(ns)} declarations, {sum(len(n['statement']) + len(n['rest']) for n in ns)} links, {len(count)} layers"]
+    used = {m for n in ns for m in n["statement"] + n["rest"]}
+    alone = sum(not (n["statement"] or n["rest"] or i in used) for i, n in enumerate(ns))
+    out = [f"{len(ns)} declarations ({sum(n['kind'] == 'theorem' for n in ns)} of them theorems), all of them drawn, {sum(len(n['statement']) + len(n['rest']) for n in ns)} links, {len(count)} layers"]
     out += [f"  layer {l}: {count[l]}" + (f", {alone} of them not linked to anything" if l == 0 else "") for l in sorted(count, reverse=True)]
     return "\n".join(out)
 

@@ -183,6 +183,8 @@ theorems, ran out of time.
 It also finds two that §6 changed in a `variable` line. So the gap is much smaller than it was, and not closed: `find` reads the one proof that is there, and `try` lets Lean look for the proof again.
 `find` is quick enough to run after every batch of new lemmas, and `try` finds more on the new files alone.
 
+**Run again on 2026-12-30.** Of 807 type variables in 553 theorems, none can have weaker classes. On 9, in 6 theorems, the tool ran out of its time limit, so nothing is known about those.
+
 ## 8. The third run
 
 Later on 2026-12-30, after the 39 lemmas from gln ([gln.md](gln.md)). The tools had 363 modules with 1,273 theorems to read.
