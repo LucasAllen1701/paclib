@@ -103,7 +103,9 @@ def apply_batch(mod, wp, edits, max_rounds=8, compile=None):
         msgs = error_messages(log)
         for ln in errs:
             off = line_off[min(ln - 1, len(line_off) - 1)]
-            hit = [i for i, (a, b) in enumerate(regions) if a <= off < b + 1]
+            eol = line_off[ln] if ln < len(line_off) else len(new)
+            # an edit can begin in the middle of the line, as the proof of `have h : T := …` does
+            hit = [i for i, (a, b) in enumerate(regions) if a < eol and off < b]
             if not hit:
                 d = next(((a, b) for a, b in spans if a <= off < b), None)
                 before = [i for i, (a, b) in enumerate(regions) if b <= off and d and a >= d[0]]

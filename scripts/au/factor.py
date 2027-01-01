@@ -306,7 +306,28 @@ def own_statement(f, rep, g, v):
         return None
     text = " ".join("\n".join(f.lines[sp[0]:ps[0]] + [f.lines[ps[0]][:ps[1]]]).split())
     m = re.match(r"(?:· )?have (?:" + L.IDENT + r" )?: (.*)$", text)
-    return m.group(1) if m and "--" not in text else None
+    return unfold(m.group(1), local_values(f, rep, g["uses"][v["member"]], sp[0]), v["binders"]) if m and "--" not in text else None
+
+
+def local_values(f, rep, u, line):
+    """The `let`s and `set`s above a step, as (name, value). A lemma does not have them."""
+    dl, out = L.decl_lines(rep, f, u["decl"]), []
+    for ln in range(dl[0], line):
+        m = re.match(r"(\s*(?:· )?)(?:let|set)\s+(" + L.IDENT + r")\s*(:.*)?:= ?(.*)$", f.lines[ln])
+        if m and not (m.group(3) or "").count(":=") and f.extent(ln, len(m.group(1)), dl[1]) == ln + 1:
+            x = re.sub(r"\s+with\s+(?:←\s*)?" + L.IDENT + r"\s*$", "", m.group(4)).strip()
+            if x and "--" not in x:
+                ty = (m.group(3) or "").strip()
+                out.append((m.group(2), f"({x} {ty})" if ty else f"({x})" if " " in x else x))
+    return out
+
+
+def unfold(text, values, binders):
+    """`text` with the values of the local definitions that are not variables of the lemma."""
+    for x, v in reversed(values):
+        if not re.search(r"(?<![\w.'])" + re.escape(x) + r"(?![\w'])", binders):
+            text = put_in(text, [(x, v)])
+    return text
 
 
 CLOSED = re.compile(r"\bby (?:decide|simp|norm_num|omega|positivity|grind|trivial)(?=[)\s⟩,]|$)")
@@ -322,7 +343,7 @@ def proof_lines(f, rep, g, v, given=False):
         t = S.proof_text(f, *sp)
         if t is None:
             return None
-        t = put_in(t, v["put"])
+        t = put_in(unfold(t, local_values(f, rep, u, sp[0]), v["binders"]), v["put"])
         return "".join(f"  {x}\n" for x in v["pre"]) + (CLOSED.sub("by assumption", t) if given else t)
     return None if v["proof"] is None else "\n".join("  " + fold(x, 2, 6) for x in v["proof"])
 
@@ -346,8 +367,12 @@ def lemma_texts(f, rep, g, name, first):
         m = re.fullmatch(r"  exact ([^\n]*(?:\n    [^\n]*)*)", p) if p.count("\n  exact ") == 0 else None
         doc = f"/-- Written by `paclib factor`: {NOTE[g['way']].format(k=len(g['uses']))}. -/\n"
         for c in dict.fromkeys([own_statement(f, rep, g, v) or v["conclusion"], v["conclusion"]]):
-            head = fold(f"theorem {name}{lv} {v['binders']}{' ' if v['binders'] else ''}: {c} :=", 0, 4)
-            body = f"{head}\n  {m.group(1)}" if m else f"{head} by\n{p}"
+            binders, end = f"theorem {name}{lv} {v['binders']}{' ' if v['binders'] else ''}:", " :=" if m else " := by"
+            head = fold(f"{binders} {c}{end}", 0, 4)
+            if "\n" in head and "\n" not in c and not head.endswith(f"{c}{end}"):
+                # rather a line of its own than a break inside the statement
+                head = fold(binders, 0, 4) + "\n    " + fold(c + end, 4, 6)
+            body = f"{head}\n  {m.group(1)}" if m else f"{head}\n{p}"
             for o in ([f"omit {' '.join(inc)} in\n", ""] if inc else [""]):
                 out.append(((o + doc + body + "\n\n").encode(), vi))
     return out
@@ -490,18 +515,44 @@ def select(g, ids):
     g["variants"] = [dict(v, member=keep[v["member"]]) for v in g["variants"] if v["member"] in keep]
 
 
+def places(f, rep, g):
+    """Keep the places that the text of the file has. After `wlog`, the rest of a proof is twice in the proof term."""
+    at, ids = set(), []
+    for i, u in enumerate(g["uses"]):
+        sp = span(rep, f, u)
+        same = (u["decl"], u["step"], u["size"], *u["args"])
+        if not sp or sp in at:
+            continue
+        if u["step"]:
+            a, b = L.decl_lines(rep, f, u["decl"])
+            if same in at and re.search(r"\bwlog\b", "\n".join(f.lines[a:b])):
+                continue
+        at |= {sp, same}
+        ids.append(i)
+    if len(ids) < len(g["uses"]):
+        keep = {i: n for n, i in enumerate(ids)}
+        g["uses"] = [g["uses"][i] for i in ids]
+        g["variants"] = [dict(v, member=keep.get(v["member"])) for v in g["variants"] if v["member"] is None or v["member"] in keep]
+        if g.get("order"):
+            g["order"] = [g["order"][i] for i in ids]
+    return g
+
+
 def pass_same(pr, mods, short, jobs, report, across=False):
     """Repeats within the files and across them, or with `across` only those of several files."""
     with ThreadPoolExecutor(jobs) as ex:
         found = dict(zip(mods, ex.map(lambda m: pr.find(m, "same"), mods)))
     base = {m: open(pr.copy(m), "rb").read() for m in mods}
+    files = {m: read(pr, m) for m in mods}
     banned = set()
     done = set(pr.done)
     for _ in range(4):
         groups = collections.OrderedDict()
         for m in mods:
             for row in found[m][0]:
-                row = json.loads(json.dumps(row))
+                row = places(files[m], found[m][1], json.loads(json.dumps(row)))
+                if not row["uses"]:
+                    continue
                 for u in row["uses"]:
                     u["mod"] = m
                 g = groups.get(row["key"])
@@ -576,8 +627,12 @@ def finish(g):
 def pass_one(pr, mod, way, report):
     """Repeats that were found in one file: near ones, and those inside one proof."""
     rows, rep = pr.find(mod, way)
-    gs, pairs = [], set()
+    gs, pairs, f = [], set(), read(pr, mod)
     for g in rows:
+        n = len(g["uses"])
+        places(f, rep, g)
+        if len(g["uses"]) < n and (not [u for u in g["uses"] if u["decl"] != g["existing"]] if g.get("existing") else len(g["uses"]) < 2):
+            continue
         pair = json.dumps(sorted([u["decl"], u["step"], u["stepOcc"]] for u in g["uses"]))
         g["second"] = bool(g.get("second")) and pair in pairs
         pairs.add(pair)

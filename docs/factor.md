@@ -90,3 +90,35 @@ All as they are, not in H-form. One run, with 25 seconds for finding near repeat
 * The rules for measure 2 are those of "What is left out" in §2, and that the files have to import one another.
 * A lemma is *worth having* if its statement is something that one would state by itself, if a person could leave it as it is but for the name and the docstring, and if it is not one call of a lemma
   of Mathlib. Claude marks them. A mark that could go either way counts as a failure.
+
+## 5. The first result
+
+All 84 files, 2027-01-02. The run took 12 minutes.
+
+| | Measure | Result | |
+|---|---|---|---|
+| 1 | Files that had to be put back | none | pass |
+| 2 | Repeats that become a lemma or calls | 22 of 39, 56% | fail (bar 70%) |
+| 3 | New lemmas | 21, from 9 files, with 47 calls | pass |
+| 4 | Lemmas worth having | 10 of 20 | pass, just |
+
+The marks are in [factor-marks.md](factor-marks.md). Nearly everything came from the competition files: 18 lemmas from 24 files. The 30 files of Tau Ceti gave 3 and those of abc-lean none. These two
+libraries have few repeats with long proofs.
+
+**What this showed.** The 17 repeats that did not become lemmas had these causes:
+
+* **Eight were no repeats.** After `wlog` the rest of the proof is twice in the proof term, so each of its steps seemed to be there twice. Now a step has to be in the text twice.
+* **Two good lemmas were blamed for the errors of two others.** An error in the line `have h : T := lemma a` counted against the change before it. Now it counts against the change in that line, and
+  these two are kept.
+* **Four needed a local definition** (`let` or `set`) that a lemma does not have. Now its value is put in, if it is written on one line and takes no arguments. Two of the four still fail, because their
+  proofs also use a hypothesis that was rewritten in place.
+* **Two could not be printed** in a way that Lean reads back: `l.toFinset = {i | c i = true}` could mean a `Set` or a `Finset`. Another form is tried now, which helps for `{i | c i = true}.card` but
+  not for these two.
+* **One step was made by a tactic**, and is not in the text.
+
+Another bug was found by the test with two files: a lemma that is used in a second file was never written, because the first file did not compile in its new place.
+
+## 6. The second bar
+
+Written after these changes and before the second run. The same four measures and the same bars, on files that were not in the first run: 24 of the Archive, Counterexamples and compfiles, and 30 of Tau Ceti
+(`sample.py outside 2` and `sample.py project DIR TauCeti 30 2`). abc-lean is left out, since it gave nothing. A repeat that is only once in the text of the file does not count.

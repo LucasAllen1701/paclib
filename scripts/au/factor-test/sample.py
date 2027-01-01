@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The files of the test in docs/factor.md §4, drawn with a fixed seed.
 
-usage: sample.py outside              24 files of Mathlib's Archive and Counterexamples and of compfiles that no experiment used
-       sample.py project DIR SRC N    N built modules of a project, with at least 5 `have`s, that import one another or not
-       sample.py lemmas N REPORT...   N of the new lemmas in some report.json, for marking
+usage: sample.py outside [2]             24 files of Mathlib's Archive and Counterexamples and of compfiles that no experiment used
+       sample.py project DIR SRC N [2]   N built modules of a project, with at least 5 `have`s, that import one another or not
+       sample.py lemmas N REPORT...      N of the new lemmas in some report.json, for marking
+
+With `2` at the end, the files of the second run, which are others.
 """
 import glob, json, os, random, re, subprocess, sys
 
@@ -14,7 +16,15 @@ SEEN = ("TauCeti.GroupTheory", "TauCeti.Data.Int", "TauCeti.Data.Fin", "TauCeti.
         "Lib.Group", "Lib.LinearAlgebra.Determinant", "Lib.Derivation")
 
 
-def outside():
+def draw(files, n, second):
+    first = random.Random(SEED).sample(files, min(n, len(files)))
+    if not second:
+        return sorted(first)
+    rest = [x for x in files if x not in first]
+    return sorted(random.Random(SEED + 1).sample(rest, min(n, len(rest))))
+
+
+def outside(second):
     used = set(DEVELOPMENT)
     for f in ("scripts/c1/files.txt", "scripts/au/heldout/files.txt", "scripts/au/a4/files.txt"):
         used |= set(open(os.path.join(ROOT, f)).read().split())
@@ -27,10 +37,10 @@ def outside():
             text = open(p, encoding="utf-8").read()
             if m not in used and len(re.findall(r"\bhave\b", text)) >= 8 and not re.search(r"\bsorry\b", text):
                 out.append(m)
-    return sorted(random.Random(SEED).sample(out, 24))
+    return draw(out, 24, second)
 
 
-def project(d, src, n):
+def project(d, src, n, second):
     out = []
     lib = os.path.join(d, ".lake", "build", "lib", "lean")
     for p in sorted(glob.glob(os.path.join(d, src, "**", "*.lean"), recursive=True)):
@@ -38,14 +48,14 @@ def project(d, src, n):
         m = rel.replace(os.sep, ".")
         if os.path.exists(os.path.join(lib, rel + ".olean")) and not m.startswith(SEEN) and len(re.findall(r"\bhave\b", open(p, encoding="utf-8").read())) >= 5:
             out.append(m)
-    return sorted(random.Random(SEED).sample(out, min(n, len(out))))
+    return draw(out, n, second)
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "outside":
-        print("\n".join(outside()))
+        print("\n".join(outside(sys.argv[2:] == ["2"])))
     elif sys.argv[1] == "project":
-        print("\n".join(project(sys.argv[2], sys.argv[3], int(sys.argv[4]))))
+        print("\n".join(project(sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5:] == ["2"])))
     else:
         rs = [(os.path.basename(os.path.dirname(f)), r) for f in sorted(sys.argv[3:]) for r in json.load(open(f))["repeats"] if r["result"] == "lemma"]
         random.Random(SEED).shuffle(rs)
