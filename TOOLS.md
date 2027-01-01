@@ -8,6 +8,7 @@ This page has every tool of paclib: what it does, with a small example of before
 | [H-formalizer](#h-formalizer) | Puts proofs into H-form | works, finishes 80 to 90% of proofs |
 | [Antiunifier](#antiunifier) | Finds facts that are proved more than once | works for facts that are equal up to names |
 | [Join](#join) | Looks for one lemma for facts that differ in a constant or a type | runs, but finds few lemmas |
+| [Repeats inside one proof](#repeats-inside-one-proof) | Finds facts that one proof proves twice, and halves that mirror each other | runs, but misses most repeats |
 | [Generalizer](#generalizer) | Turns constants into variables, in lemmas and definitions | works, still being developed |
 | [Search for weaker assumptions](#search-for-weaker-assumptions) | Finds assumptions that are stronger than needed | works, still being developed |
 | [Bundle search](#bundle-search) | Finds assumptions that always come together | works, still being developed |
@@ -17,7 +18,7 @@ This page has every tool of paclib: what it does, with a small example of before
 | [Graph](#graph) | Draws which result uses which | works |
 | [Translator into English](#translator-into-english) | Writes statements and proofs in English | works, still being developed |
 
-Four more are [planned](#not-started-yet). None of the tools asks a language model anything, so the same input always gives the same result.
+Three more are [planned](#not-started-yet). None of the tools asks a language model anything, so the same input always gives the same result.
 
 ## Before you start
 
@@ -146,6 +147,50 @@ python3 scripts/gen/join.py /tmp/join Mathlib.NumberTheory.Real.GoldenRatio
 reports, and does not change a file. It also says when one fact already covers another.
 
 More: [docs/join.md](docs/join.md).
+
+### Repeats inside one proof
+
+Looks for facts that one proof proves more than once, for `let`s that are one construction, and for a half that is the other half with some variables swapped.
+
+```lean
+import Paclib.Tactic.Gen.RepeatsBatch
+import Mathlib.Tactic
+
+theorem sq_add_sq_pos {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) : 2 ≤ a ^ 2 + b ^ 2 := by
+  have h_a : 1 ≤ a ^ 2 := by
+    rcases lt_or_gt_of_ne ha with h | h
+    · nlinarith
+    · nlinarith
+  have h_b : 1 ≤ b ^ 2 := by
+    rcases lt_or_gt_of_ne hb with h | h
+    · nlinarith
+    · nlinarith
+  linarith
+
+#repeats sq_add_sq_pos
+```
+
+```text
+sq_add_sq_pos: 2 steps
+
+One lemma for h_a, h_b:
+  ∀ {a : ℤ}, a ≠ 0 → 1 ≤ a ^ 2
+
+Two halves, with a ↔ b:
+  h_a / h_b
+```
+
+**How to use it.** `#repeats` reads one theorem. To read whole files that are built already:
+
+```sh
+lake exe paclib repeats --out /tmp/repeats.jsonl Mathlib.RingTheory.Multiplicity
+python3 scripts/gen/repeats.py show /tmp/repeats.jsonl
+```
+
+**Good to know.** It missed the bar that we set for it, twice. Lemmas worth adding inside one proof are rare: 10 in about 6,300 proofs of Mathlib, 8 of them worth it. Of 20 repeats that Claude saw by reading, it found 2, and 6 after two bugs were fixed. So it is best for one long
+proof that looks as if it repeats itself. It only reports, and does not change a file.
+
+More: [docs/repeats.md](docs/repeats.md).
 
 ### Generalizer
 
@@ -376,10 +421,9 @@ More: [docs/english.md](docs/english.md).
 
 In the order that is planned now:
 
-1. **Repeats inside one proof**, for example when one half is the other half with two maps swapped.
-2. **A tool that proposes constructions**, starting from what the bundle search finds.
-3. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
-4. **Turning repeats into lemmas** in any project, for what the antiunifier and join find.
+1. **A tool that proposes constructions**, starting from what the bundle search finds.
+2. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
+3. **Turning repeats into lemmas** in any project, for what the antiunifier, join and `#repeats` find.
 
 A page in the browser that brings Lean, the graph and the English together, and a tool that suggests new statements, are for later. [SPEC §8.4](SPEC.md#84-next) has more on each.
 
