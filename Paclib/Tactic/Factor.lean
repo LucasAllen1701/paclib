@@ -35,6 +35,8 @@ structure Use where
   size : Nat := 0
   /-- for a theorem, how many of its binders are before the colon -/
   nsig : Nat := 0
+  /-- for a step, how many binders of `call` are in scope; the others are of its own statement, `∀ i, …` -/
+  arity : Option Nat := none
   /-- `fun Γ => lemma args`: the call, over what is in scope there -/
   call : Expr
   /-- hypotheses that the statement has once and the place twice: the second name and the first -/
@@ -44,6 +46,7 @@ deriving Inhabited
 /-- How the arguments of a lemma are written. -/
 structure Binders where
   text : String
+  conclusion : String
   explicit : Array Bool
   levels : Array String
 deriving Inhabited
@@ -51,12 +54,14 @@ deriving Inhabited
 /-! ## Arguments -/
 
 /-- The tactics that are tried for a hypothesis, the plainest first. -/
-def closers : List String := ["simp", "omega", "norm_num", "positivity", "ring", "linarith", "simp_all", "grind"]
+def closers : List String := ["simp", "decide", "omega", "norm_num", "positivity", "ring", "linarith", "simp_all", "grind"]
 
 /-- A proof `a` of `t` as an argument: a short term as it is, or else a tactic that proves it. -/
 def proofText (a t : Expr) : MetaM String := do
   let a := a.headBeta
-  if let some s ← ppSrc a (maxLen := 50) (proofsShown := true) then return paren s
+  if let some s ← ppSrc a (maxLen := 50) (proofsShown := true) then
+    -- not the inside of a tactic
+    unless ["of_decide", "Eq.refl", "id ", "Eq.mp", "propext", "rfl"].any fun w => (s.splitOn w).length > 1 do return paren s
   let t ← Core.betaReduce (← instantiateMVars t)
   for s in closers do
     if (← Gen.byTactic t s 20000).isSome then return s!"(by {s})"
@@ -108,7 +113,7 @@ def Use.toJson (u : Use) (sc : DeclScope) : MetaM Json := do
     let mut lctx ← getLCtx
     let mut intro : Array String := #[]
     for y in ys, i in [0:ys.size] do
-      if u.kind != "theorem" || i < u.nsig then continue
+      if i < (if u.kind == "theorem" then u.nsig else u.arity.getD ys.size) then continue
       let n ← y.fvarId!.getUserName
       let n := if accessibleName n then n else Name.mkSimple s!"x{i}"
       lctx := lctx.setUserName y.fvarId! n
@@ -177,7 +182,7 @@ def binders (type : Expr) (n : Nat) (sc : DeclScope) : MetaM (Option Binders) :=
         | none => out := out.push (b, s, #[nm])
       let text := " ".intercalate (out.map fun (b, s, ns) =>
         if b == "[" then s!"[{s}]" else s!"{b}{" ".intercalate ns.toList} : {s}{if b == "(" then ")" else "}"}").toList
-      return some { text := (if text.isEmpty then "" else text ++ " ") ++ ": " ++ c, explicit, levels }
+      return some { text, conclusion := c, explicit, levels }
 
 /-- One way to write the lemma. -/
 structure Variant where
@@ -203,7 +208,7 @@ def Variant.toJson (v : Variant) (uses : Array Use) (sc : DeclScope) : MetaM (Op
   let pre := match v.member with
     | some i => uses[i]!.merged.filterMap fun (a, b) => if accessibleName a && accessibleName b && a != b then some s!"have {a} := {b}" else none
     | none => #[]
-  return some (Json.mkObj [("binders", Lean.toJson b.text), ("explicit", Lean.toJson b.explicit), ("levels", Lean.toJson b.levels),
+  return some (Json.mkObj [("binders", Lean.toJson b.text), ("conclusion", Lean.toJson b.conclusion), ("arity", Lean.toJson v.arity), ("explicit", Lean.toJson b.explicit), ("levels", Lean.toJson b.levels),
     ("member", Lean.toJson v.member), ("proof", Lean.toJson proof), ("pre", Lean.toJson pre),
     ("put", Lean.toJson (v.put.map fun (a, b) => #[a, b]))])
 
@@ -303,7 +308,15 @@ def joinProposal (env : Environment) (fr : FileRun) (nctx : Naming.Ctx) (j : Gen
         | _ => pure 0
       else pure 0
     uses := uses.push { decl := it.decl, kind := if it.step.isEmpty then "theorem" else "step", step := it.step, occ := it.occ,
-                        size := ProofAU.esize it.value, nsig, call : Use }
+                        size := ProofAU.esize it.value, nsig, arity := if it.step.isEmpty then none else some it.arity, call : Use }
+  -- the steps that say the same as one of these are cases too
+  for (f, call) in j.cases do
+    let it := items[f.name]!
+    if it.step.isEmpty then continue
+    let same := items.toArray.filterMap fun (n, x) => if x.key == it.key && n != f.name && !x.step.isEmpty && !j.cases.any (·.1.name == n) then some x else none
+    for x in same.qsort fun a b => toString a.fact.name < toString b.fact.name do
+      let call ← forallTelescope x.type fun xs _ => mkLambdaFVars xs (call.beta xs)
+      uses := uses.push { decl := x.decl, kind := "step", step := x.step, occ := x.occ, size := ProofAU.esize x.value, arity := some x.arity, call : Use }
   let source := j.cases.findIdx? fun (f, _) => f.name == j.result.source
   let existing := if j.way == "case" then (items[j.result.source]?).filter (·.step.isEmpty) |>.map (toString ·.decl) else none
   let (type, renamed) ← nameHyps j.result arity

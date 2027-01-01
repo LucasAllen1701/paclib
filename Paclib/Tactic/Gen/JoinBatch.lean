@@ -55,6 +55,8 @@ structure Item' where
   step : String := ""
   /-- which of the steps of this name it is -/
   occ : Nat := 0
+  /-- how many variables and hypotheses a step takes from around it: the first ones of its statement -/
+  arity : Nat := 0
   type : Expr
   value : Expr
   levels : List Name
@@ -118,13 +120,14 @@ def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : 
           -- local definitions are filled in
           let s ← Core.betaReduce (← zetaReduce s)
           let v ← zetaReduce v
+          let arity ← order.foldlM (fun n x => return if x.isFVar && (← x.fvarId!.getDecl).isLet then n else n + 1) 0
           let sh ← forallTelescope s fun _ body => joinShape body
           if ← assumesItsKind s sh then throwError "a step of an induction or of cases"
-          return (s, v, sh, ← AU.canonKey s)
-        let some (s, v, sh, key) := r | continue
+          return (s, v, sh, ← AU.canonKey s, arity)
+        let some (s, v, sh, key, arity) := r | continue
         let ls := (collectLevelParams (collectLevelParams {} s) v).params.toList
         let nm := Name.num (`Paclib.Join.step ++ n) u.id
-        more := more.push { fact := { name := nm, label := s!"{n} / {u.step}" }, decl := n, module := m, step := u.step, occ := u.stepOcc,
+        more := more.push { fact := { name := nm, label := s!"{n} / {u.step}" }, decl := n, module := m, step := u.step, occ := u.stepOcc, arity,
                             type := s, value := v, levels := ls, shape := sh, key : Item' }
       return more
     out := out ++ more

@@ -2,15 +2,15 @@
 """Turn the repeats of a Lean project into lemmas (docs/factor.md).
 
 For each file, in this order:
-  same    statements that are the same up to renaming, within a file and across the given files
   near    statements that are cases of one general lemma (docs/join.md)
+  same    statements that are the same up to renaming, within a file and before all else across the given files
   inside  steps of one proof that are cases of one lemma (docs/repeats.md)
 `paclib factor` finds them and writes each as a lemma and its uses. This script puts the lemma before its first use, replaces each proof by a
 call, compiles the file, and takes back what does not compile. A lemma stays if at least two places use it. At the end every statement and
 definition of the file has to be what it was.
 
 usage: factor.py --out DIR [--project DIR] [--exe PACLIB] [--ways same,near,inside] [--short] [--seconds N] [--jobs N]
-                 [--opt=-Dname=value]... [--write] FILE|FOLDER|MODULE...
+                 [--opt=-Dname=value]... [--source-root DIR]... [--write] FILE|FOLDER|MODULE...
 
 The project has to be built, with paclib's version of Lean. Nothing in it changes without --write. DIR gets the new files (work/), a patch for each
 (MODULE.patch), and what was done and what was not (report.md, report.json).
@@ -54,7 +54,7 @@ class Project:
         if r.returncode:
             sys.exit(f"`lake env` fails in {self.dir}:\n{r.stderr[-1500:]}")
         self.env = dict(kv.split("=", 1) for kv in r.stdout.split("\0") if "=" in kv)
-        self.roots, self.opts = [self.dir], list(a.opt)
+        self.roots, self.opts = [self.dir] + [os.path.abspath(r) for r in a.source_root], list(a.opt)
         toml = os.path.join(self.dir, "lakefile.toml")
         if os.path.exists(toml):
             cfg = tomllib.load(open(toml, "rb"))
@@ -223,6 +223,14 @@ def calls(g, vi, u, name):
     if r is None:
         return []
     args, ex = r
+    own = u["intro"] if u["kind"] != "theorem" else []
+    if own:
+        # the step says `∀ i, …`: `lemma a` if `i` comes last, or else `fun i => lemma a i b`
+        k = len(args) - len(own)
+        if args[k:] == own and not any(re.search(r"(?<![\w.'])" + re.escape(x) + r"(?![\w'])", y) for x in own for y in args[:k]):
+            args, ex = args[:k], ex[:k]
+        else:
+            return [f"fun {' '.join(own)} => " + c for c in calls(g, vi, dict(u, intro=[]), name)]
     nice = " ".join([name] + [x for x, e in zip(args, ex) if e])
     full = " ".join(["@" + name] + args)
     return [nice] if nice == full[1:] and not args else [nice, full]
@@ -274,15 +282,34 @@ def put_in(text, pairs):
     return text
 
 
-def proof_lines(f, rep, g, v):
-    """The proof of a variant as lines of tactics."""
+def own_statement(f, rep, g, v):
+    """What the step whose proof is taken says, as the file has it: a person writes it better than Lean prints it."""
+    if v["member"] is None or g["uses"][v["member"]]["mod"] != f.mod or g["uses"][v["member"]]["kind"] == "theorem":
+        return None
+    sp = span(rep, f, g["uses"][v["member"]])
+    ps = sp and S.proof_start(f, *sp)
+    if not ps:
+        return None
+    text = " ".join("\n".join(f.lines[sp[0]:ps[0]] + [f.lines[ps[0]][:ps[1]]]).split())
+    m = re.match(r"(?:· )?have (?:" + L.IDENT + r" )?: (.*)$", text)
+    return put_in(m.group(1), v["put"]) if m and "--" not in text else None
+
+
+CLOSED = re.compile(r"\bby (?:decide|simp|norm_num|omega|positivity|grind|trivial)(?=[)\s⟩,]|$)")
+
+
+def proof_lines(f, rep, g, v, given=False):
+    """The proof of a variant as lines of tactics. With `given`, what a tactic proves about the constants is a hypothesis of the lemma."""
     if v["member"] is not None:
         u = g["uses"][v["member"]]
         sp = span(rep, f, u)
         if not sp or u["mod"] != f.mod:
             return None
         t = S.proof_text(f, *sp)
-        return None if t is None else "".join(f"  {x}\n" for x in v["pre"]) + put_in(t, v["put"])
+        if t is None:
+            return None
+        t = put_in(t, v["put"])
+        return "".join(f"  {x}\n" for x in v["pre"]) + (CLOSED.sub("by assumption", t) if given else t)
     return None if v["proof"] is None else "\n".join("  " + fold(x, 2, 6) for x in v["proof"])
 
 
@@ -293,17 +320,22 @@ def lemma_texts(f, rep, g, name, first):
     """The ways to write the lemma, each with the variant that it is."""
     out = []
     inc = S.included_at(f, first)
+    todo = []
     for vi, v in enumerate(g["variants"]):
-        p = proof_lines(f, rep, g, v)
-        if p is None:
-            continue
+        for given in ([False, True] if v["put"] else [False]):
+            p = proof_lines(f, rep, g, v, given)
+            if p is not None and (vi, v, p) not in todo:
+                todo.append((vi, v, p))
+    for vi, v, p in todo:
         lv = ".{" + ", ".join(v["levels"]) + "}" if v["levels"] else ""
-        head = fold(f"theorem {name}{lv} {v['binders']} :=", 0, 4)
+        p = re.sub(r"(?m)^(\s*)exact\n\s*", r"\1exact ", p)
         m = re.fullmatch(r"  exact ([^\n]*(?:\n    [^\n]*)*)", p) if p.count("\n  exact ") == 0 else None
-        body = f"{head}\n  {m.group(1)}" if m else f"{head} by\n{p}"
         doc = f"/-- Written by `paclib factor`: {NOTE[g['way']].format(k=len(g['uses']))}. -/\n"
-        for o in ([f"omit {' '.join(inc)} in\n", ""] if inc else [""]):
-            out.append(((o + doc + body + "\n\n").encode(), vi))
+        for c in dict.fromkeys([own_statement(f, rep, g, v) or v["conclusion"], v["conclusion"]]):
+            head = fold(f"theorem {name}{lv} {v['binders']}{' ' if v['binders'] else ''}: {c} :=", 0, 4)
+            body = f"{head}\n  {m.group(1)}" if m else f"{head} by\n{p}"
+            for o in ([f"omit {' '.join(inc)} in\n", ""] if inc else [""]):
+                out.append(((o + doc + body + "\n\n").encode(), vi))
     return out
 
 
@@ -431,8 +463,8 @@ def drop_gone(pr, mod, groups):
 
 # ---------------------------------------------------------------- the three ways
 
-def pass_same(pr, mods, short, jobs, report):
-    """Repeats within the files and across them."""
+def pass_same(pr, mods, short, jobs, report, across=False):
+    """Repeats within the files and across them, or with `across` only those of several files."""
     several = len(mods) > 1
     with ThreadPoolExecutor(jobs) as ex:
         found = dict(zip(mods, ex.map(lambda m: pr.find(m, "same", several), mods)))
@@ -457,7 +489,7 @@ def pass_same(pr, mods, short, jobs, report):
                     g["names"] += row["names"]
         gs = []
         for g in groups.values():
-            if len(g["uses"]) < 2 or g["key"] in banned:
+            if len(g["uses"]) < 2 or g["key"] in banned or across and len({u["mod"] for u in g["uses"]}) < 2:
                 continue
             g = prepare(g)
             if sum(u["size"] > SHORT for u in g["uses"]) < 2 and not short:
@@ -574,6 +606,7 @@ def main():
     ap.add_argument("--short", action="store_true", help="also repeats with short proofs")
     ap.add_argument("--seconds", type=int, default=90, help="for finding near repeats, and those inside a proof, in each file")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--source-root", action="append", default=[], help="a folder with sources, besides the project and the srcDir of its libraries")
     ap.add_argument("--opt", action="append", default=[], help="an option for Lean, as in --opt=-DautoImplicit=false")
     ap.add_argument("--write", action="store_true", help="change the files of the project")
     ap.add_argument("what", nargs="+")
@@ -584,7 +617,7 @@ def main():
     pr = Project(a)
     mods = []
     for w in a.what:
-        p = os.path.join(pr.dir, w)
+        p = os.path.join(pr.dir, w) if not os.path.exists(w) else os.path.abspath(w)
         if os.path.isdir(p):
             mods += [pr.module(x) for x in sorted(glob.glob(f"{p}/**/*.lean", recursive=True))]
         elif os.path.exists(p):
@@ -601,23 +634,35 @@ def main():
         os.makedirs(os.path.dirname(pr.copy(m)), exist_ok=True)
         shutil.copyfile(pr.source(m), pr.copy(m))
     report, problems, t0 = [], {}, time.time()
-    with ThreadPoolExecutor(a.jobs) as ex:
-        before = dict(zip(mods, ex.map(lambda m: pr.find(m, "none")[1]["content"], mods)))
-    if "same" in ways:
-        pass_same(pr, mods, a.short, a.jobs, report)
-        print(f"same: {time.time() - t0:.0f} s", flush=True)
-    rest = [w for w in ("near", "inside") if w in ways]
+    unread = {}
 
+    def content(m):
+        try:
+            return pr.find(m, "none")[1]["content"]
+        except RuntimeError as e:
+            unread[m] = str(e)
+    with ThreadPoolExecutor(a.jobs) as ex:
+        before = dict(zip(mods, ex.map(content, mods)))
+    for m in unread:
+        print(f"{m} cannot be read and is left out: {' '.join(unread[m].split())[:300]}", flush=True)
+    mods = [m for m in mods if m not in unread]
+    if "same" in ways and len(mods) > 1:
+        pass_same(pr, mods, a.short, a.jobs, report, across=True)
+        print(f"repeats of several files: {time.time() - t0:.0f} s", flush=True)
+
+    # a general lemma first: it takes the place of several that are only the same up to renaming
     def one(m):
         rs = []
-        for w in rest:
-            pass_one(pr, m, w, rs)
+        for w in ("near", "same", "inside"):
+            if w == "same" and w in ways:
+                pass_same(pr, [m], a.short, 1, rs)
+            elif w in ways:
+                pass_one(pr, m, w, rs)
         return rs
     with ThreadPoolExecutor(a.jobs) as ex:
         for m, rs in zip(mods, ex.map(one, mods)):
             report += rs
-            if rest:
-                print(f"{m}: {time.time() - t0:.0f} s", flush=True)
+            print(f"{m}: {time.time() - t0:.0f} s", flush=True)
     with ThreadPoolExecutor(a.jobs) as ex:
         for m, bad in zip(mods, ex.map(lambda m: check(pr, m, before[m]), mods)):
             if bad:
