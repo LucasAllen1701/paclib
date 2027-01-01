@@ -9,7 +9,7 @@ This page has every tool of paclib: what it does, with a small example of before
 | [Antiunifier](#antiunifier) | Finds facts that are proved more than once | works for facts that are equal up to names |
 | [Join](#join) | Looks for one lemma for facts that differ in a constant or a type | runs, but finds few lemmas |
 | [Repeats inside one proof](#repeats-inside-one-proof) | Finds facts that one proof proves twice, and halves that mirror each other | runs, but misses most repeats |
-| [Repeats into lemmas](#repeats-into-lemmas) | Writes the lemmas and the calls for what the last three find | @@ |
+| [Repeats into lemmas](#repeats-into-lemmas) | Writes the lemmas and the calls for what the last three find | works, but a person has to choose which lemmas to keep |
 | [Generalizer](#generalizer) | Turns constants into variables, in lemmas and definitions | works, still being developed |
 | [Search for weaker assumptions](#search-for-weaker-assumptions) | Finds assumptions that are stronger than needed | works, still being developed |
 | [Bundle search](#bundle-search) | Finds assumptions that always come together | works, still being developed |
@@ -224,7 +224,8 @@ python3 scripts/au/factor.py --project ../other --out /tmp/factor Other/Basic.le
 
 `/tmp/factor/report.md` lists the new lemmas, and the repeats that it left out with the reason. A file is only changed if it still compiles and every statement in it is what it was.
 
-**Good to know.** @@GOOD
+**Good to know.** In two tests on 138 files that it had not seen, no file broke, and it wrote 45 lemmas with 95 calls. In the second test 93% of the repeats that it tried became lemmas. But only 16 of the 40 lemmas that we read are worth having, by our own judgement, so read the report before
+you use `--write`. Put the files into H-form first, because a proof without steps has nothing to compare. Names and docstrings are only drafts.
 
 More: [docs/factor.md](docs/factor.md).
 

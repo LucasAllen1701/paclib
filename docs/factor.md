@@ -122,3 +122,46 @@ Another bug was found by the test with two files: a lemma that is used in a seco
 
 Written after these changes and before the second run. The same four measures and the same bars, on files that were not in the first run: 24 of the Archive, Counterexamples and compfiles, and 30 of Tau Ceti
 (`sample.py outside 2` and `sample.py project DIR TauCeti 30 2`). abc-lean is left out, since it gave nothing. A repeat that is only once in the text of the file does not count.
+
+## 7. The second result
+
+All 54 files, 2027-01-02. The run took 7 minutes.
+
+| | Measure | Result | |
+|---|---|---|---|
+| 1 | Files that had to be put back | none | pass |
+| 2 | Repeats that become a lemma or calls | 25 of 27, 93% | pass (bar 70%) |
+| 3 | New lemmas | 24, from 13 files, with 48 calls | pass |
+| 4 | Lemmas worth having | 6 of 20 | fail (bar 10) |
+
+So the tool fails one measure in each run, and not the same one. What it was built for works now: nearly every repeat that it finds becomes a lemma, and no file broke in 138. Which lemmas are worth having it can't tell.
+Over both runs that is 16 of 40.
+
+**Why lemmas were not worth having.** Six of the 14 came close: they are a special case of what one would state. Three are one call of a tactic such as `linarith`, or nearly so. Two have a hypothesis that says that something is itself,
+which comes from `set S := … with hS`. One was the same as another lemma, because `join` did not see that the two general lemmas were one. That is the only thing that was changed after this run.
+
+## 8. What it can't do
+
+* **A near repeat in two files.** `join` compares the statements of one file. Only exact repeats are looked for across files, and only files that import one another can share a lemma.
+* **Constructions.** A `let` that a proof makes twice is listed by `#repeats`, and is not written as a definition.
+* **Proofs without steps.** What is not a theorem or a named `have` is not seen. So the H-formalizer comes first.
+* **Steps that were rewritten in place** (`rw … at h`), and local definitions with arguments or on several lines: the lemma does not know them, and the repeat is left out.
+* **Good names and docstrings.** The name is a suggestion, and the docstring only says where the lemma came from.
+* **The best form of a lemma.** It says what the places say. Whether `Odd (2 * t + 1) → …` should be about any odd number is for a person to see. So is whether a lemma is worth having: 16 of 40 were. Taking one out again means putting its proof back at its calls, so look at `report.md` before using `--write`.
+* **Two general lemmas of which one follows from the other**, if `join` can't prove that it does. Then the second one is there without a call, and should go.
+* **Files that were not named.** They are not compiled again. A new lemma has a name that is free in its own file and in what it imports, but a file that imports it could have the same name.
+* **Projects on another version of Lean** than paclib's. The options of a `lakefile.lean` have to be given with `--opt`.
+
+## 9. Running it again
+
+```
+lake build paclib
+python3 scripts/au/factor-test/run.py                                                    # the test, half a minute
+scripts/m1d/fetch.sh && lake build ProblemExtraction                           # once, for the files of compfiles
+python3 scripts/au/factor.py --out OUT/1 --jobs 3 --seconds 25 --source-root .lake/packages/mathlib $(python3 scripts/au/factor-test/sample.py outside)
+python3 scripts/au/factor.py --out OUT/2 --project TAUCETI --seconds 25 $(python3 scripts/au/factor-test/sample.py project TAUCETI TauCeti 30)
+python3 scripts/au/factor.py --out OUT/3 --project ABCLEAN --seconds 25 $(python3 scripts/au/factor-test/sample.py project ABCLEAN src/Lib 30)
+python3 scripts/au/factor-test/sample.py lemmas 20 OUT/*/report.json                      # the lemmas to mark
+```
+
+`TAUCETI` and `ABCLEAN` are checkouts that are built with paclib's Lean. With `2` at the end, `sample.py` draws the files of the second run.

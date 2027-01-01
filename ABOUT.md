@@ -226,7 +226,7 @@ To abstract is to leave out what doesn't matter. paclib does this in several way
 **1. Take a fact out of its proof.** A fact inside a proof depends on what is around it. Write down everything that it depends on, and it can stand alone. The H-formalizer does this for every step.
 
 **2. State a fact once.** If two facts are the same except for the names of their variables, make one lemma and use it twice. That is what the antiunifier is for. The word comes from logic. To *unify* two
-expressions is to find something that is a case of both, and to *antiunify* them is to find something that both are a case of. paclib's antiunifier does the easy part, where nothing but names differs. For the harder part there is [join](TOOLS.md#join), which finds few lemmas so far. For one proof that says the same thing twice there is [`#repeats`](TOOLS.md#repeats-inside-one-proof), which still misses most repeats.
+expressions is to find something that is a case of both, and to *antiunify* them is to find something that both are a case of. paclib's antiunifier does the easy part, where nothing but names differs. For the harder part there is [join](TOOLS.md#join), which finds few lemmas so far. For one proof that says the same thing twice there is [`#repeats`](TOOLS.md#repeats-inside-one-proof), which still misses most repeats. What the three find, [another tool](TOOLS.md#repeats-into-lemmas) writes into the files as lemmas and calls.
 
 **3. Turn a constant into a variable.** From 2 to any `n`, or from the real numbers to any ordered ring. The question is what has to be true of the variable, and the proof knows the answer: whatever it used about the constant becomes
 an assumption about the variable.

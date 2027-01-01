@@ -15,7 +15,7 @@ Most pages are dated records: they say what a tool did on a certain day, and the
 | [generalize.md](generalize.md) | Turning constants into variables, and all the other ways to generalize. The results that were read and marked are in [generalize-sample.md](generalize-sample.md), [generalize-sample-2.md](generalize-sample-2.md) and [generalize-definitions.md](generalize-definitions.md) |
 | [repeats.md](repeats.md) | Repeated parts inside one proof. The results that were read and marked are in [repeats-marks.md](repeats-marks.md) |
 | [join.md](join.md) | One general lemma for statements that differ in a constant or a type |
-| [factor.md](factor.md) | Turning the repeats that the antiunifier, join and `#repeats` find into lemmas, in any project |
+| [factor.md](factor.md) | Turning the repeats that the antiunifier, join and `#repeats` find into lemmas, in any project. The results that were read and marked are in [factor-marks.md](factor-marks.md) |
 | [bundles.md](bundles.md) | Hypotheses that go together, families, and theorems for systems of rings |
 | [patterns.md](patterns.md) | Shapes that recur in proofs, with the whole list in [patterns-list.md](patterns-list.md) |
 | [naming.md](naming.md) | Mathlib-style names for statements |

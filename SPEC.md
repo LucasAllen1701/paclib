@@ -381,7 +381,7 @@ Each is linked to Mathlib's originals, and lemmas proved once for it give back s
 
 ### 8.3 Since 27 December: feeding paclib, and work in rounds
 
-Only two tools have had a bar since the generalizer: join and the search for repeats inside one proof, both in round 4. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
+Only three tools have had a bar since the generalizer, all in round 4: join, the search for repeats inside one proof, and the step that turns repeats into lemmas. The library grows from other repositories (§9.6), and the tools are built and tried on it as it grows. Since 28 December the work goes in rounds of four turns, one pull request at a time (project owner, 2026-12-28): build a tool, test the tools, add mathematics, run the existing tools on paclib. Claude decides which tool and which mathematics come next.
 
 | Round | Tool | Test | Mathematics | Running the tools on paclib |
 |---|---|---|---|---|
@@ -389,7 +389,7 @@ Only two tools have had a bar since the generalizer: join and the search for rep
 | 1 | [graph](docs/graph.md) | theorems for systems of rings, by hand ([bundles](docs/bundles.md) §7) | [Stacks](docs/stacks.md) | 16 lemmas more general, five new, six out ([existing tools](docs/existing-tools.md) §1 to §5) |
 | 2 | [translator into English](docs/english.md) | naming tool, on the names overruled before ([naming](docs/naming.md)) | [CFSG](docs/cfsg.md) | 86 lemmas more general, most with weaker type classes; seven new, four out (§6 there) |
 | 3 | theorems for systems of rings ([bundles](docs/bundles.md) §8), and a search for weaker classes ([existing tools](docs/existing-tools.md) §7) | translator, on three proofs that the owner rewrote | [gln](docs/gln.md) | 14 lemmas with weaker assumptions; short exact sequences as arguments (§8 there) |
-| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type, and [repeats inside one proof](docs/repeats.md) | | | |
+| 4, under way | [join](docs/join.md), for statements that differ in a constant or a type, and [repeats inside one proof](docs/repeats.md). Then the step that [turns repeats into lemmas](docs/factor.md) | | | |
 
 What was settled on the way:
 
@@ -400,6 +400,8 @@ What was settled on the way:
 - **H-form stays as it is** (project owner, 2026-12-30, §6.3).
 - **Join missed its bar twice** (2026-12-30, [join](docs/join.md)), each time on files not seen before. The first version had 3 of 30 lemmas worth stating (bar 15), and found none of A2's 23 target lemmas (bar 5). The second kept 8 lemmas from 80 files (bar 15), and 4 of them are worth stating (bar half).
 - **The search for repeats inside one proof missed its bar twice** (2026-12-30, [repeats](docs/repeats.md)), each time on files not seen before. In the second run it found 6 lemmas in 120 files (bar 8), 4 of them worth it (bar 5), and 2 of 20 repeats that Claude saw by reading (bar 8). It does find what the project owner noticed in `MonoidHom.relIndex_range_ker_mul_of_finite_ker`.
+- **Repeats become lemmas in any project** (2027-01-02, [factor](docs/factor.md)). One step writes the lemma and the calls for what the antiunifier, join and the search inside one proof find. It missed one measure of its bar in each of two runs on files not seen before. In the first, 56% of the repeats became lemmas (bar 70%), and in the second 93%. Of the lemmas, 10 of 20 and then 6 of 20 were worth having (bar 10). No file broke in 138.
+- **Join keeps two general lemmas** when neither follows from the other (project owner, 2027-01-02).
 
 ### 8.4 Next
 

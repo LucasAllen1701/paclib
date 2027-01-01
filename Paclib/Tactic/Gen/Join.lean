@@ -712,6 +712,12 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
   if j.weak.isSome || j.way != "generalize" then return (#[j], why)
   let some other := general.find? (·.result.source != j.result.source) | return (#[j], why)
   let tools : Tools := { lemmas := toolsA.lemmas ++ toolsB.lemmas, banned }
+  -- the same statement: with a variable function in it, `covers` can miss this
+  let same ← withNewMCtxDepth do
+    let ls := j.result.levelParams
+    if ls.length != other.result.levelParams.length then pure false else
+    isDefEq j.result.type (other.result.type.instantiateLevelParams other.result.levelParams (ls.map .param))
+  if same then return (#[j], why)
   if ← j.covers other tools then return (#[j], why)
   if ← other.covers j tools then return (#[other], why)
   return (#[j, other], why)
