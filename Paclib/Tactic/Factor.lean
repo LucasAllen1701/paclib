@@ -373,10 +373,19 @@ def contentJson (env : Environment) : Json :=
     let sorry' := ci.type.hasSorry || ((ci.value? (allowOpaque := true)).any (·.hasSorry))
     (n.toString, toJson #[keyOf ci.type, value, toString sorry']) :: acc
 
+/-- The theorems that the file writes out. One that an attribute makes from another, as `to_additive` does, has no text of its own. -/
+def written (fr : FileRun) : Array Name :=
+  fr.thms.filter fun n => match fr.srcs[n]? >>= (findKind ·.stx ``Parser.Command.declId) with
+    | some d => match d[0].getId, n with
+      | .str _ a, .str _ b => a == b
+      | _, _ => true
+    | none => true
+
 /-- Write the proposals of some kinds (`near`, `same`, `inside`) for a file, one on each line, and a last line with where its declarations are. -/
 def run (path : System.FilePath) (module : Name) (ways : List String) (all : Bool) (out : System.FilePath) (opts : Options) (cfg : Gen.JoinConfig) : IO Unit := do
   let opts := auOpts opts
   let fr ← elabFile path module opts
+  let fr := { fr with thms := written fr }
   let env := fr.env
   let h ← IO.FS.Handle.mk out .write
   let emit (j : Json) : IO Unit := do h.putStrLn j.compress; h.flush

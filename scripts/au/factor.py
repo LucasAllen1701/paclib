@@ -441,7 +441,7 @@ def carry_out(pr, mod, rep, groups, taken):
     for pi, p in enumerate(plans):
         g = p["g"]
         if p["text"] and p["skip"]:
-            g["dead"] = p.get("result") or "left out"
+            g["dead"] = (p.get("result") or "left out") + "".join(f" ({x})" for x in p.get("errors", [])[:1])
         if p["text"] and not p["skip"]:
             g["vi"], g["text"] = p["vis"][p["ti"]], p["text"].decode()
         for ii, it in enumerate(p["insts"]):
@@ -683,12 +683,18 @@ def main():
     # a general lemma first: it takes the place of several that are only the same up to renaming
     def one(m):
         rs = []
+        try:
+            kinds(m, rs)
+        except RuntimeError as e:
+            problems[m] = [str(e)[:600]]
+        return rs
+
+    def kinds(m, rs):
         for w in ("near", "same", "inside"):
             if w == "same" and w in ways:
                 pass_same(pr, [m], a.short, 1, rs)
             elif w in ways:
                 pass_one(pr, m, w, rs)
-        return rs
     with ThreadPoolExecutor(a.jobs) as ex:
         for m, rs in zip(mods, ex.map(one, mods)):
             report += rs
@@ -696,10 +702,11 @@ def main():
     with ThreadPoolExecutor(a.jobs) as ex:
         for m, bad in zip(mods, ex.map(lambda m: check(pr, m, before[m]), mods)):
             if bad:
-                problems[m] = bad
-    if problems:
-        # a file can call a lemma of another one, so they go back together
-        for m in mods:
+                problems.setdefault(m, bad)
+    for m in mods:
+        # a file can call a lemma of one that it imports
+        if m in problems or pr.imports(m) & set(problems):
+            problems.setdefault(m, ["it imports one that was put back"])
             shutil.copyfile(pr.source(m), pr.copy(m))
     for m in mods:
         src, new = pr.source(m), pr.copy(m)
@@ -712,9 +719,13 @@ def main():
                 shutil.copyfile(new, src)
         elif os.path.exists(patch):
             os.remove(patch)
+    for r in report:
+        if r.get("name") and any(u.split(":")[0] in problems for u in r["uses"]):
+            del r["name"]
+            r["result"] = "left out: a file with it was put back"
     write_report(pr, mods, report, problems)
     for m, p in problems.items():
-        print(f"{m}: {'; '.join(p[:5])}; all files were put back")
+        print(f"{m} was put back: {'; '.join(p[:5])}")
     kept = [r for r in report if r.get("name")]
     print(f"{len(report)} repeats, {sum(r['result'] == 'lemma' for r in kept)} new lemmas, {sum(len(r['calls']) for r in kept)} calls; see {pr.out}/report.md")
     return 1 if problems else 0
