@@ -2,6 +2,9 @@
 
 The layer of a declaration is 0 if it uses nothing else of the library, and otherwise one more than the highest layer that it uses. So an edge
 always goes up, and some skip layers.
+
+Many declarations are not linked to any other. They would hide the links if they were among the rest of layer 0, so they have an area of their own
+to the right of the layers.
 """
 import collections, graphlib
 
@@ -10,6 +13,9 @@ ROWS = 5  # a layer is drawn in at most this many rows, so that neighbours do no
 ROW = 15  # the height of a row
 GAP = 120  # the space between two layers
 APART = 7  # the space between two parts of the graph that are not linked
+ALONE = 14  # how far apart two neighbours of the area at the side are, sideways
+HEAD = 48  # the space above each group there, for its name
+LEAST = 600  # the area at the side may be this high, also if the layers are not
 
 
 def layers(uses):
@@ -83,3 +89,26 @@ def place(uses, layer):
         bands.append((bottom - (k - 1) * ROW, bottom))
         bottom -= (k - 1) * ROW + GAP
     return {n: (round(x[n], 1), y[n]) for n in x}, bands
+
+
+def place_alone(groups, left, top):
+    """{name: (x, y)} for the declarations that are not linked to any other, their area (left, top, right, bottom), and [(group, x, y)] with the
+    first place of each group.
+
+    `groups` is {group: [name]}. The groups are blocks below each other, all with the same number of columns, just enough for the area to go from
+    `top` down to 0."""
+    total = sum(map(len, groups.values()))
+    if not total:
+        return {}, None, []
+    for k in range(1, total + 1):
+        rows = sum(-(-len(ns) // k) for ns in groups.values())
+        if rows * ROW + (len(groups) + 1) * HEAD <= max(-top, LEAST):
+            break
+    at, y, heads = {}, top + HEAD, []  # the area has a name too
+    for g in sorted(groups):
+        y += HEAD
+        heads.append((g, left, y))
+        for i, n in enumerate(groups[g]):
+            at[n] = (round(left + i % k * ALONE, 1), y + i // k * ROW)
+        y = max(at[n][1] for n in groups[g]) + ROW
+    return at, (left, top, max(x for x, _ in at.values()), y - ROW), heads

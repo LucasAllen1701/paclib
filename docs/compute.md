@@ -1,5 +1,8 @@
 # Compute notes (M0 check)
 
+> **From the first week (2026-12-10), kept as a record.** The recognition model (M3) that wanted a GPU has been dropped, and nothing that is planned needs one (SPEC §12). The tools run on a CPU. The
+> library and the tools build in about six minutes with four cores, once Mathlib is there from the cache. For how much memory a tool needs, see its page.
+
 ## GPU support in PyTorch, as of December 2026
 
 | Machine | GPU | Arch | Works with current PyTorch? |

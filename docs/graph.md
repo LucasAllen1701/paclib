@@ -2,7 +2,8 @@
 
 `scripts/graph/run.py` draws which result of paclib uses which, for people to read (project owner, 2026-12-28). It is like the dependency graph of the
 formalization of Fermat's Last Theorem, but in layers: the basic definitions and lemmas are at the bottom, and each result is one layer above
-the highest one that it uses. Every edge goes up, and some skip layers.
+the highest one that it uses. Every edge goes up, and some skip layers. The results that are not linked to any other are drawn too, in an area of their own
+at the right side.
 
 ```sh
 lake build Lemmas paclib
@@ -20,6 +21,8 @@ The page is one file that opens in any browser. The graph is not in the reposito
 
 ## 1. What it shows (2026-12-30)
 
+Every theorem of paclib is in the drawing (project owner, 2026-12-30).
+
 | Layer | Definitions and results | For example |
 |---|---|---|
 | 8 | 1 | `MonoidHom.relIndex_range_ker_mul_relIndex_range` |
@@ -32,7 +35,8 @@ The page is one file that opens in any browser. The graph is not in the reposito
 | 1 | 250 | `Relation.Square.reflTransGen_left` |
 | 0 | 897 | `RingSystem`, `Relation.Square` |
 
-There are 1,291 definitions and results, with 580 links. **693 of them (54%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
+There are 1,291 definitions and results, with 580 links. 1,268 are theorems: the 1,249 that the files state, 14 additive versions of them, and 5 that come with the
+structure `RingSystem` and its instances. **693 of them (54%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
 them yet. On 2026-12-28 it was 673 of 1,128 (60%). The other 598 are in 156 separate parts, and 98 of those parts are pairs. So paclib is not yet the web that
 SPEC §2 has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
 
@@ -45,8 +49,9 @@ SPEC §2 has in mind, at least not through its own lemmas. The graph does not sh
 - **Pick a result** to see its docstring, its statement and proof in [English](english.md), its statement in Lean, what it uses and what uses it. Everything that it rests on, directly or not, becomes orange, and
   everything that rests on it becomes blue.
 - **The search** looks in names and statements, also in the English ones.
-- **Results without links** are left out of the drawing. They are in the list, by subject, and the search finds them.
-- Zoom with the wheel or two fingers, and drag to move. More names appear when there is room.
+- **Results without links** are at the right side, by subject, and there are no lines between them. Among the layers they would hide the links, since they are
+  most of the bottom layer.
+- Zoom with the wheel or two fingers, and drag to move. More names appear when there is room. Those at the right side need a closer look, or the pointer on them.
 
 ## 3. How it works
 
@@ -59,6 +64,7 @@ each result, `scripts/graph/page.html` is the page, and `scripts/graph/run.py` p
 
 **Checked.** `python3 scripts/graph/test.py` compares small examples with what has to come out, and CI runs it. On the library, the links were compared with
 the text of the files (2026-12-28): every longer name of a paclib lemma (with an underscore) that occurs in a proof is a link, or is a lemma of Mathlib with the same last name.
+Each of the 1,249 theorems in the files was looked up in the page (2026-12-30), and all of them are drawn.
 
 **Limits**
 
