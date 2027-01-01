@@ -59,9 +59,10 @@ def decl_spans(src):
     return list(zip(starts[:-1], starts[1:]))
 
 
-def apply_batch(mod, wp, edits, max_rounds=8):
+def apply_batch(mod, wp, edits, max_rounds=8, compile=None):
     """edits: dicts with start, end (byte offsets into the current file) and text (bytes).
-    Returns the edits kept (all others dropped). The working copy is updated in place."""
+    Returns the edits kept (all others dropped). The working copy is updated in place. `compile` stands in for
+    `compile_errors`."""
     src = open(wp, "rb").read()
     edits = sorted(edits, key=lambda e: e["start"])
     # drop overlaps (keep the first)
@@ -85,7 +86,7 @@ def apply_batch(mod, wp, edits, max_rounds=8):
         out.append(src[pos:])
         new = b"".join(out)
         open(tmp, "wb").write(new)
-        errs, log = compile_errors(mod, tmp)
+        errs, log = (compile or compile_errors)(mod, tmp)
         if errs is None:
             os.remove(tmp)
             return []

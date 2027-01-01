@@ -651,8 +651,25 @@ def finishCandidate (c : Candidate) (a b : Fact) (al : Alignment) (tools : Tools
     return j
   finally setEnv env
 
-/-- Look for a lemma that covers `a` and `b`. Returns the best one, and for each way that failed the reason. -/
-def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 200000) : MetaM (Option Joined × Array (String × String)) := do
+/-- Does the lemma `j` follow from the lemma `i`: is it `i` applied to something, with the hypotheses of `i` proved from those of `j`? -/
+def Joined.covers (i j : Joined) (tools : Tools) (heartbeats : Nat := 50000) : MetaM Bool := do
+  let env ← getEnv
+  let other := i.result.name ++ `other
+  let r ← attemptWith heartbeats do
+    withOptions (Elab.async.set · false) do
+      addDecl (← i.result.decl)
+      addDecl (← { j.result with name := other }.decl)
+    let n := (← lambdaTelescope i.result.link fun _ b => return b.getAppNumArgs)
+    let p ← cover { way := i.way, result := i.result, args := Array.replicate n (mkConst `_hyp) } other #[] { tools with banned := tools.banned.push other }
+    let ci ← getConstInfo other
+    withOptions (Elab.async.set · false) do
+      addDecl <| .thmDecl { name := other ++ `case, levelParams := ci.levelParams, type := ci.type, value := p }
+  setEnv env
+  return r matches .ok _
+
+/-- Look for lemmas that cover `a` and `b`. Returns the best one first, and for each way that failed the reason. The proof of `a` and the proof
+of `b` can each give a general lemma. If one of the two follows from the other, only the stronger one is returned, and if neither does, both are. -/
+def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 200000) : MetaM (Array Joined × Array (String × String)) := do
   let env ← getEnv
   let lemmasOf (n : Name) : MetaM (Array Name) := do
     let v := ((← getConstInfo n).value? (allowOpaque := true)).getD (mkConst ``True)
@@ -662,6 +679,7 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
   let toolsB : Tools := { lemmas := ← lemmasOf b.name, banned }
   let mut best : Option Joined := none
   let mut bestCost := 0
+  let mut general : Array Joined := #[]
   let mut why := #[]
   let ways : Array (String × MetaM Joined) :=
     let back := al.swap
@@ -677,17 +695,26 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
     one ++ gen ++ more
   for (w, act) in ways do
     -- nothing is better than a lemma without new hypotheses
-    if best.any fun j => j.weak.isNone && !j.result.new.any (·.kind.isProof) then break
+    if best.any fun j => j.weak.isNone && !j.result.new.any (·.kind.isProof) then
+      -- but the proof of the second may give another one
+      unless w == "generalize the second" && !general.isEmpty do break
     match ← attemptWith heartbeats act with
     | .ok j =>
       if let some r := j.weak then why := why.push (w, s!"not kept: {r}")
+      if j.weak.isNone && j.way == "generalize" then general := general.push j
       let c ← j.cost
       if best.isNone || c < bestCost then
         best := some j
         bestCost := c
     | .error e => why := why.push (w, e)
     setEnv env
-  return (best, why)
+  let some j := best | return (#[], why)
+  if j.weak.isSome || j.way != "generalize" then return (#[j], why)
+  let some other := general.find? (·.result.source != j.result.source) | return (#[j], why)
+  let tools : Tools := { lemmas := toolsA.lemmas ++ toolsB.lemmas, banned }
+  if ← j.covers other tools then return (#[j], why)
+  if ← other.covers j tools then return (#[other], why)
+  return (#[j, other], why)
 
 /-- Is `c` a case of the common lemma too? Its parts must differ from those of the first case only where the lemma has a variable. -/
 def Joined.extend (j : Joined) (c : Fact) (heartbeats : Nat := 100000) : MetaM (Except String Joined) := do

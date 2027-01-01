@@ -26,6 +26,7 @@ import Paclib.Tactic.Gen
 import Paclib.Tactic.Gen.Batch
 import Paclib.Tactic.Gen.JoinBatch
 import Paclib.Tactic.Gen.RepeatsBatch
+import Paclib.Tactic.Factor
 import Paclib.Tactic.Gen.Search
 import Paclib.Tactic.Source
 import Paclib.Tactic.Naming
