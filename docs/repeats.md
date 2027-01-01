@@ -156,4 +156,4 @@ This is not a pass. The fixes were made after looking at these files, and measur
 * Of the 14 groups that it still misses, three are short `let`s, which it leaves out on purpose. In at least three more the argument is the same but the calls are different: `rTensor` and `lTensor`,
   `sin` and `cos`, `disjoint_left` and `disjoint_right`. One is in the proof that runs out of time. Nobody has looked into why it misses the others.
 * It does not see steps that are not named, such as two bullets with the same tactics.
-* It suggests lemmas. It does not rewrite the proof.
+* It suggests lemmas. [`factor.py`](factor.md) writes them into the file and shortens the proof, but not for constructions (`let`s).

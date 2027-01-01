@@ -152,7 +152,7 @@ class Project:
         o = os.path.join(self.overlay, rel)
         for p in glob.glob(glob.escape(o[:-6]) + ".*"):
             os.remove(p)
-        r = self.lean(mod, self.copy(mod), ["-o", o, "-i", o[:-6] + ".ilean"])
+        r = self.lean(mod, self.copy(mod), ["-R", self.work, "-o", o, "-i", o[:-6] + ".ilean"])
         if r.returncode:
             raise RuntimeError(f"{mod} does not compile:\n{(r.stdout + r.stderr)[-1500:]}")
 

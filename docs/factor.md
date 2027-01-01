@@ -23,7 +23,7 @@ For example, `Paclib/GroupTheory/Index.lean` has two steps, in two theorems, tha
 ```lean
 theorem Function.Surjective.map_range {M M' N N' : Type*} [Group N'] [Group M] [Group N] [Group M']
     (g : M →* N) {g' : M' →* N'} {b : M →* M'} {c : N →* N'} (hg : Function.Surjective ⇑g)
-    (hbc : g'.comp b = c.comp g) : Subgroup.map g' b.range = c.range := by
+    (hbc : g'.comp b = c.comp g) : b.range.map g' = c.range := by
   rw [← MonoidHom.range_comp, hbc, MonoidHom.range_comp, MonoidHom.range_eq_top.2 hg, ← MonoidHom.range_eq_map]
 ```
 
@@ -66,7 +66,8 @@ other, the stronger one is kept, and if neither does, both are. The places call 
 
 ## 3. How it is tested
 
-* `scripts/au/factor-test/FactorTest.lean` has one example of each kind, and `scripts/au/factor-test/run.py` checks what the tool makes of it. CI runs this.
+* `scripts/au/factor-test/FactorTest.lean` has one example of each kind, and `FactorTest2.lean`, which imports it, repeats two things of it. `scripts/au/factor-test/run.py`
+  makes a small project of the two, runs the tool on it with `--write`, checks that the lemmas and the calls are the expected ones, and builds the project again. CI runs this.
 * The bar below.
 
 ## 4. The bar

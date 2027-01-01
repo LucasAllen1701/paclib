@@ -279,7 +279,6 @@ But something else came out of it. The pieces that were worth sharing were not p
 What comes next:
 
 - a tool that proposes constructions;
-- turning the repeats that the tools find into lemmas, in any project;
 - English that reads more like a person wrote it.
 
 Later there may be a way to browse the Lean, the graph and the English together, and a tool that suggests statements which nobody has written down. [SPEC.md](SPEC.md) has the plan and all the rules in detail.

@@ -109,6 +109,7 @@ The others read the library, or another project, and report what they find. A pe
 | **Antiunifier** | Finds statements that are the same, and factors them out | §7 | `Paclib/Tactic/AU/`, `scripts/au/` |
 | **Join** | Looks for one general lemma for statements that differ in a constant or a type | §7.1 | `Paclib/Tactic/Gen/Join.lean`, `scripts/gen/join.py` |
 | **Repeats inside one proof** | Finds facts that one proof proves twice, and halves that mirror each other | — | `Paclib/Tactic/Gen/Repeats.lean`, `RepeatsBatch.lean`, `scripts/gen/repeats.py` |
+| **Repeats into lemmas** | Writes the lemma and the calls for what the last three find, in any project ([factor](docs/factor.md)) | §7 | `Paclib/Tactic/Factor.lean`, `scripts/au/factor.py` |
 | **Naming tool** | Suggests Mathlib-style names for a statement | §9.1 | `Paclib/Tactic/Naming.lean`, `Naming/` |
 | **Review check** | Checks what a pull request adds, and lists what a person should look at | §9.6 | `Paclib/Tactic/Review.lean`, `scripts/review/` |
 | **exact? check** | Asks whether Mathlib already proves a lemma | §9.1 | `scripts/exact/` |
@@ -406,7 +407,6 @@ Not started, with the next one first. The order after that is Claude's to choose
 
 1. **A constructions tool** that writes the structures which the bundle search finds, with the links (§9.2). Choosing the fields was a mathematical decision each time so far, so the tool should propose and a person choose.
 2. **A skill for English proofs**, for what the translator can't do by rule: leaving out the obvious, and saying the main idea first ([english](docs/english.md) §3).
-3. **Turning repeats into lemmas in any project.** The antiunifier, `paclib join` and `paclib repeats` report. Writing the lemma into a file and replacing the repeats by calls has only been done on the files of old experiments. It is the same step for all three, so it should be built once.
 
 What the tools that exist are still missing is on their pages. The main points: the generalizer has to be told what to generalize in a lemma, the search for weaker classes finds 58 of 78 known cases, the bundle search does not see structures that cover part of a bundle, and the translator needs more of the owner's corrections.
 
