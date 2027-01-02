@@ -3,7 +3,7 @@
 `scripts/english/run.py` turns the statements and proofs of paclib into English (project owner, 2026-12-28). The same Lean always gives the same
 English: Lean reads the file, and a list of phrases says what each definition is called. No language model has a part in it.
 
-The style is the project owner's. On 2026-12-29 and 2026-12-30 the owner rewrote six proofs by hand, and the tool writes that way (section 3). A definition without a
+The style is the project owner's. Between 2026-12-29 and 2027-01-01 the owner rewrote seven proofs by hand, and the tool writes that way (section 3). A definition without a
 phrase stays in Lean.
 
 ```sh
@@ -225,20 +225,63 @@ Let <i>α</i> be a set, and let <i>r</i> be a relation on <i>α</i>. Then for al
 
   This proves (1).
 
-Suppose, for a contradiction, that for all <i>i</i> ∈ <i>s</i> and all <i>j</i> ∉ <i>s</i>, <i>r</i>(<i>i</i>, <i>j</i>) does not hold. Therefore, since <i>s</i> is nonempty, and for all <i>i</i>, <i>j</i> ∈ <i>α</i>, we have that <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>, by (1) and theorems `Set.eq_univ_of_forall` and `Set.Nonempty.some_mem`, we have <i>s</i> = <i>α</i>, a contradiction.
+Suppose, for a contradiction, that for all <i>i</i> ∈ <i>s</i> and all <i>j</i> ∉ <i>s</i>, <i>r</i>(<i>i</i>, <i>j</i>) does not hold. Then since <i>s</i> is nonempty, and for all <i>i</i>, <i>j</i> ∈ <i>α</i>, we have that <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>, by (1) and theorems `Set.eq_univ_of_forall` and `Set.Nonempty.some_mem`, we have <i>s</i> = <i>α</i>, a contradiction.
 
 For the other direction, let <i>i</i>, <i>j</i> ∈ <i>α</i>. Suppose that for every nonempty subset <i>s</i> of <i>α</i> with <i>s</i> ≠ <i>α</i>, there exist <i>i</i> ∈ <i>s</i> and <i>j</i> ∉ <i>s</i> such that <i>r</i>(<i>i</i>, <i>j</i>) (2). We show that <i>j</i> can be reached from <i>i</i> by steps of <i>r</i>. Suppose, for a contradiction, that <i>j</i> cannot be reached from <i>i</i> by steps of <i>r</i>. Let <i>T</i> be the set of all <i>k</i> ∈ <i>α</i> that can be reached from <i>i</i> by steps of <i>r</i>. Then since <i>i</i> ∈ <i>T</i> and <i>j</i> ∉ <i>T</i>, by (2) for <i>T</i> and theorem `Set.ne_univ_iff_exists_notMem`, there exist <i>a</i> ∈ <i>T</i> and <i>b</i> ∉ <i>T</i> such that <i>r</i>(<i>a</i>, <i>b</i>).
 
 Since <i>a</i> ∈ <i>T</i> and <i>r</i>(<i>a</i>, <i>b</i>), we have <i>b</i> ∈ <i>T</i>, a contradiction.
 
-## 2. How much of paclib it covers (2026-12-31)
+### `exists_isCompl_finset_sup_of_isAtom`
+
+```lean
+theorem exists_isCompl_finset_sup_of_isAtom {α : Type*} [Lattice α] [BoundedOrder α] [IsModularLattice α] {ι : Type*} {s : Finset ι} {N : ι → α}
+    (hN : ∀ i ∈ s, IsAtom (N i)) (htop : s.sup N = ⊤) (x : α) :
+    ∃ t ⊆ s, IsCompl x (t.sup N) := by
+  classical
+  have h_disjoint_insert {t : Finset ι} {j : ι} (hj : j ∈ s) (ht : Disjoint x (t.sup N)) (hjt : ¬N j ≤ x ⊔ t.sup N) :
+      Disjoint x ((insert j t).sup N) := by
+    rw [Finset.sup_insert, sup_comm]
+    exact ht.disjoint_sup_right_of_disjoint_sup_left ((hN j hj).not_le_iff_disjoint.1 hjt).symm
+  have h_card_lt {t : Finset ι} {j : ι} (hj : ¬N j ≤ x ⊔ t.sup N) : t.card < (insert j t).card :=
+    Finset.card_lt_card (Finset.ssubset_insert fun h => hj (le_sup_of_le_right (Finset.le_sup h)))
+  have h_le {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card)
+      (j : ι) (hj : j ∈ s) : N j ≤ x ⊔ t.sup N := by
+    by_contra hjt
+    exact (h_card_lt hjt).not_ge (hmax _ (Finset.insert_subset hj hts) (h_disjoint_insert hj ht hjt))
+  have h_isCompl {t : Finset ι} (hts : t ⊆ s) (ht : Disjoint x (t.sup N)) (hmax : ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card) :
+      IsCompl x (t.sup N) :=
+    ⟨ht, codisjoint_iff.2 (top_le_iff.1 (htop.ge.trans (Finset.sup_le (h_le hts ht hmax))))⟩
+  have h_exists_max : ∃ t ⊆ s, Disjoint x (t.sup N) ∧ ∀ u ⊆ s, Disjoint x (u.sup N) → u.card ≤ t.card := by
+    simpa [and_assoc] using (s.powerset.filter fun t : Finset ι => Disjoint x (t.sup N)).exists_max_image Finset.card ⟨∅, by simp⟩
+  show ∃ t ⊆ s, IsCompl x (t.sup N)
+  obtain ⟨t, hts, ht, hmax⟩ := h_exists_max
+  exact ⟨t, hts, h_isCompl hts ht hmax⟩
+```
+
+Let <i>α</i> be a modular lattice that has a least and a greatest element, let <i>ι</i> be a set, let <i>s</i> be a finite subset of <i>ι</i>, let <i>N</i> be a function from <i>ι</i> to <i>α</i>, and let <i>x</i> ∈ <i>α</i>. Suppose that ⋁<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) = ⊤, and for every <i>i</i> ∈ <i>s</i>, <i>N</i>(<i>i</i>) is an atom. Then there exists a subset <i>t</i> ⊆ <i>s</i> such that <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other.
+
+**Proof.**
+
+By theorem `Finset.exists_max_image`, there exists a subset <i>t</i> ⊆ <i>s</i> such that <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint and for every subset <i>u</i> ⊆ <i>s</i> such that <i>x</i> and ⋁<sub><i>i</i> ∈ <i>u</i></sub> <i>N</i>(<i>i</i>) are disjoint, we have \|<i>u</i>\| ≤ \|<i>t</i>\| (1).
+
+We show that for all <i>j</i> ∈ <i>s</i> with <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), we have that <i>x</i> and ⋁<sub><i>i</i> ∈ {<i>j</i>} ∪ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint (2). By theorems `Finset.sup_insert` and `sup_comm`, it is enough to show that <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) ⊔ <i>N</i>(<i>j</i>) are disjoint, which follows from theorems `Disjoint.disjoint_sup_right_of_disjoint_sup_left`, `Disjoint.symm` and `IsAtom.not_le_iff_disjoint`, since <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint, <i>j</i> ∈ <i>s</i>, <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), and for all <i>i</i> ∈ <i>s</i>, we have that <i>N</i>(<i>i</i>) is an atom.
+
+By theorems `Finset.ssubset_insert`, `le_sup_of_le_right` and `Finset.le_sup`, for all <i>j</i> ∈ <i>ι</i> with <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), we have \|<i>t</i>\| &lt; \|{<i>j</i>} ∪ <i>t</i>\| (3).
+
+We show that for all <i>j</i> ∈ <i>s</i>, <i>N</i>(<i>j</i>) ≤ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>). Suppose, for a contradiction, that <i>N</i>(<i>j</i>) ≰ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>). Then since <i>j</i> ∈ <i>s</i> and <i>t</i> ⊆ <i>s</i>, by (1), (2) and theorem `Finset.insert_subset`, we have \|{<i>j</i>} ∪ <i>t</i>\| ≤ \|<i>t</i>\|, which contradicts (3).
+
+Since <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are disjoint, ⋁<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) = ⊤, and for all <i>j</i> ∈ <i>s</i>, we have <i>N</i>(<i>j</i>) ≤ <i>x</i> ⊔ ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>), by theorems `codisjoint_iff`, `top_le_iff`, `ge_of_eq` and `Finset.sup_le`, we have that <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other.
+
+Take <i>t</i>. Since <i>t</i> ⊆ <i>s</i> and <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other, this has the required properties.
+
+## 2. How much of paclib it covers (2027-01-02)
 
 | | |
 |---|---|
 | Definitions and results with a statement in English | 1,291 of 1,291 |
 | Theorems with a proof in English | 1,249 of 1,249 |
 | Calculations with the relations below each other | 335 |
-| Definitions with a phrase | about 1,470, most of them from Mathlib |
+| Definitions with a phrase | about 1,500, most of them from Mathlib |
 | Definitions that come up in paclib and have no phrase | 66 |
 | Places in proofs that stay in Lean | 1 (`choose!`) |
 
@@ -259,13 +302,19 @@ From the project owner's rewrites:
 - **No steps and no tactics.** The text does not say "step 2", "by simplification" or "by an automatic search".
 - **"There exists" and "for all".** Several objects are in one sentence, "there exist *i* ∈ *s* and *j* ∉ *s* such that *r*(*i*, *j*)", and a statement without variables is
   "for all *x* ∈ *s*, we have …". There are no brackets around such a part if a comma or "then" says where it ends.
-- **Contradictions.** "Suppose, for a contradiction, that …". At the end the text has what was shown and is false: "we have *s* = *α*, a contradiction".
+- **Contradictions.** "Suppose, for a contradiction, that …". At the end the text has what was shown and is false: "we have *s* = *α*, a contradiction". If that is
+  not the opposite of what the text just supposed, it says what it contradicts: "we have |{*j*} ∪ *t*| ≤ |*t*|, which contradicts (3)".
+- **"We have" after a condition.** "For every subset *u* ⊆ *s* such that … are disjoint, we have |*u*| ≤ |*t*|". Without "we have", the formula would look like one more condition.
+- **Maximum and join.** "max", "min", "sup" and "inf" are only for a linear order. In another lattice it is ⋁<sub>*i* ∈ *s*</sub> *N*(*i*) and ⋀<sub>*i* ∈ *s*</sub> *N*(*i*), for sets ⋃ and ⋂, and for submodules
+  and ideals ∑ and ⋂. A condition is below the sign: ⋁<sub>*i* : *p*(*i*)</sub> *N*(*i*).
+- **A subset of *s*** is "a subset *t* ⊆ *s*". The text does not say again that it is finite, if *s* is, or what *s* is a subset of.
 - **A claim in the middle of a proof** says what it assumes: "for all *x*, *y* ∈ *α* such that …, we have *y* ∈ *s*". If its proof has cases, "This proves (1)." says where it ends.
 - **Induction on a proof**, such as that *y* can be reached from *x*. The base case says what is equal there: "For the base case, *y* = *x*, and we have *x* ∈ *s* by assumption". In the
   induction step the last element is still called *y*.
 - **A set of the form {*x* | …} gets a letter** if a numbered fact is used for it, or if it is in the text more than once and is long or has words in it: "Let *T* be the set of all
   *k* ∈ *α* that can be reached from *i* by steps of *r*. Then since *i* ∈ *T* and *j* ∉ *T*, by (2) for *T*, …". The letter is one that the proof does not use, also not as a small letter.
-- **Facts are said again.** Only a long one gets a number, where it first comes up, and is "(1)" after that.
+- **Facts are said again, and a long one has a number** if it is used again after the next step. It gets the number where it first comes up, and is "(1)" after that. The next sentence does not
+  need one, since it starts with "Therefore" or "Then". The exception is a next sentence that says first what is enough to show, and only then uses the fact.
 - **A step is said where it is used.** If only one case uses it, it is in that case. If a proof ends with `exact h_step a b`, the proof of `h_step` is the end of the proof, and
   its variables have the names that they have there. A step that uses the one before it follows it directly, even if the Lean has another step between them. A short step that has
   nothing to do with the others and that only the last sentence uses is said there, with its theorem. The variables of a step that always stand for the same thing are not introduced again.
@@ -325,7 +374,7 @@ them. The field `names` has the definitions in the formulas of a proof and what 
 which looks for names and arguments that Lean does not know.
 
 **Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
-lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2026-12-31).
+lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2027-01-02).
 
 ## 5. Limits
 

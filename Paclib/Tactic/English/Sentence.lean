@@ -193,6 +193,9 @@ def putChain (pre lhs : Doc) (lines : Array Line) : Block := Id.run do
   if fits 2 then return out true true
   return out (width lhs + widest > lineWidth) false
 
+/-- The end of a sentence that gives a contradiction. -/
+def contradicting (but : Option Doc) : Doc := match but with | some b => text ", which contradicts " ++ b | none => text ", a contradiction"
+
 mutual
 
 /-- Put a sentence in front, in the same paragraph if there is one. -/
@@ -221,7 +224,7 @@ partial def finish (bs : Array Block) : Array Block := Id.run do
     | .why rs _ => out := out.push (.para (text (if i == 0 then "This " else "The claim ") ++ follows rs ++ text "."))
     | .against rs last c but =>
       let d := because last rs c.claim
-      out := out.push (.para (sentence ((if i > 0 || !(causes rs).isEmpty || last != "" then #[] else text "then ") ++ d ++ (match but with | some b => text ", which contradicts " ++ b | none => text ", a contradiction"))))
+      out := out.push (.para (sentence ((if i > 0 || !(causes rs).isEmpty || last != "" then #[] else text "then ") ++ d ++ contradicting but)))
     | .enough rs c => return out ++ showing (causes rs ++ text "it is enough to show that " ++ c.whole) (bs.extract (i + 1) bs.size)
     | .calc lhs lines => out := out.push (putChain #[] lhs lines)
     | b => out := out.push b
@@ -273,6 +276,47 @@ def sentencesOf (d : Doc) : Array Doc := Id.run do
         cur := #[]
       else cur := cur ++ text ps[i]
   return if cur.isEmpty then out else out.push cur
+
+/-- The texts of a proof in their order. -/
+partial def Block.docs : Block → Array Doc
+  | .para d => #[d]
+  | .claim d p => #[d] ++ p.flatMap docs
+  | .chain lead lhs _ ls => #[lead, lhs] ++ ls.flatMap fun (_, a, b) => #[a, b]
+  | .list is => is.flatMap (·.flatMap docs)
+  | _ => #[]
+
+partial def Block.map (f : Doc → Doc) : Block → Block
+  | .para d => .para (f d)
+  | .claim d p => .claim (f d) (p.map (·.map f))
+  | .chain lead lhs tall ls => .chain (f lead) (f lhs) tall (ls.map fun (op, a, b) => (op, f a, f b))
+  | .list is => .list (is.map (·.map (·.map f)))
+  | b => b
+
+/-- The text between the numbers of facts, such as "(1)", and those numbers. -/
+def numbersIn (s : String) : Array (String × Option Nat) := Id.run do
+  let mut out := #[]
+  let mut cur := ""
+  for h : i in [0:(s.splitOn "(").length] do
+    let p := (s.splitOn "(")[i]
+    let n? := if i == 0 then none else (p.splitOn ")").head?.bind fun n => if (p.splitOn ")").length > 1 then n.toNat? else none
+    if let some n := n? then
+      out := out.push (cur, some n)
+      cur := (p.drop ((toString n).length + 1)).toString
+    else cur := cur ++ (if i == 0 then "" else "(") ++ p
+  return out.push (cur, none)
+
+/-- A fact keeps its number only if the text refers to it. The numbers that are left are in order. `ps` is the statement. -/
+def onlyUsed (ps : Array Doc) (bs : Array Block) : Array Doc × Array Block :=
+  let all := (ps ++ bs.flatMap Block.docs).flatMap fun d => (d.filter (·.1 == .text)).flatMap fun (_, s) => (numbersIn s).filterMap (·.2)
+  -- the first time is where the fact gets it
+  let used := (all.filter fun k => (all.filter (· == k)).size > 1).foldl (fun ks k => if ks.contains k then ks else ks.push k) #[]
+  let change (d : Doc) : Doc := d.map fun (k, s) => if k != .text then (k, s) else
+    (k, String.join ((numbersIn s).toList.map fun (s, n?) => match n? with
+      | none => s
+      | some n => match used.idxOf? n with
+        | some i => s ++ s!"({i + 1})"
+        | none => (s.dropEnd 1).toString))
+  (ps.map change, bs.map (·.map change))
 
 /-- Say what the names of Lean in the formulas stand for, in the paragraph where they come up. -/
 partial def explained (names : Array Named) (done : NameSet) (bs : Array Block) : Array Block × NameSet := Id.run do
@@ -395,7 +439,7 @@ def Opening.doc (o : Opening) (first : Doc := #[]) : Doc :=
 `again` is whether to say `c`. -/
 def caseOf (o : Opening) (c : Option Clause) (bs : Array Block) (first : Doc := #[]) (again : Bool := true) (suffix : String := "") : Array Block := Id.run do
   -- the case has just said it
-  let drop (rs : Array Ref) : Array Ref := rs.filter fun r => !((r.kind == .fact || r.id == hypothesis.id) && o.keys.contains r.clause.key)
+  let drop (rs : Array Ref) : Array Ref := rs.filter fun r => !((r.kind == .fact || r.kind == .place) && o.keys.contains r.clause.key)
   let bs := if o.keys.isEmpty then bs else bs.map fun
     | .calc l ls => .calc l (ls.map fun l => { l with refs := l.refs.filter fun r => !(r.kind == .fact && o.keys.contains r.id) })
     | .against rs l c b => .against (drop rs) l c b
@@ -411,12 +455,14 @@ def caseOf (o : Opening) (c : Option Clause) (bs : Array Block) (first : Doc := 
     match bs with
     | #[.why rs _] =>
       let rs := drop rs
-      if let some c := c then if again || width c.whole ≤ 50 then return #[.para (capital (if_ ++ because "" rs c.claim c.key) ++ end_)]
+      if let some c := c then if again || width c.whole ≤ 50 then return #[.para (capital (if_ ++ because "" rs (if (causes rs).isEmpty then c.whole else c.claim) c.key) ++ end_)]
       return #[.para (capital (if_ ++ text "the claim " ++ follows rs) ++ end_)]
     | #[.calc lhs ls] => return endWith suffix #[putChain if_ lhs ls]
     | #[.para _] => if let some c := c then if again then return before (sentence (if_ ++ c.whole)) bs
+    | #[.against rs _ c but] => return #[.para (capital (if_ ++ because "" rs c.claim ++ contradicting but ++ text "."))]
     | _ => pure ()
   let head := o.doc first
+  if let #[.against rs _ c but] := bs then return #[.para (head ++ text " " ++ capital (text "then " ++ because "" rs c.claim ++ contradicting but ++ text "."))]
   if let #[.calc lhs ls] := bs then return before head (endWith suffix #[putChain (text "then ") lhs ls])
   match c, bs with
   | some c, #[.why rs _] => return #[.para (head ++ text " " ++ capital (text "then " ++ because "" (drop rs) (if (causes (drop rs)).isEmpty then c.whole else c.claim)) ++ end_)]

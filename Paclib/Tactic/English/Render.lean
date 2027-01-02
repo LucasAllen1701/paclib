@@ -379,10 +379,10 @@ def withoutHaving (d : Doc) : Doc := match (d[0]? : Option (Kind × String)) wit
 /-- `(…)` like `Out.at`, but not for "for all …" and "there exists …" before a comma. -/
 def Out.before (o : Out) (p : Nat) : Doc := if startsWith o.doc ["for ", "there "] && (o.doc.render.splitOn " if and only if ").length == 1 then o.doc else o.at p
 
-/-- "for all `i ∈ s` with `r(i, j)`, we have `j ∈ s`". Two formulas do not follow each other after a condition, since the second one would look like one more. -/
+/-- "for all `i ∈ s` with `r(i, j)`, we have `j ∈ s`". A formula after a condition would look like one more condition. -/
 def quantifying (pre body : Doc) : Doc :=
   let isMath (x : Option (Kind × String)) : Bool := match x with | some (.math, _) => true | _ => false
-  let needs := isMath pre.back? && isMath body[0]? && [" such that ", " with ", "if "].any fun w => (pre.render.splitOn w).length > 1
+  let needs := isMath body[0]? && ([" such that ", "if "].any fun w => (pre.render.splitOn w).length > 1) || isMath pre.back? && isMath body[0]? && (pre.render.splitOn " with ").length > 1
   pre ++ text ", " ++ (if needs then having body else body)
 
 def Clause.claim (c : Clause) : Doc := if c.pre.isEmpty then having c.body.doc else c.pre ++ text ", " ++ having c.body.doc
@@ -644,11 +644,34 @@ partial def applied (f : Out) (args : Array Expr) : E Out := do
   let ds ← args.mapM fun a => return (← symbolic a (← any a)).doc
   return { doc := f.at 1000 ++ math "(" ++ joinWith (math ", ") (math ", ") ds ++ math ")" }
 
+/-- `⋃_{i ∈ s} A(i)` or `⋃_{i : p(i)} A(i)`, which Lean has as a union over `i` of the union over the proofs of the condition. -/
+partial def bounded (e : Expr) : E (Option Out) := do
+  unless [`iSup, `iInf, `Set.iUnion, `Set.iInter].any e.isAppOf && e.appArg!.isLambda do return none
+  openFun e.appArg! `x fun x b => do
+    let b := b.consumeMData
+    if b.getAppFn.constName? != e.getAppFn.constName? || b.getAppNumArgs != e.getAppNumArgs || !b.appArg!.isLambda then return none
+    let .lam _ p d _ := b.appArg! | return none
+    if d.hasLooseBVars || !(← isProp p) then return none
+    let i := (← any x).doc
+    let n := if p.isAppOfArity ``Not 1 then p.appArg!.consumeMData else p
+    let o ← if n.isApp && n.getAppFn.isFVar then do pure { doc := (if p == n then #[] else math "¬") ++ (← prop n).doc : Out } else prop p
+    if o.doc.hasName then return none
+    let c := String.join (o.doc.toList.map (·.2))
+    -- `i ∈ s`, or `i : p(i)`
+    let c := if o.doc.isMath && relations.any (fun r => c.startsWith (plain i.render ++ " " ++ r)) then c else plain i.render ++ " : " ++ c
+    let t ← term (.app e.appFn! (← mkLambdaFVars #[x] d))
+    let some (.math, s) := (t.doc[0]? : Option (Kind × String)) | return none
+    let j := "_{" ++ String.join (i.toList.map (·.2)) ++ "}"
+    let a :: rest := s.splitOn j | return none
+    if rest.isEmpty then return none
+    return some { t with doc := math (a ++ "_{" ++ c ++ "}" ++ j.intercalate rest) ++ t.doc.extract 1 t.doc.size }
+
 partial def term (e : Expr) : E Out := do
   let e₀ := (← instantiateMVars e).consumeMData.headBeta
   let e := stripFun e₀
   if let some n := natLit? e then return { doc := math (toString n) }
   if let some l ← letterOf e then return { doc := math l }
+  if let some o ← bounded e then return o
   -- `(g ∘ f)(x)` is `g(f(x))`
   if e.isAppOf ``Function.comp && e.getAppNumArgs ≥ 6 then
     let as := e.getAppArgs
@@ -830,6 +853,11 @@ partial def quantified (each all : String) (xs : Array Expr) : E Doc := do
       match rel with
       | some s =>
         facts := facts.extract 1 facts.size
+        -- "subset `t ⊆ s`", without what `s` is a subset of
+        let n ← if n.before.render.endsWith "subset" && s.startsWith (names[0]! ++ " ⊆ ") then (do
+            let isFinite ← (xs.extract j k).anyM fun y => return (← instantiateMVars (← inferType y)).consumeMData.getAppArgs[0]?.any (·.consumeMData.isAppOf `Finset)
+            return { n with before := if isFinite then text "subset" else n.before, after := #[], afterMany := none })
+          else pure n
         let isMem := s.startsWith (names[0]! ++ " ∈ ") || s.startsWith (names[0]! ++ " ∉ ")
         if n.isSet || isMem then d := text (if each == "" || !(← read).inProof then each else all) ++ math s
         else d := text (if each == "" then article n.sing else each) ++ { n with elem := none }.named #[s]

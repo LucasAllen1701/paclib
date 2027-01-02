@@ -10,6 +10,26 @@ Let <i>α</i> be a set, and let <i>p</i> be a property of elements of <i>α</i>.
 
 Let <i>α</i> be a set. Then `Membership` holds for <i>α</i> and the set of subsets of <i>α</i>.
 
+## instHasSubsetSet
+
+Let <i>α</i> be a set. Then `HasSubset` holds for the set of subsets of <i>α</i>.
+
+## SupSet
+
+Let <i>α</i> be a set. We say that <i>α</i> has a supremum for each subset if:
+
+- a function from (the set of subsets of <i>α</i>) to <i>α</i> <i>sSup</i>
+
+## iSup
+
+Let <i>α</i> be a set that has a supremum for each subset, let <i>ι</i> be a set, and let <i>f</i> be a function from <i>ι</i> to <i>α</i>. We define ⋁<sub><i>i</i></sub> <i>f</i>(<i>i</i>), an element of <i>α</i>, to be ⋁ {<i>a</i> \| there exists <i>i</i> ∈ <i>ι</i> such that <i>f</i>(<i>i</i>) = <i>a</i>}.
+
+## LinearOrder
+
+Let <i>α</i> be a set. We say that <i>α</i> is a linearly ordered set if:
+
+- <i>α</i> has a relation ≤
+
 ## twice
 
 Let <i>n</i> be a natural number. We define `twice` <i>n</i>, a natural number, to be <i>n</i> + <i>n</i>.
@@ -191,7 +211,7 @@ Let <i>n</i> be a natural number. Suppose that 0 ≮ <i>n</i>. Then <i>n</i> = 0
 
 **Proof.**
 
-It is enough to show that <i>n</i> = 0. Suppose that <i>n</i> ≠ 0. Since 0 ≮ <i>n</i>, by theorem `Nat.eq_zero_of_not_pos`, we have <i>n</i> = 0, a contradiction.
+It is enough to show that <i>n</i> = 0. If <i>n</i> ≠ 0, then since 0 ≮ <i>n</i>, by theorem `Nat.eq_zero_of_not_pos`, we have <i>n</i> = 0, a contradiction.
 
 **What the lemmas say.**
 
@@ -203,9 +223,9 @@ Let <i>a</i> and <i>b</i> be natural numbers. Then <i>a</i> = <i>b</i> if and on
 
 **Proof.**
 
-If <i>a</i> = <i>b</i>, then we have <i>b</i> = <i>a</i>.
+If <i>a</i> = <i>b</i>, then <i>b</i> = <i>a</i>.
 
-For the other direction, if <i>b</i> = <i>a</i>, then we have <i>a</i> = <i>b</i>, as required.
+For the other direction, if <i>b</i> = <i>a</i>, then <i>a</i> = <i>b</i>, as required.
 
 ## finds
 
@@ -255,7 +275,7 @@ Let <i>n</i> be a natural number. Suppose that <i>n</i> = 0 or 5 &lt; <i>n</i>. 
 
 Since <i>n</i> = 0 or 5 &lt; <i>n</i>, there are two cases.
 
-If <i>n</i> = 0, then we have 0 = 0 or 4 &lt; 0.
+If <i>n</i> = 0, then 0 = 0 or 4 &lt; 0.
 
 If 5 &lt; <i>n</i>, then by theorem `Nat.lt_of_succ_lt`, we have <i>n</i> = 0 or 4 &lt; <i>n</i>.
 
@@ -364,7 +384,7 @@ Let <i>n</i> be a natural number. Suppose that 0 &lt; <i>n</i>. Then there exist
 
 **Proof.**
 
-If <i>n</i> = 0, then since 0 &lt; 0, by theorem `Nat.lt_irrefl`, there exists a natural number <i>m</i> such that 0 = <i>m</i> + 1.
+If <i>n</i> = 0, then by theorem `Nat.lt_irrefl`, we have 0 ≮ 0, which contradicts 0 &lt; 0.
 
 Let <i>n'</i> be a natural number. Suppose that <i>n</i> = <i>n'</i> + 1. We show that there exists a natural number <i>m</i> such that <i>n'</i> + 1 = <i>m</i> + 1. Take <i>n'</i>. This has the required properties.
 
@@ -378,9 +398,9 @@ Let <i>n</i> be a natural number. Suppose that <i>n</i> = 1 or <i>n</i> = 2. The
 
 **Proof.**
 
-If <i>n</i> = 1, then we have 0 &lt; 1.
+If <i>n</i> = 1, then 0 &lt; 1.
 
-If <i>n</i> = 2, then we have 0 &lt; 2.
+If <i>n</i> = 2, then 0 &lt; 2.
 
 ## rewrites
 
@@ -556,7 +576,7 @@ Let <i>n</i> be a natural number. Suppose that <i>n</i> ≮ 5. Then <i>n</i> ≰
 
 **Proof.**
 
-Suppose that <i>n</i> ≤ 4. By theorem `Nat.lt_succ_of_le`, we have <i>n</i> &lt; 5, a contradiction.
+If <i>n</i> ≤ 4, then by theorem `Nat.lt_succ_of_le`, we have <i>n</i> &lt; 5, a contradiction.
 
 **What the lemmas say.**
 
@@ -596,3 +616,43 @@ Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> = <i>m</i>. 
 If <i>n</i> &lt; 5, then since <i>n</i> = <i>m</i>, we have that <i>n</i> &lt; 5 if and only if <i>m</i> &lt; 5.
 
 If <i>n</i> ≮ 5, then since <i>n</i> = <i>m</i>, we have that <i>n</i> &lt; 5 if and only if <i>m</i> &lt; 5.
+
+## joins
+
+Let <i>α</i> be a set that has a supremum for each subset and has a relation ≤, let <i>β</i> be a linearly ordered set that has a supremum for each subset, let <i>s</i> be a subset of ℕ, let <i>p</i> be a property of natural numbers, let <i>N</i> be a function from ℕ to <i>α</i>, and let <i>f</i> be a function from ℕ to <i>β</i>. Suppose that ⋁<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) ≤ ⋁<sub><i>i</i> : ¬<i>p</i>(<i>i</i>)</sub> <i>N</i>(<i>i</i>) and sup<sub><i>i</i></sub> <i>f</i>(<i>i</i>) ≤ <i>f</i>(0). Then sup<sub><i>i</i></sub> <i>f</i>(<i>i</i>) ≤ <i>f</i>(0) and ⋁<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) ≤ ⋁<sub><i>i</i> : ¬<i>p</i>(<i>i</i>)</sub> <i>N</i>(<i>i</i>).
+
+**Proof.**
+
+This holds since ⋁<sub><i>i</i> ∈ <i>s</i></sub> <i>N</i>(<i>i</i>) ≤ ⋁<sub><i>i</i> : ¬<i>p</i>(<i>i</i>)</sub> <i>N</i>(<i>i</i>) and sup<sub><i>i</i></sub> <i>f</i>(<i>i</i>) ≤ <i>f</i>(0).
+
+## subsets
+
+Let <i>α</i> be a set, let <i>f</i> be a function from (the set of subsets of <i>α</i>) to ℕ, and let <i>s</i> be a subset of <i>α</i>. Suppose that there exists a subset <i>t</i> ⊆ <i>s</i> such that for every subset <i>u</i> ⊆ <i>s</i> with <i>f</i>(<i>u</i>) ≠ 0, we have <i>f</i>(<i>u</i>) ≤ <i>f</i>(<i>t</i>). Then there exists a subset <i>t</i> ⊆ <i>s</i> such that for every subset <i>u</i> ⊆ <i>s</i> with <i>f</i>(<i>u</i>) ≠ 0, we have <i>f</i>(<i>u</i>) ≤ <i>f</i>(<i>t</i>).
+
+**Proof.**
+
+This holds since there exists a subset <i>t</i> ⊆ <i>s</i> such that for every subset <i>u</i> ⊆ <i>s</i> with <i>f</i>(<i>u</i>) ≠ 0, we have <i>f</i>(<i>u</i>) ≤ <i>f</i>(<i>t</i>).
+
+## number_or_not
+
+Let <i>f</i> and <i>g</i> be functions from ℕ to ℕ, and let <i>m</i> be a natural number. Suppose that <i>g</i>(<i>m</i>) = <i>f</i>(<i>m</i>), 0 &lt; <i>m</i>, and for every natural number <i>k</i>, <i>f</i>(<i>k</i>) &lt; <i>g</i>(<i>k</i>). Then <i>m</i> = 0 and <i>f</i>(1) + <i>f</i>(1) ≤ <i>g</i>(1) + <i>f</i>(1).
+
+**Proof.**
+
+Since for every natural number <i>k</i>, we have <i>f</i>(<i>k</i>) &lt; <i>g</i>(<i>k</i>), for all natural numbers <i>k</i> and <i>j</i> with <i>j</i> ≤ <i>f</i>(<i>k</i>) and 0 &lt; <i>k</i>, we have <i>j</i> + <i>f</i>(<i>k</i>) &lt; <i>g</i>(<i>k</i>) + <i>j</i> (1).
+
+Therefore, by theorem `Nat.le_of_lt`, for all natural numbers <i>k</i> and <i>j</i> with <i>j</i> ≤ <i>f</i>(<i>k</i>) and 0 &lt; <i>k</i>, we have <i>j</i> + <i>f</i>(<i>k</i>) ≤ <i>g</i>(<i>k</i>) + <i>j</i>.
+
+Therefore, by theorem `Nat.le_refl`, for every natural number <i>k</i> with 0 &lt; <i>k</i>, we have <i>f</i>(<i>k</i>) + <i>f</i>(<i>k</i>) ≤ <i>g</i>(<i>k</i>) + <i>f</i>(<i>k</i>).
+
+It is enough to derive a contradiction. Since <i>g</i>(<i>m</i>) = <i>f</i>(<i>m</i>) and 0 &lt; <i>m</i>, by theorems `Nat.le_trans`, `Nat.le_of_eq`, `Nat.le_add_left` and `Nat.zero_le`, we have <i>g</i>(<i>m</i>) + 0 ≤ 0 + <i>f</i>(<i>m</i>), which contradicts (1).
+
+**What the lemmas say.**
+
+- `Nat.add_lt_add_right`: Let <i>n</i> and <i>m</i> be natural numbers, and let <i>k</i> be a natural number. Suppose that <i>n</i> &lt; <i>m</i>. Then <i>n</i> + <i>k</i> &lt; <i>m</i> + <i>k</i>.
+- `Nat.le_of_lt`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> &lt; <i>m</i>. Then <i>n</i> ≤ <i>m</i>.
+- `Nat.le_refl`: Let <i>n</i> be a natural number. Then <i>n</i> ≤ <i>n</i>.
+- `Nat.zero_le`: Let <i>n</i> be a natural number. Then 0 ≤ <i>n</i>.
+- `Nat.le_trans`: Let <i>n</i>, <i>m</i> and <i>k</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i> and <i>m</i> ≤ <i>k</i>. Then <i>n</i> ≤ <i>k</i>.
+- `Nat.le_of_eq`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> = <i>m</i>. Then <i>n</i> ≤ <i>m</i>.
+- `Nat.le_add_left`: Let <i>n</i> and <i>m</i> be natural numbers. Then <i>n</i> ≤ <i>m</i> + <i>n</i>.

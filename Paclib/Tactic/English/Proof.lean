@@ -220,27 +220,53 @@ partial def proofTerm (e : Syntax) : P (Array Block) := kept do
   let lead := causes rs ++ text "it is enough to show these facts:"
   return #[.para (capital lead)] ++ (← parts hs)
 
-/-- `h e`, where `h` says that something is false and `e` proves it. -/
+/-- `h e`, where `h` says that something is false and `e` proves it, or `h.not_ge e`, where the two cannot be true together. -/
 partial def against (e : Syntax) : P (Option Block) := do
-  let isApp := e.getKind == ``Lean.Parser.Term.app && e[1].getNumArgs == 1
+  let isApp := e.getKind == ``Lean.Parser.Term.app
   if !isApp && e.getKind != `«term_<|_» && e.getKind != `«term_$__» then return none
-  if !e[0].isIdent then return none
-  let q := if isApp then e[1][0] else e[2]
-  if (noParens q).isIdent then return none
-  let old ← get
-  let last := old.last
-  let r ← (do
-    let some p ← placeOf e | return none
-    let #[r] := (← reasons (some p) (gather e[0])).1 | return none
-    let some d := p.lctx.findFromUserName? e[0].getId | return none
-    let isNeg ← at? p (do let t := (← instantiateMVars d.type).consumeMData; return t.isAppOfArity ``Not 1 || t.isAppOfArity ``Ne 3)
-    if isNeg != some true || r.kind == .lemma then return none
-    let (rs, hs) ← reasons (some p) (gather q)
-    let some c ← claimOf q | return none
-    if !hs.isEmpty || rs.isEmpty || c.isTrivial || rs.any (·.id == c.key) then return none
-    return some (.against rs last c (if r.kind == .fact then none else some r.doc)))
-  if r.isNone then set old
-  return r
+  let args := if isApp then e[1].getArgs else #[e[2]]
+  let hd := e[0]
+  let opposites := [`not_ge, `not_gt, `not_le, `not_lt]
+  let isIt (h q : Syntax) (isSure : Bool) : P (Option Block) := do
+    if (noParens q).isIdent then return none
+    let old ← get
+    let last := old.last
+    let r ← (do
+      let some p ← placeOf e | return none
+      let (rs', hs') ← reasons (some p) (gather h)
+      if !hs'.isEmpty then return none
+      -- what `h x` needs for `x` are reasons too
+      let f := noParens h
+      let f := if isSure && f.getKind == ``Lean.Parser.Term.app then f[0] else f
+      let r? ← match if f.isIdent && rs'.size > 1 then p.lctx.findFromUserName? f.getId else none with
+        | some d => nameRef p d.fvarId
+        | none => pure (if rs'.size == 1 then rs'[0]? else none)
+      let some r := r? | return none
+      if r.kind == .lemma || !rs'.any (·.id == r.id) then return none
+      if !isSure then
+        let some d := p.lctx.findFromUserName? h.getId | return none
+        let isNeg ← at? p (do let t := (← instantiateMVars d.type).consumeMData; return t.isAppOfArity ``Not 1 || t.isAppOfArity ``Ne 3)
+        if isNeg != some true || rs'.size > 1 then return none
+      let (rs, hs) ← reasons (some p) (gather q)
+      let some c ← claimOf q | return none
+      let rs := addRefs rs (rs'.filter (·.id != r.id))
+      if !hs.isEmpty || rs.all (·.kind == .method) || c.isTrivial || rs.any (·.id == c.key) then return none
+      let f := r.clause.whole
+      let isClear := r.kind == .fact && (!isSure || r.clause.key == last)
+      return some (.against rs last c (if isClear then none else some (if r.kind != .fact then r.doc else if f.isMath then f else text "the fact that " ++ f))))
+    if r.isNone then set old
+    return r
+  if args.size == 2 && hd.isIdent && ["absurd", "not_le_of_gt", "not_lt_of_ge", "not_lt_of_le", "not_lt_of_gt"].contains hd.getId.getString! then
+    if let some b ← isIt args[0]! args[1]! true then return some b
+    return ← isIt args[1]! args[0]! true
+  let #[q] := args | return none
+  if hd.getKind == ``Lean.Parser.Term.proj && opposites.contains hd[2].getId then
+    if let some b ← isIt hd[0] q true then return some b
+    if !(noParens hd[0]).isIdent then return ← isIt q hd[0] true
+    return none
+  if !hd.isIdent then return none
+  if let .str (.str _ _) f := hd.getId then if opposites.contains (.mkSimple f) then return ← isIt hd q true
+  isIt hd q false
 
 /-- The two directions of an equivalence. -/
 partial def bothWays (p : Option Place) (a b : Syntax) : P (Array Block) := do
@@ -619,6 +645,9 @@ partial def tactics (its : List Syntax) : P (Array Block) := do
       let ps := (← at? g.toPlace do ((conj (← instantiateMVars g.type)).mapM fun e => return (← clause e).key)).getD #[]
       if rs.all (·.kind != .lemma) && !ps.isEmpty && ps.all fun p => rs.any fun r => r.clause.key == p then
         return if last == c.key then #[] else #[.para (sentence (text "therefore, " ++ c.claim))]
+      -- what the text said last needs no number here
+      if last != "" && rs.any fun r => r.kind == .place && r.clause.key == last then
+        return #[.para (sentence (because last (rs.map fun r => if r.clause.key == last then { r with kind := .fact } else r) c.claim))]
     return showing (text "it remains to show that " ++ c.whole) (conclude c bs) ", but this "
   if w == "have" || w == "let" || w == "set" || w == "have'" then
     let its' ← inOrder its
@@ -780,6 +809,8 @@ partial def tacticsOpening (g0 : Goal) (new : Array Goal) (it : Syntax) (rest : 
     let lead := text "Suppose, for a contradiction, that " ++ f ++ text "."
     if let #[.why rs _] := bs then
       return #[.para (lead ++ text " " ++ sentence (text "then " ++ because "" (rs.filter fun r => !keys.contains r.id) c.claim))]
+    if let #[.against rs _ c but] := bs then
+      return #[.para (lead ++ text " " ++ sentence (text "then " ++ because "" (rs.filter fun r => !keys.contains r.id) c.claim ++ contradicting but))]
     return before lead (conclude c bs)
   if w == "contrapose" || w == "contrapose!" then
     let some g := g? | return ← tactics rest

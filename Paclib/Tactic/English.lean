@@ -96,6 +96,8 @@ def runProofs (phrases : Phrases) (path : System.FilePath) (module : Name) (opts
         eng := { eng with used := long }
         let ((t, done), s) ← inEnv ctx.env (((statement ci).run { eng with inProof := false, named := {} }).run {})
         let (bs, ps) ← ((proof val).run { pat := ctx, eng, found }).run { eng := s }
+        let (ps', bs) := onlyUsed t.paras bs
+        let t := { t with paras := ps' }
         let bs := introduced (sets.filterMap fun n => (eng.letters.get? n.key).map (·, n.long)) bs
         let (bs, _) := explained ps.eng.names done bs
         -- what each lemma in the proof says

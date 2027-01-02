@@ -608,11 +608,28 @@ Finset.prod (Finset.univ) (i ↦ e) (ι := T) := $∏_{{i} ∈ {T}} {e:67}$ @67
 Finset.prod (Finset.range n) (i ↦ e) := $∏_{{i} = 0}^{{n-1}} {e:67}$ @67
 Finset.prod s (i ↦ e) := $∏_{{i} ∈ {s}} {e:67}$ @67
 Finset.noncommProd s (i ↦ e) _ := $∏_{{i} ∈ {s}} {e:67}$ @67
-Finset.sup (Finset.univ) (i ↦ e) := $max_{{i}} {e:67}$ @67
-Finset.sup s (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
-Finset.inf s (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
-Finset.sup' s _ (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
-Finset.inf' s _ (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
+# the largest of some numbers, and the join of some elements of a lattice
+Finset.sup s (i ↦ e) (α := (Set _)) := $⋃_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Set _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Finset _)) := $⋃_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Finset _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Submodule _ _)) := $∑_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Submodule _ _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Ideal _)) := $∑_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Ideal _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Subgroup _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup (Finset.univ) (i ↦ e) (α := A) [LinearOrder A] := $max_{{i}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := A) [LinearOrder A] := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup' s _ (i ↦ e) (α := A) [LinearOrder A] := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf (Finset.univ) (i ↦ e) (α := A) [LinearOrder A] := $min_{{i}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := A) [LinearOrder A] := $min_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf' s _ (i ↦ e) (α := A) [LinearOrder A] := $min_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup (Finset.univ) (i ↦ e) := $⋁_{{i}} {e:67}$ @67
+Finset.sup s (i ↦ e) := $⋁_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup' s _ (i ↦ e) := $⋁_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf (Finset.univ) (i ↦ e) := $⋀_{{i}} {e:67}$ @67
+Finset.inf s (i ↦ e) := $⋀_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf' s _ (i ↦ e) := $⋀_{{i} ∈ {s}} {e:67}$ @67
 tsum (i ↦ e) _ := $∑_{{i}} {e:67}$ @67
 tprod (i ↦ e) _ := $∏_{{i}} {e:67}$ @67
 finsum (i ↦ e) := $∑_{{i}} {e:67}$ @67
@@ -624,11 +641,25 @@ HasProd (i ↦ e) a _ := the infinite product $∏_{{i}} {e:67}$ converges to {a
 SummationFilter.unconditional _ := unconditional summation
 Finsupp.sum f (a b ↦ e) := the sum of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
 Finsupp.prod f (a b ↦ e) := the product of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
-iSup (i ↦ e) := $sup_{{i}} {e:67}$ @67
-iInf (i ↦ e) := $inf_{{i}} {e:67}$ @67
-
-SupSet.sSup s := $sup({s})$
-InfSet.sInf s := $inf({s})$
+iSup (i ↦ e) (α := (Language _)) := $⋃_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Language _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (Submodule _ _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Submodule _ _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (Ideal _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Ideal _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (AddSubgroup _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (AddSubgroup _)) := $⋂_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Subgroup _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := A) [LinearOrder A] := $sup_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := A) [LinearOrder A] := $inf_{{i}} {e:67}$ @67
+iSup (i ↦ e) := $⋁_{{i}} {e:67}$ @67
+iInf (i ↦ e) := $⋀_{{i}} {e:67}$ @67
+SupSet.sSup s (α := (Language _)) := $⋃ {s:1000}$ @67
+InfSet.sInf s (α := (Language _)) := $⋂ {s:1000}$ @67
+SupSet.sSup s (α := A) [LinearOrder A] := $sup({s})$
+InfSet.sInf s (α := A) [LinearOrder A] := $inf({s})$
+SupSet.sSup s := $⋁ {s:1000}$ @67
+InfSet.sInf s := $⋀ {s:1000}$ @67
 Top.top (α := (Submodule _ M)) := {M}
 Top.top (α := (Ideal R)) := {R}
 Top.top (α := (Subgroup G)) := {G}

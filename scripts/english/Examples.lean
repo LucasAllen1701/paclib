@@ -4,6 +4,15 @@
 def Set (α : Type) : Type := α → Prop
 def setOf {α : Type} (p : α → Prop) : Set α := p
 instance {α : Type} : Membership α (Set α) := ⟨fun s x => s x⟩
+instance {α : Type} : HasSubset (Set α) := ⟨fun s t => ∀ x, x ∈ s → x ∈ t⟩
+
+universe u
+
+/-- Suprema as in Mathlib. -/
+class SupSet (α : Type) where
+  sSup : Set α → α
+def iSup {α : Type} {ι : Sort u} [SupSet α] (f : ι → α) : α := SupSet.sSup (setOf fun a => ∃ i, f i = a)
+class LinearOrder (α : Type) extends LE α
 
 namespace EnglishExamples
 
@@ -234,5 +243,21 @@ theorem cases_of_iff (n m : Nat) (h : n = m) : n < 5 ↔ m < 5 := by
   by_cases hn : n < 5
   · exact iff_of_true hn (h ▸ hn)
   · exact iff_of_false hn (h ▸ hn)
+
+/-- The join in a lattice is `⋁`, and only that of numbers is "sup". A condition on `i` is below the sign. -/
+theorem joins [SupSet α] [LE α] [LinearOrder β] [SupSet β] (s : Set Nat) (p : Nat → Prop) (N : Nat → α) (f : Nat → β)
+    (h : (iSup fun i => iSup fun _ : i ∈ s => N i) ≤ (iSup fun i => iSup fun _ : ¬p i => N i) ∧ iSup f ≤ f 0) :
+    iSup f ≤ f 0 ∧ (iSup fun i => iSup fun _ : i ∈ s => N i) ≤ iSup fun i => iSup fun _ : ¬p i => N i := And.symm h
+
+/-- A subset of `s` is not also one of `α`, and "we have" comes after a condition. -/
+theorem subsets (f : Set α → Nat) (s : Set α) (h : ∃ t, t ⊆ s ∧ ∀ u, u ⊆ s → f u ≠ 0 → f u ≤ f t) : ∃ t, t ⊆ s ∧ ∀ u, u ⊆ s → f u ≠ 0 → f u ≤ f t := h
+
+/-- `h_lt` is used again after the next step, so it has a number, and the last sentence says that it contradicts that. `h_le` is used only right after it. -/
+theorem number_or_not (f g : Nat → Nat) (m : Nat) (hf : ∀ k, f k < g k) (hg : g m = f m) (hm : 0 < m) : m = 0 ∧ f 1 + f 1 ≤ g 1 + f 1 := by
+  have h_lt (k j : Nat) (hj : j ≤ f k) (hk : 0 < k) : j + f k < g k + j := Nat.add_comm j (f k) ▸ Nat.add_lt_add_right (hf k) j
+  have h_le (k j : Nat) (hj : j ≤ f k) (hk : 0 < k) : j + f k ≤ g k + j := Nat.le_of_lt (h_lt k j hj hk)
+  have h_one (k : Nat) (hk : 0 < k) : f k + f k ≤ g k + f k := h_le k (f k) (Nat.le_refl _) hk
+  exfalso
+  exact Nat.not_le_of_gt (h_lt m 0 (Nat.zero_le _) hm) (Nat.le_trans (Nat.le_of_eq hg) (Nat.le_add_left _ 0))
 
 end EnglishExamples

@@ -192,7 +192,7 @@ def glue (n : Name) : Bool :=
   ["And", "Or", "Iff", "Eq", "HEq", "Ne", "Exists", "Not", "False", "True", "Classical", "Decidable", "Subtype", "PUnit", "Trans"].contains (toString n.getRoot) ||
   ["LE.le.", "LT.lt.", "GE.ge.", "GT.gt."].any (fun t => s.startsWith t) ||
   ["rfl", "le_rfl", "le_refl", "lt_irrefl", "id", "trivial", "absurd", "congrArg", "congrFun", "congr", "congrArg₂", "congr_arg", "congr_fun", "funext", "funext_iff", "propext", "mt", "not_not",
-    "le_trans", "lt_trans", "lt_of_lt_of_le", "lt_of_le_of_lt", "le_of_lt", "le_of_eq", "ne_of_gt", "ne_of_lt", "le_antisymm", "eq_comm", "ne_comm",
+    "le_trans", "lt_trans", "lt_of_lt_of_le", "lt_of_le_of_lt", "le_of_lt", "le_of_eq", "ne_of_gt", "ne_of_lt", "le_antisymm", "not_le_of_gt", "not_lt_of_ge", "not_lt_of_gt", "Nat.not_le_of_gt", "Nat.not_lt_of_ge", "Nat.not_lt_of_le", "eq_comm", "ne_comm",
     "iff_of_true", "iff_of_false", "by_contra", "by_contradiction", "of_not_not", "false_or_by_contra", "of_eq_true", "forall_congr'", "exists_congr", "inferInstance",
     "Function.comp_apply", "Fact.out", "And.imp", "Set.mem_setOf_eq", "imp_self", "eq_self_iff_true", "true_and", "and_true", "if_pos", "if_neg", "dif_pos", "dif_neg", "apply"].contains s
 
