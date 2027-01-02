@@ -193,3 +193,29 @@ python3 scripts/gen/join_sample.py marks joined 30 OUT/*.jsonl
 ```
 
 The 80 files of the second run took about ten minutes on four cores.
+
+## 9. Standard form and unfolding: what would count
+
+Written on 2027-01-02, before either change was built. Agreed with the project owner on 2027-01-01: two changes are tested, each on its own, and one stays only
+if it finds new lemmas worth stating.
+
+1. **Standard form.** Private copies of the statements are rewritten before they are compared: "not" is pushed inwards, only `<` and `≤` are used, and a
+   hypothesis `A ∧ B` becomes two. The order of hypotheses does not count already (§2), since each one is matched with the one of the other statement that fits best.
+2. **Unfolding.** If two statements do not match as written, the outermost definitions that differ are unfolded by one layer and the statements are compared
+   again, up to three times. Basic types such as `ℝ` stay closed.
+
+**The files** are the 80 of the second run (§5), with the same settings: 90 seconds of joining for each file. Each change is compared with the version of main of
+2027-01-02 (fde8718), run again on these files, since join has changed since §6. Development uses other files only: those of the first run (§3), and small examples.
+The pair of `Compfiles.Usa2005P6` that suggested the standard form is one of those examples, so it does not count as a find.
+
+**New** is a lemma (`joined`, or a case of one statement) that covers two statements which no line of main's run puts under one lemma.
+
+| | Measure, for each change | Bar |
+|---|---|---|
+| 1 | Rejected by the kernel | at most 1% |
+| 2 | New general lemmas worth stating | at least 2 |
+| 3 | Share of the new general lemmas that are worth stating | at least a third |
+| 4 | Lemmas worth stating that main finds and the change loses | none |
+
+All new general lemmas are marked, or 30 at random if there are more, by the rule of §3: a mark that could go either way is a "no". New cases are marked too (20 at
+random if there are more) and reported, but they do not decide: the question is whether there are new lemmas to state.
