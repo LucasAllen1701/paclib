@@ -320,7 +320,7 @@ Take <i>p</i>(<i>t</i>). Since <i>p</i> is monic, <i>t</i> ∈ <i>S</i>, <i>p</i
 |---|---|
 | Definitions and results with a statement in English | 1,291 of 1,291 |
 | Theorems with a proof in English | 1,249 of 1,249 |
-| Calculations with the relations below each other | 335 |
+| Calculations with the relations below each other | 336 |
 | Definitions with a phrase | about 1,500, most of them from Mathlib |
 | Definitions that come up in paclib and have no phrase | 66 |
 | Places in proofs that stay in Lean | 1 (`choose!`) |
