@@ -32,6 +32,8 @@ structure Fact where
   name : Name
   /-- what a person would call it -/
   label : String := toString name
+  /-- other names of the same theorem, when this one is a copy of it -/
+  also : Array Name := #[]
 deriving Inhabited
 
 /-- Run with a budget of its own, in thousands of heartbeats. What `k` did to the metavariables is undone when it fails. -/
@@ -72,6 +74,9 @@ structure Alignment where
   kept : Nat
   /-- … and this many are in the first conclusion -/
   total : Nat
+  /-- the same with the hypotheses counted in, for the shorter of the two statements -/
+  keptAll : Nat := 0
+  totalAll : Nat := 0
   /-- the common form with the hypotheses that both have, closed over the parts, and the parts it is closed over on each side
   (as functions of the variables) -/
   form : Expr
@@ -178,9 +183,17 @@ def align (s t : Expr) : MetaM Alignment :=
     let body := hyps.foldr (fun h r => mkForall `h .default h r) e
     let (form, order) ← withHoles st #[body] fun order news es => return (← mkForallFVars news es[0]!, order)
     let ce ← countConsts e
-    return { parts, differ, shown, sameConclusion, form, kept := ce, total := ← countConsts a
+    let hypsCount (xs : Array Expr) : MetaM Nat := do
+      (← xs.filterM hyp').foldlM (fun n x => return n + (← countConsts (← inferType x))) 0
+    let keptAll ← hyps.foldlM (fun n h => return n + (← countConsts h)) ce
+    let totalAll := min ((← countConsts a) + (← hypsCount xs)) ((← countConsts b) + (← hypsCount ys))
+    return { parts, differ, shown, sameConclusion, form, keptAll, totalAll, kept := ce, total := ← countConsts a
              formLeft := ← order.mapM fun h => mkLambdaFVars xs h.left
              formRight := ← order.mapM fun h => mkLambdaFVars ys h.right }
+where
+  hyp' (x : Expr) : MetaM Bool := do
+    let t ← inferType x
+    return (← isProp t) && (← isClass? t).isNone
 
 def Alignment.swap (a : Alignment) : Alignment :=
   let turn (p : Part) : Part := { p with left := p.right, right := p.left }
@@ -668,13 +681,14 @@ def Joined.covers (i j : Joined) (tools : Tools) (heartbeats : Nat := 50000) : M
   return r matches .ok _
 
 /-- Look for lemmas that cover `a` and `b`. Returns the best one first, and for each way that failed the reason. The proof of `a` and the proof
-of `b` can each give a general lemma. If one of the two follows from the other, only the stronger one is returned, and if neither does, both are. -/
-def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 200000) : MetaM (Array Joined × Array (String × String)) := do
+of `b` can each give a general lemma. Without `tryAsIs`, hypotheses that differ always get a variable: when conclusions were unfolded, such as
+`f a = f b → a = b`, the hypothesis is a part of what the statement says. If one of the two follows from the other, only the stronger one is returned, and if neither does, both are. -/
+def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 200000) (tryAsIs : Bool := true) : MetaM (Array Joined × Array (String × String)) := do
   let env ← getEnv
   let lemmasOf (n : Name) : MetaM (Array Name) := do
     let v := ((← getConstInfo n).value? (allowOpaque := true)).getD (mkConst ``True)
     return (AU.lemmasDeep env v).filter (!AU.plumbingLemma ·)
-  let banned := #[a.name, b.name]
+  let banned := #[a.name, b.name] ++ a.also ++ b.also
   let toolsA : Tools := { lemmas := ← lemmasOf a.name, banned }
   let toolsB : Tools := { lemmas := ← lemmasOf b.name, banned }
   let mut best : Option Joined := none
@@ -687,7 +701,7 @@ def joinFacts (a b : Fact) (al : Alignment) (name : Name) (heartbeats : Nat := 2
       ("generalize the second", do finishCandidate (← viaGeneralize b.name name back) b a back toolsA)]
     -- if only the hypotheses differ, one may just need more than the other
     let asIs (al : Alignment) : Alignment := { al with differ := #[] }
-    let one := if al.differ.isEmpty || !al.sameConclusion then #[] else
+    let one := if al.differ.isEmpty || !al.sameConclusion || !tryAsIs then #[] else
       #[("the first covers the second", do finishCandidate (← viaGeneralize a.name name (asIs al)) a b al toolsB),
         ("the second covers the first", do finishCandidate (← viaGeneralize b.name name (asIs back)) b a back toolsA)]
     let more := #[("proofs", do finishCandidate (← viaProofs a.name b.name name) a b al toolsB),
@@ -732,7 +746,7 @@ def Joined.extend (j : Joined) (c : Fact) (heartbeats : Nat := 100000) : MetaM (
     withOptions (Elab.async.set · false) do addDecl (← j.result.decl)
     let v := ((← getConstInfo c.name).value? (allowOpaque := true)).getD (mkConst ``True)
     let cand : Candidate := { way := j.way, result := j.result, args }
-    let p ← cover cand c.name al.parts { lemmas := AU.lemmasDeep env v, banned := #[c.name] ++ j.cases.map (·.1.name) }
+    let p ← cover cand c.name al.parts { lemmas := AU.lemmasDeep env v, banned := #[c.name] ++ c.also ++ j.cases.flatMap fun (f, _) => #[f.name] ++ f.also }
     let j' := { j with cases := j.cases.push (c, p) }
     setEnv env
     j'.add fun i => j.result.name ++ Name.mkSimple s!"case_{i}"
