@@ -1,5 +1,26 @@
 /-! Small declarations for `scripts/english/test.py`. What each one says in English is in that file. Core Lean only. -/
 
+/-- Sets as in Mathlib. -/
+def Set (α : Type) : Type := α → Prop
+def setOf {α : Type} (p : α → Prop) : Set α := p
+instance {α : Type} : Membership α (Set α) := ⟨fun s x => s x⟩
+instance {α : Type} : HasSubset (Set α) := ⟨fun s t => ∀ x, x ∈ s → x ∈ t⟩
+
+universe u
+
+/-- Suprema as in Mathlib. -/
+class SupSet (α : Type) where
+  sSup : Set α → α
+def iSup {α : Type} {ι : Sort u} [SupSet α] (f : ι → α) : α := SupSet.sSup (setOf fun a => ∃ i, f i = a)
+class LinearOrder (α : Type) extends LE α
+
+set_option linter.unusedVariables false
+/-- Functions with a letter as in Mathlib: a quotient map, a multiplication, and a polynomial at a linear map. -/
+def Submodule.mkQ {M Q : Type} (N : M → Q) (x : M) : Q := N x
+def LinearMap.lsmul (R M : Type) (a x : Nat) : Nat := a * x
+abbrev Module.End (R M : Type) : Type := M → M
+def Polynomial.aeval {R A : Type} (x : A) (p : List R) : A := x
+
 namespace EnglishExamples
 
 variable {α β : Type} {p q r : Prop}
@@ -159,5 +180,105 @@ theorem same_name_again (n : Nat) (h : 0 < n) : ∃ m, n = m + 1 := by
 /-- The same reason for each case. -/
 theorem each_case (n : Nat) (h : n = 1 ∨ n = 2) : 0 < n := by
   rcases h with rfl | rfl <;> decide
+
+/-- A formula with words in it has the Lean name in their place, and the text says once what that is. A sequence of rewrites is a calculation. -/
+theorem rewrites (l l' : List Nat) : (l ++ l').reverse.length = l'.length + l.length := by
+  rw [List.length_reverse, List.length_append, Nat.add_comm]
+
+/-- What changes the right side comes at the end, and `rwa` ends with a hypothesis. -/
+theorem rewrites_right (l : List Nat) (n : Nat) (h : l.length = n + n) : l.reverse.length = 2 * n := by
+  rw [List.length_reverse, Nat.two_mul]
+  exact h
+
+/-- The induction hypothesis is a reason by its name, and the last case ends with "as required". -/
+theorem induction_chain (ls : List (List Nat)) : ls.flatten.length = (ls.map List.length).sum := by
+  induction ls with
+  | nil => rfl
+  | cons l ls ih => rw [List.flatten_cons, List.length_append, ih, List.map_cons, List.sum_cons]
+
+/-- `List.reverse_eq_iff` changes the claim and not one of its sides, so this is not a calculation. -/
+theorem rewrites_claim (l l' : List Nat) (h : l = l'.reverse) : l.reverse = l' := by
+  rw [List.reverse_eq_iff, h]
+
+/-- What `Subsingleton.elim` needs to know about `α` is a hypothesis. -/
+theorem condition [Subsingleton α] (f : β → α) (x y : β) : f x = f y := Subsingleton.elim (f x) (f y)
+
+/-- `h_side` has nothing to do with the steps around it, so it is said where it is used, and `h_mul` follows from the step before it. -/
+theorem order_of_steps (f : Nat → Nat) (n : Nat) (hf : ∀ x, f x = x * x + 2 * x + 1 + n * n * n) (hn : n = 0) : (∃ y, ∀ x, x = y → f x = 1) ∧ 0 < n + 1 := by
+  have h_zero : f 0 = 0 * 0 + 2 * 0 + 1 + n * n * n := hf 0
+  have h_side : 0 < n + 1 := Nat.succ_pos n
+  have h_all (x : Nat) (hx : x = 0) : f x = 1 := by
+    simp [hx, h_zero, hn]
+  show (∃ y, ∀ x, x = y → f x = 1) ∧ 0 < n + 1
+  exact And.intro (Exists.intro 0 h_all) h_side
+
+/-- Several variables are in one "there exist", and a condition is not in brackets. -/
+theorem exist_two (s : Set Nat) (f : Nat → Nat) (h : (∀ n, f n ∈ s) → ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ f i = j) (hf : ∀ n, f n ∈ s) : ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ f i = j := h hf
+
+/-- The claim in the middle says where it ends. In the base case `m` is `n`, in the other case `k + 1`, and the case is not the end of the proof. -/
+theorem base_case (f : Nat → Nat) (hf : ∀ n, f n ≤ f (n + 1)) (n m : Nat) (h : n ≤ m) : f n < f m + 1 := by
+  have h_le {a b : Nat} (hab : Nat.le a b) (ha : 0 < f a) : 0 < f b := by
+    induction hab with
+    | refl => exact ha
+    | step _ ih => exact Nat.lt_of_lt_of_le ih (hf _)
+  have h_mono {a b : Nat} (hab : Nat.le a b) : f a ≤ f b := by
+    induction hab with
+    | refl => exact Nat.le_refl _
+    | step _ ih => exact Nat.le_trans ih (hf _)
+  show f n < f m + 1
+  exact Nat.lt_succ_of_le (h_mono h)
+
+/-- `h e` says that `e` contradicts `h`. -/
+theorem contradicts (n : Nat) (h : ¬n < 5) : ¬n ≤ 4 := by
+  intro hn
+  exact h (Nat.lt_succ_of_le hn)
+
+/-- A set that a fact is used for has a letter, and `⟨a, ha⟩` says that `a` is in it. -/
+theorem letter (r : Nat → Nat → Prop) (h : ∀ s : Set Nat, (∃ i, i ∈ s) → (∃ j, j ∉ s) → ∃ i, i ∈ s ∧ ∃ j, j ∉ s ∧ r i j)
+    (n a b : Nat) (ha : Nat.Coprime n a) (hb : ¬Nat.Coprime n b) : ∃ x, Nat.Coprime n x ∧ ∃ y, r x y := by
+  obtain ⟨x, hx, y, _, hr⟩ := h (setOf fun k => Nat.Coprime n k) ⟨a, ha⟩ ⟨b, hb⟩
+  exact ⟨x, hx, y, hr⟩
+
+/-- `A < u` is a condition of the step, although every use of it has the same fact there: `u` and `A` are not the same. -/
+theorem condition_stays (f : Nat → Nat) (n : Nat) (hn : f n < f (n + 1)) : f n + 1 ≤ f (n + 1) ∧ f n ≤ f (n + 1) := by
+  have h_succ_le (A u : Nat) (hA : A < u) : A + 1 ≤ u := Nat.succ_le_of_lt hA
+  show f n + 1 ≤ f (n + 1) ∧ f n ≤ f (n + 1)
+  exact ⟨h_succ_le (f n) (f (n + 1)) hn, Nat.le_of_lt hn⟩
+
+/-- The two cases of a proof of an equivalence are not its two directions. -/
+theorem cases_of_iff (n m : Nat) (h : n = m) : n < 5 ↔ m < 5 := by
+  by_cases hn : n < 5
+  · exact iff_of_true hn (h ▸ hn)
+  · exact iff_of_false hn (h ▸ hn)
+
+/-- The join in a lattice is `⋁`, and only that of numbers is "sup". A condition on `i` is below the sign. -/
+theorem joins [SupSet α] [LE α] [LinearOrder β] [SupSet β] (s : Set Nat) (p : Nat → Prop) (N : Nat → α) (f : Nat → β)
+    (h : (iSup fun i => iSup fun _ : i ∈ s => N i) ≤ (iSup fun i => iSup fun _ : ¬p i => N i) ∧ iSup f ≤ f 0) :
+    iSup f ≤ f 0 ∧ (iSup fun i => iSup fun _ : i ∈ s => N i) ≤ iSup fun i => iSup fun _ : ¬p i => N i := And.symm h
+
+/-- A subset of `s` is not also one of `α`, and "we have" comes after a condition. -/
+theorem subsets (f : Set α → Nat) (s : Set α) (h : ∃ t, t ⊆ s ∧ ∀ u, u ⊆ s → f u ≠ 0 → f u ≤ f t) : ∃ t, t ⊆ s ∧ ∀ u, u ⊆ s → f u ≠ 0 → f u ≤ f t := h
+
+/-- `h_lt` is used again after the next step, so it has a number, and the last sentence says that it contradicts that. `h_le` is used only right after it. -/
+theorem number_or_not (f g : Nat → Nat) (m : Nat) (hf : ∀ k, f k < g k) (hg : g m = f m) (hm : 0 < m) : m = 0 ∧ f 1 + f 1 ≤ g 1 + f 1 := by
+  have h_lt (k j : Nat) (hj : j ≤ f k) (hk : 0 < k) : j + f k < g k + j := Nat.add_comm j (f k) ▸ Nat.add_lt_add_right (hf k) j
+  have h_le (k j : Nat) (hj : j ≤ f k) (hk : 0 < k) : j + f k ≤ g k + j := Nat.le_of_lt (h_lt k j hj hk)
+  have h_one (k : Nat) (hk : 0 < k) : f k + f k ≤ g k + f k := h_le k (f k) (Nat.le_refl _) hk
+  exfalso
+  exact Nat.not_le_of_gt (h_lt m 0 (Nat.zero_le _) hm) (Nat.le_trans (Nat.le_of_eq hg) (Nat.le_add_left _ 0))
+
+/-- The quotient map is `π`, or `σ` where `π` is a variable, and the one for `L` has its own letter. -/
+theorem quotient_maps (N L : α → Nat) (x : α) (π : Nat) (h : 2 * Submodule.mkQ N x < Submodule.mkQ L x ∧ π = 0) :
+    π = 0 ∧ 2 * Submodule.mkQ N x < Submodule.mkQ L x := And.symm h
+
+/-- Multiplication by `a` is `T_{a}`. The proof says so before the first sentence with it, and the variable `x` of its formula is `y` if there is an `x`. -/
+theorem multiplication (x a b : Nat) (h : ∀ n, n * b = b) : ∃ n, LinearMap.lsmul Nat Nat n b = b := by
+  have h_mul : LinearMap.lsmul Nat Nat a b = b := h a
+  have h_both : LinearMap.lsmul Nat Nat a b = b ∧ LinearMap.lsmul Nat Nat x b = b := ⟨h_mul, h x⟩
+  exact ⟨a, h_both.1⟩
+
+/-- What `p(f)` is for a map `f`. For a number it needs no words. -/
+theorem polynomial_at (p : List Nat) (f : Module.End Nat α) (n : Nat) (h : Polynomial.aeval f p = f ∧ Polynomial.aeval n p = n) :
+    Polynomial.aeval n p = n ∧ Polynomial.aeval f p = f := And.symm h
 
 end EnglishExamples

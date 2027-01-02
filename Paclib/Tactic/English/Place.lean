@@ -41,7 +41,7 @@ def givenNames (it : Syntax) : P (Std.HashSet String) := do
   let w := firstAtom it
   if w == "obtain" || w == "have" || w == "replace" then return namesIn ((t.splitOn ":=").headD "")
   if w == "choose" then return namesIn ((t.splitOn " using ").headD "")
-  if ["rintro", "intro", "intros", "by_cases", "by_contra", "by_contra!", "ext", "funext"].contains w then return namesIn t
+  if ["rintro", "intro", "intros", "by_cases", "by_cases!", "by_contra", "by_contra!", "ext", "funext"].contains w then return namesIn t
   return namesIn ((t.splitOn " with ").drop 1 |>.getLastD "")
 
 /-- The new facts and variables at `b`. A substitution makes everything again. That is only said for the tactics that really change a fact, with
@@ -136,7 +136,7 @@ def opened (p : Place) (ds : Array LocalDecl) (vs : Array Doc := #[]) : P Openin
 /-- "Let `x ∈ s`. Suppose that …" -/
 def suppose (p : Place) (ds : Array LocalDecl) (vs : Array Doc := #[]) : P Doc := return (← opened p ds vs).doc
 
-/-- "there is `x ∈ s` such that …", or only the facts. -/
+/-- "there exists `x ∈ s` such that …", or only the facts. -/
 def found (p : Place) (ds : Array LocalDecl) : P (Option (Bool × Doc)) := do
   at? p do
     let xs := ds.map (·.toExpr)
@@ -144,8 +144,12 @@ def found (p : Place) (ds : Array LocalDecl) : P (Option (Bool × Doc)) := do
     if objs.isEmpty then
       let fs ← xs.filterMapM fun x => do (← condOrFact (← inferType x)).mapM (numbered (← inferType x))
       return (false, factList fs)
-    let several ← if 1 < objs.size then pure ((← inferType objs[0]!) == (← inferType objs[1]!)) else pure false
-    return (true, text (if several then "there are " else "there is ") ++ (← quantified "" "" xs))
+    return (true, (← existing xs).doc)
+
+/-- The facts `ds` were shown, and are not assumptions. -/
+def showed (p : Place) (ds : Array LocalDecl) : P Unit := do
+  let keys ← at? p (ds.filterMapM fun d => do if (← roleOf d.toExpr) == .fact then return some (← keyOf d.type) else return none)
+  modify fun s => { s with shown := s.shown ++ keys.getD #[] }
 
 /-- The names that the reader knows at a place. -/
 def withScope {α : Type} (p : Option Place) (x : P α) : P α := do
@@ -316,7 +320,37 @@ partial def fixedIn (it : Syntax) (later : List Syntax) (cur : LocalContext) : P
       vals := if first then vs else vals.zipWith (fun a b => if a == b then a else none) vs
       first := false
   if first then return #[]
-  return (ds.zip vals).filterMap fun (d, v) => v.map (d, ·)
+  -- a condition such as `A < u` is about its variables, so it is only the same thing if they are
+  let mut out := #[]
+  for (d, v) in ds.zip vals do
+    let some v := v | continue
+    if (collectFVars {} d.type).fvarIds.any fun x => ds.any (·.fvarId == x) && !out.any fun (d', _) => d'.fvarId == x then continue
+    out := out.push (d, v)
+  return out
+
+/-- The steps at the start of `its` in the order of the text: after a step comes one that uses it, if there is one that needs nothing else that is not
+said yet. -/
+def inOrder (its : List Syntax) : P (List Syntax) := do
+  let isStep (it : Syntax) : Bool := (haveName it).isSome
+  let run := (its.takeWhile isStep).toArray
+  let names := run.filterMap haveName
+  if run.size < 3 || names.toList.eraseDups.length != names.size then return its
+  -- an instance can be used without its name
+  for it in run do
+    if let some x := haveName it then if ← its.anyM fun i => return !(← usedIn x i).isEmpty && startOf i != startOf it then continue
+    if let some (g0, new) ← effect it then
+      if let some g := new.back? then
+        for d in newDecls g0.lctx g.lctx do
+          if (← at? g.toPlace (do return (← isClass? d.type).isSome)).getD true then return its
+  let uses ← run.mapM fun it => names.mapM fun x => return !(← usedIn x it).isEmpty
+  let mut out := #[0]
+  while out.size < run.size do
+    let left := (Array.range run.size).filter (!out.contains ·)
+    let isReady (i : Nat) : Bool := left.all fun j => j == i || !uses[i]![j]!
+    let last := out.back!
+    let some i := left.find? (fun i => isReady i && uses[i]![last]!) <|> left[0]? | break
+    out := out.push i
+  return (out.map (run[·]!)).toList ++ its.drop run.size
 
 /-- What is known at the first of `its` that was not moved there. -/
 def contextOf (its : List Syntax) : P (Option Place) := do

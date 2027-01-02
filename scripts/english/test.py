@@ -28,7 +28,7 @@ def check_text():
         assert text.markdown(s) == m, (s, text.markdown(s), m)
     # a part with its own list, and cases at the end, which are paragraphs
     bs = [{"claim": "A.", "proof": [{"p": "B."}, {"list": [[{"p": "C."}], [{"p": "D."}]]}]}, {"p": "E."}, {"list": [[{"p": "F."}], [{"p": "G."}]]}]
-    assert text.blocks_html(bs) == ("<div class=part><p>A.</p><div class=why><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div></div>"
+    assert text.blocks_html(bs) == ("<div class=part><p>A.</p><p>B.</p><ul><li><p>C.</p></li><li><p>D.</p></li></ul></div>"
                                     "<p>E.</p><p>F.</p><p>G.</p>"), text.blocks_html(bs)
     assert text.blocks_md(bs) == ["- A.", "", "  B.", "", "  - C.", "", "  - D.", "", "E.", "", "F.", "", "G.", ""], text.blocks_md(bs)
     # after a colon they are a list
@@ -40,6 +40,34 @@ def check_text():
     assert ls[0].startswith("a^2 ≤ (b + 1)^2 ") and ls[0].endswith("(since a ≤ b)") and len(ls[0]) == text.WIDTH, ls
     assert text.chain_html(c).startswith("<p>We have</p><div class=chain><table><tr><td><i>a</i><sup>2</sup></td><td>≤</td>"), text.chain_html(c)
     assert ls[1].index("=") == ls[0].index("≤") and ls[1].endswith("= ⌊n/k⌋."), ls
+
+
+def check_names():
+    """A name of Lean has its full name with it in HTML, and only there."""
+    s = "By \x60\x02Nat.add_comm\x04Nat.add_comm\x03\x60, $(\x02map\x04List.map\x03 f)^{2}$"
+    assert text.markup(s) == ('By <code data-name="Nat.add_comm">Nat.add_comm</code>, (<code data-name="List.map">map</code> <i>f</i>)<sup>2</sup>'), text.markup(s)
+    assert text.markdown(s) == "By `Nat.add_comm`, (`map` <i>f</i>)<sup>2</sup>", text.markdown(s)
+    assert text.plain(s) == "By Nat.add_comm, (map f)^2", text.plain(s)
+    # a letter for a function looks like a variable
+    s = "$\x02T\x04LinearMap.lsmul\x03_{t}^{n}(x)$"
+    assert text.markup(s) == '<i data-name="LinearMap.lsmul">T</i><sub><i>t</i></sub><sup><i>n</i></sup>(<i>x</i>)', text.markup(s)
+    assert text.markdown(s) == "<i>T</i><sub><i>t</i></sub><sup><i>n</i></sup>(<i>x</i>)", text.markdown(s)
+
+
+def check_display():
+    """Long formulas have their own line, and short ones stay in the sentence."""
+    long = "$(a + b) · (c + d) = a · c + a · d + b · c + b · d$"
+    assert text.displayed(f"Then {long}. We have $a = b$.") == [(False, "Then"), (True, long + "."), (False, "We have $a = b$.")]
+    # a number for the formula, and what goes on after it
+    assert text.displayed(f"Since for all $x ∈ M$, we have {long} (1), by theorem `t`") == [
+        (False, "Since for all $x ∈ M$, we have"), (True, long + " (1),"), (False, "by theorem `t`")]
+    # the claim was there before, so it has to be longer
+    assert text.displayed(f"It remains to show that $(a + b) · (c + d) = e · f$.") == [(False, "It remains to show that $(a + b) · (c + d) = e · f$.")]
+    # not in the middle of a part of a sentence, and not without a relation
+    for s in (f"Since {long} and $a < b$, we stop.", "We have $f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)$."):
+        assert text.displayed(s) == [(False, s)], s
+    assert text.para_html(f"Then {long}.").startswith("<p>Then</p><div class=eq>(<i>a</i>")
+    assert text.para_md(f"Then {long}.")[2].startswith("> (<i>a</i>")
 
 
 def examples():
@@ -56,6 +84,8 @@ def examples():
 
 def main():
     check_text()
+    check_names()
+    check_display()
     rows = examples()
     got = "\n".join(l for r in rows for l in run.markdown(r, "")).replace(MODULE + ".", "")
     if sys.argv[1:] == ["--write"]:
@@ -68,7 +98,7 @@ def main():
     assert not any(run.strangers(r) for r in rows if "proof" in r), [run.strangers(r) for r in rows if "proof" in r]
     # only what has no phrase on purpose stays in Lean
     missing = {n for r in rows for n, _ in r["missing"]}
-    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")}, missing
+    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")} | {"Membership", "HasSubset", "Nat.le"}, missing
     print("ok")
 
 

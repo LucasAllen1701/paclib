@@ -3,6 +3,27 @@
 
 # ---- Logic, equality and order
 
+# Lean uses 0 for an infinite index, order or number of elements
+Eq (Subgroup.relIndex H K) 0 := ${H:70} ∩ {K:71}$ has infinite index in {K}
+  not: ${H:70} ∩ {K:71}$ has finite index in {K}
+Ne (Subgroup.relIndex H K) 0 := ${H:70} ∩ {K:71}$ has finite index in {K}
+LT.lt 0 (Subgroup.relIndex H K) := ${H:70} ∩ {K:71}$ has finite index in {K}
+Eq (Subgroup.index H) 0 := {H} has infinite index
+  not: {H} has finite index
+Ne (Subgroup.index H) 0 := {H} has finite index
+LT.lt 0 (Subgroup.index H) := {H} has finite index
+Eq (Nat.card α) 0 := {α} is empty or infinite
+  not: {α} is finite and nonempty
+Ne (Nat.card α) 0 := {α} is finite and nonempty
+LT.lt 0 (Nat.card α) := {α} is finite and nonempty
+Eq (Set.ncard s) 0 := {s} is empty or infinite
+  not: {s} is finite and nonempty
+Ne (Set.ncard s) 0 := {s} is finite and nonempty
+LT.lt 0 (Set.ncard s) := {s} is finite and nonempty
+Eq (orderOf a) 0 := {a} has infinite order
+  not: {a} has finite order
+Ne (orderOf a) 0 := {a} has finite order
+LT.lt 0 (orderOf a) := {a} has finite order
 Eq a b := ${a:51} = {b:51}$
   not: ${a:51} ≠ {b:51}$
   words: {a} equals {b}
@@ -587,11 +608,28 @@ Finset.prod (Finset.univ) (i ↦ e) (ι := T) := $∏_{{i} ∈ {T}} {e:67}$ @67
 Finset.prod (Finset.range n) (i ↦ e) := $∏_{{i} = 0}^{{n-1}} {e:67}$ @67
 Finset.prod s (i ↦ e) := $∏_{{i} ∈ {s}} {e:67}$ @67
 Finset.noncommProd s (i ↦ e) _ := $∏_{{i} ∈ {s}} {e:67}$ @67
-Finset.sup (Finset.univ) (i ↦ e) := $max_{{i}} {e:67}$ @67
-Finset.sup s (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
-Finset.inf s (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
-Finset.sup' s _ (i ↦ e) := $max_{{i} ∈ {s}} {e:67}$ @67
-Finset.inf' s _ (i ↦ e) := $min_{{i} ∈ {s}} {e:67}$ @67
+# the largest of some numbers, and the join of some elements of a lattice
+Finset.sup s (i ↦ e) (α := (Set _)) := $⋃_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Set _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Finset _)) := $⋃_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Finset _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Submodule _ _)) := $∑_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Submodule _ _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := (Ideal _)) := $∑_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Ideal _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := (Subgroup _)) := $⋂_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup (Finset.univ) (i ↦ e) (α := A) [LinearOrder A] := $max_{{i}} {e:67}$ @67
+Finset.sup s (i ↦ e) (α := A) [LinearOrder A] := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup' s _ (i ↦ e) (α := A) [LinearOrder A] := $max_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf (Finset.univ) (i ↦ e) (α := A) [LinearOrder A] := $min_{{i}} {e:67}$ @67
+Finset.inf s (i ↦ e) (α := A) [LinearOrder A] := $min_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf' s _ (i ↦ e) (α := A) [LinearOrder A] := $min_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup (Finset.univ) (i ↦ e) := $⋁_{{i}} {e:67}$ @67
+Finset.sup s (i ↦ e) := $⋁_{{i} ∈ {s}} {e:67}$ @67
+Finset.sup' s _ (i ↦ e) := $⋁_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf (Finset.univ) (i ↦ e) := $⋀_{{i}} {e:67}$ @67
+Finset.inf s (i ↦ e) := $⋀_{{i} ∈ {s}} {e:67}$ @67
+Finset.inf' s _ (i ↦ e) := $⋀_{{i} ∈ {s}} {e:67}$ @67
 tsum (i ↦ e) _ := $∑_{{i}} {e:67}$ @67
 tprod (i ↦ e) _ := $∏_{{i}} {e:67}$ @67
 finsum (i ↦ e) := $∑_{{i}} {e:67}$ @67
@@ -603,11 +641,25 @@ HasProd (i ↦ e) a _ := the infinite product $∏_{{i}} {e:67}$ converges to {a
 SummationFilter.unconditional _ := unconditional summation
 Finsupp.sum f (a b ↦ e) := the sum of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
 Finsupp.prod f (a b ↦ e) := the product of {e} over all {a} with ${b} = {f:1000}({a}) ≠ 0$
-iSup (i ↦ e) := $sup_{{i}} {e:67}$ @67
-iInf (i ↦ e) := $inf_{{i}} {e:67}$ @67
-
-SupSet.sSup s := $sup({s})$
-InfSet.sInf s := $inf({s})$
+iSup (i ↦ e) (α := (Language _)) := $⋃_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Language _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (Submodule _ _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Submodule _ _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (Ideal _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Ideal _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := (AddSubgroup _)) := $∑_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (AddSubgroup _)) := $⋂_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := (Subgroup _)) := $⋂_{{i}} {e:67}$ @67
+iSup (i ↦ e) (α := A) [LinearOrder A] := $sup_{{i}} {e:67}$ @67
+iInf (i ↦ e) (α := A) [LinearOrder A] := $inf_{{i}} {e:67}$ @67
+iSup (i ↦ e) := $⋁_{{i}} {e:67}$ @67
+iInf (i ↦ e) := $⋀_{{i}} {e:67}$ @67
+SupSet.sSup s (α := (Language _)) := $⋃ {s:1000}$ @67
+InfSet.sInf s (α := (Language _)) := $⋂ {s:1000}$ @67
+SupSet.sSup s (α := A) [LinearOrder A] := $sup({s})$
+InfSet.sInf s (α := A) [LinearOrder A] := $inf({s})$
+SupSet.sSup s := $⋁ {s:1000}$ @67
+InfSet.sInf s := $⋀ {s:1000}$ @67
 Top.top (α := (Submodule _ M)) := {M}
 Top.top (α := (Ideal R)) := {R}
 Top.top (α := (Subgroup G)) := {G}
@@ -998,7 +1050,7 @@ Subgroup.FG H := {H} is finitely generated
 AddSubgroup.FG H := {H} is finitely generated
 Group.FG G := {G} is finitely generated
 IsCyclic G := {G} is cyclic
-Subgroup.prod H K := ${H:36} × {K:35}$ @35
+Subgroup.prod H K := ${H:71} × {K:71}$ @35
 Subgroup.prodEquiv H K := the isomorphism from ${H:36} × {K:35}$ as a subgroup to the product of the groups {H} and {K}
 Subgroup.toAddSubgroup H := {H} in additive notation
 AddSubgroup.toIntSubmodule H := {H}
@@ -1014,6 +1066,7 @@ Subgroup.IsSubnormal H (G := G) := {H} is a subnormal subgroup of {G}
 Subgroup.map (Subgroup.subtype _) H := {H}
 Subgroup.subtype _ x := {x}
 Subgroup.subtype H := the inclusion of {H}
+  letter: ι j = the inclusion
 Subgroup.inclusion _ x := {x}
 Subgroup.inclusion _ := the inclusion
 Subgroup.toSubmonoid H := {H}
@@ -1034,6 +1087,7 @@ Subgroup.map f H := ${f:1000}({H})$
 Subgroup.comap f H := ${f:1000}^{−1}({H})$
 QuotientGroup.mk' N x := the class of {x} modulo {N}
 QuotientGroup.mk' N := the quotient map modulo {N}
+  letter: π σ ρ = the quotient map
 QuotientGroup.map N M f _ := the map from the quotient by {N} to the quotient by {M} that {f} gives
 Bracket.bracket a b := $[{a}, {b}]$
 IsConj a b := {a} and {b} are conjugate
@@ -1046,7 +1100,10 @@ Group.IsSolvable G := {G} is solvable
 Group.IsNilpotent G := {G} is nilpotent
 MulAut G := automorphism[s] of {G}
 MulAut.conj g x := ${g:71} · {x:71} · {g:1000}^{−1}$ @70
+MulAut.conj (Inv.inv g) := conjugation by ${g:1000}^{−1}$
+  letter: c γ = the map $x ↦ {g:1000}^\{−1\} · x · {g:71}$
 MulAut.conj g := conjugation by {g}
+  letter: c_{g} γ_{g} = the map $x ↦ {g:71} · x · {g:1000}^\{−1\}$
 MulAut.conjNormal g x := ${g:71} · {x:71} · {g:1000}^{−1}$ @70
 MulAut.conjNormal g := conjugation by {g}
 MulAut.conjNormal := the action by conjugation
@@ -1058,6 +1115,7 @@ GroupExtension.inl S x := $ι_{{S}}({x})$
 GroupExtension.inl S := $ι_{{S}}$
 GroupExtension.rightHom (Paclib.MonoidHom.toGroupExtension f) := {f} as a homomorphism onto its image
 GroupExtension.rightHom (Paclib.Subgroup.toGroupExtension N) := the quotient map modulo {N}
+  letter: π σ ρ = the quotient map
 GroupExtension.rightHom S x := $π_{{S}}({x})$
 GroupExtension.rightHom S := $π_{{S}}$
 Paclib.MonoidHom.toGroupExtension f := the short exact sequence of {f}
@@ -1117,9 +1175,12 @@ Algebra.EssFiniteType R S := {S} is a localization of a finitely generated algeb
 Algebra.FiniteType R S := {S} is finitely generated as an algebra over {R}
 Algebra.IsAlgebraic R S := {S} is algebraic over {R}
 Algebra.algebraMap R (Module.End _ M) r := multiplication by {r} on {M}
+  letter: T_{r} L_{r} S_{r} = the map $x ↦ {r:71} · x$
 Algebra.algebraMap R A r := {r}
 Algebra.algebraMap R A := the map from {R} to {A}
+  letter: φ ψ θ = the map that makes {A} an algebra over {R}
 Algebra.ofId R A := the map from {R} to {A}
+  letter: φ ψ θ = the map that makes {A} an algebra over {R}
 AlgHom R A B := homomorphism[s] of {R}-algebras from {A} to {B}
 AlgEquiv R A B := isomorphism[s] of {R}-algebras from {A} to {B}
 AlgEquiv.symm e := ${e:1000}^{−1}$
@@ -1147,6 +1208,7 @@ Submodule.map f N := ${f:1000}({N})$
 Submodule.comap f N := ${f:1000}^{−1}({N})$
 Submodule.mkQ N x := the class of {x} modulo {N}
 Submodule.mkQ N := the quotient map modulo {N}
+  letter: π σ ρ = the quotient map
 Submodule.Quotient.mk x := the class of {x}
 Submodule.FG N := {N} is finitely generated
 Submodule.toAddSubmonoid N := {N}
@@ -1209,6 +1271,7 @@ Ideal.map f I := the ideal that ${f:1000}({I})$ generates
 Ideal.comap f I := ${f:1000}^{−1}({I})$
 Ideal.Quotient.mk I x := the class of {x} modulo {I}
 Ideal.Quotient.mk I := the quotient map modulo {I}
+  letter: π σ ρ = the quotient map
 Ideal.mapCotangent I J f _ := the map from ${I}/{I}²$ to ${J}/{J}²$ that {f} gives
 Ideal.jacobson I := the Jacobson radical of {I}
 Ideal.radical I := the radical of {I}
@@ -1247,6 +1310,8 @@ Polynomial R := polynomial[s] over {R}
   symbol: ${R:1000}[X]$
 Polynomial.eval x p := ${p:1000}({x})$
 Polynomial.eval₂ f x p := the value of {p} at {x}, with coefficients taken along {f}
+Polynomial.aeval x p (A := (Module.End _ _)) := ${p:1000}({x})$
+  once: ${p:1000}({x}) = ∑_\{k\} a_\{k\} · {x:1000}^\{k\}$ for ${p} = ∑_\{k\} a_\{k\} · x^\{k\}$, where ${x:1000}^\{k\}$ is ${x}$ applied $k$ times
 Polynomial.aeval x p := ${p:1000}({x})$
 Polynomial.aeval x := the evaluation at {x}
 Polynomial.evalEval x y p := ${p:1000}({x}, {y})$
@@ -1333,12 +1398,14 @@ PowerSeries.subst a f := ${f:1000}({a})$
 Matrix m n R := ${m:36} × {n:36}$ matri[x|ces] over {R}
 Matrix.of f := the matrix with entries {f}
 Matrix.mulVec A v i := entry {i} of ${A:70} · {v:71}$
-Matrix.mulVec A v := ${A:70} · {v:71}$ @70
+Matrix.mulVec A v := ${A:70} · {v:91}$ @70
 Matrix.vecMul v A i := entry {i} of ${v:70} · {A:71}$
-Matrix.vecMul v A := ${v:70} · {A:71}$ @70
+Matrix.vecMul v A := ${v:91} · {A:71}$ @70
 Matrix.mulVecLin A v := ${A:70} · {v:71}$ @70
 Matrix.mulVecLin A := the linear map of {A}
+  letter: L_{A} T_{A} = the map $x ↦ {A:70} · x$
 Matrix.toLin' A := the linear map of {A}
+  letter: L_{A} T_{A} = the map $x ↦ {A:70} · x$
 dotProduct v w := $⟨{v}, {w}⟩$
 Matrix.det A := $det({A})$
 Matrix.trace A := $tr({A})$
@@ -1470,11 +1537,11 @@ Filter.Eventually (x ↦ p) (Filter.cofinite) := for all but finitely many {x}, 
 Filter.Eventually (x ↦ p) (MeasureTheory.ae μ) := for almost every {x} (for {μ}), {p} @2
 Filter.Eventually (x ↦ p) (residual _) := for all {x} outside a meagre set, {p} @2
 Filter.Eventually (x ↦ p) l := for all {x} far enough along {l}, {p} @2
-Filter.Frequently (x ↦ p) (Filter.atTop) := there are arbitrarily large {x} such that {p} @2
-Filter.Frequently (x ↦ p) (Filter.atBot) := there are arbitrarily small {x} such that {p} @2
-Filter.Frequently (x ↦ p) (nhds a) := there are {x} arbitrarily close to {a} such that {p} @2
-Filter.Frequently (x ↦ p) (Filter.cofinite) := there are infinitely many {x} such that {p} @2
-Filter.Frequently (x ↦ p) l := there are {x} arbitrarily far along {l} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.atTop) := there exist arbitrarily large {x} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.atBot) := there exist arbitrarily small {x} such that {p} @2
+Filter.Frequently (x ↦ p) (nhds a) := there exist {x} arbitrarily close to {a} such that {p} @2
+Filter.Frequently (x ↦ p) (Filter.cofinite) := there exist infinitely many {x} such that {p} @2
+Filter.Frequently (x ↦ p) l := there exist {x} arbitrarily far along {l} such that {p} @2
 Filter.EventuallyEq (MeasureTheory.ae μ) f g := ${f:51} = {g:51}$ almost everywhere (for {μ})
 Filter.EventuallyEq l f g := {f} and {g} are equal far enough along {l}
 Filter.EventuallyLE (MeasureTheory.ae μ) f g := ${f:51} ≤ {g:51}$ almost everywhere (for {μ})
@@ -1734,6 +1801,7 @@ DFA.accept M := the set of accepting states of {M}
 DFA.start M := the first state of {M}
 IsLocalRing.residue R a := the class of {a} in the residue field
 IsLocalRing.residue R := the map to the residue field of {R}
+  letter: π σ ρ = the quotient map
 IsLocalRing.closedPoint R := the closed point of $Spec({R})$
 IsLocalizedModule.mk' f x s := the fraction of {x} by {s}
 nonunits R := the set of elements of {R} that are not invertible
@@ -1772,8 +1840,11 @@ Module.Basis.ofVectorSpace K V := a basis of {V} over {K}
 Module.Basis.ofVectorSpaceIndex K V := the set of indices of a basis of {V} over {K}
 Module.End.eigenspace f a := the eigenspace of {f} for {a}
 Algebra.linearMap R A := the map from {R} to {A}
+  letter: φ ψ θ = the map that makes {A} an algebra over {R}
 Algebra.lmul R A a := the multiplication by {a}
+  letter: T_{a} L_{a} S_{a} = the map $x ↦ {a:71} · x$
 LinearMap.lsmul R M a := the multiplication by {a}
+  letter: T_{a} L_{a} S_{a} = the map $x ↦ {a:71} · x$
 LinearMap.toMatrix' f := the matrix of {f}
 LinearMap.restrictScalars R f := {f}
 LinearMap.codRestrict p f _ := {f}
@@ -1782,6 +1853,7 @@ LinearMap.BilinForm.IsSymm B := {B} is symmetric
 AlgHom.codRestrict f S _ := {f}
 AlgEquiv.toLinearEquiv e := {e}
 Submodule.subtype p := the inclusion of {p}
+  letter: ι j = the inclusion
 Submodule.restrictScalars R p := {p}
 Matrix.scalar n a := the ${n:36} × {n:36}$ matrix with {a} on the diagonal
 Matrix.updateRow A i v := the matrix {A} with row {i} changed to {v}
