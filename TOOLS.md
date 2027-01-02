@@ -145,7 +145,8 @@ python3 scripts/gen/join.py /tmp/join Mathlib.NumberTheory.Real.GoldenRatio
 ```
 
 **Good to know.** It missed the bar that we set for it, twice. On 80 files that it had not seen it kept 8 lemmas, and 4 of those are worth stating. The best one covers seven theorems of Mathlib about `sin`, `cos`, `tan` and others. It only
-reports, and [repeats into lemmas](#repeats-into-lemmas) changes the file. It also says when one fact already covers another.
+reports, and [repeats into lemmas](#repeats-into-lemmas) changes the file. It also says when one fact already covers another. Writing the statements in a standard form first, or unfolding
+definitions, did not find more, so it does neither.
 
 More: [docs/join.md](docs/join.md).
 

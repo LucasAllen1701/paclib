@@ -16,7 +16,7 @@ os.chdir(ROOT)
 sys.path[:0] = [os.path.join("scripts", "m1c")]
 import imports as impgraph  # noqa: E402
 
-BIN = os.environ.get("PACLIB", ".lake/build/bin/paclib")
+BIN = ".lake/build/bin/paclib"
 
 
 def corpus(mod):
@@ -45,7 +45,6 @@ def run(mod, a, env):
     c = corpus(mod)
     t = time.time()
     cmd = [BIN, "join", "--out", f"{a.out}/{mod}.jsonl", "--seconds", str(a.seconds)]
-    cmd += a.ways.split()
     if a.twins:
         cmd += ["--twins", a.twins]
     if a.heldout_hform:
@@ -66,7 +65,6 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--seconds", type=int, default=120)
     ap.add_argument("--twins", default="")
-    ap.add_argument("--ways", default="", help="more options for `paclib join`, such as \"--standard\" or \"--unfold 3\"")
     ap.add_argument("--heldout-hform", action="store_true")
     ap.add_argument("mods", nargs="+")
     a = ap.parse_args()
