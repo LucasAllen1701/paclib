@@ -3,7 +3,7 @@ import Paclib.Tactic.Gen.Classes
 import Paclib.Tactic.Gen.System
 
 /-!
-# Examples for theorems about systems of rings, and for weaker classes (docs/bundles.md §8, docs/existing-tools.md §7)
+# Examples for theorems about systems of rings, and for weaker classes (docs/ring-systems.md, docs/weaker-classes.md)
 
   lake build CaseStudies.Bundles.Semilinear Paclib.Tactic.Gen.System Paclib.Tactic.Gen.Classes && lake env lean scripts/gen/SystemExamples.lean
 

@@ -72,11 +72,11 @@ jobs:
           lake env lean scripts/gen/RepeatsExamples.lean
       - name: Repeats become lemmas and calls, in two files of a project (docs/factor.md)
         run: python3 scripts/au/factor-test/run.py
-      - name: The antiunifier takes the expected statements for the same (SPEC §7.1)
+      - name: The antiunifier takes the expected statements for the same (SPEC §7)
         run: |
           lake build Paclib.Tactic.AU.Same
           lake env lean scripts/au/SameExamples.lean
-      - name: The bundle search finds the expected bundles and families (docs/bundles.md)
+      - name: The bundle search finds the expected bundles and families (docs/bundles.md, docs/families.md)
         run: |
           python3 scripts/bundles/test.py
           lake env lean scripts/bundles/FamilyExamples.lean
@@ -92,13 +92,13 @@ jobs:
         run: |
           lake build CaseStudies
           python3 scripts/hform/run.py --check --jobs 3 CaseStudies/CSLib CaseStudies/LeastCard
-      - name: The tool writes the five theorems for systems of rings, and finds weaker classes (docs/bundles.md §8)
+      - name: The tool writes the five theorems for systems of rings, and finds weaker classes (docs/ring-systems.md, docs/weaker-classes.md)
         run: |
           lake build Paclib.Tactic.Gen.System Paclib.Tactic.Gen.Classes
           lake env lean scripts/gen/SystemExamples.lean
 
   review:
-    # What this pull request adds: the exact? rule, axioms, and what the library already has (SPEC §9.6). The report is on the
+    # What this pull request adds: the exact? rule, axioms, and what the library already has (docs/review-check.md). The report is on the
     # page of the run. After a merge, `exact?` is left out: it ran on the pull request, and only the library can have changed.
     runs-on: ubuntu-latest
     steps:

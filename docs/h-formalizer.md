@@ -1,10 +1,19 @@
 # The H-formalizer
 
 The H-formalizer puts Lean proofs into *H-form*: a flat list of `have` steps, then `show` and a proof of the goal, with no steps inside steps. The definition is in
-[SPEC §6](../SPEC.md), and the tool follows it. So a change to H-form starts there, and not here.
+[SPEC §6](../SPEC.md#6-h-form), and the tool follows it. So a change to H-form starts there, and not here.
 
 It works on whole files, and Lean checks everything it writes. It finishes about 80 to 90% of proofs, and lists the others with the reason. Those are for a person, or for
 Claude with [the skill](skills/h-form/SKILL.md). Every proof in `Paclib/` is in H-form, and CI checks it.
+
+## What it should do
+
+Put every proof of a file into H-form, so that people can read it and the [antiunifier](antiunifier.md) has steps to compare. In particular:
+
+- **No statement changes, and no file breaks.** A new proof stays only if the whole file still compiles.
+- **It says what it could not finish**, with the reason.
+- **The steps get names** that say what they state, by the rule in [SPEC §6.3](../SPEC.md#63-details). A name that a person chose stays.
+- **It need not finish every proof.** The project owner judged 80 to 90% enough for now. The skill covers the rest, and the tool can be improved later.
 
 ## An example
 
@@ -33,7 +42,7 @@ theorem even_mul_succ (n : ℕ) : Even (n * (n + 1)) := by
 The step inside the second case is now at the top and says what it needs (`h : Odd n`). So it makes sense by itself, and the [antiunifier](antiunifier.md) can compare it with
 steps of other proofs.
 
-## Running it
+## Using it
 
 From the root of paclib:
 
@@ -58,7 +67,7 @@ python3 scripts/hform/run.py PATH...                   # rewrite them
 **If it says "it used too much memory".** The script stops a file at 6 GB, and a file with `import Mathlib` can need more. Import only what the file needs, or allow more:
 `PACLIB_HF_MEM_KB=11000000 python3 scripts/hform/run.py --jobs 1 PATH`. The example above needed this.
 
-## What it does with a file
+## How it works
 
 1. Finds the theorems that are not in H-form (`lake exe paclib census`).
 2. Rewrites each one by the procedure of SPEC §6.1 (`lake exe paclib hform`). It does not edit the text. It reads what Lean recorded while it checked the proof (for every tactic, the goal before it and the goals
@@ -74,9 +83,12 @@ The tool is `Paclib/Tactic/HForm.lean`, the step names are `Paclib/Tactic/StepNa
 **Read what it wrote.** It is correct, but often longer than needed. It can make a step that only repeats a hypothesis, or a chain of steps where one would do. In the second
 batch of Tau Ceti, 42 of its 103 proofs were changed by hand to be shorter or easier to read.
 
-## How well it works
+## How it is tested
 
-When it was developed, on two batches of files and a third that was held out. These are theorems with tactic proofs ([E1.md](E1.md) §32):
+**In CI.** Every pull request checks that all proofs of `Paclib/` are in H-form, and those of two case studies (`run.py --check`). This tests the definition that the checker has. No test in CI
+runs the rewriting itself. What protects a file there is that Lean compiles each result.
+
+**On other people's files.** The tool was developed on two batches of files and then run on a third that had been held out. These are theorems with tactic proofs, starting from the original files ([E1.md](E1.md) §32):
 
 | Batch | In H-form before | After | Theorems |
 |---|---|---|---|
@@ -111,7 +123,7 @@ The later batches from Stacks, CFSG and gln were written in H-form by hand, so t
 
 The text of the proofs that both versions could do was 41% longer than the hand-tidied text before, and is 8% longer now.
 
-## What it can't do
+## What it can't do yet
 
 - **Names that get lost** after a case split or an `obtain`.
 - **Tactics that rewrite a hypothesis and leave side goals**, and `all_goals` with open ends.

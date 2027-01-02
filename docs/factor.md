@@ -4,7 +4,16 @@
 lemma) and [`#repeats`](repeats.md) (steps of one proof that are cases of one lemma). Until now they only reported. `scripts/au/factor.py` writes the lemma into the file and
 replaces the repeats by calls. It works on any project that is built with paclib's version of Lean.
 
-## 1. Using it
+## 1. What it should do
+
+Turn every repeat that the three tools find into one lemma and calls of it, in any project that is built with paclib's version of Lean.
+
+- **Nothing breaks.** Every changed file compiles, every statement and definition is what it was, and nothing uses `sorry` that did not. Otherwise the file is put back.
+- **A theorem that is there already is used** in place of a new lemma.
+- **A lemma that saves nothing is not written**, and each repeat that is left out is listed with the reason.
+- **A person decides what stays.** Without `--write` it changes nothing. It can't tell which lemmas are worth having, and its names and docstrings are drafts.
+
+## 2. Using it
 
 ```
 lake build paclib
@@ -40,7 +49,7 @@ and the steps become `Function.Surjective.map_range g hg hbc` and `Function.Surj
 
 **Put the proofs into H-form first**, with the [H-formalizer](h-formalizer.md). The tools compare steps, and a proof without steps has none.
 
-## 2. How it works
+## 3. How it works
 
 1. **Find.** `paclib factor` reads a file once and runs the three tools on it. Whatever the tool, a repeat comes out in one form: a closed statement, where its proof can come
    from, and for each place the arguments of the call (`Paclib/Tactic/Factor.lean`). So there is one step that writes, and it does not know which tool found the repeat.
@@ -56,7 +65,7 @@ and the steps become `Function.Surjective.map_range g hg hbc` and `Function.Surj
    the file is put back as it was, with the files that import it.
 
 **What is left out.** A lemma that saves nothing is not written: if all the proofs but one are short (at most 60 subterms, as in [antiunifier.md](antiunifier.md)), if one call of a lemma proves the
-statement, or if one of the places calls the other already. For near repeats, the rules of [join.md](join.md) §2 hold. Each such repeat is in `report.md`. A step that is in the proof term twice and in the text once, as after `wlog`, is no repeat and is not
+statement, or if one of the places calls the other already. For near repeats, the rules of [join.md](join.md) §3 hold. Each such repeat is in `report.md`. A step that is in the proof term twice and in the text once, as after `wlog`, is no repeat and is not
 mentioned.
 
 **Two general lemmas.** The proof of each of two statements can give a general lemma, and these can differ. `join` used to keep the one with fewer hypotheses. Now, if one of them follows from the
@@ -65,13 +74,26 @@ other, the stronger one is kept, and if neither does, both are. The places call 
 
 **Names** are the first suggestion of the [naming tool](naming.md) that is free. A person should look at them, and at the docstring, which only says that the tool wrote the lemma.
 
-## 3. How it is tested
+## 4. How it is tested
 
 * `scripts/au/factor-test/FactorTest.lean` has one example of each kind, and `FactorTest2.lean`, which imports it, repeats two things of it. `scripts/au/factor-test/run.py`
   makes a small project of the two, runs the tool on it with `--write`, checks that the lemmas and the calls are the expected ones, and builds the project again. CI runs this.
-* The bar below.
+* Two runs on files that it had not seen, each with a bar that was written down first (§6 to §9). No file broke in 138. Of the repeats, 56% and then 93% became lemmas or calls (bar 70%), and
+  10 of 20 and then 6 of 20 lemmas were worth having (bar 10). So it **missed one measure in each run**, and not the same one.
 
-## 4. The bar
+## 5. What it can't do yet
+
+* **A near repeat in two files.** `join` compares the statements of one file. Only exact repeats are looked for across files, and only files that import one another can share a lemma.
+* **Constructions.** A `let` that a proof makes twice is listed by `#repeats`, and is not written as a definition.
+* **Proofs without steps.** What is not a theorem or a named `have` is not seen. So the H-formalizer comes first.
+* **Steps that were rewritten in place** (`rw … at h`), and local definitions with arguments or on several lines: the lemma does not know them, and the repeat is left out.
+* **Good names and docstrings.** The name is a suggestion, and the docstring only says where the lemma came from.
+* **The best form of a lemma.** It says what the places say. Whether `Odd (2 * t + 1) → …` should be about any odd number is for a person to see. So is whether a lemma is worth having: 16 of 40 were. Taking one out again means putting its proof back at its calls, so look at `report.md` before using `--write`.
+* **Two general lemmas of which one follows from the other**, if `join` can't prove that it does. Then the second one is there without a call, and should go.
+* **Files that were not named.** They are not compiled again. A new lemma has a name that is free in its own file and in what it imports, but a file that imports it could have the same name.
+* **Projects on another version of Lean** than paclib's. The options of a `lakefile.lean` have to be given with `--opt`.
+
+## 6. The bar
 
 Written on 2027-01-02, before the tool ran on any of the files below. It was developed on `Paclib/GroupTheory`, `Paclib/Data/Nat/Factorization` and `Paclib/Order/Partition`, on folders of Tau Ceti and
 abc-lean (`SEEN` in `scripts/au/factor-test/sample.py`) and on six files of the C1 sample.
@@ -88,11 +110,11 @@ All as they are, not in H-form. One run, with 25 seconds for finding near repeat
 
 **How they are read.**
 
-* The rules for measure 2 are those of "What is left out" in §2, and that the files have to import one another.
+* The rules for measure 2 are those of "What is left out" in §3, and that the files have to import one another.
 * A lemma is *worth having* if its statement is something that one would state by itself, if a person could leave it as it is but for the name and the docstring, and if it is not one call of a lemma
   of Mathlib. Claude marks them. A mark that could go either way counts as a failure.
 
-## 5. The first result
+## 7. The first result
 
 All 84 files, 2027-01-02. The run took 12 minutes.
 
@@ -119,12 +141,12 @@ libraries have few repeats with long proofs.
 
 Another bug was found by the test with two files: a lemma that is used in a second file was never written, because the first file did not compile in its new place.
 
-## 6. The second bar
+## 8. The second bar
 
 Written after these changes and before the second run. The same four measures and the same bars, on files that were not in the first run: 24 of the Archive, Counterexamples and compfiles, and 30 of Tau Ceti
 (`sample.py outside 2` and `sample.py project DIR TauCeti 30 2`). abc-lean is left out, since it gave nothing. A repeat that is only once in the text of the file does not count.
 
-## 7. The second result
+## 9. The second result
 
 All 54 files, 2027-01-02. The run took 7 minutes.
 
@@ -141,19 +163,7 @@ Over both runs that is 16 of 40.
 **Why lemmas were not worth having.** Six of the 14 came close, mostly because they say something for one set, point or function that holds for all. Three are one call of a tactic such as `linarith`, and two are nearly in Mathlib. Two have a hypothesis that says that something is itself,
 which comes from `set S := … with hS`. One was the same as another lemma, because `join` did not see that the two general lemmas were one. That is the only thing that was changed after this run.
 
-## 8. What it can't do
-
-* **A near repeat in two files.** `join` compares the statements of one file. Only exact repeats are looked for across files, and only files that import one another can share a lemma.
-* **Constructions.** A `let` that a proof makes twice is listed by `#repeats`, and is not written as a definition.
-* **Proofs without steps.** What is not a theorem or a named `have` is not seen. So the H-formalizer comes first.
-* **Steps that were rewritten in place** (`rw … at h`), and local definitions with arguments or on several lines: the lemma does not know them, and the repeat is left out.
-* **Good names and docstrings.** The name is a suggestion, and the docstring only says where the lemma came from.
-* **The best form of a lemma.** It says what the places say. Whether `Odd (2 * t + 1) → …` should be about any odd number is for a person to see. So is whether a lemma is worth having: 16 of 40 were. Taking one out again means putting its proof back at its calls, so look at `report.md` before using `--write`.
-* **Two general lemmas of which one follows from the other**, if `join` can't prove that it does. Then the second one is there without a call, and should go.
-* **Files that were not named.** They are not compiled again. A new lemma has a name that is free in its own file and in what it imports, but a file that imports it could have the same name.
-* **Projects on another version of Lean** than paclib's. The options of a `lakefile.lean` have to be given with `--opt`.
-
-## 9. Running it again
+## 10. Running it again
 
 ```
 lake build paclib

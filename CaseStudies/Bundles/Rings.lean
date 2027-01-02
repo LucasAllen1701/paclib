@@ -6,7 +6,7 @@ import Paclib.Algebra.Ring.CompTypeclasses
 /-!
 # The rings with homomorphisms in Mathlib are systems of rings
 
-Links from the bundles of `RingHomInvPair` and `RingHomCompTriple` in docs/bundles.md to `RingSystem`. Each theorem says that the hypotheses
+Links from the bundles of `RingHomInvPair` and `RingHomCompTriple` in docs/bundles.md to `RingSystem` (docs/ring-systems.md). Each theorem says that the hypotheses
 hold exactly when the homomorphisms are the maps of a system. The preorder on the indices is what tells the bundles apart:
 
 | Bundle | Preorder | Theorem |

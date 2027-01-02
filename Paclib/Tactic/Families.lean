@@ -3,7 +3,7 @@ import Mathlib.Order.Monotone.Defs
 import Mathlib.Tactic.CategoryTheory.Reassoc
 
 /-!
-# From a bundle to a family of any size (SPEC §9.2)
+# From a bundle to a family of any size (docs/families.md)
 
 A bundle often spells out one idea for two, three or four objects: three rings `R₁ R₂ R₃` with a homomorphism between any two, or
 `i₁ ≠ i₂`, `i₁ ≠ i₃`, `i₂ ≠ i₃`. This tool finds the variables that play the same role and turns them into a family, in two steps.

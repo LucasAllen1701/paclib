@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the sets of hypotheses that come up most in theorems and in the steps of their proofs (SPEC §9.2, "Bundles").
+"""List the sets of hypotheses that come up most in theorems and in the steps of their proofs (docs/bundles.md).
 
 usage: run.py read --out FILE [--steps] [--twins FILE] [--package DIR] [--jobs J] MODULE_PREFIX...
        run.py families [--min N] [--files N] [--size K] [--package DIR] [--jobs J] [--out FILE.md] FILE

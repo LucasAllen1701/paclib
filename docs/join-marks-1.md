@@ -1,7 +1,7 @@
 # The first run of `paclib join`: 30 general lemmas, marked
 
-2026-12-30. Drawn at random from the 78 that the first run kept ([join.md](join.md) §4), by `scripts/gen/join_sample.py marks joined 30`. Marked by Claude, by the rule
-of §3. **3 of 30 are worth stating.**
+2026-12-30. Drawn at random from the 78 that the first run kept ([join.md](join.md) §7), by `scripts/gen/join_sample.py marks joined 30`. Marked by Claude, by the rule
+of §6 there. **3 of 30 are worth stating.**
 
 **1. No: two unrelated norms on the same type.** Covers `RealAbsolutelyIntegrable.smul / h_ne_top`, `ComplexAbsolutelyIntegrable.smul / h_ne_top`.
 

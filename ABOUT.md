@@ -281,4 +281,4 @@ What comes next:
 - a tool that proposes constructions;
 - English that reads more like a person wrote it.
 
-Later there may be a way to browse the Lean, the graph and the English together, and a tool that suggests statements which nobody has written down. [SPEC.md](SPEC.md) has the plan and all the rules in detail.
+Later there may be a way to browse the Lean, the graph and the English together, and a tool that suggests statements which nobody has written down. [SPEC.md](SPEC.md) has the plan and the rules in detail, and links to a page for each tool.

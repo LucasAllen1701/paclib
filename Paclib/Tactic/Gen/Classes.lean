@@ -13,7 +13,7 @@ theorem mul_apply_mem {R : Type*} [CommRing R] …
 `R₀`, about which nothing else is known. Then the same search runs on `R₀`.
 
 The search works on the proof term and not on the text. So a weaker class cannot change what the statement means, as it can when a file is compiled again with
-another class (docs/existing-tools.md §6).
+another class (docs/weaker-classes.md §3).
 -/
 
 namespace Paclib.Gen.Classes

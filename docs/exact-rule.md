@@ -1,16 +1,25 @@
 # The exact? rule
 
-**Rule** (settled with the project owner, 2026-12-25; SPEC §9.1). A lemma does not go into paclib if
+`scripts/exact/check.py` asks whether Mathlib already proves a lemma. What the library does with the answer is a rule of [SPEC §9.1](../SPEC.md#91-what-goes-in), and this page has the tool, the results and the record.
+
+## What it should do
+
+**Rule** (settled with the project owner, 2026-12-25). A lemma does not go into paclib if
 `exact?` proves it from Mathlib alone. The proof that `exact?` finds applies one theorem that
 Mathlib or Lean already has, so the lemma is an instance of a pattern that is already there, not a
 new step. Each lemma removed this way is recorded below with that proof. This list is the start of
 paclib's patterns.
 
-Since 2026-12-27 a lemma that is a case of one Mathlib theorem stays out too, even if `exact?` misses it (SPEC §9.1). The
-results below are from before that, except those of [A5-library.md](A5-library.md) and the
+Since 2026-12-27 a lemma that is a case of one Mathlib theorem stays out too, even if `exact?` misses it ([SPEC §9.1](../SPEC.md#91-what-goes-in)). The tool does not see those. The first use was for the statements of A5:
+115 of 341 ([A5-library.md](A5-library.md)). The results below are from before that, except those of [A5-library.md](A5-library.md) and the
 [second pass over the A4 lemmas](#the-second-pass-over-the-a4-lemmas).
 
-## How it is checked
+## Using it
+
+The [review check](review-check.md) runs `exact?` on every new lemma of a branch, and that is the usual way. For a list of statements that are not in the library yet, one on each line of a Lean file as the
+antiunifier writes them, there is [scripts/exact/check.py](../scripts/exact/check.py). The start of the script says how to call it.
+
+## How it works
 
 * `exact?` runs in a file that imports `Mathlib` and nothing from paclib, so it cannot find the
   lemma itself or one of its neighbours. For lemmas about paclib's own definitions, the file has a
@@ -25,6 +34,23 @@ results below are from before that, except those of [A5-library.md](A5-library.m
 * The first version of the script counted a statement as kept when its Lean process died before reaching it
   ([A5.md](A5.md) §9). With the corrected script, `exact?` still proves none of the 27 A4 lemmas and none of
   the 17 D1 lemmas kept below (2026-12-26).
+
+## How it is tested
+
+There is no test of its own in CI. Each proof that `exact?` finds is compiled by itself before it counts, so a lemma is never taken out for a wrong reason. In the other direction a mistake can happen: the first
+version of the script counted a statement as kept when its process died, and the 44 lemmas kept until then were checked again with the corrected one.
+
+The lemmas on which `exact?` had run out of time in one run were looked for again with a small budget for each candidate, and nothing was found ([existing-tools.md](existing-tools.md) §6).
+
+## What it can't do yet
+
+The rule is a floor. A lemma one short step from Mathlib passes it when `exact?` does not find that
+step, as `(0 : ℝ) < 2 ^ n` did, which is `pow_pos two_pos n`. Some of the 27 A4 lemmas also had a repeated
+hypothesis or an implication as a hypothesis, which come from how the antiunifier reads `have` steps.
+
+`exact?` has one time budget for all of its candidates, and a few on suprema can use it up. Giving each candidate its own small budget worked better in a trial ([existing-tools.md](existing-tools.md) §6), and is not built in yet.
+
+The antiunifier does not apply the rule by itself: it catches a Mathlib theorem only when the naming tool suggests its name. So the rule is run afterwards. The lemmas that A4 placed in the corpus files have not been checked.
 
 ## Results
 
@@ -53,15 +79,9 @@ Two lemmas timed out and are kept: `two_pow_add_one_mul` and `tsum_one_div_three
 `scripts/au/a4/library` is left as it was: it is the output of the A4 run, and the rewritten corpus
 files in `scripts/au/a4/edits` call its lemmas.
 
-## What the rule leaves
-
-The rule is a floor. A lemma one short step from Mathlib passes it when `exact?` does not find that
-step, as `(0 : ℝ) < 2 ^ n` did, which is `pow_pos two_pos n`. Some of the 27 A4 lemmas also had a repeated
-hypothesis or an implication as a hypothesis, which come from how the antiunifier reads `have` steps.
-
 ## The second pass over the A4 lemmas
 
-On 2026-12-27 the generalizer ran on all of paclib, and the A4 lemmas went through the sorting of SPEC §9.6, which they had not been
+On 2026-12-27 the generalizer ran on all of paclib, and the A4 lemmas went through the sorting of [SPEC §9.6](../SPEC.md#96-how-mathematics-comes-in), which they had not been
 through before. Of the 27, 13 are now general lemmas and 14 are out. `CaseStudies/A4/OldStatements.lean` proves the old statements
 from the new ones, and it is part of the build.
 

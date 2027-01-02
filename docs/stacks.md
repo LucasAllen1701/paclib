@@ -49,7 +49,7 @@ and a proof that needs the submonoid uses the preimage of the image of `S` in `R
 **Another proof.** Stacks proves tag 0GLX by localizing at `S + I`. Here it comes from the monic polynomial that Mathlib has for a linear map with range in `I • M`:
 its value at `t ∈ S` is again in `S + I`. This is `Polynomial.Monic.eval_mem`.
 
-**Checks.** The review check (SPEC §9.6) ran `exact?` on every lemma, with Mathlib and with paclib, and proved none of them. All proofs use only Lean's three
+**Checks.** The [review check](review-check.md) ran `exact?` on every lemma, with Mathlib and with paclib, and proved none of them. All proofs use only Lean's three
 standard axioms and are in H-form. They were written that way by hand, so this batch says nothing about the H-form tool.
 
 **Names.** The naming tool was overruled for 28 of the 53. The pull request lists them.

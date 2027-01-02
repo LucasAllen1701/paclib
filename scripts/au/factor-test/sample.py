@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The files of the test in docs/factor.md §4, drawn with a fixed seed.
+"""The files of the test in docs/factor.md §6, drawn with a fixed seed.
 
 usage: sample.py outside [2]             24 files of Mathlib's Archive and Counterexamples and of compfiles that no experiment used
        sample.py project DIR SRC N [2]   N built modules of a project, with at least 5 `have`s, that import one another or not

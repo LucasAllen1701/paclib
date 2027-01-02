@@ -2,7 +2,7 @@
 
 ## For you to judge
 
-<!-- The report of `python3 scripts/review/run.py` (SPEC §9.6), with a word on each point. -->
+<!-- The report of `python3 scripts/review/run.py` (docs/review-check.md), with a word on each point. -->
 
 ## What this adds
 

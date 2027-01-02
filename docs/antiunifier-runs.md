@@ -22,7 +22,7 @@ All 332 files, within and across files. What was found, and what happened to it:
 
 | Statement | Places | What happened |
 |---|---|---|
-| `Nat.pow_le_two_pow_mul` | a theorem in two files, with the same name | One of them is taken out. The review check (SPEC §9.6) now stops a pull request that does this. Lean itself says nothing when the statements agree |
+| `Nat.pow_le_two_pow_mul` | a theorem in two files, with the same name | One of them is taken out. The [review check](review-check.md) now stops a pull request that does this. Lean itself says nothing when the statements agree |
 | `((1 : Fin n) : ℕ) = 1` for `2 ≤ n` | a theorem and a step | The step now calls `Fin.val_one_of_two_le` |
 | `Fin.castAdd n i ≠ Fin.natAdd m j` | a theorem and a step | The step now calls `Fin.castAdd_ne_natAdd` |
 | Two more | a theorem and a step | The step called the theorem already |
@@ -102,7 +102,7 @@ sees the difference when it asks whether a lemma has changed, because it matters
 **Fixed: the order of type classes, and instances found another way.** `[Fintype ι] [Fintype κ]` and `[Fintype κ] [Fintype ι]` did not match.
 Neither did two statements when one has the order of `ℕ` from its lattice and the other from its linear order. The two orders are equal by
 definition, and the statements print the same. Type classes are now sorted as hypotheses are, and an instance is left out of the key when Lean
-finds it by itself. Any other instance stays in the key, so statements about two topologies on one type still differ (SPEC §7.1).
+finds it by itself. Any other instance stays in the key, so statements about two topologies on one type still differ (SPEC §7).
 `scripts/au/SameExamples.lean` has the examples that CI checks.
 
 The runs with the new key:
@@ -121,7 +121,7 @@ of this kind.
 ## 5. Near-misses
 
 `scripts/au/sources/near.py` lists statements that differ in one constant, relation, operation, type or name. Nothing is generalized from them
-(SPEC §7.1). The whole list is in [antiunifier-near-misses.md](antiunifier-near-misses.md).
+(SPEC §7). The whole list is in [antiunifier-near-misses.md](antiunifier-near-misses.md).
 
 | What differs | paclib (2026-12-29) | Tau Ceti |
 |---|---|---|

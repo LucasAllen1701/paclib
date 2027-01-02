@@ -1,7 +1,7 @@
 import Paclib.Tactic.StepNames
 
 /-!
-# `paclib patterns`: the shape of every proof in H-form, ready to be compared (SPEC §8.3)
+# `paclib patterns`: the shape of every proof in H-form, ready to be compared (docs/patterns.md)
 
 A *pattern* is how a goal is proved from facts, whatever the facts are (SPEC §3). This command checks one file again and
 writes the proofs in it as trees. `scripts/patterns/run.py` then counts the shapes that recur. Nothing here writes a tactic or a lemma.

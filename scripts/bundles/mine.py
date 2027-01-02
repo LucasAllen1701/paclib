@@ -1,4 +1,4 @@
-"""Find the sets of hypotheses that several statements share (SPEC §9.2, "Bundles").
+"""Find the sets of hypotheses that several statements share (docs/bundles.md).
 
 Input: the output of `lake exe paclib bundles` (`Paclib/Tactic/Bundles.lean`). Each statement is a list of hypotheses, and each
 hypothesis is a label with the variables it is about. A *bundle* is a set of hypotheses

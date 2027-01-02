@@ -1,6 +1,6 @@
 # Marks for the lemmas of `factor.py`
 
-The bar and what *worth having* means are in [factor.md](factor.md) §4. Claude gave the marks. Each block is what the tool wrote, without the docstring.
+The bar and what *worth having* means are in [factor.md](factor.md) §6. Claude gave the marks. Each block is what the tool wrote, without the docstring.
 
 ## First run
 

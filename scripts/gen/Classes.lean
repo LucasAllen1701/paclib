@@ -2,7 +2,7 @@ import Paclib.Tactic.Gen.Classes
 import Paclib.Tactic.AU.Stmts
 
 /-!
-Weaker classes for the type variables of theorems, found from their proofs (docs/existing-tools.md §7). `scripts/gen/classes.py find` puts the imports in and runs it:
+Weaker classes for the type variables of theorems, found from their proofs (docs/weaker-classes.md). `scripts/gen/classes.py find` puts the imports in and runs it:
 
   PART=0/6 lake env lean FILE
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check what a pull request adds to paclib, and list what a person should look at (SPEC §9.6).
+"""Check what a pull request adds to paclib, and list what a person should look at (docs/review-check.md).
 
 Compares the library in the working tree with the one at another commit, from the builds of both, and checks each theorem that is
 new or whose statement changed.
