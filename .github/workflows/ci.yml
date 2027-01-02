@@ -70,6 +70,8 @@ jobs:
         run: |
           lake build Paclib.Tactic.Gen.RepeatsBatch Paclib.GroupTheory.GroupExtension.Basic
           lake env lean scripts/gen/RepeatsExamples.lean
+      - name: Repeats become lemmas and calls, in two files of a project (docs/factor.md)
+        run: python3 scripts/au/factor-test/run.py
       - name: The antiunifier takes the expected statements for the same (SPEC §7.1)
         run: |
           lake build Paclib.Tactic.AU.Same

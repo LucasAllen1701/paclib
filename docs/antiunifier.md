@@ -7,8 +7,8 @@ implicit, nor how Lean found an instance.
 It does not turn constants into variables. `2 ∣ 4` and `3 ∣ 9` do not match, and neither do two lemmas that differ only in `≤` and `<`. A second script lists such near-misses for a person to read, and
 [`paclib join`](join.md) looks for one general lemma that covers them.
 
-**What works, and what doesn't yet.** Finding the repeats works on any project that paclib's Lean can read. Factoring them out by itself has been done on the files of the experiments
-A3 and A4 only: those scripts read their input from fixed folders. For paclib and Tau Ceti a person or Claude read the list and wrote the lemmas.
+**What works, and what doesn't yet.** Finding the repeats works on any project that paclib's Lean can read. Since 2027-01-02 [`scripts/au/factor.py`](factor.md)
+turns them into lemmas and calls, in any project. Before that, this was only done on the files of the experiments A3 and A4, and for paclib and Tau Ceti a person or Claude read the list and wrote the lemmas.
 
 ## Finding repeats
 
@@ -41,6 +41,8 @@ four cores. `same_all.py` goes on where it stopped and does not read a module ag
 
 ## From a repeat to a lemma
 
+[`factor.py`](factor.md) writes the lemma and the calls by itself. What it writes is a draft, and for a lemma that goes into paclib these steps are still to be done:
+
 1. Leave it out if Mathlib proves it, or if it is a case of one Mathlib theorem ([exact-rule.md](exact-rule.md)).
 2. Put the statement in general form, give it the name of the [naming tool](naming.md), and place it by SPEC §9.1.
 3. Call it at each place that proved it again.
@@ -69,6 +71,7 @@ four cores. `same_all.py` goes on where it stopped and does not read a module ag
 | `Paclib/Tactic/AU/Same.lean`, run by `lake exe paclib same` | The statements of one file, with a key that is the same for equal statements |
 | `scripts/au/a5/same_all.py`, `scripts/au/a5/cross.py` | Many files, and the matching |
 | `scripts/au/sources/` | The report, the near-misses, and what is needed to read another project |
+| `scripts/au/factor.py`, `Paclib/Tactic/Factor.lean` | Factoring out, in any project ([factor.md](factor.md)) |
 | `scripts/au/same.py`, `scripts/au/a4/cross.py` | Factoring out, on the files of A3 and A4 |
 | `scripts/au/SameExamples.lean` | Examples that CI checks |
 

@@ -17,7 +17,7 @@ generalize_decl mul_pos_nonneg := mul_two_nonneg, mul_three_nonneg
 ```
 
 `#generalize a, b` shows the lemma, and `generalize_decl name := a, b, …` adds it. If one of the theorems covers the others already, the command says
-so. More examples, which CI runs, are in `scripts/gen/JoinExamples.lean`.
+so. If there are two general lemmas and neither follows from the other (§2), the second is added as `name'`. More examples, which CI runs, are in `scripts/gen/JoinExamples.lean`.
 
 On whole files, `paclib join` compares all theorems and all steps of their proofs:
 
@@ -37,7 +37,7 @@ It writes one JSON line for each near-miss that it looked at, with the outcome:
 | `weak` | There is one, but a rule of SPEC §9.4 does not keep it, usually because it assumes what it says |
 | `none` | None was found, with the reason for each way that was tried |
 
-The tool only reports. Nothing is written into a file.
+The tool only reports. [`factor.py`](factor.md) writes the lemmas and the calls into the files.
 
 ## 2. How it works
 
@@ -46,7 +46,7 @@ differ in at most two parts and at least half of the constants stay. Left out ar
 distinction of cases that cannot occur, and steps that assume a statement of their own shape, such as the step of an induction.
 
 **Where the common lemma comes from.** That a general statement is true in two cases does not make it true, so the lemma has to come with a proof.
-The tool tries these ways and takes the lemma with the fewest new hypotheses:
+The tool tries these ways:
 
 1. If only the hypotheses differ: does one statement cover the other as it is?
 2. Take the proof of the first and turn the parts that differ into variables, with what the proof uses about them as hypotheses. This is the
@@ -54,6 +54,9 @@ The tool tries these ways and takes the lemma with the fewest new hypotheses:
 3. The same with the proof of the second.
 4. Compare the two proofs step by step. Where they use different lemmas, the common lemma gets a hypothesis.
 5. State what the statements have in common, and try to prove it with one call of a tactic.
+
+It takes the lemma with the fewest new hypotheses. Since 2027-01-02, ways 2 and 3 are both tried, because each of the two proofs can give a general lemma and these can differ. If one of them
+follows from the other, the stronger one is kept. If neither does, both are kept (project owner, 2027-01-02). The numbers in §4 to §6 are from before this.
 
 **Both statements have to come back.** Each hypothesis of the common lemma is proved for the parts of the other statement: by its own hypotheses,
 by the lemmas that its proof uses, by the lemma with the corresponding name (`Set.mem_Ioo` for `Set.mem_Icc`), or by one call of a tactic. Lean's
@@ -171,8 +174,7 @@ and our own reading, but it says that such lemmas are rare in finished files, mo
 ## 7. Limits
 
 * **It does not find most of what people merge by hand.** See the gold merges in §4. Repeated passages inside a proof are the work of `paclib common`.
-* **It only reports.** Writing the lemma into a file and replacing the statements by calls is not part of it. That is the step that was only tried on the
-  files of A1 and C1, for exact repeats. It is the same step for both kinds of repeat, so it should be built once, for both.
+* **It only reports.** Writing the lemma into a file and replacing the statements by calls is the work of [`factor.py`](factor.md), which does it for all kinds of repeats.
 * **A lemma can be more special than needed**, such as `Solvable (3 * m + n)` for `Solvable k`: what the statements share stays as it is.
 * **Long proofs** (more than 20,000 subterms) are not compared step by step.
 * **Names of new variables** come from the constants they replace, so a person should rename them.

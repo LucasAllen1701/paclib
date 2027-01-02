@@ -9,6 +9,7 @@ This page has every tool of paclib: what it does, with a small example of before
 | [Antiunifier](#antiunifier) | Finds facts that are proved more than once | works for facts that are equal up to names |
 | [Join](#join) | Looks for one lemma for facts that differ in a constant or a type | runs, but finds few lemmas |
 | [Repeats inside one proof](#repeats-inside-one-proof) | Finds facts that one proof proves twice, and halves that mirror each other | runs, but misses most repeats |
+| [Repeats into lemmas](#repeats-into-lemmas) | Writes the lemmas and the calls for what the last three find | works, but a person has to choose which lemmas to keep |
 | [Generalizer](#generalizer) | Turns constants into variables, in lemmas and definitions | works, still being developed |
 | [Search for weaker assumptions](#search-for-weaker-assumptions) | Finds assumptions that are stronger than needed | works, still being developed |
 | [Bundle search](#bundle-search) | Finds assumptions that always come together | works, still being developed |
@@ -18,7 +19,7 @@ This page has every tool of paclib: what it does, with a small example of before
 | [Graph](#graph) | Draws which result uses which | works |
 | [Translator into English](#translator-into-english) | Writes statements and proofs in English | works, still being developed |
 
-Three more are [planned](#not-started-yet). None of the tools asks a language model anything, so the same input always gives the same result.
+Two more are [planned](#not-started-yet). None of the tools asks a language model anything, so the same input always gives the same result.
 
 ## Before you start
 
@@ -107,7 +108,7 @@ python3 scripts/au/sources/report.py /tmp/au/cross.json --project paclib --print
 
 `again` shows the facts that are really proved more than once. Put the files into H-form first, because a proof without steps has nothing to compare.
 
-**Good to know.** It finds repeats in any project that is built with paclib's version of Lean. Turning them into lemmas is still work for you or for Claude: the script that did this by itself only runs on the files of two old experiments. It doesn't see facts that
+**Good to know.** It finds repeats in any project that is built with paclib's version of Lean. [Repeats into lemmas](#repeats-into-lemmas) turns them into lemmas. It doesn't see facts that
 differ in more than names, such as one about 2 and one about 3. [Join](#join) is for those.
 
 More: [docs/antiunifier.md](docs/antiunifier.md).
@@ -144,7 +145,7 @@ python3 scripts/gen/join.py /tmp/join Mathlib.NumberTheory.Real.GoldenRatio
 ```
 
 **Good to know.** It missed the bar that we set for it, twice. On 80 files that it had not seen it kept 8 lemmas, and 4 of those are worth stating. The best one covers seven theorems of Mathlib about `sin`, `cos`, `tan` and others. It only
-reports, and does not change a file. It also says when one fact already covers another.
+reports, and [repeats into lemmas](#repeats-into-lemmas) changes the file. It also says when one fact already covers another.
 
 More: [docs/join.md](docs/join.md).
 
@@ -188,9 +189,45 @@ python3 scripts/gen/repeats.py show /tmp/repeats.jsonl
 ```
 
 **Good to know.** It missed the bar that we set for it, twice. Lemmas worth adding inside one proof are rare: 10 in about 6,300 proofs of Mathlib, 8 of them worth it. Of 20 repeats that Claude saw by reading, it found 2, and 6 after two bugs were fixed. So it is best for one long
-proof that looks as if it repeats itself. It only reports, and does not change a file.
+proof that looks as if it repeats itself. It only reports, and [repeats into lemmas](#repeats-into-lemmas) changes the file.
 
 More: [docs/repeats.md](docs/repeats.md).
+
+### Repeats into lemmas
+
+Runs the last three tools on the files that you name. For each repeat it writes a lemma above the first place, and each place then calls it. It works in any project that is built with paclib's version of Lean.
+
+```lean
+-- before, in two proofs of Paclib/GroupTheory/Index.lean
+  have h_map : b.range.map g' = c.range := by
+    rw [← MonoidHom.range_comp, hbc, MonoidHom.range_comp, MonoidHom.range_eq_top.2 hg, ← MonoidHom.range_eq_map]
+  have h_range : b'.range.map g = c'.range := by
+    rw [← MonoidHom.range_comp, hbc', MonoidHom.range_comp, MonoidHom.range_eq_top.2 hg', ← MonoidHom.range_eq_map]
+
+-- after
+theorem Function.Surjective.map_range {M M' N N' : Type*} [Group N'] [Group M] [Group N] [Group M']
+    (g : M →* N) {g' : M' →* N'} {b : M →* M'} {c : N →* N'} (hg : Function.Surjective ⇑g)
+    (hbc : g'.comp b = c.comp g) : b.range.map g' = c.range := by
+  rw [← MonoidHom.range_comp, hbc, MonoidHom.range_comp, MonoidHom.range_eq_top.2 hg, ← MonoidHom.range_eq_map]
+  …
+  have h_map : b.range.map g' = c.range := Function.Surjective.map_range g hg hbc
+  have h_range : b'.range.map g = c'.range := Function.Surjective.map_range g' hg' hbc'
+```
+
+**How to use it.** Give it files, folders or modules:
+
+```sh
+python3 scripts/au/factor.py --out /tmp/factor Paclib/GroupTheory/Index.lean            # shows what it would do, and changes nothing
+python3 scripts/au/factor.py --out /tmp/factor --write Paclib/GroupTheory/Index.lean    # changes the file
+python3 scripts/au/factor.py --project ../other --out /tmp/factor Other/Basic.lean      # a file of another project
+```
+
+`/tmp/factor/report.md` lists the new lemmas, and the repeats that it left out with the reason. A file is only changed if it still compiles and every statement in it is what it was.
+
+**Good to know.** In two tests on 138 files that it had not seen, no file broke, and it wrote 45 lemmas with 95 calls. In the second test 93% of the repeats that it tried became lemmas. But only 16 of the 40 lemmas that we read are worth having, by our own judgement, so read the report before
+you use `--write`. Put the files into H-form first, because a proof without steps has nothing to compare. Names and docstrings are only drafts.
+
+More: [docs/factor.md](docs/factor.md).
 
 ### Generalizer
 
@@ -423,7 +460,6 @@ In the order that is planned now:
 
 1. **A tool that proposes constructions**, starting from what the bundle search finds.
 2. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
-3. **Turning repeats into lemmas** in any project, for what the antiunifier, join and `#repeats` find.
 
 A page in the browser that brings Lean, the graph and the English together, and a tool that suggests new statements, are for later. [SPEC §8.4](SPEC.md#84-next) has more on each.
 

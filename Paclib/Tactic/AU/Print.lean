@@ -109,6 +109,8 @@ def ppSrc (e : Expr) (asType : Bool := false) (maxLen : Nat := 1500) (proofsShow
     fun o => o.setBool `pp.funBinderTypes true,
     fun o => o.setBool `pp.numericTypes true,
     fun o => ((o.setBool `pp.numericTypes true).setBool `pp.funBinderTypes true).setBool `pp.piBinderTypes true,
+    -- `{i | p i}.card` is read as the cardinality of a `Set`
+    fun o => o.setBool `pp.fieldNotation false,
     fun o => if big then o else o.setBool `pp.analyze true,
     fun o => if big then o else (o.setBool `pp.analyze true).setBool `pp.numericTypes true]
   let mut tried : Array String := #[]
