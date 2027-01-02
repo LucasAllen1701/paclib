@@ -24,7 +24,10 @@ import Paclib.Tactic.Families
 import Paclib.Tactic.Patterns
 import Paclib.Tactic.Gen
 import Paclib.Tactic.Gen.Batch
+import Paclib.Tactic.Gen.JoinBatch
+import Paclib.Tactic.Gen.RepeatsBatch
 import Paclib.Tactic.Gen.Search
+import Paclib.Tactic.Source
 import Paclib.Tactic.Naming
 import Paclib.Tactic.Naming.Eval
 import Paclib.Tactic.Review

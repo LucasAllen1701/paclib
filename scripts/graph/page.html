@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of paclib</title>
-<meta name="claude:search" content="The dependency graph of paclib, a Lean 4 library of small lemmas, drawn in layers: basic definitions and lemmas at the bottom, and each result one layer above the highest one it uses. Zoom, search, and pick a result to see its statement in Lean and in English, its proof in English, what it rests on and what rests on it. A second view lists every result by layer. Similar to a Lean blueprint graph.">
+<meta name="claude:search" content="The dependency graph of paclib, a Lean 4 library of small lemmas, drawn in layers: basic definitions and lemmas at the bottom, and each result one layer above the highest one it uses. Results that are not linked to any other are in an area at the side, by subject. Zoom, search, and pick a result to see its statement in Lean and in English, its proof in English, what it rests on and what rests on it. A second view lists every result by layer. Similar to a Lean blueprint graph.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -35,14 +35,16 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden
 #graph{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #graph.drag{cursor:grabbing}
 .band{fill:var(--band)}
+#side{fill:var(--field);stroke:var(--line);vector-effect:non-scaling-stroke}
 .edge{fill:none;stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.55}
 .said{stroke-dasharray:4 3}
-.node{fill:var(--node);stroke:var(--bg);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.node{fill:var(--node);stroke:var(--bg);stroke-width:var(--rim,1.5);vector-effect:non-scaling-stroke;cursor:pointer}
 .picked .edge{opacity:.1}.picked .node{opacity:.22}
 .picked .edge.below{stroke:var(--below);opacity:.6}.picked .edge.above{stroke:var(--above);opacity:.6}.picked .edge.near{stroke-width:2.5;opacity:1}
 .picked .node.below{fill:var(--below);opacity:1}.picked .node.above{fill:var(--above);opacity:1}
 .picked .node.self{opacity:1;stroke:var(--ink);stroke-width:3}
 #names text{font:13px "Source Code Pro",ui-monospace,monospace;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
+#heads text{font:600 14px "Source Sans 3","Noto Sans Math",system-ui,sans-serif;fill:var(--soft);pointer-events:none}
 #gutter rect{fill:var(--bg);opacity:.86}
 #gutter text{font:600 14px "Source Sans 3","Noto Sans Math",system-ui,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;pointer-events:none}
 #foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:8px 16px;border-top:1px solid var(--line)}
@@ -91,7 +93,7 @@ sub,sup{font-size:.75em;line-height:0}
 </header>
 <main>
   <div id="stage">
-  <svg id="graph" role="group" aria-label="The graph. The list has the same results as text."><g id="world"><g id="bands"></g><g id="edges"></g><g id="nodes"></g></g><g id="names"></g><g id="gutter"></g></svg>
+  <svg id="graph" role="group" aria-label="The graph. The list has the same results as text."><g id="world"><g id="bands"></g><g id="edges"></g><g id="nodes"></g></g><g id="heads"></g><g id="names"></g><g id="gutter"></g></svg>
   <div id="tip" hidden></div>
   <div id="list" hidden></div>
   </div>
@@ -117,20 +119,23 @@ const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 
 // What a node uses, and what uses it
 N.forEach((n, i) => { n.id = i; n.uses = [...n.statement, ...n.rest]; n.users = [] });
 N.forEach(n => n.uses.forEach(m => N[m].users.push(n.id)));
-const isDef = n => n.kind !== 'theorem', linked = N.filter(n => n.at), alone = N.filter(n => !n.at);
+const isDef = n => n.kind !== 'theorem', isLinked = n => n.uses.length + n.users.length > 0, linked = N.filter(isLinked), alone = N.filter(n => !isLinked(n));
 const subject = n => n.file.split('/')[1].replace(/([a-z])([A-Z])/g, '$1 $2');
 const reach = (id, next) => { const seen = new Set(), todo = [id]; while (todo.length) for (const m of N[todo.pop()][next]) if (!seen.has(m)) { seen.add(m); todo.push(m) } return seen };
 
 // The drawing. The places come from scripts/graph/layers.py
-const R = 5, PAD = 24, width = Math.max(0, ...linked.map(n => n.at[0])), top = G.bands.length ? G.bands.at(-1)[0] : 0;
+const R = 5, PAD = 24, edge = Math.max(0, ...linked.map(n => n.at[0])), side = G.alone.area;
+const width = side ? side[2] : edge, top = G.bands.length ? G.bands.at(-1)[0] : 0, low = Math.max(0, side ? side[3] : 0), height = low - top + 2 * PAD;
 const inLayer = G.bands.map((_, l) => N.filter(n => n.layer === l));
-G.bands.forEach(([a, b], l) => draw($('bands'), 'rect', {class: 'band', x: -20000, width: 40000 + width, y: a - PAD, height: b - a + 2 * PAD, opacity: .24 - .18 * l / Math.max(1, G.bands.length - 1)}));
+G.bands.forEach(([a, b], l) => draw($('bands'), 'rect', {class: 'band', x: -20000, width: 20000 + edge + 2 * PAD, y: a - PAD, height: b - a + 2 * PAD, opacity: .24 - .18 * l / Math.max(1, G.bands.length - 1)}));
+if (side) draw($('bands'), 'rect', {id: 'side', x: side[0] - PAD, y: top - PAD, width: side[2] - side[0] + 2 * PAD, height: Math.max(low, 0) - top + 2 * PAD, rx: 6});
+const heads = G.alone.heads.map(([name, x, y]) => ({name, x, y, count: alone.filter(n => subject(n) === name).length}));
 const edges = [];
 for (const n of linked) for (const m of n.uses) {
   const [x, y] = N[m].at, [u, v] = n.at, h = (y - v) * .45;
   edges.push({from: m, to: n.id, e: draw($('edges'), 'path', {class: 'edge' + (n.statement.includes(m) ? ' said' : ''), d: `M${x} ${y}C${x} ${y - h} ${u} ${v + h} ${u} ${v}`})});
 }
-for (const n of linked) {
+for (const n of N) {
   const [x, y] = n.at;
   n.e = isDef(n) ? draw($('nodes'), 'rect', {class: 'node', x: x - R, y: y - R, width: 2 * R, height: 2 * R}) : draw($('nodes'), 'circle', {class: 'node', cx: x, cy: y, r: R});
 }
@@ -139,35 +144,47 @@ for (const n of linked) {
 const svg = $('graph'), view = {k: 1, x: 0, y: 0};
 let picked = null, below = new Set, above = new Set, frame = 0;
 const size = () => [svg.clientWidth, svg.clientHeight];
-const minZoom = () => { const [w, h] = size(); return Math.min((w - 130) / (width + 20), (h - 30) / (2 * PAD - top)) };
+const minZoom = () => { const [w, h] = size(); return Math.min((w - 130) / (width + 20), (h - 30) / height) };
 function paint() {
   frame = 0;
   const [w, h] = size(), {k, x, y} = view;
   $('world').setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
+  svg.style.setProperty('--rim', Math.min(1.5, 2 * k));  // from afar, a wide rim would hide the node
   // names, the most used first, wherever there is room
   const boxes = [], names = [];
   const free = b => boxes.every(c => b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]);
   $('gutter').replaceChildren();
-  draw($('gutter'), 'rect', {x: 0, y: 0, width: 98, height: h});
-  G.bands.forEach(([a, b], l) => {
+  if (x + k * edge > 100) draw($('gutter'), 'rect', {x: 0, y: 0, width: 98, height: h});
+  if (x + k * edge > 100) G.bands.forEach(([a, b], l) => {
     const m = y + k * (a + b) / 2, all = inLayer[l].length;
-    if (m < 0 || m > h) return;
+    if (m < 0 || m > h || !free([0, m - 14, 98, m + 16])) return;
     const t = draw($('gutter'), 'text', {x: 10, y: m - 2}), s = draw($('gutter'), 'text', {x: 10, y: m + 14, style: 'font-weight:400'});
     t.textContent = l ? `Layer ${l}` : 'Bottom layer';
-    s.textContent = l ? plural(all, 'result') : plural(inLayer[0].filter(n => n.at).length, 'result');
-    boxes.push([0, m - 18, 100, m + 20]);
+    s.textContent = plural(l ? all : inLayer[0].filter(isLinked).length, 'result');
+    boxes.push([0, m - 14, 98, m + 16]);
   });
-  const shown = n => picked === null || !N[picked].at || n.id === picked || below.has(n.id) || above.has(n.id);
-  for (const n of linked) if (shown(n)) { const X = x + k * n.at[0], Y = y + k * n.at[1], r = R * k; boxes.push([X - r, Y - r, X + r, Y + r]) }
+  $('heads').replaceChildren();
+  const title = (s, X, Y, style = '') => {
+    const box = [X, Y - 13, X + s.length * 7.2, Y + 3];
+    if (box[2] < 0 || X > w || Y < 0 || Y > h || !free(box)) return;
+    boxes.push(box);
+    draw($('heads'), 'text', {x: X, y: Y, style}).textContent = s;
+  };
+  if (side) title(k * (side[2] - side[0]) > 140 ? `Not linked: ${plural(alone.length, 'result')}` : 'Not linked', x + k * (side[0] - R), y + k * top + 6, 'fill:var(--ink)');
+  if (side && k * (side[2] - side[0]) > 140) for (const g of heads) title(`${g.name} ${g.count}`, x + k * (g.x - R), y + k * (g.y - R) - 4);
+  const shown = n => picked === null || n.id === picked || below.has(n.id) || above.has(n.id);
+  for (const n of N) if (shown(n)) { const X = x + k * n.at[0], Y = y + k * n.at[1], r = R * k; boxes.push([X - r, Y - r, X + r, Y + r]) }
   const rank = n => (n.id === picked ? 1e6 : 0) + (picked !== null && (below.has(n.id) || above.has(n.id)) ? 1e3 : 0) + n.users.length * 2 + (isDef(n) ? 3 : 0);
-  for (const n of [...linked].sort((a, b) => rank(b) - rank(a) || a.id - b.id)) {
+  const named = k < 2 ? N.filter(n => isLinked(n) || n.id === picked) : [...N];  // from afar, only the linked ones have names
+  const wall = side ? x + k * (side[0] - PAD) - 2 : w;  // the names of the linked ones stay out of the area at the side
+  for (const n of named.sort((a, b) => rank(b) - rank(a) || isLinked(b) - isLinked(a) || a.id - b.id)) {
     const X = x + k * n.at[0], Y = y + k * n.at[1];
     if (X < 0 || X > w || Y < 0 || Y > h) continue;
     if (!shown(n)) continue;
     const len = n.name.length * 7.9, r = R * k + 2;
     for (const [bx, by] of [[X - len / 2, Y - r - 16], [X + r, Y - 8], [X - r - len, Y - 8], [X - len / 2, Y + r]]) {
       const box = [bx, by, bx + len, by + 16];
-      if (bx < 100 || bx + len > w - 2 || !free(box)) continue;
+      if (bx < 100 || bx + len > w - 2 || isLinked(n) && bx + len > wall || !free(box)) continue;
       boxes.push(box); names.push([n.name, bx, by + 12]);
       break;
     }
@@ -179,12 +196,12 @@ function paint() {
 const later = () => { frame ||= requestAnimationFrame(paint) };
 function fit() {
   const [w, h] = size(), k = view.k = Math.min(minZoom(), 4);
-  view.x = 105 + (w - 115 - k * width) / 2; view.y = h / 2 - k * top / 2;
+  view.x = 105 + (w - 115 - k * width) / 2; view.y = h / 2 - k * (top + low) / 2;
   later();
 }
 function start() {  // the whole graph, or its left part on a small screen
   fit();
-  if (view.k < .5) { view.k = Math.min(.8, (size()[1] - 30) / (2 * PAD - top)); view.x = 115; view.y = size()[1] / 2 - view.k * top / 2 }
+  if (view.k < .3) { view.k = Math.min(.8, (size()[1] - 30) / height); view.x = 115; view.y = size()[1] / 2 - view.k * (top + low) / 2 }
 }
 function zoom(f, cx = size()[0] / 2, cy = size()[1] / 2) {
   const k = Math.min(12, Math.max(Math.min(minZoom(), 4) * .8, view.k * f)), g = k / view.k;
@@ -200,7 +217,7 @@ function show(n) {  // bring a node, and all that it rests on or supports, into 
 }
 const nearest = (cx, cy, max) => {
   let best = null, d = max;
-  for (const n of linked) { const e = Math.hypot(view.x + view.k * n.at[0] - cx, view.y + view.k * n.at[1] - cy); if (e < d) { d = e; best = n } }
+  for (const n of N) { const e = Math.hypot(view.x + view.k * n.at[0] - cx, view.y + view.k * n.at[1] - cy); if (e < d) { d = e; best = n } }
   return best;
 };
 const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
@@ -260,7 +277,7 @@ function about() {
     const most = [...N].sort((a, b) => b.users.length - a.users.length || a.id - b.id).filter(n => n.users.length).slice(0, 12);
     box.replaceChildren(
       el('p', {}, `Definitions and lemmas that use nothing else of paclib are at the bottom. Everything else is one layer above the highest result it uses, so every line goes up.`),
-      el('p', {}, `The graph has the ${linked.length.toLocaleString('en')} of ${plural(N.length, 'result')} that are linked to another one. The other ${alone.length.toLocaleString('en')} rest on Mathlib alone and nothing in paclib uses them yet. They are in the list.`),
+      el('p', {}, `The graph has all ${plural(N.length, 'result')} of paclib. ${linked.length.toLocaleString('en')} are linked to another one. The other ${alone.length.toLocaleString('en')} rest on Mathlib alone and nothing in paclib uses them yet. They are at the right side, by subject.`),
       el('p', {}, 'Pick a result to see what it rests on and what rests on it.'),
       el('h3', {}, 'Used most often'), names(most.map(n => n.id), id => ` ${plural(N[id].users.length, 'time')}`));
     return;
@@ -281,10 +298,10 @@ function about() {
 function pick(id, go = false) {
   picked = id;
   below = id === null ? new Set : reach(id, 'uses'); above = id === null ? new Set : reach(id, 'users');
-  const on = id !== null && N[id].at;
-  svg.classList.toggle('picked', !!on);
+  const on = id !== null;
+  svg.classList.toggle('picked', on);
   const down = i => i === id || below.has(i), up = i => i === id || above.has(i);
-  for (const n of linked) { const c = n.e.classList; c.toggle('below', below.has(n.id)); c.toggle('above', above.has(n.id)); c.toggle('self', n.id === id) }
+  for (const n of N) { const c = n.e.classList; c.toggle('below', below.has(n.id)); c.toggle('above', above.has(n.id)); c.toggle('self', n.id === id) }
   for (const {from, to, e} of edges) { const c = e.classList; c.toggle('below', on && down(from) && down(to)); c.toggle('above', on && up(from) && up(to)); c.toggle('near', on && (from === id || to === id)) }
   about();
   if (on && go && $('list').hidden) show(N[id]); else later();
@@ -293,7 +310,7 @@ function pick(id, go = false) {
 // The list
 function list() {
   const groups = [];
-  for (let l = G.bands.length - 1; l >= 0; l--) groups.push([l ? `Layer ${l}` : 'Bottom layer', inLayer[l].filter(n => n.at)]);
+  for (let l = G.bands.length - 1; l >= 0; l--) groups.push([l ? `Layer ${l}` : 'Bottom layer', inLayer[l].filter(isLinked)]);
   groups.push(['Bottom layer, not linked to anything', alone]);
   $('list').replaceChildren(...groups.map(([title, ns], i) => {
     const by = Map.groupBy ? Map.groupBy(ns, subject) : ns.reduce((m, n) => m.set(subject(n), [...m.get(subject(n)) || [], n]), new Map);
@@ -306,7 +323,7 @@ function tab(graph) {
   svg.style.display = graph ? '' : 'none'; $('foot').hidden = !graph; $('tip').hidden = true;
   $('list').hidden = graph;
   if (!graph && !$('list').firstChild) list();
-  if (graph) picked !== null && N[picked].at ? show(N[picked]) : fit();
+  if (graph) picked !== null ? show(N[picked]) : fit();
 }
 $('show-graph').onclick = () => tab(true); $('show-list').onclick = () => tab(false);
 
@@ -318,7 +335,7 @@ function find() {
   if (!words.length) return;
   const inName = n => words.every(w => n.name.toLowerCase().includes(w));
   const found = N.filter((n, i) => words.every(w => text[i].includes(w))).sort((a, b) => inName(b) - inName(a) || b.users.length - a.users.length);
-  hits.replaceChildren(...found.slice(0, 40).map(n => el('button', {onclick: () => { hits.hidden = true; pick(n.id, true) }}, ...broken(n.name), el('small', {}, n.at ? ` ${n.layer ? 'layer ' + n.layer : 'bottom layer'}` : ' not linked'))),
+  hits.replaceChildren(...found.slice(0, 40).map(n => el('button', {onclick: () => { hits.hidden = true; pick(n.id, true) }}, ...broken(n.name), el('small', {}, isLinked(n) ? ` ${n.layer ? 'layer ' + n.layer : 'bottom layer'}` : ' not linked'))),
     el('p', {}, found.length > 40 ? `${plural(found.length, 'result')}, the first 40 are here` : found.length ? plural(found.length, 'result') : 'No result has these words'));
 }
 $('search').oninput = find; $('search').onfocus = find;

@@ -14,6 +14,31 @@ theorem or a step of its proof.
 the rules, on files not seen before, the tools **pass**: 23 of 30 general lemmas, and 21 of 30 general definitions, which is
 one more than needed. In all of Mathlib, the search finds 47 general definitions that cover two or more definitions.
 
+## Which command for what
+
+The generalization tools were built one after another, and some are described on other pages. This is all of them. `THM` is a theorem.
+
+| You want to | Use | More |
+|---|---|---|
+| Turn a constant of a theorem into a variable, such as `ℝ`, `+` or `Set.Icc` | `#generalize THM over CONSTANT` | [below](#using-them) |
+| Use weaker classes for a type variable of a theorem, such as a semiring for a ring | `#generalize THM over R` | [existing-tools.md](existing-tools.md) §7 |
+| State a theorem about two to six rings for a system of any number | `#generalize THM over RingSystem` | [bundles.md](bundles.md) §8 |
+| Write one definition that covers several | `generalize_decl NEW := DEF₁, DEF₂, …` | [below](#using-them) |
+| Add the general form to the file, and not only see it | `generalize_decl NEW := THM over …` | [below](#using-them) |
+| Try every constant of every theorem in some modules | `lake exe paclib gen`, or `scripts/gen/batch.py` for a random sample | [Running it](#running-it) |
+| Find type classes that are too strong, in all of paclib | `python3 scripts/gen/classes.py find OUT` | [existing-tools.md](existing-tools.md) §6, §7 |
+| Find definitions in a library that are cases of one | `lake exe paclib common` | [Running it](#running-it) |
+| Read a set of hypotheses about two or more objects as a family of any size | `#family THM` | [bundles.md](bundles.md) §6 |
+
+What to import in a Lean file: `Paclib.Tactic.Gen` for the commands, and also `Paclib.Tactic.Gen.Classes` for type variables, `Paclib.Tactic.Gen.System` with
+`Paclib.Algebra.Ring.CompTypeclasses` for systems of rings, and `Paclib.Tactic.Families` for `#family`.
+Build them first. `lake build paclib` does not include the second and third: `lake build Paclib.Tactic.Gen.Classes Paclib.Tactic.Gen.System`.
+
+What came of running them on paclib is in [existing-tools.md](existing-tools.md): most lemmas that became more general there did so because of these tools.
+
+**What none of them does:** find what to generalize inside one proof, such as two halves that are the same with two maps swapped, or change the proof when another one would need less
+(SPEC §8.4).
+
 ## Using them
 
 ```lean
@@ -37,6 +62,9 @@ generalize_decl Preserves.comp := Monotone.comp over LE.le
 -- one lemma about Preserves, from a proof about Monotone
 ```
 
+For several theorems, such as one about `≤` and one about `<`, name them all: `generalize_decl name := thm1, thm2` looks for one lemma that covers
+them. [join.md](join.md) is about that, and about searching a library for such theorems.
+
 `#generalize` shows the general form, and `generalize_decl` adds it to the file with its links. A result that breaks a rule
 gives an error that says which one, and `generalize_decl (keep)` adds it anyway. Constants are named after `over`. A target is a constant or a term with holes, such as
 `(· + · : ℕ → ℕ → ℕ)`. `(name := t)` names the variable, and `⇑f` is the function of a bundled map. In both
@@ -49,9 +77,6 @@ commands the kernel checks the general form, and the old declaration as a case o
 | A type and its operations | Any type with any operations, and the laws the proof uses |
 
 More examples, checked by CI, are in `scripts/gen/Examples.lean`.
-
-Two more things can stand after `over`. `RingSystem` states a theorem about several rings for a system of rings ([bundles.md](bundles.md) §8), and the name of a type variable of
-the theorem looks for weaker classes on it ([existing-tools.md](existing-tools.md) §7). They are in `Paclib.Tactic.Gen.System` and `Paclib.Tactic.Gen.Classes`.
 
 ## How the lemma tool works
 

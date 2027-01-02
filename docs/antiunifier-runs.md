@@ -139,6 +139,7 @@ What we saw when reading them:
 * **In some, one statement is the other with a weaker hypothesis**, usually the two cases of one proof: `a ∈ s` and `a ∉ s`, or `0 < z * w` and `0 ≤ z * w`.
 * **A few could become one lemma.** The steps of `TauCeti.Int.emod_eight_eq_five_iff_exists_eq_mod_eight_eq_five_mul_sq` go through the residues modulo 8
   one by one. This is the kind of thing that connecting the antiunifier with the generalization tools (§9.4) would be for.
+  `paclib join` is that connection: see [join.md](join.md).
 
 ## 6. Running it again
 

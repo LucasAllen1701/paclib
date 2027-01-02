@@ -7,24 +7,6 @@ components that are not identifiers, such as `Analysis.Misc.Real-EReal-ENNReal`)
 def modName (s : String) : Name :=
   (s.splitOn ".").foldl (fun n c => Name.str n (c.replace "«" "" |>.replace "»" "")) .anonymous
 
-/-- Find the source file of a module in this package or one of its dependencies. -/
-def findSource (mod : Name) : IO (Option System.FilePath) := do
-  let rel := (mod.components.map (·.toString (escape := false)) |> System.mkFilePath).addExtension "lean"
-  -- C1: a working copy of a corpus file (scripts/c1) is found first, under $PACLIB_SOURCE_ROOT
-  let mut roots : Array System.FilePath := #[]
-  if let some r ← IO.getEnv "PACLIB_SOURCE_ROOT" then roots := roots.push r
-  roots := roots.push "."
-  let pkgs : System.FilePath := ".lake" / "packages"
-  if ← pkgs.isDir then
-    for d in ← pkgs.readDir do roots := roots.push d.path
-  -- corpora fetched by the M1d scripts (scripts/m1d/fetch.sh), each a checkout at a pinned commit
-  let corpora : System.FilePath := ".lake" / "corpora"
-  if ← corpora.isDir then
-    for d in ← corpora.readDir do roots := roots.push d.path
-  for r in roots do
-    if ← (r / rel).pathExists then return some (r / rel)
-  return none
-
 def usage : String :=
   "usage: lake exe paclib extract [--out DIR] [--min-rate PCT] [--flatten cse|full] [--no-nf]\n\
    \x20                             [--min-nf-rate PCT] MODULE...\n\
@@ -716,6 +698,70 @@ unsafe def genMain (args : List String) : IO UInt32 := do
   Gen.runBatch (roots ++ mods) mods outF limit heartbeats
   return 0
 
+/-- Look for lemmas that cover several statements of built modules, or of one source file (docs/join.md). -/
+unsafe def joinMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut mods : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut source := false
+  let mut file : Option System.FilePath := none
+  let mut opts : Options := {}
+  let mut cfg : Gen.JoinConfig := {}
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--source" :: tl => source := true; rest := tl
+    | "--file" :: f :: tl => source := true; file := some f; rest := tl
+    | "--no-steps" :: tl => cfg := { cfg with steps := false }; rest := tl
+    | "--within" :: tl => cfg := { cfg with within := true }; rest := tl
+    | "--shard" :: i :: n :: tl => cfg := { cfg with shard := (i.toNat?.getD 0, max 1 (n.toNat?.getD 1)) }; rest := tl
+    | "--differ" :: k :: tl => cfg := { cfg with maxDiffer := k.toNat?.getD cfg.maxDiffer }; rest := tl
+    | "--seconds" :: k :: tl => cfg := { cfg with seconds := k.toNat?.getD cfg.seconds }; rest := tl
+    | "--heartbeats" :: k :: tl => cfg := { cfg with heartbeats := k.toNat?.getD cfg.heartbeats }; rest := tl
+    | "--twins" :: f :: tl =>
+      for l in ← IO.FS.lines f do
+        if let [a, b] := l.splitOn " " then cfg := { cfg with twins := cfg.twins.insert (modName a) (modName b) }
+      rest := tl
+    | o :: tl =>
+      if o.startsWith "-D" then opts := parseOpt opts o else mods := mods.push (modName o)
+      rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib join --out FILE [--root MODULE]... [--twins FILE] [--no-steps] [--within] [--shard I N] [--differ N] [--seconds N] [--heartbeats K] MODULE...\n       lake exe paclib join --out FILE (--source | --file PATH) [-Dopt=v]... MODULE"; return 1
+  if source then
+    let some path ← (match file with | some f => pure (some f) | none => findSource mods[0]!) | IO.eprintln s!"cannot find the source of {mods[0]!}"; return 1
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    Gen.runJoinSource path mods[0]! outF opts cfg
+  else
+    initSearchPath (← findSysroot)
+    enableInitializersExecution
+    Gen.runJoin roots mods outF cfg
+  return 0
+
+/-- Look for parts that repeat inside the proofs of built modules (docs/repeats.md). -/
+unsafe def repeatsMain (args : List String) : IO UInt32 := do
+  let mut out : Option System.FilePath := none
+  let mut mods : Array Name := #[]
+  let mut roots : Array Name := #[]
+  let mut seconds := 600
+  let mut rest := args
+  while !rest.isEmpty do
+    match rest with
+    | "--out" :: f :: tl => out := some f; rest := tl
+    | "--root" :: m :: tl => roots := roots.push (modName m); rest := tl
+    | "--seconds" :: k :: tl => seconds := k.toNat?.getD seconds; rest := tl
+    | m :: tl => mods := mods.push (modName m); rest := tl
+    | [] => break
+  let some outF := out
+    | IO.eprintln "usage: lake exe paclib repeats --out FILE [--root MODULE]... [--seconds N] MODULE..."; return 1
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  Repeats.runRepeats roots mods outF seconds
+  return 0
+
 /-- Search a built library for definitions that are cases of one (docs/generalize.md). -/
 unsafe def commonMain (args : List String) : IO UInt32 := do
   let mut out : Option System.FilePath := none
@@ -915,6 +961,8 @@ unsafe def main (args : List String) : IO UInt32 := do
   | "au" :: rest => auMain rest
   | "same" :: rest => sameMain rest
   | "gen" :: rest => genMain rest
+  | "join" :: rest => joinMain rest
+  | "repeats" :: rest => repeatsMain rest
   | "common" :: rest => commonMain rest
   | "bundles" :: rest => bundlesMain rest
   | "families" :: rest => familiesMain rest

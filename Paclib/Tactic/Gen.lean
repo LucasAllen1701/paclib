@@ -1,4 +1,5 @@
 import Paclib.Tactic.Gen.Shared
+import Paclib.Tactic.Gen.Join
 
 /-!
 # `#generalize` and `generalize_decl`
@@ -26,6 +27,8 @@ replaced too, or with `(ops)` after the command's name, every operation on it be
 
 With several definitions and no `over`, the tool finds the one that covers them, and links each original to
 it.
+
+With several theorems and no `over`, it finds one lemma of which they are all cases (`Paclib.Tactic.Gen.Join`).
 
 `generalize_decl` follows the rules of SPEC §9.4. A general definition has to cover two definitions or more, and
 a useful lemma has to hold for it. A general lemma must not have a hypothesis that is a step of the proof or
@@ -152,6 +155,37 @@ def runCommonDef (ds : Array Ident) (keep : Bool) (new? : Option Ident) : Comman
     for n in #[name] ++ links do addDeclarationRangesFromSyntax n (← getRef) i
     addTermInfo' i (← mkConstWithLevelParams name) (isBinder := true)
 
+/-- One lemma that covers the theorems `ds`. -/
+def runJoinCmd (ds : Array Ident) (ns : Array Name) (keep : Bool) (new? : Option Ident) : CommandElabM Unit := liftTermElabM do
+  let name ← match new? with
+    | some i => pure ((← getCurrNamespace) ++ i.getId)
+    | none => pure ((← getCurrNamespace) ++ `general)
+  if (← getEnv).contains name then throwError "{name} is there already"
+  let facts := ns.map fun n => ({ name := n } : Fact)
+  let al ← align (← getConstInfo ns[0]!).type (← getConstInfo ns[1]!).type
+  let (best, why) ← joinFacts facts[0]! facts[1]! al name
+  let some j := best
+    | throwError "no lemma was found that covers {ns[0]!} and {ns[1]!}{MessageData.joinSep (why.toList.map fun (w, e) => m!"\n\n{w}: {e}") ""}"
+  let mut j := j
+  for f in facts.extract 2 facts.size, d in ds.extract 2 ds.size do
+    let .ok j' ← j.extend f | throwErrorAt d "the lemma that covers the others does not cover {f.name}:\n{← j.result.show}"
+    j := j'
+  let r := j.result
+  if j.way == "case" then
+    logInfo m!"{r.source} covers the others as it is"
+    return
+  let shown ← addMessageContextFull (m!"{← r.show}\n\nEach of these is a case of it: {ns.toList.map MessageData.ofConstName}")
+  for (w, e) in why do trace[paclib.gen] "{w}: {e}"
+  match new?, j.weak with
+  | none, none => logInfo shown
+  | none, some w => logInfo m!"{shown}\n\nNot kept by the rules: {w}."
+  | some i, w? =>
+    if let some w := w? then
+      unless keep do throwErrorAt i "not kept: {w}. Use `generalize_decl (keep)` to add it anyway.\n{shown}"
+    addDecl (← r.decl)
+    addDeclarationRangesFromSyntax name (← getRef) i
+    addTermInfo' i (← mkConstWithLevelParams name) (isBinder := true)
+
 syntax genOps := atomic("(" &"ops" ")")
 syntax genKeep := atomic("(" &"keep" ")")
 
@@ -169,7 +203,10 @@ def dispatch (ds : Array Ident) (ts? : Option (Array (TSyntax ``genTarget))) (op
   | some _, _ => throwError "`over` goes with one declaration"
   | none, ds =>
     if ds.size < 2 then throwError "say what to generalize over, or name a second definition"
-    runCommonDef ds keep new?
+    let ns ← liftTermElabM <| ds.mapM fun d => realizeGlobalConstNoOverload d
+    let env ← getEnv
+    if ns.all fun n => (env.find? n).any (·.isTheorem) then runJoinCmd ds ns keep new?
+    else runCommonDef ds keep new?
 
 elab_rules : command
   | `(#generalize $[$o:genOps]? $ds:ident,* $[over $ts:genTarget,*]?) =>
