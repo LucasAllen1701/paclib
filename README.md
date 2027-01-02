@@ -12,7 +12,7 @@ On 30 December 2026 it has 1,249 theorems. They were found in other Lean project
 | **[ABOUT.md](ABOUT.md)** | What paclib is and the ideas behind it. Follows one theorem from its original proof to a general lemma |
 | **[TOOLS.md](TOOLS.md)** | Every tool, with an example and how to run it |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | How to add a lemma, step by step |
-| [SPEC.md](SPEC.md) | The detailed reference: goals, the exact definition of H-form, all rules, and what comes next |
+| [SPEC.md](SPEC.md) | The shared reference: goals, the exact definition of H-form, how the tools fit together, the rules of the library, and what comes next. Each tool has its own page in [docs/](docs/README.md) |
 | [docs/](docs/README.md) | A page for each tool, each source of theorems and each experiment |
 
 ## Quick start

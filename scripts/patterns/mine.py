@@ -1,4 +1,4 @@
-"""Find the shapes that recur in proofs (SPEC §8.3, "Patterns census").
+"""Find the shapes that recur in proofs (docs/patterns.md).
 
 Input: the output of `lake exe paclib patterns` (`Paclib/Tactic/Patterns.lean`), one tree for each proof. A node of a tree is a tuple
 `(label, child, ...)`. The leaf `_` is a fact with a name, and `○` an object.

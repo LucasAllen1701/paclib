@@ -1,6 +1,6 @@
 # Marks for the repeats inside proofs
 
-The bar and how to read the marks are in [repeats.md](repeats.md) §4 and §6.
+The bar and how to read the marks are in [repeats.md](repeats.md) §7 and §9.
 
 ## First run, measures 3 and 4
 

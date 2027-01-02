@@ -1,7 +1,7 @@
 import Paclib.Tactic.AU.Stmts
 
 /-!
-# `paclib bundles`: the hypotheses of every statement, ready to be compared (SPEC §9.2)
+# `paclib bundles`: the hypotheses of every statement, ready to be compared (docs/bundles.md)
 
 A *bundle* is a set of variables and hypotheses that several statements share. This command reads a build and
 writes, for every theorem and for every step `have s : T := p` of its proof, which hypotheses it has and

@@ -1,14 +1,57 @@
 # Patterns: shapes that recur in proofs
 
-SPEC §3 calls the way a goal is proved from facts, whatever the facts are, a *pattern*. This page is about the first step (2026-12-28): a
+[SPEC §3](../SPEC.md#3-vocabulary) calls the way a goal is proved from facts, whatever the facts are, a *pattern*. This page is about the first step (2026-12-28): a
 search that lists the shapes that come up most in paclib's proofs. It writes no tactics and no lemmas. The question was what patterns should
 become: tactics, lemmas, or a catalogue. Everything that recurs is listed. The readings are Claude's, and nothing was left out because of them.
 
-**Settled with the project owner (2026-12-28): patterns are a catalogue.** Claude agrees, and adds that a shape which turns out to state a fact becomes a lemma, like the three in §2.
+## 1. What it should do
+
+List every shape that recurs in the proofs of a library, with the number of theorems and files and an example, so that a person can see how the library proves things. Nothing that recurs is left out, and no proof is changed.
+
+**Settled with the project owner (2026-12-28): patterns are a catalogue.** Claude agrees, and adds that a shape which turns out to state a fact becomes a lemma, like the three in §7.
+
+## 2. Using it
+
+```sh
+lake build Lemmas paclib
+python3 scripts/patterns/run.py read --out /tmp/paclib.jsonl --exclude Paclib/Tactic Paclib
+python3 scripts/patterns/run.py list --full docs/patterns-list.md /tmp/paclib.jsonl
+python3 scripts/patterns/run.py list --files 5 /tmp/paclib.jsonl   # only what is in five files or more
+```
+
+Reading the library takes three minutes on four cores, and the list a few seconds. `list` takes several files at once and counts them together, so a second library can be added. The files to
+read may be anywhere, as long as this project's Mathlib has what they import.
+
+## 3. How it works
+
+`lake exe paclib patterns` (`Paclib/Tactic/Patterns.lean`) checks a file again and writes each proof as a tree. `scripts/patterns/mine.py` finds the shapes, and
+`scripts/patterns/run.py` runs both and prints the lists.
+
+- **Which proofs.** What comes after `show`, or the whole proof if there are no steps, and the proof of every step.
+- **A fact with a name is a blank.** That is a hypothesis, a step, a part `h.1` of one, or one applied to things with names. So is any other proof, if the
+  proofs differ there. The objects that a lemma is given are left out.
+- **Names.** A lemma keeps its name, and an alias counts as the lemma that it stands for. `h.trans h'` for `≤` is `le_trans _ _`.
+- **The same step in tactics and in terms is the same.** `constructor` with two bullets is `⟨_, _⟩`, `refine f ?_` followed by a tactic is `f (by …)`, and `by_cases` is `if h : p then … else …`.
+- **A shape is as detailed as it can be** without losing a theorem, and it may be any part of a proof. A theorem counts once for each shape.
+- **What is not compared.** How many variables a `fun` names, and which lemmas a `rw` or `simp` has. `--exact` compares both.
+
+## 4. How it is tested
+
+`python3 scripts/patterns/test.py` checks the search on small examples, and CI runs it. The readings in §6 and §7 are Claude's, and there was no bar.
+
+## 5. What it can't do yet
+
+Proofs that say the same with different lemmas are not matched, such as `Or.elim` and `rcases`, or `le_antisymm` for numbers and `Finset.Subset.antisymm`. The table of moves
+puts such lemmas together by their names, with a list written by hand. A shape does not say when two blanks are the same fact. Two shapes can look alike when `⟨_, _⟩` builds different
+things in them. The case studies are not counted.
+
+paclib is small, and its proofs are short because its lemmas were chosen to be small. Tau Ceti or Mathlib may have longer shapes that recur.
+
+## 6. What came up (2026-12-28)
 
 **In short.** The 56 shapes that are in ten files or more have at most three moves, and all but one
 (`Finset.sum_congr`) are Lean's own ways to put facts together. Of the 19 shapes with five moves or more, 12 are in one or two files. A few of the shapes were
-lemmas that paclib did not have. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§2).
+lemmas that paclib did not have. One group looked like a tactic, taking an existence apart to build another, but a test speaks against it (§7).
 
 | | |
 |---|---|
@@ -25,8 +68,6 @@ A *move* is one tactic, one lemma or one constructor such as `⟨_, _⟩`. **All
 
 In a shape, `_` is any fact, however it is proved, and `○` is an object, such as the witness of an existence. `…` is the rest of a proof, or a list of lemmas.
 Alternative ways to write one step count as the same: `intro h` is `fun h ↦ _`, and `h.trans h'` is `Eq.trans _ _` (§3).
-
-## 1. What came up
 
 ### What comes after `show`
 
@@ -86,7 +127,7 @@ above it is left out here, but not in the full list.
 |---|---|---|---|---|---|---|
 | 1 | 110 | 61 | 2 | `⟨○, _, _⟩` | `Paclib.ReducibleBy.refl` | Catalogue: a witness with two facts |
 | 2 | 62 | 51 | 2 | `fun … ↦ _ _` | `Paclib.Function.ne_of_not_exists_eq` | Catalogue: use a hypothesis |
-| 3 | 31 | 21 | 3 | `obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Finpartition.bind_le` | Catalogue: carry a witness over (§2) |
+| 3 | 31 | 21 | 3 | `obtain ⟨_, _⟩ := _; exact ⟨○, _, _⟩` | `Paclib.Finpartition.bind_le` | Catalogue: carry a witness over (§7) |
 | 4 | 30 | 23 | 3 | `⟨fun … ↦ _, fun … ↦ _⟩` | `Paclib.Pairwise.disjoint_iff_ne` | Catalogue: both directions |
 | 5 | 20 | 15 | 3 | `fun … ↦ ⟨○, _, _⟩` | `Paclib.reducibleBy_eq_true_iff` | Catalogue: as 1 |
 | 6 | 38 | 26 | 2 | `⟨_, fun … ↦ _⟩` | `Paclib.ReducibleBy.refl` | Catalogue |
@@ -141,7 +182,7 @@ Only four pairs are in three theorems or more, and no longer run is. How a goal 
 | 3 | 2 | `Nat.card_congr, Nat.card_eq_fintype_card` |
 | 3 | 2 | `mul_comm, pow_mul` |
 
-## 2. Claude's reading
+## 7. Claude's reading
 
 **Catalogue.** Of the 498 shapes with two moves or more, 409 have no lemma about a subject in them. Lean already has a short way to write each of their moves, so a new
 name would save little. Only six shapes have four moves or more and are in five files or more: four of them build an existence, one proves an equivalence in both
@@ -172,34 +213,3 @@ All three have proofs of one line. They are in the library since 2026-12-28, and
 
 **A lemma that paclib has and does not use.** Two proofs write `Nat.cast_pos.2 k.factorial_pos` (in `Real.logb_two_natCast_add_two_pow_le` and
 `Real.exists_add_two_pow_le_mul_two_rpow`), which is `Paclib.Nat.natCast_factorial_pos`.
-
-**What limits this.** paclib is small, and its proofs are short because its lemmas were chosen to be small. Tau Ceti or Mathlib may have longer shapes that recur.
-
-## 3. How it works
-
-`lake exe paclib patterns` (`Paclib/Tactic/Patterns.lean`) checks a file again and writes each proof as a tree. `scripts/patterns/mine.py` finds the shapes, and
-`scripts/patterns/run.py` runs both and prints the lists.
-
-- **Which proofs.** What comes after `show`, or the whole proof if there are no steps, and the proof of every step.
-- **A fact with a name is a blank.** That is a hypothesis, a step, a part `h.1` of one, or one applied to things with names. So is any other proof, if the
-  proofs differ there. The objects that a lemma is given are left out.
-- **Names.** A lemma keeps its name, and an alias counts as the lemma that it stands for. `h.trans h'` for `≤` is `le_trans _ _`.
-- **The same step in tactics and in terms is the same.** `constructor` with two bullets is `⟨_, _⟩`, `refine f ?_` followed by a tactic is `f (by …)`, and `by_cases` is `if h : p then … else …`.
-- **A shape is as detailed as it can be** without losing a theorem, and it may be any part of a proof. A theorem counts once for each shape.
-- **What is not compared.** How many variables a `fun` names, and which lemmas a `rw` or `simp` has. `--exact` compares both.
-
-**Limits.** Proofs that say the same with different lemmas are not matched, such as `Or.elim` and `rcases`, or `le_antisymm` for numbers and `Finset.Subset.antisymm`. The table of moves
-puts such lemmas together by their names, with a list written by hand. A shape does not say when two blanks are the same fact. Two shapes can look alike when `⟨_, _⟩` builds different
-things in them. The case studies are not counted.
-
-## 4. Running it again
-
-```sh
-lake build Lemmas paclib
-python3 scripts/patterns/run.py read --out /tmp/paclib.jsonl --exclude Paclib/Tactic Paclib
-python3 scripts/patterns/run.py list --full docs/patterns-list.md /tmp/paclib.jsonl
-python3 scripts/patterns/run.py list --files 5 /tmp/paclib.jsonl   # only what is in five files or more
-```
-
-Reading the library takes three minutes on four cores, and the list a few seconds. `list` takes several files at once and counts them together, so a second library can be added. The files to
-read may be anywhere, as long as this project's Mathlib has what they import. `python3 scripts/patterns/test.py` checks the search on small examples, and CI runs it.

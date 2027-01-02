@@ -3,7 +3,7 @@ import Mathlib.Algebra.Ring.CompTypeclasses
 import Mathlib.Basic.Real.Basic
 
 /-!
-What `#family` has to say about bundles from docs/bundles.md and some small ones. Lean fails on this file when an answer changes:
+What `#family` has to say about bundles from docs/bundles.md and some small ones (docs/families.md). Lean fails on this file when an answer changes:
 
   lake build paclib && lake env lean scripts/bundles/FamilyExamples.lean
 

@@ -13,7 +13,7 @@ is part of the build.
 | The generalizer, `paclib gen` ([generalize.md](generalize.md)) | 7,600 attempts, one for each constant of each theorem | 2,731 general statements, of which 33 need no new hypothesis and no new data | §1, and two of the new lemmas |
 | The antiunifier ([antiunifier-runs.md](antiunifier-runs.md)) | 2,606 statements of theorems and steps | 18 repeats, which are the ones known before, and 32 families of near-misses, eight more than before | One new lemma, `RingSystem.chain_induction` (§2) |
 | The bundle search ([bundles.md](bundles.md)) | 1,174 theorems and 1,468 steps | 15 sets of hypotheses in three or more theorems, one of them with three hypotheses | Nothing. None is worth a structure |
-| `#family` ([bundles.md](bundles.md), §6) | 71 sets of hypotheses about two or more objects | 10 families | Two new lemmas (§2) |
+| `#family` ([families.md](families.md)) | 71 sets of hypotheses about two or more objects | 10 families | Two new lemmas (§2) |
 | `paclib common` ([generalize.md](generalize.md)) | 40,207 definitions of Mathlib and paclib | 345 groups with one form. 15 of them have a definition of paclib in them, all from the code of its tools | Nothing: no mathematical definition of paclib has the form of one in Mathlib |
 | `paclib review`: is a theorem a case of another one of paclib? | 1,174 theorems | 5 are, and all are meant to be; 3 ran out of time | Nothing |
 
@@ -153,13 +153,7 @@ and `Subgroup.inf_normalizer_le_normalizer_sup` when it looks for their statemen
 ## 7. Weaker classes, read from the proof
 
 2026-12-30. The first point of §4 was that the generalizer leaves a type alone that is a variable already. §6 worked around it by changing the text and compiling again, which took
-50 minutes. The generalizer can now do it itself (`Paclib/Tactic/Gen/Classes.lean`): it treats the type variable and its classes as constants, as it does with `ℝ`, and goes down from the classes that
-the theorem has, one step at a time, for as long as the proof still works.
-
-```lean
-#generalize Paclib.Matrix.rank_le_card_of_eq_zero over K
--- Field became Semifield.
-```
+50 minutes. The generalizer can now do it itself. [weaker-classes.md](weaker-classes.md) says how, and how much it misses.
 
 **What remains in paclib.** `classes.py find` read 707 type variables with a class of algebra, order or norm, in 513 theorems. Three lemmas can have weaker assumptions:
 
@@ -171,17 +165,6 @@ the theorem has, one step at a time, for as long as the proof still works.
 
 They were changed in the next run (§8). For 16 more type variables the classes can be weaker only with a new hypothesis, which `find` does not list. Seven type variables, in five
 theorems, ran out of time.
-
-**How much does it miss?** We ran it on the 58 files as they were before §6, where the answers are known. Of the 78 theorems whose statement §6 changed it finds 58. The other 20:
-
-| Why | Theorems |
-|---|---|
-| The proof goes through a lemma for the stronger class. For weaker classes the same text makes Lean find another way, but `find` sees only the first | 13 |
-| The proof uses another lemma of paclib that needs weaker assumptions first | 6 |
-| Out of time | 1 |
-
-It also finds two that §6 changed in a `variable` line. So the gap is much smaller than it was, and not closed: `find` reads the one proof that is there, and `try` lets Lean look for the proof again.
-`find` is quick enough to run after every batch of new lemmas, and `try` finds more on the new files alone.
 
 **Run again on 2026-12-30.** Of 807 type variables in 553 theorems, none can have weaker classes. On 9, in 6 theorems, the tool ran out of its time limit, so nothing is known about those.
 

@@ -299,7 +299,7 @@ python3 scripts/gen/classes.py find /tmp/weaker
 
 **Good to know.** It reads the proof that is there, and doesn't look for another one that needs less. On cases where we knew the answer, it found 58 of 78.
 
-More: [docs/existing-tools.md](docs/existing-tools.md#7-weaker-classes-read-from-the-proof).
+More: [docs/weaker-classes.md](docs/weaker-classes.md).
 
 ## Tools that look for structure
 
@@ -341,7 +341,7 @@ The theorem for any family of sets is [in paclib](Paclib/Data/Set/Function.lean)
 
 **Good to know.** Choosing what goes into a structure takes mathematical judgement, so you write it yourself. The search doesn't notice when Mathlib already has a structure for a part of the bundle.
 
-More: [docs/bundles.md](docs/bundles.md).
+More: [docs/bundles.md](docs/bundles.md) and [docs/families.md](docs/families.md).
 
 ### Patterns census
 
@@ -413,7 +413,7 @@ python3 scripts/review/run.py --quick     # without asking whether Mathlib has t
 
 GitHub runs it on every pull request too.
 
-More: [SPEC §9.6](SPEC.md#96-how-mathematics-comes-in).
+More: [docs/review-check.md](docs/review-check.md).
 
 ## Tools for reading
 
@@ -462,9 +462,9 @@ In the order that is planned now:
 1. **A tool that proposes constructions**, starting from what the bundle search finds.
 2. **A skill for English proofs**, for what fixed rules can't do, such as leaving out what is obvious.
 
-A page in the browser that brings Lean, the graph and the English together, and a tool that suggests new statements, are for later. [SPEC §8.4](SPEC.md#84-next) has more on each.
+A page in the browser that brings Lean, the graph and the English together, and a tool that suggests new statements, are for later. [SPEC §8](SPEC.md#8-the-plan) and [§11](SPEC.md#11-later-ideas) have more on each.
 
 ## Working on the tools
 
-The Lean part of each tool is in `Paclib/Tactic/`, and the scripts are in `scripts/`, one folder for each. [SPEC §5](SPEC.md#5-the-tools) has a table of what is where. Most tools have small tests, which run on every pull request
+The Lean part of each tool is in `Paclib/Tactic/`, and the scripts are in `scripts/`, one folder for each. [SPEC §5](SPEC.md#5-the-tools) has a table with the page and the code of each tool. Most tools have small tests, which run on every pull request
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).

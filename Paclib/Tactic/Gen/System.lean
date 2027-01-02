@@ -3,7 +3,7 @@ import Paclib.Tactic.Families
 import Paclib.Tactic.StepText
 
 /-!
-# Theorems about several rings, for a system of rings (docs/bundles.md §8)
+# Theorems about several rings, for a system of rings (docs/ring-systems.md)
 
 ```
 generalize_decl range_comp := LinearMap.range_comp over RingSystem

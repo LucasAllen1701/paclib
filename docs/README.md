@@ -1,9 +1,11 @@
 # The pages in this folder
 
-Start with [ABOUT.md](../ABOUT.md) for what paclib is, [TOOLS.md](../TOOLS.md) for how to run each tool, and [SPEC.md](../SPEC.md) for the goals and the
-rules. This page says what is in `docs/`.
+Start with [ABOUT.md](../ABOUT.md) for what paclib is, [TOOLS.md](../TOOLS.md) for how to run each tool, and [SPEC.md](../SPEC.md) for the goals, the
+definition of H-form and the rules. This page says what is in `docs/`.
 
-Most pages are dated records: they say what a tool did on a certain day, and their numbers are from then. ABOUT, TOOLS and the SPEC say how things are now.
+Each tool has a page, which is its spec: what it should do, how to use it, how it works, how it is tested, and what it can't do yet. These five sections of a page say how
+things are now, like ABOUT, TOOLS and the SPEC. What comes after them, and most of the other pages, are dated records: they say what a tool did on a certain day, and
+their numbers are from then.
 
 ## The tools
 
@@ -16,15 +18,19 @@ Most pages are dated records: they say what a tool did on a certain day, and the
 | [repeats.md](repeats.md) | Repeated parts inside one proof. The results that were read and marked are in [repeats-marks.md](repeats-marks.md) |
 | [join.md](join.md) | One general lemma for statements that differ in a constant or a type |
 | [factor.md](factor.md) | Turning the repeats that the antiunifier, join and `#repeats` find into lemmas, in any project. The results that were read and marked are in [factor-marks.md](factor-marks.md) |
-| [bundles.md](bundles.md) | Hypotheses that go together, families, and theorems for systems of rings |
+| [weaker-classes.md](weaker-classes.md) | Type classes that are stronger than a proof needs |
+| [ring-systems.md](ring-systems.md) | Theorems about several rings, stated for a system of any number |
+| [bundles.md](bundles.md) | Hypotheses that go together |
+| [families.md](families.md) | Bundles about two, three or four objects, read as a family of any size |
+| [D1.md](D1.md) | Definitions that share a part |
 | [patterns.md](patterns.md) | Shapes that recur in proofs, with the whole list in [patterns-list.md](patterns-list.md) |
 | [naming.md](naming.md) | Mathlib-style names for statements |
 | [exact-rule.md](exact-rule.md) | Leaving out what Mathlib already proves |
+| [review-check.md](review-check.md) | Checking what a pull request adds to the library |
 | [graph.md](graph.md) | The graph of paclib in layers |
 | [english.md](english.md) | Statements and proofs in English |
-| [existing-tools.md](existing-tools.md) | What came of running the tools on all of paclib, three times so far, and the search for weaker classes |
-
-The review check is described in [SPEC §9.6](../SPEC.md).
+| [existing-tools.md](existing-tools.md) | What came of running the tools on all of paclib, three times so far. A record, not a spec |
+| [history.md](history.md) | The milestones and rounds so far, and what was settled in each |
 
 ## Where the mathematics comes from
 
@@ -55,6 +61,5 @@ These are kept as they were written. Section numbers of the SPEC in pages dated 
 | [A1.md](A1.md) | The antiunifier's three versions, A1, A2 and A3 |
 | [A4.md](A4.md), [A4-lemmas.md](A4-lemmas.md) | Names for shared lemmas, and matching across files |
 | [A5.md](A5.md), [A5-lemmas.md](A5-lemmas.md) | The tools on large projects by AI models |
-| [D1.md](D1.md) | Do definitions share parts? |
 | [reviews/](reviews/README.md) | Independent reviews of the milestones from M1c to C1 |
 | [compute.md](compute.md) | The machines, and what the laptop's GPU can do. From the first week; nothing needs a GPU now |

@@ -13,7 +13,7 @@ identity and composing two of the homomorphisms gives the third. The index type 
 both hold for different `i` and `j`. The two homomorphisms are then inverse to each other.
 
 Mathlib states the hypotheses of semilinear maps one pair or triple of homomorphisms at a time, with the classes `RingHomInvPair` and
-`RingHomCompTriple`. Both are cases of a system, and so are the longer lists of them that its theorems have (docs/bundles.md):
+`RingHomCompTriple`. Both are cases of a system, and so are the longer lists of them that its theorems have (docs/ring-systems.md):
 
 | Hypotheses | The index type |
 |---|---|

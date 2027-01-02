@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find type classes that are stronger than a proof needs, which the generalizer does not do (docs/existing-tools.md, §4).
+"""Find type classes that are stronger than a proof needs, which the generalizer does not do (docs/weaker-classes.md).
 
 `try` replaces the classes in the `variable` lines and in the statements of a file by weaker ones, one at a time, and keeps a change if
 Lean still compiles the file. It writes the changed copies to a folder and leaves the library alone. A person reads them: a

@@ -3,7 +3,7 @@ import Paclib.Algebra.Ring.CompTypeclasses
 import Paclib.Tactic.Gen.System
 
 /-!
-Every theorem of Mathlib about several rings, for a system of rings (docs/bundles.md §8):
+Every theorem of Mathlib about several rings, for a system of rings (docs/ring-systems.md):
 
   PART=0/4 lake env lean scripts/gen/Systems.lean > part0.jsonl
 

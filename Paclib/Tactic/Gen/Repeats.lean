@@ -4,7 +4,7 @@ import Paclib.Tactic.Gen.Search
 /-!
 # Repeats inside one proof
 
-`paclib same` compares the steps of proofs too, but for it the order of the variables counts (SPEC §7.1). So it misses the repeats of a proof with two
+`paclib same` compares the steps of proofs too, but for it the order of the variables counts (SPEC §7). So it misses the repeats of a proof with two
 halves, where the second half is the first one with the variables swapped. And neither it nor `paclib join` looks at the `let`s of a proof.
 `repeatsOf` reads one proof and looks for three things:
 

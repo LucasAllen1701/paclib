@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Near-misses: repeated statements that the antiunifier does not match, because they differ in a
-constant, a relation (`≤` and `<`), an operation or a type (SPEC §7.1, "There is no generalization").
+constant, a relation (`≤` and `<`), an operation or a type (SPEC §7, "There is no generalization").
 
 Reads the output of `paclib same --all` (scripts/au/a5/same_all.py) for every file of a project. Each
 statement is read as printed: its variables are numbered, its hypotheses are split off, and every

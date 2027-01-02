@@ -1,7 +1,7 @@
 # The second run of `paclib join`: what it found, marked
 
-2026-12-30. All 8 general lemmas that the second run kept, and 20 of its 36 cases, drawn by `scripts/gen/join_sample.py marks` ([join.md](join.md) §6). Marked
-by Claude, by the rule of §3.
+2026-12-30. All 8 general lemmas that the second run kept, and 20 of its 36 cases, drawn by `scripts/gen/join_sample.py marks` ([join.md](join.md) §9). Marked
+by Claude, by the rule of §6 there.
 
 ## General lemmas: 4 of 8 are worth stating
 

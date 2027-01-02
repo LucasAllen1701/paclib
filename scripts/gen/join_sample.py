@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The files and the statements that docs/join.md §3 reads, fixed by a seed.
+"""The files and the statements that docs/join.md §6 reads, fixed by a seed.
 
 usage: join_sample.py files [2]                  40 Mathlib modules with at least 25 theorems; with `2`, 40 more
        join_sample.py outside                    40 files outside Mathlib with at least 8 `have`s

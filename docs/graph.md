@@ -5,6 +5,17 @@ formalization of Fermat's Last Theorem, but in layers: the basic definitions and
 the highest one that it uses. Every edge goes up, and some skip layers. The results that are not linked to any other are drawn too, in an area of their own
 at the right side.
 
+## 1. What it should do
+
+Let a person see paclib as the web that [SPEC §2](../SPEC.md#2-philosophy) has in mind.
+
+- **Every definition and every theorem of the library is in the drawing** (project owner, 2026-12-30), also those that are not linked to any other.
+- **The height says what rests on what.** Nothing is below something that it uses.
+- **Picking a result shows what it says**, in Lean and in English, what it rests on and what rests on it.
+- **It is one file** that opens in any browser, without a server.
+
+## 2. Using it
+
 ```sh
 lake build Lemmas paclib
 python3 scripts/graph/run.py --out /tmp/paclib-graph.html
@@ -19,30 +30,7 @@ python3 scripts/graph/run.py --english /tmp/english.jsonl --out /tmp/paclib-grap
 
 The page is one file that opens in any browser. The graph is not in the repository, because every pull request with mathematics changes it.
 
-## 1. What it shows (2026-12-30)
-
-Every theorem of paclib is in the drawing (project owner, 2026-12-30).
-
-| Layer | Definitions and results | For example |
-|---|---|---|
-| 8 | 1 | `MonoidHom.relIndex_range_ker_mul_relIndex_range` |
-| 7 | 1 | `MonoidHom.relIndex_range_ker_mul_of_finite_ker` |
-| 6 | 6 | `RingSystem.chain_injective`, `GroupExtension.relIndex_range_ker_mul_of_finite_left` |
-| 5 | 7 | `RingSystem.chain_induction`, `GroupExtension.relIndex_range_ker_mul` |
-| 4 | 12 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `Subgroup.isSubnormal_iSup` |
-| 3 | 36 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
-| 2 | 81 | `Relation.Square.reflTransGen_right` |
-| 1 | 250 | `Relation.Square.reflTransGen_left` |
-| 0 | 897 | `RingSystem`, `Relation.Square` |
-
-There are 1,291 definitions and results, with 580 links. 1,268 are theorems: the 1,249 that the files state, 14 additive versions of them, and 5 that come with the
-structure `RingSystem` and its instances. **693 of them (54%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
-them yet. On 2026-12-28 it was 673 of 1,128 (60%). The other 598 are in 156 separate parts, and 98 of those parts are pairs. So paclib is not yet the web that
-SPEC §2 has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
-
-`RingSystem` is used most, by 24 others, then `IsDerivation` (20), `Relation.Square` (13) and `AdaptedIntegrable` (12). All four are general definitions.
-
-## 2. Reading it
+### Reading it
 
 - **Squares** are definitions, structures and inductive types. **Circles** are lemmas and theorems.
 - **A dashed line** means that the statement above uses the one below. **A full line** means that only its proof or definition does.
@@ -62,12 +50,38 @@ each result, `scripts/graph/page.html` is the page, and `scripts/graph/run.py` p
 - **What counts as using it.** Any use in the statement, the proof or the definition. Using a constructor, a field or an equation of a definition is using the definition.
 - **Statements** are copied from the file, so a `variable` line above them is not repeated.
 
-**Checked.** `python3 scripts/graph/test.py` compares small examples with what has to come out, and CI runs it. On the library, the links were compared with
+## 4. How it is tested
+
+`python3 scripts/graph/test.py` compares small examples with what has to come out, and CI runs it. On the library, the links were compared with
 the text of the files (2026-12-28): every longer name of a paclib lemma (with an underscore) that occurs in a proof is a link, or is a lemma of Mathlib with the same last name.
 Each of the 1,249 theorems in the files was looked up in the page (2026-12-30), and all of them are drawn.
 
-**Limits**
+## 5. What it can't do yet
 
 - `simp` leaves no trace of a lemma that holds by `rfl`, so such a use is missing.
 - Two types that are defined together have no link between them, because neither comes first.
 - The case studies and the tools are not in the graph.
+- It does not show which lemmas of Mathlib two results share.
+
+## 6. What it shows (2026-12-30)
+
+Every theorem of paclib is in the drawing (project owner, 2026-12-30).
+
+| Layer | Definitions and results | For example |
+|---|---|---|
+| 8 | 1 | `MonoidHom.relIndex_range_ker_mul_relIndex_range` |
+| 7 | 1 | `MonoidHom.relIndex_range_ker_mul_of_finite_ker` |
+| 6 | 6 | `RingSystem.chain_injective`, `GroupExtension.relIndex_range_ker_mul_of_finite_left` |
+| 5 | 7 | `RingSystem.chain_induction`, `GroupExtension.relIndex_range_ker_mul` |
+| 4 | 12 | `Submodule.exists_sub_one_mem_and_span_image_eq_top`, `Subgroup.isSubnormal_iSup` |
+| 3 | 36 | `RingSystem.chain`, `Relation.Square.reflTransGen` |
+| 2 | 81 | `Relation.Square.reflTransGen_right` |
+| 1 | 250 | `Relation.Square.reflTransGen_left` |
+| 0 | 897 | `RingSystem`, `Relation.Square` |
+
+There are 1,291 definitions and results, with 580 links. 1,268 are theorems: the 1,249 that the files state, 14 additive versions of them, and 5 that come with the
+structure `RingSystem` and its instances. **693 of them (54%) are not linked to any other**: they use only Mathlib, and nothing in paclib uses
+them yet. On 2026-12-28 it was 673 of 1,128 (60%). The other 598 are in 156 separate parts, and 98 of those parts are pairs. So paclib is not yet the web that
+[SPEC §2](../SPEC.md#2-philosophy) has in mind, at least not through its own lemmas. The graph does not show which lemmas of Mathlib they share.
+
+`RingSystem` is used most, by 24 others, then `IsDerivation` (20), `Relation.Square` (13) and `AdaptedIntegrable` (12). All four are general definitions.

@@ -3,8 +3,20 @@
 `scripts/english/run.py` turns the statements and proofs of paclib into English (project owner, 2026-12-28). The same Lean always gives the same
 English: Lean reads the file, and a list of phrases says what each definition is called. No language model has a part in it.
 
-The style is the project owner's. Between 2026-12-29 and 2027-01-02 the owner rewrote eight proofs by hand, and the tool writes that way (section 3). A definition without a
+The style is the project owner's. Between 2026-12-29 and 2027-01-02 the owner rewrote eight proofs by hand, and the tool writes that way (§6). A definition without a
 phrase stays in Lean.
+
+## 1. What it should do
+
+- **Say in English exactly what the Lean says**, for every statement and every proof of the library. The Lean is what counts, and the English is for reading.
+- **Write as the project owner writes**, by the style in §6.
+- **Give the same text each time.** Everything comes from Lean and from a list of phrases, and a language model has no part in it.
+- **Leave in Lean what has no phrase**, and list it, so that someone can add one.
+- **Mark every name**, so that a page such as the [graph](graph.md) can show what it stands for.
+
+What needs judgement, such as leaving out the obvious or saying the main idea first, is not the work of this tool. It is for a later skill (§5).
+
+## 2. Using it
 
 ```sh
 lake build Lemmas paclib
@@ -16,7 +28,130 @@ python3 scripts/english/run.py --statements --out /tmp/all.md                   
 With the proofs, all of paclib takes about two minutes with `--jobs 9`. Below each proof there is a list of what its lemmas say. The [graph](graph.md) can show the
 English of a result when you pick it.
 
-## 1. Examples
+## 3. How it works
+
+| | |
+|---|---|
+| `Paclib/Tactic/English/phrases.txt` | What each definition is called: `Finset.card s := $\|{s}\|$`. `Phrases.lean` next to it explains the format |
+| `Paclib/Tactic/English/Render.lean` | Objects, types and propositions |
+| `Paclib/Tactic/English/Statement.lean` | Statements of theorems, definitions, structures and inductive types |
+| `Paclib/Tactic/English/Sentence.lean` | The sentences of a proof: "Since …, by theorem …, we have …", cases and calculations |
+| `Paclib/Tactic/English/Reason.lean` | What a term or a tactic is based on |
+| `Paclib/Tactic/English/Place.lean` | What is new at a place of a proof, and which case a step belongs to |
+| `Paclib/Tactic/English/Proof.lean` | Goes through a proof and puts it together |
+| `scripts/english/run.py`, `scripts/english/text.py` | What to translate, and the result as Markdown or HTML |
+
+It does not read the text of a statement but the expression that Lean made from it, so it knows the type of everything. For a proof it follows the tactics, and looks up in
+Lean what is known and what is left to show before and after each one. It goes through each proof several times: first to see which steps the tactics found themselves, then to see
+which long facts come up again and need a number, and which definitions are in formulas by their Lean name, and then to write it.
+
+**Names for other programs.** Each name of a definition or theorem is marked in the output, with its full name, so that a page can show what it says, link to it, or write a
+symbol or a number in its place. In HTML it is `<code data-name="List.map">map</code>`. A letter for a function has the Lean name too, as in `<i data-name="Submodule.mkQ">π</i>`, so a page can switch back to it. In the JSON it is `map` and then `List.map`, between the characters 2 and 3 and with the character 4 between
+them. The field `names` has the definitions in the formulas of a proof and what each stands for. Markdown only has the short name.
+
+**A new phrase.** `run.py` ends with the definitions that have none. Add a line for each to `phrases.txt`, and run `python3 scripts/english/run.py --check-phrases`,
+which looks for names and arguments that Lean does not know.
+
+## 4. How it is tested
+
+`python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
+lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2027-01-02).
+
+**How much of paclib it covers** (2027-01-02)
+
+| | |
+|---|---|
+| Definitions and results with a statement in English | 1,291 of 1,291 |
+| Theorems with a proof in English | 1,249 of 1,249 |
+| Calculations with the relations below each other | 336 |
+| Definitions with a phrase | about 1,500, most of them from Mathlib |
+| Definitions that come up in paclib and have no phrase | 66 |
+| Places in proofs that stay in Lean | 1 (`choose!`) |
+
+That the tool wrote something does not mean that it reads well. Claude has read about 160 proofs next to their Lean and corrected what was wrong. Nobody has
+read all of them.
+
+## 5. What it can't do yet
+
+- **A phrase can be wrong**, and nothing checks that but a reader. The Lean statement is the one that counts.
+- The Lean name in a formula is the last part of the full name, so two definitions can look the same: `Fin.cons` and `Multiset.cons`. The full name is in the HTML.
+- Formulas still have the words "if … then … else" and "or" in them.
+- "The claim follows directly" is all that it says where a tactic such as `simp` finished without a lemma or a fact.
+- ⌊*a*/*b*⌋ for integers is only right for *b* > 0. For a negative *b*, Lean rounds so that the remainder is not negative.
+- A sequence of rewrites is not a calculation if a rule changes the whole claim (`sub_eq_zero`), needs a proof of its own, or makes a line that is too long, and neither is `simp`.
+- A calculation is written line by line where it is a tactic or the whole proof of a step. Where it is part of a longer term, only what it uses is said.
+- `t <;> s` with a longer `s` is written as "In each case", and the text does not say which part is for which case (`iSupIndep.sumElim`).
+- The tool knows H-form best. Proofs in another style work, but some tactics that paclib does not use have no words yet, and stay in Lean.
+- It needs more of the project owner's corrections. Eight proofs are a small part of what the library has.
+
+### What needs judgement
+
+The tool cannot do these, and they are for a later skill that writes proofs. That skill can start from the text of the tool, which has every step.
+
+- Leave out a step that is obvious to the reader, or join several into one. In `isLocalRing_iff_exists_isMaximal` the owner left out that every *x* that is not invertible is in *m*.
+- Prove a general fact for the elements at hand: "if *a* and *b* are not invertible, then they lie in *m*", in place of "for all *a* and *b* …".
+- Say the main idea first, and which steps are the important ones.
+- Choose which facts are worth saying, and which theorems are worth their name.
+- Say what an object is for when it is introduced, and choose better names for variables.
+- Decide which other functions deserve a letter, and which one. Those without a usual letter keep their Lean name, such as `compLeft` and `mapCotangent`. So do `single` *i* *a*, which is often
+  *a* · *e*<sub>*i*</sub>, and objects that are not functions, such as `maximalIdeal` *A* (often 𝔪).
+- Give a short symbol to a long name that comes up often, and choose whether a formula that is close to the limit has its own line.
+- Give a short name to a condition: "no step of *r* leaves *s*", in place of "for all *i* ∈ *s* and all *j* ∉ *s*, *r*(*i*, *j*) does not hold". With it, the claim in the middle of
+  `Relation.forall_reflTransGen_iff` becomes "every *y* that can be reached from some *x* ∈ *s* lies in *s*", and the induction is about the number of steps.
+- Choose a letter that says what the set is, such as *R* for what can be reached.
+- Add a step in between that helps the reader: *σ*<sup>0</sup>(*c*) = *c* = (*c* + 0) mod *n*, where the Lean has one step.
+
+## 6. The style
+
+From the project owner's rewrites:
+
+- **Statements.** One sentence has all variables, "Let … , and let …", and one has all hypotheses, "Suppose that …", with "and" before the
+  last. Hypotheses have no names. Equations and inequalities stay symbols, unless one side is made of words.
+- **Formulas have only symbols in them.** Where the phrase for a definition would put words inside a formula, its Lean name is there, as in (`finRotate` *n*)<sup>*k*</sup>(*c*), and the
+  text says once what it stands for: "where `finRotate` *n* is the rotation of {0, …, *n* − 1} by one place".
+- **A function that would need words gets a letter**, and the text says with an arrow what it is: "Here *π* : *M* → *M* / *K* is the quotient map", and then *π*(*m*). The usual letter is
+  taken, or the next one if the proof uses it: *π* for a quotient map, *ι* for an inclusion, *φ* for the map of an algebra, *T*<sub>*t*</sub> for the multiplication by *t*, *L*<sub>*A*</sub> for that by a matrix *A*, and
+  *c*<sub>*g*</sub> for the conjugation by *g*. Where a formula says what the function does, that comes first: "Let *T*<sub>*t*</sub> : *M* / *K* → *M* / *K* be the map *x* ↦ *t* · *x*."
+- **A polynomial at a linear map** is explained once, because it is not a composition: "Here *p*(*f*) = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *f*<sup>*k*</sup> for *p* = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *x*<sup>*k*</sup>, where *f*<sup>*k*</sup> is *f* applied *k* times".
+- **Long formulas have their own line**: from 30 characters, and from 50 where the text only repeats what is to be shown. `LONG` in `scripts/english/text.py` has the number.
+- **The reason comes first**: "Since *a* < *b*, by theorem `foo`, we have *a* ≤ *c*." If the last sentence said the reason, it is "Therefore, by theorem `foo`, we have …", and if that is the only
+  reason, "It follows that …" in the same paragraph.
+- **No steps and no tactics.** The text does not say "step 2", "by simplification" or "by an automatic search".
+- **"There exists" and "for all".** Several objects are in one sentence, "there exist *i* ∈ *s* and *j* ∉ *s* such that *r*(*i*, *j*)", and a statement without variables is
+  "for all *x* ∈ *s*, we have …". There are no brackets around such a part if a comma or "then" says where it ends.
+- **Contradictions.** "Suppose, for a contradiction, that …". At the end the text has what was shown and is false: "we have *s* = *α*, a contradiction". If that is
+  not the opposite of what the text just supposed, it says what it contradicts: "we have |{*j*} ∪ *t*| ≤ |*t*|, which contradicts (3)".
+- **"We have" after a condition.** "For every subset *u* ⊆ *s* such that … are disjoint, we have |*u*| ≤ |*t*|". Without "we have", the formula would look like one more condition.
+- **Maximum and join.** "max", "min", "sup" and "inf" are only for a linear order. In another lattice it is ⋁<sub>*i* ∈ *s*</sub> *N*(*i*) and ⋀<sub>*i* ∈ *s*</sub> *N*(*i*), for sets ⋃ and ⋂, and for submodules
+  and ideals ∑ and ⋂. A condition is below the sign: ⋁<sub>*i* : *p*(*i*)</sub> *N*(*i*).
+- **A subset of *s*** is "a subset *t* ⊆ *s*". The text does not say again that it is finite, if *s* is, or what *s* is a subset of.
+- **A claim in the middle of a proof** says what it assumes: "for all *x*, *y* ∈ *α* such that …, we have *y* ∈ *s*". If its proof has cases, "This proves (1)." says where it ends.
+- **Induction on a proof**, such as that *y* can be reached from *x*. The base case says what is equal there: "For the base case, *y* = *x*, and we have *x* ∈ *s* by assumption". In the
+  induction step the last element is still called *y*.
+- **A set of the form {*x* | …} gets a letter** if a numbered fact is used for it, or if it is in the text more than once and is long or has words in it: "Let *T* be the set of all
+  *k* ∈ *α* that can be reached from *i* by steps of *r*. Then since *i* ∈ *T* and *j* ∉ *T*, by (2) for *T*, …". The letter is one that the proof does not use, also not as a small letter.
+- **Facts are said again, and a long one has a number** if it is used again after the next step. It gets the number where it first comes up, and is "(1)" after that. The next sentence does not
+  need one, since it starts with "Therefore" or "Then". The exception is a next sentence that says first what is enough to show, and only then uses the fact.
+- **A step is said where it is used.** If only one case uses it, it is in that case. If a proof ends with `exact h_step a b`, the proof of `h_step` is the end of the proof, and
+  its variables have the names that they have there. A step that uses the one before it follows it directly, even if the Lean has another step between them. A short step that has
+  nothing to do with the others and that only the last sentence uses is said there, with its theorem. The variables of a step that always stand for the same thing are not introduced again.
+- **Cases** start with "If *k* = 0, then …". The second direction of an "if and only if" starts with "For the other direction". That direction and the last case
+  of an induction end with "as required", which is only said at the end of a proof, a case or a direction.
+- **Calculations** have their relations below each other. The notes, "(since *a* ≤ *b*)" and "(by `foo`)", are at the right side of the page. If one of them would come close to
+  the formulas, all of them go into the sentence above the calculation. A line has 76 characters for this.
+- **A sequence of rewrites is a calculation** with a line for each `rw` rule that changes the formula. What a rule changes on the right side comes at the end, the other way round.
+  Rules of algebra such as `add_assoc` have no line of their own unless they come last. The induction hypothesis is "by the induction hypothesis".
+- **Zero for infinite.** Lean says that an infinite index is 0, and the same for `Nat.card`, `Set.ncard` and `orderOf`. "`H.index ≠ 0`" is "*H* has finite index", and "`Nat.card α = 0`" is
+  "*α* is empty or infinite".
+- **What a lemma needs of its objects**, such as that *M* is finitely generated, is said where the lemma has no other facts: "Since *M* is finitely generated, by theorem `foo`, …".
+- **Division** of natural numbers is ⌊*n*/*k*⌋.
+- **A rule of monotonicity** such as `Nat.pow_le_pow_left` is not named. The fact that it is used for is said: "since *n* + 1 ≤ *k* · (⌊*n*/*k*⌋ + 1)".
+- **What is left out**: conditions that say nothing about the mathematics, such as `DecidableEq α`, and lemmas that only put facts together, such as `And.left` and `le_trans`.
+- **A type is called a set**, as in most mathematics. "Let *α* be a set" is `α : Type*`.
+
+For tactics that look for facts themselves, such as `omega` and `grind`, the facts in the text are those that the finished proof uses.
+
+## 7. Examples
 
 These are as the tool wrote them. They are the ones that the project owner rewrote by hand.
 
@@ -313,123 +448,3 @@ By theorems `Polynomial.aeval_algebraMap_apply`, `Submodule.Quotient.mk_smul` an
 Since im(<i>T</i><sub><i>t</i></sub>) ⊆ <i>I</i> · (<i>M</i> / <i>K</i>), by theorem `LinearMap.exists_monic_and_natDegree_eq_and_coeff_mem_pow_and_aeval_eq_zero`, there exists a monic polynomial <i>p</i> over <i>R</i> such that (for every natural number <i>k</i>, the coefficient of <i>x</i><sup><i>k</i></sup> in <i>p</i> is in <i>I</i><sup>deg(<i>p</i>) − <i>k</i></sup> (3)) and <i>p</i>(<i>T</i><sub><i>t</i></sub>) = 0.
 
 Take <i>p</i>(<i>t</i>). Since <i>p</i> is monic, <i>t</i> ∈ <i>S</i>, <i>p</i>(<i>T</i><sub><i>t</i></sub>) = 0, and for all <i>s</i> ∈ <i>S</i> and all <i>i</i> ∈ <i>I</i>, we have <i>s</i> + <i>i</i> ∈ <i>S</i>, by (2), (3) and theorems `Polynomial.Monic.eval_mem` and `Ideal.pow_le_self`, this has the required properties.
-
-## 2. How much of paclib it covers (2027-01-02)
-
-| | |
-|---|---|
-| Definitions and results with a statement in English | 1,291 of 1,291 |
-| Theorems with a proof in English | 1,249 of 1,249 |
-| Calculations with the relations below each other | 336 |
-| Definitions with a phrase | about 1,500, most of them from Mathlib |
-| Definitions that come up in paclib and have no phrase | 66 |
-| Places in proofs that stay in Lean | 1 (`choose!`) |
-
-That the tool wrote something does not mean that it reads well. Claude has read about 160 proofs next to their Lean and corrected what was wrong. Nobody has
-read all of them.
-
-## 3. The style
-
-From the project owner's rewrites:
-
-- **Statements.** One sentence has all variables, "Let … , and let …", and one has all hypotheses, "Suppose that …", with "and" before the
-  last. Hypotheses have no names. Equations and inequalities stay symbols, unless one side is made of words.
-- **Formulas have only symbols in them.** Where the phrase for a definition would put words inside a formula, its Lean name is there, as in (`finRotate` *n*)<sup>*k*</sup>(*c*), and the
-  text says once what it stands for: "where `finRotate` *n* is the rotation of {0, …, *n* − 1} by one place".
-- **A function that would need words gets a letter**, and the text says with an arrow what it is: "Here *π* : *M* → *M* / *K* is the quotient map", and then *π*(*m*). The usual letter is
-  taken, or the next one if the proof uses it: *π* for a quotient map, *ι* for an inclusion, *φ* for the map of an algebra, *T*<sub>*t*</sub> for the multiplication by *t*, *L*<sub>*A*</sub> for that by a matrix *A*, and
-  *c*<sub>*g*</sub> for the conjugation by *g*. Where a formula says what the function does, that comes first: "Let *T*<sub>*t*</sub> : *M* / *K* → *M* / *K* be the map *x* ↦ *t* · *x*."
-- **A polynomial at a linear map** is explained once, because it is not a composition: "Here *p*(*f*) = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *f*<sup>*k*</sup> for *p* = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *x*<sup>*k*</sup>, where *f*<sup>*k*</sup> is *f* applied *k* times".
-- **Long formulas have their own line**: from 30 characters, and from 50 where the text only repeats what is to be shown. `LONG` in `scripts/english/text.py` has the number.
-- **The reason comes first**: "Since *a* < *b*, by theorem `foo`, we have *a* ≤ *c*." If the last sentence said the reason, it is "Therefore, by theorem `foo`, we have …", and if that is the only
-  reason, "It follows that …" in the same paragraph.
-- **No steps and no tactics.** The text does not say "step 2", "by simplification" or "by an automatic search".
-- **"There exists" and "for all".** Several objects are in one sentence, "there exist *i* ∈ *s* and *j* ∉ *s* such that *r*(*i*, *j*)", and a statement without variables is
-  "for all *x* ∈ *s*, we have …". There are no brackets around such a part if a comma or "then" says where it ends.
-- **Contradictions.** "Suppose, for a contradiction, that …". At the end the text has what was shown and is false: "we have *s* = *α*, a contradiction". If that is
-  not the opposite of what the text just supposed, it says what it contradicts: "we have |{*j*} ∪ *t*| ≤ |*t*|, which contradicts (3)".
-- **"We have" after a condition.** "For every subset *u* ⊆ *s* such that … are disjoint, we have |*u*| ≤ |*t*|". Without "we have", the formula would look like one more condition.
-- **Maximum and join.** "max", "min", "sup" and "inf" are only for a linear order. In another lattice it is ⋁<sub>*i* ∈ *s*</sub> *N*(*i*) and ⋀<sub>*i* ∈ *s*</sub> *N*(*i*), for sets ⋃ and ⋂, and for submodules
-  and ideals ∑ and ⋂. A condition is below the sign: ⋁<sub>*i* : *p*(*i*)</sub> *N*(*i*).
-- **A subset of *s*** is "a subset *t* ⊆ *s*". The text does not say again that it is finite, if *s* is, or what *s* is a subset of.
-- **A claim in the middle of a proof** says what it assumes: "for all *x*, *y* ∈ *α* such that …, we have *y* ∈ *s*". If its proof has cases, "This proves (1)." says where it ends.
-- **Induction on a proof**, such as that *y* can be reached from *x*. The base case says what is equal there: "For the base case, *y* = *x*, and we have *x* ∈ *s* by assumption". In the
-  induction step the last element is still called *y*.
-- **A set of the form {*x* | …} gets a letter** if a numbered fact is used for it, or if it is in the text more than once and is long or has words in it: "Let *T* be the set of all
-  *k* ∈ *α* that can be reached from *i* by steps of *r*. Then since *i* ∈ *T* and *j* ∉ *T*, by (2) for *T*, …". The letter is one that the proof does not use, also not as a small letter.
-- **Facts are said again, and a long one has a number** if it is used again after the next step. It gets the number where it first comes up, and is "(1)" after that. The next sentence does not
-  need one, since it starts with "Therefore" or "Then". The exception is a next sentence that says first what is enough to show, and only then uses the fact.
-- **A step is said where it is used.** If only one case uses it, it is in that case. If a proof ends with `exact h_step a b`, the proof of `h_step` is the end of the proof, and
-  its variables have the names that they have there. A step that uses the one before it follows it directly, even if the Lean has another step between them. A short step that has
-  nothing to do with the others and that only the last sentence uses is said there, with its theorem. The variables of a step that always stand for the same thing are not introduced again.
-- **Cases** start with "If *k* = 0, then …". The second direction of an "if and only if" starts with "For the other direction". That direction and the last case
-  of an induction end with "as required", which is only said at the end of a proof, a case or a direction.
-- **Calculations** have their relations below each other. The notes, "(since *a* ≤ *b*)" and "(by `foo`)", are at the right side of the page. If one of them would come close to
-  the formulas, all of them go into the sentence above the calculation. A line has 76 characters for this.
-- **A sequence of rewrites is a calculation** with a line for each `rw` rule that changes the formula. What a rule changes on the right side comes at the end, the other way round.
-  Rules of algebra such as `add_assoc` have no line of their own unless they come last. The induction hypothesis is "by the induction hypothesis".
-- **Zero for infinite.** Lean says that an infinite index is 0, and the same for `Nat.card`, `Set.ncard` and `orderOf`. "`H.index ≠ 0`" is "*H* has finite index", and "`Nat.card α = 0`" is
-  "*α* is empty or infinite".
-- **What a lemma needs of its objects**, such as that *M* is finitely generated, is said where the lemma has no other facts: "Since *M* is finitely generated, by theorem `foo`, …".
-- **Division** of natural numbers is ⌊*n*/*k*⌋.
-- **A rule of monotonicity** such as `Nat.pow_le_pow_left` is not named. The fact that it is used for is said: "since *n* + 1 ≤ *k* · (⌊*n*/*k*⌋ + 1)".
-- **What is left out**: conditions that say nothing about the mathematics, such as `DecidableEq α`, and lemmas that only put facts together, such as `And.left` and `le_trans`.
-- **A type is called a set**, as in most mathematics. "Let *α* be a set" is `α : Type*`.
-
-For tactics that look for facts themselves, such as `omega` and `grind`, the facts in the text are those that the finished proof uses.
-
-### What needs judgement
-
-The tool cannot do these, and they are for a later skill that writes proofs. That skill can start from the text of the tool, which has every step.
-
-- Leave out a step that is obvious to the reader, or join several into one. In `isLocalRing_iff_exists_isMaximal` the owner left out that every *x* that is not invertible is in *m*.
-- Prove a general fact for the elements at hand: "if *a* and *b* are not invertible, then they lie in *m*", in place of "for all *a* and *b* …".
-- Say the main idea first, and which steps are the important ones.
-- Choose which facts are worth saying, and which theorems are worth their name.
-- Say what an object is for when it is introduced, and choose better names for variables.
-- Decide which other functions deserve a letter, and which one. Those without a usual letter keep their Lean name, such as `compLeft` and `mapCotangent`. So do `single` *i* *a*, which is often
-  *a* · *e*<sub>*i*</sub>, and objects that are not functions, such as `maximalIdeal` *A* (often 𝔪).
-- Give a short symbol to a long name that comes up often, and choose whether a formula that is close to the limit has its own line.
-- Give a short name to a condition: "no step of *r* leaves *s*", in place of "for all *i* ∈ *s* and all *j* ∉ *s*, *r*(*i*, *j*) does not hold". With it, the claim in the middle of
-  `Relation.forall_reflTransGen_iff` becomes "every *y* that can be reached from some *x* ∈ *s* lies in *s*", and the induction is about the number of steps.
-- Choose a letter that says what the set is, such as *R* for what can be reached.
-- Add a step in between that helps the reader: *σ*<sup>0</sup>(*c*) = *c* = (*c* + 0) mod *n*, where the Lean has one step.
-
-## 4. How it works
-
-| | |
-|---|---|
-| `Paclib/Tactic/English/phrases.txt` | What each definition is called: `Finset.card s := $\|{s}\|$`. `Phrases.lean` next to it explains the format |
-| `Paclib/Tactic/English/Render.lean` | Objects, types and propositions |
-| `Paclib/Tactic/English/Statement.lean` | Statements of theorems, definitions, structures and inductive types |
-| `Paclib/Tactic/English/Sentence.lean` | The sentences of a proof: "Since …, by theorem …, we have …", cases and calculations |
-| `Paclib/Tactic/English/Reason.lean` | What a term or a tactic is based on |
-| `Paclib/Tactic/English/Place.lean` | What is new at a place of a proof, and which case a step belongs to |
-| `Paclib/Tactic/English/Proof.lean` | Goes through a proof and puts it together |
-| `scripts/english/run.py`, `scripts/english/text.py` | What to translate, and the result as Markdown or HTML |
-
-It does not read the text of a statement but the expression that Lean made from it, so it knows the type of everything. For a proof it follows the tactics, and looks up in
-Lean what is known and what is left to show before and after each one. It goes through each proof several times: first to see which steps the tactics found themselves, then to see
-which long facts come up again and need a number, and which definitions are in formulas by their Lean name, and then to write it.
-
-**Names for other programs.** Each name of a definition or theorem is marked in the output, with its full name, so that a page can show what it says, link to it, or write a
-symbol or a number in its place. In HTML it is `<code data-name="List.map">map</code>`. A letter for a function has the Lean name too, as in `<i data-name="Submodule.mkQ">π</i>`, so a page can switch back to it. In the JSON it is `map` and then `List.map`, between the characters 2 and 3 and with the character 4 between
-them. The field `names` has the definitions in the formulas of a proof and what each stands for. Markdown only has the short name.
-
-**A new phrase.** `run.py` ends with the definitions that have none. Add a line for each to `phrases.txt`, and run `python3 scripts/english/run.py --check-phrases`,
-which looks for names and arguments that Lean does not know.
-
-**Checked.** `python3 scripts/english/test.py` compares small examples with `scripts/english/expected.md`, and CI runs both. `run.py` also
-lists the proofs that refer to a number that no fact has, or that two facts have, and paclib has none (2027-01-02).
-
-## 5. Limits
-
-- **A phrase can be wrong**, and nothing checks that but a reader. The Lean statement is the one that counts.
-- The Lean name in a formula is the last part of the full name, so two definitions can look the same: `Fin.cons` and `Multiset.cons`. The full name is in the HTML.
-- Formulas still have the words "if … then … else" and "or" in them.
-- "The claim follows directly" is all that it says where a tactic such as `simp` finished without a lemma or a fact.
-- ⌊*a*/*b*⌋ for integers is only right for *b* > 0. For a negative *b*, Lean rounds so that the remainder is not negative.
-- A sequence of rewrites is not a calculation if a rule changes the whole claim (`sub_eq_zero`), needs a proof of its own, or makes a line that is too long, and neither is `simp`.
-- A calculation is written line by line where it is a tactic or the whole proof of a step. Where it is part of a longer term, only what it uses is said.
-- `t <;> s` with a longer `s` is written as "In each case", and the text does not say which part is for which case (`iSupIndep.sumElim`).
-- The tool knows H-form best. Proofs in another style work, but some tactics that paclib does not use have no words yet, and stay in Lean.

@@ -1,6 +1,18 @@
 # The naming tool
 
-`#suggest_name` takes a statement and suggests Mathlib-style names for it, best first.
+`#suggest_name` takes a statement and suggests Mathlib-style names for it, best first. The H-formalizer uses the tool to name steps, and the antiunifier and the review check to name lemmas.
+
+## What it should do
+
+- **Suggest the name that Mathlib would give**, for any statement, and say whether it is taken.
+- **Give the same statement the same name every time.** This is its main point, and no language model is involved.
+- **Be good enough for drafts** (agreed with the project owner, 2026-12-30). The names need not be perfect. What is still worth fixing is a name that misleads, such as one that leaves out a hypothesis
+  without which the statement is false.
+- **Name new lemmas, and never rename old ones by itself.** Definitions are named by hand, because the tool only reads statements.
+
+Which lemmas get the tool's name, and for which reasons not, is a rule of the library ([SPEC §9.1](../SPEC.md#91-what-goes-in)).
+
+## Using it
 
 ```lean
 import Mathlib
@@ -42,7 +54,11 @@ From Lean code, `Paclib.Naming.suggest : Expr → … → MetaM (Array (Cand × 
 
 No language model is involved. The same statement always gets the same names.
 
-## How good it is
+## How it is tested
+
+**In CI.** `scripts/naming/Examples.lean` has statements with the names that the tool has to give them.
+
+**In use.** The review check counts, for each pull request, how many lemmas did not get the tool's name. The count goes into the [second table](#how-many-names-each-batch-rewrites), so that it shows whether the tool gets better.
 
 ### Against Mathlib
 
@@ -169,7 +185,7 @@ reading, and a milder one than #56 itself, which overruled the old tool 139 time
 For the 232 names of #55 that were overruled, the chosen name was then the first suggestion for 47 and among the first five for 85. Those
 names were used to improve the tool, so this says less.
 
-## What it can't do
+## What it can't do yet
 
 * **Long statements.** Reading them out gives a name nobody would use. This is why `∃` still does badly.
 * **Names for ideas.** `Euclid_Euler` is not in the statement.
@@ -180,7 +196,7 @@ names were used to improve the tool, so this says less.
 
 ## The names in paclib
 
-The rule is in SPEC §9.1 for lemmas and §6.3 for steps. Two functions in `Naming/Rank.lean` carry it out, and the review check
+The rule is in [SPEC §9.1](../SPEC.md#91-what-goes-in) for lemmas and [§6.3](../SPEC.md#63-details) for steps. Two functions in `Naming/Rank.lean` carry it out, and the review check
 and the H-formalizer use them, so they always agree:
 
 * `lemmaName?` gives a lemma the first suggestion that is not taken and has at most 40 characters. In Mathlib, 96% of names
@@ -192,7 +208,7 @@ and the H-formalizer use them, so they always agree:
 
 ### When a lemma does not get the tool's name
 
-On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 110 of them kept or got another name, for these reasons:
+On 2026-12-27 the rule was applied to all 367 lemmas of paclib. 167 were renamed, at 329 places. 110 of them kept or got another name, for these reasons:
 
 | Reason | Lemmas |
 |---|---|

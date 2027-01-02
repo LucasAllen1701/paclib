@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""State Mathlib's theorems about several rings for a system of rings, and count how many work (docs/bundles.md §8).
+"""State Mathlib's theorems about several rings for a system of rings, and count how many work (docs/ring-systems.md).
 
   python3 scripts/gen/systems.py OUT [--jobs N] [--parts N] [--pairs]    about a minute with five jobs, each with up to 4 GB
 

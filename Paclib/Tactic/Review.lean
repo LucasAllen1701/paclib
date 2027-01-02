@@ -3,7 +3,7 @@ import Paclib.Tactic.Naming.Rank
 import Lean.Meta.Tactic.LibrarySearch
 
 /-!
-# `paclib decls` and `paclib review`: checks on what goes into the library (SPEC §9.6)
+# `paclib decls` and `paclib review`: checks on what goes into the library (docs/review-check.md)
 
 Both commands read a build, so a statement is checked as Lean has it, not as it prints.
 

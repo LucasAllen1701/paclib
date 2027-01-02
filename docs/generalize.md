@@ -1,18 +1,23 @@
 # The generalization tools
 
+## What it should do
+
 Two kinds of generalization, as the project owner described them (2026-12-26):
 
 - **Definitions.** Constants become variables. The old definition is the new one at those constants.
 - **Lemmas.** Start from the proof. Constants become variables, and the properties of those constants that
   the proof uses become new hypotheses.
 
-The tools keep a result only if it follows the rules of SPEC §9.4: a general definition must cover two or more
+The general form is added next to the original, the original keeps its statement, and a link gives it back. The kernel checks both.
+
+Being correct is not enough. The tools keep a result only if it follows the rules of [SPEC §9.4](../SPEC.md#94-general-forms): a general definition must cover two or more
 definitions and have a lemma in common to all of them, and a general lemma must not have a hypothesis that is nearly the
 theorem or a step of its proof.
 
-**In short.** The first version, without the rules, **missed its bar**: 13 of 30 general lemmas were worth stating. With
-the rules, on files not seen before, the tools **pass**: 23 of 30 general lemmas, and 21 of 30 general definitions, which is
-one more than needed. In all of Mathlib, the search finds 47 general definitions that cover two or more definitions.
+`generalize_decl` refuses a result that breaks a rule and says which one. `(keep)` overrides it, for trying things out. "Nearly the theorem", "a step" and "useful" are judged by the tool with simple
+tests, so a person still reads what goes into the library.
+
+This page is about the two main tools. [Weaker classes](weaker-classes.md), [theorems for systems of rings](ring-systems.md), [join](join.md) and [families](families.md) have pages of their own.
 
 ## Which command for what
 
@@ -20,15 +25,15 @@ The generalization tools were built one after another, and some are described on
 
 | You want to | Use | More |
 |---|---|---|
-| Turn a constant of a theorem into a variable, such as `ℝ`, `+` or `Set.Icc` | `#generalize THM over CONSTANT` | [below](#using-them) |
-| Use weaker classes for a type variable of a theorem, such as a semiring for a ring | `#generalize THM over R` | [existing-tools.md](existing-tools.md) §7 |
-| State a theorem about two to six rings for a system of any number | `#generalize THM over RingSystem` | [bundles.md](bundles.md) §8 |
-| Write one definition that covers several | `generalize_decl NEW := DEF₁, DEF₂, …` | [below](#using-them) |
-| Add the general form to the file, and not only see it | `generalize_decl NEW := THM over …` | [below](#using-them) |
+| Turn a constant of a theorem into a variable, such as `ℝ`, `+` or `Set.Icc` | `#generalize THM over CONSTANT` | [below](#using-it) |
+| Use weaker classes for a type variable of a theorem, such as a semiring for a ring | `#generalize THM over R` | [weaker-classes.md](weaker-classes.md) |
+| State a theorem about two to six rings for a system of any number | `#generalize THM over RingSystem` | [ring-systems.md](ring-systems.md) |
+| Write one definition that covers several | `generalize_decl NEW := DEF₁, DEF₂, …` | [below](#using-it) |
+| Add the general form to the file, and not only see it | `generalize_decl NEW := THM over …` | [below](#using-it) |
 | Try every constant of every theorem in some modules | `lake exe paclib gen`, or `scripts/gen/batch.py` for a random sample | [Running it](#running-it) |
-| Find type classes that are too strong, in all of paclib | `python3 scripts/gen/classes.py find OUT` | [existing-tools.md](existing-tools.md) §6, §7 |
+| Find type classes that are too strong, in all of paclib | `python3 scripts/gen/classes.py find OUT` | [weaker-classes.md](weaker-classes.md) |
 | Find definitions in a library that are cases of one | `lake exe paclib common` | [Running it](#running-it) |
-| Read a set of hypotheses about two or more objects as a family of any size | `#family THM` | [bundles.md](bundles.md) §6 |
+| Read a set of hypotheses about two or more objects as a family of any size | `#family THM` | [families.md](families.md) |
 
 What to import in a Lean file: `Paclib.Tactic.Gen` for the commands, and also `Paclib.Tactic.Gen.Classes` for type variables, `Paclib.Tactic.Gen.System` with
 `Paclib.Algebra.Ring.CompTypeclasses` for systems of rings, and `Paclib.Tactic.Families` for `#family`.
@@ -36,10 +41,10 @@ Build them first. `lake build paclib` does not include the second and third: `la
 
 What came of running them on paclib is in [existing-tools.md](existing-tools.md): most lemmas that became more general there did so because of these tools.
 
-**What none of them does:** find what to generalize inside one proof, such as two halves that are the same with two maps swapped, or change the proof when another one would need less
-(SPEC §8.4).
+**What none of them does:** find what to generalize inside one proof, such as two halves that are the same with two maps swapped ([`#repeats`](repeats.md) looks for those), or change the proof when another
+one would need less.
 
-## Using them
+## Using it
 
 ```lean
 import Paclib.Tactic.Gen
@@ -78,7 +83,9 @@ commands the kernel checks the general form, and the old declaration as a case o
 
 More examples, checked by CI, are in `scripts/gen/Examples.lean`.
 
-## How the lemma tool works
+## How it works
+
+### The lemma tool
 
 1. Take the proof term, and walk through it with the constants replaced by variables.
 2. When the proof uses a lemma about a replaced constant, that lemma's statement, for the variable, becomes a
@@ -95,7 +102,7 @@ ITP 2025). This is a separate implementation. The tool imports only Lean's own l
 The code is in `Paclib/Tactic/Gen/`: `Core.lean` (the walk), `Decl.lean` (whole declarations and classes) and
 `Batch.lean` (`paclib gen`, for many theorems).
 
-## How the definition tool works
+### The definition tool
 
 1. **Compare.** Walk through the definitions side by side. Where they agree, keep the text. Where they differ, put a
    variable. The same difference gets the same variable. The tool walks in a few ways, unfolding more or less, and takes the
@@ -107,6 +114,45 @@ The code is in `Paclib/Tactic/Gen/`: `Core.lean` (the walk), `Decl.lean` (whole 
    have the same shape. A group is tried if most of the text is shared.
 
 The code is `Common.lean`, `Shared.lean` and `Search.lean` in the same folder.
+
+## How it is tested
+
+**In CI.** `scripts/gen/Examples.lean` has small examples of both tools and of the rules, and Lean fails on the file if an answer changes. `lake build CaseStudies` checks the links between the two circuit
+definitions and what the tool wrote for them.
+
+**On files not seen before**, twice, each time with a bar that was written down first:
+
+**In short.** The first version, without the rules, **missed its bar**: 13 of 30 general lemmas were worth stating. With
+the rules, on files not seen before, the tools **pass**: 23 of 30 general lemmas, and 21 of 30 general definitions, which is
+one more than needed. In all of Mathlib, the search finds 47 general definitions that cover two or more definitions.
+
+The details are in the sections from [the first bar](#the-first-bar) on, and the results that were read are in [generalize-sample.md](generalize-sample.md), [generalize-sample-2.md](generalize-sample-2.md) and
+[generalize-definitions.md](generalize-definitions.md).
+
+## What it can't do yet
+
+- For lemmas, the tool generalizes what it is told to. It does not choose the constants. For definitions, `paclib common` does the choosing. The definitions trial found a cheap way to find candidates: count an operation that comes from an instance, such as the `≤` of an order, as a variable. `Monotone` and `StrictMono` then match by renaming alone, and Mathlib has 113 more groups of matching definitions ([D1.md](D1.md)).
+- Definitions must be written in the same way to be compared. Two that say the same thing differently, such as the two
+  projects' circuits, are not found.
+- A shared lemma is looked for among the lemmas the library has. If there is none yet, the group is dropped, even if
+  one could be proved. This happened to refutations and to "computed at cost at most `s`" in crypto-notes, where the shared lemmas were then
+  proved by hand.
+- Inductive types with several constructors are not compared.
+- Two general definitions of the same originals get in each other's way. Name one, or undo the first before trying a second.
+- The rules are simple tests. A person still has to read what goes into the library.
+- It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
+- `paclib gen` does not weaken the classes of a type that is a variable already. Since 2026-12-30 `#generalize THM over R` does it for a type variable `R`, and `scripts/gen/classes.py find`
+  for a library ([weaker-classes.md](weaker-classes.md)).
+- `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.
+- Names of hypotheses come from the lemmas they replace (`h_mem_Icc`).
+
+## What it has been used for
+
+**First use: circuits.** The VP ≠ VNP proofs of Anthropic and OpenAI define a circuit differently: in what is free, what costs a gate, and whether there is subtraction. Both are cases of `Paclib.StraightLine` (`Paclib/Computability/Circuit/Basic.lean`), and `CaseStudies/VPVNP/Links.lean` proves that they agree up to a factor of about 5 in size. That one was written by hand. Anthropic's proof also defines a circuit twice, once in the statement and once in the proof, and the tool finds the common definition of those two by itself. It finds none that covers OpenAI's too, because that is written in another way. Details are in [the section on the two proofs](#the-two-vp--vnp-proofs).
+
+**Second use: the crypto-notes library** (2026-12-27). Four general definitions cover 24 of its definitions and four of Mathlib's: `IsDerivationOf` (refutations and proofs), `ReducibleBy` (reductions and decidable problems), `HasCostLE` (computed at cost at most `s`) and `ExpandsOn` (expansion). What went in, what did not and why is in [crypto-notes.md](crypto-notes.md) §3.
+
+**Third use: CSLib and formal-conjectures** (2026-12-27). Two general definitions cover 12 of CSLib's definitions, two of formal-conjectures' and three of Mathlib's. `Relation.Square` is behind confluence, commutation and simulation, and `leastCard` is behind cofinality, the rank of a submodule and the density of a space ([cslib-formal-conjectures.md](cslib-formal-conjectures.md) §1).
 
 ## The two VP ≠ VNP proofs
 
@@ -134,6 +180,29 @@ what a gate can make. `Links.lean` proves that
 - a circuit of OpenAI's kind with `s` gates gives one of Anthropic's kind with at most `5 * s + 1`.
 
 So both projects agree on which families of polynomials have circuits of polynomial size.
+
+## On paclib's own lemmas
+
+All 27 lemmas of the `Lemmas` library have at least one general version. This has no bar, since the tool had been tried on
+them during development. The clearest gain is with the real numbers: 21 of the lemmas mention `ℝ`, and
+**17 of those hold with no new hypothesis for a more general type**, such as any ordered ring. For example,
+`neg_nonneg_of_neg` holds in any group with an order that respects addition. Since then these lemmas have been put in general form
+([exact-rule.md](exact-rule.md)).
+
+On 2026-12-29 the tool ran on all 1,174 theorems that paclib had by then. 16 lemmas are more general since. See
+[existing-tools.md](existing-tools.md), which also lists what the tool misses.
+
+## On the crypto-notes library
+
+On 2026-12-27 the definition tool was run on the 18 families of [crypto-notes.md](crypto-notes.md) §3. Four general
+definitions went into paclib. The run changed the tool in two ways:
+
+- **One variable for a whole rule.** Resolution infers with `Infers Φ`, where `Φ` is the formula to refute. The tool compared
+  `Infers` and `Φ` one by one and lost the common part. It now also tries one variable for all of `Infers Φ`.
+- **Types with two names.** `Clause V` is an abbreviation of `List (Literal V)`. The tool now sees that they are one type.
+
+With both, it writes "a derivation that contains the contradiction" from the refutations of six proof systems. On `Mathlib.Order` the
+changed tool keeps the same 13 groups as before.
 
 ## The first bar
 
@@ -188,17 +257,6 @@ one replaced a proof by a variable.
 hypothesis was stated for all `X` and `Y` while a map between them stayed fixed. This was fixed after the
 run, and that file now has no rejections. The numbers above are from before the fix.
 
-## On paclib's own lemmas
-
-All 27 lemmas of the `Lemmas` library have at least one general version. This has no bar, since the tool had been tried on
-them during development. The clearest gain is with the real numbers: 21 of the lemmas mention `ℝ`, and
-**17 of those hold with no new hypothesis for a more general type**, such as any ordered ring. For example,
-`neg_nonneg_of_neg` holds in any group with an order that respects addition. Since then these lemmas have been put in general form
-([exact-rule.md](exact-rule.md)).
-
-On 2026-12-29 the tool ran on all 1,174 theorems that paclib had by then. 16 lemmas are more general since. See
-[existing-tools.md](existing-tools.md), which also lists what the tool misses.
-
 ## The second bar: with the rules
 
 The project owner's rules (2026-12-27, SPEC §9.4) are now in the tool. This bar was written on 2026-12-27 and
@@ -248,35 +306,6 @@ formulas that only look alike (`b₂` and `b₆` of an elliptic curve), and 1 co
 
 **Changed after the run.** One lemma result replaced the text of a default tactic (`foo._auto_1`). The tool no longer
 tries those. The numbers above are from before the change.
-
-## On the crypto-notes library
-
-On 2026-12-27 the definition tool was run on the 18 families of [crypto-notes.md](crypto-notes.md) §3. Four general
-definitions went into paclib. The run changed the tool in two ways:
-
-- **One variable for a whole rule.** Resolution infers with `Infers Φ`, where `Φ` is the formula to refute. The tool compared
-  `Infers` and `Φ` one by one and lost the common part. It now also tries one variable for all of `Infers Φ`.
-- **Types with two names.** `Clause V` is an abbreviation of `List (Literal V)`. The tool now sees that they are one type.
-
-With both, it writes "a derivation that contains the contradiction" from the refutations of six proof systems. On `Mathlib.Order` the
-changed tool keeps the same 13 groups as before.
-
-## Limits
-
-- For lemmas, the tool generalizes what it is told to. It does not choose the constants.
-- Definitions must be written in the same way to be compared. Two that say the same thing differently, such as the two
-  projects' circuits, are not found.
-- A shared lemma is looked for among the lemmas the library has. If there is none yet, the group is dropped, even if
-  one could be proved. This happened to refutations and to "computed at cost at most `s`" in crypto-notes, where the shared lemmas were then
-  proved by hand.
-- Inductive types with several constructors are not compared.
-- Two general definitions of the same originals get in each other's way. Name one, or undo the first before trying a second.
-- The rules are simple tests. A person still has to read what goes into the library.
-- It takes the proof as it is. Another proof of the same theorem could need fewer hypotheses.
-- `paclib gen` does not weaken the classes of a type that is a variable already. Since 2026-12-30 `#generalize THM over R` does it for a type variable `R`, and `scripts/gen/classes.py find`
-  for a library ([existing-tools.md](existing-tools.md) §7).
-- `ℕ` as a type is usually stuck, because the exponents and numerals of a statement are in `ℕ` too.
-- Names of hypotheses come from the lemmas they replace (`h_mem_Icc`).
 
 ## Running it
 

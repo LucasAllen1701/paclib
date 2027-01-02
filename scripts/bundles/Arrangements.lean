@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-How the rings are arranged in Mathlib's theorems about several rings (docs/bundles.md §7):
+How the rings are arranged in Mathlib's theorems about several rings (docs/ring-systems.md §7):
 
   lake env lean scripts/bundles/Arrangements.lean
 

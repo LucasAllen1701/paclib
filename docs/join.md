@@ -1,10 +1,20 @@
-# One lemma for statements that differ in a constant or a type
+# Join: one lemma for statements that differ in a constant or a type
 
-2026-12-30. The antiunifier (SPEC §7) finds statements that are the same up to the names of variables. Statements that differ in a constant, an
+2026-12-30, last changed 2027-01-02. The antiunifier ([SPEC §7](../SPEC.md#7-when-two-statements-are-the-same)) finds statements that are the same up to the names of variables. Statements that differ in a constant, an
 operation, a relation, a numeral or a type were only listed, as [near-misses](antiunifier-near-misses.md). `paclib join` looks for one lemma that
 covers such a group.
 
-## 1. Using it
+## 1. What it should do
+
+Given two or more theorems, or the theorems and steps of whole files, find a general lemma of which each statement is a case, with a proof.
+
+- **Every statement comes back.** Lean's kernel checks the lemma, and each statement as a case of it.
+- **The lemma is worth stating.** It follows the rules for general forms ([SPEC §9.4](../SPEC.md#94-general-forms)), and one call of a tactic or of one lemma does not prove it.
+- **If one statement covers the others already**, it says so and writes nothing new.
+- **If there are two general lemmas and neither follows from the other**, it keeps both (project owner, 2027-01-02).
+- **It only reports.** [`factor.py`](factor.md) changes the files.
+
+## 2. Using it
 
 ```lean
 import Paclib.Tactic.Gen
@@ -17,7 +27,7 @@ generalize_decl mul_pos_nonneg := mul_two_nonneg, mul_three_nonneg
 ```
 
 `#generalize a, b` shows the lemma, and `generalize_decl name := a, b, …` adds it. If one of the theorems covers the others already, the command says
-so. If there are two general lemmas and neither follows from the other (§2), the second is added as `name'`. More examples, which CI runs, are in `scripts/gen/JoinExamples.lean`.
+so. If there are two general lemmas and neither follows from the other (§3), the second is added as `name'`. More examples, which CI runs, are in `scripts/gen/JoinExamples.lean`.
 
 On whole files, `paclib join` compares all theorems and all steps of their proofs:
 
@@ -39,7 +49,7 @@ It writes one JSON line for each near-miss that it looked at, with the outcome:
 
 The tool only reports. [`factor.py`](factor.md) writes the lemmas and the calls into the files.
 
-## 2. How it works
+## 3. How it works
 
 **Which statements are compared.** Those whose conclusions have the same shape, whatever the constants in them are. Two are a near-miss if they
 differ in at most two parts and at least half of the constants stay. Left out are pairs that `to_additive` could make from each other, branches of a
@@ -56,7 +66,7 @@ The tool tries these ways:
 5. State what the statements have in common, and try to prove it with one call of a tactic.
 
 It takes the lemma with the fewest new hypotheses. Since 2027-01-02, ways 2 and 3 are both tried, because each of the two proofs can give a general lemma and these can differ. If one of them
-follows from the other, the stronger one is kept. If neither does, both are kept (project owner, 2027-01-02). The numbers in §4 to §6 are from before this.
+follows from the other, the stronger one is kept. If neither does, both are kept (project owner, 2027-01-02). The numbers in §7 to §9 are from before this.
 
 **Both statements have to come back.** Each hypothesis of the common lemma is proved for the parts of the other statement: by its own hypotheses,
 by the lemmas that its proof uses, by the lemma with the corresponding name (`Set.mem_Ioo` for `Set.mem_Icc`), or by one call of a tactic. Lean's
@@ -68,7 +78,29 @@ original. Here each hypothesis has been proved for two different constants, so w
 the new variables only, such as `0 < n` or `∀ i k, layer (beam i k) = i`. This reading is ours. If it should be stricter, it is one condition in `judge`
 (`Paclib/Tactic/Gen/Join.lean`).
 
-## 3. The first bar
+## 4. How it is tested
+
+**In CI.** `scripts/gen/JoinExamples.lean` has small examples, and Lean fails on the file if one of them gets another lemma.
+
+**On files not seen before**, each time with a bar that was written down first. It missed both bars:
+
+| | Files | What came out | Bar | |
+|---|---|---|---|---|
+| First version (§6, §7) | 40 of Mathlib and the 28 held-out files of A1 | 3 of 30 general lemmas worth stating, and none of 23 lemmas that were written by hand | 15 and 5 | **FAIL** |
+| Second version (§8, §9) | 40 more of Mathlib and 40 outside it | 8 general lemmas, 4 of them worth stating | 15, and half of them | **FAIL** |
+| A standard form for statements, and unfolding definitions (§10, §11) | the same 80 | no new general lemma from either | 2 worth stating | **Neither was kept** |
+
+So it works as intended on what it finds, but such lemmas are rare in finished files.
+
+## 5. What it can't do yet
+
+* **It does not find most of what people merge by hand.** See the gold merges in §7. Repeated passages inside a proof are the work of `paclib common`.
+* **It only reports.** Writing the lemma into a file and replacing the statements by calls is the work of [`factor.py`](factor.md), which does it for all kinds of repeats.
+* **A lemma can be more special than needed**, such as `Solvable (3 * m + n)` for `Solvable k`: what the statements share stays as it is.
+* **Long proofs** (more than 20,000 subterms) are not compared step by step.
+* **Names of new variables** come from the constants they replace, so a person should rename them.
+
+## 6. The first bar
 
 Written on 2026-12-30, before the tool ran on any of the files below. It was developed on paclib, on six files of Mathlib and on files of the C1
 sample (`scripts/c1/files.txt`).
@@ -100,7 +132,7 @@ One run, with the settings that `scripts/gen/join.py` has, and 90 seconds of joi
   the gold lemma says, or more.
 * Claude marks them, and the marks are published with the statements. A mark that could go either way counts as a failure.
 
-## 4. The first result: FAIL
+## 7. The first result: FAIL
 
 The version of commit fdb3b6c, run on 2026-12-30. It compared 2,726 pairs, of which 1,030 are near-misses.
 
@@ -130,7 +162,7 @@ What changed after it:
   the statements have once.
 * A statement that the proof of the other one rests on is no longer a case of it.
 
-## 5. The second bar
+## 8. The second bar
 
 Written on 2026-12-30, before the second version ran on any of these files. The files of the first run count as read, so there are new ones:
 40 more modules of Mathlib (`join_sample.py files 2`), and 40 files from Mathlib's Archive and Counterexamples and from compfiles that no experiment of
@@ -143,9 +175,9 @@ paclib has used (`join_sample.py outside`), as they are, not in H-form. One run,
 | 3 | Worth stating, of 30 at random, or of all if there are fewer | at least half |
 | 4 | Useful cases, of 20 at random | at least 15 |
 
-They are read as in §3. Finding the gold merges is not part of it: the first run showed that most of them are another problem.
+They are read as in §6. Finding the gold merges is not part of it: the first run showed that most of them are another problem.
 
-## 6. The second result: FAIL
+## 9. The second result: FAIL
 
 The version of commit e4aaac5, run on 2026-12-30. It compared 1,449 pairs, of which 718 are near-misses.
 
@@ -171,41 +203,18 @@ and our own reading, but it says that such lemmas are rare in finished files, mo
 * A statement whose two sides are the same by definition is a case of another one only if that shows without unfolding definitions.
 * `known` is an outcome of its own. In the sample, 7 of the 15 useful cases are of this kind.
 
-## 7. Limits
-
-* **It does not find most of what people merge by hand.** See the gold merges in §4. Repeated passages inside a proof are the work of `paclib common`.
-* **It only reports.** Writing the lemma into a file and replacing the statements by calls is the work of [`factor.py`](factor.md), which does it for all kinds of repeats.
-* **A lemma can be more special than needed**, such as `Solvable (3 * m + n)` for `Solvable k`: what the statements share stays as it is.
-* **Long proofs** (more than 20,000 subterms) are not compared step by step.
-* **Names of new variables** come from the constants they replace, so a person should rename them.
-
-## 8. Running it again
-
-The raw output is not in the repository, since it can be made again:
-
-```
-lake build paclib
-scripts/m1d/fetch.sh                                        # compfiles, for the files outside Mathlib
-lake env lean --run scripts/gen/Twins.lean TWINS            # the pairs of `to_additive`
-python3 scripts/gen/join_sample.py files 2 > FILES          # or: files, outside
-python3 scripts/gen/join.py OUT --jobs 4 --seconds 90 --twins TWINS @FILES
-python3 scripts/gen/join_sample.py marks joined 30 OUT/*.jsonl
-```
-
-The 80 files of the second run took about ten minutes on four cores.
-
-## 9. Standard form and unfolding: what would count
+## 10. Standard form and unfolding: what would count
 
 Written on 2027-01-02, before either change was built. Agreed with the project owner on 2027-01-01: two changes are tested, each on its own, and one stays only
 if it finds new lemmas worth stating.
 
 1. **Standard form.** Private copies of the statements are rewritten before they are compared: "not" is pushed inwards, only `<` and `≤` are used, and a
-   hypothesis `A ∧ B` becomes two. The order of hypotheses does not count already (§2), since each one is matched with the one of the other statement that fits best.
+   hypothesis `A ∧ B` becomes two. The order of hypotheses does not count already (§3), since each one is matched with the one of the other statement that fits best.
 2. **Unfolding.** If two statements do not match as written, the outermost definitions that differ are unfolded by one layer and the statements are compared
    again, up to three times. Basic types such as `ℝ` stay closed.
 
-**The files** are the 80 of the second run (§5), with the same settings: 90 seconds of joining for each file. Each change is compared with the version of main of
-2027-01-02 (fde8718), run again on these files, since join has changed since §6. Development uses other files only: those of the first run (§3), and small examples.
+**The files** are the 80 of the second run (§8), with the same settings: 90 seconds of joining for each file. Each change is compared with the version of main of
+2027-01-02 (fde8718), run again on these files, since join has changed since §9. Development uses other files only: those of the first run (§6), and small examples.
 The pair of `Compfiles.Usa2005P6` that suggested the standard form is one of those examples, so it does not count as a find.
 
 **New** is a lemma (`joined`, or a case of one statement) that covers two statements which no line of main's run puts under one lemma.
@@ -217,12 +226,12 @@ The pair of `Compfiles.Usa2005P6` that suggested the standard form is one of tho
 | 3 | Share of the new general lemmas that are worth stating | at least a third |
 | 4 | Lemmas worth stating that main finds and the change loses | none |
 
-All new general lemmas are marked, or 30 at random if there are more, by the rule of §3: a mark that could go either way is a "no". New cases are marked too (20 at
+All new general lemmas are marked, or 30 at random if there are more, by the rule of §6: a mark that could go either way is a "no". New cases are marked too (20 at
 random if there are more) and reported, but they do not decide: the question is whether there are new lemmas to state.
 
-## 10. Standard form and unfolding: the result
+## 11. Standard form and unfolding: the result
 
-2027-01-02, on the 80 files. **Neither change finds a new general lemma, so neither is kept.** Measure 2 of §9 asked for two.
+2027-01-02, on the 80 files. **Neither change finds a new general lemma, so neither is kept.** Measure 2 of §10 asked for two.
 
 | | main | standard form | unfolding |
 |---|---|---|---|
@@ -234,7 +243,7 @@ random if there are more) and reported, but they do not decide: the question is 
 | New cases of one statement | | 0 | 23 |
 | Lemmas of main that are lost | | 0 | 0 |
 
-Main keeps the same 8 lemmas as in §6. The ninth one is the same in both columns: `0 ≤ (b - n) * (c - m)` from `n ≤ b` and `m ≤ c`, for five steps of `Imo1992P1`. Main puts
+Main keeps the same 8 lemmas as in §9. The ninth one is the same in both columns: `0 ≤ (b - n) * (c - m)` from `n ≤ b` and `m ≤ c`, for five steps of `Imo1992P1`. Main puts
 these five under one lemma too, and leaves that out as a single call of `mul_nonneg`.
 
 **The standard form** has little to do. Of the 4,952 statements in the 80 files, 147 change at all, and no two become the same. Finished files already follow
@@ -257,3 +266,18 @@ changes no statement in the two files that it did not finish.
 
 **What this does not say.** These are finished files. Drafts, where people write `¬ a < b` or state the same fact in two ways, could be different, and we did not try any. The code was taken out again. It is in
 the history of the repository (commit 61cb66d, `Paclib/Tactic/Gen/Variant.lean`, with the options `--standard` and `--unfold 3` of `paclib join`).
+
+## 12. Running it again
+
+The raw output is not in the repository, since it can be made again:
+
+```
+lake build paclib
+scripts/m1d/fetch.sh                                        # compfiles, for the files outside Mathlib
+lake env lean --run scripts/gen/Twins.lean TWINS            # the pairs of `to_additive`
+python3 scripts/gen/join_sample.py files 2 > FILES          # or: files, outside
+python3 scripts/gen/join.py OUT --jobs 4 --seconds 90 --twins TWINS @FILES
+python3 scripts/gen/join_sample.py marks joined 30 OUT/*.jsonl
+```
+
+The 80 files of the second run took about ten minutes on four cores.

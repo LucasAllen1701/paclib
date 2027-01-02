@@ -11,7 +11,7 @@ import Mathlib.Analysis.Normed.Operator.Basic
 
 Mathlib states its theorems about semilinear maps for three rings `R₁`, `R₂`, `R₃`, with a hypothesis for each pair and triple of
 homomorphisms. Here five of them are stated for a `RingSystem` with any number of rings (`General`), and the originals are proved from
-those (`Originals`). docs/bundles.md §7 says what this shows.
+those (`Originals`). docs/ring-systems.md §7 says what this shows.
 
 The system says that the homomorphisms fit together, so the hypotheses `RingHomCompTriple` and `RingHomInvPair` go. What is left is what
 the proof uses, such as `RingHomSurjective`.

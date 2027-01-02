@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the shapes that come up most in proofs in H-form (SPEC §8.3, "Patterns census").
+"""List the shapes that come up most in proofs in H-form (docs/patterns.md).
 
 usage: run.py read --out FILE [--exclude PATH] [--jobs J] [-Dopt=v ...] PATH...
        run.py list [--min N] [--top N] [--files N] [--exact] [--full FILE.md] [--out FILE.md] FILE...
