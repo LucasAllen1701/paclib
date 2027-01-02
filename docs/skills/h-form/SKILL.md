@@ -1,6 +1,6 @@
 ---
 name: lean-h-form
-description: Put Lean 4 proofs into H-form (have steps, then show and a proof of the goal, with obtain and choose below the show and no nested steps), by hand or with the paclib metaprogram; strict one-call level on request.
+description: Put Lean 4 proofs into H-form (have steps, then show and a proof of the goal, with obtain and choose below the show and no nested steps), by hand or with the paclib metaprogram; strict one-call level on request. Optionally, turn repeated steps into lemmas afterwards.
 ---
 
 # Putting Lean proofs into H-form
@@ -108,6 +108,82 @@ and a step that got no name (`h1`) can use one. Steps 1 and 2 as written are for
 5. **Record.** Add a section to docs/E1.md with the count before and after, what was converted,
    what was skipped and why, and any pattern that could be mechanized. `.lake` is not in git, so
    save hand edits as a diff under `docs/`.
+
+## Optional last step: turn repeats into lemmas
+
+Do this only when you are asked to clean a file or to remove repetition, and only after the proofs are
+in H-form. It is not part of H-form: a proof that repeats itself can be in H-form. If no repeat passes
+the rules below, change nothing and say so. That is a normal result.
+
+**1. Find the repeats.** Use the tools and also read the proof yourself. In a test, `#repeats` found
+only 6 of 20 repeats that a reader saw.
+
+- For whole files, run this from the root of paclib, after `lake build paclib`. It changes nothing. It
+  writes `report.md`, with each lemma it suggests, the calls, and the repeats it left out and why, and a
+  `.patch` for each file that would change:
+  ```
+  python3 scripts/au/factor.py --out /tmp/factor path/to/File.lean
+  ```
+  For another project, add `--project DIR`. That project must be built with paclib's version of Lean.
+- For one long proof, `#repeats` also lists repeated `let`s, and two halves that are the same with some
+  variables swapped. Build the theorem's module and `Paclib.Tactic.Gen.RepeatsBatch` with `lake build`,
+  put this in a scratch file, and run `lake env lean` on it:
+  ```lean
+  import Paclib.Tactic.Gen.RepeatsBatch
+  import Module.Of.The.Theorem
+  #repeats Full.Name.of_the_theorem
+  ```
+- When you read, look for what the tools miss: the same argument with different lemmas (`sin` and `cos`,
+  left and right), two bullets with the same tactics, and steps that differ in a number or a type.
+
+Start with the largest repeat. A lemma for a large step often makes the smaller repeats inside it
+unnecessary.
+
+**2. Check whether the lemma exists.** Put the statement in general form first (rule 4). Then try
+`example … := by exact?` in a file that imports only Mathlib, and search `Paclib/` for the statement. If
+Mathlib or paclib has it, or it is a case of one theorem there, call that theorem and write no lemma.
+
+**3. Decide whether it deserves a lemma.** Judge every lemma, also those that the tool wrote: in its
+tests only 16 of 40 were worth having. Keep a lemma only if all three hold:
+
+- Its proof is more than one call. If one tactic (`linarith`, `positivity`) or one lemma proves each
+  place, leave the places as they are.
+- It replaces more than it adds, or it is a fact worth having on its own. To compare, count the lines
+  that leave the proofs against the lines of the lemma, with its statement, and of the calls. A fact is
+  worth having on its own if you would state it without knowing this proof, and another proof could use it.
+- Its statement makes sense without this proof. Drop a lemma that only restates a formula of the proof.
+
+If you are not sure, drop it.
+
+**4. State it as generally as its proof allows.** Turn constants into variables, and remove or weaken
+each hypothesis that the proof does not need. Do not go so far that a hypothesis is nearly the
+conclusion. Typical repairs to what the tool writes:
+
+| The tool's lemma | Change |
+|---|---|
+| assumes `0 < 7 * m` | assume `0 < m` |
+| assumes `S = S`, left over from `set S := … with hS` | remove the hypothesis |
+| is about `C.toFinset`, or the point `p cfg` | state it for any finite set, or any point |
+| has a proof printed by Lean that is hard to read | write the proof again |
+| has no calls, next to another general lemma | remove it |
+
+Give the lemma a name in Mathlib's style (`#suggest_name` helps) and a docstring that says what it
+states. The tool's names and docstrings are drafts. Put its proof into H-form, and do not use the
+prefix `e1_`.
+
+**5. Put it in and replace the repeats.**
+
+- If you keep every lemma in the report as it is, commit the file and run the same command with
+  `--write`. Otherwise do not use `--write`, because it writes the poor ones too. Copy the lemmas you
+  keep, and their calls, from `report.md` into the file by hand.
+- The lemma goes before the first theorem that uses it. Each repeat becomes one call,
+  `have h : T := lemma_name args`. Then remove the steps that nothing uses any more.
+- The tool does not write definitions. If a `let` is built twice, mention it and do not add a definition.
+
+**6. Check.** The file compiles, every old statement is unchanged, and the proofs are still in H-form
+(`python3 scripts/hform/run.py --check path/to/File.lean`). In paclib, also run
+`python3 scripts/review/run.py`, and build the files that import this one. Report each lemma you
+added with its number of calls, the lines before and after, and each repeat you left with a short reason.
 
 ## Stating intermediate facts
 

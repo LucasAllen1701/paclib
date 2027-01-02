@@ -193,3 +193,67 @@ python3 scripts/gen/join_sample.py marks joined 30 OUT/*.jsonl
 ```
 
 The 80 files of the second run took about ten minutes on four cores.
+
+## 9. Standard form and unfolding: what would count
+
+Written on 2027-01-02, before either change was built. Agreed with the project owner on 2027-01-01: two changes are tested, each on its own, and one stays only
+if it finds new lemmas worth stating.
+
+1. **Standard form.** Private copies of the statements are rewritten before they are compared: "not" is pushed inwards, only `<` and `≤` are used, and a
+   hypothesis `A ∧ B` becomes two. The order of hypotheses does not count already (§2), since each one is matched with the one of the other statement that fits best.
+2. **Unfolding.** If two statements do not match as written, the outermost definitions that differ are unfolded by one layer and the statements are compared
+   again, up to three times. Basic types such as `ℝ` stay closed.
+
+**The files** are the 80 of the second run (§5), with the same settings: 90 seconds of joining for each file. Each change is compared with the version of main of
+2027-01-02 (fde8718), run again on these files, since join has changed since §6. Development uses other files only: those of the first run (§3), and small examples.
+The pair of `Compfiles.Usa2005P6` that suggested the standard form is one of those examples, so it does not count as a find.
+
+**New** is a lemma (`joined`, or a case of one statement) that covers two statements which no line of main's run puts under one lemma.
+
+| | Measure, for each change | Bar |
+|---|---|---|
+| 1 | Rejected by the kernel | at most 1% |
+| 2 | New general lemmas worth stating | at least 2 |
+| 3 | Share of the new general lemmas that are worth stating | at least a third |
+| 4 | Lemmas worth stating that main finds and the change loses | none |
+
+All new general lemmas are marked, or 30 at random if there are more, by the rule of §3: a mark that could go either way is a "no". New cases are marked too (20 at
+random if there are more) and reported, but they do not decide: the question is whether there are new lemmas to state.
+
+## 10. Standard form and unfolding: the result
+
+2027-01-02, on the 80 files. **Neither change finds a new general lemma, so neither is kept.** Measure 2 of §9 asked for two.
+
+| | main | standard form | unfolding |
+|---|---|---|---|
+| Pairs compared | 1,444 | 1,427 | 9,164 |
+| Near-misses tried | 710 | 696 | 1,395 |
+| Rejected by the kernel | 0 | 0 | 0 |
+| General lemmas kept | 8 | 9 | 9 |
+| **New general lemmas** (bar: 2 worth stating) | | **0: fail** | **0: fail** |
+| New cases of one statement | | 0 | 23 |
+| Lemmas of main that are lost | | 0 | 0 |
+
+Main keeps the same 8 lemmas as in §6. The ninth one is the same in both columns: `0 ≤ (b - n) * (c - m)` from `n ≤ b` and `m ≤ c`, for five steps of `Imo1992P1`. Main puts
+these five under one lemma too, and leaves that out as a single call of `mul_nonneg`.
+
+**The standard form** has little to do. Of the 4,952 statements in the 80 files, 147 change at all, and no two become the same. Finished files already follow
+Mathlib's style, which prefers `<`, `≤` and pushed-in negations. The pair of `Usa2005P6` does match now, and `2 ≤ n → 2 ≤ ↑n` and `100 ≤ n → 100 ≤ ↑n` are seen as two cases of
+one form. But the only lemma behind them is `Nat.cast_le`, which Mathlib has.
+
+**Unfolding** works as intended on the examples: "`2 * x + 1` is injective" and "`5 * x + 1` is injective on a set" get the common lemma for `n * x + 1` with `n ≠ 0`. On the 80 files it took a second look
+at 414 pairs. None gave a general lemma that the rules keep and that is more than one call. What it does find is cases, mostly a statement about all points, or about the points of a set, that follows from the one
+about a single point. Of 20 drawn at random from the 23:
+
+* **1 would save something.** `SmoothPartitionOfUnity.contMDiff_finsum_smul` is `contMDiffAt_finsum` at every point, but Mathlib proves both from the start.
+* **8 are right, but there is nothing to do,** since the proof is one call already, such as `DifferentiableOn.snd` from `DifferentiableWithinAt.snd`.
+* **11 are empty.** In 9 of them `x < z` unfolds to `¬ z ≤ x`, and then `y < x → ¬ x ≤ y` "covers" every statement that ends in `<`.
+
+We also read 20 of the 492 second looks that gave nothing, drawn at random. In none of them did we see a common lemma worth stating. Definitions in Mathlib usually come with lemmas that say
+what unfolding them would show, so a library that is finished has little left to find this way.
+
+Four files ran out of time, so we ran unfolding on them again with 400 seconds instead of 90. The second look then finished in all four, and there was still no new general lemma. The standard form
+changes no statement in the two files that it did not finish.
+
+**What this does not say.** These are finished files. Drafts, where people write `¬ a < b` or state the same fact in two ways, could be different, and we did not try any. The code was taken out again. It is in
+the history of the repository (commit 61cb66d, `Paclib/Tactic/Gen/Variant.lean`, with the options `--standard` and `--unfold 3` of `paclib join`).
