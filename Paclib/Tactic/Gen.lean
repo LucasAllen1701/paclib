@@ -28,7 +28,8 @@ replaced too, or with `(ops)` after the command's name, every operation on it be
 With several definitions and no `over`, the tool finds the one that covers them, and links each original to
 it.
 
-With several theorems and no `over`, it finds one lemma of which they are all cases (`Paclib.Tactic.Gen.Join`).
+With several theorems and no `over`, it finds one lemma of which they are all cases (`Paclib.Tactic.Gen.Join`). The proofs of the first two can
+give two different ones. If neither follows from the other, both are added, the second as `new'`.
 
 `generalize_decl` follows the rules of SPEC §9.4. A general definition has to cover two definitions or more, and
 a useful lemma has to hold for it. A general lemma must not have a hypothesis that is a step of the proof or
@@ -163,8 +164,8 @@ def runJoinCmd (ds : Array Ident) (ns : Array Name) (keep : Bool) (new? : Option
   if (← getEnv).contains name then throwError "{name} is there already"
   let facts := ns.map fun n => ({ name := n } : Fact)
   let al ← align (← getConstInfo ns[0]!).type (← getConstInfo ns[1]!).type
-  let (best, why) ← joinFacts facts[0]! facts[1]! al name
-  let some j := best
+  let (js, why) ← joinFacts facts[0]! facts[1]! al name
+  let some j := js[0]?
     | throwError "no lemma was found that covers {ns[0]!} and {ns[1]!}{MessageData.joinSep (why.toList.map fun (w, e) => m!"\n\n{w}: {e}") ""}"
   let mut j := j
   for f in facts.extract 2 facts.size, d in ds.extract 2 ds.size do
@@ -176,14 +177,26 @@ def runJoinCmd (ds : Array Ident) (ns : Array Name) (keep : Bool) (new? : Option
     return
   let shown ← addMessageContextFull (m!"{← r.show}\n\nEach of these is a case of it: {ns.toList.map MessageData.ofConstName}")
   for (w, e) in why do trace[paclib.gen] "{w}: {e}"
+  -- the proof of the other theorem can give a lemma of its own
+  let second? ← match js[1]? with
+    | none => pure none
+    | some k => (facts.extract 2 facts.size).foldlM (init := some k) fun k? f => do
+      let some k := k? | return none
+      return (← k.extend f).toOption
+  let second? := second?.map fun k => { k.result with name := name.appendAfter "'" }
+  let shown ← match second? with
+    | none => pure shown
+    | some r => addMessageContextFull m!"{shown}\n\nThe other proof gives another lemma, and neither follows from the other:\n\n{← r.show}"
   match new?, j.weak with
   | none, none => logInfo shown
   | none, some w => logInfo m!"{shown}\n\nNot kept by the rules: {w}."
   | some i, w? =>
     if let some w := w? then
       unless keep do throwErrorAt i "not kept: {w}. Use `generalize_decl (keep)` to add it anyway.\n{shown}"
-    addDecl (← r.decl)
-    addDeclarationRangesFromSyntax name (← getRef) i
+    for r in #[r] ++ second?.toArray do
+      addDecl (← r.decl)
+      addDeclarationRangesFromSyntax r.name (← getRef) i
+    if let some r := second? then logInfo m!"neither of the two general lemmas follows from the other, so {r.name} is added too"
     addTermInfo' i (← mkConstWithLevelParams name) (isBinder := true)
 
 syntax genOps := atomic("(" &"ops" ")")

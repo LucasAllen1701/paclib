@@ -372,7 +372,7 @@ def plan(rep, f, groups, taken):
     return plans
 
 
-def apply(mod, wp, src0, plans):
+def apply(mod, wp, src0, plans, compile=None):
     def edits():
         es = []
         for pi, p in enumerate(plans):
@@ -391,7 +391,7 @@ def apply(mod, wp, src0, plans):
     for rnd in range(8):
         open(wp, "wb").write(src0)
         es = edits()
-        kept = batch.apply_batch(mod, wp, es) if es else []
+        kept = batch.apply_batch(mod, wp, es, compile=compile) if es else []
         tags = {e["tag"] for e in kept}
         for e in es:
             if e["tag"] not in tags and e.get("error") and isinstance(e.get("rec"), dict):
@@ -435,7 +435,7 @@ def apply(mod, wp, src0, plans):
     if drop:
         open(wp, "wb").write(src0)
         es = edits()
-        kept = batch.apply_batch(mod, wp, es) if es else []
+        kept = batch.apply_batch(mod, wp, es, compile=compile) if es else []
         tags = {e["tag"] for e in kept}
     return tags
 

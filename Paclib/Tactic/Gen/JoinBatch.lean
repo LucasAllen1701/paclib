@@ -53,6 +53,10 @@ structure Item' where
   decl : Name
   module : Name
   step : String := ""
+  /-- which of the steps of this name it is -/
+  occ : Nat := 0
+  /-- how many variables and hypotheses a step takes from around it: the first ones of its statement -/
+  arity : Nat := 0
   type : Expr
   value : Expr
   levels : List Name
@@ -61,6 +65,8 @@ structure Item' where
 deriving Inhabited
 
 structure JoinConfig where
+  /-- what to add to the line of a lemma that covers its statements -/
+  onKept : Joined → Std.HashMap Name Item' → MetaM (List (String × Json)) := fun _ _ => return []
   steps : Bool := true
   /-- compare only statements of the same module -/
   within : Bool := false
@@ -114,13 +120,14 @@ def itemsOf (env : Environment) (decls : Array (Name × Name)) (steps : Bool) : 
           -- local definitions are filled in
           let s ← Core.betaReduce (← zetaReduce s)
           let v ← zetaReduce v
+          let arity ← order.foldlM (fun n x => return if x.isFVar && (← x.fvarId!.getDecl).isLet then n else n + 1) 0
           let sh ← forallTelescope s fun _ body => joinShape body
           if ← assumesItsKind s sh then throwError "a step of an induction or of cases"
-          return (s, v, sh, ← AU.canonKey s)
-        let some (s, v, sh, key) := r | continue
+          return (s, v, sh, ← AU.canonKey s, arity)
+        let some (s, v, sh, key, arity) := r | continue
         let ls := (collectLevelParams (collectLevelParams {} s) v).params.toList
         let nm := Name.num (`Paclib.Join.step ++ n) u.id
-        more := more.push { fact := { name := nm, label := s!"{n} / {u.step}" }, decl := n, module := m, step := u.step,
+        more := more.push { fact := { name := nm, label := s!"{n} / {u.step}" }, decl := n, module := m, step := u.step, occ := u.stepOcc, arity,
                             type := s, value := v, levels := ls, shape := sh, key : Item' }
       return more
     out := out ++ more
@@ -264,7 +271,8 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
         let more : List (String × Json) := [("outcome", "none"), ("why", toJson [["the step", e]])]
         emit (Json.mkObj (pairInfo ++ more))
       | .ok _ =>
-        let (best, why) ← joinFacts a.fact b.fact al `Paclib.Join.common cfg.heartbeats
+        let (js, why) ← joinFacts a.fact b.fact al `Paclib.Join.common cfg.heartbeats
+        let best := js[0]?
         rejected := rejected + (why.filter fun (_, e) => fromKernel e).size
         -- a statement that the lemma in question rests on is no case of it
         let source? := best.bind fun j => if j.way == "case" then byName[j.result.source]? else none
@@ -277,7 +285,7 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
           let sts : List (String × Json) := [("statements", toJson [toString (← ppExpr a.type), toString (← ppExpr b.type)]), ("outcome", "none"), ("why", whyJ),
             ("ms", toJson ((← IO.monoMsNow) - t1))]
           emit (Json.mkObj (pairInfo ++ sts))
-        | some j =>
+        | some _ => for j in js do
           let mut j := j
           if j.weak.isNone then
             -- others of the shape
@@ -301,14 +309,16 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
           let mut call : Option String := if shallow then some "one lemma" else none
           if call.isNone && j.weak.isNone && !source?.any (·.step.isEmpty) then
             call ← oneCall j.result (j.cases.map (·.1.name))
-          let info := info ++ [("call", toJson (call.getD ""))]
+          let info := info ++ [("call", toJson (call.getD "")), ("second", toJson (js.size == 2))]
           if j.weak.isSome then emit (Json.mkObj (info ++ (← joinJson j byName "weak")))
           else found := found.push (j, call.isSome, info)
     -- first the lemma that covers the most; one that covers nothing further is left out
     let mut covered : Std.HashSet Name := {}
     let ranked ← found.mapM fun (j, shallow, info) => return (← j.cost, j, shallow, info)
     for (_, j, shallow, info) in ranked.qsort fun a b => a.2.1.cases.size > b.2.1.cases.size || a.2.1.cases.size == b.2.1.cases.size && a.1 < b.1 do
-      if j.cases.all fun (f, _) => covered.contains f.name then continue
+      -- of two lemmas for one pair, neither follows from the other
+      let second := info.any fun (k, v) => k == "second" && v == toJson true
+      if !second && j.cases.all fun (f, _) => covered.contains f.name then continue
       covered := j.cases.foldl (fun s (f, _) => s.insert f.name) covered
       -- do the proofs of the others use the theorem that covers them already?
       let known := j.way == "case" && match byName[j.result.source]? with
@@ -316,7 +326,8 @@ def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit)
             byName[f.name]!.value.getUsedConstants.any fun c => c == s.decl || decls.contains c && (restsOn base decls c).contains s.decl
         | none => false
       let outcome := if shallow then "shallow" else if known then "known" else if j.way == "case" then "case" else "joined"
-      emit (Json.mkObj (info ++ (← joinJson j byName outcome)))
+      let more ← if outcome == "joined" || outcome == "case" then cfg.onKept j byName else pure []
+      emit (Json.mkObj (info ++ (← joinJson j byName outcome) ++ more))
     if stopped then
       emit (Json.mkObj [("outcome", "stopped"), ("compared", toJson compared), ("near", toJson near), ("rejected", toJson rejected)])
       return

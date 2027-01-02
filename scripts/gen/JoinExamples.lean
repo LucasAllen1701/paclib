@@ -64,6 +64,21 @@ theorem le_of_mem_Ico {α : Type*} [Preorder α] {a b x : α} (h : x ∈ Set.Ico
 #guard_msgs in
 #generalize le_of_mem_Icc, le_of_mem_Ico
 
+/-! ## Both proofs give a general lemma, and neither follows from the other: both are kept -/
+
+theorem dvd_mul_two {n m : ℕ} (h : 2 ∣ n ^ 2) : 2 ∣ n * m := by
+  have h1 : 2 ∣ n := Nat.prime_two.dvd_of_dvd_pow h
+  exact Dvd.dvd.mul_right h1 m
+theorem dvd_mul_three {n m : ℕ} (h : 3 ∣ n ^ 2) : 3 ∣ n * m := by
+  have h1 : 3 ∣ n := Nat.prime_three.dvd_of_dvd_pow h
+  exact Dvd.dvd.mul_right h1 m
+
+generalize_decl dvd_mul_prime := dvd_mul_two, dvd_mul_three
+
+-- one proof has 2 twice, as the prime and as the exponent, and there both became `p`. The other leaves the exponent
+example {p n m : ℕ} (hp : p.Prime) (h : p ∣ n ^ p) : p ∣ n * m := dvd_mul_prime p hp h
+example {p n m : ℕ} (hp : p.Prime) (h : p ∣ n ^ 2) : p ∣ n * m := dvd_mul_prime' p hp h
+
 /-! ## What is not kept: the common form would assume what it says -/
 
 theorem two_dvd : 2 ∣ 4 := ⟨2, rfl⟩
