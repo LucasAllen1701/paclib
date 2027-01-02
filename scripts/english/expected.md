@@ -30,6 +30,22 @@ Let <i>α</i> be a set. We say that <i>α</i> is a linearly ordered set if:
 
 - <i>α</i> has a relation ≤
 
+## Submodule.mkQ
+
+Let <i>M</i> and <i>Q</i> be sets, let <i>N</i> be a function from <i>M</i> to <i>Q</i>, and let <i>x</i> ∈ <i>M</i>. We define the class of <i>x</i> modulo <i>N</i>, an element of <i>Q</i>, to be <i>N</i>(<i>x</i>).
+
+## LinearMap.lsmul
+
+Let <i>R</i> and <i>M</i> be sets, and let <i>a</i> and <i>x</i> be natural numbers. We define `lsmul` <i>R</i> <i>M</i> <i>a</i> <i>x</i>, a natural number, to be <i>a</i> · <i>x</i>.
+
+## Module.End
+
+Let <i>R</i> and <i>M</i> be sets. We write the set of <i>R</i>-linear maps from <i>M</i> to itself for <i>M</i> → <i>M</i>.
+
+## Polynomial.aeval
+
+Let <i>R</i> and <i>A</i> be sets, let <i>x</i> ∈ <i>A</i>, and let <i>p</i> be a list of elements of <i>R</i>. We define <i>p</i>(<i>x</i>), an element of <i>A</i>, to be <i>x</i>.
+
 ## twice
 
 Let <i>n</i> be a natural number. We define `twice` <i>n</i>, a natural number, to be <i>n</i> + <i>n</i>.
@@ -656,3 +672,31 @@ It is enough to derive a contradiction. Since <i>g</i>(<i>m</i>) = <i>f</i>(<i>m
 - `Nat.le_trans`: Let <i>n</i>, <i>m</i> and <i>k</i> be natural numbers. Suppose that <i>n</i> ≤ <i>m</i> and <i>m</i> ≤ <i>k</i>. Then <i>n</i> ≤ <i>k</i>.
 - `Nat.le_of_eq`: Let <i>n</i> and <i>m</i> be natural numbers. Suppose that <i>n</i> = <i>m</i>. Then <i>n</i> ≤ <i>m</i>.
 - `Nat.le_add_left`: Let <i>n</i> and <i>m</i> be natural numbers. Then <i>n</i> ≤ <i>m</i> + <i>n</i>.
+
+## quotient_maps
+
+Let <i>α</i> be a set, let <i>N</i> and <i>L</i> be functions from <i>α</i> to ℕ, let <i>x</i> ∈ <i>α</i>, and let <i>π</i> be a natural number. Suppose that 2 · <i>σ</i>(<i>x</i>) &lt; <i>ρ</i>(<i>x</i>) and <i>π</i> = 0, where <i>σ</i> : <i>α</i> → ℕ is the quotient map, and <i>ρ</i> : <i>α</i> → ℕ is the quotient map. Then <i>π</i> = 0 and 2 · <i>σ</i>(<i>x</i>) &lt; <i>ρ</i>(<i>x</i>).
+
+**Proof.**
+
+This holds since 2 · <i>σ</i>(<i>x</i>) &lt; <i>ρ</i>(<i>x</i>) and <i>π</i> = 0.
+
+## multiplication
+
+Let <i>x</i>, <i>a</i> and <i>b</i> be natural numbers. Suppose that for every natural number <i>n</i>, <i>n</i> · <i>b</i> = <i>b</i>. Then there exists a natural number <i>n</i> such that <i>T</i><sub><i>n</i></sub>(<i>b</i>) = <i>b</i>, where <i>T</i><sub><i>n</i></sub> : ℕ → ℕ is the map <i>y</i> ↦ <i>n</i> · <i>y</i>.
+
+**Proof.**
+
+Since for every natural number <i>n</i>, we have <i>n</i> · <i>b</i> = <i>b</i>, we have <i>T</i><sub><i>a</i></sub>(<i>b</i>) = <i>b</i>.
+
+Therefore, since for every natural number <i>n</i>, we have <i>n</i> · <i>b</i> = <i>b</i>, we have <i>T</i><sub><i>a</i></sub>(<i>b</i>) = <i>b</i> and <i>T</i><sub><i>x</i></sub>(<i>b</i>) = <i>b</i>.
+
+Take <i>a</i>. Since <i>T</i><sub><i>a</i></sub>(<i>b</i>) = <i>b</i> and <i>T</i><sub><i>x</i></sub>(<i>b</i>) = <i>b</i>, this has the required properties.
+
+## polynomial_at
+
+Let <i>α</i> be a set, let <i>p</i> be a list of natural numbers, let <i>f</i> be a ℕ-linear map from <i>α</i> to itself, and let <i>n</i> be a natural number. Suppose that <i>p</i>(<i>f</i>) = <i>f</i> and <i>p</i>(<i>n</i>) = <i>n</i>. Here <i>p</i>(<i>f</i>) = ∑<sub><i>k</i></sub> <i>a</i><sub><i>k</i></sub> · <i>f</i><sup><i>k</i></sup> for <i>p</i> = ∑<sub><i>k</i></sub> <i>a</i><sub><i>k</i></sub> · <i>x</i><sup><i>k</i></sup>, where <i>f</i><sup><i>k</i></sup> is <i>f</i> applied <i>k</i> times. Then <i>p</i>(<i>n</i>) = <i>n</i> and <i>p</i>(<i>f</i>) = <i>f</i>.
+
+**Proof.**
+
+This holds since <i>p</i>(<i>f</i>) = <i>f</i> and <i>p</i>(<i>n</i>) = <i>n</i>.

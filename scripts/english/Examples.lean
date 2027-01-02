@@ -14,6 +14,13 @@ class SupSet (α : Type) where
 def iSup {α : Type} {ι : Sort u} [SupSet α] (f : ι → α) : α := SupSet.sSup (setOf fun a => ∃ i, f i = a)
 class LinearOrder (α : Type) extends LE α
 
+set_option linter.unusedVariables false
+/-- Functions with a letter as in Mathlib: a quotient map, a multiplication, and a polynomial at a linear map. -/
+def Submodule.mkQ {M Q : Type} (N : M → Q) (x : M) : Q := N x
+def LinearMap.lsmul (R M : Type) (a x : Nat) : Nat := a * x
+abbrev Module.End (R M : Type) : Type := M → M
+def Polynomial.aeval {R A : Type} (x : A) (p : List R) : A := x
+
 namespace EnglishExamples
 
 variable {α β : Type} {p q r : Prop}
@@ -259,5 +266,19 @@ theorem number_or_not (f g : Nat → Nat) (m : Nat) (hf : ∀ k, f k < g k) (hg 
   have h_one (k : Nat) (hk : 0 < k) : f k + f k ≤ g k + f k := h_le k (f k) (Nat.le_refl _) hk
   exfalso
   exact Nat.not_le_of_gt (h_lt m 0 (Nat.zero_le _) hm) (Nat.le_trans (Nat.le_of_eq hg) (Nat.le_add_left _ 0))
+
+/-- The quotient map is `π`, or `σ` where `π` is a variable, and the one for `L` has its own letter. -/
+theorem quotient_maps (N L : α → Nat) (x : α) (π : Nat) (h : 2 * Submodule.mkQ N x < Submodule.mkQ L x ∧ π = 0) :
+    π = 0 ∧ 2 * Submodule.mkQ N x < Submodule.mkQ L x := And.symm h
+
+/-- Multiplication by `a` is `T_{a}`. The proof says so before the first sentence with it, and the variable `x` of its formula is `y` if there is an `x`. -/
+theorem multiplication (x a b : Nat) (h : ∀ n, n * b = b) : ∃ n, LinearMap.lsmul Nat Nat n b = b := by
+  have h_mul : LinearMap.lsmul Nat Nat a b = b := h a
+  have h_both : LinearMap.lsmul Nat Nat a b = b ∧ LinearMap.lsmul Nat Nat x b = b := ⟨h_mul, h x⟩
+  exact ⟨a, h_both.1⟩
+
+/-- What `p(f)` is for a map `f`. For a number it needs no words. -/
+theorem polynomial_at (p : List Nat) (f : Module.End Nat α) (n : Nat) (h : Polynomial.aeval f p = f ∧ Polynomial.aeval n p = n) :
+    Polynomial.aeval n p = n ∧ Polynomial.aeval f p = f := And.symm h
 
 end EnglishExamples

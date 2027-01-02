@@ -6,14 +6,25 @@ UPRIGHT = set("""mod min max gcd lcm log exp sin cos cot sup inf det tr rank ker
 Re Im Spec inl inr""".split())
 
 
+def letter(t):
+    """A letter for a function has its own name between the marks, and not the last part of the name in Lean."""
+    shown, _, name = t.strip("\x02\x03").partition("\x04")
+    return shown if name and re.fullmatch(r"[^\W\d_]'*", shown) and shown != name.split(".")[-1] else None
+
+
 def code_html(t):
     shown, _, name = t.strip("\x02\x03").partition("\x04")
     return f'<code data-name="{html.escape(name)}">{html.escape(shown, quote=False)}</code>' if name else f"<code>{html.escape(t, quote=False)}</code>"
 
 
-def markup(s, code=code_html, esc=lambda t: html.escape(t, quote=False)):
+def letter_html(t):
+    return f'<i data-name="{html.escape(t.strip(chr(2) + chr(3)).partition(chr(4))[2])}">{letter(t)}</i>'
+
+
+def markup(s, code=code_html, esc=lambda t: html.escape(t, quote=False), italic=letter_html):
     """`$…$` is a formula, with `_{…}` and `^{…}` for what is below and above the line, and backquotes hold Lean. A name of Lean is
-    between the characters 2 and 3, first as the text has it and then in full, with the character 4 between them. In HTML it is `<code data-name="Nat.add_comm">`.
+    between the characters 2 and 3, first as the text has it and then in full, with the character 4 between them. In HTML it is `<code data-name="Nat.add_comm">`,
+    and `<i data-name="Submodule.mkQ">` for a letter.
 
     Words can come inside `_{…}`, so the braces are matched over all of the text."""
     out, stack = [], []
@@ -25,7 +36,7 @@ def markup(s, code=code_html, esc=lambda t: html.escape(t, quote=False)):
         elif formula(s, part, k):
             for t in re.findall(r"\x02[^\x03]*\x03|[_^]\{|[{}]|[^\W\d_]+['′]*[₀-₉]*'*|\d+|.", part, flags=re.S):
                 if t[0] == "\x02":  # a name of Lean
-                    out.append(code(t))
+                    out.append(italic(t) if letter(t) else code(t))
                 elif t in ("_{", "^{"):
                     tag = "sub" if t[0] == "_" else "sup"
                     out.append(f"<{tag}>")
@@ -57,7 +68,7 @@ def formula(s, part, k, seen={}):
 
 def markdown(s):
     esc = lambda t: re.sub(r"([\\*_`\[\]~|#])", r"\\\1", html.escape(t, quote=False))
-    return markup(s, code=lambda t: "`" + t.strip("\x02\x03").partition("\x04")[0] + "`", esc=esc)
+    return markup(s, code=lambda t: "`" + t.strip("\x02\x03").partition("\x04")[0] + "`", esc=esc, italic=lambda t: f"<i>{letter(t)}</i>")
 
 
 def plain(s):

@@ -26,7 +26,17 @@ argument of that form, `(M := a)` for an implicit argument, or a number. `[Linea
 arguments than are there is applied to the others, like a function.
 
 **Uses.** `not` is the negation of a statement. `words` is used when a part of the statement is not a formula. `symbol` is how a type is written in a
-formula. A phrase `-` leaves the definition out, which is for conditions that say nothing about the mathematics, such as `DecidableEq α`.
+formula. `letter` is for a function that has words for a phrase. In a formula it is a letter, and the text says once what that stands for:
+
+```
+Submodule.mkQ N := the quotient map modulo {N}
+  letter: π σ ρ = the quotient map
+Algebra.algebraMap R (Module.End _ M) r := multiplication by {r} on {M}
+  letter: T_{r} L_{r} = the map $x ↦ {r:71} · x$
+```
+
+The first letter that the text does not use is taken, and the domain and the codomain come from the type: "Here `π : M → M / K` is the quotient map". `once` is a sentence about a formula that
+the text says after the first one of its kind. The letters that `letter` and `once` have for themselves, such as `x` here, change when there is a variable with that name. A phrase `-` leaves the definition out, which is for conditions that say nothing about the mathematics, such as `DecidableEq α`.
 
 **Several conditions.** `AddCommGroup M & Module R M := {M} is a module[s] over {R}` is for conditions that are said together. One in brackets
 has to be there, but is still said by itself.
@@ -109,6 +119,13 @@ structure Pattern where
   only : Bool := false
 deriving Inhabited, Repr
 
+/-- The letter for a function: the letters to choose from, the argument below them, and what the function is. -/
+structure Letter where
+  letters : Array String
+  sub : Option String := none
+  what : Phrase
+deriving Inhabited, Repr
+
 structure Entry where
   line : Nat := 0
   pats : Array Pattern
@@ -117,6 +134,8 @@ structure Entry where
   neg : Option Phrase := none
   words : Option Phrase := none
   symbol : Option Phrase := none
+  letter : Option Letter := none
+  once : Option Phrase := none
 deriving Inhabited, Repr
 
 /-- The entries for one definition, by its name, and those for several conditions. -/
@@ -251,16 +270,27 @@ partial def Pat.heads : Pat → Array Name
 /-- Every argument in the phrases has to be in a pattern. -/
 def Entry.check (e : Entry) : Except String Entry := do
   let vars := e.pats.flatMap fun p => p.args.flatMap Pat.vars ++ p.named.flatMap fun (_, q) => q.vars
-  for p in #[e.main, e.neg, e.words, e.symbol].filterMap id do
+  for p in #[e.main, e.neg, e.words, e.symbol, e.letter.map (·.what), e.once].filterMap id do
     for q in p.pieces do
       if let .slot _ n _ := q then
         if !vars.contains (argName n) then throw s!"line {e.line}: there is no argument `{n}`"
+  if let some n := e.letter.bind (·.sub) then
+    if !vars.contains n then throw s!"line {e.line}: there is no argument `{n}`"
   return e
 
 def Phrases.add (ps : Phrases) (e : Entry) : Phrases :=
   match e.pats with
   | #[p] => { ps with single := ps.single.insert p.head ((ps.single.getD p.head #[]).push e) }
   | _ => { ps with joint := ps.joint.push e }
+
+/-- `T_{r} L_{r} = the map $x ↦ {r:71} · x$` -/
+def parseLetter (s : String) : Except String Letter := do
+  let a :: b :: bs := s.splitOn " = " | throw s!"there is no ` = ` in `{s}`"
+  let ls := (a.splitOn " ").filter (!·.isEmpty) |>.toArray
+  let parts := ls.map (·.splitOn "_{")
+  let subs := parts.map fun p => p[1]?.map fun t => (t.dropEnd 1).toString
+  if ls.isEmpty || subs.any (· != subs[0]!) then throw s!"the letters in `{s}` have different arguments below them"
+  return { letters := parts.map (·.head!), sub := subs[0]!, what := ← parsePhrase (" = ".intercalate (b :: bs)) }
 
 /-- Split at the first `:=` that is not in brackets. -/
 def splitEntry (l : String) : Option (String × String) := Id.run do
@@ -289,11 +319,16 @@ def Phrases.parse (s : String) : Except String Phrases := do
       let some e := cur | throw s!"line {n}: no entry before this line"
       let t := l.trimAscii.toString
       let use := (t.splitOn ":").head!
-      let p ← at_ (parsePhrase (t.drop (use.length + 1)).toString)
+      let rest := (t.drop (use.length + 1)).toString
+      if use == "letter" then
+        cur := some { e with letter := some (← at_ (parseLetter rest)) }
+        continue
+      let p ← at_ (parsePhrase rest)
       cur := some (← match use with
         | "not" => pure { e with neg := some p }
         | "words" => pure { e with words := some p }
         | "symbol" => pure { e with symbol := some p }
+        | "once" => pure { e with once := some p }
         | _ => throw s!"line {n}: `{use}` is not a use")
       continue
     if let some e := cur then ps := ps.add (← e.check)

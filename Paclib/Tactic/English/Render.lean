@@ -32,6 +32,8 @@ structure Ctx where
   scope : Option LocalContext := none
   /-- the letters for sets, by the text of the set -/
   letters : Std.HashMap String String := {}
+  /-- the letters for functions, by `Named.key` -/
+  maps : Std.HashMap String String := {}
 
 /-- A set `{x | p}` in a proof. -/
 structure NamedSet where
@@ -50,7 +52,21 @@ structure Named where
   name : Name
   short : String
   long : Doc
+  /-- for a letter: `π : M → M / K`. Then `long` is what the function is. -/
+  arrow : Option Doc := none
+  /-- what the letter stands for, with the letters to choose from -/
+  key : String := ""
+  letters : Array String := #[]
+  /-- what is below the letter -/
+  sub : String := ""
+  /-- `long` is a sentence about the formula `short` -/
+  isOnce : Bool := false
+  /-- the variables in it are known at this place of the proof -/
+  isKnown : Bool := false
 deriving Inhabited
+
+/-- What is explained only once. -/
+def Named.id (n : Named) : Name := if n.key.isEmpty then n.name else .str .anonymous n.key
 
 structure St where
   /-- the definitions without a phrase, and how often they came up -/
@@ -535,18 +551,26 @@ partial def leanApp (c : Name) (args : Array Expr) : E Out := do
   return { doc := mathName c ++ math " " ++ joinWith (math " ") (math " ") ds, prec := 75 }
 
 /-- The text for `Fin.val i` is that for `i`. -/
-partial def behind (e : Expr) : E (Option Expr) :=
-  lookup e fun en bs rest => do
-    let some p := en.main | return none
-    let #[.slot _ n _] := p.pieces | return none
-    return if rest.isEmpty then (bs.find? (·.1 == n)).map (·.2) else none
+partial def behind (e : Expr) : E (Option Expr) := do
+  -- only the first entry that fits
+  let r ← lookup e fun en bs rest => do
+    let some p := en.main | return some none
+    let #[.slot _ n _] := p.pieces | return some none
+    return some (if rest.isEmpty then (bs.find? (·.1 == n)).map (·.2) else none)
+  return r.join
 
 /-- Is there a formula in the text that has the definition of `e` by its name? -/
 partial def isNamed (e : Expr) : E Bool := do
   if (← read).named.isEmpty then return false
   let e := stripFun (← instantiateMVars e).consumeMData.headBeta
   if let some e := ← behind e then return ← isNamed e
-  return (e.getAppFn.constName?.map (← read).named.contains).getD false
+  let some c := e.getAppFn.constName? | return false
+  let { named, phrases, .. } ← read
+  if named.contains c then return true
+  -- another name for a function with the same letter
+  let letters (c : Name) : Array (Array String) := (phrases.single.getD c #[]).filterMap fun en => en.letter.map (·.letters)
+  let ls := letters c
+  return !ls.isEmpty && named.toList.any fun c => (letters c).any ls.contains
 
 /-- `x ↦ b`, and `(x, y) ↦ b` in place of `x ↦ y ↦ b`. -/
 partial def arrow (x : Doc) (b : Out) (more : Bool := true) : E Out := do
@@ -565,6 +589,86 @@ partial def arrow (x : Doc) (b : Out) (more : Bool := true) : E Out := do
   let x := if (v.splitOn ", ").contains (String.join (x.toList.map (·.2))) then math "_" else x
   return { doc := math "(" ++ x ++ math s!", {v}) ↦ {" ↦ ".intercalate rest}" ++ b.doc.extract 1 b.doc.size, prec := 10 }
 
+/-- The letters that `p` has for itself, such as `x` in "the map `x ↦ r · x`", other than those of the variables that are there or in its arguments. -/
+partial def freshen (p : Phrase) (bs : Bindings) : E Phrase := do
+  let mut taken := (← getLCtx).foldl (init := ({} : Std.HashSet String)) fun t d => if d.isImplementationDetail then t else t.insert (cleanName d.userName)
+  for q in p.pieces do
+    let .slot _ n _ := q | continue
+    let some (_, e) := bs.find? (·.1 == argName n) | continue
+    for w in ((plain (← any e).doc.render).split fun c => !isIdentChar c || c == '_').toList do taken := taken.insert w.toString
+  let mut out := p
+  for (x, others) in [("x", ["y", "z", "v", "w"]), ("a", ["c", "b", "d"]), ("k", ["j", "i", "l"])] do
+    if !taken.contains x then continue
+    let some y := others.find? (!taken.contains ·) | continue
+    let isPart (c : Char) : Bool := isIdentChar c && c != '_'
+    let change (s : String) : String := Id.run do
+      let mut done := ""
+      let mut w := ""
+      for c in s.toList do
+        if isPart c then w := w.push c else
+          done := (done ++ if w == x then y else w).push c
+          w := ""
+      return done ++ if w == x then y else w
+    out := { out with pieces := out.pieces.map fun
+      | .lit .math s => .lit .math (change s)
+      | q => q }
+  return out
+
+/-- A letter for a function that has words for a phrase: `π(m)` for the class of `m` in `M / K`. -/
+partial def lettered (e : Expr) : E (Option Out) := do
+  lookup e fun en bs rest => do
+    let some l := en.letter | return none
+    let whole := mkAppN e.getAppFn (e.getAppArgs.extract 0 (e.getAppNumArgs - rest.size))
+    let some t ← typeOf whole | return none
+    let some (a, b) ← domains t | return none
+    let a ← symbolic a (← symbol a)
+    let b ← symbolic b (← symbol b)
+    if !a.doc.isMath || !b.doc.isMath then return none
+    let what := (← fill (← freshen l.what bs) bs).doc
+    let some c := e.getAppFn.constName? | return none
+    -- a long argument is not below the letter
+    let sub ← match l.sub with
+      | none => pure none
+      | some n => match bs.find? (·.1 == n) with
+        | none => pure none
+        | some (_, r) => do
+          let o ← symbolic r (← any r)
+          pure (if o.doc.isMath && width o.doc ≤ 8 then some o.doc else none)
+    let arrow := math " : " ++ a.at 26 ++ math " → " ++ b.at 26
+    -- the phrase has all that the function depends on: "the quotient map modulo `N`"
+    let same := plain (← fill (en.main.getD l.what) bs).doc.render
+    let key := s!"{l.letters[0]!}{plain arrow.render}{if sub.isSome then "" else ", " ++ same}"
+    let letter := (← read).maps.getD key l.letters[0]!
+    let short := math (marked letter c) ++ (match sub with | some d => math "_{" ++ d ++ math "}" | none => #[])
+    let str := String.join (short.toList.map (·.2))
+    let inside ← instantiateMVars whole
+    let isKnown := match (← read).scope with
+      | some lctx => (collectFVars {} inside).fvarIds.all (lctx.contains ·)
+      | none => false
+    remember { name := c, short := str, long := what, arrow := some (short ++ arrow), key, letters := l.letters, sub := (sub.map fun d => plain d.render).getD "", isKnown }
+    return some (← applied { doc := short } rest)
+where
+  /-- the domain and the codomain of a function with the type `t` -/
+  domains (t : Expr) : E (Option (Expr × Expr)) := do
+    let t ← whnfR t
+    if let .forallE _ a b _ := t then return if b.hasLooseBVars then none else some (a, b)
+    let (args, _) ← splitArgs t
+    if t.isAppOf `MulAut then return args.back?.map fun a => (a, a)
+    if args.size < 2 then return none
+    return some (args[args.size - 2]!, args[args.size - 1]!)
+  /-- the type of `e`, which can apply a homomorphism like a function -/
+  typeOf (e : Expr) : E (Option Expr) := do
+    let mut t ← inferType e.getAppFn
+    for x in e.getAppArgs do
+      t ← whnfR t
+      if let .forallE _ _ b _ := t then t := b.instantiate1 x else
+        let some (_, b) ← domains t | return none
+        t := b
+    return some t
+
+partial def remember (n : Named) : E Unit :=
+  modify fun s => if s.names.any fun m => m.name == n.name && m.short == n.short && m.key == n.key then s else { s with names := s.names.push n }
+
 /-- What a formula has for `e`, whose text is `o`. If that has words, it is the definition in Lean: `finRotate` n. -/
 partial def symbolic (e : Expr) (o : Out) : E Out := do
   if o.prec > 1 || o.doc.isMath then return o
@@ -573,6 +677,7 @@ partial def symbolic (e : Expr) (o : Out) : E Out := do
   if isAux c then return o
   let some ci := (← getEnv).find? c | return o
   if let some e := ← behind e then return ← symbolic e o
+  if let some o := ← lettered e then return o
   -- the arguments of the definition, and those of the function that it gives
   let mut ty := ci.type
   let mut own := #[]
@@ -607,7 +712,7 @@ partial def symbolic (e : Expr) (o : Out) : E Out := do
   let whole := mkAppN e.getAppFn (e.getAppArgs.extract 0 k)
   let long ← withReader ({ · with brief := true }) (try any whole catch _ => term whole)
   let str := String.join (short.doc.toList.map (·.2))
-  modify fun s => if s.names.any fun n => n.name == c && n.short == str then s else { s with names := s.names.push { name := c, short := str, long := long.doc } }
+  remember { name := c, short := str, long := long.doc }
   if more.isEmpty then return short
   applied short more
 
@@ -716,6 +821,9 @@ partial def term (e : Expr) : E Out := do
       let r ← lookup e fun en bs rest => do
         let some p := en.main | return none
         let o ← fill p bs
+        if let some q := en.once then
+          if o.doc.isMath then
+            remember { name := c, short := String.join (o.doc.toList.map (·.2)), long := (← fill (← freshen q bs) bs).doc, key := "once", isOnce := true }
         if rest.isEmpty then return some o
         let o ← symbolic (mkAppN e.getAppFn (e.getAppArgs.extract 0 (e.getAppNumArgs - rest.size))) o
         -- `f^k(x)`

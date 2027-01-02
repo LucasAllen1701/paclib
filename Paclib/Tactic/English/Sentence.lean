@@ -318,26 +318,39 @@ def onlyUsed (ps : Array Doc) (bs : Array Block) : Array Doc × Array Block :=
         | none => (s.dropEnd 1).toString))
   (ps.map change, bs.map (·.map change))
 
+/-- The sentence `d` after "Let `T` be …". -/
+def afterLet (d : Doc) : Doc := match (d[0]? : Option (Kind × String)) with
+  | some (.text, s) =>
+    let s := if s.startsWith "Therefore, since " || s.startsWith "Therefore, by " then "Then " ++ (s.drop 11).toString
+      else if s.startsWith "Since " then "Then since " ++ (s.drop 6).toString else if s.startsWith "By " then "Then by " ++ (s.drop 3).toString else s
+    (#[(Kind.text, s)] : Doc) ++ d.extract 1 d.size
+  | _ => d
+
 /-- Say what the names of Lean in the formulas stand for, in the paragraph where they come up. -/
 partial def explained (names : Array Named) (done : NameSet) (bs : Array Block) : Array Block × NameSet := Id.run do
   let mut done := done
   let mut out := #[]
   -- after the sentence, unless something follows it
   let isOpen (d : Doc) : Bool := match (d.back? : Option (Kind × String)) with | some (_, s) => s.endsWith ":" | none => true
-  let put (d e : Doc) : Doc := if e.isEmpty then d else d ++ text " Here " ++ e ++ text "."
+  let join (ds : Array Doc) : Doc := joinWith (text " ") (text " ") ds
+  -- a variable of the sentence is not there before it
+  let put (d : Doc) (e : Said) : Doc :=
+    if e.first.isEmpty then join (#[d] ++ e.after) else
+    if startsWith d ["Let ", "Suppose "] then join (#[d] ++ e.first ++ e.after) else join (e.first ++ #[afterLet d] ++ e.after)
   -- before the last sentence
   -- "It follows that …" goes on with the paragraph before it
   let bs := bs.foldl (init := #[]) fun out b => match out.back?, b with
     | some (Block.para d), .para e => if startsWith e ["It follows that "] then out.pop.push (.para (d ++ text " " ++ e)) else out.push b
     | _, _ => out.push b
-  let first (d e : Doc) : Doc := if e.isEmpty then d else Id.run do
+  let first (d : Doc) (e : Said) : Doc := if e.first.isEmpty then d else Id.run do
+    let e := join e.first
     for k in [0:d.size] do
       let i := d.size - 1 - k
       if let (.text, s) := d[i]! then
         let ps := s.splitOn ". "
         if ps.length > 1 then
-          return d.extract 0 i ++ text (". ".intercalate ps.dropLast ++ ". ") ++ sentence e ++ text (" " ++ ps.getLast!) ++ d.extract (i + 1) d.size
-    return sentence e ++ text " " ++ d
+          return d.extract 0 i ++ text (". ".intercalate ps.dropLast ++ ". ") ++ e ++ text (" " ++ ps.getLast!) ++ d.extract (i + 1) d.size
+    return e ++ text " " ++ d
   for b in bs do
     match b with
     | .para d =>
@@ -375,18 +388,12 @@ partial def introduced (sets : Array (String × Doc)) (bs : Array Block) : Array
   let mut out := bs
   for (l, long) in sets do
     let lead := text "Let " ++ math l ++ text " be " ++ long ++ text "."
-    let link (d : Doc) : Doc := match (d[0]? : Option (Kind × String)) with
-      | some (.text, s) =>
-        let s := if s.startsWith "Therefore, since " || s.startsWith "Therefore, by " then "Then " ++ (s.drop 11).toString
-          else if s.startsWith "Since " then "Then since " ++ (s.drop 6).toString else if s.startsWith "By " then "Then by " ++ (s.drop 3).toString else s
-        (#[(Kind.text, s)] : Doc) ++ d.extract 1 d.size
-      | _ => d
     let inText (d : Doc) : Doc := Id.run do
       let mut out := #[]
       let mut isDone := false
       for s in sentencesOf d do
         if !isDone && mentions l s then
-          out := out.push lead |>.push (link s)
+          out := out.push lead |>.push (afterLet s)
           isDone := true
         else out := out.push s
       return joinWith (text " ") (text " ") out

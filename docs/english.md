@@ -3,7 +3,7 @@
 `scripts/english/run.py` turns the statements and proofs of paclib into English (project owner, 2026-12-28). The same Lean always gives the same
 English: Lean reads the file, and a list of phrases says what each definition is called. No language model has a part in it.
 
-The style is the project owner's. Between 2026-12-29 and 2027-01-01 the owner rewrote seven proofs by hand, and the tool writes that way (section 3). A definition without a
+The style is the project owner's. Between 2026-12-29 and 2027-01-02 the owner rewrote eight proofs by hand, and the tool writes that way (section 3). A definition without a
 phrase stays in Lean.
 
 ```sh
@@ -274,6 +274,46 @@ Since <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are di
 
 Take <i>t</i>. Since <i>t</i> ⊆ <i>s</i> and <i>x</i> and ⋁<sub><i>i</i> ∈ <i>t</i></sub> <i>N</i>(<i>i</i>) are complements of each other, this has the required properties.
 
+### `Submodule.exists_mem_forall_smul_mem_of_forall_add_mem`
+
+```lean
+theorem Submodule.exists_mem_forall_smul_mem_of_forall_add_mem {S : Submonoid R} (hS : ∀ s ∈ S, ∀ i ∈ I, s + i ∈ S)
+    (h : ∀ m : M, ∃ t ∈ S, t • m ∈ I • ⊤ ⊔ K) : ∃ t ∈ S, ∀ m : M, t • m ∈ K := by
+  have h_mkQ_mem (t : R) (m : M) (ht : t • m ∈ I • ⊤ ⊔ K) : t • K.mkQ m ∈ (I • ⊤ : Submodule R (M ⧸ K)) := by
+    simpa [Submodule.map_sup, Submodule.map_smul'', Submodule.range_mkQ] using Submodule.mem_map_of_mem (f := K.mkQ) ht
+  have h_range_le (t : R) (ht : ∀ m : M, t • m ∈ I • ⊤ ⊔ K) :
+      LinearMap.range (algebraMap R (Module.End R (M ⧸ K)) t) ≤ I • ⊤ :=
+    LinearMap.range_le_iff_comap.2 (eq_top_iff.2 fun q _ => K.mkQ_surjective.forall.2 (fun m => h_mkQ_mem t m (ht m)) q)
+  have h_eval_smul_mem (t : R) (p : Polynomial R) (hp : Polynomial.aeval (algebraMap R (Module.End R (M ⧸ K)) t) p = 0) (m : M) :
+      p.eval t • m ∈ K := by
+    simpa [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero] using
+      LinearMap.congr_fun ((Polynomial.aeval_algebraMap_apply _ t p).symm.trans hp) (K.mkQ m)
+  have h_of_forall (t : R) (htS : t ∈ S) (ht : ∀ m : M, t • m ∈ I • ⊤ ⊔ K) : ∃ t ∈ S, ∀ m : M, t • m ∈ K := by
+    obtain ⟨p, hp, -, hpI, hp0⟩ :=
+      LinearMap.exists_monic_and_natDegree_eq_and_coeff_mem_pow_and_aeval_eq_zero (R := R) _ I (h_range_le t ht)
+    exact ⟨p.eval t, Polynomial.Monic.eval_mem hp hS (fun k hk => Ideal.pow_le_self (by omega) (hpI k)) htS,
+      h_eval_smul_mem t p hp0⟩
+  show ∃ t ∈ S, ∀ m : M, t • m ∈ K
+  obtain ⟨t, htS, ht⟩ := Submodule.exists_mem_forall_smul_mem h
+  exact h_of_forall t htS ht
+```
+
+Let <i>R</i> be a commutative ring, let <i>M</i> be a finitely generated module over <i>R</i>, let <i>I</i> be an ideal of <i>R</i>, let <i>K</i> be a submodule of <i>M</i>, and let <i>S</i> be a submonoid of <i>R</i>. Suppose that for every <i>s</i> ∈ <i>S</i> and every <i>i</i> ∈ <i>I</i>, <i>s</i> + <i>i</i> ∈ <i>S</i>, and for every <i>m</i> ∈ <i>M</i>, there exists <i>t</i> ∈ <i>S</i> such that <i>t</i> · <i>m</i> ∈ <i>I</i> · <i>M</i> + <i>K</i> (1). Then there exists <i>t</i> ∈ <i>S</i> such that for every <i>m</i> ∈ <i>M</i>, <i>t</i> · <i>m</i> ∈ <i>K</i>.
+
+**Proof.**
+
+By (1) and theorem `Submodule.exists_mem_forall_smul_mem`, there exists <i>t</i> ∈ <i>S</i> such that for all <i>m</i> ∈ <i>M</i>, <i>t</i> · <i>m</i> ∈ <i>I</i> · <i>M</i> + <i>K</i>.
+
+By theorems `Submodule.mem_map_of_mem`, `Submodule.map_sup`, `Submodule.map_smul''` and `Submodule.range_mkQ`, for all <i>m</i> ∈ <i>M</i> with <i>t</i> · <i>m</i> ∈ <i>I</i> · <i>M</i> + <i>K</i>, we have <i>t</i> · <i>π</i>(<i>m</i>) ∈ <i>I</i> · (<i>M</i> / <i>K</i>). Here <i>π</i> : <i>M</i> → <i>M</i> / <i>K</i> is the quotient map.
+
+Let <i>T</i><sub><i>t</i></sub> : <i>M</i> / <i>K</i> → <i>M</i> / <i>K</i> be the map <i>x</i> ↦ <i>t</i> · <i>x</i>. Then since for all <i>m</i> ∈ <i>M</i>, we have <i>t</i> · <i>m</i> ∈ <i>I</i> · <i>M</i> + <i>K</i>, by theorems `LinearMap.range_le_iff_comap`, `eq_top_iff`, `Submodule.mkQ_surjective` and `Function.Surjective.forall`, we have im(<i>T</i><sub><i>t</i></sub>) ⊆ <i>I</i> · (<i>M</i> / <i>K</i>).
+
+By theorems `Polynomial.aeval_algebraMap_apply`, `Submodule.Quotient.mk_smul` and `Submodule.Quotient.mk_eq_zero`, for every polynomial <i>p</i> over <i>R</i> with <i>p</i>(<i>T</i><sub><i>t</i></sub>) = 0, and all <i>m</i> ∈ <i>M</i>, we have <i>p</i>(<i>t</i>) · <i>m</i> ∈ <i>K</i> (2). Here <i>p</i>(<i>T</i><sub><i>t</i></sub>) = ∑<sub><i>k</i></sub> <i>a</i><sub><i>k</i></sub> · <i>T</i><sub><i>t</i></sub><sup><i>k</i></sup> for <i>p</i> = ∑<sub><i>k</i></sub> <i>a</i><sub><i>k</i></sub> · <i>x</i><sup><i>k</i></sup>, where <i>T</i><sub><i>t</i></sub><sup><i>k</i></sup> is <i>T</i><sub><i>t</i></sub> applied <i>k</i> times.
+
+Since im(<i>T</i><sub><i>t</i></sub>) ⊆ <i>I</i> · (<i>M</i> / <i>K</i>), by theorem `LinearMap.exists_monic_and_natDegree_eq_and_coeff_mem_pow_and_aeval_eq_zero`, there exists a monic polynomial <i>p</i> over <i>R</i> such that (for every natural number <i>k</i>, the coefficient of <i>x</i><sup><i>k</i></sup> in <i>p</i> is in <i>I</i><sup>deg(<i>p</i>) − <i>k</i></sup> (3)) and <i>p</i>(<i>T</i><sub><i>t</i></sub>) = 0.
+
+Take <i>p</i>(<i>t</i>). Since <i>p</i> is monic, <i>t</i> ∈ <i>S</i>, <i>p</i>(<i>T</i><sub><i>t</i></sub>) = 0, and for all <i>s</i> ∈ <i>S</i> and all <i>i</i> ∈ <i>I</i>, we have <i>s</i> + <i>i</i> ∈ <i>S</i>, by (2), (3) and theorems `Polynomial.Monic.eval_mem` and `Ideal.pow_le_self`, this has the required properties.
+
 ## 2. How much of paclib it covers (2027-01-02)
 
 | | |
@@ -296,6 +336,10 @@ From the project owner's rewrites:
   last. Hypotheses have no names. Equations and inequalities stay symbols, unless one side is made of words.
 - **Formulas have only symbols in them.** Where the phrase for a definition would put words inside a formula, its Lean name is there, as in (`finRotate` *n*)<sup>*k*</sup>(*c*), and the
   text says once what it stands for: "where `finRotate` *n* is the rotation of {0, …, *n* − 1} by one place".
+- **A function that would need words gets a letter**, and the text says with an arrow what it is: "Here *π* : *M* → *M* / *K* is the quotient map", and then *π*(*m*). The usual letter is
+  taken, or the next one if the proof uses it: *π* for a quotient map, *ι* for an inclusion, *φ* for the map of an algebra, *T*<sub>*t*</sub> for the multiplication by *t*, *L*<sub>*A*</sub> for that by a matrix *A*, and
+  *c*<sub>*g*</sub> for the conjugation by *g*. Where a formula says what the function does, that comes first: "Let *T*<sub>*t*</sub> : *M* / *K* → *M* / *K* be the map *x* ↦ *t* · *x*."
+- **A polynomial at a linear map** is explained once, because it is not a composition: "Here *p*(*f*) = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *f*<sup>*k*</sup> for *p* = ∑<sub>*k*</sub> *a*<sub>*k*</sub> · *x*<sup>*k*</sup>, where *f*<sup>*k*</sup> is *f* applied *k* times".
 - **Long formulas have their own line**: from 30 characters, and from 50 where the text only repeats what is to be shown. `LONG` in `scripts/english/text.py` has the number.
 - **The reason comes first**: "Since *a* < *b*, by theorem `foo`, we have *a* ≤ *c*." If the last sentence said the reason, it is "Therefore, by theorem `foo`, we have …", and if that is the only
   reason, "It follows that …" in the same paragraph.
@@ -343,6 +387,8 @@ The tool cannot do these, and they are for a later skill that writes proofs. Tha
 - Say the main idea first, and which steps are the important ones.
 - Choose which facts are worth saying, and which theorems are worth their name.
 - Say what an object is for when it is introduced, and choose better names for variables.
+- Decide which other functions deserve a letter, and which one. Those without a usual letter keep their Lean name, such as `compLeft` and `mapCotangent`. So do `single` *i* *a*, which is often
+  *a* · *e*<sub>*i*</sub>, and objects that are not functions, such as `maximalIdeal` *A* (often 𝔪).
 - Give a short symbol to a long name that comes up often, and choose whether a formula that is close to the limit has its own line.
 - Give a short name to a condition: "no step of *r* leaves *s*", in place of "for all *i* ∈ *s* and all *j* ∉ *s*, *r*(*i*, *j*) does not hold". With it, the claim in the middle of
   `Relation.forall_reflTransGen_iff` becomes "every *y* that can be reached from some *x* ∈ *s* lies in *s*", and the induction is about the number of steps.
@@ -367,7 +413,7 @@ Lean what is known and what is left to show before and after each one. It goes t
 which long facts come up again and need a number, and which definitions are in formulas by their Lean name, and then to write it.
 
 **Names for other programs.** Each name of a definition or theorem is marked in the output, with its full name, so that a page can show what it says, link to it, or write a
-symbol or a number in its place. In HTML it is `<code data-name="List.map">map</code>`. In the JSON it is `map` and then `List.map`, between the characters 2 and 3 and with the character 4 between
+symbol or a number in its place. In HTML it is `<code data-name="List.map">map</code>`. A letter for a function has the Lean name too, as in `<i data-name="Submodule.mkQ">π</i>`, so a page can switch back to it. In the JSON it is `map` and then `List.map`, between the characters 2 and 3 and with the character 4 between
 them. The field `names` has the definitions in the formulas of a proof and what each stands for. Markdown only has the short name.
 
 **A new phrase.** `run.py` ends with the definitions that have none. Add a line for each to `phrases.txt`, and run `python3 scripts/english/run.py --check-phrases`,

@@ -48,6 +48,10 @@ def check_names():
     assert text.markup(s) == ('By <code data-name="Nat.add_comm">Nat.add_comm</code>, (<code data-name="List.map">map</code> <i>f</i>)<sup>2</sup>'), text.markup(s)
     assert text.markdown(s) == "By `Nat.add_comm`, (`map` <i>f</i>)<sup>2</sup>", text.markdown(s)
     assert text.plain(s) == "By Nat.add_comm, (map f)^2", text.plain(s)
+    # a letter for a function looks like a variable
+    s = "$\x02T\x04LinearMap.lsmul\x03_{t}^{n}(x)$"
+    assert text.markup(s) == '<i data-name="LinearMap.lsmul">T</i><sub><i>t</i></sub><sup><i>n</i></sup>(<i>x</i>)', text.markup(s)
+    assert text.markdown(s) == "<i>T</i><sub><i>t</i></sub><sup><i>n</i></sup>(<i>x</i>)", text.markdown(s)
 
 
 def check_display():
