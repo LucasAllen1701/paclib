@@ -366,16 +366,16 @@ def copyItem (it : Item') (pre : Name) (type value back : Expr) : MetaM Item' :=
   let also := if it.step.isEmpty then #[it.decl] else #[]
   return { it with fact := { name := pre ++ it.fact.name, label := it.fact.label, also }, type, value, shape := sh, copyOf := some (t, back, key0) }
 
-/-- The standard form of `it`, or `it` if that is the same. -/
-def standardItem (it : Item') : MetaM Item' := do
+/-- The standard form of `it`, or `it` if that is the same, or if it took too long (the second answer). -/
+def standardItem (it : Item') : MetaM (Item' × Bool) := do
   let some r ← bounded 50000 do
       let w ← standardForm it.type it.value
       if w.type == it.type then return it
       let c ← copyItem it `Paclib.Join.std w.type w.value w.back
       let s ← forallTelescope w.type fun xs b => do return (← AU.canonical xs b).2.2.2
       return { c with key := ← AU.canonKey s }
-    | return it
-  return r
+    | return (it, true)
+  return (r, false)
 
 /-- `it` with the statement `t`, to which its own unfolds. -/
 def unfoldedItem (it : Item') (pre : Name) (t : Expr) : MetaM Item' := do
@@ -469,7 +469,11 @@ where
 /-- Look for common lemmas among `items` and write one line for each near-miss. -/
 def joinItems (items : Array Item') (cfg : JoinConfig) (emit : Json → IO Unit) : MetaM Unit := do
   let t0 ← IO.monoMsNow
-  let items ← if cfg.standard then items.mapM (fun it => standardItem it) else pure items
+  let std ← if cfg.standard then items.mapM (fun it => standardItem it) else pure (items.map (·, false))
+  let items := std.map (·.1)
+  if cfg.standard then
+    emit (Json.mkObj [("outcome", "standard"), ("statements", toJson items.size), ("changed", toJson (items.filter (·.copyOf.isSome)).size),
+      ("gaveUp", toJson (std.filter (·.2)).size)])
   let deadline := t0 + cfg.seconds * 1000
   let mut buckets : Std.HashMap String (Array Nat) := {}
   for (it, i) in items.zipIdx do
