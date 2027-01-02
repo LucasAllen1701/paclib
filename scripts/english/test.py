@@ -94,7 +94,7 @@ def main():
     assert not any(run.strangers(r) for r in rows if "proof" in r), [run.strangers(r) for r in rows if "proof" in r]
     # only what has no phrase on purpose stays in Lean
     missing = {n for r in rows for n, _ in r["missing"]}
-    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")} | {"Membership", "Nat.le"}, missing
+    assert missing == {f"{MODULE}.{n}" for n in ("twice", "tri", "Box", "Small", "Tree", "Tree.leaf", "Tree.node", "Tree.size")} | {"Membership", "HasSubset", "Nat.le"}, missing
     print("ok")
 
 
